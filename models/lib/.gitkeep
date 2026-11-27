@@ -1,0 +1,2 @@
+# Shared OpenSCAD modules placed in models/lib/ can be imported via `use <../lib/...>`
+# and are excluded from standalone render/validation discovery.

@@ -1,0 +1,620 @@
+// ============================================================================
+// GOLDEN SNITCH KEEPSAKE BOX WITH SECRET CHAMBER, RING ALCOVE & HINGED DOOR
+// Standalone Wizarding Orb on Ornate Pedestal — Bambu Lab Print-Ready Edition
+// ============================================================================
+
+/* [Export Settings] */
+// Select "assembly" for visual preview, or individual parts oriented flat on Z=0 for STL/3MF export
+part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
+
+/* [Tessellation & Preview Speed] */
+$fa = $preview ? 8 : 3;
+$fs = $preview ? 1.0 : 0.35;
+sphere_fn = $preview ? 56 : 112;
+eps = 0.02;
+
+/* [Main Proportions (mm)] */
+r_outer = 58.0;            // 116 mm Golden Snitch sphere
+wall_t = 4.2;              // Robust shell thickness
+pedestal_h = 29.5;         // Meets sphere tangentially at 45 deg (zero lower-sphere supports!)
+sphere_z = 70.0;           // Sphere center Z (bottom pole at Z=12, safely inside pedestal)
+
+/* [Bambu Lab Calibrated Clearances (0.4mm Nozzle)] */
+wing_peg_clearance = 0.20; // Snug slip/press tenon fit per side
+door_gap = 0.38;           // Radial & axial clearance around circular door
+hinge_axial_gap = 0.32;    // Clearance between door knuckle and body hinge lugs
+filament_pin_d = 1.75;     // Standard 1.75mm filament piece used as hinge pin
+
+/* [Door & Hinge Parameters] */
+door_az = 16;              // Right-side doorway azimuth (deg)
+r_door_cap = 21.5;         // Outer circular door radius
+r_door_bore = 19.0;        // Inner doorway opening radius
+door_x_back = 50.5;        // Flat inner face X in door-local frame
+door_x_step = 52.1;        // Rebate stop plane X in door-local frame
+hinge_x = 53.6;            // Hinge axis X (hinge_x - r_knuckle == door_x_back -> flat on Z=0!)
+hinge_y = 23.8;            // Hinge axis Y on rear edge of circular door
+r_knuckle = 3.1;           // Hinge barrel outer radius (3.1mm -> 53.6 - 3.1 = 50.5)
+knuckle_h = 10.4;          // Center door knuckle height
+
+/* [Wing Joint Parameters] */
+socket_w = 10.6;
+socket_h = 3.6;
+socket_depth = 8.2;
+
+// Polyhole compensation so small vertical/horizontal bores print true-to-size
+function r_poly(d, n = 24) = (d / 2) / cos(180 / n);
+
+// ============================================================================
+// RENDER ROUTER (All printable parts sit flat on Z = 0)
+// ============================================================================
+if (part == "body") {
+    snitch_body_and_pedestal();
+} else if (part == "door") {
+    // Rotate door so its flat inner face (x = door_x_back), hinge arm, and pull ring rest on Z = 0
+    translate([0, 0, -door_x_back])
+        rotate([0, -90, 0])
+            snitch_door_local();
+} else if (part == "wing_left") {
+    snitch_wing(mirror_wing = true);
+} else if (part == "wing_right") {
+    snitch_wing(mirror_wing = false);
+} else {
+    // Visual Assembly Preview (with door swung open 108 deg like reference photo)
+    color("#D4AF37")
+        snitch_body_and_pedestal();
+
+    color("#DAA520")
+        translate([0, 0, sphere_z])
+            rotate([0, 0, door_az])
+                translate([hinge_x, hinge_y, 0])
+                    rotate([0, 0, -108])
+                        translate([-hinge_x, -hinge_y, 0])
+                            snitch_door_local();
+
+    // Right Silver Filigree Wing (sweeping outward +X and upward like reference photo)
+    color("#E3E6EA")
+        wing_world_transform(side = 1)
+            translate([6.2, socket_h / 2, 0])
+                rotate([90, 0, 0])
+                    snitch_wing(mirror_wing = false);
+
+    // Left Silver Filigree Wing (sweeping outward -X and upward like reference photo)
+    color("#E3E6EA")
+        wing_world_transform(side = -1)
+            translate([-6.2, socket_h / 2, 0])
+                rotate([90, 0, 0])
+                    snitch_wing(mirror_wing = true);
+}
+
+// ============================================================================
+// 1. SNITCH BODY, ORNATE PEDESTAL & DUAL COMPARTMENTS
+// ============================================================================
+module snitch_body_and_pedestal() {
+    difference() {
+        union() {
+            // A. Main Golden Snitch Sphere
+            translate([0, 0, sphere_z])
+                sphere(r = r_outer, $fn = sphere_fn);
+
+            // B. Ornate Flared Pedestal (meets sphere tangentially at 45 deg -> no lower supports)
+            ornate_pedestal();
+
+            // C. North-Pole Wizarding Crown Medallion
+            crown_medallion();
+
+            // D. Raised Spiral Scrollwork & Alcove Rim Trim
+            translate([0, 0, sphere_z])
+                snitch_raised_scrollwork();
+
+            // E. Sculpted 45-deg Self-Supporting Wing Shoulder Bosses
+            wing_boss(side = 1);
+            wing_boss(side = -1);
+
+            // F. Coaxial Body Hinge Lugs (upper & lower)
+            translate([0, 0, sphere_z])
+                rotate([0, 0, door_az])
+                    body_hinge_lugs();
+        }
+
+        // --- CUTOUTS ---
+        // 1. Upper Front-Right Open Ring & Note Alcove (flat tray + arched vault)
+        upper_ring_alcove_cutout();
+
+        // 2. Main Lower/Central Secret Chamber (45-deg vaulted roof + protective wall around alcove)
+        secret_chamber_cutout();
+
+        // 3. Circular Rebated Side Doorway + Hinge Arm Swing Notch + Coaxial Pin Bore
+        translate([0, 0, sphere_z])
+            rotate([0, 0, door_az])
+                doorway_and_hinge_cutouts();
+
+        // 4. Classic Engraved Snitch Equatorial & Meridian Seams (fast rotate_extrude rings)
+        translate([0, 0, sphere_z])
+            snitch_seam_grooves();
+
+        // 5. Blind Angled Wing Mounting Sockets
+        wing_socket_cutout(side = 1);
+        wing_socket_cutout(side = -1);
+    }
+}
+
+module ornate_pedestal() {
+    // Turned chalice base profile — every upward overhang <= 45 deg, flat Z = 0 bottom
+    rotate_extrude(convexity = 6, $fn = sphere_fn)
+        polygon(points = [
+            [0,    0],
+            [38.5, 0],
+            [38.5, 2.8],
+            [35.8, 5.5],
+            [35.8, 7.2],
+            [29.2, 13.8],
+            [28.5, 16.5],
+            [41.5, pedestal_h],
+            [32.0, pedestal_h + 4.5],
+            [0,    pedestal_h + 4.5]
+        ]);
+
+    // 12 Wizarding Relief Scroll Ribs around pedestal waist (seated on Z=2.8 step -> self-supporting)
+    for (a = [0 : 30 : 330]) {
+        rotate([0, 0, a])
+            hull() {
+                translate([34.5, 0, 4.2])
+                    scale([0.7, 1.15, 1.0])
+                        sphere(r = 2.6, $fn = 20);
+                translate([28.8, 0, 14.5])
+                    scale([0.8, 0.9, 1.2])
+                        sphere(r = 2.2, $fn = 20);
+            }
+        // Subtle twin scroll curls at base of each rib
+        for (s = [-1, 1])
+            rotate([0, 0, a + s * 7.5])
+                translate([35.2, 0, 5.4])
+                    scale([0.65, 1.0, 1.1])
+                        sphere(r = 2.1, $fn = 18);
+    }
+}
+
+module crown_medallion() {
+    // Subtle flat-topped seal boss at top pole (matching reference photo, 1 solid shell)
+    intersection() {
+        translate([0, 0, sphere_z])
+            sphere(r = r_outer + 1.3, $fn = sphere_fn);
+        translate([0, 0, sphere_z + r_outer - 3.0])
+            difference() {
+                cylinder(h = 5.0, r1 = 15.5, r2 = 12.5, $fn = 64);
+                translate([0, 0, 4.1])
+                    rotate_extrude(convexity = 4, $fn = 64)
+                        translate([8.8, 0])
+                            circle(r = 0.65, $fn = 16);
+            }
+    }
+}
+
+// ============================================================================
+// 2. DUAL COMPARTMENTS (Support-Minimized 45-Deg Vaulted Geometry)
+// ============================================================================
+module upper_ring_alcove_shape(expand = 0) {
+    // Open upper front-right trinket/ring alcove (inspired by reference photo)
+    // Flat horizontal ring shelf at Z = sphere_z + 11 (81 mm), vaulted 45-deg arched ceiling
+    alcove_az = -48; // Front-right (facing viewer)
+    floor_z = sphere_z + 11.0 - expand;
+    w_half = 16.5 + expand;
+
+    intersection() {
+        // Bound outer opening cleanly when expand == 0; allow outward punch when cutting
+        translate([0, 0, sphere_z])
+            sphere(r = (expand == 0) ? (r_outer + 8) : (r_outer - wall_t + expand), $fn = 64);
+
+        rotate([0, 0, alcove_az])
+            hull() {
+                // Flat shelf base from x = 15 out past shell
+                translate([15 - expand, -w_half, floor_z])
+                    cube([52 + expand, 2 * w_half, 14.0 + expand]);
+                // 45-deg arched vault ridge so alcove roof prints cleanly without supports
+                translate([17 - expand, 0, floor_z + 14.0 + w_half * 0.92])
+                    rotate([0, 90, 0])
+                        cylinder(h = 50 + expand, r = 3.5 + expand, $fn = 28);
+            }
+    }
+}
+
+module upper_ring_alcove_cutout() {
+    difference() {
+        // Carve alcove out through the outer sphere surface, keeping inner core intact
+        intersection() {
+            rotate([0, 0, -48])
+                hull() {
+                    translate([16.5, -16.2, sphere_z + 11.5])
+                        cube([55, 32.4, 13.5]);
+                    translate([18.5, 0, sphere_z + 39.5])
+                        rotate([0, 90, 0])
+                            cylinder(h = 55, r = 4.2, $fn = 32);
+                }
+            // Round the back wall concentrically inside the sphere
+            translate([0, 0, sphere_z])
+                cylinder(h = 140, r = r_outer + 5, center = true, $fn = 64);
+        }
+
+        // Subtle 2.2mm curved front retaining lip on the shelf so rings/coins stay put
+        difference() {
+            translate([0, 0, sphere_z])
+                sphere(r = r_outer + 1.0, $fn = sphere_fn);
+            translate([0, 0, sphere_z])
+                sphere(r = r_outer - 3.6, $fn = sphere_fn);
+            translate([0, 0, sphere_z + 13.8])
+                cylinder(h = 60, r = r_outer + 5, $fn = 64);
+        }
+    }
+}
+
+module secret_chamber_cutout() {
+    // Roomy lower/central secret chamber accessed through the right-side hinged round door.
+    // Uses a flat floor + 45-deg conical ceiling vault -> ZERO internal supports required!
+    r_chamber = 39.5;
+    z_floor = 34.0;
+    z_wall_top = 64.0;
+
+    difference() {
+        union() {
+            // Main cylindrical chamber with small bottom fillet bevel
+            translate([0, 0, z_floor])
+                cylinder(h = 4.0, r1 = r_chamber - 4.0, r2 = r_chamber, $fn = 72);
+            translate([0, 0, z_floor + 4.0 - eps])
+                cylinder(h = z_wall_top - (z_floor + 4.0) + 2 * eps, r = r_chamber, $fn = 72);
+            // 45-deg self-supporting conical dome vault (peaks safely at Z = 99.5 < 123.8)
+            translate([0, 0, z_wall_top])
+                cylinder(h = r_chamber - 4.0, r1 = r_chamber, r2 = 4.0, $fn = 72);
+        }
+
+        // Guarantee >= 4.5 mm solid partition wall beneath & behind the upper ring alcove
+        // anchored all the way to the chamber floor with a 45-deg sloped inner wall (zero overhang!)
+        rotate([0, 0, -48])
+            hull() {
+                translate([12.0, -21.5, sphere_z + 7.0])
+                    cube([55, 43.0, 45.0]);
+                translate([32.0, -14.0, z_floor - 1.0])
+                    cube([35, 28.0, sphere_z - 13.0 - (z_floor - 1.0) + 20.0]);
+            }
+    }
+}
+
+// ============================================================================
+// 3. CIRCULAR HINGED SIDE DOOR, COAXIAL HINGE & PULL RING
+// ============================================================================
+module doorway_and_hinge_cutouts() {
+    // 1. Through-bore into secret chamber with subtle 45-deg teardrop peak at top for clean bridging
+    rotate([0, 90, 0])
+        translate([0, 0, 28.0])
+            linear_extrude(height = door_x_step - 28.0 + eps, convexity = 4)
+                union() {
+                    circle(r = r_door_bore, $fn = 64);
+                    // Gentle pointed arch crest (-X in rotated 2D = +Z in body frame)
+                    polygon(points = [
+                        [-r_door_bore * 0.70,  r_door_bore * 0.71],
+                        [-r_door_bore * 0.70, -r_door_bore * 0.71],
+                        [-r_door_bore * 1.10,  0]
+                    ]);
+                }
+
+    // 2. Outer circular 45-deg beveled rebate counterbore where spherical door cap seats flush
+    bevel_h = r_door_cap - r_door_bore;
+    rotate([0, 90, 0]) {
+        translate([0, 0, door_x_step - door_gap])
+            cylinder(h = bevel_h + eps, r1 = r_door_bore, r2 = r_door_cap, $fn = 72);
+        translate([0, 0, door_x_step - door_gap + bevel_h])
+            cylinder(h = 12.0, r = r_door_cap, $fn = 72);
+    }
+
+    // 3. Clearance slot on rear rim for the door's center hinge knuckle & bridge arm
+    translate([door_x_back - door_gap, hinge_y - 6.0, -(knuckle_h / 2 + hinge_axial_gap)])
+        cube([12.0, 10.5, knuckle_h + 2 * hinge_axial_gap]);
+
+    // 4. Coaxial vertical 1.75mm filament pin hole through both upper & lower body hinge lugs
+    translate([hinge_x, hinge_y, 0])
+        cylinder(h = 34.0, r = r_poly(filament_pin_d + 0.12, 24), center = true, $fn = 24);
+}
+
+module body_hinge_lugs() {
+    // Upper and lower hinge barrels anchored into the sphere with 45-deg self-supporting undersides
+    lug_z_inner = knuckle_h / 2 + hinge_axial_gap;
+    lug_h = 6.6;
+
+    // Upper lug (bottom face sits above center knuckle slot; supported by door bridge or tiny tree tip,
+    // plus angled gusset into sphere body)
+    hull() {
+        translate([hinge_x, hinge_y, lug_z_inner])
+            cylinder(h = lug_h, r = r_knuckle, $fn = 28);
+        translate([hinge_x - 5.2, hinge_y - 2.2, lug_z_inner])
+            cube([3.0, 4.4, lug_h]);
+    }
+
+    // Lower lug with 45-deg tapered bottom gusset into sphere (zero overhang!)
+    hull() {
+        translate([hinge_x, hinge_y, -lug_z_inner - lug_h])
+            cylinder(h = lug_h, r = r_knuckle, $fn = 28);
+        translate([hinge_x - 5.2, hinge_y - 2.2, -lug_z_inner - lug_h])
+            cube([3.0, 4.4, lug_h]);
+        translate([hinge_x - 4.8, hinge_y - 1.5, -lug_z_inner - lug_h - 4.8])
+            cube([2.0, 3.0, 0.8]);
+    }
+}
+
+module snitch_door_local() {
+    // Designed in door-local frame (+X = outward normal).
+    // Every back surface lies strictly at x >= door_x_back (50.5 mm) so rotating [0,-90,0]
+    // places the door, hinge arm, and pull ring completely flat on Z = 0!
+    r_cap_solid = r_door_cap - door_gap;
+    r_plug_solid = r_door_bore - door_gap;
+    bevel_h = r_cap_solid - r_plug_solid;
+
+    difference() {
+        union() {
+            // A. Outer spherical cap + 45-deg beveled rebate cone (zero overhang when printed flat on Z=0!)
+            intersection() {
+                sphere(r = r_outer, $fn = sphere_fn);
+                rotate([0, 90, 0]) {
+                    translate([0, 0, door_x_step])
+                        cylinder(h = bevel_h + eps, r1 = r_plug_solid, r2 = r_cap_solid, $fn = 72);
+                    translate([0, 0, door_x_step + bevel_h])
+                        cylinder(h = 10.0, r = r_cap_solid, $fn = 72);
+                }
+            }
+
+            // B. Stepped inner circular rebate plug (flat back at x = door_x_back)
+            rotate([0, 90, 0])
+                translate([0, 0, door_x_back])
+                    cylinder(
+                        h = door_x_step - door_x_back + eps,
+                        r1 = r_plug_solid - 0.4,
+                        r2 = r_plug_solid,
+                        $fn = 72
+                    );
+
+            // C. Center Hinge Knuckle + Solid Bridge Arm (flush with x = door_x_back!)
+            hull() {
+                translate([hinge_x, hinge_y, -knuckle_h / 2])
+                    cylinder(h = knuckle_h, r = r_knuckle, $fn = 32);
+                translate([door_x_back, 14.5, -knuckle_h / 2])
+                    cube([3.2, 5.5, knuckle_h]);
+            }
+
+            // D. Connected Front Pull-Ring Eyelet Tab (overlaps 4.5mm into door body -> 1 shell!)
+            hull() {
+                translate([door_x_back, -r_plug_solid + 3.5, -2.6])
+                    cube([3.0, 4.0, 5.2]);
+                translate([door_x_back, -r_cap_solid - 3.2, 0])
+                    rotate([0, 90, 0])
+                        cylinder(h = 3.0, r = 4.2, $fn = 28);
+            }
+            translate([door_x_back, -r_cap_solid - 3.2, 0])
+                rotate([0, 90, 0])
+                    cylinder(h = 3.2, r = 4.6, $fn = 32);
+        }
+
+        // Pull-ring through-hole (vertical when door prints flat on Z = 0!)
+        translate([door_x_back - 1.0, -r_cap_solid - 3.2, 0])
+            rotate([0, 90, 0])
+                cylinder(h = 6.0, r = 2.2, $fn = 24);
+
+        // Coaxial hinge pin bore with subtle +X teardrop point for horizontal print roundness
+        translate([hinge_x, hinge_y, 0])
+            linear_extrude(height = knuckle_h + 2.0, center = true, convexity = 4)
+                union() {
+                    rp = r_poly(filament_pin_d + 0.30, 24);
+                    circle(r = rp, $fn = 24);
+                    polygon(points = [
+                        [0,  rp],
+                        [0, -rp],
+                        [rp * 1.28, 0]
+                    ]);
+                }
+
+        // Continuation of Snitch equatorial seam grooves across the outer door face
+        rotate([0, 0, -door_az])
+            snitch_seam_grooves();
+    }
+}
+
+// ============================================================================
+// 4. FAST AXISYMMETRIC SEAMS & RAISED WIZARDING SCROLLWORK
+// ============================================================================
+module snitch_seam_grooves() {
+    // Replaces expensive 3D sphere-shell intersections with instant rotate_extrude rings!
+    groove_d = 0.9;
+    groove_w = 1.3;
+
+    // Twin equatorial bands
+    rotate([0, 4, 0])
+        for (z_off = [-4.2, 4.2]) {
+            r_at_z = sqrt(r_outer * r_outer - z_off * z_off);
+            translate([0, 0, z_off])
+                rotate_extrude(convexity = 4, $fn = sphere_fn)
+                    translate([r_at_z - groove_d, -groove_w / 2])
+                        square([groove_d + 2.5, groove_w]);
+        }
+
+    // Front & rear circular meridian medallions
+    r_med = 31.0;
+    y_med = sqrt(r_outer * r_outer - r_med * r_med);
+    for (s = [-1, 1])
+        rotate([90, 0, 8])
+            translate([0, 0, s * y_med - 1.5])
+                rotate_extrude(convexity = 4, $fn = 80)
+                    translate([r_med - groove_w / 2, 0])
+                        square([groove_w, 3.0]);
+}
+
+module scroll_spiral_2d(turns = 1.65, r_start = 3.5, r_end = 15.5, w = 1.5, dir = 1) {
+    steps = 26;
+    for (i = [0 : steps - 1]) {
+        t1 = i / steps;
+        t2 = (i + 1) / steps;
+        a1 = dir * t1 * turns * 360;
+        a2 = dir * t2 * turns * 360;
+        rad1 = r_start + (r_end - r_start) * t1;
+        rad2 = r_start + (r_end - r_start) * t2;
+        hull() {
+            translate([rad1 * cos(a1), rad1 * sin(a1)]) circle(d = w, $fn = 12);
+            translate([rad2 * cos(a2), rad2 * sin(a2)]) circle(d = w, $fn = 12);
+        }
+    }
+}
+
+module snitch_raised_scrollwork() {
+    // Projects crisp 0.75mm proud golden spiral filigree swirls onto the front-left & lower cheeks
+    intersection() {
+        difference() {
+            sphere(r = r_outer + 0.75, $fn = sphere_fn);
+            sphere(r = r_outer - 0.8, $fn = sphere_fn);
+        }
+        union() {
+            // Upper front-left spiral medallion (balances the upper front-right ring alcove, like photo)
+            rotate([0, 0, -132])
+                rotate([0, 62, 0])
+                    linear_extrude(height = r_outer + 3, convexity = 6)
+                        scroll_spiral_2d(turns = 1.75, r_start = 3.0, r_end = 15.0, w = 1.6, dir = 1);
+
+            // Lower front-right cheek curl (beside doorway, visible in reference photo)
+            rotate([0, 0, -24])
+                rotate([0, 108, 0])
+                    linear_extrude(height = r_outer + 3, convexity = 6)
+                        scroll_spiral_2d(turns = 1.45, r_start = 2.5, r_end = 9.5, w = 1.5, dir = -1);
+
+            // Lower front-left cheek curl
+            rotate([0, 0, -156])
+                rotate([0, 108, 0])
+                    linear_extrude(height = r_outer + 3, convexity = 6)
+                        scroll_spiral_2d(turns = 1.45, r_start = 2.5, r_end = 9.5, w = 1.5, dir = 1);
+        }
+    }
+}
+
+// ============================================================================
+// 5. SCULPTED WING SOCKETS & FAST 2D-GROUPED FILIGREE FEATHER WINGS
+// ============================================================================
+module wing_world_transform(side = 1) {
+    // Upper-back-side shoulder mount angled upward 46 deg so boss & socket print cleanly!
+    translate([side * (r_outer - 6.5), 6.0, sphere_z + 22.0])
+        rotate([0, 0, side * 12])
+            rotate([0, -side * 38, 0])
+                children();
+}
+
+module wing_boss(side = 1) {
+    intersection() {
+        translate([0, 0, sphere_z])
+            sphere(r = r_outer + 9.0, $fn = 64);
+        wing_world_transform(side = side)
+            hull() {
+                translate([-side * 8.0, 0, -3.0])
+                    scale([1.0, 1.25, 0.9])
+                        sphere(r = 8.2, $fn = 28);
+                translate([side * 5.2, 0, 0])
+                    rotate([0, side * 90, 0])
+                        cylinder(h = 2.0, r = 6.8, center = true, $fn = 28);
+            }
+    }
+}
+
+module wing_socket_cutout(side = 1) {
+    // Blind mortise (8.2mm deep) that stays inside shoulder boss + shell without piercing chamber
+    wing_world_transform(side = side)
+        translate([side * (6.2 - socket_depth / 2), 0, 0])
+            cube([socket_depth + 2.2, socket_h, socket_w], center = true);
+}
+
+module snitch_wing(mirror_wing = false) {
+    // Flat-printable on Z = 0 (zero supports).
+    // All shapes of equal thickness are unioned in 2D BEFORE extrusion -> renders in ~0.08s!
+    peg_w = socket_w - 2 * wing_peg_clearance;
+    peg_h = socket_h - 2 * wing_peg_clearance;
+    peg_l = socket_depth - 0.5;
+    num_feathers = 12;
+
+    mirror([mirror_wing ? 1 : 0, 0, 0])
+    union() {
+        // Layer 1 (h = peg_h ~ 3.2 mm): Chamfered mounting tenon + swept leading-edge main spar
+        linear_extrude(height = peg_h, convexity = 6) {
+            // Chamfered mounting tenon
+            hull() {
+                translate([-peg_l + 1.2, 0])
+                    square([1.0, peg_w - 1.4], center = true);
+                translate([-peg_l + 2.6, 0])
+                    square([1.0, peg_w], center = true);
+                translate([3.5, 0])
+                    square([1.0, peg_w * 0.85], center = true);
+            }
+            // Swept leading-edge spar
+            for (i = [0 : 21]) {
+                t1 = i / 22;
+                t2 = (i + 1) / 22;
+                hull() {
+                    translate(spar_pt(t1)) circle(r = 3.3 * (1 - 0.68 * t1), $fn = 20);
+                    translate(spar_pt(t2)) circle(r = 3.3 * (1 - 0.68 * t2), $fn = 20);
+                }
+            }
+        }
+
+        // Layer 2 (h = 2.4 mm): Inner lacy filigree arch & spiral scrollwork (like reference wings)
+        linear_extrude(height = 2.4, convexity = 6) {
+            for (i = [0 : 13]) {
+                t1 = i / 14;
+                t2 = (i + 1) / 14;
+                hull() {
+                    translate(inner_arch_pt(t1)) circle(r = 1.55 * (1 - 0.30 * t1), $fn = 16);
+                    translate(inner_arch_pt(t2)) circle(r = 1.55 * (1 - 0.30 * t2), $fn = 16);
+                }
+            }
+            // Filigree struts & spiral curls bridging spar to inner arch
+            for (v = [0.18, 0.38, 0.58, 0.78, 0.94]) {
+                p_top = spar_pt(v * 0.52);
+                p_bot = inner_arch_pt(v);
+                p_mid = [(p_top[0] + p_bot[0]) / 2 + 2.2, (p_top[1] + p_bot[1]) / 2];
+                hull() {
+                    translate(p_top) circle(r = 0.95, $fn = 14);
+                    translate(p_mid) circle(r = 0.85, $fn = 14);
+                }
+                hull() {
+                    translate(p_mid) circle(r = 0.85, $fn = 14);
+                    translate(p_bot) circle(r = 0.95, $fn = 14);
+                }
+                // Delicate filigree curl ring inside lattice
+                translate([p_mid[0] - 1.6, p_mid[1] + 0.6])
+                    difference() {
+                        circle(r = 2.6 * (1 - 0.25 * v), $fn = 20);
+                        circle(r = 1.2 * (1 - 0.25 * v), $fn = 18);
+                    }
+            }
+        }
+
+        // Layer 3 (h = 2.1 mm): Primary overlapping feather blades (even indices — 1 extruded 2D union!)
+        linear_extrude(height = 2.1, convexity = 6)
+            for (f = [0 : 2 : num_feathers - 1])
+                feather_blade_2d(f, num_feathers);
+
+        // Layer 4 (h = 1.5 mm): Secondary overlapping feather blades (odd indices — 1 extruded 2D union!)
+        linear_extrude(height = 1.5, convexity = 6)
+            for (f = [1 : 2 : num_feathers - 1])
+                feather_blade_2d(f, num_feathers);
+    }
+}
+
+module feather_blade_2d(f, total) {
+    u = f / (total - 1);
+    root_pos = (u < 0.35) ? inner_arch_pt(0.30 + u * 1.8) : spar_pt(0.28 + 0.68 * u);
+    feather_len = 34 * sin(24 + u * 128) + 13;
+    feather_angle = -36 + u * 20;
+
+    translate(root_pos)
+        rotate([0, 0, feather_angle])
+            hull() {
+                circle(r = 2.3, $fn = 16);
+                translate([feather_len * 0.48, -1.4])
+                    circle(r = 2.9 * (1 - 0.32 * u), $fn = 16);
+                translate([feather_len, -3.2])
+                    circle(r = 0.75, $fn = 14);
+            }
+}
+
+function spar_pt(t) = [t * 112, 24 * sin(t * 112) + 8 * t * t];
+function inner_arch_pt(t) = [4 + t * 48, -9 * sin(t * 150) + 4 * t];

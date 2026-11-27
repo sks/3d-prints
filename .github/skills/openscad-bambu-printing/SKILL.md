@@ -1,0 +1,81 @@
+---
+name: openscad-bambu-printing
+description: Standards and verification workflow for designing fast-rendering, manifold, 3D-printable OpenSCAD (.scad) models, exporting STL/3MF plates, and minimizing supports for Bambu Lab printers (Bambu Studio). Load whenever creating, editing, reviewing, or slicing OpenSCAD / 3D print files.
+---
+
+# OpenSCAD & Bambu Lab 3D Printing Standards
+
+Follow these engineering, performance, and Design-for-Manufacturability (DFM) standards whenever writing or modifying `.scad` models for FDM 3D printing.
+
+## 1. File Architecture & Print-Ready Part Routing
+
+1. **Customizer Export Router**: Every multi-part `.scad` file must expose a top-level `part` selector with OpenSCAD Customizer metadata:
+   ```openscad
+   /* [Export Settings] */
+   part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
+   ```
+2. **Assembly vs. Print Orientation**:
+   - `part == "assembly"` displays all parts in their assembled/posed positions with `color()` hints for visual inspection only. Never slice an `"assembly"` export directly unless it is an intentional print-in-place mechanism.
+   - **Every printable `part` option must render in its exact print orientation**, resting flat on the `Z = 0` plane (`min_z == 0.0 mm`) with a stable first-layer footprint.
+3. **Single Connected Shell**: Each printable part must produce **1 connected mesh shell** (unless intentionally print-in-place with `>= 0.35 mm` clearance everywhere). Floating details (rings, lugs, trim) must overlap the parent solid by at least `0.4 mm`.
+
+## 2. OpenSCAD Rendering Performance (Manifold Engine)
+
+1. **Preview-Aware Tessellation**: Never set a high unconditional global `$fn` (e.g. `$fn = 96`), which explodes triangle counts on small fillets/pins. Use `$fa` and `$fs` gated on `$preview`:
+   ```openscad
+   $fa = $preview ? 8 : 3;
+   $fs = $preview ? 1.0 : 0.35;
+   ```
+   Override `$fn` locally only on large hero spheres/cylinders or circumscribed bolt/pin holes.
+2. **2D-First Booleans**:
+   - Combine shapes of the same thickness in 2D before calling `linear_extrude(height = ..., convexity = 6)`. Never put `linear_extrude()` inside a `for` loop when children share heights.
+   - Use 2D `offset(r = ...)` + `linear_extrude()` or direct dimension math instead of 3D `minkowski()`. Reserve 3D `minkowski()` only when no analytic or 2D alternative exists, and keep the kernel `$fn <= 12`.
+3. **Axisymmetric Grooves & Rings**: Cut equatorial bands, circular medallions, lips, and O-ring grooves with `rotate_extrude(convexity = 6)` of simple 2D polygons rather than intersecting thin 3D `difference() { sphere(); sphere(); }` shells.
+4. **Zero Coplanar Faces**: Always extend subtracted cutters by `eps = 0.02` past the target surface to prevent `$preview` z-fighting and non-manifold zero-thickness skins.
+
+## 3. Bambu Lab FDM Design Rules (`0.4 mm` Nozzle Default)
+
+1. **Build Volume**: Default target is **Bambu Lab P1S / P1P / X1C / A1 (`256 x 256 x 256 mm`)** (keep parts `<= 250 mm` to leave brim/skirt margin; `<= 175 mm` if targeting A1 Mini).
+2. **Overhangs & Support Minimization**:
+   - Keep external overhangs `<= 45 deg` from vertical (`<= 55 deg` for short `< 3 mm` chamfers).
+   - **Spheres on Pedestals**: Flare pedestal collars upward to meet a sphere at `>= 42-45 deg` from horizontal so the steep bottom polar overhang is absorbed into the stand—avoiding external supports on visible Silk/PLA surfaces.
+   - **Internal Cavities**: Roof enclosed chambers with a `45 deg` conical vault or pointed dome instead of a flat ceiling or shallow sphere cap so interiors print **without internal supports**.
+   - **Horizontal Openings & Pin Holes**: Add a `45 deg` teardrop peak to small horizontal bores (`>= 4 mm`) and bevel/arch the top of side doorways so bridging/tree-support contact is minimal.
+3. **Wall & Detail Minimums**:
+   - Structural walls: `>= 1.6 mm` (`4` wall loops); light decorative walls/wings: `>= 1.2 mm` (`3` wall loops).
+   - Engraved seams / raised scrollwork: `>= 0.7 mm` wide and `0.6-1.0 mm` deep/proud (cleanly resolved with Bambu Studio's **Arachne** wall generator).
+4. **Calibrated Bambu Clearances (PLA / Silk PLA / PETG)**:
+   - Press fit (permanent peg): `0.12 mm` per side
+   - Snug tenon / socket (glue-optional): `0.18-0.20 mm` per side + `0.6 mm` lead-in chamfer on tenon tip
+   - Hinged door / lid radial perimeter gap: `0.35-0.40 mm`
+   - Axial hinge knuckle gap: `0.30-0.35 mm`
+   - Raw `1.75 mm` filament hinge pin: use polyhole compensation `r_poly(r, n) = r / cos(180 / n)`:
+     - Free-spinning center knuckle bore: `d = 2.05 mm`
+     - Friction-retaining outer lug bore: `d = 1.85 mm`
+
+## 4. Bambu Studio Slicer Recommendations
+
+- **Silk PLA (Gold / Silver)**: Slow outer wall speed to `50-60 mm/s` for consistent metallic gloss; enable **Arachne** wall generator and **Variable Layer Height** near curved sphere poles.
+- **Supports**: Prefer `Tree (auto)` with **On build plate only** enabled whenever internal cavities use self-supporting `45 deg` vaults.
+
+## 5. Mandatory Verification Workflow (MCP + Script + Vision)
+
+Never declare a `.scad` design "3D-printer ready" from code reading alone. Run this check loop:
+
+1. **Automated Geometry & Printability Audit**:
+   - Run the bundled validator (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
+     ```bash
+     python3 .github/skills/openscad-bambu-printing/scripts/verify_scad.py <model.scad> \
+       --bed 256,256,256 \
+       --render-dir /tmp/scad_check \
+       --pack-3mf <model_plate.3mf>
+     ```
+   - Confirm for **every** printable part:
+     - `Status: NoError` (watertight manifold, zero self-intersections, zero OpenSCAD warnings).
+     - `shells == 1` (no floating detached geometry).
+     - `min_z` within `[-0.02, +0.02] mm` and `bed_verts > 0`.
+     - Dimensions fit inside the printer build volume.
+2. **Visual Multi-Angle & Cross-Section Inspection**:
+   - View the generated `iso`, `front`, `back_right`, and `section` PNGs using vision tools (`view` or `openscad-mcp` `render`).
+   - Verify cavities do not punch through outer walls, hinges align coaxially, and decorative details sit cleanly on surfaces.
+   - Clean up temporary `/tmp/scad_check` images once verified.

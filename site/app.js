@@ -1,0 +1,878 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const MATERIALS = {
+  gold: { color: 0xd4af37, metalness: 0.58, roughness: 0.27, name: "Gold Silk PLA" },
+  silver: { color: 0xdce2ea, metalness: 0.62, roughness: 0.25, name: "Silver Silk PLA" },
+  teal: { color: 0x2dd4bf, metalness: 0.14, roughness: 0.42, name: "Engineering Teal PLA" },
+  charcoal: { color: 0x475569, metalness: 0.08, roughness: 0.62, name: "Bambu Matte Charcoal" },
+  terracotta: { color: 0xe07a5f, metalness: 0.1, roughness: 0.52, name: "Terracotta Matte PLA" },
+};
+
+const state = {
+  catalog: null,
+  activeModel: null,
+  activeVariant: null,
+  activeTab: "viewer",
+  activeMaterial: "gold",
+  isOrtho: false,
+  modelBounds: { size: new THREE.Vector3(80, 80, 80), maxDim: 100, heightY: 80 },
+};
+
+// Three.js objects
+let renderer, scene, perspCamera, orthoCamera, activeCamera, controls;
+let stlLoader;
+let bedGroup, meshGroup, currentMesh, bboxHelper;
+let clipPlane;
+let cameraTween = null;
+
+const dom = {
+  headerStats: document.getElementById("headerStats"),
+  repoLink: document.getElementById("repoLink"),
+  localStlInput: document.getElementById("localStlInput"),
+  modelCountBadge: document.getElementById("modelCountBadge"),
+  modelSearch: document.getElementById("modelSearch"),
+  modelList: document.getElementById("modelList"),
+  activeModelTitle: document.getElementById("activeModelTitle"),
+  activeModelPath: document.getElementById("activeModelPath"),
+  activeModelUpdated: document.getElementById("activeModelUpdated"),
+  activeModelDesc: document.getElementById("activeModelDesc"),
+  downloadActions: document.getElementById("downloadActions"),
+  variantBar: document.getElementById("variantBar"),
+  pngCountBadge: document.getElementById("pngCountBadge"),
+  viewerShell: document.getElementById("viewerShell"),
+  canvasContainer: document.getElementById("canvasContainer"),
+  viewerLoading: document.getElementById("viewerLoading"),
+  hudSpecs: document.getElementById("hudSpecs"),
+  opticalBar: document.getElementById("opticalBar"),
+  orthoToggleBtn: document.getElementById("orthoToggleBtn"),
+  materialSwatches: document.getElementById("materialSwatches"),
+  toggleBed: document.getElementById("toggleBed"),
+  toggleBbox: document.getElementById("toggleBbox"),
+  toggleWireframe: document.getElementById("toggleWireframe"),
+  toggleAutorotate: document.getElementById("toggleAutorotate"),
+  sectionSlider: document.getElementById("sectionSlider"),
+  sectionValue: document.getElementById("sectionValue"),
+  pngFilmstrip: document.getElementById("pngFilmstrip"),
+  openAllPngsBtn: document.getElementById("openAllPngsBtn"),
+  opticalPairShowcase: document.getElementById("opticalPairShowcase"),
+  pngGalleryGrid: document.getElementById("pngGalleryGrid"),
+  dfmMetricsPanel: document.getElementById("dfmMetricsPanel"),
+  dfmNotesPanel: document.getElementById("dfmNotesPanel"),
+  customizerPanel: document.getElementById("customizerPanel"),
+  sourceCodeFilename: document.getElementById("sourceCodeFilename"),
+  scadCodeBlock: document.getElementById("scadCodeBlock"),
+  copyScadBtn: document.getElementById("copyScadBtn"),
+  lightboxDialog: document.getElementById("lightboxDialog"),
+  lightboxImg: document.getElementById("lightboxImg"),
+  lightboxCaption: document.getElementById("lightboxCaption"),
+  lightboxClose: document.getElementById("lightboxClose"),
+};
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function initThreeViewer(bedSizeMm = [256, 256, 256]) {
+  const width = dom.canvasContainer.clientWidth || 900;
+  const height = dom.canvasContainer.clientHeight || 540;
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.localClippingEnabled = true;
+  dom.canvasContainer.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+
+  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.55);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  keyLight.position.set(160, 260, 180);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+  rimLight.position.set(-180, 140, -160);
+  scene.add(rimLight);
+
+  perspCamera = new THREE.PerspectiveCamera(38, width / height, 0.5, 4000);
+  perspCamera.position.set(170, 135, 170);
+
+  const frustum = 180;
+  const aspect = width / height;
+  orthoCamera = new THREE.OrthographicCamera(
+    (-frustum * aspect) / 2,
+    (frustum * aspect) / 2,
+    frustum / 2,
+    -frustum / 2,
+    -2000,
+    4000
+  );
+  orthoCamera.position.copy(perspCamera.position);
+
+  activeCamera = perspCamera;
+
+  controls = new OrbitControls(activeCamera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.target.set(0, 35, 0);
+  controls.maxDistance = 1500;
+  controls.minDistance = 12;
+
+  clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+
+  bedGroup = createBambuBuildPlate(bedSizeMm[0] || 256, bedSizeMm[1] || 256);
+  scene.add(bedGroup);
+
+  meshGroup = new THREE.Group();
+  scene.add(meshGroup);
+
+  stlLoader = new STLLoader();
+
+  const resizeObserver = new ResizeObserver(() => onResize());
+  resizeObserver.observe(dom.canvasContainer);
+
+  renderer.setAnimationLoop(() => {
+    if (cameraTween) {
+      const t = Math.min(1, (performance.now() - cameraTween.start) / cameraTween.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      activeCamera.position.lerpVectors(cameraTween.fromPos, cameraTween.toPos, ease);
+      controls.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, ease);
+      if (activeCamera.isOrthographicCamera && cameraTween.toZoom) {
+        activeCamera.zoom = THREE.MathUtils.lerp(cameraTween.fromZoom, cameraTween.toZoom, ease);
+        activeCamera.updateProjectionMatrix();
+      }
+      if (t >= 1) cameraTween = null;
+    }
+    controls.update();
+    renderer.render(scene, activeCamera);
+  });
+}
+
+function createBambuBuildPlate(bedX = 256, bedY = 256) {
+  const group = new THREE.Group();
+
+  // Textured PEI plate surface slightly below Y=0 to prevent z-fighting with Z=0 bottom faces
+  const plateGeo = new THREE.BoxGeometry(bedX, 1.4, bedY);
+  const plateMat = new THREE.MeshStandardMaterial({
+    color: 0x161e2e,
+    roughness: 0.85,
+    metalness: 0.15,
+  });
+  const plate = new THREE.Mesh(plateGeo, plateMat);
+  plate.position.set(0, -0.75, 0);
+  group.add(plate);
+
+  // Front alignment lip (+Z in Three.js == -Y front edge in OpenSCAD)
+  const tabGeo = new THREE.BoxGeometry(64, 1.4, 10);
+  const tab = new THREE.Mesh(tabGeo, plateMat);
+  tab.position.set(0, -0.75, bedY / 2 + 5);
+  group.add(tab);
+
+  const grid = new THREE.GridHelper(bedX, 16, 0x2dd4bf, 0x26354d);
+  grid.position.y = -0.03;
+  if (Array.isArray(grid.material)) {
+    grid.material.forEach((m) => {
+      m.transparent = true;
+      m.opacity = 0.45;
+    });
+  } else {
+    grid.material.transparent = true;
+    grid.material.opacity = 0.45;
+  }
+  group.add(grid);
+
+  // OpenSCAD CAD Axis Triad at front-left corner of plate: +X Red (right), +Y Green (back -> -Z), +Z Blue (up -> +Y)
+  const origin = new THREE.Vector3(-bedX / 2 + 8, 0.2, bedY / 2 - 8);
+  const axisLen = 22;
+  group.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), origin, axisLen, 0xef4444, 4, 2.5));
+  group.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), origin, axisLen, 0x22c55e, 4, 2.5));
+  group.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), origin, axisLen, 0x3b82f6, 4, 2.5));
+
+  return group;
+}
+
+function onResize() {
+  if (!renderer || !dom.canvasContainer) return;
+  const w = dom.canvasContainer.clientWidth;
+  const h = dom.canvasContainer.clientHeight;
+  if (w === 0 || h === 0) return;
+
+  renderer.setSize(w, h);
+  perspCamera.aspect = w / h;
+  perspCamera.updateProjectionMatrix();
+
+  const frustum = Math.max(state.modelBounds.maxDim * 1.65, 90);
+  const aspect = w / h;
+  orthoCamera.left = (-frustum * aspect) / 2;
+  orthoCamera.right = (frustum * aspect) / 2;
+  orthoCamera.top = frustum / 2;
+  orthoCamera.bottom = -frustum / 2;
+  orthoCamera.updateProjectionMatrix();
+}
+
+function setProjectionMode(useOrtho) {
+  if (state.isOrtho === useOrtho) return;
+  const prevCam = activeCamera;
+  state.isOrtho = useOrtho;
+  activeCamera = useOrtho ? orthoCamera : perspCamera;
+  activeCamera.position.copy(prevCam.position);
+  activeCamera.up.set(0, 1, 0);
+
+  if (useOrtho) {
+    onResize();
+    orthoCamera.zoom = 1.0;
+    orthoCamera.updateProjectionMatrix();
+  }
+
+  controls.object = activeCamera;
+  controls.update();
+  dom.orthoToggleBtn.classList.toggle("active", useOrtho);
+}
+
+function buildMeshMaterial() {
+  const preset = MATERIALS[state.activeMaterial] || MATERIALS.teal;
+  const pct = Number(dom.sectionSlider.value);
+  return new THREE.MeshStandardMaterial({
+    color: preset.color,
+    metalness: preset.metalness,
+    roughness: preset.roughness,
+    wireframe: dom.toggleWireframe.checked,
+    side: pct < 100 ? THREE.DoubleSide : THREE.FrontSide,
+    clippingPlanes: pct < 100 ? [clipPlane] : [],
+    clipShadows: true,
+  });
+}
+
+function applyGeometryToScene(geometry, labelMeta = null) {
+  if (currentMesh) {
+    meshGroup.remove(currentMesh);
+    currentMesh.geometry.dispose();
+    currentMesh.material.dispose();
+    currentMesh = null;
+  }
+  if (bboxHelper) {
+    scene.remove(bboxHelper);
+    bboxHelper.dispose?.();
+    bboxHelper = null;
+  }
+
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+
+  // Rotate from OpenSCAD Z-up (X right, Y back, Z up) to Three.js Y-up (X right, Y up, Z front = -Y_scad)
+  // Proper right-handed rotation Rx(-90 deg): (x, y, z) -> (x, z, -y); preserves winding & text orientation!
+  geometry.rotateX(-Math.PI / 2);
+  geometry.computeBoundingBox();
+
+  const box = geometry.boundingBox;
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+
+  // Center X/Z horizontally on build plate; keep exact Z=0 bed contact (lift only if min_y < -0.05)
+  const liftY = box.min.y < -0.05 ? -box.min.y : 0;
+  geometry.translate(-center.x, liftY, -center.z);
+  geometry.computeBoundingBox();
+
+  const finalBox = geometry.boundingBox;
+  finalBox.getSize(size);
+  const maxDim = Math.max(size.x, size.y, size.z, 10);
+  state.modelBounds = { size, maxDim, heightY: finalBox.max.y };
+
+  currentMesh = new THREE.Mesh(geometry, buildMeshMaterial());
+  meshGroup.add(currentMesh);
+
+  bboxHelper = new THREE.Box3Helper(finalBox, 0x2dd4bf);
+  bboxHelper.visible = dom.toggleBbox.checked;
+  scene.add(bboxHelper);
+
+  updateClippingPlane();
+  onResize();
+  flyCameraTo("iso", { immediate: false });
+
+  if (labelMeta) {
+    const triCount = Math.round(geometry.attributes.position.count / 3);
+    renderHudSpecs({
+      size_mm: [size.x, size.z, size.y],
+      tris: triCount,
+      customLabel: labelMeta,
+    });
+  }
+}
+
+function loadVariantMesh(variant) {
+  if (!variant?.stl_url) {
+    dom.viewerLoading.textContent = "No 3D STL mesh available for this variant.";
+    dom.viewerLoading.classList.remove("hidden");
+    return;
+  }
+
+  dom.viewerLoading.textContent = "Loading 3D mesh…";
+  dom.viewerLoading.classList.remove("hidden");
+
+  stlLoader.load(
+    variant.stl_url,
+    (geometry) => {
+      dom.viewerLoading.classList.add("hidden");
+      applyGeometryToScene(geometry);
+      renderHudSpecs(variant.metrics, variant.validation, variant.is_assembly);
+    },
+    undefined,
+    (err) => {
+      console.error("Failed to load STL:", err);
+      dom.viewerLoading.textContent = "Could not load STL mesh.";
+    }
+  );
+}
+
+function flyCameraTo(preset, opts = {}) {
+  const { size, maxDim } = state.modelBounds;
+  const target = new THREE.Vector3(0, Math.max(size.y * 0.42, 6), 0);
+  const dist = Math.max(maxDim * 1.95, 55);
+
+  let offset = new THREE.Vector3(dist * 0.72, dist * 0.56, dist * 0.72);
+  if (preset === "front") offset.set(0, dist * 0.14, dist * 1.2);
+  else if (preset === "back") offset.set(0, dist * 0.14, -dist * 1.2);
+  else if (preset === "right") offset.set(dist * 1.2, dist * 0.14, 0);
+  else if (preset === "left") offset.set(-dist * 1.2, dist * 0.14, 0);
+  else if (preset === "top") offset.set(0, dist * 1.35, 0.01);
+  else if (preset === "bottom") offset.set(0, -dist * 1.35, 0.01);
+  else if (typeof preset === "object" && preset !== null) {
+    // OpenSCAD azimuth: 0 = front (+Z in Three), +45 = front-right (+X, +Z), 180 = back (-Z)
+    const az = THREE.MathUtils.degToRad(preset.azimuth_deg ?? 0);
+    const el = THREE.MathUtils.degToRad(preset.elevation_deg ?? 35);
+    const horiz = dist * 1.22 * Math.cos(el);
+    offset.set(horiz * Math.sin(az), dist * 1.22 * Math.sin(el), horiz * Math.cos(az));
+    if (typeof preset.orthographic === "boolean") {
+      setProjectionMode(preset.orthographic);
+    }
+  }
+
+  const toPos = target.clone().add(offset);
+  if (opts.immediate) {
+    activeCamera.position.copy(toPos);
+    controls.target.copy(target);
+    controls.update();
+    return;
+  }
+
+  cameraTween = {
+    start: performance.now(),
+    duration: 420,
+    fromPos: activeCamera.position.clone(),
+    toPos,
+    fromTarget: controls.target.clone(),
+    toTarget: target,
+    fromZoom: activeCamera.zoom,
+    toZoom: 1.05,
+  };
+}
+
+function updateClippingPlane() {
+  const pct = Number(dom.sectionSlider.value);
+  dom.sectionValue.textContent = `${pct}%`;
+  const cutY = (pct / 100) * Math.max(state.modelBounds.heightY, 1) + 0.05;
+  clipPlane.constant = cutY;
+  if (currentMesh) {
+    currentMesh.material.dispose();
+    currentMesh.material = buildMeshMaterial();
+  }
+}
+
+function renderHudSpecs(metrics, validation = null, isAssembly = false) {
+  if (!metrics) {
+    dom.hudSpecs.innerHTML = "";
+    return;
+  }
+  const [sx, sy, sz] = metrics.size_mm || [0, 0, 0];
+  const tris = (metrics.tris || 0).toLocaleString();
+  let statusChip = "";
+  if (metrics.customLabel) {
+    statusChip = `<div class="hud-chip">Local File: <strong>${escapeHtml(metrics.customLabel)}</strong></div>`;
+  } else if (isAssembly) {
+    statusChip = `<div class="hud-chip">Mode: <strong>Posed Visual Assembly</strong></div>`;
+  } else if (validation) {
+    const label = validation.dfm_ok ? "Watertight · Z=0 Print-Ready" : "Manifold OK · Check DFM Notes";
+    statusChip = `<div class="hud-chip">DFM: <strong>${label}</strong></div>`;
+  }
+
+  dom.hudSpecs.innerHTML = `
+    <div class="hud-chip">Size: <strong>${sx.toFixed(1)} × ${sy.toFixed(1)} × ${sz.toFixed(1)} mm</strong></div>
+    <div class="hud-chip">Mesh: <strong>${tris} tris</strong></div>
+    ${statusChip}
+  `;
+}
+
+function renderSidebar(filterText = "") {
+  const q = filterText.trim().toLowerCase();
+  const models = state.catalog.models.filter((m) => {
+    if (!q) return true;
+    return (
+      m.title.toLowerCase().includes(q) ||
+      m.source_path.toLowerCase().includes(q) ||
+      m.variants.some((v) => v.label.toLowerCase().includes(q))
+    );
+  });
+
+  dom.modelCountBadge.textContent = String(models.length);
+  dom.modelList.innerHTML = models
+    .map((m) => {
+      const active = state.activeModel?.id === m.id ? "active" : "";
+      const thumb = m.hero_png
+        ? `<img class="model-thumb" src="${escapeHtml(m.hero_png)}" alt="${escapeHtml(m.title)}" loading="lazy" />`
+        : `<div class="model-thumb"></div>`;
+      const dfmBadge = m.dfm_ready
+        ? `<span class="pill-ok">Print-Ready</span>`
+        : `<span class="pill-warn">DFM Advisory</span>`;
+      return `
+        <button class="model-card ${active}" data-model-id="${escapeHtml(m.id)}" role="listitem">
+          ${thumb}
+          <div>
+            <h3 class="model-card-title">${escapeHtml(m.title)}</h3>
+            <div class="model-card-sub">${escapeHtml(m.source_path)}</div>
+            <div class="model-card-tags">
+              ${dfmBadge}
+              <span class="pill-neutral">${m.variants.length} view${m.variants.length === 1 ? "" : "s"}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  dom.modelList.querySelectorAll(".model-card").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const model = state.catalog.models.find((x) => x.id === btn.dataset.modelId);
+      if (model) selectModel(model);
+    });
+  });
+}
+
+function selectModel(model, preferredVariantId = null) {
+  state.activeModel = model;
+  const variant =
+    model.variants.find((v) => v.id === preferredVariantId) || model.variants[0] || null;
+  renderSidebar(dom.modelSearch.value);
+
+  dom.activeModelTitle.textContent = model.title;
+  dom.activeModelPath.textContent = model.source_path;
+  if (model.updated_iso) {
+    const dateStr = new Date(model.updated_iso).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+    const sha = model.commit_sha ? ` · ${model.commit_sha}` : "";
+    dom.activeModelUpdated.textContent = `Updated ${dateStr}${sha}`;
+  } else {
+    dom.activeModelUpdated.textContent = "";
+  }
+  dom.activeModelDesc.textContent = model.description || "";
+
+  dom.sourceCodeFilename.textContent = model.source_path;
+  dom.scadCodeBlock.textContent = model.scad_code || "// Source unavailable";
+  renderCustomizerParams(model.customizer_params || []);
+
+  if (variant) {
+    selectVariant(variant);
+  }
+}
+
+function selectVariant(variant) {
+  state.activeVariant = variant;
+  setActiveMaterial(variant.material || "teal", { rebuildMesh: false });
+
+  // Reset cross-section slider when switching parts
+  dom.sectionSlider.value = "100";
+  dom.sectionValue.textContent = "100%";
+  setProjectionMode(false);
+
+  // Render variant pills
+  dom.variantBar.innerHTML = state.activeModel.variants
+    .map((v) => {
+      const cls = v.id === variant.id ? "variant-pill active" : "variant-pill";
+      return `<button class="${cls}" data-variant-id="${escapeHtml(v.id)}">${escapeHtml(v.label)}</button>`;
+    })
+    .join("");
+
+  dom.variantBar.querySelectorAll(".variant-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const found = state.activeModel.variants.find((v) => v.id === btn.dataset.variantId);
+      if (found) selectVariant(found);
+    });
+  });
+
+  // Render download buttons
+  const dl = [];
+  if (state.activeModel.scad_url) {
+    dl.push(
+      `<a class="btn btn-secondary" href="${escapeHtml(state.activeModel.scad_url)}" download>↓ .SCAD</a>`
+    );
+  }
+  if (variant.stl_url) {
+    const kb = variant.stl_size_kb ? ` (${variant.stl_size_kb} KB)` : "";
+    dl.push(
+      `<a class="btn btn-primary" href="${escapeHtml(variant.stl_url)}" download>↓ .STL${escapeHtml(kb)}</a>`
+    );
+  }
+  if (variant.threemf_url) {
+    dl.push(
+      `<a class="btn btn-secondary" href="${escapeHtml(variant.threemf_url)}" download>↓ .3MF</a>`
+    );
+  }
+  dom.downloadActions.innerHTML = dl.join("");
+
+  // Optical Ambigram camera buttons in 3D viewer
+  const presets = variant.optical_presets || [];
+  if (presets.length > 0) {
+    dom.opticalBar.classList.remove("hidden");
+    dom.opticalBar.innerHTML = presets
+      .map(
+        (p, idx) =>
+          `<button class="cam-btn" data-opt-idx="${idx}" title="Snap 3D camera to optical reading angle">${escapeHtml(p.label)}</button>`
+      )
+      .join("");
+    dom.opticalBar.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = presets[Number(btn.dataset.optIdx)];
+        if (preset) flyCameraTo(preset);
+      });
+    });
+  } else {
+    dom.opticalBar.classList.add("hidden");
+    dom.opticalBar.innerHTML = "";
+  }
+
+  // Update PNG filmstrip + gallery + DFM metrics
+  renderPngViews(variant);
+  renderDfmSpecs(variant);
+  loadVariantMesh(variant);
+  syncUrlHash();
+}
+
+function renderPngViews(variant) {
+  const previews = variant.previews || [];
+  dom.pngCountBadge.textContent = String(previews.length);
+
+  dom.pngFilmstrip.innerHTML = previews
+    .map(
+      (p) => `
+      <button class="png-thumb-btn" data-url="${escapeHtml(p.url)}" data-label="${escapeHtml(p.label)}">
+        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}" loading="lazy" />
+        <span>${escapeHtml(p.label)}</span>
+      </button>
+    `
+    )
+    .join("");
+
+  // Optical dual-view highlight banner if ambigram views exist
+  const opticalAngles = previews.filter((p) => p.angle.startsWith("ambigram_"));
+  if (opticalAngles.length >= 2) {
+    dom.opticalPairShowcase.classList.remove("hidden");
+    dom.opticalPairShowcase.innerHTML = `
+      <h3>Optical Dual-Angle Verification Renders</h3>
+      <div class="optical-pair-grid">
+        ${opticalAngles
+          .map(
+            (p) => `
+          <div class="gallery-card" data-url="${escapeHtml(p.url)}" data-label="${escapeHtml(p.label)}">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}" loading="lazy" />
+            <div class="gallery-card-label">
+              <span>${escapeHtml(p.label)}</span>
+              <span>Zoom ↗</span>
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  } else {
+    dom.opticalPairShowcase.classList.add("hidden");
+    dom.opticalPairShowcase.innerHTML = "";
+  }
+
+  dom.pngGalleryGrid.innerHTML = previews
+    .map(
+      (p) => `
+      <div class="gallery-card" data-url="${escapeHtml(p.url)}" data-label="${escapeHtml(p.label)}">
+        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}" loading="lazy" />
+        <div class="gallery-card-label">
+          <span>${escapeHtml(p.label)}</span>
+          <span class="muted-small">${escapeHtml(p.angle)}.png</span>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  document.querySelectorAll(".png-thumb-btn, .gallery-card").forEach((el) => {
+    el.addEventListener("click", () => openLightbox(el.dataset.url, el.dataset.label));
+  });
+}
+
+function renderDfmSpecs(variant) {
+  const m = variant.metrics;
+  const val = variant.validation;
+  if (!m) {
+    dom.dfmMetricsPanel.innerHTML = `<p class="muted-small">Metrics unavailable for this target.</p>`;
+    dom.dfmNotesPanel.innerHTML = "";
+    return;
+  }
+
+  const [sx, sy, sz] = m.size_mm || [0, 0, 0];
+  const minZ = m.bbox_min ? m.bbox_min[2] : 0;
+  const boxes = [
+    ["Watertight 2-Manifold", m.is_watertight ? "Yes (0 open edges)" : "No"],
+    ["Connected Shells", String(m.shells ?? "—")],
+    ["Dimensions (X×Y×Z)", `${sx.toFixed(1)} × ${sy.toFixed(1)} × ${sz.toFixed(1)} mm`],
+    ["Min Z (Bed Plane)", `${minZ >= 0 ? "+" : ""}${minZ.toFixed(2)} mm`],
+    ["1st-Layer Bed Area", `${(m.bed_area_mm2 ?? 0).toFixed(0)} mm²`],
+    ["Volume", `${(m.volume_cm3 ?? 0).toFixed(2)} cm³`],
+    ["Triangles", (m.tris ?? 0).toLocaleString()],
+    ["Supports Guidance", val?.supports_hint || (variant.is_assembly ? "Visual pose only" : "Auto")],
+  ];
+
+  dom.dfmMetricsPanel.innerHTML = boxes
+    .map(
+      ([label, value]) => `
+      <div class="metric-box">
+        <div class="m-label">${escapeHtml(label)}</div>
+        <div class="m-val">${escapeHtml(value)}</div>
+      </div>
+    `
+    )
+    .join("");
+
+  if (variant.is_assembly) {
+    dom.dfmNotesPanel.innerHTML =
+      "Note: <code>part=\"assembly\"</code> poses all components in assembled 3D space for visual inspection. Select individual part tabs above to download Z=0 print-oriented STLs/3MFs.";
+  } else if (val?.dfm_issues?.length) {
+    dom.dfmNotesPanel.innerHTML = `DFM Advisories: ${val.dfm_issues.map(escapeHtml).join(" · ")}`;
+  } else {
+    dom.dfmNotesPanel.innerHTML =
+      "All Bambu Lab FDM checks passed: watertight 2-manifold mesh resting flat on Z = 0 within the 256 × 256 × 256 mm build volume.";
+  }
+}
+
+function renderCustomizerParams(params) {
+  if (!params.length) {
+    dom.customizerPanel.innerHTML = `<p class="muted-small">No Customizer parameters declared.</p>`;
+    return;
+  }
+  const grouped = new Map();
+  for (const p of params) {
+    if (!grouped.has(p.group)) grouped.set(p.group, []);
+    grouped.get(p.group).push(p);
+  }
+
+  let html = "";
+  for (const [group, items] of grouped.entries()) {
+    html += `
+      <div>
+        <div class="param-group-title">${escapeHtml(group)}</div>
+        <table class="param-table">
+          <tbody>
+            ${items
+              .map(
+                (p) => `
+              <tr>
+                <td class="param-name">${escapeHtml(p.name)}</td>
+                <td class="param-default">${escapeHtml(p.default)}</td>
+                <td>${escapeHtml(p.description)}${p.options ? ` <code>${escapeHtml(p.options)}</code>` : ""}</td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+  dom.customizerPanel.innerHTML = html;
+}
+
+function setActiveMaterial(matKey, { rebuildMesh = true } = {}) {
+  state.activeMaterial = MATERIALS[matKey] ? matKey : "teal";
+  dom.materialSwatches.querySelectorAll(".swatch").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mat === state.activeMaterial);
+  });
+  if (rebuildMesh && currentMesh) {
+    currentMesh.material.dispose();
+    currentMesh.material = buildMeshMaterial();
+  }
+}
+
+function setActiveTab(tabId) {
+  state.activeTab = tabId;
+  document.querySelectorAll(".mode-tab").forEach((btn) => {
+    const active = btn.dataset.tab === tabId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll(".tab-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.id === `tab-${tabId}`);
+  });
+  if (tabId === "viewer") {
+    requestAnimationFrame(() => onResize());
+  }
+  syncUrlHash();
+}
+
+function openLightbox(url, caption) {
+  if (!url) return;
+  dom.lightboxImg.src = url;
+  dom.lightboxCaption.textContent = `${state.activeModel?.title || ""} — ${state.activeVariant?.label || ""} (${caption})`;
+  dom.lightboxDialog.showModal();
+}
+
+function syncUrlHash() {
+  if (!state.activeModel || !state.activeVariant) return;
+  const params = new URLSearchParams({
+    model: state.activeModel.id,
+    variant: state.activeVariant.id,
+    tab: state.activeTab,
+  });
+  history.replaceState(null, "", `#${params.toString()}`);
+}
+
+function parseInitialHash() {
+  const raw = window.location.hash.replace(/^#/, "");
+  const params = new URLSearchParams(raw);
+  return {
+    model: params.get("model"),
+    variant: params.get("variant"),
+    tab: params.get("tab"),
+  };
+}
+
+function bindUiEvents() {
+  dom.modelSearch.addEventListener("input", (e) => renderSidebar(e.target.value));
+
+  document.querySelectorAll(".mode-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+  });
+
+  dom.openAllPngsBtn.addEventListener("click", () => setActiveTab("gallery"));
+
+  document.querySelectorAll("[data-cam]").forEach((btn) => {
+    btn.addEventListener("click", () => flyCameraTo(btn.dataset.cam));
+  });
+
+  dom.orthoToggleBtn.addEventListener("click", () => setProjectionMode(!state.isOrtho));
+
+  dom.materialSwatches.querySelectorAll(".swatch").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveMaterial(btn.dataset.mat));
+  });
+
+  dom.toggleBed.addEventListener("change", () => {
+    if (bedGroup) bedGroup.visible = dom.toggleBed.checked;
+  });
+
+  dom.toggleBbox.addEventListener("change", () => {
+    if (bboxHelper) bboxHelper.visible = dom.toggleBbox.checked;
+  });
+
+  dom.toggleWireframe.addEventListener("change", () => {
+    if (currentMesh) currentMesh.material.wireframe = dom.toggleWireframe.checked;
+  });
+
+  dom.toggleAutorotate.addEventListener("change", () => {
+    if (controls) controls.autoRotate = dom.toggleAutorotate.checked;
+  });
+
+  dom.sectionSlider.addEventListener("input", () => updateClippingPlane());
+
+  dom.copyScadBtn.addEventListener("click", async () => {
+    if (!state.activeModel?.scad_code) return;
+    await navigator.clipboard.writeText(state.activeModel.scad_code);
+    const orig = dom.copyScadBtn.textContent;
+    dom.copyScadBtn.textContent = "Copied!";
+    setTimeout(() => {
+      dom.copyScadBtn.textContent = orig;
+    }, 1500);
+  });
+
+  dom.lightboxClose.addEventListener("click", () => dom.lightboxDialog.close());
+  dom.lightboxDialog.addEventListener("click", (e) => {
+    if (e.target === dom.lightboxDialog) dom.lightboxDialog.close();
+  });
+
+  // Local .STL upload or drag-and-drop support
+  const handleLocalFile = async (file) => {
+    if (!file) return;
+    setActiveTab("viewer");
+    dom.viewerLoading.textContent = `Parsing ${file.name}…`;
+    dom.viewerLoading.classList.remove("hidden");
+    const buf = await file.arrayBuffer();
+    const geometry = stlLoader.parse(buf);
+    dom.viewerLoading.classList.add("hidden");
+    applyGeometryToScene(geometry, file.name);
+  };
+
+  dom.localStlInput.addEventListener("change", (e) => handleLocalFile(e.target.files?.[0]));
+
+  dom.viewerShell.addEventListener("dragover", (e) => e.preventDefault());
+  dom.viewerShell.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const file = e.dataTransfer?.files?.[0];
+    if (file && file.name.toLowerCase().endsWith(".stl")) {
+      handleLocalFile(file);
+    }
+  });
+}
+
+async function boot() {
+  bindUiEvents();
+
+  const res = await fetch("./data/catalog.json");
+  if (!res.ok) {
+    dom.activeModelTitle.textContent = "Failed to load catalog.json";
+    return;
+  }
+  const catalog = await res.json();
+  state.catalog = catalog;
+
+  initThreeViewer(catalog.printer_bed_mm || [256, 256, 256]);
+
+  dom.headerStats.innerHTML = `
+    <span class="stat-pill"><strong>${catalog.total_models}</strong> Models</span>
+    <span class="stat-pill"><strong>${catalog.total_variants}</strong> Variants</span>
+    <span class="stat-pill">OpenSCAD <strong>${escapeHtml(catalog.openscad_version)}</strong></span>
+  `;
+
+  if (catalog.repo_url) {
+    dom.repoLink.href = catalog.repo_url;
+    dom.repoLink.classList.remove("hidden");
+  }
+
+  const hash = parseInitialHash();
+  const initialModel =
+    catalog.models.find((m) => m.id === hash.model) || catalog.models[0];
+
+  if (initialModel) {
+    selectModel(initialModel, hash.variant);
+    if (hash.tab && ["viewer", "gallery", "source"].includes(hash.tab)) {
+      setActiveTab(hash.tab);
+    }
+  } else {
+    renderSidebar();
+  }
+}
+
+boot();

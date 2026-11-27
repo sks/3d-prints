@@ -1,0 +1,82 @@
+name: OpenSCAD Render & Validate
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "models/**"
+      - "**.scad"
+      - "scripts/**"
+      - "site/**"
+      - ".github/workflows/openscad-ci.yml"
+  pull_request:
+    paths:
+      - "models/**"
+      - "**.scad"
+      - "scripts/**"
+      - "site/**"
+      - ".github/workflows/openscad-ci.yml"
+  workflow_dispatch:
+    inputs:
+      strict_dfm:
+        description: "Enforce strict DFM printability checks (Z=0, single shell, bed fit) on all files"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  render-and-validate:
+    name: Render & Validate (.scad) via OpenSCAD Container CLI
+    runs-on: ubuntu-latest
+    env:
+      OPENSCAD_IMAGE: openscad/openscad:dev
+      OUTPUT_DIR: build/ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pull OpenSCAD CLI container image
+        run: docker pull "${OPENSCAD_IMAGE}"
+
+      - name: Run validator unit tests
+        run: python3 -m unittest scripts/test_validators.py -v
+
+      - name: Render all .scad files & validate meshes (containerized OpenSCAD CLI)
+        run: |
+          EXTRA_ARGS=()
+          if [[ "${{ inputs.strict_dfm }}" == "true" ]]; then
+            EXTRA_ARGS+=(--strict-dfm)
+          fi
+          ./scripts/ci_render_all.sh --output-dir "${OUTPUT_DIR}" --image "${OPENSCAD_IMAGE}" "${EXTRA_ARGS[@]}"
+
+      - name: Strict DFM gate on models/ambigram/ambigram.scad (all modes)
+        run: |
+          python3 scripts/validate_scad.py models/ambigram/ambigram.scad \
+            --discover-modes \
+            --use-container \
+            --container-image "${OPENSCAD_IMAGE}"
+
+      - name: Verify GitHub Pages bundle builds cleanly
+        run: |
+          python3 scripts/build_pages.py \
+            --render-dir "${OUTPUT_DIR}" \
+            --site-template-dir site \
+            --out-dir build/site
+
+      - name: Upload rendered STLs, 3MFs, PNG previews, and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openscad-renders-and-reports
+          path: |
+            build/ci/stl/**/*.stl
+            build/ci/3mf/**/*.3mf
+            build/ci/png/**/*.png
+            build/ci/png/GALLERY.md
+            build/ci/reports/*
+          if-no-files-found: error
+          retention-days: 14

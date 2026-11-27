@@ -1,0 +1,701 @@
+#!/usr/bin/env python3
+"""Shared OpenSCAD execution, container wrapping, Customizer discovery, and STL mesh analysis."""
+
+from __future__ import annotations
+
+import collections
+import math
+import os
+import platform
+import re
+import shlex
+import shutil
+import struct
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Sequence
+
+DEFAULT_CONTAINER_IMAGE = os.environ.get("OPENSCAD_IMAGE", "openscad/openscad:dev")
+
+PRINTER_BEDS: dict[str, tuple[float, float, float]] = {
+    "bambu-p1s": (256.0, 256.0, 256.0),
+    "bambu-p1p": (256.0, 256.0, 256.0),
+    "bambu-x1c": (256.0, 256.0, 256.0),
+    "bambu-a1": (256.0, 256.0, 256.0),
+    "bambu-a1-mini": (180.0, 180.0, 180.0),
+    "prusa-mk4": (250.0, 210.0, 220.0),
+    "ender3": (220.0, 220.0, 250.0),
+}
+
+Vertex = tuple[float, float, float]
+Triangle = tuple[Vertex, Vertex, Vertex]
+
+
+@dataclass
+class MeshMetrics:
+    tris: int = 0
+    vertices: int = 0
+    shells: int = 0
+    open_edges: int = 0
+    non_manifold_edges: int = 0
+    degenerate_tris: int = 0
+    is_watertight: bool = False
+    volume_mm3: float = 0.0
+    volume_cm3: float = 0.0
+    total_area_mm2: float = 0.0
+    bed_area_mm2: float = 0.0
+    steep_overhang_mm2: float = 0.0
+    bbox_min: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    bbox_max: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    size_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class ValidationResult:
+    target_id: str
+    source_file: str
+    variant: str
+    defines: list[str] = field(default_factory=list)
+    stl_path: str | None = None
+    compile_ok: bool = False
+    dfm_ok: bool = False
+    passed: bool = False
+    elapsed_sec: float = 0.0
+    warnings: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    dfm_issues: list[str] = field(default_factory=list)
+    supports_hint: str = "Unknown"
+    metrics: MeshMetrics = field(default_factory=MeshMetrics)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["metrics"] = self.metrics.to_dict()
+        return d
+
+
+def resolve_bed_size(bed_str: str | None, printer: str | None) -> tuple[float, float, float]:
+    if bed_str:
+        parts = [float(x.strip()) for x in bed_str.split(",")]
+        if len(parts) != 3 or any(v <= 0 for v in parts):
+            raise ValueError(f"Invalid --bed '{bed_str}'; expected positive X,Y,Z in mm (e.g. 256,256,256)")
+        return (parts[0], parts[1], parts[2])
+    if printer:
+        key = printer.strip().lower()
+        if key not in PRINTER_BEDS:
+            valid = ", ".join(sorted(PRINTER_BEDS))
+            raise ValueError(f"Unknown printer preset '{printer}'. Valid presets: {valid}")
+        return PRINTER_BEDS[key]
+    return PRINTER_BEDS["bambu-p1s"]
+
+
+EXCLUDED_DISCOVERY_DIRS = {"build", "output", "node_modules", "__pycache__", "lib", "site"}
+
+
+def discover_scad_files(inputs: Sequence[Path], root_dir: Path) -> list[Path]:
+    if not inputs:
+        return sorted(
+            p.resolve()
+            for p in root_dir.rglob("*.scad")
+            if not any(
+                part.startswith(".") or part in EXCLUDED_DISCOVERY_DIRS
+                for part in p.relative_to(root_dir).parts
+            )
+        )
+
+    found: list[Path] = []
+    for item in inputs:
+        p = item.resolve()
+        if p.is_dir():
+            found.extend(
+                sorted(
+                    sub.resolve()
+                    for sub in p.rglob("*.scad")
+                    if not any(
+                        part.startswith(".") or part in EXCLUDED_DISCOVERY_DIRS
+                        for part in sub.relative_to(p).parts
+                    )
+                )
+            )
+        elif p.exists():
+            found.append(p)
+        else:
+            raise FileNotFoundError(f"Input path does not exist: {item}")
+    return list(dict.fromkeys(found))
+
+
+_UPPER_ACRONYMS = {"3D", "2D", "PLA", "PETG", "ABS", "ASA", "TPU", "FDM", "DFM", "STL", "3MF", "CAD", "MM"}
+
+
+def _smart_title(raw: str) -> str:
+    if raw != raw.upper():
+        return raw
+    words = raw.title().split()
+    out: list[str] = []
+    for w in words:
+        clean = w.strip("()[]{}.,:-")
+        if clean.upper() in _UPPER_ACRONYMS:
+            out.append(w.replace(clean, clean.upper()))
+        else:
+            out.append(w)
+    return " ".join(out)
+
+
+def parse_scad_header(scad_path: Path) -> tuple[str, str]:
+    """Extract (title, summary) from the leading // banner comment block of a .scad file."""
+    lines = scad_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    header_lines: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if header_lines:
+                break
+            continue
+        if not stripped.startswith("//"):
+            break
+        body = stripped[2:].strip()
+        if not body or set(body) <= {"=", "-", "*", "#"}:
+            continue
+        header_lines.append(body)
+
+    fallback = _smart_title(scad_path.stem.replace("_", " ").upper())
+    if not header_lines:
+        return fallback, ""
+    title = _smart_title(header_lines[0])
+    description = " ".join(header_lines[1:])
+    return title, description
+
+
+def discover_customizer_params(scad_path: Path) -> list[dict]:
+    """Extract OpenSCAD Customizer parameters grouped by /* [Section] */ before geometry code."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    section_re = re.compile(r"^\s*/\*\s*\[([^\]]+)\]\s*\*/")
+    assign_re = re.compile(
+        r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);\s*(?://\s*(.*))?$"
+    )
+    stop_re = re.compile(r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate)\b")
+
+    current_group = "Parameters"
+    pending_comments: list[str] = []
+    params: list[dict] = []
+
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped:
+            pending_comments.clear()
+            continue
+        if stop_re.match(stripped):
+            break
+        sec_m = section_re.match(stripped)
+        if sec_m:
+            current_group = sec_m.group(1).strip()
+            pending_comments.clear()
+            continue
+        if stripped.startswith("//"):
+            body = stripped[2:].strip()
+            if body and not (set(body) <= {"=", "-", "*", "#"}):
+                pending_comments.append(body)
+            continue
+
+        asg_m = assign_re.match(raw_line)
+        if asg_m:
+            name = asg_m.group(1)
+            default_expr = asg_m.group(2).strip()
+            trailing = (asg_m.group(3) or "").strip()
+            if name.startswith("$") or name == "eps":
+                pending_comments.clear()
+                continue
+            options: str | None = None
+            inline_note = trailing
+            if trailing.startswith("[") and "]" in trailing:
+                end_idx = trailing.index("]") + 1
+                options = trailing[:end_idx]
+                inline_note = trailing[end_idx:].strip(" -—")
+            description = " ".join(pending_comments) if pending_comments else inline_note
+            params.append(
+                {
+                    "group": current_group,
+                    "name": name,
+                    "default": default_expr,
+                    "options": options,
+                    "description": description,
+                }
+            )
+            pending_comments.clear()
+
+    return params
+
+
+def discover_customizer_enums(scad_path: Path) -> dict[str, tuple[str, list[str]]]:
+    """Return {param_name: (default_val, [enum_options])} from OpenSCAD Customizer comments."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    pattern = re.compile(
+        r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"\s*;\s*//\s*\[([^\]]+)\]',
+        re.MULTILINE,
+    )
+    enums: dict[str, tuple[str, list[str]]] = {}
+    for m in pattern.finditer(text):
+        name, default_val, raw_opts = m.group(1), m.group(2), m.group(3)
+        opts: list[str] = []
+        for tok in raw_opts.split(","):
+            val = tok.strip().split(":")[0].strip().strip('"').strip("'")
+            if val:
+                opts.append(val)
+        if opts:
+            enums[name] = (default_val, opts)
+    return enums
+
+
+def discover_printable_variants(
+    scad_path: Path,
+    explicit_parts: Sequence[str] | None = None,
+    discover_modes: bool = False,
+) -> list[tuple[str, list[str]]]:
+    """Return [(variant_name, [define_exprs])] for printable targets of a .scad file."""
+    if explicit_parts:
+        return [(p, [f'part="{p}"']) for p in explicit_parts]
+
+    enums = discover_customizer_enums(scad_path)
+    if "part" in enums:
+        _, opts = enums["part"]
+        printable = [o for o in opts if o != "assembly"]
+        if printable:
+            return [(p, [f'part="{p}"']) for p in printable]
+
+    if discover_modes:
+        for param_name, (_, opts) in enums.items():
+            if param_name.endswith("_mode") or param_name == "mode":
+                return [(opt, [f'{param_name}="{opt}"']) for opt in opts]
+
+    return [("default", [])]
+
+
+class OpenSCADRunner:
+    """Executes OpenSCAD CLI either directly on the host or inside an OCI container."""
+
+    def __init__(
+        self,
+        openscad_bin: str | None = None,
+        use_container: bool = False,
+        container_image: str = DEFAULT_CONTAINER_IMAGE,
+        container_engine: str | None = None,
+        workspace_root: Path | None = None,
+    ) -> None:
+        self.use_container = use_container
+        self.container_image = container_image
+        self.workspace_root = (workspace_root or Path.cwd()).resolve()
+        self.container_engine = container_engine or os.environ.get("CONTAINER_ENGINE") or self._detect_engine()
+        self.openscad_bin = openscad_bin or os.environ.get("OPENSCAD_BIN") or self._detect_openscad()
+        self._caps_checked = False
+        self.supports_summary = False
+        self.supports_binstl = False
+        self.version_str = "unknown"
+
+    @staticmethod
+    def _detect_engine() -> str:
+        for candidate in ("docker", "podman"):
+            if shutil.which(candidate):
+                return candidate
+        return "docker"
+
+    @staticmethod
+    def _detect_openscad() -> str:
+        found = shutil.which("openscad")
+        if found:
+            return found
+        for fallback in (
+            "/opt/homebrew/bin/openscad",
+            "/usr/local/bin/openscad",
+            "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD",
+        ):
+            if os.path.exists(fallback):
+                return fallback
+        return "openscad"
+
+    def ensure_capabilities(self) -> None:
+        if self._caps_checked:
+            return
+        self._caps_checked = True
+        res = self.run(["--version"])
+        combined = (res.stdout + "\n" + res.stderr).strip()
+        m = re.search(r"OpenSCAD version\s+([0-9]{4}\.[0-9]{2}(?:\.[0-9]{2})?)", combined)
+        if m:
+            self.version_str = m.group(1)
+            year = int(self.version_str[:4])
+            self.supports_summary = year >= 2024
+            self.supports_binstl = year >= 2024
+        else:
+            self.version_str = combined.splitlines()[0] if combined else "unknown"
+
+    def run(
+        self,
+        args: Sequence[str],
+        extra_mounts: Sequence[Path] = (),
+        needs_display: bool = False,
+        timeout: int = 300,
+    ) -> subprocess.CompletedProcess[str]:
+        if not self.use_container:
+            cmd = [self.openscad_bin, *args]
+            if (
+                needs_display
+                and platform.system() == "Linux"
+                and not os.environ.get("DISPLAY")
+                and shutil.which("xvfb-run")
+            ):
+                cmd = ["xvfb-run", "-a", *cmd]
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+        if not shutil.which(self.container_engine):
+            raise RuntimeError(
+                f"Container engine '{self.container_engine}' not found in PATH, cannot run {self.container_image}"
+            )
+
+        mounts: list[tuple[Path, str]] = [(self.workspace_root, "/workspace")]
+        seen_roots = [self.workspace_root]
+        for idx, host_dir in enumerate(extra_mounts):
+            resolved = host_dir.resolve()
+            if not any(self._is_subpath(resolved, r) for r in seen_roots):
+                seen_roots.append(resolved)
+                mounts.append((resolved, f"/mnt/io_{idx}"))
+
+        mapped_args = [self._map_arg(a, mounts) for a in args]
+        uid_gid = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else None
+
+        docker_cmd = [self.container_engine, "run", "--rm"]
+        if uid_gid and self.container_engine == "docker":
+            docker_cmd.extend(["-u", uid_gid])
+        docker_cmd.extend(["-e", "HOME=/tmp", "-e", "XDG_RUNTIME_DIR=/tmp"])
+        for host_p, cont_p in mounts:
+            docker_cmd.extend(["-v", f"{host_p}:{cont_p}"])
+        docker_cmd.extend(["-w", "/workspace", "--entrypoint", "sh", self.container_image, "-c"])
+
+        quoted = " ".join(shlex.quote(x) for x in mapped_args)
+        if needs_display:
+            inner = (
+                f"if command -v xvfb-run >/dev/null 2>&1 && [ -z \"$DISPLAY\" ]; then "
+                f"xvfb-run -a -s '-screen 0 1280x1024x24' openscad {quoted}; "
+                f"else openscad {quoted}; fi"
+            )
+        else:
+            inner = f"openscad {quoted}"
+        docker_cmd.append(inner)
+        return subprocess.run(docker_cmd, capture_output=True, text=True, timeout=timeout)
+
+    @staticmethod
+    def _is_subpath(path: Path, parent: Path) -> bool:
+        try:
+            path.relative_to(parent)
+            return True
+        except ValueError:
+            return False
+
+    def _map_arg(self, arg: str, mounts: Sequence[tuple[Path, str]]) -> str:
+        # Handle plain path arguments cleanly
+        p = Path(arg)
+        if p.is_absolute():
+            rp = p.resolve() if p.exists() else p.parent.resolve() / p.name
+            for host_root, cont_root in mounts:
+                if self._is_subpath(rp, host_root):
+                    rel = rp.relative_to(host_root).as_posix()
+                    return f"{cont_root}/{rel}" if rel != "." else cont_root
+        return arg
+
+
+def parse_stl(stl_path: Path) -> list[Triangle]:
+    """Parse binary or ASCII STL file into rounded 3D triangles."""
+    data = stl_path.read_bytes()
+    if len(data) >= 84 and not data[:5].lower().startswith(b"solid"):
+        count = struct.unpack("<I", data[80:84])[0]
+        if 84 + count * 50 == len(data):
+            return _parse_binary_stl(data, count)
+
+    # Some binary STLs begin with "solid" in their 80-byte header; check exact byte length first
+    if len(data) >= 84:
+        count = struct.unpack("<I", data[80:84])[0]
+        if count > 0 and 84 + count * 50 == len(data) and b"facet normal" not in data[:512]:
+            return _parse_binary_stl(data, count)
+
+    tris: list[Triangle] = []
+    cur: list[Vertex] = []
+    for line in data.decode("utf-8", errors="ignore").splitlines():
+        s = line.strip()
+        if s.startswith("vertex "):
+            parts = s.split()
+            if len(parts) >= 4:
+                cur.append((round(float(parts[1]), 4), round(float(parts[2]), 4), round(float(parts[3]), 4)))
+                if len(cur) == 3:
+                    tris.append((cur[0], cur[1], cur[2]))
+                    cur = []
+    return tris
+
+
+def _parse_binary_stl(data: bytes, count: int) -> list[Triangle]:
+    tris: list[Triangle] = []
+    offset = 84
+    for _ in range(count):
+        vals = struct.unpack("<12fH", data[offset : offset + 50])
+        v1 = (round(vals[3], 4), round(vals[4], 4), round(vals[5], 4))
+        v2 = (round(vals[6], 4), round(vals[7], 4), round(vals[8], 4))
+        v3 = (round(vals[9], 4), round(vals[10], 4), round(vals[11], 4))
+        tris.append((v1, v2, v3))
+        offset += 50
+    return tris
+
+
+def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMetrics:
+    """Compute topology (shells, watertightness) and DFM metrics (volume, bed area, overhangs)."""
+    if not tris:
+        return MeshMetrics()
+
+    parent: dict[Vertex, Vertex] = {}
+
+    def find(x: Vertex) -> Vertex:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: Vertex, b: Vertex) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    undirected_edges: collections.Counter[tuple[Vertex, Vertex]] = collections.Counter()
+    directed_edges: collections.Counter[tuple[Vertex, Vertex]] = collections.Counter()
+
+    all_zs = [v[2] for t in tris for v in t]
+    xs = [v[0] for t in tris for v in t]
+    ys = [v[1] for t in tris for v in t]
+    min_z, max_z = min(all_zs), max(all_zs)
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+
+    nz_thresh = -math.sin(math.radians(90.0 - overhang_deg))
+    total_area = 0.0
+    bed_area = 0.0
+    steep_overhang_area = 0.0
+    signed_vol6 = 0.0
+    degenerate_tris = 0
+
+    for v1, v2, v3 in tris:
+        for v in (v1, v2, v3):
+            parent.setdefault(v, v)
+
+        if v1 == v2 or v2 == v3 or v3 == v1:
+            degenerate_tris += 1
+            continue
+
+        union(v1, v2)
+        union(v2, v3)
+
+        for a, b in ((v1, v2), (v2, v3), (v3, v1)):
+            undirected_edges[(a, b) if a < b else (b, a)] += 1
+            directed_edges[(a, b)] += 1
+
+        ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+        bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+        cx = ay * bz - az * by
+        cy = az * bx - ax * bz
+        cz = ax * by - ay * bx
+        norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+        if norm < 1e-9:
+            degenerate_tris += 1
+            continue
+
+        area = 0.5 * norm
+        nz = cz / norm
+        total_area += area
+
+        # Divergence theorem signed 6x tetrahedron volume
+        signed_vol6 += (
+            v1[0] * (v2[1] * v3[2] - v2[2] * v3[1])
+            - v1[1] * (v2[0] * v3[2] - v2[2] * v3[0])
+            + v1[2] * (v2[0] * v3[1] - v2[1] * v3[0])
+        )
+
+        tri_max_z = max(v1[2], v2[2], v3[2])
+        tri_min_z = min(v1[2], v2[2], v3[2])
+        if abs(tri_max_z - min_z) < 0.05 and nz < -0.95:
+            bed_area += area
+        elif tri_min_z > min_z + 0.6 and nz < nz_thresh:
+            steep_overhang_area += area
+
+    shells = len({find(v) for v in parent})
+    open_edges = sum(1 for c in undirected_edges.values() if c == 1)
+    non_manifold_edges = sum(1 for c in undirected_edges.values() if c > 2)
+    # Consistently oriented 2-manifold requires every undirected edge to appear once in each direction
+    winding_mismatch = sum(
+        1
+        for (a, b), c in undirected_edges.items()
+        if c == 2 and (directed_edges[(a, b)] != 1 or directed_edges[(b, a)] != 1)
+    )
+    non_manifold_edges += winding_mismatch
+
+    vol_mm3 = signed_vol6 / 6.0
+    is_watertight = (
+        len(tris) > 0
+        and open_edges == 0
+        and non_manifold_edges == 0
+        and vol_mm3 > 0.0
+    )
+
+    return MeshMetrics(
+        tris=len(tris),
+        vertices=len(parent),
+        shells=shells,
+        open_edges=open_edges,
+        non_manifold_edges=non_manifold_edges,
+        degenerate_tris=degenerate_tris,
+        is_watertight=is_watertight,
+        volume_mm3=round(vol_mm3, 2),
+        volume_cm3=round(vol_mm3 / 1000.0, 3),
+        total_area_mm2=round(total_area, 1),
+        bed_area_mm2=round(bed_area, 1),
+        steep_overhang_mm2=round(steep_overhang_area, 1),
+        bbox_min=(round(min_x, 3), round(min_y, 3), round(min_z, 3)),
+        bbox_max=(round(max_x, 3), round(max_y, 3), round(max_z, 3)),
+        size_mm=(round(max_x - min_x, 3), round(max_y - min_y, 3), round(max_z - min_z, 3)),
+    )
+
+
+def evaluate_dfm(
+    metrics: MeshMetrics,
+    bed_xyz: tuple[float, float, float],
+    z_tol: float = 0.05,
+    min_bed_area: float = 15.0,
+    allow_multi_shell: bool = False,
+    overhang_deg: float = 50.0,
+) -> tuple[bool, list[str], str]:
+    """Evaluate 3D-printability rules against computed mesh metrics."""
+    issues: list[str] = []
+    bed_x, bed_y, bed_z = bed_xyz
+    sx, sy, sz = metrics.size_mm
+    min_z = metrics.bbox_min[2]
+
+    if metrics.tris == 0:
+        issues.append("Empty mesh (0 triangles)")
+        return False, issues, "N/A"
+
+    if not metrics.is_watertight:
+        issues.append(
+            f"Non-watertight/non-manifold mesh (open_edges={metrics.open_edges}, "
+            f"non_manifold_edges={metrics.non_manifold_edges}, volume={metrics.volume_mm3:.1f} mm^3)"
+        )
+
+    if not allow_multi_shell and metrics.shells != 1:
+        issues.append(f"Expected 1 connected shell, found {metrics.shells} (floating/detached parts)")
+
+    if abs(min_z) > z_tol:
+        issues.append(f"Model does not rest on Z=0 plane (min_z={min_z:+.3f} mm, tolerance=+/-{z_tol} mm)")
+
+    if metrics.bed_area_mm2 < min_bed_area:
+        issues.append(
+            f"Insufficient first-layer bed contact area ({metrics.bed_area_mm2:.1f} mm^2 < {min_bed_area:.1f} mm^2)"
+        )
+
+    fits_xy = (sx <= bed_x and sy <= bed_y) or (sy <= bed_x and sx <= bed_y)
+    if not (fits_xy and sz <= bed_z):
+        issues.append(
+            f"Bounding box {sx:.1f}x{sy:.1f}x{sz:.1f} mm exceeds printer build volume "
+            f"{bed_x:.0f}x{bed_y:.0f}x{bed_z:.0f} mm"
+        )
+
+    supports_hint = (
+        "None needed"
+        if metrics.steep_overhang_mm2 < 25.0
+        else f"Tree(auto) recommended (~{metrics.steep_overhang_mm2:.0f} mm^2 >{overhang_deg:.0f} deg overhang)"
+    )
+
+    return len(issues) == 0, issues, supports_hint
+
+
+def export_and_validate_scad(
+    runner: OpenSCADRunner,
+    scad_path: Path,
+    stl_out: Path,
+    variant: str,
+    defines: Sequence[str],
+    bed_xyz: tuple[float, float, float],
+    z_tol: float = 0.05,
+    min_bed_area: float = 15.0,
+    allow_multi_shell: bool = False,
+    overhang_deg: float = 50.0,
+    compile_only: bool = False,
+) -> ValidationResult:
+    runner.ensure_capabilities()
+    stl_out.parent.mkdir(parents=True, exist_ok=True)
+    stl_out.unlink(missing_ok=True)
+
+    cmd: list[str] = []
+    if runner.supports_summary:
+        cmd.append("--summary=all")
+    if runner.supports_binstl:
+        cmd.append("--export-format=binstl")
+    for d in defines:
+        cmd.extend(["-D", d])
+    cmd.extend(["-o", str(stl_out), str(scad_path)])
+
+    t0 = time.perf_counter()
+    res = runner.run(cmd, extra_mounts=[scad_path.parent, stl_out.parent])
+    dt = round(time.perf_counter() - t0, 3)
+
+    log_lines = (res.stderr + "\n" + res.stdout).splitlines()
+    warnings = [ln.strip() for ln in log_lines if "WARNING:" in ln or "DEPRECATED:" in ln]
+    errors = [ln.strip() for ln in log_lines if "ERROR:" in ln]
+
+    if runner.supports_summary:
+        for ln in log_lines:
+            if ln.strip().startswith("Status:") and "NoError" not in ln:
+                errors.append(f"Manifold kernel status: {ln.strip()}")
+
+    target_id = f"{scad_path.name}:{variant}" if variant != "default" else scad_path.name
+    if res.returncode != 0 or errors or not stl_out.exists():
+        if res.returncode != 0 and not errors:
+            errors.append(f"OpenSCAD exited with status {res.returncode}")
+        return ValidationResult(
+            target_id=target_id,
+            source_file=str(scad_path),
+            variant=variant,
+            defines=list(defines),
+            stl_path=None,
+            compile_ok=False,
+            dfm_ok=False,
+            passed=False,
+            elapsed_sec=dt,
+            warnings=warnings,
+            errors=errors,
+        )
+
+    compile_ok = len(warnings) == 0
+    tris = parse_stl(stl_out)
+    metrics = analyze_mesh(tris, overhang_deg=overhang_deg)
+    dfm_ok, dfm_issues, supports_hint = evaluate_dfm(
+        metrics,
+        bed_xyz=bed_xyz,
+        z_tol=z_tol,
+        min_bed_area=min_bed_area,
+        allow_multi_shell=allow_multi_shell,
+        overhang_deg=overhang_deg,
+    )
+
+    passed = compile_ok and (True if compile_only else dfm_ok)
+    return ValidationResult(
+        target_id=target_id,
+        source_file=str(scad_path),
+        variant=variant,
+        defines=list(defines),
+        stl_path=str(stl_out),
+        compile_ok=compile_ok,
+        dfm_ok=dfm_ok,
+        passed=passed,
+        elapsed_sec=dt,
+        warnings=warnings,
+        errors=errors,
+        dfm_issues=dfm_issues,
+        supports_hint=supports_hint,
+        metrics=metrics,
+    )

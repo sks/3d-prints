@@ -1,0 +1,149 @@
+# ==============================================================================
+# OpenSCAD Multi-Angle PNG, Mesh Export & Validation Makefile
+#
+# Renders all .scad models (every Customizer part, assembly, and mode) from all
+# standard orthographic + isometric angles into structured subfolders under
+# $(OUTPUT_DIR):
+#
+#   output/
+#   ├── png/
+#   │   ├── GALLERY.md
+#   │   ├── ambigram/
+#   │   │   ├── dual_view_3d/{front,back,left,right,top,bottom,iso_*,ambigram_*}.png
+#   │   │   ├── rotational_180/{...}.png
+#   │   │   └── lenticular_180/{...}.png
+#   │   └── golden_snitch/
+#   │       ├── assembly/{front,back,left,right,top,bottom,iso_*}.png
+#   │       ├── body/{...}.png
+#   │       ├── door/{...}.png
+#   │       ├── wing_left/{...}.png
+#   │       └── wing_right/{...}.png
+#   ├── stl/<model>/*.stl
+#   ├── 3mf/<model>/*.3mf
+#   └── reports/{render_manifest.json,RENDER_SUMMARY.md,validation.json,validation.md}
+# ==============================================================================
+
+PYTHON         ?= python3
+OUTPUT_DIR     ?= output
+SITE_DIR       ?= build/site
+PORT           ?= 8080
+IMGSIZE        ?= 1200,900
+COLORSCHEME    ?= Tomorrow Night
+ANGLES         ?= all
+USE_CONTAINER  ?= 0
+OPENSCAD_IMAGE ?= openscad/openscad:dev
+PRINTER        ?= bambu-p1s
+SCAD_FILES     ?=
+DEFINES        ?=
+
+CONTAINER_ARGS :=
+ifeq ($(USE_CONTAINER),1)
+	CONTAINER_ARGS += --use-container --container-image "$(OPENSCAD_IMAGE)"
+endif
+
+DEFINE_ARGS := $(foreach d,$(DEFINES),-D '$(d)')
+
+.DEFAULT_GOAL := png
+
+.PHONY: help png png-compact png-container models all site site-fast serve validate validate-container ci test clean
+
+help: ## Show available Make targets and configurable variables
+	@echo "Usage: make [target] [VARIABLE=value ...]"
+	@echo ""
+	@echo "Targets:"
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  %-20s %s\n", $$1, $$2}'
+	@echo ""
+	@echo "Variables:"
+	@echo "  OUTPUT_DIR     Output root directory (default: $(OUTPUT_DIR))"
+	@echo "  SITE_DIR       Static GitHub Pages build directory (default: $(SITE_DIR))"
+	@echo "  PORT           Local HTTP preview port for 'make serve' (default: $(PORT))"
+	@echo "  IMGSIZE        PNG width,height in px (default: $(IMGSIZE))"
+	@echo "  COLORSCHEME    OpenSCAD color scheme (default: $(COLORSCHEME))"
+	@echo "  ANGLES         Camera preset: all | compact (default: $(ANGLES))"
+	@echo "  USE_CONTAINER  1 to run via Docker/Podman OpenSCAD CLI (default: $(USE_CONTAINER))"
+	@echo "  OPENSCAD_IMAGE Container image tag (default: $(OPENSCAD_IMAGE))"
+	@echo "  PRINTER        Printer bed preset for validate (default: $(PRINTER))"
+	@echo "  SCAD_FILES     Optional subset of .scad paths (default: all in workspace)"
+
+png: ## Render PNGs in all angles for all .scad files into $(OUTPUT_DIR)/png/<model>/<variant>/
+	$(PYTHON) scripts/render_scad.py \
+		--output-dir "$(OUTPUT_DIR)" \
+		--formats png \
+		--angles "$(ANGLES)" \
+		--imgsize "$(IMGSIZE)" \
+		--colorscheme "$(COLORSCHEME)" \
+		--discover-modes \
+		$(CONTAINER_ARGS) \
+		$(DEFINE_ARGS) \
+		$(SCAD_FILES)
+
+png-compact: ## Render compact 3-angle PNG previews into $(OUTPUT_DIR)/png/<model>/<variant>/
+	$(MAKE) png ANGLES=compact
+
+png-container: ## Render PNGs in all angles using containerized OpenSCAD CLI (Docker/Podman)
+	$(MAKE) png USE_CONTAINER=1
+
+models: ## Export STL and 3MF meshes for all .scad files into $(OUTPUT_DIR)/{stl,3mf}/<model>/
+	$(PYTHON) scripts/render_scad.py \
+		--output-dir "$(OUTPUT_DIR)" \
+		--formats stl,3mf \
+		--discover-modes \
+		$(CONTAINER_ARGS) \
+		$(DEFINE_ARGS) \
+		$(SCAD_FILES)
+
+all: ## Render all-angle PNGs + STL + 3MF + validation reports into $(OUTPUT_DIR)/
+	$(PYTHON) scripts/render_scad.py \
+		--output-dir "$(OUTPUT_DIR)" \
+		--formats stl,3mf,png \
+		--angles "$(ANGLES)" \
+		--imgsize "$(IMGSIZE)" \
+		--colorscheme "$(COLORSCHEME)" \
+		--discover-modes \
+		$(CONTAINER_ARGS) \
+		$(DEFINE_ARGS) \
+		$(SCAD_FILES)
+	$(PYTHON) scripts/validate_scad.py \
+		--discover-modes \
+		--printer "$(PRINTER)" \
+		--compile-only \
+		--json-report "$(OUTPUT_DIR)/reports/validation.json" \
+		--markdown-report "$(OUTPUT_DIR)/reports/validation.md" \
+		$(CONTAINER_ARGS) \
+		$(DEFINE_ARGS) \
+		$(SCAD_FILES)
+
+site: all ## Render all models + PNGs and build the interactive 3D GitHub Pages showcase into $(SITE_DIR)/
+	$(PYTHON) scripts/build_pages.py \
+		--render-dir "$(OUTPUT_DIR)" \
+		--site-template-dir site \
+		--out-dir "$(SITE_DIR)"
+
+site-fast: ## Quick local showcase build using compact 3-angle PNG previews into $(SITE_DIR)/
+	$(MAKE) site ANGLES=compact
+
+serve: ## Serve the built GitHub Pages 3D showcase locally at http://localhost:$(PORT)
+	@if [ ! -f "$(SITE_DIR)/index.html" ]; then $(MAKE) site-fast; fi
+	@echo "Serving 3D showcase at http://localhost:$(PORT) (Ctrl+C to stop)"
+	$(PYTHON) -m http.server "$(PORT)" --directory "$(SITE_DIR)"
+
+validate: ## Validate syntax, watertight manifoldness, and DFM printability
+	$(PYTHON) scripts/validate_scad.py \
+		--discover-modes \
+		--printer "$(PRINTER)" \
+		$(CONTAINER_ARGS) \
+		$(DEFINE_ARGS) \
+		$(SCAD_FILES)
+
+validate-container: ## Run validation inside containerized OpenSCAD CLI
+	$(MAKE) validate USE_CONTAINER=1
+
+ci: ## Run full container-based CI pipeline into $(OUTPUT_DIR)/
+	./scripts/ci_render_all.sh --output-dir "$(OUTPUT_DIR)" --image "$(OPENSCAD_IMAGE)" $(SCAD_FILES)
+
+test: ## Run unit tests for validation and mesh analysis scripts
+	$(PYTHON) -m unittest scripts/test_validators.py -v
+
+clean: ## Remove generated $(OUTPUT_DIR)/ and build/ directories
+	rm -rf "$(OUTPUT_DIR)" build

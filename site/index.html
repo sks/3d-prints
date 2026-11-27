@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D Prints Studio — Parametric OpenSCAD &amp; Interactive 3D Showcase</title>
+    <meta
+      name="description"
+      content="Interactive 3D CAD showcase, multi-angle OpenSCAD renders, and Bambu Lab DFM printability specs for parametric 3D-printable designs."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+            <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">3D Prints Studio</h1>
+          <p class="brand-subtitle">Parametric OpenSCAD Showcase · Multi-Angle PNGs · Interactive 3D CAD Viewer</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pills" id="headerStats"></div>
+        <label class="btn btn-secondary file-upload-btn" title="Preview any local binary or ASCII .stl file on the 256mm build plate">
+          <input type="file" id="localStlInput" accept=".stl" hidden />
+          <span>Open Local .STL</span>
+        </label>
+        <a id="repoLink" class="btn btn-ghost hidden" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="OpenSCAD Models">
+        <div class="sidebar-header">
+          <div class="sidebar-heading-row">
+            <h2>Latest Designs</h2>
+            <span id="modelCountBadge" class="badge">0</span>
+          </div>
+          <input
+            type="search"
+            id="modelSearch"
+            class="search-input"
+            placeholder="Filter .scad models or parts…"
+            autocomplete="off"
+          />
+        </div>
+        <div id="modelList" class="model-list" role="list"></div>
+      </aside>
+
+      <main class="main-panel" id="mainPanel">
+        <section class="model-hero-bar">
+          <div class="model-meta">
+            <div class="model-title-row">
+              <h2 id="activeModelTitle">Loading showcase…</h2>
+              <span id="activeModelPath" class="mono-tag"></span>
+              <span id="activeModelUpdated" class="muted-tag"></span>
+            </div>
+            <p id="activeModelDesc" class="model-desc"></p>
+          </div>
+          <div class="download-group" id="downloadActions"></div>
+        </section>
+
+        <section class="controls-strip">
+          <div class="variant-bar" id="variantBar" role="tablist" aria-label="Model parts and modes"></div>
+          <div class="mode-tabs" role="tablist" aria-label="Inspection view">
+            <button class="mode-tab active" data-tab="viewer" role="tab" aria-selected="true">
+              3D Interactive Viewer
+            </button>
+            <button class="mode-tab" data-tab="gallery" role="tab" aria-selected="false">
+              Rendered PNGs <span id="pngCountBadge" class="tab-count">0</span>
+            </button>
+            <button class="mode-tab" data-tab="source" role="tab" aria-selected="false">
+              .SCAD Source &amp; DFM
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 1: Interactive 3D Viewer + PNG Filmstrip -->
+        <section id="tab-viewer" class="tab-panel active">
+          <div class="viewer-shell" id="viewerShell">
+            <div id="canvasContainer" class="canvas-container">
+              <div id="viewerLoading" class="viewer-overlay">Loading 3D mesh…</div>
+            </div>
+
+            <div class="hud-top-left" id="hudSpecs"></div>
+
+            <div class="hud-top-right">
+              <div id="opticalBar" class="cam-group optical-group hidden"></div>
+              <div class="cam-group" aria-label="Camera presets">
+                <button class="cam-btn" data-cam="iso" title="Isometric view">Iso</button>
+                <button class="cam-btn" data-cam="front" title="Front (-Y)">Front</button>
+                <button class="cam-btn" data-cam="right" title="Right (+X)">Right</button>
+                <button class="cam-btn" data-cam="back" title="Back (+Y)">Back</button>
+                <button class="cam-btn" data-cam="left" title="Left (-X)">Left</button>
+                <button class="cam-btn" data-cam="top" title="Top (+Z)">Top</button>
+                <button class="cam-btn" data-cam="bottom" title="Bottom (-Z)">Bottom</button>
+                <button class="cam-btn" id="orthoToggleBtn" title="Toggle Orthographic vs Perspective camera">
+                  Ortho
+                </button>
+              </div>
+            </div>
+
+            <div class="hud-bottom-bar">
+              <div class="dock-section">
+                <span class="dock-label">Filament</span>
+                <div class="swatch-row" id="materialSwatches">
+                  <button class="swatch" data-mat="gold" style="--swatch:#d4af37" title="Gold Silk PLA"></button>
+                  <button class="swatch" data-mat="silver" style="--swatch:#dce2ea" title="Silver Silk PLA"></button>
+                  <button class="swatch" data-mat="teal" style="--swatch:#2dd4bf" title="Engineering Teal PLA"></button>
+                  <button class="swatch" data-mat="charcoal" style="--swatch:#475569" title="Bambu Matte Charcoal"></button>
+                  <button class="swatch" data-mat="terracotta" style="--swatch:#e07a5f" title="Terracotta Matte PLA"></button>
+                </div>
+              </div>
+
+              <div class="dock-section toggles-row">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleBed" checked />
+                  <span>256mm Bed</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleBbox" />
+                  <span>Dimensions</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleWireframe" />
+                  <span>Wireframe</span>
+                </label>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleAutorotate" />
+                  <span>Auto-Spin</span>
+                </label>
+              </div>
+
+              <div class="dock-section clip-section">
+                <label class="dock-label" for="sectionSlider">
+                  Z-Section <span id="sectionValue">100%</span>
+                </label>
+                <input
+                  type="range"
+                  id="sectionSlider"
+                  min="2"
+                  max="100"
+                  value="100"
+                  step="1"
+                  title="Slice model horizontally along Z to inspect internal cavities and wall thickness"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="filmstrip-card">
+            <div class="filmstrip-header">
+              <h3>OpenSCAD CLI Rendered Angles</h3>
+              <button class="link-btn" id="openAllPngsBtn">View full gallery →</button>
+            </div>
+            <div id="pngFilmstrip" class="png-filmstrip"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Multi-Angle Rendered PNG Gallery -->
+        <section id="tab-gallery" class="tab-panel">
+          <div id="opticalPairShowcase" class="optical-pair-card hidden"></div>
+          <div id="pngGalleryGrid" class="png-gallery-grid"></div>
+        </section>
+
+        <!-- TAB 3: OpenSCAD Source, Customizer & DFM Validation -->
+        <section id="tab-source" class="tab-panel">
+          <div class="specs-grid">
+            <div class="card">
+              <h3>Bambu Lab Printability &amp; Topology Telemetry</h3>
+              <div id="dfmMetricsPanel" class="metrics-cards"></div>
+              <div id="dfmNotesPanel" class="dfm-notes"></div>
+            </div>
+
+            <div class="card">
+              <h3>OpenSCAD Customizer Parameters</h3>
+              <div id="customizerPanel" class="customizer-panel"></div>
+            </div>
+          </div>
+
+          <div class="card code-card">
+            <div class="code-card-header">
+              <div>
+                <h3 id="sourceCodeFilename">model.scad</h3>
+                <span class="muted-small">Parametric OpenSCAD source code</span>
+              </div>
+              <div class="code-actions">
+                <button id="copyScadBtn" class="btn btn-secondary">Copy .scad</button>
+              </div>
+            </div>
+            <pre class="scad-pre"><code id="scadCodeBlock"></code></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Lightbox Modal for Rendered PNGs -->
+    <dialog id="lightboxDialog" class="lightbox">
+      <div class="lightbox-inner">
+        <div class="lightbox-bar">
+          <span id="lightboxCaption"></span>
+          <button id="lightboxClose" class="btn btn-secondary">Close ✕</button>
+        </div>
+        <img id="lightboxImg" alt="Rendered OpenSCAD angle" />
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

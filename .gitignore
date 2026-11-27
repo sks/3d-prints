@@ -1,0 +1,15 @@
+# Generated renders, meshes, validation reports, and static site builds
+output/
+build/
+*.stl
+*.3mf
+result.json
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Machine-local editor / MCP settings & OS metadata
+.vscode/mcp.json
+.DS_Store

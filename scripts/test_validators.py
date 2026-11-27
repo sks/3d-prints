@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Unit and integration tests for OpenSCAD validation and STL mesh analysis scripts."""
+
+from __future__ import annotations
+
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scad_utils import (  # noqa: E402
+    Triangle,
+    analyze_mesh,
+    discover_customizer_enums,
+    discover_customizer_params,
+    discover_printable_variants,
+    discover_scad_files,
+    evaluate_dfm,
+    parse_scad_header,
+    parse_stl,
+    resolve_bed_size,
+)
+from build_pages import build_site_catalog  # noqa: E402
+
+
+def make_box_tris(
+    x0: float, y0: float, z0: float, x1: float, y1: float, z1: float
+) -> list[Triangle]:
+    """Generate 12 outward-oriented triangles for an axis-aligned box."""
+    v000 = (x0, y0, z0)
+    v100 = (x1, y0, z0)
+    v110 = (x1, y1, z0)
+    v010 = (x0, y1, z0)
+    v001 = (x0, y0, z1)
+    v101 = (x1, y0, z1)
+    v111 = (x1, y1, z1)
+    v011 = (x0, y1, z1)
+    return [
+        # Bottom (z = z0, normal -Z)
+        (v000, v110, v100),
+        (v000, v010, v110),
+        # Top (z = z1, normal +Z)
+        (v001, v101, v111),
+        (v001, v111, v011),
+        # Front (y = y0, normal -Y)
+        (v000, v100, v101),
+        (v000, v101, v001),
+        # Back (y = y1, normal +Y)
+        (v010, v011, v111),
+        (v010, v111, v110),
+        # Left (x = x0, normal -X)
+        (v000, v001, v011),
+        (v000, v011, v010),
+        # Right (x = x1, normal +X)
+        (v100, v110, v111),
+        (v100, v111, v101),
+    ]
+
+
+def write_binary_stl(path: Path, tris: list[Triangle]) -> None:
+    with path.open("wb") as f:
+        f.write(b"binary stl test".ljust(80, b"\0"))
+        f.write(struct.pack("<I", len(tris)))
+        for v1, v2, v3 in tris:
+            f.write(struct.pack("<12fH", 0.0, 0.0, 0.0, *v1, *v2, *v3, 0))
+
+
+class MeshValidatorTests(unittest.TestCase):
+    def test_watertight_box_on_bed_passes_dfm(self) -> None:
+        tris = make_box_tris(-10.0, -10.0, 0.0, 10.0, 10.0, 15.0)
+        m = analyze_mesh(tris)
+        self.assertTrue(m.is_watertight)
+        self.assertEqual(m.shells, 1)
+        self.assertEqual(m.open_edges, 0)
+        self.assertEqual(m.non_manifold_edges, 0)
+        self.assertAlmostEqual(m.volume_mm3, 20.0 * 20.0 * 15.0, places=2)
+        self.assertAlmostEqual(m.bed_area_mm2, 400.0, places=1)
+
+        ok, issues, _ = evaluate_dfm(m, bed_xyz=(256.0, 256.0, 256.0))
+        self.assertTrue(ok, msg=f"Unexpected DFM issues: {issues}")
+
+    def test_missing_face_detected_as_non_watertight(self) -> None:
+        tris = make_box_tris(0.0, 0.0, 0.0, 10.0, 10.0, 10.0)[:-1]
+        m = analyze_mesh(tris)
+        self.assertFalse(m.is_watertight)
+        self.assertEqual(m.open_edges, 3)
+        ok, issues, _ = evaluate_dfm(m, bed_xyz=(256.0, 256.0, 256.0))
+        self.assertFalse(ok)
+        self.assertTrue(any("Non-watertight" in x for x in issues))
+
+    def test_floating_second_shell_and_elevated_z_detected(self) -> None:
+        tris = make_box_tris(0.0, 0.0, 2.5, 10.0, 10.0, 12.5) + make_box_tris(30.0, 0.0, 2.5, 40.0, 10.0, 12.5)
+        m = analyze_mesh(tris)
+        self.assertEqual(m.shells, 2)
+        ok, issues, _ = evaluate_dfm(m, bed_xyz=(256.0, 256.0, 256.0))
+        self.assertFalse(ok)
+        self.assertTrue(any("found 2" in x for x in issues))
+        self.assertTrue(any("Z=0" in x for x in issues))
+
+    def test_binary_stl_roundtrip_even_with_solid_prefix_in_header(self) -> None:
+        tris = make_box_tris(0.0, 0.0, 0.0, 8.0, 8.0, 8.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "solid_header.stl"
+            with p.open("wb") as f:
+                f.write(b"solid binary_exporter".ljust(80, b"\0"))
+                f.write(struct.pack("<I", len(tris)))
+                for v1, v2, v3 in tris:
+                    f.write(struct.pack("<12fH", 0.0, 0.0, 0.0, *v1, *v2, *v3, 0))
+            parsed = parse_stl(p)
+            self.assertEqual(len(parsed), 12)
+            self.assertTrue(analyze_mesh(parsed).is_watertight)
+
+    def test_customizer_discovery_parses_modes_and_parts(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        scad_files = discover_scad_files([], repo_root)
+        self.assertEqual(
+            [p.name for p in scad_files],
+            ["ambigram.scad", "golden_snitch.scad"],
+        )
+
+        ambigram = repo_root / "models" / "ambigram" / "ambigram.scad"
+        enums = discover_customizer_enums(ambigram)
+        self.assertIn("ambigram_mode", enums)
+        self.assertEqual(
+            enums["ambigram_mode"][1],
+            ["dual_view_3d", "rotational_180", "lenticular_180"],
+        )
+        variants = discover_printable_variants(ambigram, discover_modes=True)
+        self.assertEqual(len(variants), 3)
+
+        title, desc = parse_scad_header(ambigram)
+        self.assertIn("3D Ambigram", title)
+        self.assertTrue(len(desc) > 20)
+
+        params = discover_customizer_params(ambigram)
+        param_names = {p["name"] for p in params}
+        self.assertIn("text_1", param_names)
+        self.assertIn("ambigram_mode", param_names)
+
+    def test_build_site_catalog_packages_assets_and_orders_assembly_first(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        tris = make_box_tris(-5.0, -5.0, 0.0, 5.0, 5.0, 10.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            render_dir = tmp_path / "render"
+            (render_dir / "stl" / "golden_snitch").mkdir(parents=True)
+            (render_dir / "png" / "golden_snitch" / "assembly").mkdir(parents=True)
+            (render_dir / "png" / "golden_snitch" / "body").mkdir(parents=True)
+            (render_dir / "reports").mkdir(parents=True)
+
+            asm_stl = render_dir / "stl" / "golden_snitch" / "golden_snitch_assembly.stl"
+            body_stl = render_dir / "stl" / "golden_snitch" / "golden_snitch_body.stl"
+            write_binary_stl(asm_stl, tris)
+            write_binary_stl(body_stl, tris)
+            (render_dir / "png" / "golden_snitch" / "assembly" / "iso_front_right.png").write_bytes(b"png")
+            (render_dir / "png" / "golden_snitch" / "body" / "iso_front_right.png").write_bytes(b"png")
+
+            import json
+
+            manifest = {
+                "openscad_version": "2026.10.11",
+                "total_targets": 2,
+                "failures": 0,
+                "items": [
+                    {
+                        "source": "golden_snitch.scad",
+                        "source_path": "models/golden_snitch/golden_snitch.scad",
+                        "model": "golden_snitch",
+                        "variant": "body",
+                        "is_assembly": False,
+                        "defines": ['part="body"'],
+                        "stl": "stl/golden_snitch/golden_snitch_body.stl",
+                        "threemf": None,
+                        "previews": ["png/golden_snitch/body/iso_front_right.png"],
+                        "metrics": analyze_mesh(tris).to_dict(),
+                        "ok": True,
+                        "errors": [],
+                    },
+                    {
+                        "source": "golden_snitch.scad",
+                        "source_path": "models/golden_snitch/golden_snitch.scad",
+                        "model": "golden_snitch",
+                        "variant": "assembly",
+                        "is_assembly": True,
+                        "defines": ['part="assembly"'],
+                        "stl": "stl/golden_snitch/golden_snitch_assembly.stl",
+                        "threemf": None,
+                        "previews": ["png/golden_snitch/assembly/iso_front_right.png"],
+                        "metrics": analyze_mesh(tris).to_dict(),
+                        "ok": True,
+                        "errors": [],
+                    },
+                ],
+            }
+            (render_dir / "reports" / "render_manifest.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+
+            site_out = tmp_path / "site_out"
+            catalog = build_site_catalog(
+                repo_root=repo_root,
+                render_dir=render_dir,
+                site_template_dir=repo_root / "site",
+                out_dir=site_out,
+            )
+            self.assertEqual(catalog["total_models"], 1)
+            m = catalog["models"][0]
+            self.assertEqual(m["variants"][0]["id"], "assembly")
+            self.assertEqual(m["variants"][1]["id"], "body")
+            self.assertTrue((site_out / "index.html").exists())
+            self.assertTrue((site_out / ".nojekyll").exists())
+            self.assertTrue((site_out / "data" / "catalog.json").exists())
+            self.assertTrue((site_out / m["scad_url"]).exists())
+            self.assertTrue((site_out / m["variants"][0]["stl_url"]).exists())
+
+    def test_resolve_bed_size_presets_and_custom(self) -> None:
+        self.assertEqual(resolve_bed_size(None, "bambu-a1-mini"), (180.0, 180.0, 180.0))
+        self.assertEqual(resolve_bed_size("300,300,320", None), (300.0, 300.0, 320.0))
+
+
+if __name__ == "__main__":
+    unittest.main()
