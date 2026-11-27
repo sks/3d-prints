@@ -125,10 +125,10 @@ class MeshValidatorTests(unittest.TestCase):
         self.assertIn("ambigram_mode", enums)
         self.assertEqual(
             enums["ambigram_mode"][1],
-            ["dual_view_3d", "rotational_180", "lenticular_180"],
+            ["calligraphic_180", "dual_view_3d", "rotational_180", "lenticular_180"],
         )
         variants = discover_printable_variants(ambigram, discover_modes=True)
-        self.assertEqual(len(variants), 3)
+        self.assertEqual(len(variants), 4)
 
         title, desc = parse_scad_header(ambigram)
         self.assertIn("3D Ambigram", title)
@@ -210,10 +210,36 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertEqual(m["variants"][0]["id"], "assembly")
             self.assertEqual(m["variants"][1]["id"], "body")
             self.assertTrue((site_out / "index.html").exists())
+            self.assertTrue((site_out / "js" / "mesh-builder.js").exists())
             self.assertTrue((site_out / ".nojekyll").exists())
             self.assertTrue((site_out / "data" / "catalog.json").exists())
             self.assertTrue((site_out / m["scad_url"]).exists())
             self.assertTrue((site_out / m["variants"][0]["stl_url"]).exists())
+
+    def test_browser_js_stl_exporter_produces_watertight_single_shell(self) -> None:
+        import shutil
+        import subprocess
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node not installed")
+
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            stl_out = Path(tmp) / "browser_dream_magic.stl"
+            script = (
+                f'import fs from "node:fs"; '
+                f'import {{ generateAmbigramMesh }} from "{(repo_root / "site/js/mesh-builder.js").as_posix()}"; '
+                f'const m = generateAmbigramMesh({{ ambigramMode: "calligraphic_180", text1: "DREAM", text2: "MAGIC" }}); '
+                f'fs.writeFileSync("{stl_out.as_posix()}", Buffer.from(m.stlBuffer));'
+            )
+            res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            metrics = analyze_mesh(parse_stl(stl_out))
+            ok, issues, _ = evaluate_dfm(metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertTrue(ok, msg=f"Browser STL DFM issues: {issues}")
+            self.assertTrue(metrics.is_watertight)
+            self.assertEqual(metrics.shells, 1)
 
     def test_resolve_bed_size_presets_and_custom(self) -> None:
         self.assertEqual(resolve_bed_size(None, "bambu-a1-mini"), (180.0, 180.0, 180.0))

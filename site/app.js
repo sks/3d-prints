@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildCalligraphicSegmentsMm, generateCalligraphicCandidates } from "./js/glyphs.js";
+import { generateAmbigramMesh } from "./js/mesh-builder.js";
+import { buildSafeFilename, generateCustomScadSource } from "./js/scad-generator.js";
 
 const MATERIALS = {
   gold: { color: 0xd4af37, metalness: 0.58, roughness: 0.27, name: "Gold Silk PLA" },
@@ -19,6 +22,12 @@ const state = {
   activeMaterial: "gold",
   isOrtho: false,
   modelBounds: { size: new THREE.Vector3(80, 80, 80), maxDim: 100, heightY: 80 },
+  calCandidates: [],
+  selectedCandidateIdx: 0,
+  allFlipped180: false,
+  customStlBuffer: null,
+  customScadCode: null,
+  customOpts: null,
 };
 
 // Three.js objects
@@ -69,6 +78,30 @@ const dom = {
   lightboxImg: document.getElementById("lightboxImg"),
   lightboxCaption: document.getElementById("lightboxCaption"),
   lightboxClose: document.getElementById("lightboxClose"),
+  openDesignerJumpBtn: document.getElementById("openDesignerJumpBtn"),
+  ambigramDesignerCard: document.getElementById("ambigramDesignerCard"),
+  designerStatusTag: document.getElementById("designerStatusTag"),
+  designerBuildBtn: document.getElementById("designerBuildBtn"),
+  downloadCustomScadBtn: document.getElementById("downloadCustomScadBtn"),
+  downloadCustomStlBtn: document.getElementById("downloadCustomStlBtn"),
+  desText1: document.getElementById("desText1"),
+  desText2: document.getElementById("desText2"),
+  desMode: document.getElementById("desMode"),
+  desCalStyle: document.getElementById("desCalStyle"),
+  desCalForm: document.getElementById("desCalForm"),
+  desFontFamily: document.getElementById("desFontFamily"),
+  desLetterH: document.getElementById("desLetterH"),
+  desLetterHVal: document.getElementById("desLetterHVal"),
+  desBaseH: document.getElementById("desBaseH"),
+  desBaseHVal: document.getElementById("desBaseHVal"),
+  desRelief: document.getElementById("desRelief"),
+  desReliefVal: document.getElementById("desReliefVal"),
+  desLetterW: document.getElementById("desLetterW"),
+  desLetterWVal: document.getElementById("desLetterWVal"),
+  calCandidatesSection: document.getElementById("calCandidatesSection"),
+  calCandidatesLabel: document.getElementById("calCandidatesLabel"),
+  calCandidatesStrip: document.getElementById("calCandidatesStrip"),
+  spinAllCandidatesBtn: document.getElementById("spinAllCandidatesBtn"),
 };
 
 function escapeHtml(str) {
@@ -488,6 +521,15 @@ function selectModel(model, preferredVariantId = null) {
   dom.scadCodeBlock.textContent = model.scad_code || "// Source unavailable";
   renderCustomizerParams(model.customizer_params || []);
 
+  // Show interactive Ambigram Designer when the ambigram project is active
+  if (dom.ambigramDesignerCard) {
+    const isAmbigram = model.id === "ambigram";
+    dom.ambigramDesignerCard.classList.toggle("hidden", !isAmbigram);
+    if (isAmbigram) {
+      refreshCalligraphicCandidateStrip({ autoSelectFirst: true });
+    }
+  }
+
   if (variant) {
     selectVariant(variant);
   }
@@ -496,6 +538,14 @@ function selectModel(model, preferredVariantId = null) {
 function selectVariant(variant) {
   state.activeVariant = variant;
   setActiveMaterial(variant.material || "teal", { rebuildMesh: false });
+
+  if (state.activeModel?.id === "ambigram" && dom.desMode) {
+    const validModes = ["calligraphic_180", "dual_view_3d", "rotational_180", "lenticular_180"];
+    if (validModes.includes(variant.id)) {
+      dom.desMode.value = variant.id;
+      syncDesignerFieldVisibility();
+    }
+  }
 
   // Reset cross-section slider when switching parts
   dom.sectionSlider.value = "100";
@@ -799,8 +849,9 @@ function bindUiEvents() {
   dom.sectionSlider.addEventListener("input", () => updateClippingPlane());
 
   dom.copyScadBtn.addEventListener("click", async () => {
-    if (!state.activeModel?.scad_code) return;
-    await navigator.clipboard.writeText(state.activeModel.scad_code);
+    const codeToCopy = dom.scadCodeBlock.textContent || state.activeModel?.scad_code;
+    if (!codeToCopy) return;
+    await navigator.clipboard.writeText(codeToCopy);
     const orig = dom.copyScadBtn.textContent;
     dom.copyScadBtn.textContent = "Copied!";
     setTimeout(() => {
@@ -834,6 +885,302 @@ function bindUiEvents() {
     if (file && file.name.toLowerCase().endsWith(".stl")) {
       handleLocalFile(file);
     }
+  });
+
+  bindAmbigramDesignerEvents();
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function syncDesignerFieldVisibility() {
+  if (!dom.desMode) return;
+  const isCal = dom.desMode.value === "calligraphic_180";
+  document.querySelectorAll(".cal-only-field").forEach((el) => el.classList.toggle("hidden", !isCal));
+  document.querySelectorAll(".font-only-field").forEach((el) => el.classList.toggle("hidden", isCal));
+  if (dom.calCandidatesSection) {
+    dom.calCandidatesSection.classList.toggle("hidden", !isCal);
+  }
+}
+
+function drawCandidate2DCanvas(canvas, plan1, plan2, style = "gothic") {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const { spanX, spanY, segments } = buildCalligraphicSegmentsMm(plan1, plan2, 10, 0.33);
+  const scale = Math.min((w - 22) / Math.max(spanX, 10), (h - 14) / Math.max(spanY, 10));
+
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(scale, -scale); // +Y up in glyph space
+  ctx.strokeStyle = "#f0c654";
+  ctx.fillStyle = "#f0c654";
+  ctx.lineCap = style === "rounded" ? "round" : "square";
+  ctx.lineJoin = style === "rounded" ? "round" : "miter";
+
+  for (const seg of segments) {
+    ctx.lineWidth = seg.width;
+    ctx.beginPath();
+    ctx.moveTo(seg.x1, seg.y1);
+    ctx.lineTo(seg.x2, seg.y2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function refreshCalligraphicCandidateStrip({ autoSelectFirst = false } = {}) {
+  if (!dom.calCandidatesStrip) return;
+  const w1 = dom.desText1.value.trim() || "AMBIGRAM";
+  const w2 = dom.desText2.value.trim();
+  const cands = generateCalligraphicCandidates(w1, w2, 12);
+  state.calCandidates = cands;
+  if (autoSelectFirst || state.selectedCandidateIdx >= cands.length) {
+    state.selectedCandidateIdx = 0;
+  }
+
+  if (cands.length === 0) {
+    dom.calCandidatesStrip.innerHTML = `
+      <div class="cal-empty-msg">
+        "${escapeHtml(w1)}" and "${escapeHtml(w2)}" have non-overlapping stem counts for flat calligraphic pairing.
+        Switch mode to <strong>Dual-View 90° 3D</strong>, <strong>180° Table-Spin 3D</strong>, or <strong>Lenticular 180°</strong> (which support any word lengths!).
+      </div>
+    `;
+    return;
+  }
+
+  dom.calCandidatesStrip.innerHTML = cands
+    .map((c, idx) => {
+      const active = idx === state.selectedCandidateIdx ? "active" : "";
+      const rot = state.allFlipped180 ? "transform: rotate(180deg);" : "";
+      return `
+        <div class="cal-cand-card ${active}" data-cand-idx="${idx}">
+          <canvas class="cal-cand-canvas" width="360" height="126" data-angle="${state.allFlipped180 ? 180 : 0}" style="${rot}"></canvas>
+          <div class="cal-cand-meta">
+            <span>#${idx + 1} · ${c.stems} stems</span>
+            <button type="button" class="cal-spin-mini" data-spin-idx="${idx}" title="Rotate this 2D preview 180 degrees">↻ 180°</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const canvases = dom.calCandidatesStrip.querySelectorAll(".cal-cand-canvas");
+  cands.forEach((c, idx) => {
+    if (canvases[idx]) {
+      drawCandidate2DCanvas(canvases[idx], c.plan1, c.plan2, dom.desCalStyle.value);
+    }
+  });
+
+  dom.calCandidatesStrip.querySelectorAll(".cal-cand-card").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".cal-spin-mini")) return;
+      state.selectedCandidateIdx = Number(card.dataset.candIdx);
+      dom.calCandidatesStrip.querySelectorAll(".cal-cand-card").forEach((el, i) => {
+        el.classList.toggle("active", i === state.selectedCandidateIdx);
+      });
+      rebuildCustomAmbigram3D();
+    });
+  });
+
+  dom.calCandidatesStrip.querySelectorAll(".cal-spin-mini").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const card = btn.closest(".cal-cand-card");
+      const canvas = card?.querySelector(".cal-cand-canvas");
+      if (!canvas) return;
+      const nextAngle = Number(canvas.dataset.angle || 0) + 180;
+      canvas.dataset.angle = String(nextAngle);
+      canvas.style.transform = `rotate(${nextAngle}deg)`;
+    });
+  });
+}
+
+function collectDesignerOptions() {
+  const mode = dom.desMode.value;
+  const cand = state.calCandidates[state.selectedCandidateIdx] || null;
+  return {
+    text1: dom.desText1.value.trim() || "AMBIGRAM",
+    text2: dom.desText2.value.trim(),
+    ambigramMode: mode,
+    calligraphicStyle: dom.desCalStyle.value,
+    calligraphicForm: dom.desCalForm.value,
+    calligraphicRelief: Number(dom.desRelief.value),
+    fontFamily: dom.desFontFamily.value,
+    letterHeight: Number(dom.desLetterH.value),
+    letterWidth: Number(dom.desLetterW.value),
+    letterSpacing: 2.4,
+    baseHeight: Number(dom.desBaseH.value),
+    baseMargin: 4.0,
+    baseCornerRadius: 4.0,
+    baseChamfer: 1.0,
+    ridgePitch: 2.2,
+    plan1: mode === "calligraphic_180" && cand ? cand.plan1 : [],
+    plan2: mode === "calligraphic_180" && cand ? cand.plan2 : [],
+  };
+}
+
+function opticalPresetsForCustomMode(opts) {
+  if (opts.ambigramMode === "calligraphic_180") {
+    if (opts.calligraphicForm === "upright_framed") {
+      return [
+        { label: "Read Upright (0°)", azimuth_deg: 0, elevation_deg: 6, orthographic: true },
+        { label: "Back View (180°)", azimuth_deg: 180, elevation_deg: 6, orthographic: true },
+      ];
+    }
+    return [
+      { label: "Read Upright (0°)", azimuth_deg: 0, elevation_deg: 88, orthographic: true },
+      { label: "Spin 180°", azimuth_deg: 180, elevation_deg: 88, orthographic: true },
+    ];
+  }
+  if (opts.ambigramMode === "dual_view_3d") {
+    return [
+      { label: `Read "${opts.text1}" (-45°)`, azimuth_deg: -45, elevation_deg: 8, orthographic: true },
+      { label: `Read "${opts.text2 || opts.text1}" (+45°)`, azimuth_deg: 45, elevation_deg: 8, orthographic: true },
+    ];
+  }
+  return [
+    { label: `Desk View "${opts.text1}" (0°)`, azimuth_deg: 0, elevation_deg: 45, orthographic: false },
+    { label: `Spin 180° "${opts.text2 || opts.text1}"`, azimuth_deg: 180, elevation_deg: 45, orthographic: false },
+  ];
+}
+
+function rebuildCustomAmbigram3D() {
+  if (!state.activeModel || state.activeModel.id !== "ambigram") return;
+  const opts = collectDesignerOptions();
+  if (opts.ambigramMode === "calligraphic_180" && state.calCandidates.length === 0) {
+    return;
+  }
+
+  dom.designerStatusTag.textContent = "Generating 3D mesh…";
+  dom.viewerLoading.textContent = "Generating custom 3D ambigram mesh…";
+  dom.viewerLoading.classList.remove("hidden");
+
+  requestAnimationFrame(() => {
+    const t0 = performance.now();
+    const result = generateAmbigramMesh(opts);
+    const dtMs = Math.round(performance.now() - t0);
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(result.positions, 3));
+    dom.viewerLoading.classList.add("hidden");
+
+    const pairLabel = opts.text2 ? `${opts.text1} ↔ ${opts.text2}` : opts.text1;
+    applyGeometryToScene(geometry, `${pairLabel} (${opts.ambigramMode})`);
+
+    state.customStlBuffer = result.stlBuffer;
+    state.customOpts = opts;
+    state.customScadCode = generateCustomScadSource(state.activeModel.scad_code, opts);
+    dom.scadCodeBlock.textContent = state.customScadCode;
+
+    const kb = (result.stlBuffer.byteLength / 1024).toFixed(0);
+    dom.designerStatusTag.textContent = `Ready · ${result.tris.toLocaleString()} tris (${kb} KB) in ${dtMs}ms`;
+    dom.downloadCustomStlBtn.textContent = `↓ Download .STL (${kb} KB)`;
+
+    // Update optical reading buttons for the live custom mesh
+    const presets = opticalPresetsForCustomMode(opts);
+    dom.opticalBar.classList.remove("hidden");
+    dom.opticalBar.innerHTML = presets
+      .map((p, idx) => `<button class="cam-btn" data-opt-idx="${idx}">${escapeHtml(p.label)}</button>`)
+      .join("");
+    dom.opticalBar.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => flyCameraTo(presets[Number(btn.dataset.optIdx)]));
+    });
+  });
+}
+
+function bindAmbigramDesignerEvents() {
+  if (!dom.ambigramDesignerCard) return;
+  syncDesignerFieldVisibility();
+
+  let debounceTimer = null;
+  const scheduleRebuild = (refreshCands = false, resetIdx = false) => {
+    if (refreshCands && dom.desMode.value === "calligraphic_180") {
+      refreshCalligraphicCandidateStrip({ autoSelectFirst: resetIdx });
+    }
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => rebuildCustomAmbigram3D(), 220);
+  };
+
+  dom.openDesignerJumpBtn?.addEventListener("click", () => {
+    const ambModel = state.catalog?.models.find((m) => m.id === "ambigram");
+    if (ambModel) selectModel(ambModel, "calligraphic_180");
+    setActiveTab("viewer");
+    dom.ambigramDesignerCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    dom.desText1.focus();
+  });
+
+  dom.desText1.addEventListener("input", () => scheduleRebuild(true, true));
+  dom.desText2.addEventListener("input", () => scheduleRebuild(true, true));
+
+  dom.desMode.addEventListener("change", () => {
+    syncDesignerFieldVisibility();
+    scheduleRebuild(true, false);
+  });
+
+  dom.desCalStyle.addEventListener("change", () => scheduleRebuild(true, false));
+  dom.desCalForm.addEventListener("change", () => scheduleRebuild(false, false));
+  dom.desFontFamily.addEventListener("change", () => scheduleRebuild(false, false));
+
+  const bindRange = (input, labelEl, suffix = "") => {
+    input.addEventListener("input", () => {
+      labelEl.textContent = `${input.value}${suffix}`;
+      scheduleRebuild(false, false);
+    });
+  };
+  bindRange(dom.desLetterH, dom.desLetterHVal);
+  bindRange(dom.desBaseH, dom.desBaseHVal);
+  bindRange(dom.desRelief, dom.desReliefVal);
+  bindRange(dom.desLetterW, dom.desLetterWVal);
+
+  dom.designerBuildBtn.addEventListener("click", () => rebuildCustomAmbigram3D());
+
+  dom.spinAllCandidatesBtn.addEventListener("click", () => {
+    state.allFlipped180 = !state.allFlipped180;
+    dom.calCandidatesStrip.querySelectorAll(".cal-cand-canvas").forEach((c) => {
+      const next = state.allFlipped180 ? 180 : 0;
+      c.dataset.angle = String(next);
+      c.style.transform = `rotate(${next}deg)`;
+    });
+  });
+
+  document.querySelectorAll(".preset-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      dom.desText1.value = chip.dataset.w1 || "AMBIGRAM";
+      dom.desText2.value = chip.dataset.w2 || "";
+      dom.desMode.value = chip.dataset.mode || "calligraphic_180";
+      syncDesignerFieldVisibility();
+      refreshCalligraphicCandidateStrip({ autoSelectFirst: true });
+      rebuildCustomAmbigram3D();
+    });
+  });
+
+  dom.downloadCustomStlBtn.addEventListener("click", () => {
+    if (!state.customStlBuffer) {
+      const opts = collectDesignerOptions();
+      const built = generateAmbigramMesh(opts);
+      state.customStlBuffer = built.stlBuffer;
+      state.customOpts = opts;
+      state.customScadCode = generateCustomScadSource(state.activeModel?.scad_code || "", opts);
+    }
+    const fname = buildSafeFilename(state.customOpts || collectDesignerOptions(), "stl");
+    triggerBlobDownload(new Blob([state.customStlBuffer], { type: "model/stl" }), fname);
+  });
+
+  dom.downloadCustomScadBtn.addEventListener("click", () => {
+    const opts = state.customOpts || collectDesignerOptions();
+    const scadText = generateCustomScadSource(state.activeModel?.scad_code || "", opts);
+    const fname = buildSafeFilename(opts, "scad");
+    triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname);
   });
 }
 

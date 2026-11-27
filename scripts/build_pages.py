@@ -100,6 +100,7 @@ def _hero_preview(previews: list[str]) -> str | None:
         return None
     preferred_stems = (
         "iso_front_right",
+        "ambigram_top_0",
         "ambigram_left_45",
         "ambigram_spin_0",
         "iso",
@@ -115,10 +116,25 @@ def _hero_preview(previews: list[str]) -> str | None:
 def _optical_presets(enums: dict[str, tuple[str, list[str]]], variant_name: str) -> list[dict]:
     if "ambigram_mode" not in enums:
         return []
-    is_dual = variant_name == "dual_view_3d" or (
-        variant_name == "default" and enums["ambigram_mode"][0] == "dual_view_3d"
-    )
-    if is_dual:
+    eff_mode = enums["ambigram_mode"][0] if variant_name == "default" else variant_name
+    if eff_mode == "calligraphic_180":
+        return [
+            {
+                "id": "calligraphic_0",
+                "label": "Read Upright (0°)",
+                "azimuth_deg": 0,
+                "elevation_deg": 88,
+                "orthographic": True,
+            },
+            {
+                "id": "calligraphic_180",
+                "label": "Spin 180°",
+                "azimuth_deg": 180,
+                "elevation_deg": 88,
+                "orthographic": True,
+            },
+        ]
+    if eff_mode == "dual_view_3d":
         return [
             {
                 "id": "ambigram_left_45",
@@ -135,7 +151,7 @@ def _optical_presets(enums: dict[str, tuple[str, list[str]]], variant_name: str)
                 "orthographic": True,
             },
         ]
-    if variant_name in ("rotational_180", "lenticular_180"):
+    if eff_mode in ("rotational_180", "lenticular_180"):
         return [
             {
                 "id": "spin_0",

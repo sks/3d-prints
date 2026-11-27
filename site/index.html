@@ -35,6 +35,9 @@
 
       <div class="topbar-actions">
         <div class="stat-pills" id="headerStats"></div>
+        <button id="openDesignerJumpBtn" class="btn btn-primary" title="Design your own custom 3D ambigram and export .STL + .SCAD">
+          ✦ Custom Ambigram Builder
+        </button>
         <label class="btn btn-secondary file-upload-btn" title="Preview any local binary or ASCII .stl file on the 256mm build plate">
           <input type="file" id="localStlInput" accept=".stl" hidden />
           <span>Open Local .STL</span>
@@ -89,8 +92,122 @@
           </div>
         </section>
 
-        <!-- TAB 1: Interactive 3D Viewer + PNG Filmstrip -->
+        <!-- TAB 1: Interactive 3D Viewer + Custom Ambigram Designer + PNG Filmstrip -->
         <section id="tab-viewer" class="tab-panel active">
+          <!-- Interactive Ambigram Designer Studio (shown when Ambigram generator is active) -->
+          <div id="ambigramDesignerCard" class="designer-card hidden">
+            <div class="designer-header">
+              <div>
+                <div class="designer-badge-row">
+                  <span class="designer-kicker">✦ Interactive Browser CAD Generator</span>
+                  <span id="designerStatusTag" class="pill-ok">Watertight .STL + .SCAD Ready</span>
+                </div>
+                <h3>Design Your Own 3D Ambigram &amp; Export .STL / .SCAD</h3>
+              </div>
+              <div class="designer-export-btns">
+                <button id="designerBuildBtn" class="btn btn-secondary" title="Rebuild 3D mesh on build plate">
+                  ↻ Update 3D Mesh
+                </button>
+                <button id="downloadCustomScadBtn" class="btn btn-secondary" title="Download parametric OpenSCAD (.scad) file for your design">
+                  ↓ Download .SCAD
+                </button>
+                <button id="downloadCustomStlBtn" class="btn btn-primary" title="Download print-ready binary .STL mesh for your design">
+                  ↓ Download .STL
+                </button>
+              </div>
+            </div>
+
+            <div class="designer-presets-row">
+              <span class="muted-small">Try preset:</span>
+              <button class="preset-chip" data-w1="AMBIGRAM" data-w2="" data-mode="calligraphic_180">AMBIGRAM (180°)</button>
+              <button class="preset-chip" data-w1="DREAM" data-w2="MAGIC" data-mode="calligraphic_180">DREAM ↔ MAGIC</button>
+              <button class="preset-chip" data-w1="ANGEL" data-w2="DEVIL" data-mode="calligraphic_180">ANGEL ↔ DEVIL</button>
+              <button class="preset-chip" data-w1="HELLO" data-w2="WORLD" data-mode="dual_view_3d">HELLO ↔ WORLD (90° 3D)</button>
+              <button class="preset-chip" data-w1="CREATE" data-w2="FUTURE" data-mode="rotational_180">CREATE ↔ FUTURE (Spin 3D)</button>
+            </div>
+
+            <div class="designer-grid">
+              <label class="field">
+                <span>Primary Text (Word 1)</span>
+                <input type="text" id="desText1" value="AMBIGRAM" maxlength="20" placeholder="e.g. DREAM" />
+              </label>
+
+              <label class="field">
+                <span>Secondary Text (optional — blank = same word)</span>
+                <input type="text" id="desText2" value="" maxlength="20" placeholder="Same as Word 1" />
+              </label>
+
+              <label class="field">
+                <span>3D Ambigram Mode</span>
+                <select id="desMode">
+                  <option value="calligraphic_180">Calligraphic 180° (Stem-Matched)</option>
+                  <option value="dual_view_3d">Dual-View 90° 3D Sculpture</option>
+                  <option value="rotational_180">180° Table-Spin 3D V-Sculpture</option>
+                  <option value="lenticular_180">Lenticular 180° Baffle Plaque</option>
+                </select>
+              </label>
+
+              <label class="field cal-only-field">
+                <span>Calligraphic Nib Style</span>
+                <select id="desCalStyle">
+                  <option value="gothic">Gothic Chisel (45°)</option>
+                  <option value="rounded">Smooth Rounded</option>
+                  <option value="block">Geometric Block</option>
+                </select>
+              </label>
+
+              <label class="field cal-only-field">
+                <span>3D Printable Form</span>
+                <select id="desCalForm">
+                  <option value="plaque">Relief Plaque / Coaster</option>
+                  <option value="keychain">Keychain with Lanyard Ring</option>
+                  <option value="upright_framed">Upright 180°-Flippable Desk Sign</option>
+                </select>
+              </label>
+
+              <label class="field font-only-field hidden">
+                <span>Browser Font (3D Block / Baffle)</span>
+                <select id="desFontFamily">
+                  <option value="Arial">Arial Bold (Sans)</option>
+                  <option value="Impact">Impact Heavy</option>
+                  <option value="Georgia">Georgia Bold (Serif)</option>
+                  <option value="Verdana">Verdana Bold</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Letter Height: <strong id="desLetterHVal">22</strong> mm</span>
+                <input type="range" id="desLetterH" min="12" max="36" step="1" value="22" />
+              </label>
+
+              <label class="field">
+                <span>Base Thickness: <strong id="desBaseHVal">3.6</strong> mm</span>
+                <input type="range" id="desBaseH" min="1.8" max="7.0" step="0.2" value="3.6" />
+              </label>
+
+              <label class="field cal-only-field">
+                <span>Letter Relief / Depth: <strong id="desReliefVal">2.8</strong> mm</span>
+                <input type="range" id="desRelief" min="1.4" max="6.0" step="0.2" value="2.8" />
+              </label>
+
+              <label class="field font-only-field hidden">
+                <span>Cell Width: <strong id="desLetterWVal">16</strong> mm</span>
+                <input type="range" id="desLetterW" min="10" max="26" step="1" value="16" />
+              </label>
+            </div>
+
+            <!-- Stem-Matched 2D Calligraphic Candidate Picker -->
+            <div id="calCandidatesSection" class="cal-candidates-section">
+              <div class="cal-candidates-header">
+                <span id="calCandidatesLabel" class="muted-small">
+                  Stem-matched calligraphic variations (click any card to load in 3D · click ↻ to test 180° flip):
+                </span>
+                <button id="spinAllCandidatesBtn" class="link-btn" type="button">↻ Flip all 2D previews 180°</button>
+              </div>
+              <div id="calCandidatesStrip" class="cal-candidates-strip"></div>
+            </div>
+          </div>
+
           <div class="viewer-shell" id="viewerShell">
             <div id="canvasContainer" class="canvas-container">
               <div id="viewerLoading" class="viewer-overlay">Loading 3D mesh…</div>

@@ -48,7 +48,7 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 
 | Project | File | Printable Parts / Modes | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Parametric 3D Ambigram Generator** | [`models/ambigram/ambigram.scad`](./models/ambigram/ambigram.scad) | `dual_view_3d`, `rotational_180`, `lenticular_180` | Generates custom two-word or self-symmetric 3D optical sculptures and flat 180° baffle plaques with automatic narrow-glyph serifs and floating-dot bridges. |
+| **Parametric 3D Ambigram Generator** | [`models/ambigram/ambigram.scad`](./models/ambigram/ambigram.scad) | `calligraphic_180`, `dual_view_3d`, `rotational_180`, `lenticular_180` | Stem-matched 180° calligraphic ambigrams (plaques, keychains & flippable upright desk signs), 90° dual-view 3D sculptures, 180° table-spin V-sculptures, and 45° baffle plaques. |
 | **Golden Snitch Keepsake Box** | [`models/golden_snitch/golden_snitch.scad`](./models/golden_snitch/golden_snitch.scad) | `body`, `door`, `wing_left`, `wing_right` (+ posed `assembly`) | 116 mm ornate keepsake orb on a 45° support-free pedestal with secret chamber, ring alcove, 1.75 mm filament-pin hinged door, and snap-in filigree wings. |
 
 ---
@@ -57,6 +57,9 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 
 Every push to `main` touching `models/**`, `scripts/**`, or `site/**` triggers [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml), which renders all `.scad` files inside `openscad/openscad:dev` and publishes the static site:
 
+- **Live Browser Custom Ambigram Builder (`.STL` & `.SCAD` Export)**:
+  - Design custom one-word or two-word ambigrams directly on GitHub Pages across all four modes (`calligraphic_180`, `dual_view_3d`, `rotational_180`, `lenticular_180`).
+  - Browse ranked **stem-matched calligraphic variations** (allowing words of different letter counts to pair cleanly), spin 2D previews 180°, preview the resulting mesh live on the 256 mm build plate, and download print-ready **binary `.STL`** and **parametric `.SCAD`** files client-side with zero backend server.
 - **Interactive Three.js 3D CAD Viewer**:
   - Orbit, pan, and zoom every printable part (resting on a virtual **256 × 256 mm Bambu Lab PEI build plate** at `Z = 0`) as well as posed multi-part assemblies.
   - **Optical Ambigram Camera Presets**: One-click orthographic `-45°` / `+45°` and `0°` / `180°` camera transitions to experience dual-view sculptures live in 3D.

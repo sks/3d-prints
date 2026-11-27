@@ -1,14 +1,18 @@
 // ============================================================================
 // PARAMETRIC 3D AMBIGRAM GENERATOR
-// Generates 3D-printable ambigrams from any input text in three selectable modes:
-//   1. "dual_view_3d"   - Classic 90-degree dual-view 3D perspective sculpture
-//                         (reads Text 1 at -45 deg front-left, Text 2 at +45 deg front-right)
-//   2. "rotational_180" - 180-degree table-spin 3D ambigram sculpture
-//                         (reads Text 1 from front 45 deg desk view; spin 180 deg on
-//                          the table to read Text 2 — or the same word again!)
-//   3. "lenticular_180" - Flat 180-degree rotational ridge/baffle plaque
-//                         (thin flat plaque/coaster that switches from Text 1 to Text 2
-//                          when rotated 180 degrees in-plane)
+// Generates 3D-printable ambigrams from any input text in four selectable modes:
+//   1. "calligraphic_180" - Stem-matched 180-deg calligraphic rotational ambigram
+//                           (true flat/extruded letterforms that read as Text 1
+//                            upright and Text 2 when spun 180 deg; plaque, keychain,
+//                            or freestanding 180-deg flippable framed desk sign!)
+//   2. "dual_view_3d"     - Classic 90-degree dual-view 3D perspective sculpture
+//                           (reads Text 1 at -45 deg front-left, Text 2 at +45 deg front-right)
+//   3. "rotational_180"   - 180-degree table-spin 3D ambigram sculpture
+//                           (reads Text 1 from front 45 deg desk view; spin 180 deg on
+//                            the table to read Text 2 — or the same word again!)
+//   4. "lenticular_180"   - Flat 180-degree rotational ridge/baffle plaque
+//                           (thin flat plaque/coaster that switches from Text 1 to Text 2
+//                            when rotated 180 degrees in-plane)
 // ============================================================================
 
 /* [Text Settings] */
@@ -18,7 +22,7 @@ text_1 = "AMBIGRAM";
 // Secondary word (leave empty "" to use text_1 so it reads the same both ways!)
 text_2 = "";
 
-// Force uppercase (recommended for strongest structural stroke connectivity)
+// Force uppercase for 3D block/baffle modes (recommended for strongest stroke connectivity)
 force_uppercase = true;
 
 // Font family and style ("Liberation Sans:style=Bold" works across macOS, Windows, and Linux CI containers)
@@ -26,7 +30,23 @@ font_name = "Liberation Sans:style=Bold";
 
 /* [Ambigram Mode] */
 // Ambigram geometry style
-ambigram_mode = "dual_view_3d"; // ["dual_view_3d", "rotational_180", "lenticular_180"]
+ambigram_mode = "calligraphic_180"; // ["calligraphic_180", "dual_view_3d", "rotational_180", "lenticular_180"]
+
+/* [Calligraphic 180 Settings] */
+// Calligraphic nib / terminal geometry
+calligraphic_style = "gothic"; // ["gothic", "rounded", "block"]
+
+// 3D physical form for calligraphic_180 mode
+calligraphic_form = "plaque"; // ["plaque", "keychain", "upright_framed"]
+
+// Raised letter relief height (plaque/keychain) or extrusion depth (upright_framed) in mm
+calligraphic_relief = 2.8;
+
+// Optional comma-separated glyph variant override for word 1 (leave "" for automatic stem-matching solver)
+glyph_plan_1 = "";
+
+// Optional comma-separated glyph variant override for word 2 (leave "" for automatic stem-matching solver)
+glyph_plan_2 = "";
 
 /* [Letter Dimensions] */
 // Nominal character cell width (mm)
@@ -440,6 +460,301 @@ module lenticular_word_2d(word_str, target_w, target_h) {
 }
 
 // ============================================================================
+// MODE 4: STEM-MATCHED CALLIGRAPHIC 180-DEGREE ROTATIONAL AMBIGRAM
+// ============================================================================
+// Decomposes each word into 1-, 2-, or 3-stem half-glyph variants on a shared
+// stem lattice so sum(stems(word_1)) == sum(stems(word_2)), allowing even words
+// of different letter counts to form true 180-degree rotational ambigrams!
+
+function to_lower_alpha_str(s) =
+    let(
+        mapped = [
+            for (i = [0 : len(s) - 1])
+            let(c = ord(s[i]))
+            (c >= 65 && c <= 90) ? (c + 32) :
+            (c >= 97 && c <= 122) ? c :
+            (s[i] == "0") ? ord("o") :
+            (s[i] == "1") ? ord("l") :
+            (s[i] == "2") ? ord("z") :
+            (s[i] == "3") ? ord("e") :
+            (s[i] == "4") ? ord("a") :
+            (s[i] == "5") ? ord("s") :
+            (s[i] == "6") ? ord("g") :
+            (s[i] == "7") ? ord("t") :
+            (s[i] == "8") ? ord("b") :
+            (s[i] == "9") ? ord("q") : -1
+        ],
+        valid = [for (v = mapped) if (v > 0) v]
+    )
+    len(valid) == 0 ? "ambigram" : chr(valid);
+
+function split_csv(s, idx = 0, cur = "", acc = []) =
+    idx >= len(s) ? (len(cur) > 0 ? concat(acc, [cur]) : acc) :
+    (s[idx] == "," || s[idx] == " ") ?
+        split_csv(s, idx + 1, "", len(cur) > 0 ? concat(acc, [cur]) : acc) :
+        split_csv(s, idx + 1, str(cur, s[idx]), acc);
+
+// Returns [stems, [[x1, y1, x2, y2, w_scale], ...]] for a glyph variant code
+function cal_glyph_def(code) =
+    code == "a1"  ? [1, [[0,-0.04,0,1.26,1], [-0.36,1.22,0.02,1.26,0.82], [-0.40,0.70,0,0.74,0.78], [-0.40,0.24,-0.40,0.70,0.78], [-0.40,0.24,0,0.20,0.78]]] :
+    code == "a2"  ? [2, [[0,-0.04,0,0.78,1], [1,-0.04,1,1.26,1], [0.08,1.24,1,1.24,0.90], [0,0.72,1,0.72,0.82]]] :
+    code == "a2i" ? [2, [[0,-0.04,0.12,2.04,1], [1,-0.04,0.88,2.04,1], [0.12,2.04,0.88,2.04,0.95], [0.04,0.82,0.96,0.82,0.85]]] :
+    code == "b2"  ? [2, [[0,-0.04,0,2.08,1], [-0.22,2.06,0.04,2.08,0.82], [0,1.22,0.92,1.18,0.92], [0.92,1.18,1,0.92,0.95], [1,-0.04,1,0.92,1]]] :
+    code == "b2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.06,0.88,2.02,0.92], [0.88,2.02,0.88,1.14,0.90], [0,1.12,0.98,1.06,0.88], [1,-0.04,1,1.06,1]]] :
+    code == "c1"  ? [1, [[0,-0.04,0,1.22,1], [0,1.22,0.42,1.22,0.88], [0.42,1.22,0.42,0.98,0.80]]] :
+    code == "c2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.92,1,1.24,0.90], [1,-0.04,1,0.24,1]]] :
+    code == "c2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.58,1,2.06,0.90], [1,-0.04,1,0.24,1]]] :
+    code == "d2"  ? [2, [[0,-0.04,0,1.14,1], [0,1.14,1,1.22,0.92], [1,-0.04,1,2.08,1], [0.80,2.08,1.18,2.08,0.80]]] :
+    code == "d2i" ? [2, [[0,-0.04,0,2.08,1], [-0.18,2.08,0.76,2.06,0.95], [0.76,2.06,1,1.62,0.95], [1,-0.04,1,1.62,1]]] :
+    code == "e1"  ? [1, [[0,-0.04,0,1.24,1], [0,1.24,0.40,1.24,0.85], [0.40,0.70,0.40,1.24,0.80], [0,0.70,0.40,0.70,0.82]]] :
+    code == "e2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.64,1,1.24,0.92], [0,0.64,1,0.64,0.85], [1,-0.04,1,0.20,1]]] :
+    code == "e2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.08,1,2.08,0.95], [0,1.06,0.82,1.06,0.88], [1,-0.04,1,0.24,1]]] :
+    code == "f1"  ? [1, [[0,-0.04,0,1.98,1], [0,1.98,0.48,2.08,0.90], [-0.32,1.20,0.44,1.20,0.86]]] :
+    code == "f1i" ? [1, [[0,-0.04,0,2.08,1], [0,2.08,0.62,2.08,0.95], [-0.24,1.16,0.50,1.16,0.88]]] :
+    code == "g2"  ? [2, [[0,0.56,0,1.24,0.95], [0,1.24,1,1.24,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1], [0,-0.04,0,0.22,1]]] :
+    code == "g2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.64,1,2.06,0.88], [0.46,0.88,1,0.88,0.88], [1,-0.04,1,0.88,1]]] :
+    code == "h2"  ? [2, [[0,-0.04,0,2.08,1], [-0.20,2.08,0.04,2.08,0.80], [0,1.16,0.45,1.28,0.92], [0.45,1.28,1,1.14,0.92], [1,-0.04,1,1.14,1]]] :
+    code == "h2i" ? [2, [[0,-0.04,0,2.08,1], [1,-0.04,1,2.08,1], [0,1.04,1,1.04,0.92]]] :
+    code == "i1"  ? [1, [[0,-0.04,0,1.14,1], [-0.16,1.14,0.04,1.14,0.78], [0,1.62,0,1.94,1.05]]] :
+    code == "i1i" ? [1, [[0,-0.04,0,2.06,1], [-0.36,2.06,0.36,2.06,0.90]]] :
+    code == "j1"  ? [1, [[0,-0.04,0,1.14,1], [0,1.62,0,1.94,1.05]]] :
+    code == "j2"  ? [2, [[0,-0.04,0,0.42,1], [1,-0.04,1,1.16,1], [1,1.62,1,1.94,1.05]]] :
+    code == "j2i" ? [2, [[0,-0.04,0,0.56,1], [1,-0.04,1,2.08,1], [0.64,2.08,1.24,2.08,0.90]]] :
+    code == "k2"  ? [2, [[0,-0.04,0,2.08,1], [0.08,0.84,0.98,1.44,0.88], [0.34,0.98,1,0.42,0.90], [1,-0.04,1,0.42,1]]] :
+    code == "k2i" ? [2, [[0,-0.04,0,2.08,1], [0.08,0.94,1,2.04,0.90], [0.36,1.14,1,0.44,0.92], [1,-0.04,1,0.44,1]]] :
+    code == "l1"  ? [1, [[0,-0.04,0,2.08,1], [-0.22,2.08,0.06,2.08,0.82]]] :
+    code == "m2"  ? [2, [[0,-0.04,0,1.30,1], [1,-0.04,1,1.30,1], [0,1.26,0.50,0.68,0.86], [0.50,0.68,1,1.26,0.86]]] :
+    code == "m2i" ? [2, [[0,-0.04,0,2.08,1], [1,-0.04,1,2.08,1], [0,2.02,0.50,1.12,0.90], [0.50,1.12,1,2.02,0.90]]] :
+    code == "m3"  ? [3, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.22,1], [2,-0.04,2,1.22,1], [0,1.18,0.50,1.30,0.90], [0.50,1.30,1,1.18,0.90], [1,1.18,1.50,1.30,0.90], [1.50,1.30,2,1.18,0.90]]] :
+    code == "n2"  ? [2, [[0,-0.04,0,1.28,1], [-0.18,1.24,0.04,1.26,0.80], [0,1.16,0.50,1.28,0.92], [0.50,1.28,1,1.16,0.92], [1,-0.04,1,1.16,1]]] :
+    code == "n2i" ? [2, [[0,-0.04,0,2.08,1], [1,-0.04,1,2.08,1], [0,1.98,1,0.42,0.90]]] :
+    code == "o1"  ? [1, [[-0.28,0.26,-0.28,1.18,0.78], [0.28,0.26,0.28,1.18,0.78], [-0.28,1.18,0.28,1.18,0.82], [-0.28,0.26,0,0.12,0.82], [0.28,0.26,0,0.12,0.82], [0,-0.04,0,0.22,1]]] :
+    code == "o2"  ? [2, [[0,-0.04,0,1.14,1], [1,-0.04,1,1.14,1], [0,1.14,0.24,1.28,0.92], [0.24,1.28,0.76,1.28,0.92], [0.76,1.28,1,1.14,0.92]]] :
+    code == "p1"  ? [1, [[0,-0.04,0,1.28,1], [0,1.24,0.44,1.20,0.86], [0.44,0.58,0.44,1.20,0.82], [0,0.58,0.44,0.58,0.84]]] :
+    code == "p1i" ? [1, [[0,-0.04,0,2.08,1], [0,2.06,0.54,2.02,0.90], [0.54,1.12,0.54,2.02,0.88], [0,1.12,0.54,1.12,0.86]]] :
+    code == "p2"  ? [2, [[0,-0.04,0,1.28,1], [0,1.24,1,1.20,0.92], [1,0.58,1,1.20,0.92], [0,0.58,1,0.58,0.86], [1,-0.04,1,0.20,1]]] :
+    code == "q2"  ? [2, [[0,0.56,0,1.22,0.92], [0,1.22,1,1.26,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1], [0,-0.04,0,0.20,1]]] :
+    code == "r1"  ? [1, [[0,-0.04,0,1.28,1], [0,1.04,0.24,1.28,0.88], [0.24,1.28,0.44,1.20,0.84]]] :
+    code == "r2"  ? [2, [[0,-0.04,0,1.28,1], [-0.16,1.24,0.04,1.26,0.80], [0,1.12,0.56,1.28,0.90], [0.56,1.28,1,1.12,0.88], [1,0.88,1,1.12,0.86], [1,-0.04,1,0.20,1]]] :
+    code == "r2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.06,0.94,2.02,0.92], [0.94,1.12,0.94,2.02,0.90], [0,1.12,0.94,1.12,0.88], [0.38,1.12,1,0.38,0.90], [1,-0.04,1,0.38,1]]] :
+    code == "s1"  ? [1, [[0,-0.04,0.24,0.38,0.92], [0.24,0.38,-0.26,0.88,0.88], [-0.26,0.88,0,1.26,0.88], [0,1.26,0.36,1.22,0.86]]] :
+    code == "s2"  ? [2, [[0,0.74,0,1.26,0.92], [0,1.26,0.96,1.26,0.92], [0,0.74,1,0.52,0.90], [1,-0.04,1,0.52,1], [0,-0.04,0,0.22,1]]] :
+    code == "s2i" ? [2, [[0,1.16,0,2.06,0.94], [0,2.06,0.98,2.06,0.94], [0,1.16,1,0.82,0.92], [1,-0.04,1,0.82,1], [0,-0.04,0,0.24,1]]] :
+    code == "t1"  ? [1, [[0,-0.04,0,1.84,1], [-0.40,1.22,0.42,1.22,0.88]]] :
+    code == "t1i" ? [1, [[0,-0.04,0,2.08,1], [-0.52,2.08,0.52,2.08,0.95]]] :
+    code == "u2"  ? [2, [[0,-0.04,0,1.26,1], [-0.16,1.26,0.04,1.26,0.80], [1,-0.04,1,1.26,1]]] :
+    code == "v1"  ? [1, [[-0.34,1.26,0,0.24,0.88], [0.34,1.26,0,0.24,0.88], [0,-0.04,0,0.30,1]]] :
+    code == "v1i" ? [1, [[-0.42,2.06,0,0.30,0.92], [0.42,2.06,0,0.30,0.92], [0,-0.04,0,0.34,1]]] :
+    code == "v2"  ? [2, [[-0.08,1.28,0.28,0.26,0.92], [0.28,0.26,0,0.08,0.90], [0,-0.04,0,0.20,1], [1.08,1.28,0.72,0.26,0.92], [0.72,0.26,1,0.08,0.90], [1,-0.04,1,0.20,1]]] :
+    code == "w2"  ? [2, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.26,1], [0,0.34,0.50,0.98,0.84], [0.50,0.98,1,0.34,0.84]]] :
+    code == "w3"  ? [3, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.12,0.96], [2,-0.04,2,1.26,1]]] :
+    code == "x2"  ? [2, [[0,1.26,1,0.22,0.90], [1,1.26,0,0.22,0.90], [0,-0.04,0,0.28,1], [1,-0.04,1,0.28,1]]] :
+    code == "y1"  ? [1, [[-0.36,1.28,0,0.52,0.88], [0.36,1.28,0,0.52,0.88], [0,-0.04,0,0.56,1]]] :
+    code == "y1i" ? [1, [[-0.44,2.06,0,0.76,0.92], [0.44,2.06,0,0.76,0.92], [0,-0.04,0,0.80,1]]] :
+    code == "y2"  ? [2, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.26,1]]] :
+    code == "z1"  ? [1, [[-0.36,1.26,0.36,1.26,0.88], [0.36,1.26,-0.22,0.36,0.86], [-0.22,0.36,0,0.14,0.88], [0,-0.04,0,0.20,1]]] :
+    code == "z2"  ? [2, [[0,1.26,1,1.26,0.92], [1,1.26,0,0.28,0.90], [0,-0.04,0,0.32,1], [1,-0.04,1,0.24,1]]] :
+    /* swash spacer fallback */ [1, [[0,-0.04,0,0.95,0.88], [-0.24,0.95,0.24,0.95,0.78]]];
+
+// [min_code, max_code] per letter and position (is_start)
+function cal_char_options(ch, is_start) =
+    ch == "a" ? ["a1",  is_start ? "a2i" : "a2"] :
+    ch == "b" ? [is_start ? "b2i" : "b2", is_start ? "b2i" : "b2"] :
+    ch == "c" ? ["c1",  is_start ? "c2i" : "c2"] :
+    ch == "d" ? [is_start ? "d2i" : "d2", is_start ? "d2i" : "d2"] :
+    ch == "e" ? ["e1",  is_start ? "e2i" : "e2"] :
+    ch == "f" ? [is_start ? "f1i" : "f1", is_start ? "f1i" : "f1"] :
+    ch == "g" ? [is_start ? "g2i" : "g2", is_start ? "g2i" : "g2"] :
+    ch == "h" ? [is_start ? "h2i" : "h2", is_start ? "h2i" : "h2"] :
+    ch == "i" ? ["i1",  "i1"] :
+    ch == "j" ? ["j1",  is_start ? "j2i" : "j2"] :
+    ch == "k" ? [is_start ? "k2i" : "k2", is_start ? "k2i" : "k2"] :
+    ch == "l" ? ["l1",  "l1"] :
+    ch == "m" ? [is_start ? "m2i" : "m2", "m3"] :
+    ch == "n" ? [is_start ? "n2i" : "n2", is_start ? "n2i" : "n2"] :
+    ch == "o" ? ["o1",  "o2"] :
+    ch == "p" ? [is_start ? "p1i" : "p1", "p2"] :
+    ch == "q" ? ["q2",  "q2"] :
+    ch == "r" ? ["r1",  is_start ? "r2i" : "r2"] :
+    ch == "s" ? ["s1",  is_start ? "s2i" : "s2"] :
+    ch == "t" ? [is_start ? "t1i" : "t1", is_start ? "t1i" : "t1"] :
+    ch == "u" ? ["u2",  "u2"] :
+    ch == "v" ? [is_start ? "v1i" : "v1", "v2"] :
+    ch == "w" ? ["w2",  "w3"] :
+    ch == "x" ? ["x2",  "x2"] :
+    ch == "y" ? [is_start ? "y1i" : "y1", "y2"] :
+    ch == "z" ? ["z1",  "z2"] :
+                ["l1",  "l1"];
+
+function sum_vec(v, i = 0) = i >= len(v) ? 0 : v[i] + sum_vec(v, i + 1);
+
+function cal_plan_stems(plan) = sum_vec([for (c = plan) cal_glyph_def(c)[0]]);
+
+function cal_prefix_stems(plan, idx) =
+    idx <= 0 ? 0 : sum_vec([for (j = [0 : idx - 1]) cal_glyph_def(plan[j])[0]]);
+
+// Greedily upgrade min-stem choices to max-stem choices until reaching target_stems
+function cal_solve_word_plan(w, target_stems, idx = 0, cur_plan = []) =
+    idx >= len(w) ?
+        let(deficit = target_stems - cal_plan_stems(cur_plan))
+        (deficit <= 0 ? cur_plan : concat(cur_plan, [for (k = [0 : deficit - 1]) "swash"])) :
+    let(
+        rem_min = idx + 1 >= len(w) ? 0 :
+            sum_vec([for (j = [idx + 1 : len(w) - 1]) cal_glyph_def(cal_char_options(w[j], false)[0])[0]]),
+        used = cal_plan_stems(cur_plan),
+        opts = cal_char_options(w[idx], idx == 0),
+        hi_stems = cal_glyph_def(opts[1])[0],
+        pick = (used + hi_stems + rem_min <= target_stems) ? opts[1] : opts[0]
+    )
+    cal_solve_word_plan(w, target_stems, idx + 1, concat(cur_plan, [pick]));
+
+module cal_nib_2d(d, style_mode) {
+    if (style_mode == "gothic") {
+        rotate([0, 0, 45])
+            square([d * 0.82, d * 0.82], center = true);
+    } else if (style_mode == "block") {
+        square([d * 0.90, d * 0.90], center = true);
+    } else {
+        circle(d = d, $fn = 18);
+    }
+}
+
+module cal_render_half_plan_2d(plan, total_stems, pitch, base_sw, style_mode, connect_top_rail_y = 0) {
+    x0 = -((total_stems - 1) * pitch) / 2;
+    union() {
+        for (idx = [0 : len(plan) - 1]) {
+            code = plan[idx];
+            def = cal_glyph_def(code);
+            gx = x0 + cal_prefix_stems(plan, idx) * pitch;
+            segs = def[1];
+            for (s = segs) {
+                p1 = [gx + s[0] * pitch, s[1] * pitch];
+                p2 = [gx + s[2] * pitch, s[3] * pitch];
+                w = base_sw * s[4];
+                hull() {
+                    translate(p1) cal_nib_2d(w, style_mode);
+                    translate(p2) cal_nib_2d(w, style_mode);
+                }
+                // In upright_framed mode, bridge floating 'i'/'j' dots cleanly into the upper frame rail
+                if (connect_top_rail_y > 0 && s[1] > 1.45 && s[3] > 1.45) {
+                    hull() {
+                        translate(p2) square([w * 0.55, w * 0.55], center = true);
+                        translate([p2[0], connect_top_rail_y]) square([w * 0.55, w * 0.55], center = true);
+                    }
+                }
+            }
+        }
+    }
+}
+
+module ambigram_calligraphic_180(raw_a, raw_b) {
+    wa = to_lower_alpha_str(raw_a);
+    wb = to_lower_alpha_str(raw_b);
+
+    override_1 = split_csv(glyph_plan_1);
+    override_2 = split_csv(glyph_plan_2);
+
+    min_a = sum_vec([for (i = [0 : len(wa) - 1]) cal_glyph_def(cal_char_options(wa[i], i == 0)[0])[0]]);
+    max_a = sum_vec([for (i = [0 : len(wa) - 1]) cal_glyph_def(cal_char_options(wa[i], i == 0)[1])[0]]);
+    min_b = sum_vec([for (i = [0 : len(wb) - 1]) cal_glyph_def(cal_char_options(wb[i], i == 0)[0])[0]]);
+    max_b = sum_vec([for (i = [0 : len(wb) - 1]) cal_glyph_def(cal_char_options(wb[i], i == 0)[1])[0]]);
+
+    // Prefer rich multi-stem glyphs when achievable by both words
+    target_auto = (wa == wb) ? max_a :
+        (max_a >= min_b && max_b >= min_a) ? min(max_a, max_b) : max(min_a, min_b);
+
+    plan_a = len(override_1) > 0 ? override_1 : cal_solve_word_plan(wa, target_auto);
+    plan_b = len(override_2) > 0 ? override_2 : (wa == wb ? plan_a : cal_solve_word_plan(wb, cal_plan_stems(plan_a)));
+
+    total_stems = max(cal_plan_stems(plan_a), cal_plan_stems(plan_b));
+    pitch = max(4.5, letter_height * 0.38);
+    sw = pitch * 0.33;
+    span_x = (total_stems + 1.5) * pitch;
+    span_y = 4.45 * pitch;
+    relief_h = max(1.2, calligraphic_relief);
+
+    if (calligraphic_form == "upright_framed") {
+        // Freestanding 180-deg point-symmetric framed desk sign (flip 180 deg in hand!)
+        rail_t = max(2.8, base_height * 0.85);
+        depth_y = max(8.0, letter_width * 0.72);
+        outer_w = span_x + 2 * base_margin + 6;
+        outer_h = span_y + 2 * rail_t + 2.0;
+        top_rail_y = span_y / 2 + rail_t * 0.45;
+
+        translate([0, 0, outer_h / 2])
+            rotate([90, 0, 0])
+                union() {
+                    // Full-depth 180-deg symmetric stadium frame + calligraphic letterforms
+                    linear_extrude(height = depth_y, center = true, convexity = 10)
+                        union() {
+                            inner_r = max(1.0, base_corner_radius - rail_t * 0.5);
+                            difference() {
+                                offset(r = base_corner_radius)
+                                    square([
+                                        max(1, outer_w - 2 * base_corner_radius),
+                                        max(1, outer_h - 2 * base_corner_radius)
+                                    ], center = true);
+                                offset(r = inner_r)
+                                    square([
+                                        max(1, outer_w - 2 * rail_t - 2 * inner_r),
+                                        max(1, (outer_h - 2 * rail_t) - 2 * inner_r)
+                                    ], center = true);
+                            }
+                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
+                            rotate([0, 0, 180])
+                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
+                        }
+
+                    // Subtle recessed midline tie-bar welding all stems into 1 solid shell
+                    linear_extrude(height = depth_y * 0.36, center = true)
+                        square([outer_w - rail_t, max(1.4, sw * 0.48)], center = true);
+                }
+    } else {
+        // Flat Relief Plaque / Coaster / Keychain (zero overhangs, 2-color swap ready at z = base_height!)
+        is_keychain = (calligraphic_form == "keychain");
+        tab_r = 5.5;
+        hole_r = 2.4;
+        plaque_w = span_x + 2 * base_margin + 6;
+        plaque_d = span_y + 2 * base_margin + 4;
+        z_plate = include_base ? max(1.6, base_height) : 0;
+        embed = include_base ? 0.3 : 0;
+
+        difference() {
+            union() {
+                if (include_base) {
+                    chamfered_extrude(z_plate, min(base_chamfer, z_plate * 0.35))
+                        union() {
+                            offset(r = base_corner_radius)
+                                square([
+                                    max(1, plaque_w - 2 * base_corner_radius),
+                                    max(1, plaque_d - 2 * base_corner_radius)
+                                ], center = true);
+                            if (is_keychain) {
+                                // 180-deg symmetric dual tabs or left lanyard lug
+                                translate([-plaque_w / 2 - tab_r * 0.45, 0])
+                                    circle(r = tab_r, $fn = 32);
+                            }
+                        }
+                }
+
+                translate([0, 0, z_plate - embed])
+                    linear_extrude(height = relief_h + embed, convexity = 10)
+                        union() {
+                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
+                            rotate([0, 0, 180])
+                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
+                        }
+            }
+
+            if (include_base && is_keychain) {
+                translate([-plaque_w / 2 - tab_r * 0.52, 0, -0.5])
+                    cylinder(h = z_plate + relief_h + 2, r = hole_r, $fn = 28);
+            }
+        }
+    }
+}
+
+// ============================================================================
 // MAIN DISPATCHER
 // ============================================================================
 module generate_ambigram() {
@@ -449,7 +764,9 @@ module generate_ambigram() {
     w1 = normalize_str(raw_1, force_uppercase);
     w2 = normalize_str(raw_2, force_uppercase);
 
-    if (ambigram_mode == "dual_view_3d") {
+    if (ambigram_mode == "calligraphic_180") {
+        ambigram_calligraphic_180(raw_1, raw_2);
+    } else if (ambigram_mode == "dual_view_3d") {
         ambigram_dual_view_3d(w1, w2);
     } else if (ambigram_mode == "rotational_180") {
         ambigram_rotational_180(w1, w2);

@@ -43,15 +43,18 @@ def camera_views_for_target(
     """Return camera angle definitions for a model/variant ('all' or 'compact')."""
     ambigram_special: list[tuple[str, list[str]]] = []
     if "ambigram_mode" in enums:
-        is_dual = variant_name == "dual_view_3d" or (
-            variant_name == "default" and enums["ambigram_mode"][0] == "dual_view_3d"
-        )
-        if is_dual:
+        eff_mode = enums["ambigram_mode"][0] if variant_name == "default" else variant_name
+        if eff_mode == "dual_view_3d":
             ambigram_special = [
                 ("ambigram_left_45", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,82,0,-45,0"]),
                 ("ambigram_right_45", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,82,0,45,0"]),
             ]
-        elif variant_name in ("rotational_180", "lenticular_180"):
+        elif eff_mode == "calligraphic_180":
+            ambigram_special = [
+                ("ambigram_top_0", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,0,0,0,0"]),
+                ("ambigram_top_180", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,0,0,180,0"]),
+            ]
+        elif eff_mode in ("rotational_180", "lenticular_180"):
             ambigram_special = [
                 ("ambigram_spin_0", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,45,0,0,0"]),
                 ("ambigram_spin_180", ["--projection=o", "--viewall", "--autocenter", "--camera=0,0,0,45,0,180,0"]),
