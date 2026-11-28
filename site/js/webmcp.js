@@ -263,6 +263,120 @@ export function registerWebMcpTools({
         });
       },
     },
+    {
+      name: "list_openscad_libraries",
+      description:
+        "List the OpenSCAD libraries (fdm_std.scad, engineering_decor_lib.scad, startrek_lcars.scad, BOSL2, MCAD) available in this repository with raw GitHub URLs.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+      },
+      async execute() {
+        const rawBase = "https://raw.githubusercontent.com/sks/3d-prints/main/";
+        return textResult({
+          libraries: [
+            {
+              name: "fdm_std.scad",
+              path: "lib/fdm_std.scad",
+              rawUrl: `${rawBase}lib/fdm_std.scad`,
+              description: "FDM 3D printing standards, clearances, heat-set inserts, teardrops, and DFM helpers.",
+            },
+            {
+              name: "engineering_decor_lib.scad",
+              path: "lib/engineering_decor_lib.scad",
+              rawUrl: `${rawBase}lib/engineering_decor_lib.scad`,
+              description: "Parametric sci-fi & engineering room decor modules, WLED channels, and keyhole mounts.",
+            },
+            {
+              name: "startrek_lcars.scad",
+              path: "lib/startrek_lcars.scad",
+              rawUrl: `${rawBase}lib/startrek_lcars.scad`,
+              description: "Star Trek LCARS geometry, compliant click-pawls, and bezel profiles.",
+            },
+            {
+              name: "BOSL2",
+              path: "lib/BOSL2/std.scad",
+              rawUrl: `${rawBase}lib/BOSL2/std.scad`,
+              description: "Belfry OpenSCAD Library v2 (attachments, gears, threads, paths, joiners).",
+            },
+            {
+              name: "MCAD",
+              path: "lib/MCAD/",
+              rawUrl: `${rawBase}lib/MCAD/README.markdown`,
+              description: "OpenSCAD Mechanical CAD standard library.",
+            },
+          ],
+        });
+      },
+    },
+    {
+      name: "get_openscad_source",
+      description:
+        "Fetch the raw OpenSCAD (.scad) source code for any design or library in the repository by its relative path (e.g. 'models/golden_snitch/golden_snitch.scad' or 'lib/fdm_std.scad').",
+      inputSchema: {
+        type: "object",
+        properties: {
+          path: {
+            type: "string",
+            description: "Repository-relative path to the .scad file",
+          },
+        },
+        required: ["path"],
+      },
+      async execute({ path } = {}) {
+        const cleanPath = String(path || "").replace(/^\/+/, "");
+        if (!cleanPath || cleanPath.includes("..")) {
+          return textResult({ error: "Invalid path." });
+        }
+        const rawUrl = `https://raw.githubusercontent.com/sks/3d-prints/main/${cleanPath}`;
+        let source = null;
+        if (typeof fetch === "function") {
+          try {
+            const resp = await fetch(rawUrl);
+            if (resp.ok) source = await resp.text();
+          } catch {
+            // Fallback to URL only
+          }
+        }
+        return textResult({ path: cleanPath, rawUrl, source });
+      },
+    },
+    {
+      name: "get_agent_skills",
+      description:
+        "Get the OpenSCAD & Bambu Lab 3D printing engineering skills (SKILL.md URLs and core rules) so AI agents can design, lightweight, and verify models out of the box.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+      },
+      async execute() {
+        const rawBase = "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/";
+        return textResult({
+          skills: [
+            {
+              name: "openscad-bambu-printing",
+              rawUrl: `${rawBase}openscad-bambu-printing/SKILL.md`,
+              summary: "Fast-rendering, manifold, 3D-printable OpenSCAD (.scad) standards, STL/3MF export, and Bambu Studio support minimization.",
+            },
+            {
+              name: "material-strength-and-lightweighting",
+              rawUrl: `${rawBase}material-strength-and-lightweighting/SKILL.md`,
+              summary: "Gibson-Ashby cellular solids, 45-degree vaulted lattice lightweighting (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web), and filament reduction.",
+            },
+            {
+              name: "mechanical-assembly-and-hardware-fit",
+              rawUrl: `${rawBase}mechanical-assembly-and-hardware-fit/SKILL.md`,
+              summary: "Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, keyhole T-slot bridging, and Cherry MX support.",
+            },
+            {
+              name: "functional-gadget-verification",
+              rawUrl: `${rawBase}functional-gadget-verification/SKILL.md`,
+              summary: "Mechanical usability, real-world dimensional accuracy, and functional mechanism verification for everyday gadgets, rotary dials, sliders, and magnetic docks.",
+            },
+          ],
+        });
+      },
+    },
   ];
 
   for (const tool of tools) {
