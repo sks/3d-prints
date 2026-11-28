@@ -89,13 +89,13 @@ module er10_eps_plasma_conduit_led_sconce() {
         er_led_strip_channel(len = sconce_len + 6, strip_w = 8.0, depth = 3.4);
 
         // Rear 3M Command-Strip Recesses on Outer Flanks
-        for (sx = [-sconce_len * 0.28, sconce_len * 0.28])
+        for (sx = [-sconce_len * 0.21, sconce_len * 0.21])
             for (sy = [-sconce_w * 0.34, sconce_w * 0.34])
                 translate([sx, sy, 0])
-                    er_command_strip_recess(w = 36.0, l = 12.0, depth = 1.2);
+                    er_command_strip_recess(w = 34.0, l = 12.0, depth = 1.2);
 
-        // Blind Rear Keyhole Wall Mounts on Upper Flange (clear of central y=0 WLED trench!)
-        for (sx = [-sconce_len * 0.40, sconce_len * 0.40])
+        // Blind Rear Keyhole Wall Mounts on Upper Flange (clear of central y=0 WLED trench and Command pads)
+        for (sx = [-sconce_len * 0.41, sconce_len * 0.41])
             translate([sx, sconce_w * 0.24, 0])
                 er_keyhole_thru(total_h = 4.6, head_d = 8.0, shaft_d = 4.2, slot_len = 6.0);
     }

@@ -1,0 +1,108 @@
+---
+name: mechanical-assembly-and-hardware-fit
+description: Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, keyhole T-slot bridging and undercut de-confliction, Cherry MX switch matrix support, and sci-fi room decor hardware fit rules + automated audit and auto-fix script for OpenSCAD (.scad). Load whenever creating, editing, debugging, or auditing 3D-printable mechanical assemblies, room decor, or hardware mounts.
+---
+
+# Post-Print Mechanical Assembly, Compliance & Hardware-Fit Standards
+
+A `.scad` model that passes basic manifold and bounding-box checks can still fail mechanically the moment a user snips the sprue and tries to assemble or mount it on a wall. Common post-print mechanical failures include:
+
+1. **Rigid un-slotted snap-fit axle posts** that either cannot compress through the mating bore or have a snap lip smaller than the bore so the wheel falls off upside-down.
+2. **Radial click-pawl stubs buried inside solid rotor discs** that load in axial compression against internal ratchet teeth and jam solid.
+3. **Inward detent nubs fused directly to solid plastic discs** with no flexure relief slit behind them.
+4. **Curved mid-air keyhole undercuts** that string across the screw slot, or **rear keyholes overlapping rear WLED channels / 3M Command-strip recesses** that erase the `1.4 mm` keyhole retaining lip.
+5. **Upside-down rotary lids / medallions** where the ratchet teeth sit on the wrong Z face, forcing the user to flip the decorative face upside-down to assemble.
+6. **Multi-key Cherry MX switch plates floating over a single hollow cavity** without 360° vertical post support down to `Z = 0`, oversized `> 5.6 mm` keycap stem bosses that collide with switch top housings, or flat flip-covers that collide with `16 mm` tall keycaps.
+7. **Non-captive linear sliders**, raised decorative bars on fader track floors that block slider travel, or click pawls placed across horizontal winding-shaft bores.
+8. **Floating sub-parts held above `Z = 0` only by a breakaway sprue**, which collapse or detach once the sprue is snipped.
+
+Always follow the **8 Mechanical Engineering Laws** below and run the bundled **Automated Audit & Auto-Fix Script** (`scripts/audit_and_fix_mechanisms.py --fix`) before completing any task.
+
+---
+
+## 1. Compliant Split-Fork Snap-Fit Axles & 45° Snap-Catch Counterbores
+
+- **Failure Mode**: A solid cylinder post (`cylinder(r = post_r)`) has zero radial compliance in PLA/PETG. If its top retention lip is `post_r + 0.18 mm` while the mating bore is `post_r + 0.25 mm`, the lip never catches and the wheel falls off when inverted. If the lip is wider than the bore without a split slot, it shears off during assembly.
+- **Failure Mode (Elevated Shelf Pivot)**: Calling `st_rotary_axle_post(base_z = 12.8, ...)` with the default bottom flange (`flange_h = 1.6`) puts a `1.6 mm` raised ring on the `z = 12.8 mm` shelf, blocking the mating rotating hatch from sitting flush on the shelf or latching against an embedded magnet (`er33`).
+- **Required Pattern (`st_rotary_axle_post` & `st_rotary_ratchet_socket` in `lib/startrek_lcars.scad`)**:
+  - Every snap-fit axle post must have a **vertical split-fork compression slot** (`slot_w = max(1.1, post_r * 0.36)`) terminating in a `45°` V-root above the base, and a **`+0.34 mm` radial snap barb** (`r_lip = post_r + 0.34`) with a `45°` lower retention shoulder and gentler upper lead-in cone.
+  - Every mating bore must include a **top `45°` snap-catch counterbore** above the vertical bearing wall so the split prongs expand and lock after passing through.
+  - Whenever `st_rotary_axle_post(base_z, ...)` is placed on an elevated shelf (`base_z >= 3.0 mm`) where the rotating part rests directly on that shelf, pass **`flange_h = 0`**.
+
+---
+
+## 2. Tangential J-Loop Click Pawls vs. Radial Stub Jamming (`st_click_pawl_2d`)
+
+- **Failure Mode**: Making `st_click_pawl_2d(arm_len, ...)` a straight radial beam along `+X` (`x = 0..arm_len`) and unioning it with a rotor hub disc of radius `R_hub ≈ arm_len - 2.5 mm` buries 75% of the beam inside the solid disc. Only a `2.5 mm` radial stub protrudes, which loads in **axial compression** against internal ratchet teeth and seizes.
+- **Required Pattern**:
+  - `st_click_pawl_2d` must be a **J-loop tangential compliant flexure arm**:
+    1. Its radial root emerges from the hub perimeter at `y = +y_top` (`y_top = max(3.6, arm_len * 0.38)`).
+    2. Its `1.25–1.35 mm` thick cantilever flexure beam runs **tangentially** along `-Y` at `x_beam = arm_len - 0.75 mm` (outside `R_hub <= arm_len - 2.2 mm`), leaving an **open radial air gap** behind the beam so radial tooth deflection bends the cantilever arm transversely into open air.
+    3. If a larger drum sits above or around the pawls (e.g., `er09`), cut radial relief scallops behind each pawl tip (`r = arm_len - 2.6..arm_len + 0.6 mm`).
+
+---
+
+## 3. Compliant Flexure Relief Slits Behind Inward Detent Nubs
+
+- **Failure Mode**: Unioning 3 or 4 inward cylinder detent nubs (`r = 0.85 mm`) around the bore of a solid rotary lid, cable spool, or pill carousel (`15–30 mm` radial wall thickness) produces zero radial elasticity—the solid plastic ring cannot expand over the ratchet wheel teeth (`0.55 mm` radial interference).
+- **Required Pattern**:
+  - Always cut an arched **`1.3 × 8.2 mm` compliant flexure relief slit** (`1.45 mm` radially behind each detent nub, roofed with a self-supporting `45°` chamfer) inside the part's `difference()` block (built automatically into `st_rotary_ratchet_socket`), turning the wall behind each detent nub into a double-clamped leaf-spring bridge.
+  - Always call `st_rotary_ratchet_nubs(...)` **outside** `difference()` (after `st_rotary_ratchet_socket(...)`) so the socket subtraction never erases the detent nubs.
+
+---
+
+## 4. Straight-Bridged Keyhole Undercuts & Underside Cutout De-confliction (`er_keyhole_thru`)
+
+- **Failure Mode 1 (Mid-Air Arc Stringing)**: Using a circular cylinder (`d = 9.2 mm`) at `z = 1.4 mm` above a `d = 4.5 mm` keyhole slot forces the FDM slicer to print a semicircular overhang perimeter in mid-air at layer 7, pulling filament inward into a chord that blocks the screw head.
+- **Failure Mode 2 (Erased Retaining Lip)**: Placing `er_keyhole_thru` at an `(X, Y)` coordinate that overlaps a rear WLED channel (`z = 0..4.2 mm`), a 3M Command-strip pocket (`z = 0..1.2 mm`), or within `< 5.5 mm` of an outer flange edge erases the `z = 0..1.4 mm` retaining lip so the screw head pulls straight out of the wall plaque.
+- **Failure Mode 3 (Backwards Through-Keyhole Counterbore)**: Cutting the wide screw-head recess at `z = 0..2.2 mm` on the wall-facing side (`Z = 0`) of a through-keyhole (`st39`) leaves zero retaining lip against the wall; a through-keyhole's screw-head counterbore must sit on the **front side (`z = 1.8..base_h`)** above a solid `z = 0..1.8 mm` retaining lip.
+- **Required Pattern**:
+  - `er_keyhole_thru` must use a **straight-bridged rectangular T-slot undercut (`z = 1.4..3.6 mm`, width `= head_d + 0.6 mm`) + `45°` gabled ceiling** so the slicer bridges straight across `X` over the narrow `shaft_d` slot.
+  - Keep every keyhole center `(kx, ky)` at least `head_d/2 + 2.0 mm` clear of every underside WLED channel, 3M Command-strip recess, magnet pocket, and outer plate boundary.
+  - Verified automatically in 3D by `verify_keyhole_lip_mesh()`, which inspects the compiled STL triangles to ensure `>= 12.0 mm²` of upward-facing retaining-lip shelf at `z = 1.3..1.75 mm` exists under the `45°` undercut roof with **`0.0 mm²` of eroded `Z = 0` bed floor**.
+
+---
+
+## 5. Right-Side-Up Multi-Part Assembly & Per-Component `Z = 0` Verification
+
+- **Failure Mode**: Printing `Part B` right-side-up on `Z = 0` with decorative medallions on top (`z > 0`), while putting its mating ratchet gear on top of `Part B` (or floating `Part B`'s hinge pins at `z = 3.2 mm` held only by a sprue).
+- **Required Pattern**:
+  - When `Part B` is printed right-side-up on `Z = 0` with top artwork (`er04`), `Part B`'s ratchet engagement (`st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs`) must be on `Part B`'s **underside (`z = 0..3.5 mm`)**, mating with an external ratchet ring (`st_ratchet_wheel_2d`) on `Part A`'s upper deck around the split-fork axle post.
+  - After virtual sprue-snip (`st_breakaway_sprue` neutralized), **every individual separated component shell** must be watertight, rest flat on `Z = 0` (`|min_z| <= 0.05 mm`), and have `bed_area >= 8.0 mm²`.
+
+---
+
+## 6. Cherry MX Switch Matrix Support, `5.5 mm` Keycap Stems & Flip-Cover Hoods
+
+- **Switch Matrix Support (`er23`)**: Never excavate one large hollow box underneath an entire grid of Cherry MX switches (`14.0 × 14.0 mm` sockets on `19.05 mm` pitch). Every switch socket must be surrounded 360° by **solid vertical post walls down to `Z = 0`**, interconnected only by narrow `5.6 mm` wide `45°`-vaulted wire routing tunnels and a dedicated side MCU bay.
+- **Keycap Stem Boss (`er_cherry_mx_keycap`)**:
+  - Outer stem boss diameter must be **`d = 5.5 mm`** (never `>= 6.0 mm`, which binds against the Cherry MX switch top housing).
+  - Internal cross mortise (`4.22 × 1.36 mm`, depth `4.2 mm`) must have a `45°` self-supporting pyramid roof AND a **full `+`-shaped first-layer elephant's-foot chamfer (`z = 0..0.45 mm`)**.
+- **Hinged Safety Flip-Covers (`er24`)**: A flip cover over a Cherry MX switch + keycap (`~16 mm` tall above the switch plate) must be a **hollow `45°`-vaulted safety hood (`>= 18.0 mm` tall)** with rear coaxial trunnion pins resting on `Z = 0` that snap downward into top-opening C-clip hinge cradles on the bezel.
+
+---
+
+## 7. Captive 45° Sliders, Flush Track Floors, Portrait USB-C Bays & Unobstructed Bores
+
+- **Captive Sliders (`st15`, `st24`, `er27`)**: Every linear slider must be retained in `±Z` by a `45°` dovetail rail or `45°`-vaulted underside T-slot undercut with compliant snap-retention barbs.
+- **Flush Track Floors (`er27`)**: Any multi-color meter bar inside a fader track must lie **flush with the track floor** (`z = z_track_floor`), leaving `>= 0.35 mm` vertical clearance between the top of the sliding fader shoe and the start of the `45°` dovetail rail overhang.
+- **Portrait Phone Charging Docks (`er28`)**: Elevate bottom phone-cradle support bolsters to `z >= 19.0 mm` on left/right pillars to leave a `>= 19 × 22 mm` central under-phone USB-C charging plug and cable-bend bay.
+- **Unobstructed Shaft Bores (`st45`)**: Never place a ratchet click pawl at the same `(Y, Z)` elevation as a horizontal winding shaft bore; place the pawl at the bottom of the gear pocket (`z = 2.2..5.2 mm`) below the gear hub.
+
+---
+
+## 8. Mandatory Automated Audit & Auto-Fix Workflow
+
+Run the bundled mechanical audit and auto-fix script whenever creating, modifying, or reviewing `.scad` libraries, gadgets, or engineering room decor models:
+
+```bash
+# 1. Audit shared libraries + all 85 functional & room-decor models (add --fix to auto-repair regressions)
+python3 scripts/audit_and_fix_mechanisms.py --fix
+
+# 2. Run the full usability, per-part sprue-snip, keyhole-lip & magnet-septum audit
+python3 scripts/audit_gadget_usability.py
+
+# 3. Run the unit test suite & full DFM validator
+make test
+make validate
+```

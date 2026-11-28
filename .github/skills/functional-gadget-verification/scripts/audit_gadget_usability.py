@@ -10,7 +10,10 @@ import tempfile
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+for _cand in (Path(__file__).resolve().parent, Path.cwd().resolve() / "scripts"):
+    if (_cand / "scad_utils.py").exists():
+        sys.path.insert(0, str(_cand))
+        break
 from scad_utils import (  # noqa: E402
     OpenSCADRunner,
     analyze_mesh,
@@ -21,9 +24,11 @@ from scad_utils import (  # noqa: E402
     lint_scad_source,
     parse_stl,
     resolve_bed_size,
+    split_mesh_shells,
+    verify_keyhole_lip_mesh,
 )
 
-# Sourced real-world everyday item dimensional bounds: param_name -> (min_mm, max_mm, item_description)
+# Sourced real-world everyday item & hardware dimensional bounds: param_name -> (min_mm, max_mm, item_description)
 SOURCED_DIMENSION_SPECS: dict[str, tuple[float, float, str]] = {
     "magsafe_puck_d": (56.0, 57.5, "Apple MagSafe charger puck (56.0 mm nominal OD)"),
     "card_inner_w": (54.5, 56.5, "ISO/IEC 7810 ID-1 credit card width (53.98 mm + clearance)"),
@@ -40,6 +45,12 @@ SOURCED_DIMENSION_SPECS: dict[str, tuple[float, float, str]] = {
     "pen_bore_d": (11.0, 15.0, "Standard pen / marker / hobby-knife silo bore"),
     "stylus_d": (9.2, 11.0, "Apple Pencil / tablet stylus cradle diameter (8.9 mm nominal)"),
     "thumb_bore_d": (21.0, 25.0, "Ergonomic adult thumb ring bore"),
+    "key_pitch": (18.8, 19.3, "Standard Cherry MX 1u keyswitch center-to-center pitch (19.05 mm / 0.75 in)"),
+    "hole_pitch": (104.5, 105.5, "Standard 120 mm PC/server fan M4 screw hole spacing (105.0 mm)"),
+    "decora_w": (33.1, 34.4, "NEMA Decora rocker switch aperture width (33.3 mm + clearance)"),
+    "decora_h": (66.4, 67.8, "NEMA Decora rocker switch aperture height (66.7 mm + clearance)"),
+    "screw_pitch_y": (96.3, 97.3, "NEMA Decora wall-plate 6-32 screw spacing (3.812 in = 96.82 mm)"),
+    "slot_w": (13.0, 17.5, "M.2 2280 NVMe external SSD enclosure thickness bay (13-17 mm)"),
 }
 
 
@@ -115,16 +126,31 @@ def verify_virtual_sprue_snip(
         res = runner.run(cmd, extra_mounts=[scad_path.parent, out_dir])
         if res.returncode != 0 or not stl_out.exists():
             return False, 0, "Failed to compile virtual sprue-snip mesh"
-        metrics = analyze_mesh(parse_stl(stl_out))
-        if not metrics.is_watertight:
-            return False, metrics.shells, "Virtual sprue-snip mesh is non-watertight"
-        if metrics.shells < 2:
+        tris = parse_stl(stl_out)
+        part_shells = split_mesh_shells(tris)
+        if len(part_shells) < 2:
             return (
                 False,
-                metrics.shells,
-                f"Expected >= 2 separated moving parts after snipping sprue, found {metrics.shells} (parts are fused!)",
+                len(part_shells),
+                f"Expected >= 2 separated moving parts after snipping sprue, found {len(part_shells)} (parts are fused!)",
             )
-        return True, metrics.shells, f"separates into {metrics.shells} watertight parts"
+        for idx, shell_tris in enumerate(part_shells, start=1):
+            pm = analyze_mesh(shell_tris)
+            if not pm.is_watertight:
+                return False, len(part_shells), f"Separated part #{idx} after sprue-snip is non-watertight"
+            if abs(pm.bbox_min[2]) > 0.05:
+                return (
+                    False,
+                    len(part_shells),
+                    f"Separated part #{idx} floats above Z=0 after sprue-snip (min_z={pm.bbox_min[2]:+.2f} mm)",
+                )
+            if pm.bed_area_mm2 < 8.0:
+                return (
+                    False,
+                    len(part_shells),
+                    f"Separated part #{idx} has insufficient Z=0 bed contact ({pm.bed_area_mm2:.1f} mm^2 < 8.0 mm^2)",
+                )
+        return True, len(part_shells), f"separates into {len(part_shells)} watertight parts"
     finally:
         tmp_scad.unlink(missing_ok=True)
 
@@ -135,8 +161,8 @@ def build_parser() -> argparse.ArgumentParser:
         "paths",
         nargs="*",
         type=Path,
-        default=[Path("models/startrek_gadgets")],
-        help="Paths to .scad files or directories (default: models/startrek_gadgets)",
+        default=[Path("models/startrek_gadgets"), Path("models/engineering_room_decor")],
+        help="Paths to .scad files or directories (default: models/startrek_gadgets models/engineering_room_decor)",
     )
     p.add_argument("--bed", help="Target printer build volume X,Y,Z in mm (default: 256,256,256)")
     p.add_argument("--printer", help="Named printer build-volume preset (default: bambu-p1s)")
@@ -202,11 +228,17 @@ def main(argv: list[str] | None = None) -> int:
             issues.extend(dfm_issues)
 
             sprue_note = "1-part"
-            if not args.skip_sprue_snip and "st_breakaway_sprue(" in scad_path.read_text(encoding="utf-8"):
+            scad_text = scad_path.read_text(encoding="utf-8")
+            if not args.skip_sprue_snip and "st_breakaway_sprue(" in scad_text:
                 snip_ok, snip_shells, snip_msg = verify_virtual_sprue_snip(runner, scad_path, out_dir)
                 sprue_note = f"sprue->{snip_shells} parts"
                 if not snip_ok:
                     issues.append(snip_msg)
+
+            if "er_keyhole_thru(" in scad_text and stl_out.exists():
+                kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
+                if not kh_ok:
+                    issues.append(kh_msg)
 
             dt = time.perf_counter() - t0
             m = res.metrics

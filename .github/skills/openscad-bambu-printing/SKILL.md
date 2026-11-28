@@ -60,32 +60,40 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
 
 ## 5. Functional Mechanism, Magnet-Septum & Usability Rules
 
-1. **No Fused Rotary Dials on `Z = 0`**:
+1. **No Fused Rotary Dials on `Z = 0` & Split-Fork Snap-Fit Axles**:
    - Never extrude both a stationary ratchet ring (`st_internal_ratchet_2d` / `st_ratchet_wheel_2d`) and a click-pawl rotor (`st_click_pawl_2d`) from `Z = 0` at the same `(X, Y)` center—they will fuse into a non-rotating solid.
-   - Place the rotor/lid/thumb-wheel side-by-side on `Z = 0` connected via a first-layer breakaway print sprue (`st_breakaway_sprue(..., h = 1.0)`) and snap it onto a central axle (`st_rotary_axle_post`).
-2. **Flush-Seated Rotary Lids (`st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs`)**:
-   - Print rotary lids right-side-up on `Z = 0` with an underside cylindrical ratchet pocket that tapers at `45 deg` into the axle bore, and add the inward detent nubs **outside** the `difference()` block so the pocket cutter does not erase them.
-3. **Underside Magnet Pocket Floor Septum (`>= 0.60 mm`)**:
+   - Place the rotor/lid/thumb-wheel side-by-side on `Z = 0` connected via a necked-down first-layer breakaway print sprue (`st_breakaway_sprue(..., h = 1.0)`) and snap it onto a compliant split-fork axle (`st_rotary_axle_post` with `45°` V-root compression slot and `+0.34 mm` radial snap barb).
+   - Use tangential J-loop click pawls (`st_click_pawl_2d`) with an open radial air gap behind the flexure beam so pawls bend transversely rather than jamming in radial compression.
+2. **Flush-Seated Rotary Lids & Compliant Detent Relief Slits (`st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs`)**:
+   - Print rotary lids right-side-up on `Z = 0` with an underside cylindrical ratchet pocket that tapers at `45 deg` into the axle bore, includes a top `45 deg` snap-catch counterbore and 3 arched `1.3 x 8.2 mm` compliant flexure relief slits (`1.45 mm` behind each detent nub), and add the inward detent nubs **outside** the `difference()` block so the pocket cutter does not erase them.
+3. **Straight-Bridged Keyhole Undercuts & Underside Cutout De-confliction (`er_keyhole_thru`)**:
+   - Use a straight-bridged rectangular T-slot pocket (`z = 1.4..3.6 mm`) + `45 deg` gabled ceiling on `Z = 0`, and keep all keyholes strictly disjoint in `(X, Y)` from underside WLED channels, 3M Command-strip recesses, and outer flange edges.
+4. **Underside Magnet Pocket Floor Septum (`>= 0.60 mm`)**:
    - `st_mag_pocket_bottom(8.28, 3.2)` reaches `z = 5.08 mm` (`3.63 mm` for `6.28 x 2.2 mm` magnets). Any top bowl, socket, or tray floor directly above an `8x3 mm` underside magnet pocket must start at **`z >= 5.8 mm`** (`z >= 4.6 mm` above `6x2 mm` magnets) so the conical roof never pierces or thins the floor.
-4. **Captive 45° Dovetail Sliders & Compliant Flexure Relief Slots**:
-   - Vertical linear sliders (door signs, webcam covers, luggage tags) must use captive `45 deg` dovetail rails (`st_dovetail_rail_pair` + `st_dovetail_shutter_plate`) and include a `1.3-1.4 mm` flexure relief slot behind every detent bump.
-5. **Open Entry Throats**:
+5. **Captive 45° Dovetail / T-Slot Sliders & Compliant Flexure Relief Slots**:
+   - Linear sliders (door signs, webcam covers, luggage tags, calipers, throttles, EQ faders) must use captive `45 deg` dovetail rails or `45 deg`-vaulted T-slot undercuts and include a `1.3-1.4 mm` flexure relief slot or snap-retention barb.
+6. **Open Entry Throats & 360° Cherry MX Switch Post Support**:
    - Cable clips (`st_pass_through_cable_jaw_2d`), bag clips, bookmark slots, squeeze-to-open fulcrum clips, and tape dispensers must have open entry throats—never blind cable pockets or closed loops.
+   - Multi-key Cherry MX switch plates (`14.05 x 14.05 mm` sockets on `19.05 mm` pitch) must have 360° solid vertical walls down to `Z = 0` around every switch socket (linked by `45 deg`-vaulted wire tunnels), and keycap stem bosses (`er_cherry_mx_keycap`) must use `d = 5.5 mm` OD with a `+`-shaped first-layer elephant's-foot chamfer.
 
-## 6. Mandatory Verification Workflow (MCP + Script + Vision)
+## 6. Mandatory Verification & Auto-Fix Workflow (MCP + Script + Vision)
 
 Never declare a `.scad` design "3D-printer ready" from code reading alone. Run this check loop:
 
-1. **Automated Geometry, Printability & Mechanical Usability Audit**:
-   - Run the bundled validator and the functional gadget usability auditor (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
+1. **Automated Geometry, Printability & Mechanical Assembly Audit + Auto-Fix**:
+   - Run the bundled validator, mechanical auto-fixer, and usability auditor (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
      ```bash
+     # 1. Audit shared libraries & models and auto-fix regressions (--fix):
+     python3 scripts/audit_and_fix_mechanisms.py --fix
+
+     # 2. Deep usability audit (magnet-septum ray-cast, per-part virtual sprue-snip, keyhole lip & dimensions):
+     python3 scripts/audit_gadget_usability.py <model.scad_or_dir>
+
+     # 3. Single-model multi-angle verifier & 3MF plate packer:
      python3 .github/skills/openscad-bambu-printing/scripts/verify_scad.py <model.scad> \
        --bed 256,256,256 \
        --render-dir /tmp/scad_check \
        --pack-3mf <model_plate.3mf>
-
-     # Deep usability audit (magnet-septum ray-cast, virtual sprue-snip separation & sourced dimensions):
-     python3 scripts/audit_gadget_usability.py <model.scad_or_dir>
      ```
    - Confirm for **every** printable part:
      - `Status: NoError` (watertight manifold, zero self-intersections, zero OpenSCAD warnings).

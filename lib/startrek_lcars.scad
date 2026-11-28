@@ -261,7 +261,8 @@ module st_rotary_axle_post(base_z = 0, post_r = 4.8, post_h = 8.0, flange_r = 7.
     up(base_z)
         difference() {
             union() {
-                cylinder(h = flange_h, r = flange_r, $fn = 36);
+                if (flange_h > 0)
+                    cylinder(h = flange_h, r = flange_r, $fn = 36);
                 cylinder(h = total_post_h - 1.0, r = post_r, $fn = 36);
                 // Calibrated snap-fit retaining barb (+0.34 mm radial lip) + 45-deg top lead-in bevel
                 up(total_post_h - 1.5) {

@@ -24,11 +24,18 @@ from scad_utils import (  # noqa: E402
     parse_scad_header,
     parse_stl,
     resolve_bed_size,
+    split_mesh_shells,
+    verify_keyhole_lip_mesh,
 )
 from build_pages import build_site_catalog  # noqa: E402
 from audit_gadget_usability import (  # noqa: E402
     audit_mechanism_patterns,
     audit_sourced_dimensions,
+)
+from audit_and_fix_mechanisms import (  # noqa: E402
+    audit_and_fix_model_source,
+    audit_and_fix_shared_libraries,
+    verify_virtual_sprue_snip_per_part,
 )
 
 
@@ -351,8 +358,10 @@ class MeshValidatorTests(unittest.TestCase):
 
         repo_root = Path(__file__).resolve().parent.parent
         st_files = sorted((repo_root / "models" / "startrek_gadgets").glob("st*.scad"))
+        er_files = sorted((repo_root / "models" / "engineering_room_decor").glob("er*.scad"))
         self.assertEqual(len(st_files), 50)
-        for p in st_files:
+        self.assertEqual(len(er_files), 35)
+        for p in [*st_files, *er_files]:
             self.assertEqual(audit_sourced_dimensions(p), [], msg=f"Dimension issue in {p.name}")
             self.assertEqual(audit_mechanism_patterns(p), [], msg=f"Mechanism issue in {p.name}")
 
@@ -401,6 +410,110 @@ class MeshValidatorTests(unittest.TestCase):
                 ok, dfm_issues, _ = evaluate_dfm(m, bed_xyz=(256.0, 256.0, 256.0))
                 self.assertFalse(ok)
                 self.assertTrue(any("septum too thin" in x for x in dfm_issues))
+
+    def test_mechanical_audit_and_autofix_repairs_libraries_and_models(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        lib_issues, lib_fixes = audit_and_fix_shared_libraries(repo_root, apply_fix=False)
+        self.assertEqual(lib_issues, [], msg=f"Unexpected library issues: {lib_issues}")
+        self.assertEqual(lib_fixes, [])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            (tmp_root / "lib").mkdir()
+            # Write regressed library modules lacking split-fork axle slot, J-loop pawl, and rectangular keyhole T-slot
+            (tmp_root / "lib" / "startrek_lcars.scad").write_text(
+                "module st_click_pawl_2d(arm_len = 12) { square([arm_len, 1.5]); }\n"
+                "module st_breakaway_sprue(p1 = [0,0], p2 = [10,0]) { cube([10, 2, 1]); }\n"
+                "module st_rotary_axle_post(base_z = 0, post_r = 4.8) { cylinder(h = 8, r = post_r); }\n"
+                "module st_rotary_ratchet_socket(r_pitch = 6.8) { cylinder(h = 4, r = r_pitch); }\n",
+                encoding="utf-8",
+            )
+            (tmp_root / "lib" / "engineering_decor_lib.scad").write_text(
+                "module er_keyhole_thru(plate_h = 8.0) { cylinder(h = 4, d = 8.8); }\n"
+                "module er_cherry_mx_keycap() { cylinder(h = 4, d = 6.2); square([4.65, 1.80]); }\n",
+                encoding="utf-8",
+            )
+            issues_before, _ = audit_and_fix_shared_libraries(tmp_root, apply_fix=False)
+            self.assertEqual(len(issues_before), 6)
+
+            _, fixes_applied = audit_and_fix_shared_libraries(tmp_root, apply_fix=True)
+            self.assertEqual(len(fixes_applied), 6)
+            issues_after, _ = audit_and_fix_shared_libraries(tmp_root, apply_fix=False)
+            self.assertEqual(issues_after, [])
+
+            # Test model auto-fix on out-of-spec hardware dimension, elevated post without flange_h=0, and missing slider range
+            bad_model = tmp_root / "bad_decor.scad"
+            bad_model.write_text(
+                "// ============================================================================\n"
+                "// Bad Decor Test Model\n"
+                "// ============================================================================\n"
+                "// Test fixture for mechanical auto-fix.\n"
+                "// ============================================================================\n"
+                "include <engineering_decor_lib.scad>\n"
+                "$fn = 64;\n"
+                "key_pitch = 15.0; // [10:1:25]\n"
+                "panel_w = 120.0;\n"
+                "module bad_decor() {\n"
+                "    st_rotary_axle_post(12.8, 3.6, 5.2, 5.0);\n"
+                "}\n"
+                "bad_decor();\n",
+                encoding="utf-8",
+            )
+            m_issues_before, _ = audit_and_fix_model_source(bad_model, apply_fix=False)
+            self.assertTrue(any("key_pitch" in x for x in m_issues_before))
+            self.assertTrue(any("flange_h = 0" in x for x in m_issues_before))
+            self.assertTrue(any("$fn = 64" in x for x in m_issues_before))
+            self.assertTrue(any("panel_w" in x for x in m_issues_before))
+
+            m_issues_after, m_fixes = audit_and_fix_model_source(bad_model, apply_fix=True)
+            self.assertGreaterEqual(len(m_fixes), 4)
+            self.assertEqual(m_issues_after, [], msg=f"Remaining issues after --fix: {m_issues_after}")
+
+    def test_per_part_sprue_snip_and_keyhole_lip_mesh_verification(self) -> None:
+        import shutil
+
+        repo_root = Path(__file__).resolve().parent.parent
+        runner = OpenSCADRunner(workspace_root=repo_root)
+        if not shutil.which(runner.openscad_bin):
+            self.skipTest("openscad binary not installed on host")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            # 1. Floating Part B held at z = 2.5 mm only by a breakaway sprue must fail per-part sprue-snip check
+            floating_part_scad = out_dir / "floating_part_b.scad"
+            floating_part_scad.write_text(
+                "include <startrek_lcars.scad>\n"
+                "cube([20, 20, 4]);\n"
+                "translate([30, 0, 2.5]) cube([15, 15, 4]);\n"
+                "hull() {\n"
+                "    translate([18, 5, 0]) st_breakaway_sprue([0, 0], [4, 0], w = 2.0, h = 1.0);\n"
+                "    translate([30, 5, 2.5]) cube([2, 2, 1]);\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ok_snip, num_parts, msg_snip = verify_virtual_sprue_snip_per_part(runner, floating_part_scad, out_dir)
+            self.assertFalse(ok_snip)
+            self.assertEqual(num_parts, 2)
+            self.assertIn("floats above build plate", msg_snip)
+
+            # 2. Keyhole overlapped at Z=0 by a Command-strip recess must fail verify_keyhole_lip_mesh
+            bad_kh_scad = out_dir / "eroded_keyhole.scad"
+            bad_kh_stl = out_dir / "eroded_keyhole.stl"
+            bad_kh_scad.write_text(
+                "include <engineering_decor_lib.scad>\n"
+                "difference() {\n"
+                "    translate([-25, -25, 0]) cube([50, 50, 8]);\n"
+                "    er_keyhole_thru(total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0);\n"
+                "    translate([3.5, 4.0, 0]) er_command_strip_recess(w = 10.0, l = 12.0, depth = 1.2);\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = runner.run(["-o", str(bad_kh_stl), str(bad_kh_scad)])
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            kh_ok, _, kh_eroded, kh_msg = verify_keyhole_lip_mesh(parse_stl(bad_kh_stl))
+            self.assertFalse(kh_ok)
+            self.assertGreater(kh_eroded, 1.0)
+            self.assertIn("undercut at Z=0", kh_msg)
 
 
 if __name__ == "__main__":

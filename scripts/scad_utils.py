@@ -517,6 +517,20 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                 "add detent nubs outside difference() after subtracting the socket so they are not erased"
             )
 
+    # 5. Elevated shelf pivot posts (base_z >= 3.0 mm) must set flange_h = 0 so mating doors/lids seat flush
+    for m_post in re.finditer(r"\bst_rotary_axle_post\s*\(\s*([^)]+)\)", active_code):
+        args_str = m_post.group(1)
+        first_arg = args_str.split(",")[0].strip()
+        try:
+            base_z_val = float(first_arg)
+        except ValueError:
+            base_z_val = 0.0
+        if base_z_val >= 3.0 and "flange_h" not in args_str:
+            issues.append(
+                f"st_rotary_axle_post(base_z={base_z_val}, ...) on elevated shelf is missing 'flange_h = 0', "
+                "which adds a raised bottom flange that prevents the mating part from seating flush"
+            )
+
     return issues
 
 
@@ -939,6 +953,102 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
         bbox_max=(round(max_x, 3), round(max_y, 3), round(max_z, 3)),
         size_mm=(round(max_x - min_x, 3), round(max_y - min_y, 3), round(max_z - min_z, 3)),
     )
+
+
+def split_mesh_shells(tris: Sequence[Triangle]) -> list[list[Triangle]]:
+    """Partition a triangle mesh into its connected component shells (largest first)."""
+    if not tris:
+        return []
+    parent: dict[Vertex, Vertex] = {}
+
+    def find(x: Vertex) -> Vertex:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: Vertex, b: Vertex) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    for v1, v2, v3 in tris:
+        for v in (v1, v2, v3):
+            parent.setdefault(v, v)
+        union(v1, v2)
+        union(v2, v3)
+
+    by_root: dict[Vertex, list[Triangle]] = collections.defaultdict(list)
+    for t in tris:
+        by_root[find(t[0])].append(t)
+    return sorted(by_root.values(), key=len, reverse=True)
+
+
+def verify_keyhole_lip_mesh(tris: Sequence[Triangle]) -> tuple[bool, float, float, str]:
+    """Verify 3D keyhole retaining-lip shelves at z=1.3..1.7 mm have an intact Z=0 bed floor underneath."""
+    if not tris:
+        return False, 0.0, 0.0, "Empty keyhole mesh"
+
+    min_z = min(v[2] for t in tris for v in t)
+    lip_top_tris: list[tuple[Vertex, Vertex, Vertex, float, float]] = []
+    bed_tris: list[Triangle] = []
+    down_tris: list[tuple[Vertex, Vertex, Vertex, float]] = []
+
+    for v1, v2, v3 in tris:
+        ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+        bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+        cx = ay * bz - az * by
+        cy = az * bx - ax * bz
+        cz = ax * by - ay * bx
+        norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+        if norm < 1e-9:
+            continue
+        nz = cz / norm
+        area = 0.5 * norm
+        zc = (v1[2] + v2[2] + v3[2]) / 3.0 - min_z
+        if nz > 0.95 and 1.30 <= zc <= 1.75:
+            lip_top_tris.append((v1, v2, v3, area, zc))
+        elif nz < -0.95 and zc <= 0.05:
+            bed_tris.append((v1, v2, v3))
+        elif nz < -0.55 and 1.0 <= zc <= 9.5:
+            down_tris.append((v1, v2, v3, zc))
+
+    valid_lip_area = 0.0
+    eroded_lip_area = 0.0
+    for v1, v2, v3, area, zc in lip_top_tris:
+        qx = (v1[0] + v2[0] + v3[0]) / 3.0
+        qy = (v1[1] + v2[1] + v3[1]) / 3.0
+        has_roof = any(
+            dz > zc + 1.5 and _point_in_tri_2d(qx, qy, d1, d2, d3)
+            for d1, d2, d3, dz in down_tris
+        )
+        if not has_roof:
+            continue
+        has_bed = any(_point_in_tri_2d(qx, qy, b1, b2, b3) for b1, b2, b3 in bed_tris)
+        if has_bed:
+            valid_lip_area += area
+        else:
+            eroded_lip_area += area
+
+    valid_lip_area = round(valid_lip_area, 2)
+    eroded_lip_area = round(eroded_lip_area, 2)
+    if valid_lip_area < 12.0:
+        return (
+            False,
+            valid_lip_area,
+            eroded_lip_area,
+            f"Keyhole retaining lip missing or erased by overlapping underside cutout "
+            f"(valid_lip_area={valid_lip_area:.1f} mm^2 < 12.0 mm^2)",
+        )
+    if eroded_lip_area > 0.5:
+        return (
+            False,
+            valid_lip_area,
+            eroded_lip_area,
+            f"Keyhole retaining lip partially undercut at Z=0 by overlapping Command-strip/WLED recess or flange edge "
+            f"(eroded_lip_area={eroded_lip_area:.1f} mm^2)",
+        )
+    return True, valid_lip_area, eroded_lip_area, f"keyhole lip intact ({valid_lip_area:.1f} mm^2)"
 
 
 def evaluate_dfm(

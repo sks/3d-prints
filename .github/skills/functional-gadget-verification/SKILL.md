@@ -17,9 +17,12 @@ Follow these **7 Mechanical Usability Laws** and run the bundled automated audit
 - **Anti-Pattern (Broken)**: Extruding a pawl carrier at `z = 0..3.8 mm` with pawls at `r = 18 mm`, and then extruding a solid spire cylinder at `z = 3.6 mm` with `r = 27.5 mm` directly on top of it—burying the flexible pawl arms inside solid plastic.
 - **Required Pattern**:
   1. Place the stationary base + ratchet ring + central snap-fit axle post (`st_rotary_axle_post(base_z, post_r, post_h, flange_r, flange_h)`) in **Part A**.
+     - `st_rotary_axle_post` must include a **compliant split-fork compression slot** (`45°` V-root) and a **`+0.34 mm` radial snap barb** (`r_lip = post_r + 0.34`).
+     - When `st_rotary_axle_post(base_z, ...)` is mounted on an elevated shelf (`base_z >= 3.0 mm`) where a rotating hatch/door sits flush on that shelf (`er33`), always pass **`flange_h = 0`**.
   2. Place the rotating dial / spire / thumb wheel / coaster rotor in **Part B**, translated side-by-side onto `Z = 0` (`translate([rotor_cx, 0, 0])`).
-  3. Connect Part A and Part B on the build plate using a `0.6–1.0 mm` first-layer breakaway print sprue (`st_breakaway_sprue(p1, p2, w = 2.4, h = 1.0)`) so the file prints as `1` connected shell and separates cleanly with flush cutters.
-  4. Keep cantilever click pawls (`st_click_pawl_2d`) outside the outer radius of any upper cylinder/spire on the same part so the flexure arms have an unobstructed radial air gap.
+  3. Connect Part A and Part B on the build plate using a `0.6–1.0 mm` first-layer breakaway print sprue (`st_breakaway_sprue(p1, p2, w = 2.4, h = 1.0)`) with necked-down score joints (`w_neck = max(1.0, w * 0.56)`) so the file prints as `1` connected shell and separates cleanly.
+  4. Keep cantilever click pawls (`st_click_pawl_2d`) outside the outer radius of any upper cylinder/spire on the same part and use a **J-loop tangential compliant flexure arm** (`x_beam = arm_len - 0.75`) so the flexure beam bends transversely into an open radial air gap rather than jamming in radial compression.
+  5. After virtual sprue-snip (`st_breakaway_sprue` neutralized), **every individual separated component shell** must be watertight, rest flat on `Z = 0` (`|min_z| <= 0.05 mm`), and have `bed_area >= 8.0 mm²`.
 
 ---
 
@@ -43,6 +46,10 @@ Follow these **7 Mechanical Usability Laws** and run the bundled automated audit
   // Add inward compliant detent nubs OUTSIDE difference() so they are never erased!
   st_rotary_ratchet_nubs(r_pitch = 6.8, tooth_h = 0.85, h_nub = 2.7, nub_r = 0.85);
   ```
+- **Compliant Flexure Relief Slits Behind Inward Detent Nubs**: Every inward detent nub on a solid rotary lid, cable spool, or carousel (`st05`, `st13`, `st21`, `st32`, `st41`, `er04`) must have an arched `1.3 × 8.2 mm` (`45°`-roofed) compliant flexure relief slit cut `1.45 mm` behind the nub inside `difference()` (included in `st_rotary_ratchet_socket`) plus a top `45°` snap-catch counterbore.
+- **Straight-Bridged Keyhole Undercuts & Underside De-confliction (`er_keyhole_thru`)**:
+  - Use a **straight-bridged rectangular T-slot pocket (`z = 1.4..3.6 mm`) + `45°` gabled ceiling** rather than a semicircular mid-air cylinder overhang.
+  - Keep every keyhole strictly disjoint in `(X, Y)` from underside WLED channels, 3M Command-strip recesses, and outer flange edges (`valid_lip_area >= 12.0 mm²`, `eroded_lip_area == 0.0 mm²`).
 
 ---
 
@@ -90,7 +97,10 @@ Always verify functional cavities against these sourced real-world dimensions (e
 | **Credit / ID Card (ISO 7810)** | `53.98 × 85.60 × 0.76 mm` | `card_inner_w = 55.2 mm`, `card_inner_l = 86.8 mm` | Add 45° overhanging side retaining rails so cards don't fall out the front when open |
 | **Business Card (US/EU)** | `88.9 × 50.8 mm` / `85 × 55 mm` | `card_bay_w = 94.0 mm` | Tilt dispenser floor `8–10°` backward toward rear backstop wall |
 | **Apple AirTag** | `31.9 × 8.0 mm` | `airtag_d = 32.35 mm`, `wall_h = 6.8 mm` | Use 3 pairs of **radial** slits (`±14°`) around 3 cantilever snap claws |
-| **Cherry MX Mechanical Switch** | `13.95 × 13.95 mm` | Square socket `14.1 × 14.1 mm`, depth `>= 5.5 mm` | Standard mechanical keyswitch mount |
+| **Cherry MX Mechanical Switch** | `13.95 × 13.95 mm` | Square socket `14.05 × 14.05 mm`, `key_pitch = 19.05 mm` | Preserve 360° solid vertical post walls down to `Z = 0` around every switch; keycap stem boss `d = 5.5 mm` with `+` first-layer chamfer |
+| **120 mm PC / Server Fan** | `120.0 × 120.0 mm` | `fan_size = 120.0 mm`, `hole_pitch = 105.0 mm` | M4 corner mounting holes (`d = 4.5 mm`) on `105.0 mm` square centers |
+| **NEMA Decora Wall Switch** | `33.3 × 66.7 mm` rocker | `decora_w = 33.6 mm`, `decora_h = 67.0 mm`, `screw_pitch_y = 96.8 mm` | Standard `3.812"` (`96.82 mm`) 6-32 mounting screw spacing |
+| **M.2 2280 NVMe SSD Enclosure** | `105 × 36 × 13–15 mm` | `slot_w = 15.0 mm` (`13.0–17.5 mm`) | Include bottom USB-C pass-through bay and convective chimney slots |
 | **Full-Size SD Card** | `24.0 × 2.1 mm` | Slot `25.0 × 2.65 mm`, depth `>= 11 mm` | Never make SD slots `12.8 mm` wide |
 | **MicroSD Card** | `11.0 × 1.0 mm` | Slot `11.8 × 1.65 mm`, depth `>= 7 mm` | Pair alongside full-size SD slots |
 | **USB-A / USB-C Male Plugs** | `12.0 × 4.5 mm` / `8.4 × 2.6 mm` | USB-A: `12.6 × 5.0 mm`; USB-C: `9.0 × 3.1 mm` | Standard dongle / flash-drive parking sockets |
@@ -105,17 +115,20 @@ Always verify functional cavities against these sourced real-world dimensions (e
 
 ---
 
-## 7. Mandatory Verification Workflow
+## 7. Mandatory Verification & Auto-Fix Workflow
 
-Run the automated usability, dimensional accuracy, magnet-septum ray-cast, and virtual sprue-snip auditor on every modified or newly created gadget:
+Run the automated mechanical auto-fixer and usability auditor on every modified or newly created gadget or room-decor model:
 
 ```bash
-# 1. Run deep mechanical usability, magnet-septum ray-cast & virtual sprue-snip audit
-python3 scripts/audit_gadget_usability.py models/startrek_gadgets/
+# 1. Run mechanical assembly & shared-library audit (with --fix to auto-repair regressions)
+python3 scripts/audit_and_fix_mechanisms.py --fix
 
-# 2. Run static SCAD code & mechanism linter + unit test suite
+# 2. Run deep mechanical usability, per-part sprue-snip, keyhole-lip & magnet-septum audit
+python3 scripts/audit_gadget_usability.py
+
+# 3. Run static SCAD code & mechanism linter + unit test suite
 python3 scripts/validate_scad.py --lint-only
 python3 scripts/test_validators.py
 
-# 3. Visually inspect multi-angle orthographic renders via openscad-mcp render tool
+# 4. Visually inspect multi-angle orthographic renders via openscad-mcp render tool
 ```

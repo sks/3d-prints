@@ -72,10 +72,10 @@ module st39_starbase_magnetic_key_rack() {
                             translate([0, 3.5])
                                 st_lcars_pill_2d(4.5, 7.0);
                         }
-                // Underside screw-head recess groove along the keyhole slide
-                translate([0, 2.0, -0.2])
-                    linear_extrude(height = 2.4)
-                        st_lcars_pill_2d(8.4, 8.0);
+                // Front screw-head counterbore pocket above z = 1.8 mm (leaves a solid 1.8 mm Z=0 retaining lip with zero overhang!)
+                translate([0, 3.5, 1.8])
+                    linear_extrude(height = base_h + 1.0)
+                        st_lcars_pill_2d(8.6, 7.2);
             }
 
         // 4x Underside 8x3 mm Neodymium Magnet Pockets (sticks directly to metal front doors or fridges!)
