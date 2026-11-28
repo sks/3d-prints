@@ -33,6 +33,10 @@ const INITIAL_STATE = {
   activeVariant: null,
   activeTab: "viewer",
   activeCategory: "all",
+  activeCreator: "all",
+  activeMechanism: "all",
+  activeUtility: "all",
+  activeSort: "newest",
   filteredModels: [],
   sidebarOpen: false,
   activeMaterial: "gold",
@@ -51,8 +55,55 @@ const INITIAL_STATE = {
   kineticLastTs: 0,
 };
 
+const MATERIAL_ORDER = ["gold", "silver", "teal", "charcoal", "terracotta"];
+
 const dom = queryDomRegistry();
 const store = createStore(INITIAL_STATE);
+
+function handleViewportKeyboardShortcut(e) {
+  const { activeTab, activeMaterial, activeModel, activeVariant } = store.getState();
+  if (activeTab !== "viewer") return;
+  const key = e.key;
+  if (key === "f" || key === "0") {
+    e.preventDefault();
+    viewport.flyCameraTo("iso");
+  } else if (key === "o") {
+    e.preventDefault();
+    dom.orthoToggleBtn?.click?.();
+  } else if (key === "w" && dom.toggleWireframe) {
+    e.preventDefault();
+    dom.toggleWireframe.checked = !dom.toggleWireframe.checked;
+    dom.toggleWireframe.dispatchEvent?.(new Event("change"));
+  } else if (key === "b" && dom.toggleBed) {
+    e.preventDefault();
+    dom.toggleBed.checked = !dom.toggleBed.checked;
+    dom.toggleBed.dispatchEvent?.(new Event("change"));
+  } else if (key === "d" && dom.toggleBbox) {
+    e.preventDefault();
+    dom.toggleBbox.checked = !dom.toggleBbox.checked;
+    dom.toggleBbox.dispatchEvent?.(new Event("change"));
+  } else if (key === " " || key === "p") {
+    e.preventDefault();
+    if (activeModel?.id === "kinetic_sign" && activeVariant?.id === "assembly" && dom.kinPlayBtn) {
+      dom.kinPlayBtn.click?.();
+    } else if (dom.toggleAutorotate) {
+      dom.toggleAutorotate.checked = !dom.toggleAutorotate.checked;
+      dom.toggleAutorotate.dispatchEvent?.(new Event("change"));
+    }
+  } else if (key === "m") {
+    e.preventDefault();
+    const curIdx = MATERIAL_ORDER.indexOf(activeMaterial);
+    const nextMat = MATERIAL_ORDER[(curIdx + 1) % MATERIAL_ORDER.length];
+    viewport.setActiveMaterial(nextMat);
+  } else if ((key === "-" || key === "_" || key === "=" || key === "+") && dom.sectionSlider) {
+    e.preventDefault();
+    const delta = key === "-" || key === "_" ? -5 : 5;
+    const cur = Number(dom.sectionSlider.value ?? 100);
+    const next = Math.max(2, Math.min(100, cur + delta));
+    dom.sectionSlider.value = String(next);
+    dom.sectionSlider.dispatchEvent?.(new Event("input"));
+  }
+}
 
 const catalogController = createCatalogController({
   dom,
@@ -61,6 +112,7 @@ const catalogController = createCatalogController({
   onSelectVariant: (variant) => selectVariant(variant),
   onSelectOpticalPreset: (preset) => viewport.flyCameraTo(preset),
   onSelectTab: (tabId) => setActiveTab(tabId),
+  onViewportShortcut: (e) => handleViewportKeyboardShortcut(e),
 });
 
 const viewport = createCadViewport({

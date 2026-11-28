@@ -546,9 +546,58 @@ export function createCatalogController({
   function openLightbox(url, caption) {
     if (!url || !dom.lightboxDialog) return;
     const { activeModel, activeVariant } = store.getState();
+    const previews = activeVariant?.previews || [];
+    const foundIdx = previews.findIndex((p) => p.url === url);
+    currentLightboxIndex = foundIdx >= 0 ? foundIdx : 0;
     dom.lightboxImg.src = url;
-    dom.lightboxCaption.textContent = `${activeModel?.title || ""} — ${activeVariant?.label || ""} (${caption})`;
-    dom.lightboxDialog.showModal();
+    const countSuffix = previews.length > 1 ? ` [${currentLightboxIndex + 1}/${previews.length}]` : "";
+    dom.lightboxCaption.textContent = `${activeModel?.title || ""} — ${activeVariant?.label || ""} (${caption})${countSuffix}`;
+    if (!dom.lightboxDialog.open) {
+      dom.lightboxDialog.showModal();
+    }
+  }
+
+  function stepLightboxAngle(delta = 1) {
+    const { activeVariant } = store.getState();
+    const previews = activeVariant?.previews || [];
+    if (!previews.length || !dom.lightboxDialog?.open) return;
+    currentLightboxIndex = (currentLightboxIndex + delta + previews.length) % previews.length;
+    const nextPreview = previews[currentLightboxIndex];
+    if (nextPreview) {
+      openLightbox(nextPreview.url, nextPreview.label);
+    }
+  }
+
+  function toggleShortcutsDialog(forceOpen = null) {
+    if (!dom.shortcutsDialog) return;
+    const isOpen = Boolean(dom.shortcutsDialog.open);
+    const shouldOpen = forceOpen === null ? !isOpen : Boolean(forceOpen);
+    if (shouldOpen && !isOpen) {
+      dom.shortcutsDialog.showModal?.();
+    } else if (!shouldOpen && isOpen) {
+      dom.shortcutsDialog.close?.();
+    }
+  }
+
+  function cycleCategoryFilter(delta = 1) {
+    const chips = Array.from(dom.categoryFilterBar?.querySelectorAll?.(".cat-chip") || []);
+    if (!chips.length) return;
+    const curCat = store.getState().activeCategory || "all";
+    const curIdx = chips.findIndex((c) => (c.dataset.cat || "all") === curCat);
+    const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + chips.length) % chips.length;
+    const nextChip = chips[nextIdx];
+    if (nextChip) {
+      setCategoryFilter(nextChip.dataset.cat || "all");
+    }
+  }
+
+  function cycleActiveVariant(delta = 1) {
+    const { activeModel, activeVariant } = store.getState();
+    const variants = activeModel?.variants || [];
+    if (variants.length <= 1) return;
+    const curIdx = variants.findIndex((v) => v.id === activeVariant?.id);
+    const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + variants.length) % variants.length;
+    onSelectVariant(variants[nextIdx]);
   }
 
   function renderPngViews(variant) {
@@ -716,6 +765,91 @@ export function createCatalogController({
   function bindEvents() {
     dom.modelSearch?.addEventListener("input", (e) => renderSidebar(e.target.value));
 
+    dom.modelSearch?.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const firstCard = dom.modelList?.querySelector?.(".model-card.active") || dom.modelList?.querySelector?.(".model-card");
+        firstCard?.focus?.();
+      } else if (e.key === "Enter") {
+        const { filteredModels } = store.getState();
+        if (filteredModels?.length) {
+          e.preventDefault();
+          onSelectModel(filteredModels[0]);
+          setMobileSidebarOpen(false);
+        }
+      } else if (e.key === "Escape") {
+        if (dom.modelSearch.value) {
+          e.preventDefault();
+          dom.modelSearch.value = "";
+          renderSidebar("");
+        } else {
+          dom.modelSearch.blur?.();
+        }
+      }
+    });
+
+    dom.filterCategorySelect?.addEventListener("change", (e) => {
+      setCategoryFilter(e.target.value || "all");
+    });
+
+    dom.filterCreatorSelect?.addEventListener("change", (e) => {
+      applyFilterPatch({ activeCreator: e.target.value || "all" });
+    });
+
+    dom.filterMechanismSelect?.addEventListener("change", (e) => {
+      applyFilterPatch({ activeMechanism: e.target.value || "all" });
+    });
+
+    dom.filterUtilitySelect?.addEventListener("change", (e) => {
+      applyFilterPatch({ activeUtility: e.target.value || "all" });
+    });
+
+    dom.filterSortSelect?.addEventListener("change", (e) => {
+      applyFilterPatch({ activeSort: e.target.value || "newest" });
+    });
+
+    dom.resetFiltersBtn?.addEventListener("click", () => resetAllFilters());
+
+    dom.openShortcutsBtn?.addEventListener("click", () => toggleShortcutsDialog(true));
+    dom.shortcutsCloseBtn?.addEventListener("click", () => toggleShortcutsDialog(false));
+    dom.shortcutsDialog?.addEventListener("click", (e) => {
+      if (e.target === dom.shortcutsDialog) toggleShortcutsDialog(false);
+    });
+
+    dom.categoryFilterBar?.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const chips = Array.from(dom.categoryFilterBar.querySelectorAll(".cat-chip"));
+      if (!chips.length) return;
+      e.preventDefault();
+      const delta = e.key === "ArrowRight" ? 1 : -1;
+      const curIdx = chips.indexOf(document.activeElement);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + chips.length) % chips.length;
+      const nextChip = chips[nextIdx];
+      nextChip?.focus?.();
+      nextChip?.click?.();
+    });
+
+    dom.modelList?.addEventListener("keydown", (e) => {
+      const cards = Array.from(dom.modelList.querySelectorAll(".model-card"));
+      if (!cards.length) return;
+      const curIdx = cards.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const delta = e.key === "ArrowDown" ? 1 : -1;
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + cards.length) % cards.length;
+        cards[nextIdx]?.focus?.();
+        cards[nextIdx]?.click?.();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        cards[0]?.focus?.();
+        cards[0]?.click?.();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        cards[cards.length - 1]?.focus?.();
+        cards[cards.length - 1]?.click?.();
+      }
+    });
+
     dom.mobileMenuBtn?.addEventListener("click", () => {
       const nextOpen = !store.getState().sidebarOpen;
       setMobileSidebarOpen(nextOpen);
@@ -733,10 +867,24 @@ export function createCatalogController({
     dom.sidebarBackdrop?.addEventListener("click", () => setMobileSidebarOpen(false));
 
     document.addEventListener("keydown", (e) => {
+      if (dom.lightboxDialog?.open) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stepLightboxAngle(1);
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stepLightboxAngle(-1);
+          return;
+        }
+      }
+
       if (e.key === "Escape" && store.getState().sidebarOpen) {
         setMobileSidebarOpen(false);
         return;
       }
+
       const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
       const tag = e.target?.tagName;
       const inEditable = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
@@ -744,6 +892,58 @@ export function createCatalogController({
         e.preventDefault();
         dom.modelSearch?.focus();
         dom.modelSearch?.select?.();
+        return;
+      }
+
+      if (inEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        toggleShortcutsDialog();
+        return;
+      }
+      if (e.key === "j" || e.key === "]") {
+        e.preventDefault();
+        stepAdjacentModel(1);
+        return;
+      }
+      if (e.key === "k" || e.key === "[") {
+        e.preventDefault();
+        stepAdjacentModel(-1);
+        return;
+      }
+      if (e.key === "1") {
+        e.preventDefault();
+        onSelectTab("viewer");
+        return;
+      }
+      if (e.key === "2") {
+        e.preventDefault();
+        onSelectTab("gallery");
+        return;
+      }
+      if (e.key === "3") {
+        e.preventDefault();
+        onSelectTab("source");
+        return;
+      }
+      if (e.key === "v") {
+        e.preventDefault();
+        cycleActiveVariant(1);
+        return;
+      }
+      if (e.key === "c") {
+        e.preventDefault();
+        cycleCategoryFilter(1);
+        return;
+      }
+      if (e.key === "R" && e.shiftKey) {
+        e.preventDefault();
+        resetAllFilters();
+        return;
+      }
+      if (typeof onViewportShortcut === "function") {
+        onViewportShortcut(e);
       }
     });
 
@@ -780,6 +980,8 @@ export function createCatalogController({
       return dom.scadCodeBlock?.textContent || store.getState().activeModel?.scad_code;
     });
 
+    dom.lightboxPrevBtn?.addEventListener("click", () => stepLightboxAngle(-1));
+    dom.lightboxNextBtn?.addEventListener("click", () => stepLightboxAngle(1));
     dom.lightboxClose?.addEventListener("click", () => dom.lightboxDialog?.close());
     dom.lightboxDialog?.addEventListener("click", (e) => {
       if (e.target === dom.lightboxDialog) dom.lightboxDialog.close();
@@ -790,6 +992,9 @@ export function createCatalogController({
     setMobileSidebarOpen,
     populateMobileModelSelect,
     stepAdjacentModel,
+    setCategoryFilter,
+    applyFilterPatch,
+    resetAllFilters,
     renderHeaderStats,
     renderSidebar,
     renderModelOverview,
@@ -801,6 +1006,8 @@ export function createCatalogController({
     renderCustomizerParams,
     renderHudSpecs,
     openLightbox,
+    stepLightboxAngle,
+    toggleShortcutsDialog,
     applyActiveTabUi,
     bindEvents,
   };
