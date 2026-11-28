@@ -29,6 +29,7 @@ import {
 import { findGuideBySlug } from "./js/domains/guides/guides-domain.js";
 import { createGuidesController } from "./js/domains/guides/guides-ui.js";
 import { createKineticStudio } from "./js/domains/kinetic/kinetic-studio.js";
+import { createSvgStudio } from "./js/domains/svg/svg-studio.js";
 import { createCadViewport } from "./js/domains/viewport/cad-viewport.js";
 
 const INITIAL_STATE = {
@@ -155,6 +156,13 @@ const kineticStudio = createKineticStudio({
   onHudSpecs: (metrics) => catalogController.renderHudSpecs(metrics),
 });
 
+const svgStudio = createSvgStudio({
+  viewport,
+  setStatus: (msg) => {
+    if (dom.viewerStatus) dom.viewerStatus.textContent = msg;
+  },
+});
+
 const guidesController = createGuidesController({
   dom,
   store,
@@ -277,6 +285,7 @@ function bindApplicationEvents() {
   });
   ambigramStudio.bindEvents();
   kineticStudio.bindEvents();
+  svgStudio.bindEvents();
   guidesController.bindEvents();
   bindHashRouter();
 }

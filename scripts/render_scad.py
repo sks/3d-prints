@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -145,6 +147,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_CONTAINER_IMAGE,
         help=f"Container image to use with --use-container (default: {DEFAULT_CONTAINER_IMAGE})",
     )
+    p.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=max(1, os.cpu_count() or 4),
+        help="Number of parallel render workers (default: CPU count)",
+    )
     return p
 
 
@@ -182,14 +191,13 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"Rendering {len(scad_files)} .scad file(s) -> {out_root} "
-        f"[formats={','.join(sorted(formats))}, angles={args.angles}, "
+        f"[formats={','.join(sorted(formats))}, angles={args.angles}, jobs={max(1, args.jobs)}, "
         f"runtime={'container:' + args.container_image if args.use_container else runner.openscad_bin} ({runner.version_str})]"
     )
 
-    manifest_items: list[dict] = []
-    failures = 0
-
-    for scad_path in scad_files:
+    def _render_single_scad(scad_path: Path) -> tuple[list[dict], int]:
+        file_entries: list[dict] = []
+        file_failures = 0
         enums = discover_customizer_enums(scad_path)
         variants = discover_printable_variants(scad_path, discover_modes=args.discover_modes)
         model_colors = discover_scad_colors(scad_path)

@@ -2307,4 +2307,26 @@ When the Left Carrier rotates by $\\Delta \\theta = +180^\\circ$ and the meshed 
 | \`isPointInVaultedCoreCell\` | \`site/js/mesh-builder.js\` (Browser JavaScript 3D Mesh Builder utility) | Analytic 3D voxel predicate that carves 51° pyramidal-roofed core cells (\`honeycomb\`, \`isogrid\`, \`ortho_rib\`, \`diamond_truss\`, \`radial_web\`) into browser-generated \`.STL\` meshes |
 | \`ks_s_n_dual_2d\` | \`models/kinetic_sign/kinetic_sign.scad\` (\`ks_\` = Kinetic Sign Engine) | 2D point-symmetric glyph utility profile that reads as uppercase \`S\` at $0^\\circ$ and lowercase \`n\` when rotated $90^\\circ$ by the \`3:2\` planetary gear stage |`,
   },
+  {
+    slug: "08-svg-to-3d-relief-kawaii-and-multicolor-plaques",
+    order: 8,
+    track_id: "mechanisms",
+    trackLabel: "SVG-to-3D & Multi-Color Art",
+    readingTimeMin: 6,
+    title: "From 2D SVG to 3D-Printable Relief: Kawaii Plaques & Browser STL/SCAD",
+    subtitle: "How to convert any 2D SVG into a contoured 5-tier 3D OpenSCAD relief plaque with cloisonne outlines, flush rotary dials, and Bambu AMS multi-color layers.",
+    tags: ["svg_to_scad", "kawaii", "3d-relief", "multicolor", "3mf", "browser-stl"],
+    featuredModels: ["na01_india_bengal_tiger_tricolor_face", "na02_america_bald_eagle_stars_stripes_face", "na05_uganda_crowned_crane_flag_crest_face"],
+    bodyMarkdown: `## 1. Why Flat SVGs Need a 5-Tier Z-Axis Relief Profile
+
+Extruding every SVG shape to the same height causes coplanar z-fighting and looks flat. Mapping SVG Painter's order into **5 distinct Z-tiers**—(1) background ears/plumes, (2) 3D domed cranium + raised cloisonne outline, (3) flag bands & stars, (4) pillowed muzzle/eye pads, and (5) protruding 3D beaks, noses, fangs & catchlights—creates crisp, tactile 3D prints with zero supports.
+
+## 2. Generic SVG-to-3D Utility (CLI & Browser Studio)
+
+Use \`scripts/svg_to_scad.py\` from the command line or click **🎨 SVG to 3D** right in the GitHub Pages top bar to upload or paste any SVG, tune **Base Thickness** and **Max Z-Relief**, preview on the 256 mm build plate, and export watertight \`.STL\` or parametric \`.SCAD\` files.
+
+## 3. Dual-Expression Mascot Plaques & Hidden Hardware
+
+When building interactive plaques like the National Animal Faces (\`na01\`–\`na05\`), keep both the Cute Kawaii and Ferocious faces 100% symmetric, hide the rotary ratchet teeth underneath a flush-seated medallion (\`st_rotary_ratchet_socket\` + \`st_rotary_ratchet_nubs\`), and expose \`part = "assembly"\` vs. \`"print_plate"\` so users can inspect the finished product and slice flat on \`Z = 0\`.`,
+  },
 ];
