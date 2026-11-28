@@ -344,37 +344,56 @@ export function registerWebMcpTools({
     {
       name: "get_agent_skills",
       description:
-        "Get the OpenSCAD & Bambu Lab 3D printing engineering skills (SKILL.md URLs and core rules) so AI agents can design, lightweight, and verify models out of the box.",
+        "Get the OpenSCAD & Bambu Lab 3D printing engineering skills (SKILL.md URLs, summaries, and optional full SKILL.md content) so AI agents can design, lightweight, and verify models out of the box.",
       inputSchema: {
         type: "object",
-        properties: {},
+        properties: {
+          skillName: {
+            type: "string",
+            description: "Optional skill name to fetch full SKILL.md content for (e.g. 'openscad-bambu-printing')",
+          },
+        },
       },
-      async execute() {
-        const rawBase = "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/";
-        return textResult({
-          skills: [
-            {
-              name: "openscad-bambu-printing",
-              rawUrl: `${rawBase}openscad-bambu-printing/SKILL.md`,
-              summary: "Fast-rendering, manifold, 3D-printable OpenSCAD (.scad) standards, STL/3MF export, and Bambu Studio support minimization.",
-            },
-            {
-              name: "material-strength-and-lightweighting",
-              rawUrl: `${rawBase}material-strength-and-lightweighting/SKILL.md`,
-              summary: "Gibson-Ashby cellular solids, 45-degree vaulted lattice lightweighting (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web), and filament reduction.",
-            },
-            {
-              name: "mechanical-assembly-and-hardware-fit",
-              rawUrl: `${rawBase}mechanical-assembly-and-hardware-fit/SKILL.md`,
-              summary: "Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, keyhole T-slot bridging, and Cherry MX support.",
-            },
-            {
-              name: "functional-gadget-verification",
-              rawUrl: `${rawBase}functional-gadget-verification/SKILL.md`,
-              summary: "Mechanical usability, real-world dimensional accuracy, and functional mechanism verification for everyday gadgets, rotary dials, sliders, and magnetic docks.",
-            },
-          ],
-        });
+      async execute({ skillName } = {}) {
+        const skills = [
+          {
+            name: "openscad-bambu-printing",
+            rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/openscad-bambu-printing/SKILL.md",
+            summary: "Fast-rendering, manifold, 3D-printable OpenSCAD (.scad) standards, STL/3MF export, and Bambu Studio support minimization.",
+          },
+          {
+            name: "material-strength-and-lightweighting",
+            rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/material-strength-and-lightweighting/SKILL.md",
+            summary: "Gibson-Ashby cellular solids, 45-degree vaulted lattice lightweighting (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web), and filament reduction.",
+          },
+          {
+            name: "mechanical-assembly-and-hardware-fit",
+            rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/mechanical-assembly-and-hardware-fit/SKILL.md",
+            summary: "Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, keyhole T-slot bridging, and Cherry MX support.",
+          },
+          {
+            name: "functional-gadget-verification",
+            rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/functional-gadget-verification/SKILL.md",
+            summary: "Mechanical usability, real-world dimensional accuracy, and functional mechanism verification for everyday gadgets, rotary dials, sliders, and magnetic docks.",
+          },
+        ];
+        if (skillName) {
+          const match = skills.find((s) => s.name === skillName);
+          if (!match) {
+            return textResult({ error: `Skill '${skillName}' not found.`, availableSkills: skills.map((s) => s.name) });
+          }
+          let content = null;
+          if (typeof fetch === "function") {
+            try {
+              const resp = await fetch(match.rawUrl);
+              if (resp.ok) content = await resp.text();
+            } catch {
+              // Fallback to metadata
+            }
+          }
+          return textResult({ ...match, content });
+        }
+        return textResult({ skills });
       },
     },
   ];
