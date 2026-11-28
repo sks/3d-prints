@@ -87,6 +87,9 @@ export function createCatalogController({
         <span class="stat-pill">OpenSCAD <strong>${escapeHtml(catalog.openscad_version)}</strong></span>
       `;
     }
+    if (dom.modelSearch && catalog?.total_models) {
+      dom.modelSearch.placeholder = `Search ${catalog.total_models} .scad models or parts…`;
+    }
     if (dom.repoLink && catalog?.repo_url) {
       dom.repoLink.href = catalog.repo_url;
       dom.repoLink.classList.remove("hidden");

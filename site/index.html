@@ -17,8 +17,10 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0b0f17" />
 
-    <link rel="canonical" id="canonicalLink" href="https://productionnotes.dev/3d-print-lessons/" />
+    <link rel="canonical" id="canonicalLink" href="https://productionnotes.dev/3d-prints/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
+    <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed (feed.xml)" href="./feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed (rss.xml)" href="./rss.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Catalog Index" href="./llms.txt" />
     <link rel="alternate" type="text/plain" title="LLM.txt — AI &amp; Generative Search Catalog Index" href="./LLM.txt" />
     <link rel="alternate" type="text/plain" title="llms-full.txt — Full Technical 3D Model Knowledge Base" href="./llms-full.txt" />
@@ -43,11 +45,11 @@
       id="ogDescription"
       content="Interactive Three.js 3D CAD viewer, custom 3D ambigram &amp; planetary kinetic sign generators, and 104+ print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs for Bambu Lab printers."
     />
-    <meta property="og:url" id="ogUrl" content="https://productionnotes.dev/3d-print-lessons/" />
+    <meta property="og:url" id="ogUrl" content="https://productionnotes.dev/3d-prints/" />
     <meta
       property="og:image"
       id="ogImage"
-      content="https://productionnotes.dev/3d-print-lessons/assets/png/golden_snitch/assembly/iso_front_right.png"
+      content="https://productionnotes.dev/3d-prints/assets/png/golden_snitch/assembly/iso_front_right.png"
     />
     <meta
       property="og:image:alt"
@@ -70,7 +72,7 @@
     <meta
       name="twitter:image"
       id="twitterImage"
-      content="https://productionnotes.dev/3d-print-lessons/assets/png/golden_snitch/assembly/iso_front_right.png"
+      content="https://productionnotes.dev/3d-prints/assets/png/golden_snitch/assembly/iso_front_right.png"
     />
 
     <link rel="stylesheet" href="./styles.css" />
@@ -79,7 +81,7 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "3D Prints Studio — Parametric OpenSCAD & 3D CAD Showcase",
-        "url": "https://productionnotes.dev/3d-print-lessons/"
+        "url": "https://productionnotes.dev/3d-prints/"
       }
     </script>
     <script type="importmap">
@@ -152,7 +154,7 @@
             type="search"
             id="modelSearch"
             class="search-input"
-            placeholder="Search 104 .scad models or parts…"
+            placeholder="Search 128 .scad models or parts…"
             autocomplete="off"
           />
           <div class="category-filter-bar" id="categoryFilterBar" role="tablist" aria-label="Filter models by collection">
@@ -189,6 +191,7 @@
               <span id="activeModelUpdated" class="muted-tag"></span>
             </div>
             <p id="activeModelDesc" class="model-desc"></p>
+            <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
           </div>
           <div class="download-group" id="downloadActions"></div>
         </section>
@@ -549,7 +552,7 @@
       <div class="site-footer-inner">
         <div class="site-footer-meta">
           <strong>3D Prints Studio</strong> · Parametric OpenSCAD (<code>.scad</code>), Watertight <code>.STL</code> &amp; Multi-Color <code>.3MF</code> Models for Bambu Lab 3D Printers ·
-          <a href="./sitemap.xml">XML Sitemap</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">catalog.json</a>
+          <a href="./sitemap.xml">sitemap.xml</a> · <a href="./feed.xml">feed.xml</a> · <a href="./rss.xml">rss.xml</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">catalog.json</a>
         </div>
         <!-- SEO_STATIC_CATALOG_INDEX -->
       </div>

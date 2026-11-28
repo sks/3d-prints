@@ -297,3 +297,32 @@ export function extractOpticalShowcasePair(previews = []) {
     items: opticalAngles,
   };
 }
+
+export function rebaseCatalogAssetUrls(catalog, basePrefix = "") {
+  if (!catalog || !basePrefix) return catalog;
+  const prefix = basePrefix.endsWith("/") ? basePrefix : `${basePrefix}/`;
+  const rebaseUrl = (u) => {
+    if (!u || typeof u !== "string") return u;
+    if (/^(https?:|data:|blob:|\/|\.\.?\/)/.test(u)) return u;
+    return `${prefix}${u}`;
+  };
+  for (const m of catalog.models || []) {
+    m.page_url = rebaseUrl(m.page_url);
+    m.scad_url = rebaseUrl(m.scad_url);
+    m.hero_png = rebaseUrl(m.hero_png);
+    for (const v of m.variants || []) {
+      v.stl_url = rebaseUrl(v.stl_url);
+      v.threemf_url = rebaseUrl(v.threemf_url);
+      v.threemf_zip_url = rebaseUrl(v.threemf_zip_url);
+      v.threemf_guide_url = rebaseUrl(v.threemf_guide_url);
+      v.hero_png = rebaseUrl(v.hero_png);
+      for (const c of v.color_threemfs || []) {
+        c.url = rebaseUrl(c.url);
+      }
+      for (const p of v.previews || []) {
+        p.url = rebaseUrl(p.url);
+      }
+    }
+  }
+  return catalog;
+}

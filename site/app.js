@@ -14,6 +14,7 @@ import { createStore } from "./js/core/store.js";
 import { createAmbigramStudio } from "./js/domains/ambigram/ambigram-studio.js";
 import {
   findModelById,
+  rebaseCatalogAssetUrls,
   resolveVariant,
 } from "./js/domains/catalog/catalog-domain.js";
 import { createCatalogController } from "./js/domains/catalog/catalog-ui.js";
@@ -183,18 +184,36 @@ function bindApplicationEvents() {
   bindHashRouter();
 }
 
+async function loadCatalogJson() {
+  const candidates = [
+    { url: "./data/catalog.json", basePrefix: "" },
+    { url: "../build/site/data/catalog.json", basePrefix: "../build/site/" },
+  ];
+  for (const candidate of candidates) {
+    try {
+      const res = await fetch(candidate.url);
+      if (res.ok) {
+        const data = await res.json();
+        return rebaseCatalogAssetUrls(data, candidate.basePrefix);
+      }
+    } catch {
+      // Try next fallback candidate
+    }
+  }
+  return null;
+}
+
 async function boot() {
   bindApplicationEvents();
 
-  const res = await fetch("./data/catalog.json");
-  if (!res.ok) {
+  const catalog = await loadCatalogJson();
+  if (!catalog) {
     if (dom.activeModelTitle) {
       dom.activeModelTitle.textContent = "Failed to load catalog.json";
     }
     return;
   }
 
-  const catalog = await res.json();
   store.setState({ catalog });
 
   viewport.init(catalog.printer_bed_mm || [256, 256, 256]);

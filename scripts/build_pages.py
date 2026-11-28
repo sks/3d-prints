@@ -823,6 +823,18 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
                         "contentUrl": f"{base_url}llms-full.txt",
                         "encodingFormat": "text/plain",
                     },
+                    {
+                        "@type": "DataDownload",
+                        "name": "Atom 1.0 Syndication Feed (feed.xml)",
+                        "contentUrl": f"{base_url}feed.xml",
+                        "encodingFormat": "application/atom+xml",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "RSS 2.0 Syndication Feed (rss.xml)",
+                        "contentUrl": f"{base_url}rss.xml",
+                        "encodingFormat": "application/rss+xml",
+                    },
                 ],
             },
             {
@@ -883,7 +895,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
                 f'            </section>'
             )
         static_directory_html = (
-            '<details class="seo-directory-details">\n'
+            '<details class="seo-directory-details" open>\n'
             f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models by Collection (Static SEO &amp; AI Search Directory)</summary>\n"
             + "\n".join(section_blocks)
             + "\n        </details>"
@@ -927,6 +939,18 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
   </url>""",
         f"""  <url>
     <loc>{_esc(base_url)}llms-full.txt</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}feed.xml</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}rss.xml</loc>
     <lastmod>{today_iso}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -997,12 +1021,128 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         + "\n\n".join(robots_blocks)
         + "\n\n"
         + f"Sitemap: {base_url}sitemap.xml\n"
+        + f"Sitemap: {base_url}feed.xml\n"
+        + f"Sitemap: {base_url}rss.xml\n"
         + f"# Generative Search & LLM Knowledge Indexes (llmstxt.org standard):\n"
         + f"# LLMs-Txt: {base_url}llms.txt\n"
         + f"# LLM-Txt: {base_url}LLM.txt\n"
         + f"# LLMs-Full-Txt: {base_url}llms-full.txt\n"
     )
     (out_dir / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+    # 5b. Generate Atom 1.0 (feed.xml) and RSS 2.0 (rss.xml) feeds for Google Search Console & feed readers
+    now_dt = dt.datetime.now(tz=dt.timezone.utc)
+    now_rfc3339 = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    now_rfc2822 = now_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")
+    atom_entries = []
+    rss_items = []
+    for m in models:
+        m_id = m["id"]
+        title = m["title"]
+        desc = m.get("description") or f"Free parametric OpenSCAD (.scad), watertight .STL, and multi-color .3MF files for {title}."
+        page_url = f"{base_url}models/{m_id}.html"
+        hero_abs = f"{base_url}{m['hero_png']}" if m.get("hero_png") else None
+        _, col_label = _classify_model_collection(m)
+        updated_iso = m.get("updated_iso") or now_rfc3339
+        try:
+            parsed_dt = dt.datetime.fromisoformat(updated_iso.replace("Z", "+00:00")).astimezone(dt.timezone.utc)
+            entry_rfc3339 = parsed_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            entry_rfc2822 = parsed_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        except Exception:
+            entry_rfc3339 = now_rfc3339
+            entry_rfc2822 = now_rfc2822
+
+        primary_var = next((v for v in m.get("variants", []) if not v.get("is_assembly")), (m.get("variants") or [{}])[0])
+        metrics = primary_var.get("metrics") or {}
+        sx, sy, sz = metrics.get("size_mm") or [0.0, 0.0, 0.0]
+        stl_abs = f"{base_url}{primary_var['stl_url']}" if primary_var.get("stl_url") else None
+        zip_abs = f"{base_url}{primary_var['threemf_zip_url']}" if primary_var.get("threemf_zip_url") else None
+        scad_abs = f"{base_url}{m['scad_url']}" if m.get("scad_url") else None
+
+        summary_text = (
+            f"{desc} [Collection: {col_label} | Size: {sx:.1f}x{sy:.1f}x{sz:.1f} mm | "
+            f"Source: {m['source_path']}]"
+        )
+        enclosure_atom = (
+            f'\n    <link rel="enclosure" type="image/png" href="{_esc(hero_abs)}" />'
+            if hero_abs
+            else ""
+        )
+        zip_link_atom = (
+            f'\n    <link rel="related" type="application/zip" title="All .3MF + Guide (.ZIP)" href="{_esc(zip_abs)}" />'
+            if zip_abs
+            else ""
+        )
+        stl_link_atom = (
+            f'\n    <link rel="related" type="model/stl" title="Watertight .STL" href="{_esc(stl_abs)}" />'
+            if stl_abs
+            else ""
+        )
+        scad_link_atom = (
+            f'\n    <link rel="related" type="application/x-openscad" title="OpenSCAD .SCAD Source" href="{_esc(scad_abs)}" />'
+            if scad_abs
+            else ""
+        )
+
+        atom_entries.append(
+            f"""  <entry>
+    <title>{_esc(title)}</title>
+    <link rel="alternate" type="text/html" href="{_esc(page_url)}" />{enclosure_atom}{zip_link_atom}{stl_link_atom}{scad_link_atom}
+    <id>{_esc(page_url)}</id>
+    <updated>{_esc(entry_rfc3339)}</updated>
+    <category term="{_esc(col_label)}" />
+    <summary>{_esc(summary_text)}</summary>
+  </entry>"""
+        )
+
+        enclosure_rss = (
+            f'\n      <enclosure url="{_esc(hero_abs)}" type="image/png" length="0" />'
+            if hero_abs
+            else ""
+        )
+        rss_items.append(
+            f"""    <item>
+      <title>{_esc(title)}</title>
+      <link>{_esc(page_url)}</link>
+      <guid isPermaLink="true">{_esc(page_url)}</guid>
+      <pubDate>{_esc(entry_rfc2822)}</pubDate>
+      <category>{_esc(col_label)}</category>
+      <description>{_esc(summary_text)}</description>{enclosure_rss}
+    </item>"""
+        )
+
+    feed_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<feed xmlns="http://www.w3.org/2005/Atom">\n'
+        "  <title>3D Prints Studio — Parametric OpenSCAD, .STL &amp; Multi-Color .3MF Models</title>\n"
+        "  <subtitle>Free support-free parametric OpenSCAD (.scad) 3D models, interactive 3D CAD generators, and Bambu Lab .3MF print packs.</subtitle>\n"
+        f'  <link rel="alternate" type="text/html" href="{_esc(base_url)}" />\n'
+        f'  <link rel="self" type="application/atom+xml" href="{_esc(base_url)}feed.xml" />\n'
+        f"  <id>{_esc(base_url)}</id>\n"
+        f"  <updated>{_esc(now_rfc3339)}</updated>\n"
+        "  <author>\n"
+        "    <name>3D Prints Studio</name>\n"
+        f"    <uri>{_esc(base_url)}</uri>\n"
+        "  </author>\n"
+        + "\n".join(atom_entries)
+        + "\n</feed>\n"
+    )
+    (out_dir / "feed.xml").write_text(feed_xml, encoding="utf-8")
+
+    rss_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n"
+        "    <title>3D Prints Studio — Parametric OpenSCAD, .STL &amp; Multi-Color .3MF Models</title>\n"
+        f"    <link>{_esc(base_url)}</link>\n"
+        "    <description>Free support-free parametric OpenSCAD (.scad) 3D models, interactive 3D CAD generators, and Bambu Lab .3MF print packs.</description>\n"
+        "    <language>en-us</language>\n"
+        f"    <lastBuildDate>{_esc(now_rfc2822)}</lastBuildDate>\n"
+        f'    <atom:link href="{_esc(base_url)}rss.xml" rel="self" type="application/rss+xml" />\n'
+        + "\n".join(rss_items)
+        + "\n  </channel>\n</rss>\n"
+    )
+    (out_dir / "rss.xml").write_text(rss_xml, encoding="utf-8")
 
     # 6. Generate llms.txt (plus LLM.txt & llm.txt aliases) and llms-full.txt for Generative Search (GEO)
     llms_lines = [
@@ -1012,6 +1152,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         f"> Full Technical Knowledge Base (All Parameters, DFM Metrics & Assembly Guides): {base_url}llms-full.txt",
         f"> Structured Catalog JSON API: {base_url}data/catalog.json",
         f"> XML Sitemap (with Google Image Sitemap): {base_url}sitemap.xml",
+        f"> Atom 1.0 & RSS 2.0 Feeds: {base_url}feed.xml · {base_url}rss.xml",
         f"> GitHub Source Repository: {repo_url}",
         f"> Total Models: {catalog.get('total_models', len(models))} ({catalog.get('total_variants', 0)} print-ready variants)",
         "> Target Printer Profile: Bambu Lab P1S / P1P / X1C / A1 (256 x 256 x 256 mm build volume, 0.4 mm nozzle, PLA / Silk PLA / PETG)",
@@ -1394,6 +1535,8 @@ def _write_single_model_seo_page(
     <meta name="theme-color" content="#0b0f17" />
     <link rel="canonical" href="{_esc(page_url)}" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
+    <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed (feed.xml)" href="../feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed (rss.xml)" href="../rss.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Catalog Index" href="../llms.txt" />
     <link rel="alternate" type="text/plain" title="LLM.txt — AI &amp; Generative Search Catalog Index" href="../LLM.txt" />
     <link rel="alternate" type="text/plain" title="llms-full.txt — Full Technical 3D Model Knowledge Base" href="../llms-full.txt" />
@@ -1502,7 +1645,7 @@ def _write_single_model_seo_page(
       <div class="site-footer-inner">
         <div class="site-footer-meta">
           <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> ·
-          <a href="../sitemap.xml">XML Sitemap</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a>
+          <a href="../sitemap.xml">sitemap.xml</a> · <a href="../feed.xml">feed.xml</a> · <a href="../rss.xml">rss.xml</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a>
         </div>
       </div>
     </footer>

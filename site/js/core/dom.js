@@ -76,6 +76,7 @@ const DOM_ELEMENT_IDS = [
   "activeModelPath",
   "activeModelUpdated",
   "activeModelDesc",
+  "shareActions",
   "downloadActions",
   "variantBar",
   "pngCountBadge",
