@@ -1787,7 +1787,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         title = g["title"]
         subtitle = g.get("subtitle") or g.get("summary") or ""
         page_url = f"{base_url}guides/{slug}.html"
-        app_url = f"../#model=ambigram&amp;variant=default&amp;tab=guides&amp;guide={_esc(slug)}"
+        app_url = f"./#guide={_esc(slug)}"
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
 
@@ -2074,8 +2074,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         f'<h3 style="margin:0"><a href="./{_esc(g["slug"])}.html" style="color:#f8fafc;text-decoration:none">{_esc(g["title"])}</a></h3>'
         f'<p class="muted-small" style="margin:0">{_esc(g["summary"])}</p>'
         f'<div style="margin-top:0.35rem;display:flex;gap:0.5rem;flex-wrap:wrap">'
-        f'<a class="btn btn-primary" href="./{_esc(g["slug"])}.html">Read Guide {g["order"]} →</a>'
-        f'<a class="btn btn-secondary" href="../#model=ambigram&amp;variant=default&amp;tab=guides&amp;guide={_esc(g["slug"])}">Open in Interactive Studio</a>'
+        f'<a class="btn btn-primary" href="./{_esc(g["slug"])}.html">Read Standalone Guide {g["order"]} →</a>'
+        f'<a class="btn btn-secondary" href="#guide={_esc(g["slug"])}" data-select-guide="{_esc(g["slug"])}">Open in Interactive Reader Above</a>'
         f'</div></div>'
         for g in guides
     )
@@ -2135,13 +2135,21 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <title>3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD | 3D Prints Studio</title>
     <meta name="description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples, interactive utility function annotations, and a technical engineering glossary." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <link rel="canonical" href="{_esc(base_url)}guides/index.html" />
+    <link rel="canonical" href="{_esc(base_url)}guides/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="3D Prints Studio" />
     <meta property="og:title" content="3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD" />
     <meta property="og:description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples and an engineering glossary." />
-    <meta property="og:url" content="{_esc(base_url)}guides/index.html" />
+    <meta property="og:url" content="{_esc(base_url)}guides/" />
     <link rel="stylesheet" href="../styles.css" />
+    <script type="importmap">
+      {{
+        "imports": {{
+          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs"
+        }}
+      }}
+    </script>
     <script type="application/ld+json">
 {json.dumps(index_json_ld, indent=2)}
     </script>
@@ -2152,7 +2160,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         <a class="brand" href="../" style="text-decoration:none;color:inherit">
           <div>
             <div class="brand-title">3D Prints Studio</div>
-            <p class="brand-subtitle">Self-Paced 3D Printing Engineering Guides &amp; Lookup Glossary</p>
+            <p class="brand-subtitle">Self-Paced 3D Printing Engineering Guides &amp; Interactive Technical Glossary</p>
           </div>
         </a>
       </div>
@@ -2160,29 +2168,112 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
           ☀️ Light Theme
         </button>
-        <a class="btn btn-secondary" href="../">← Interactive 3D Catalog</a>
-        <a class="btn btn-primary" href="../#model=ambigram&amp;variant=default&amp;tab=guides">▶ Launch Interactive Guides &amp; Glossary Tab</a>
+        <a class="btn btn-primary" href="../">← Back to Interactive 3D Models Catalog</a>
+        <a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
       </div>
     </header>
-    <main class="main-panel" style="max-width:1200px;margin:0 auto">
-      <section class="card">
-        <h1>📚 3D Printing Essentials: Starter-to-Advanced Engineering Guides &amp; Technical Glossary</h1>
-        <p class="model-desc">
-          Learn Fused Deposition Modeling (FDM) 3D printing at your own pace with real-world parametric OpenSCAD models from our 133-model catalog: from first-layer bed adhesion and multi-mode structural lightweighting (<code>honeycomb</code>, <code>isogrid</code>, <code>ortho_rib</code>, <code>diamond_truss</code>, <code>radial_web</code>) to 45° support-free vaults, hardware tolerances, compliant mechanisms (<code>st_click_pawl_2d</code>, <code>st_rotary_axle_post</code>), multi-color 3D Manufacturing Format (<code>.3MF</code>) slicing, and kinetic gears.
-        </p>
+    <main class="main-panel" style="max-width:1440px;margin:0 auto">
+      <!-- Interactive 3-Column Guides Reader & Searchable Technical Glossary -->
+      <section class="guides-studio-layout">
+        <aside class="card guides-sidebar-card" aria-label="3D Printing Learning Tracks">
+          <div class="guides-sidebar-header">
+            <div>
+              <span class="designer-kicker">📚 Self-Paced Curriculum</span>
+              <h3>3D Printing Guides</h3>
+            </div>
+            <span id="guidesProgressSummary" class="badge">0/{len(guides)} read (0%)</span>
+          </div>
+          <p class="muted-small">
+            Start with the essentials of Fused Deposition Modeling (FDM) 3D printing and progress at your own pace through structural honeycomb/isogrid lightweighting, overhangs, tolerances, compliant mechanisms, multi-color .3MF, parametric OpenSCAD, and SVG-to-3D relief.
+          </p>
+          <div id="guidesTrackList" class="guides-track-list"></div>
+        </aside>
+
+        <div class="card guide-reader-card">
+          <div class="guide-reader-header">
+            <div class="guide-reader-title-wrap">
+              <div id="guideActiveKicker" class="guide-active-kicker"></div>
+              <h1 id="guideActiveTitle" style="margin:0;font-size:1.32rem">Guide Title</h1>
+              <p id="guideActiveSubtitle" class="guide-active-subtitle"></p>
+            </div>
+            <div class="guide-reader-actions">
+              <a id="guideStandaloneLink" class="btn btn-secondary" href="./01-3d-printing-101-from-mesh-to-plastic.html" title="Open dedicated standalone article page">
+                ↗ Standalone Article Page
+              </a>
+              <button id="guideCopyLinkBtn" type="button" class="btn btn-secondary" title="Copy direct standalone blog URL to clipboard">
+                🔗 Copy Blog Link
+              </button>
+              <button id="guideMarkReadBtn" type="button" class="btn btn-primary">
+                ✓ Mark Guide as Read
+              </button>
+            </div>
+          </div>
+
+          <nav id="guideTocBar" class="guide-meta-strip" aria-label="Guide Table of Contents"></nav>
+          <div id="guideExampleModelsBar" class="guide-meta-strip"></div>
+          <div id="guideUtilityFnsBar" class="guide-meta-strip"></div>
+          <div id="guideGlossaryPillsBar" class="guide-meta-strip"></div>
+
+          <article id="guideArticleBody" class="markdown-body guide-article-body" itemscope itemtype="https://schema.org/TechArticle"></article>
+
+          <div class="guide-reader-footer">
+            <button id="guidePrevBtn" type="button" class="btn btn-secondary">← Previous Guide</button>
+            <button id="guideNextBtn" type="button" class="btn btn-primary">Next Guide →</button>
+          </div>
+        </div>
+
+        <aside class="card glossary-panel-card" aria-label="Technical 3D Printing Glossary">
+          <div class="glossary-panel-header">
+            <div>
+              <span class="designer-kicker">🔎 Instant Lookup</span>
+              <h3>Technical Glossary</h3>
+            </div>
+            <span id="glossaryCountBadge" class="badge">52</span>
+          </div>
+          <input
+            id="glossarySearchInput"
+            type="search"
+            class="search-input"
+            placeholder="Search terms (e.g. honeycomb, st_click_pawl_2d, 3MF, clearance)..."
+            aria-label="Search 3D printing glossary terms"
+          />
+          <div id="glossaryCategoryBar" class="category-filter-bar glossary-cat-bar" role="tablist"></div>
+          <div id="glossaryDetailCard" class="glossary-detail-card"></div>
+          <div id="glossaryListContainer" class="glossary-list-container"></div>
+        </aside>
       </section>
-      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.85rem">
-        {guide_cards_html}
+
+      <!-- Crawlable Directory of All Standalone Guide Pages & Glossary Terms -->
+      <section class="card" style="margin-top:1.25rem">
+        <h2>📚 All {len(guides)} Standalone 3D Printing Engineering Guide Pages</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.85rem;margin-top:0.75rem">
+          {guide_cards_html}
+        </div>
       </section>
       <section class="card" style="margin-top:1rem">
-        <h2>🔎 Complete 3D Printing &amp; OpenSCAD Technical Glossary ({len(glossary)} Terms)</h2>
+        <h2>🔎 Complete 3D Printing &amp; OpenSCAD Technical Glossary Directory ({len(glossary)} Core Terms)</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.75rem;margin-top:0.75rem">
           {glossary_rows_html}
         </div>
       </section>
     </main>
+
+    <div id="fnHelperPopover" class="fn-helper-popover hidden" role="tooltip" aria-hidden="true"></div>
+
+    <dialog id="utilityFnDialog" class="lightbox utility-fn-dialog" aria-labelledby="utilityFnModalTitle">
+      <div class="lightbox-inner utility-fn-modal-inner">
+        <div class="lightbox-bar">
+          <strong id="utilityFnModalTitle">𝑓(x) Utility Function Reference</strong>
+          <button id="utilityFnModalCloseBtn" class="btn btn-secondary" type="button">Close ✕</button>
+        </div>
+        <div id="utilityFnModalBody" class="utility-fn-modal-body"></div>
+      </div>
+    </dialog>
+
     <script type="module">
-      import {{ applyTheme, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
+      import {{ applyTheme, queryDomRegistry, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
+      import {{ createGuidesController }} from "../js/domains/guides/guides-ui.js";
+
       applyTheme(resolveInitialTheme(), document);
       document.getElementById("themeToggleBtn")?.addEventListener("click", () => toggleTheme(document));
       document.addEventListener("keydown", (e) => {{
@@ -2192,6 +2283,43 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
           e.preventDefault();
           toggleTheme(document);
         }}
+      }});
+
+      const dom = queryDomRegistry(document);
+      const params = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search);
+      const guidesCtrl = createGuidesController({{
+        dom,
+        store: null,
+        onSelectModelById: (modelId) => {{
+          window.location.href = `../#model=${{encodeURIComponent(modelId)}}&variant=default&tab=viewer`;
+        }},
+        onSyncHash: ({{ guideSlug, termId }}) => {{
+          const next = new URLSearchParams();
+          if (guideSlug) next.set("guide", guideSlug);
+          if (termId) next.set("term", termId);
+          history.replaceState(null, "", `#${{next.toString()}}`);
+          const standaloneEl = document.getElementById("guideStandaloneLink");
+          if (standaloneEl && guideSlug) standaloneEl.href = `./${{guideSlug}}.html`;
+        }},
+      }});
+      guidesCtrl.bindEvents();
+      guidesCtrl.init({{
+        initialGuideSlug: params.get("guide"),
+        initialTermId: params.get("term"),
+      }});
+      const curSlug = guidesCtrl.getActiveGuideSlug();
+      const standaloneEl = document.getElementById("guideStandaloneLink");
+      if (standaloneEl && curSlug) standaloneEl.href = `./${{curSlug}}.html`;
+
+      document.querySelectorAll("[data-select-guide]").forEach((btn) => {{
+        btn.addEventListener("click", (e) => {{
+          e.preventDefault();
+          const slug = btn.getAttribute("data-select-guide");
+          if (slug) {{
+            guidesCtrl.selectGuide(slug);
+            window.scrollTo({{ top: 0, behavior: "smooth" }});
+          }}
+        }});
       }});
     </script>
   </body>
@@ -2871,7 +2999,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     guides_and_glossary_lines = [
         "## Self-Paced 3D Printing Technical Blog Guides (Starter 101 to Advanced Parametric CAD)",
         "",
-        f"- **Interactive Guides & Glossary Studio**: {base_url}#model=ambigram&variant=default&tab=guides",
+        f"- **Interactive Guides & Glossary Studio**: {base_url}guides/",
         f"- **Static Guides & Glossary Directory**: {base_url}guides/index.html",
         f"- **Guides & Glossary JSON API**: {base_url}data/guides.json",
         "",

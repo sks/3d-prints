@@ -176,7 +176,7 @@ const guidesController = createGuidesController({
   },
   onOpenGuidesTab: () => {
     setMobileSidebarOpen(false);
-    setActiveTab("guides");
+    navigateToGuidesPage();
   },
   onCloseGuidesTab: () => {
     setActiveTab("viewer");
@@ -191,6 +191,18 @@ const guidesController = createGuidesController({
   },
 });
 
+function navigateToGuidesPage(guideSlug = null, termId = null) {
+  if (typeof window !== "undefined" && window.location && "href" in window.location) {
+    const params = new URLSearchParams();
+    if (guideSlug) params.set("guide", guideSlug);
+    if (termId) params.set("term", termId);
+    const hashSuffix = params.toString() ? `#${params.toString()}` : "";
+    window.location.href = `./guides/${hashSuffix}`;
+    return true;
+  }
+  return false;
+}
+
 function setMobileSidebarOpen(open) {
   catalogController.setMobileSidebarOpen(open);
 }
@@ -201,6 +213,9 @@ function populateMobileModelSelect() {
 
 function setActiveTab(tabId) {
   if (!isValidTab(tabId)) return;
+  if (tabId === "guides" && navigateToGuidesPage(guidesController.getActiveGuideSlug())) {
+    return;
+  }
   catalogController.applyActiveTabUi(tabId);
   if (tabId === "viewer") {
     requestAnimationFrame(() => viewport.onResize());
@@ -319,6 +334,9 @@ async function boot() {
   bindApplicationEvents();
 
   const initialHash = parseInitialHash();
+  if (initialHash.tab === "guides" && navigateToGuidesPage(initialHash.guide, initialHash.term)) {
+    return;
+  }
   guidesController.init({
     initialGuideSlug: initialHash.guide,
     initialTermId: initialHash.term,

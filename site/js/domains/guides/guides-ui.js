@@ -676,7 +676,12 @@ export function createGuidesController({
   }
 
   function bindEvents() {
-    dom.openGuidesJumpBtn?.addEventListener("click", () => {
+    dom.openGuidesJumpBtn?.addEventListener("click", (e) => {
+      // If openGuidesJumpBtn is an <a href="./guides/">, let the browser navigate directly to /guides/
+      if (dom.openGuidesJumpBtn?.tagName === "A" && dom.openGuidesJumpBtn?.getAttribute?.("href")) {
+        return;
+      }
+      e?.preventDefault?.();
       onOpenGuidesTab?.();
     });
 
