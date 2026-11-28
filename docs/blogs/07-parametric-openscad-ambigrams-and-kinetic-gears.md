@@ -64,6 +64,14 @@ When the Left Carrier rotates by $\Delta \theta = +180^\circ$ and the meshed Rig
 3. **180° Rotational Duals (`p ↔ cl`, `d ↔ p`, `b ↔ q`, `u ↔ n`, `m ↔ w`) & General Pairs → Carrier-Fixed Hex Spline (`fixed_dual`)**:
    - Rigidly keyed to the carrier via a `6.2 mm` hexagonal spline (`press_clearance = 0.12 mm`), rotating a full $180^\circ$ in world space with the carrier—turning a single lowercase **`p`** (with a bottom-bowl notch) into **`c l`** at $180^\circ$!
 
+```mermaid
+flowchart TD
+  WORDS["Input Word Pair (WORD 1 <-> WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
+  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine\n1. calligraphic_180 (cal_solve_word_plan)\n2. dual_view_3d (-45°/+45° Intersection)\n3. rotational_180 (V-Keel Table-Spin)\n4. lenticular_180 (45° Sawtooth Baffles)"]
+  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier\n1. Shared Letter (O<->O): 1:1 Planet (20T/20T -> 0°)\n2. 90° Dual (S<->n): 3:2 Planet (24T/16T -> -90°)\n3. 180° Dual (p<->cl): Carrier Hex Spline (-> 180°)"]
+  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core\nfdm_structural_core_cutter / isPointInVaultedCoreCell"]
+```
+
 ---
 
 ## 4. Utility Functions & Modules Referenced in This Guide

@@ -29,6 +29,15 @@ Because a **Fused Deposition Modeling (FDM)** **Three-Dimensional (3D)** printer
 
 In our automated **Design for Manufacturability (DFM)** validator (`scripts/scad_utils.py`), the mesh-analysis utility function `analyze_mesh()` sums the surface area (in **square millimeters (`mm²`)**) of all downward-facing triangles at elevation `z > 0.60 mm` whose normal vector satisfies `nz < -0.6428` (`> 50°` from vertical) into **`steep_overhang_mm2`**. Whenever `steep_overhang_mm2 < 25.0 mm²`, the part prints with **`Supports: None needed`**.
 
+```mermaid
+flowchart TD
+  FEAT["Internal Cavity or Overhanging Feature\nat Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal\nZ-Component (nz)"}
+  ANGLE -->|"0°..45° from Vertical\n(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)\n0.0 mm² Steep Overhang — Zero Supports"]
+  ANGLE -->|"Horizontal Bore\nAlong X or Y"| TEAR["Use 45° Truncated Teardrop\nfdm_teardrop_2d / fdm_teardrop_bore_y"]
+  ANGLE -->|"Underside Magnet or\nStructural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof\nst_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
+  ANGLE -->|"Rear Wall-Mount\nScrew Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot\ner_keyhole_thru + 45° Gabled Ceiling"]
+```
+
 ---
 
 ## 2. Five Engineering Techniques to Eliminate Supports Forever

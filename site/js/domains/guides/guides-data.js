@@ -1628,6 +1628,14 @@ If you have never used a **Three-Dimensional (3D)** printer before, think of a *
   Z=0 ─┴────┴─────────────────────────┴────► +X / +Y (256 × 256 mm Heated PEI Build Plate)
 \`\`\`
 
+\`\`\`mermaid
+flowchart LR
+  SCAD["1. Parametric CAD (.SCAD)\\nOpenSCAD + BOSL2 + fdm_std.scad"] --> MESH["2. Watertight 2-Manifold Mesh\\n.STL (1-Color) or .3MF (Multi-Color)"]
+  MESH --> AUDIT["3. Automated DFM Audit\\nanalyze_mesh(): min_z == 0, shells == 1"]
+  AUDIT --> SLICER["4. Bambu Studio Slicer\\n0.20 mm Z-Layers + Arachne Wall Loops"]
+  SLICER --> GCODE["5. G-Code Toolpaths\\n205-245°C Nozzle -> Z = 0 PEI Plate"]
+\`\`\`
+
 ---
 
 ## 2. The Two Golden Rules of Layer 1 (\`Z = 0\`)
@@ -1802,6 +1810,17 @@ Every model in our 133-design catalog exposes a \`core_pattern\` Customizer sele
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 \`\`\`
 
+\`\`\`mermaid
+flowchart TD
+  START["Select Structural Core Mode (core_pattern)\\nfdm_structural_core_cutter in lib/fdm_std.scad"] --> Q1{"What is the part's primary\\ngeometry & mechanical load?"}
+  Q1 -->|"Planar Desk Tray, Tile, Planter"| HC["honeycomb ($fn = 6)\\nIsotropic in-plane stiffness (Ex = Ey)"]
+  Q1 -->|"Wall Bracket, Hanger, Plaque, Bollard"| ISO["isogrid ($fn = 3, +/-90°)\\nNASA stretch-dominated triangular truss"]
+  Q1 -->|"Linear Slider, Caliper, EQ Fader, Box"| ORTHO["ortho_rib ($fn = 4, 45°)\\n0°/90° longitudinal I-beam box girders"]
+  Q1 -->|"Angled Phone Dock, Macro Pad, Tower"| DIA["diamond_truss ($fn = 4, 0°)\\n+/-45° diagonal shear X-bracing"]
+  Q1 -->|"Round Coaster, Rotary Carousel, Dome"| RAD["radial_web (Polar Rings + Spokes)\\nAxisymmetric radial & hoop stiffness"]
+  HC & ISO & ORTHO & DIA & RAD --> VAULT["Convex hull() Prism + 50.9° Pyramid Roof\\n_fdm_vaulted_cell_3d -> 0.0 mm² Steep Overhang"]
+\`\`\`
+
 | Mode (\`core_pattern\`) | Cell Polygon (\`$fn\`, Facet Number) & Lattice Topology | Structural Mechanics & Primary Load Path | Real-World Catalog Examples |
 | :--- | :--- | :--- | :--- |
 | **\`"honeycomb"\`** | \`$fn = 6\` staggered hexagonal cells (\`pitch_y = pitch_x * cos(30°)\`) + \`51°\` hex-pyramid vault | **Isotropic in-plane stiffness ($E_x = E_y$)** and uniform biaxial compression/shear; lowest surface-to-volume ratio | \`st01_combadge_mag_cable_clip\`, \`er01_lcars_wall_header_tile\`, \`er05_hex_isolator_acoustic_wall_tile\`, **National Animal Faces (\`na\`) Series** \`na01_india_bengal_tiger_tricolor_face\` |
@@ -1905,6 +1924,15 @@ Because a **Fused Deposition Modeling (FDM)** **Three-Dimensional (3D)** printer
 \`\`\`
 
 In our automated **Design for Manufacturability (DFM)** validator (\`scripts/scad_utils.py\`), the mesh-analysis utility function \`analyze_mesh()\` sums the surface area (in **square millimeters (\`mm²\`)**) of all downward-facing triangles at elevation \`z > 0.60 mm\` whose normal vector satisfies \`nz < -0.6428\` (\`> 50°\` from vertical) into **\`steep_overhang_mm2\`**. Whenever \`steep_overhang_mm2 < 25.0 mm²\`, the part prints with **\`Supports: None needed\`**.
+
+\`\`\`mermaid
+flowchart TD
+  FEAT["Internal Cavity or Overhanging Feature\\nat Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal\\nZ-Component (nz)"}
+  ANGLE -->|"0°..45° from Vertical\\n(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)\\n0.0 mm² Steep Overhang — Zero Supports"]
+  ANGLE -->|"Horizontal Bore\\nAlong X or Y"| TEAR["Use 45° Truncated Teardrop\\nfdm_teardrop_2d / fdm_teardrop_bore_y"]
+  ANGLE -->|"Underside Magnet or\\nStructural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof\\nst_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
+  ANGLE -->|"Rear Wall-Mount\\nScrew Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot\\ner_keyhole_thru + 45° Gabled Ceiling"]
+\`\`\`
 
 ---
 
@@ -2063,6 +2091,17 @@ One of the most insidious beginner CAD bugs happens when a designer places an \`
 
 In \`scripts/scad_utils.py\`, the mesh-inspection utility function \`analyze_mesh()\` automatically detects every underside cavity cap at \`z ∈ [3.50, 3.68] mm\` (\`6×2 mm\` magnet) and \`z ∈ [5.00, 5.15] mm\` (\`8×3 mm\` magnet) and **ray-casts upward in 3D** to measure \`min_cavity_roof_mm\`, failing any design with \`< 0.60 mm\` (\`3\` solid FDM layers) of floor septum.
 
+\`\`\`mermaid
+flowchart LR
+  NOM["Target Nominal Diameter d"] --> POLY["1. Circumscribed Polyhole\\nr_poly(d, n) = (d/2) / cos(180°/n)"]
+  POLY --> CHAM["2. Z = 0 Elephant's-Foot Relief\\n45° Bottom Chamfer (0.45..0.50 mm)"]
+  CHAM --> FIT{"3. Select Radial Fit Class"}
+  FIT -->|"Permanent Spline / Magnet"| PRESS["FDM_CLEARANCE_PRESS\\n+0.12 mm per side (+0.24 mm dia)"]
+  FIT -->|"Friction Tenon / Dovetail"| SNUG["FDM_CLEARANCE_SNUG\\n+0.20 mm per side (+0.40 mm dia)"]
+  FIT -->|"Rotary Axle / Sliding Drawer"| SLIP["FDM_CLEARANCE_SLIP\\n+0.25 mm per side (+0.50 mm dia)"]
+  FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE\\n+0.38 mm per side (+0.76 mm dia)"]
+\`\`\`
+
 ---
 
 ## 5. Quick Reference: Sourced Real-World Everyday Object Dimensions
@@ -2140,6 +2179,13 @@ Suppose you want to design a tactile clicky Pomodoro timer dial (\`st21\`), a bi
   3. **First-Layer Breakaway Print Sprue (\`st_breakaway_sprue\`)**: Created by calling \`st_breakaway_sprue(p1, p2, w, h)\` (a \`lib/startrek_lcars.scad\` utility module that bridges two \`Z = 0\` components with a \`1.0 mm\` tall removable runner strap featuring necked-down score joints \`w_neck = 0.56 * w >= 1.0 mm\`). This joins Part A and Part B so the file exports as a single connected component (\`shells = 1\`), and snaps off cleanly with finger pressure or flush cutters after printing.
 
 In \`scripts/audit_gadget_usability.py\`, the Python verification utility function \`verify_virtual_sprue_snip()\` automatically recompiles every sprue-connected model with \`st_breakaway_sprue\` neutralized and verifies that **every separated moving part is a watertight 2-manifold, rests flat on \`Z = 0\`, and has \`>= 8.0\` square millimeters (\`mm²\`) of bed contact**.
+
+\`\`\`mermaid
+flowchart LR
+  PLATE["Z = 0 Print Plate (shells == 1)\\nPart A (Stator + st_rotary_axle_post)\\n+ st_breakaway_sprue (1.0 mm Runner)\\n+ Part B (Rotor + st_click_pawl_2d)"] --> SNIP["1. Post-Print Sprue Snip\\nverify_virtual_sprue_snip()\\n2 Watertight Z = 0 Components"]
+  SNIP --> SNAP["2. Split-Fork Snap Assembly\\nProngs Compress -> +0.34 mm Barb\\nLocks Into Top 45° Catch Counterbore"]
+  SNAP --> CLICK["3. Tactile Ratchet Click\\nTangential J-Loop st_click_pawl_2d\\nFlexes Into Open Radial Air Gap"]
+\`\`\`
 
 ---
 
@@ -2295,6 +2341,15 @@ module st_color(c) {
 - When \`render_color == "all"\`, OpenSCAD renders the complete assembled model.
 - When \`scripts/render_scad.py\` exports the multi-color \`.3MF\` pack, it calls the Python color-discovery utility function \`discover_scad_colors(scad_path)\` (\`scripts/scad_utils.py\`, which parses all \`st_color(...)\` tokens used in a \`.scad\` file) and invokes OpenSCAD once per color token (\`-D 'render_color="#1e293b"'\`, \`-D 'render_color="#f59e0b"'\`, etc.), producing one dedicated \`.3MF\` mesh per filament color!
 
+\`\`\`mermaid
+flowchart LR
+  SCAD["OpenSCAD Source (.SCAD)\\nst_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()\\nExtract Ordered (slug, label, hex) Palette"]
+  DISC --> EXPORT["Per-Color CLI Export\\nopenscad -D render_color=HEX"]
+  EXPORT --> NORM["normalize_single_color_3mf()\\nStrip #9DCB51 CSG Bleed -> 1 <base> Color"]
+  NORM --> VERIFY["inspect_3mf_colors()\\nAssert Strictly 1 Filament Color"]
+  VERIFY --> ZIP["build_3mf_zip_bundle()\\nPer-Color .3MFs at Root + single_color/ + README.md"]
+\`\`\`
+
 ---
 
 ## 3. The Hidden OpenSCAD \`.3MF\` Trap: Why Uncolored Cutters Spawn Bogus Prime Towers
@@ -2435,6 +2490,14 @@ When the Left Carrier rotates by $\\Delta \\theta = +180^\\circ$ and the meshed 
 3. **180° Rotational Duals (\`p ↔ cl\`, \`d ↔ p\`, \`b ↔ q\`, \`u ↔ n\`, \`m ↔ w\`) & General Pairs → Carrier-Fixed Hex Spline (\`fixed_dual\`)**:
    - Rigidly keyed to the carrier via a \`6.2 mm\` hexagonal spline (\`press_clearance = 0.12 mm\`), rotating a full $180^\\circ$ in world space with the carrier—turning a single lowercase **\`p\`** (with a bottom-bowl notch) into **\`c l\`** at $180^\\circ$!
 
+\`\`\`mermaid
+flowchart TD
+  WORDS["Input Word Pair (WORD 1 <-> WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
+  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine\\n1. calligraphic_180 (cal_solve_word_plan)\\n2. dual_view_3d (-45°/+45° Intersection)\\n3. rotational_180 (V-Keel Table-Spin)\\n4. lenticular_180 (45° Sawtooth Baffles)"]
+  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier\\n1. Shared Letter (O<->O): 1:1 Planet (20T/20T -> 0°)\\n2. 90° Dual (S<->n): 3:2 Planet (24T/16T -> -90°)\\n3. 180° Dual (p<->cl): Carrier Hex Spline (-> 180°)"]
+  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core\\nfdm_structural_core_cutter / isPointInVaultedCoreCell"]
+\`\`\`
+
 ---
 
 ## 4. Utility Functions & Modules Referenced in This Guide
@@ -2513,6 +2576,15 @@ Any 2D \`.svg\` file (\`<path>\`, \`<polygon>\`, \`<rect>\`, \`<circle>\`, \`<el
    - Computes signed polygon area via the Shoelace formula to classify outer boundary contours vs. inner holes (such as the hollow center of an \`O\` or the 24-spoke Ashoka Chakra wheel), grouping holes inside their enclosing parent polygon for clean 2D \`difference()\` before \`linear_extrude()\`.
 3. **Browser 🎨 SVG to 3D Relief Studio (\`site/js/domains/svg/svg-studio.js\`)**:
    - Click **🎨 SVG to 3D** in the top navigation bar of **3D Prints Studio** to upload any local \`.svg\` file (or paste raw SVG **Extensible Markup Language (XML)** markup), adjust **Base Thickness (\`mm\`)** and **Max Z-Relief (\`mm\`)**, preview the multi-tier 3D mesh live on the virtual \`256 × 256 mm\` **Polyetherimide (PEI)** build plate, and download print-ready binary \`.STL\` or parametric \`.SCAD\` files.
+
+\`\`\`mermaid
+flowchart LR
+  SVG["2D Vector Artwork (.SVG)\\nPaths, Cubic/Quadratic Béziers & Groups"] --> FLAT["1. Adaptive Curve Flattening\\nChordal Tolerance < 0.15 mm"]
+  FLAT --> WIND["2. Shoelace Signed Area & Winding\\nGroup Inner Holes Inside Parent Polygons"]
+  WIND --> TIERS["3. 5-Tier Z-Axis Relief Mapping\\nTier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
+  TIERS --> CORE["4. Hardware & Structural Core\\nfdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
+  CORE --> OUT["5. Watertight .STL & Multi-Color .3MF\\nReady for Bambu Studio AMS"]
+\`\`\`
 
 ---
 

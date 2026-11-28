@@ -7,7 +7,7 @@
  */
 
 import { escapeHtml } from "../../core/dom.js";
-import { renderMarkdownToHtml } from "../../core/markdown.js";
+import { renderMarkdownToHtml, renderMermaidDiagrams } from "../../core/markdown.js";
 import {
   BLOG_GUIDES,
   GLOSSARY_CATEGORIES,
@@ -281,6 +281,7 @@ export function createGuidesController({
 
     bindAnnotationChipsInContainer(dom.guideUtilityFnsBar);
     bindAnnotationChipsInContainer(dom.guideArticleBody);
+    renderMermaidDiagrams(dom.guideArticleBody);
 
     if (dom.guidePrevBtn && prevGuide) {
       dom.guidePrevBtn.textContent = `← Guide #${prevGuide.number}: ${prevGuide.title.split(":")[0]}`;

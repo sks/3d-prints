@@ -989,6 +989,7 @@ def _render_markdown_to_html(markdown_text: str) -> str:
     out: list[str] = []
     i = 0
     n = len(lines)
+    mermaid_idx = 0
 
     while i < n:
         raw_line = lines[i]
@@ -1007,6 +1008,20 @@ def _render_markdown_to_html(markdown_text: str) -> str:
                 i += 1
             if i < n:
                 i += 1
+            if lang.lower() == "mermaid":
+                mermaid_idx += 1
+                raw_graph = "\n".join(code_lines).strip()
+                out.append(
+                    f'<div class="mermaid-diagram-card" data-component="mermaid-diagram" '
+                    f'data-diagram-idx="{mermaid_idx}" data-diagram-rendered="false" '
+                    f'data-mermaid-source="{_esc(raw_graph)}">'
+                    f'<div class="mermaid-diagram-header" data-component="mermaid-header">'
+                    f'<span class="designer-kicker">◈ Interactive Architecture &amp; Engineering Diagram #{mermaid_idx}</span>'
+                    f'<span class="mono-tag">Mermaid SVG</span></div>'
+                    f'<pre class="mermaid" data-mermaid-graph="true">{_esc(raw_graph)}</pre>'
+                    f'</div>'
+                )
+                continue
             lang_attr = f' data-lang="{_esc(lang)}"' if lang else ""
             out.append(
                 f'<pre class="md-code-block"{lang_attr}><code>{_esc(chr(10).join(code_lines))}</code></pre>'
@@ -1915,6 +1930,15 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta name="twitter:description" content="{_esc(subtitle)}" />
     <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
     <link rel="stylesheet" href="../styles.css" />
+    <script type="importmap">
+      {{
+        "imports": {{
+          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
+          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
+        }}
+      }}
+    </script>
     <script type="application/ld+json">
 {json.dumps(guide_json_ld, indent=2)}
     </script>
@@ -1990,6 +2014,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 
     <script type="module">
       import {{ applyTheme, escapeHtml, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
+      import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
       import {{
         UTILITY_FUNCTION_ANNOTATIONS,
         annotateUtilityFunctionsInHtml,
@@ -1999,19 +2024,23 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         resolveUtilityAnnotationFromDataset,
       }} from "../js/domains/guides/guides-domain.js";
 
+      const articleEl = document.getElementById("staticGuideArticle");
       applyTheme(resolveInitialTheme(), document);
-      document.getElementById("themeToggleBtn")?.addEventListener("click", () => toggleTheme(document));
+      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {{
+        const nextTheme = toggleTheme(document);
+        renderMermaidDiagrams(articleEl || document, nextTheme);
+      }});
       document.addEventListener("keydown", (e) => {{
         const tag = e.target?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key === "t") {{
           e.preventDefault();
-          toggleTheme(document);
+          const nextTheme = toggleTheme(document);
+          renderMermaidDiagrams(articleEl || document, nextTheme);
         }}
       }});
 
       const rawMd = JSON.parse(document.getElementById("rawStaticGuideMd")?.textContent || '""');
-      const articleEl = document.getElementById("staticGuideArticle");
       const tocEl = document.getElementById("staticGuideToc");
       const fnsBarEl = document.getElementById("staticGuideUtilityFns");
       const popEl = document.getElementById("fnHelperPopover");
@@ -2035,6 +2064,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       }}
       if (articleEl) {{
         articleEl.innerHTML = annotateUtilityFunctionsInHtml(articleEl.innerHTML, UTILITY_FUNCTION_ANNOTATIONS);
+        renderMermaidDiagrams(articleEl);
       }}
 
       let hideTimer = null;
@@ -2198,7 +2228,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       {{
         "imports": {{
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
-          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs"
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
+          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
         }}
       }}
     </script>
@@ -2324,16 +2355,21 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 
     <script type="module">
       import {{ applyTheme, queryDomRegistry, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
+      import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
       import {{ createGuidesController }} from "../js/domains/guides/guides-ui.js";
 
       applyTheme(resolveInitialTheme(), document);
-      document.getElementById("themeToggleBtn")?.addEventListener("click", () => toggleTheme(document));
+      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {{
+        const nextTheme = toggleTheme(document);
+        renderMermaidDiagrams(document, nextTheme);
+      }});
       document.addEventListener("keydown", (e) => {{
         const tag = e.target?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key === "t") {{
           e.preventDefault();
-          toggleTheme(document);
+          const nextTheme = toggleTheme(document);
+          renderMermaidDiagrams(document, nextTheme);
         }}
       }});
 

@@ -6,6 +6,12 @@ Welcome to the **3D Prints Studio Self-Paced Engineering Curriculum**—a techni
 - **Interactive Utility Function Annotations**: Every project utility module or function (such as `st_click_pawl_2d`, `fdm_structural_core_cutter`, `st_rotary_axle_post`, or `er_keyhole_thru`) is explained inline on first reference and equipped with an interactive **mouse-hover / keyboard-focus (`Tab`) helper popover** and a **click / `Enter` Utility Function Reference Modal** in the web studio.
 - **Dark & Light Theme Support**: Read comfortably in either **Dark Mode** or **Light Mode** (`☀️ / 🌙 Theme` button in the header or keyboard shortcut `t`).
 
+```mermaid
+flowchart LR
+  T1["Track 1: Starter Essentials\nGuide 01: 3D Printing 101\nGuide 03: 45° Overhangs & Vaults"] --> T2["Track 2: Structural Mechanics & Fit\nGuide 02: 5-Mode Lightweighting\nGuide 04: Polyholes & Clearances"]
+  T2 --> T3["Track 3: Mechanisms, .3MF & Parametric CAD\nGuide 05: Compliant Ratchets & Sliders\nGuide 06: Multi-Color .3MF Purity\nGuide 07: Ambigrams & Planetary Gears\nGuide 08: 2D SVG to 5-Tier 3D Relief"]
+```
+
 ---
 
 ## Library & Model Prefix Conventions

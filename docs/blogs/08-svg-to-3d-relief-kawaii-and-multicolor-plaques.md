@@ -40,6 +40,15 @@ Any 2D `.svg` file (`<path>`, `<polygon>`, `<rect>`, `<circle>`, `<ellipse>`, `<
 3. **Browser 🎨 SVG to 3D Relief Studio (`site/js/domains/svg/svg-studio.js`)**:
    - Click **🎨 SVG to 3D** in the top navigation bar of **3D Prints Studio** to upload any local `.svg` file (or paste raw SVG **Extensible Markup Language (XML)** markup), adjust **Base Thickness (`mm`)** and **Max Z-Relief (`mm`)**, preview the multi-tier 3D mesh live on the virtual `256 × 256 mm` **Polyetherimide (PEI)** build plate, and download print-ready binary `.STL` or parametric `.SCAD` files.
 
+```mermaid
+flowchart LR
+  SVG["2D Vector Artwork (.SVG)\nPaths, Cubic/Quadratic Béziers & Groups"] --> FLAT["1. Adaptive Curve Flattening\nChordal Tolerance < 0.15 mm"]
+  FLAT --> WIND["2. Shoelace Signed Area & Winding\nGroup Inner Holes Inside Parent Polygons"]
+  WIND --> TIERS["3. 5-Tier Z-Axis Relief Mapping\nTier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
+  TIERS --> CORE["4. Hardware & Structural Core\nfdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
+  CORE --> OUT["5. Watertight .STL & Multi-Color .3MF\nReady for Bambu Studio AMS"]
+```
+
 ---
 
 ## 3. Dual-Expression Mascot Plaques (`na01`–`na05`) & Flush Underside Rotary Mechanisms

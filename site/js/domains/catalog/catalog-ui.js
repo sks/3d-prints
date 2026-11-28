@@ -13,7 +13,7 @@ import {
   resolveInitialTheme,
   toggleTheme,
 } from "../../core/dom.js";
-import { renderMarkdownToHtml } from "../../core/markdown.js";
+import { renderMarkdownToHtml, renderMermaidDiagrams } from "../../core/markdown.js";
 import {
   MECHANISM_DEFINITIONS,
   UTILITY_DEFINITIONS,
@@ -827,7 +827,8 @@ export function createCatalogController({
 
     applyTheme(resolveInitialTheme());
     dom.themeToggleBtn?.addEventListener("click", () => {
-      toggleTheme();
+      const nextTheme = toggleTheme();
+      renderMermaidDiagrams(dom.guideArticleBody, nextTheme);
     });
 
     dom.openShortcutsBtn?.addEventListener("click", () => toggleShortcutsDialog(true));
@@ -954,7 +955,8 @@ export function createCatalogController({
       }
       if (e.key === "t") {
         e.preventDefault();
-        toggleTheme();
+        const nextTheme = toggleTheme();
+        renderMermaidDiagrams(dom.guideArticleBody, nextTheme);
         return;
       }
       if (e.key === "v") {

@@ -2895,6 +2895,55 @@ body.guides-mode-active .controls-strip {
   color: var(--gold);
 }
 
+/* ============================================================================
+   Mermaid Architecture & Engineering Diagrams ([data-component="mermaid-diagram"])
+   ============================================================================ */
+
+.mermaid-diagram-card {
+  margin: 0.9rem 0 1.15rem;
+  background: #080d17;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.mermaid-diagram-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  background: rgba(30, 41, 59, 0.72);
+  border-bottom: 1px solid var(--border);
+}
+
+.mermaid-diagram-card pre.mermaid {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: transparent;
+  border: none;
+  text-align: center;
+  overflow-x: auto;
+  font-family: var(--font-sans);
+}
+
+.mermaid-diagram-card pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+html[data-theme="light"] .mermaid-diagram-card,
+body[data-theme="light"] .mermaid-diagram-card {
+  background: #f8fafc;
+  border-color: var(--border);
+}
+
+html[data-theme="light"] .mermaid-diagram-header,
+body[data-theme="light"] .mermaid-diagram-header {
+  background: #f1f5f9;
+  border-bottom-color: var(--border);
+}
+
 html[data-theme="light"] .fn-eli5-box,
 body[data-theme="light"] .fn-eli5-box {
   background: #fefce8;

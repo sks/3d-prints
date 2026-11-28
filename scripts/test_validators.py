@@ -810,11 +810,27 @@ export async function resolve(specifier, context, nextResolve) {
         export const marked = {
           parse(src) {
             return String(src || "")
+              .replace(/\\\`\\\`\\\`mermaid\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-mermaid">$1</code></pre>')
               .replace(/^# (.+)$/gm, "<h1>$1</h1>")
               .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
               .replace(/\\| (.+) \\|/g, "<table><tr><td>$1</td></tr></table>")
               .replace(/^- (.+)$/gm, "<ul><li>$1</li></ul>")
               .replace(/\`([^\`]+)\`/g, "<code>$1</code>");
+          }
+        };
+      `),
+      shortCircuit: true,
+    };
+  }
+  if (specifier === "mermaid") {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        export default {
+          initialize() {},
+          async run({ nodes } = {}) {
+            for (const n of nodes || []) {
+              n.innerHTML = '<svg data-mermaid-svg="true"></svg>';
+            }
           }
         };
       `),
@@ -946,7 +962,7 @@ register("data:text/javascript," + encodeURIComponent({json.dumps(cdn_loader_js)
 
 const {{ createStore }} = await import("{js_root}/core/store.js");
 const {{ applyTheme, toggleTheme }} = await import("{js_root}/core/dom.js");
-const {{ renderMarkdownToHtml }} = await import("{js_root}/core/markdown.js");
+const {{ renderMarkdownToHtml, renderMermaidDiagrams }} = await import("{js_root}/core/markdown.js");
 const {{
   getCatalogCollections,
   getModelCategory,
@@ -1350,12 +1366,34 @@ assert.equal(toggleTheme(mockThemeDoc), "dark");
 assert.equal(mockThemeDoc.attrs["data-theme"], "dark");
 
 const sampleMdHtml = renderMarkdownToHtml(
-  "# Guide Title\\n\\n> **Model ID**: `gt01`\\n\\n| File | Hex |\\n| :--- | :---: |\\n| `hull.3mf` | `#1E293B` |\\n\\n- Sub item"
+  "# Guide Title\\n\\n> **Model ID**: `gt01`\\n\\n```mermaid\\nflowchart LR\\n  A --> B\\n```\\n\\n| File | Hex |\\n| :--- | :---: |\\n| `hull.3mf` | `#1E293B` |\\n\\n- Sub item"
 );
 assert.ok(sampleMdHtml.includes("<table>"));
 assert.ok(sampleMdHtml.includes('class="md-color-dot"'));
+assert.ok(sampleMdHtml.includes('data-component="color-chip"'));
+assert.ok(sampleMdHtml.includes('data-component="mermaid-diagram"'));
+assert.ok(sampleMdHtml.includes('data-mermaid-source="flowchart LR'));
 assert.ok(sampleMdHtml.includes("<blockquote>"));
 assert.ok(sampleMdHtml.includes("<ul>"));
+const mockPreEl = {{
+  textContent: "",
+  innerHTML: "",
+  removeAttribute() {{}},
+}};
+const mockMermaidCard = {{
+  attrs: {{ "data-mermaid-source": "flowchart LR\\n  A --> B" }},
+  dataset: {{ mermaidSource: "flowchart LR\\n  A --> B" }},
+  getAttribute(k) {{ return this.attrs[k]; }},
+  setAttribute(k, v) {{ this.attrs[k] = v; }},
+  querySelector() {{ return mockPreEl; }},
+}};
+const renderedCount = await renderMermaidDiagrams({{
+  querySelectorAll() {{ return [mockMermaidCard]; }},
+}}, "light");
+assert.equal(renderedCount, 1);
+assert.equal(mockMermaidCard.attrs["data-diagram-rendered"], "true");
+assert.equal(mockMermaidCard.attrs["data-diagram-theme"], "default");
+assert.ok(mockPreEl.innerHTML.includes('data-mermaid-svg="true"'));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
@@ -1622,6 +1660,7 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             self.assertGreater(len(md_text), 2500, msg=f"Blog guide {md_path.name} is too short")
             self.assertIn("## 1.", md_text, msg=f"Blog guide {md_path.name} should include numbered technical sections")
             self.assertIn("Utility Functions", md_text, msg=f"Blog guide {md_path.name} must document its utility functions")
+            self.assertIn("```mermaid", md_text, msg=f"Blog guide {md_path.name} must include a Mermaid architecture/engineering diagram")
             # Verify short forms are expanded on first mention in every blog guide
             self.assertIn("Three-Dimensional (3D)", md_text, msg=f"{md_path.name} must expand 3D on first mention")
             self.assertIn("Computer-Aided Design (CAD)", md_text, msg=f"{md_path.name} must expand CAD on first mention")
@@ -1647,6 +1686,8 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
                 self.assertIn('data-page-kind="guide-article"', html_text)
                 self.assertIn(f'data-guide-slug="{g["slug"]}"', html_text)
                 self.assertIn('data-component="blog-guide-article"', html_text)
+                self.assertIn('data-component="mermaid-diagram"', html_text)
+                self.assertIn('"mermaid": "https://cdn.jsdelivr.net/npm/mermaid@', html_text)
                 self.assertIn('id="themeToggleBtn"', html_text)
                 self.assertIn('id="fnHelperPopover"', html_text)
                 self.assertIn('id="utilityFnDialog"', html_text)

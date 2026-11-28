@@ -39,6 +39,15 @@ module st_color(c) {
 - When `render_color == "all"`, OpenSCAD renders the complete assembled model.
 - When `scripts/render_scad.py` exports the multi-color `.3MF` pack, it calls the Python color-discovery utility function `discover_scad_colors(scad_path)` (`scripts/scad_utils.py`, which parses all `st_color(...)` tokens used in a `.scad` file) and invokes OpenSCAD once per color token (`-D 'render_color="#1e293b"'`, `-D 'render_color="#f59e0b"'`, etc.), producing one dedicated `.3MF` mesh per filament color!
 
+```mermaid
+flowchart LR
+  SCAD["OpenSCAD Source (.SCAD)\nst_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()\nExtract Ordered (slug, label, hex) Palette"]
+  DISC --> EXPORT["Per-Color CLI Export\nopenscad -D render_color=HEX"]
+  EXPORT --> NORM["normalize_single_color_3mf()\nStrip #9DCB51 CSG Bleed -> 1 <base> Color"]
+  NORM --> VERIFY["inspect_3mf_colors()\nAssert Strictly 1 Filament Color"]
+  VERIFY --> ZIP["build_3mf_zip_bundle()\nPer-Color .3MFs at Root + single_color/ + README.md"]
+```
+
 ---
 
 ## 3. The Hidden OpenSCAD `.3MF` Trap: Why Uncolored Cutters Spawn Bogus Prime Towers

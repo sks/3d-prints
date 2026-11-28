@@ -20,6 +20,13 @@ Suppose you want to design a tactile clicky Pomodoro timer dial (`st21`), a bino
 
 In `scripts/audit_gadget_usability.py`, the Python verification utility function `verify_virtual_sprue_snip()` automatically recompiles every sprue-connected model with `st_breakaway_sprue` neutralized and verifies that **every separated moving part is a watertight 2-manifold, rests flat on `Z = 0`, and has `>= 8.0` square millimeters (`mm²`) of bed contact**.
 
+```mermaid
+flowchart LR
+  PLATE["Z = 0 Print Plate (shells == 1)\nPart A (Stator + st_rotary_axle_post)\n+ st_breakaway_sprue (1.0 mm Runner)\n+ Part B (Rotor + st_click_pawl_2d)"] --> SNIP["1. Post-Print Sprue Snip\nverify_virtual_sprue_snip()\n2 Watertight Z = 0 Components"]
+  SNIP --> SNAP["2. Split-Fork Snap Assembly\nProngs Compress -> +0.34 mm Barb\nLocks Into Top 45° Catch Counterbore"]
+  SNAP --> CLICK["3. Tactile Ratchet Click\nTangential J-Loop st_click_pawl_2d\nFlexes Into Open Radial Air Gap"]
+```
+
 ---
 
 ## 2. Split-Fork Snap-Fit Axles (`st_rotary_axle_post`)
