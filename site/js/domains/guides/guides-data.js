@@ -2309,24 +2309,95 @@ When the Left Carrier rotates by $\\Delta \\theta = +180^\\circ$ and the meshed 
   },
   {
     slug: "08-svg-to-3d-relief-kawaii-and-multicolor-plaques",
-    order: 8,
+    number: 8,
     track_id: "mechanisms",
-    trackLabel: "SVG-to-3D & Multi-Color Art",
-    readingTimeMin: 6,
-    title: "From 2D SVG to 3D-Printable Relief: Kawaii Plaques & Browser STL/SCAD",
-    subtitle: "How to convert any 2D SVG into a contoured 5-tier 3D OpenSCAD relief plaque with cloisonne outlines, flush rotary dials, and Bambu AMS multi-color layers.",
-    tags: ["svg_to_scad", "kawaii", "3d-relief", "multicolor", "3mf", "browser-stl"],
-    featuredModels: ["na01_india_bengal_tiger_tricolor_face", "na02_america_bald_eagle_stars_stripes_face", "na05_uganda_crowned_crane_flag_crest_face"],
-    bodyMarkdown: `## 1. Why Flat SVGs Need a 5-Tier Z-Axis Relief Profile
+    level: "Advanced",
+    reading_minutes: 8,
+    title: "From 2D SVG to 3D-Printable Relief: Kawaii Multi-Color Plaques & Browser STL/SCAD Generation",
+    subtitle:
+      "How to convert any 2D SVG into a contoured 5-tier 3D OpenSCAD relief plaque with cloisonné outlines, flush rotary dials, and Bambu AMS multi-color layers.",
+    doc_path: "docs/blogs/08-svg-to-3d-relief-kawaii-and-multicolor-plaques.md",
+    example_models: [
+      "na01_india_bengal_tiger_tricolor_face",
+      "na02_america_bald_eagle_stars_stripes_face",
+      "na03_australia_red_kangaroo_southern_cross_face",
+      "na04_england_royal_lion_st_george_face",
+      "na05_uganda_crowned_crane_flag_crest_face",
+    ],
+    glossary_ids: [
+      "threemf_format",
+      "ams_prime_tower",
+      "detent_relief_slit",
+      "captive_dovetail_slider",
+      "keyhole_t_slot",
+      "core_mode_honeycomb",
+    ],
+    markdown: `# From 2D SVG to 3D-Printable Relief: Kawaii Multi-Color Plaques & Browser STL/SCAD Generation
 
-Extruding every SVG shape to the same height causes coplanar z-fighting and looks flat. Mapping SVG Painter's order into **5 distinct Z-tiers**—(1) background ears/plumes, (2) 3D domed cranium + raised cloisonne outline, (3) flag bands & stars, (4) pillowed muzzle/eye pads, and (5) protruding 3D beaks, noses, fangs & catchlights—creates crisp, tactile 3D prints with zero supports.
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Intermediate → Advanced (**Scalable Vector Graphics (\`.SVG\`)** to **Three-Dimensional (3D)** Relief Compilation)
+- **Reading Pace**: ~8 minutes
+- **Real-World Catalog Examples**: \`na01_india_bengal_tiger_tricolor_face\` (**National Animal & Bird Transforming Face (\`na\`) Series #01 — India Royal Bengal Tiger**), \`na02_america_bald_eagle_stars_stripes_face\` (**National Animal (\`na\`) Series #02 — America Bald Eagle**), \`na03_australia_red_kangaroo_southern_cross_face\` (**National Animal (\`na\`) Series #03 — Australia Red Kangaroo**), \`na04_england_royal_lion_st_george_face\` (**National Animal (\`na\`) Series #04 — England Royal Lion**), \`na05_uganda_crowned_crane_flag_crest_face\` (**National Animal (\`na\`) Series #05 — Uganda Grey Crowned Crane**)
 
-## 2. Generic SVG-to-3D Utility (CLI & Browser Studio)
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function (such as \`fdm_structural_core_cutter\`, \`st_rotary_ratchet_socket\`, \`st_rotary_ratchet_nubs\`, \`st_rotary_axle_post\`, \`st_breakaway_sprue\`, \`er_keyhole_thru\`, or \`st_mag_pocket_bottom\`) is an interactive annotation—**hover or press \`Tab\` for an instant helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
 
-Use \`scripts/svg_to_scad.py\` from the command line or click **🎨 SVG to 3D** right in the GitHub Pages top bar to upload or paste any SVG, tune **Base Thickness** and **Max Z-Relief**, preview on the 256 mm build plate, and export watertight \`.STL\` or parametric \`.SCAD\` files.
+---
 
-## 3. Dual-Expression Mascot Plaques & Hidden Hardware
+## 1. Why Flat 2D Vector Artwork Needs a 5-Tier Z-Axis 3D Relief Profile
 
-When building interactive plaques like the National Animal Faces (\`na01\`–\`na05\`), keep both the Cute Kawaii and Ferocious faces 100% symmetric, hide the rotary ratchet teeth underneath a flush-seated medallion (\`st_rotary_ratchet_socket\` + \`st_rotary_ratchet_nubs\`), and expose \`part = "assembly"\` vs. \`"print_plate"\` so users can inspect the finished product and slice flat on \`Z = 0\`.`,
+When converting a **Two-Dimensional (2D)** **Scalable Vector Graphics (\`.SVG\`)** illustration into a **Fused Deposition Modeling (FDM)** 3D print, simply extruding every 2D shape to the exact same height (\`z = 2.0\` millimeters (\`mm\`)) produces two classic failures:
+
+1. **Coplanar Z-Fighting & Lost Outlines**: Overlapping SVG paths extruded to identical Z heights share the same top face, causing floating-point boolean flicker in OpenSCAD and erasing internal comic/cloisonné borders when printed in a single color.
+2. **Flat "Cookie-Cutter" Appearance**: Without vertical depth hierarchy, eyes, muzzles, fangs, and national flag crests blend into a flat slab.
+
+Our **2D-SVG-to-3D-OpenSCAD Relief Compiler (\`scripts/svg_to_scad.py\`)** and the browser **🎨 SVG to 3D Studio** map SVG Painter's rendering order and color luminance into **5 distinct Z-axis relief tiers** above a contoured die-cut sticker base (\`z = 0.0 .. 7.2 mm\`):
+
+| Z-Axis Relief Tier | Elevation Range (\`mm\`) | Physical & Visual Role | Slicer & Multi-Color Automatic Material System (\`AMS\`) Advantage |
+| :--- | :---: | :--- | :--- |
+| **Tier 0: Contoured Die-Cut Base** | \`z = 0.0 .. 7.2 mm\` | Stepped outer silhouette bezel resting flat on the **Build Plate Datum (\`Z = 0\`)** | Carves a 51°-vaulted structural core (\`fdm_structural_core_cutter\`) + rear keyholes (\`er_keyhole_thru\`) + \`8 × 3 mm\` magnet pockets (\`st_mag_pocket_bottom\`) with zero supports |
+| **Tier 1: Background Plumes & Ears** | \`z = 7.2 .. 9.4 mm\` | Outer ears, lion mane ruff, and crane crown feather plumes | Establishes the first relief step (\`+2.2 mm\` above the dark hull bezel) |
+| **Tier 2: Domed Cranium & Cloisonné Outline** | \`z = 7.2 .. 11.2 mm\` | 3D domed main head silhouette + raised \`#1E293B\` obsidian comic outline walls | Raised cloisonné walls physically separate adjacent color pools to prevent visual color bleed |
+| **Tier 3: National Flag Bands & Cheeks** | \`z = 7.2 .. 12.4 mm\` | Forehead caps, tricolor flag stripes, Southern Cross stars, and St. George crosses | Concentrates multi-color filament swaps in the upper \`5 mm\` of the print |
+| **Tier 4: Pillowed Muzzles, Irises & Blush** | \`z = 7.2 .. 13.6 mm\` | Rounded cheek puffs, roaring mouths, kawaii blush pads, and predator eye irises | Adds tactile 3D cushion curvature across facial features |
+| **Tier 5: Protruding Beaks, Fangs & Catchlights** | \`z = 7.2 .. 15.0 mm\` | Tapered 3D noses, eagle/crane beaks, saber fangs, furrowed brows, and pure-white starry eye catchlights | Highest Z-relief (\`15.0 mm\`) catches overhead room lighting and casts dramatic shadows |
+
+---
+
+## 2. How the Generic SVG-to-3D Compiler (\`scripts/svg_to_scad.py\`) Works
+
+Any 2D \`.svg\` file (\`<path>\`, \`<polygon>\`, \`<rect>\`, \`<circle>\`, \`<ellipse>\`, \`<line>\`, and nested \`<g transform="...">\` groups) can be compiled into a watertight **Stereolithography (\`.STL\`)** mesh and a parametric **OpenSCAD (\`.SCAD\`)** source file from either the **Command-Line Interface (CLI)** or directly in the browser:
+
+1. **Adaptive Cubic & Quadratic Bézier Flattening**:
+   - Parses SVG path commands (\`M, L, H, V, C, S, Q, T, A, Z\`) and recursively subdivides cubic/quadratic Bézier curves and elliptical arcs until chordal deviation is \`< 0.15 mm\`.
+2. **Even-Odd Winding & Compound Hole Subtraction**:
+   - Computes signed polygon area via the Shoelace formula to classify outer boundary contours vs. inner holes (such as the hollow center of an \`O\` or the 24-spoke Ashoka Chakra wheel), grouping holes inside their enclosing parent polygon for clean 2D \`difference()\` before \`linear_extrude()\`.
+3. **Browser 🎨 SVG to 3D Relief Studio (\`site/js/domains/svg/svg-studio.js\`)**:
+   - Click **🎨 SVG to 3D** in the top navigation bar of **3D Prints Studio** to upload any local \`.svg\` file (or paste raw SVG **Extensible Markup Language (XML)** markup), adjust **Base Thickness (\`mm\`)** and **Max Z-Relief (\`mm\`)**, preview the multi-tier 3D mesh live on the virtual \`256 × 256 mm\` **Polyetherimide (PEI)** build plate, and download print-ready binary \`.STL\` or parametric \`.SCAD\` files.
+
+---
+
+## 3. Dual-Expression Mascot Plaques (\`na01\`–\`na05\`) & Flush Underside Rotary Mechanisms
+
+In our **World National Animal & Bird Transforming Face Series (\`models/national_animal_faces/na01..na05.scad\`)**, each plaque combines two 100% symmetric high-detail SVG sculptures generated by \`scripts/generate_national_animal_faces.py\`:
+- **Cute Kawaii Expression (\`expression_style = "cute"\`)**: Big round kawaii eyes with dual pure-white starry catchlights, rosy pastel cheek blush, and a cheerful smile.
+- **Ferocious Battle Expression (\`expression_style = "ferocious"\`)**: Glowing golden predator irises, pinpoint/slit pupils, heavy furrowed V-scowl brows, and bared saber fangs or a sharp striker beak.
+- **Interactive Dual-Transform Mode (\`expression_style = "dual_transform"\`, Default)**:
+  - Pairs the sculpted face (**Part A**) with a tactile moving forehead emblem or brow visor (**Part B**) printed side-by-side on \`Z = 0\` and joined by a necked-down first-layer breakaway print sprue (\`st_breakaway_sprue\`).
+  - On rotary medallion models (\`na01\` Ashoka Chakra dial and \`na04\` Tudor Rose mane medallion), the ratchet teeth are hidden completely underneath the medallion using \`st_rotary_ratchet_socket\` and \`st_rotary_ratchet_nubs\` mating with a split-fork axle post (\`st_rotary_axle_post\`), so the top artwork sits flush against the forehead.
+  - On linear visor models (\`na02\`, \`na03\`, \`na05\`), a captive \`45°\` dovetail slider clicks across 3 indexed detents without falling out when mounted vertically on a wall or refrigerator.
+
+---
+
+## 4. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`fdm_structural_core_cutter\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | Carves 51°-vaulted whole-cell structural cores (\`"honeycomb"\`, \`"isogrid"\`, \`"ortho_rib"\`, \`"diamond_truss"\`, \`"radial_web"\`) into the \`z = 0..4.2 mm\` plaque base |
+| \`st_rotary_axle_post\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D split-fork compliant snap-fit axle post with +0.34 mm retention barb and \`flange_h = 0\` on elevated forehead decks |
+| \`st_rotary_ratchet_socket\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D underside ratchet pocket, 45° axle counterbore, and 3 arched compliant flexure relief slits on flush rotary medallions |
+| \`st_rotary_ratchet_nubs\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D inward detent nub cylinders placed outside \`difference()\` around \`st_rotary_ratchet_socket\` |
+| \`st_breakaway_sprue\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | First-layer (\`Z = 0\`) breakaway print sprue joining Part A (face plaque) and Part B (rotary dial or dovetail visor) |
+| \`er_keyhole_thru\` | \`lib/engineering_decor_lib.scad\` (\`er_\` = Engineering Room Decor Shared Library) | Straight-bridged rectangular T-slot wall-mount keyhole cutter on the rear of the plaque |
+| \`st_mag_pocket_bottom\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | Underside press-fit \`8 × 3 mm\` neodymium magnet barrel (\`d = 8.28 mm, h = 3.2 mm\`) with 45° conical vault roof |`,
   },
 ];

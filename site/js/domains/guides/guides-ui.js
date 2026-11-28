@@ -53,6 +53,7 @@ export function createGuidesController({
   store,
   onSelectModelById,
   onOpenGuidesTab,
+  onCloseGuidesTab,
   onSyncUrl,
   onSyncHash,
 }) {
@@ -139,6 +140,10 @@ export function createGuidesController({
     }
     if (dom.guideMarkReadBtn) {
       dom.guideMarkReadBtn.textContent = isRead ? "✓ Completed (Mark Unread)" : "✓ Mark Guide as Read";
+    }
+    if (dom.guideStandaloneLink) {
+      dom.guideStandaloneLink.href = `./guides/${guide.slug}.html`;
+      dom.guideStandaloneLink.title = `Open standalone SEO blog page: guides/${guide.slug}.html`;
     }
 
     // Render linked example models bar so starters can jump straight to the 3D CAD viewer
@@ -682,6 +687,34 @@ export function createGuidesController({
 
     dom.guideMarkReadBtn?.addEventListener("click", () => {
       toggleMarkActiveGuideRead();
+    });
+
+    dom.guideBackToViewerBtn?.addEventListener("click", () => {
+      onCloseGuidesTab?.();
+    });
+
+    dom.guideCopyLinkBtn?.addEventListener("click", async () => {
+      const siteBase =
+        store?.getState?.()?.catalog?.site_url ||
+        (typeof window !== "undefined" && window.location
+          ? `${window.location.origin}${window.location.pathname}`
+          : "https://productionnotes.dev/3d-prints/");
+      const cleanBase = String(siteBase).replace(/index\.html$/, "").replace(/\/?$/, "/");
+      const directUrl = `${cleanBase}guides/${activeGuideSlug}.html`;
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard) {
+          await navigator.clipboard.writeText(directUrl);
+        }
+      } catch {
+        // Ignore clipboard permission errors
+      }
+      if (dom.guideCopyLinkBtn) {
+        const orig = dom.guideCopyLinkBtn.textContent;
+        dom.guideCopyLinkBtn.textContent = "✓ Blog Link Copied!";
+        setTimeout(() => {
+          dom.guideCopyLinkBtn.textContent = orig;
+        }, 1500);
+      }
     });
 
     dom.guidePrevBtn?.addEventListener("click", () => {

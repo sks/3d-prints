@@ -758,6 +758,13 @@ export function createCatalogController({
   function applyActiveTabUi(tabId) {
     if (!isValidTab(tabId)) return;
     store.setState({ activeTab: tabId });
+    const isGuidesMode = tabId === "guides";
+    document.body?.classList?.toggle?.("guides-mode-active", isGuidesMode);
+    if (dom.openGuidesJumpBtn) {
+      dom.openGuidesJumpBtn.classList?.toggle?.("btn-primary", isGuidesMode);
+      dom.openGuidesJumpBtn.classList?.toggle?.("btn-secondary", !isGuidesMode);
+      dom.openGuidesJumpBtn.setAttribute?.("aria-pressed", String(isGuidesMode));
+    }
     document.querySelectorAll(".mode-tab").forEach((btn) => {
       const active = btn.dataset.tab === tabId;
       btn.classList.toggle("active", active);

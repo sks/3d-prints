@@ -1302,6 +1302,25 @@ BLOG_GUIDE_SPECS: list[dict] = [
             "parametric-cad", "ambigram-3d", "planetary-gear", "isogrid-core", "ortho-rib-core"
         ],
     },
+    {
+        "id": "guide-08",
+        "slug": "08-svg-to-3d-relief-kawaii-and-multicolor-plaques",
+        "order": 8,
+        "track": "advanced",
+        "trackLabel": "Advanced Mechanisms & Parametric CAD",
+        "readingTimeMin": 8,
+        "title": "From 2D SVG to 3D-Printable Relief: Kawaii Multi-Color Plaques & Browser STL/SCAD Generation",
+        "subtitle": "How to convert any 2D SVG into a contoured 5-tier 3D OpenSCAD relief plaque with cloisonné outlines, flush rotary dials, and Bambu AMS multi-color layers.",
+        "summary": "Learn how scripts/svg_to_scad.py and the browser SVG-to-3D Studio map 2D vector paths into 5 Z-axis relief tiers with cloisonné borders and hidden rotary/dovetail hardware.",
+        "exampleModels": [
+            {"id": "na01_india_bengal_tiger_tricolor_face", "title": "India Royal Bengal Tiger Plaque"},
+            {"id": "na02_america_bald_eagle_stars_stripes_face", "title": "America Bald Eagle Plaque"},
+            {"id": "na05_uganda_crowned_crane_flag_crest_face", "title": "Uganda Grey Crowned Crane Plaque"},
+        ],
+        "glossaryTerms": [
+            "3mf", "prime-tower", "compliant-mechanism", "dovetail-slider", "keyhole-tslot", "honeycomb-core"
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [

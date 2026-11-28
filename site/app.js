@@ -178,6 +178,9 @@ const guidesController = createGuidesController({
     setMobileSidebarOpen(false);
     setActiveTab("guides");
   },
+  onCloseGuidesTab: () => {
+    setActiveTab("viewer");
+  },
   onSyncUrl: () => {
     const state = store.getState();
     if (state.activeTab === "guides") {
@@ -206,6 +209,9 @@ function setActiveTab(tabId) {
   if (tabId === "guides") {
     const guide = findGuideBySlug(guidesController.getActiveGuideSlug());
     if (guide) updateGuideDocumentSeo(guide);
+    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   } else if (state.activeModel) {
     updateDocumentSeo(state.activeModel, state.activeVariant);
   }
@@ -312,6 +318,15 @@ async function loadCatalogJson() {
 async function boot() {
   bindApplicationEvents();
 
+  const initialHash = parseInitialHash();
+  guidesController.init({
+    initialGuideSlug: initialHash.guide,
+    initialTermId: initialHash.term,
+  });
+  if (initialHash.tab && isValidTab(initialHash.tab)) {
+    catalogController.applyActiveTabUi(initialHash.tab);
+  }
+
   const catalog = await loadCatalogJson();
   if (!catalog) {
     if (dom.activeModelTitle) {
@@ -327,11 +342,6 @@ async function boot() {
 
   const hash = parseInitialHash();
   const initialModel = findModelById(catalog, hash.model) || catalog.models[0];
-
-  guidesController.init({
-    initialGuideSlug: hash.guide,
-    initialTermId: hash.term,
-  });
 
   populateMobileModelSelect();
 

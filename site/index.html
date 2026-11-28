@@ -307,7 +307,7 @@
               .SCAD Source &amp; DFM
             </button>
             <button class="mode-tab" data-tab="guides" role="tab" aria-selected="false">
-              📚 Guides &amp; Glossary <span class="tab-count">7</span>
+              📚 Guides &amp; Glossary <span class="tab-count">8</span>
             </button>
           </div>
         </section>
@@ -687,11 +687,16 @@
                   <span class="designer-kicker">📚 Self-Paced Curriculum</span>
                   <h3>3D Printing Guides</h3>
                 </div>
-                <span id="guidesProgressSummary" class="badge">0/7 read (0%)</span>
+                <span id="guidesProgressSummary" class="badge">0/8 read (0%)</span>
               </div>
               <p class="muted-small">
-                Start with the essentials of FDM 3D printing and progress at your own pace through structural honeycomb/isogrid lightweighting, overhangs, tolerances, compliant mechanisms, multi-color .3MF, and parametric OpenSCAD.
+                Start with the essentials of FDM 3D printing and progress at your own pace through structural honeycomb/isogrid lightweighting, overhangs, tolerances, compliant mechanisms, multi-color .3MF, parametric OpenSCAD, and SVG-to-3D relief.
               </p>
+              <div class="guide-directory-links">
+                <a class="btn btn-secondary" href="./guides/index.html" target="_blank" rel="noopener" style="width:100%;justify-content:center;font-size:0.76rem">
+                  ↗ Open Standalone All-Guides &amp; Glossary Page
+                </a>
+              </div>
               <div id="guidesTrackList" class="guides-track-list"></div>
             </aside>
 
@@ -704,8 +709,17 @@
                   <p id="guideActiveSubtitle" class="guide-active-subtitle"></p>
                 </div>
                 <div class="guide-reader-actions">
-                  <button id="guideMarkReadBtn" type="button" class="btn btn-secondary">
-                    ○ Mark Guide Completed
+                  <button id="guideBackToViewerBtn" type="button" class="btn btn-secondary" title="Return to the 3D Interactive CAD Viewer (1)">
+                    ← 3D Viewer
+                  </button>
+                  <a id="guideStandaloneLink" class="btn btn-secondary" href="./guides/01-3d-printing-101-from-mesh-to-plastic.html" target="_blank" rel="noopener" title="Open standalone SEO blog page in a new tab">
+                    ↗ Standalone Blog URL
+                  </a>
+                  <button id="guideCopyLinkBtn" type="button" class="btn btn-secondary" title="Copy direct standalone blog URL to clipboard">
+                    🔗 Copy Blog Link
+                  </button>
+                  <button id="guideMarkReadBtn" type="button" class="btn btn-primary">
+                    ✓ Mark Guide as Read
                   </button>
                 </div>
               </div>

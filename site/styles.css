@@ -2331,9 +2331,35 @@ kbd,
    Self-Paced 3D Printing Blog Guides & Technical Lookup Glossary Studio
    ============================================================================ */
 
+/* When 📚 Guides & Glossary tab is active, hide the 3D model hero banner, 15 .3MF download
+   buttons, variant bar, and left model catalog sidebar so the Blog Guides & Glossary take
+   center stage immediately at the very top of the screen across full viewport width. */
+body.guides-mode-active .workspace {
+  grid-template-columns: 1fr !important;
+}
+
+body.guides-mode-active #catalogSidebar,
+body.guides-mode-active .model-hero-bar,
+body.guides-mode-active #variantBar,
+body.guides-mode-active .mobile-nav-bar {
+  display: none !important;
+}
+
+body.guides-mode-active .controls-strip {
+  justify-content: flex-end;
+  padding: 0.45rem 0.65rem;
+}
+
+.guide-reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
 .guides-studio-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 330px;
+  grid-template-columns: 290px minmax(0, 1fr) 340px;
   gap: 1rem;
   align-items: start;
 }

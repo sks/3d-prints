@@ -1575,11 +1575,11 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         repo_root = Path(__file__).resolve().parent.parent
         blogs_dir = repo_root / "docs" / "blogs"
         self.assertTrue((blogs_dir / "README.md").exists())
-        self.assertEqual(len(BLOG_GUIDE_SPECS), 7)
+        self.assertEqual(len(BLOG_GUIDE_SPECS), 8)
         self.assertGreaterEqual(len(GLOSSARY_TERM_SPECS), 25)
 
         payload = _build_guides_and_glossary_payload(repo_root)
-        self.assertEqual(payload["total_guides"], 7)
+        self.assertEqual(payload["total_guides"], 8)
         self.assertEqual(payload["total_glossary_terms"], len(GLOSSARY_TERM_SPECS))
 
         for g in payload["guides"]:
@@ -1601,7 +1601,7 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         built_site = repo_root / "build" / "site"
         if (built_site / "data" / "guides.json").exists():
             guides_json = json.loads((built_site / "data" / "guides.json").read_text(encoding="utf-8"))
-            self.assertEqual(guides_json["total_guides"], 7)
+            self.assertEqual(guides_json["total_guides"], 8)
             self.assertTrue((built_site / "guides" / "index.html").exists())
             for g in BLOG_GUIDE_SPECS:
                 guide_html_path = built_site / "guides" / f"{g['slug']}.html"
