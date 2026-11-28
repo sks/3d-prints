@@ -40,6 +40,11 @@ jobs:
       - name: Pull OpenSCAD CLI container image
         run: docker pull "${OPENSCAD_IMAGE}"
 
+      - name: Run mechanical assembly & hardware-fit pre-flight audit
+        run: |
+          python3 -m unittest scripts/test_validators.py -v
+          python3 scripts/audit_and_fix_mechanisms.py --skip-compile
+
       - name: Render all .scad models (STL + 3MF + multi-angle PNGs) & run DFM audit
         run: |
           ./scripts/ci_render_all.sh \

@@ -36,6 +36,8 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 │   ├── styles.css                      # Precision dark CAD studio UI
 │   └── app.js                          # Interactive 3D viewer, virtual 256mm build plate, Z-section slicer & PNG gallery
 ├── scripts/                            # Zero-dependency Python 3 + Bash build, DFM audit & Pages generator
+│   ├── audit_and_fix_mechanisms.py     # Post-print mechanical assembly, keyhole-lip, sprue-snip & hardware auditor + auto-fixer (--fix)
+│   ├── audit_gadget_usability.py       # Deep mechanical usability, magnet-septum ray-cast & dimensional accuracy auditor
 │   ├── build_pages.py                  # Packages rendered STLs, 3MFs, PNGs, validation data & .scad sources into build/site/
 │   ├── render_scad.py                  # Batch multi-angle PNG + binary STL + 3MF exporter
 │   ├── validate_scad.py                # Pure-Python 2-manifold topology, static .scad linter & Bambu Lab DFM validator
@@ -51,7 +53,7 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 │   ├── copilot-instructions.md         # Repository-wide AI coding agent rules
 │   ├── PULL_REQUEST_TEMPLATE.md        # Structured OpenSCAD & Bambu Lab DFM PR checklist
 │   ├── ISSUE_TEMPLATE/                 # Issue templates for new models and printability bugs
-│   ├── skills/openscad-bambu-printing/ # Agent skill & Bambu Lab FDM engineering rules
+│   ├── skills/                         # Project skills (openscad-bambu-printing, functional-gadget-verification, mechanical-assembly-and-hardware-fit)
 │   └── workflows/
 │       ├── openscad-ci.yml             # PR/Push unit tests, container renders & strict DFM checks
 │       └── deploy-pages.yml            # Builds & deploys the interactive 3D showcase to GitHub Pages
@@ -59,7 +61,7 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 ├── AGENTS.md                           # Dedicated instructions for autonomous coding agents
 ├── .gitmodules                         # Tracks lib/BOSL2 (BelfrySCAD/BOSL2) Git submodule
 ├── .gitignore
-└── Makefile                            # Developer commands (`make libs`, `make lint`, `make site`, `make serve`, `make validate`, `make test`)
+└── Makefile                            # Developer commands (`make libs`, `make lint`, `make audit`, `make fix`, `make site`, `make serve`, `make validate`, `make test`)
 ```
 
 ---
@@ -108,6 +110,9 @@ make libs
 
 # Run fast static .scad coding & Customizer standards linter
 make lint
+
+# Run mechanical assembly, snap-fit, keyhole-lip, magnet-septum & sprue-snip audit (or 'make fix' to auto-repair)
+make audit
 
 # Run unit tests
 make test

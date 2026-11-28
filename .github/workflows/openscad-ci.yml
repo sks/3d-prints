@@ -46,8 +46,10 @@ jobs:
       - name: Pull OpenSCAD CLI container image
         run: docker pull "${OPENSCAD_IMAGE}"
 
-      - name: Run validator unit tests
-        run: python3 -m unittest scripts/test_validators.py -v
+      - name: Run validator unit tests & mechanical assembly audit
+        run: |
+          python3 -m unittest scripts/test_validators.py -v
+          python3 scripts/audit_and_fix_mechanisms.py --skip-compile
 
       - name: Render all .scad files & validate meshes (containerized OpenSCAD CLI)
         run: |

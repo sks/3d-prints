@@ -39,16 +39,20 @@ Never declare a `.scad` change complete from code reading alone. Run these comma
 # 1. Fast static source & Customizer linter across all models
 make lint
 
-# 2. Automated unit tests
+# 2. Automated mechanical assembly & hardware-fit audit (use 'make fix' to auto-repair regressions)
+make audit
+
+# 3. Automated unit tests
 make test
 
-# 3. Compile, 2-manifold topology & strict Bambu Lab DFM validation on modified file(s)
+# 4. Compile, 2-manifold topology & strict Bambu Lab DFM validation on modified file(s)
 python3 scripts/validate_scad.py <path/to/model.scad> --discover-modes
 ```
 
 Verify for every printable variant:
 - `compile_ok == True` (zero OpenSCAD `WARNING:`, `DEPRECATED:`, or `ERROR:` lines)
 - `is_watertight == True` (`open_edges == 0`, `non_manifold_edges == 0`)
-- `shells == 1` (single connected mesh; sprues or `>= 0.2 mm` overlap for multi-piece/embossed parts)
+- `shells == 1` on the print plate (and when `st_breakaway_sprue` is neutralized, every separated moving part is watertight, rests flat on `Z = 0`, and has `bed_area_mm2 >= 8.0 mm²`)
+- `min_cavity_roof_mm >= 0.60 mm` above every underside magnet pocket and intact `Z = 0` keyhole retaining lips (`eroded_lip_area <= 0.5 mm²`)
 - `min_z` within `[-0.05, +0.05] mm` and `bed_area_mm2 >= 15.0 mm²`
 - Bounding box fits within target printer bed (`256 × 256 × 256 mm` default)
