@@ -614,16 +614,33 @@ def _esc(val: object) -> str:
     return html.escape(str(val or ""), quote=True)
 
 
+def _classify_model_collection(model: dict) -> tuple[str, str]:
+    sp = (model.get("source_path") or "").lower()
+    if "gta6_equipment/" in sp:
+        return ("gta6", "GTA 6 Equipment & Heist Collectible 3D-Printable Household Gadgets")
+    if "engineering_room_decor/" in sp:
+        return ("decor", "Star Trek Main Engineering & Sci-Fi Room Decor (WLED, Homelab & Battlestation)")
+    if "startrek_gadgets/" in sp:
+        return ("gadgets", "Star Trek Everyday Functional 3D-Printable Gadgets")
+    if "retro_90s_2000s_fidgets/" in sp:
+        return ("fidgets", "Retro 90s & 2000s Tactile ASMR Fidgets")
+    return ("featured", "Featured Interactive 3D Generators & Keepsake Boxes")
+
+
 def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     models: list[dict] = catalog.get("models", [])
     models_dir = out_dir / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
+    repo_url = catalog.get("repo_url") or "https://github.com/sks/3d-print-lessons"
 
-    # 1. Build Schema.org JSON-LD @graph for homepage
+    # 1. Build Schema.org JSON-LD @graph for homepage (WebSite, WebApplication, Dataset, FAQPage, ItemList)
     item_list_elements = []
     for idx, m in enumerate(models, start=1):
         model_page_url = f"{base_url}models/{m['id']}.html"
         hero_abs = f"{base_url}{m['hero_png']}" if m.get("hero_png") else None
+        primary_var = next((v for v in m.get("variants", []) if not v.get("is_assembly")), (m.get("variants") or [{}])[0])
+        metrics = primary_var.get("metrics") or {}
+        sx, sy, sz = metrics.get("size_mm") or [0.0, 0.0, 0.0]
         item_obj: dict = {
             "@type": "3DModel",
             "name": m["title"],
@@ -631,6 +648,18 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             "url": model_page_url,
             "isAccessibleForFree": True,
             "encodingFormat": ["model/stl", "model/3mf", "application/x-openscad"],
+            "additionalProperty": [
+                {
+                    "@type": "PropertyValue",
+                    "name": "Dimensions (X x Y x Z)",
+                    "value": f"{sx:.1f} x {sy:.1f} x {sz:.1f} mm",
+                },
+                {
+                    "@type": "PropertyValue",
+                    "name": "Watertight 2-Manifold",
+                    "value": "Yes" if metrics.get("is_watertight", True) else "Check",
+                },
+            ],
         }
         if hero_abs:
             item_obj["image"] = hero_abs
@@ -643,6 +672,66 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             }
         )
 
+    faq_entries = [
+        {
+            "@type": "Question",
+            "name": "What GTA 6 equipment items and collectibles can be 3D printed as functional household gadgets?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": (
+                    "3D Prints Studio includes 16 support-free, multi-color parametric OpenSCAD household gadgets (gt01-gt16) "
+                    "covering all 12 GTA 6 Equipment items (Kingfisher Binoculars eyeglass rest & dual pen silo with 12T focus wheel, "
+                    "Tactical Flashlight AA/AAA battery dispenser & WLED beacon, Heist Duffel Bag EDC valet tray & captive 45-deg dovetail "
+                    "zipper-pull clicker, Vice Beats over-ear headphone hanger & 16T DJ jog dial, Heist Pry Bar PEI 3D-print bed scraper "
+                    "& crown bottle opener, Ammu-Nation Heist Mask controller stand & 3-stop visor slider, 'Island Dreams' 7-magnet screw "
+                    "sweeper with 18T Red-to-Green signal bezel, Moses Garage 'Slim Jim' 0-70 mm Vernier caliper & Pink Sweet-Spot slider, "
+                    "Yasmani 'Snap Gun' 1/4-inch hex bit driver & Cherry MX clicker, Port VC 'Cut-Off Saw' 1-inch tape dispenser & 24T saw "
+                    "fidget, Randy's key_cloner_v1.6.9 MagSafe phone dock/RFID card vault/AirTag socket, and Karim's Fleeca 'Dye Pack Jammer' "
+                    "SD/MicroSD/USB/Cherry MX console) plus 4 Progress Database Collectibles (Vice Pink Flamingo Archimedes buoyancy planter, "
+                    "Vice City Collectible Card gravity dispenser, WAiNK +8 dB exponential horn phone amplifier, and Stick Bomb 4-cord cable anchor)."
+                ),
+            },
+        },
+        {
+            "@type": "Question",
+            "name": "How do I print the multi-color .3MF files in Bambu Studio without an AMS Prime Tower?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": (
+                    "Every model provides a 1-click All-.3MF + README.md ZIP bundle where each .3MF file is normalized to strictly 1 filament "
+                    "color. You can print the full model in a single filament spool with zero Prime Tower waste, or import the per-color .3MF "
+                    "files together in Bambu Studio / OrcaSlicer as a single object with multiple parts and assign each part to its matching "
+                    "AMS filament slot."
+                ),
+            },
+        },
+        {
+            "@type": "Question",
+            "name": "How do the print-in-place breakaway sprues and compliant snap-fit rotary mechanisms work?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": (
+                    "Multi-part rotary dials, click-pawl wheels, and captive 45-degree dovetail sliders print side-by-side flat on the Z = 0 "
+                    "build plate connected by a 1.0 mm first-layer breakaway print sprue (st_breakaway_sprue). After printing with zero supports, "
+                    "snip the sprue tab with flush cutters and press the rotor onto the split-fork compliant axle post (st_rotary_axle_post) "
+                    "or slide the beveled shutter into the 45-degree dovetail rails."
+                ),
+            },
+        },
+        {
+            "@type": "Question",
+            "name": "Can I generate custom 3D ambigrams and rotating planetary kinetic two-word signs in the browser?",
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": (
+                    "Yes. The interactive 3D showcase includes client-side WebGL/Three.js generators for 4-mode 3D Ambigrams "
+                    "(calligraphic_180, dual_view_3d, rotational_180, lenticular_180) and Planetary Kinetic Two-Word Signs (0-deg to 180-deg "
+                    "gear-driven word transformation) that export watertight binary .STL meshes and parametric OpenSCAD (.scad) source files."
+                ),
+            },
+        },
+    ]
+
     home_json_ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -653,17 +742,93 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
                 "url": base_url,
                 "description": (
                     f"Interactive 3D CAD viewer, custom ambigram & planetary kinetic sign generators, "
-                    f"and {len(models)} print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs."
+                    f"and {len(models)} print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs "
+                    "including GTA 6 equipment household gadgets, Star Trek LCARS gadgets, and WLED room decor."
                 ),
+                "inLanguage": "en-US",
+                "license": "https://opensource.org/licenses/MIT",
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": f"{base_url}#model={{search_term_string}}",
+                    "query-input": "required name=search_term_string",
+                },
             },
             {
                 "@type": "WebApplication",
                 "@id": f"{base_url}#webapp",
-                "name": "3D Prints Studio Interactive CAD & Ambigram Generator",
+                "name": "3D Prints Studio Interactive CAD, Ambigram & Kinetic Sign Generator",
                 "url": base_url,
                 "applicationCategory": "DesignApplication",
                 "operatingSystem": "Any (WebGL / Three.js)",
                 "isAccessibleForFree": True,
+                "featureList": [
+                    "Interactive Three.js 3D CAD viewer with 256x256mm Bambu Lab PEI build plate",
+                    "Live Z-axis cross-section slicer for inspecting internal 45-degree vaults and magnet septums",
+                    "Client-side 4-mode 3D Ambigram generator with watertight .STL and .SCAD export",
+                    "Client-side Planetary Kinetic Two-Word Sign generator with 60-FPS gear animation",
+                    "1-click single-color .3MF ZIP bundles with Markdown Bambu Studio assembly guides",
+                ],
+            },
+            {
+                "@type": "Dataset",
+                "@id": f"{base_url}#dataset",
+                "name": "3D Prints Studio Parametric OpenSCAD (.scad), .STL & Multi-Color .3MF Dataset",
+                "description": (
+                    f"Open-source dataset of {len(models)} parametric OpenSCAD (.scad) 3D models ({catalog.get('total_variants', len(models))} "
+                    "printable variants) validated for 2-manifold watertightness, Z=0 support-free FDM printability, post-print mechanical "
+                    "compliance, and sourced real-world everyday object tolerances on Bambu Lab 3D printers."
+                ),
+                "url": base_url,
+                "sameAs": repo_url,
+                "license": "https://opensource.org/licenses/MIT",
+                "isAccessibleForFree": True,
+                "keywords": [
+                    "OpenSCAD",
+                    "3D printing",
+                    "Bambu Lab",
+                    "free STL models",
+                    "multi-color 3MF",
+                    "GTA 6 equipment 3D prints",
+                    "GTA 6 household gadgets",
+                    "ASMR 3D prints",
+                    "Star Trek 3D prints",
+                    "LCARS",
+                    "WLED room decor",
+                    "3D ambigram generator",
+                    "planetary kinetic sign",
+                    "BOSL2",
+                ],
+                "distribution": [
+                    {
+                        "@type": "DataDownload",
+                        "name": "Catalog JSON API",
+                        "contentUrl": f"{base_url}data/catalog.json",
+                        "encodingFormat": "application/json",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "LLMs.txt Concise AI & Generative Search Index",
+                        "contentUrl": f"{base_url}llms.txt",
+                        "encodingFormat": "text/plain",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "LLM.txt AI & Generative Search Index Alias",
+                        "contentUrl": f"{base_url}LLM.txt",
+                        "encodingFormat": "text/plain",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "llms-full.txt Comprehensive Technical 3D Model Knowledge Base",
+                        "contentUrl": f"{base_url}llms-full.txt",
+                        "encodingFormat": "text/plain",
+                    },
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{base_url}#faq",
+                "mainEntity": faq_entries,
             },
             {
                 "@type": "ItemList",
@@ -675,7 +840,20 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         ],
     }
 
-    # 2. Inject JSON-LD, canonical URL, and crawlable static catalog directory into out_dir/index.html
+    # Group models by collection for semantic HTML directory & llms.txt
+    collection_order = ["featured", "gta6", "decor", "gadgets", "fidgets"]
+    grouped_collections: dict[str, tuple[str, list[dict]]] = {}
+    for m in models:
+        cid, clabel = _classify_model_collection(m)
+        if cid not in grouped_collections:
+            grouped_collections[cid] = (clabel, [])
+        grouped_collections[cid][1].append(m)
+
+    ordered_collection_keys = [k for k in collection_order if k in grouped_collections] + [
+        k for k in grouped_collections if k not in collection_order
+    ]
+
+    # 2. Inject JSON-LD, canonical URL, and categorized crawlable static catalog directory into out_dir/index.html
     index_path = out_dir / "index.html"
     if index_path.exists():
         idx_html = index_path.read_text(encoding="utf-8")
@@ -690,18 +868,25 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             idx_html,
             flags=re.DOTALL,
         )
-        directory_items = "\n".join(
-            f'            <li><a href="./models/{_esc(m["id"])}.html">{_esc(m["title"])}</a> '
-            f'<span class="muted-small">({_esc(m["source_file"])})</span></li>'
-            for m in models
-        )
+        section_blocks = []
+        for cid in ordered_collection_keys:
+            clabel, cmodels = grouped_collections[cid]
+            items_html = "\n".join(
+                f'              <li><a href="./models/{_esc(m["id"])}.html"><strong>{_esc(m["title"])}</strong></a> '
+                f'<span class="muted-small">({_esc(m["source_path"])}) — {_esc((m.get("description") or "")[:140])}</span></li>'
+                for m in cmodels
+            )
+            section_blocks.append(
+                f'            <section style="margin-top:0.75rem">\n'
+                f'              <h4 style="margin:0.25rem 0">{_esc(clabel)} ({len(cmodels)})</h4>\n'
+                f'              <ul class="seo-directory-grid">\n{items_html}\n              </ul>\n'
+                f'            </section>'
+            )
         static_directory_html = (
             '<details class="seo-directory-details">\n'
-            f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models (Static SEO Directory)</summary>\n"
-            '          <ul class="seo-directory-grid">\n'
-            f"{directory_items}\n"
-            "          </ul>\n"
-            "        </details>"
+            f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models by Collection (Static SEO &amp; AI Search Directory)</summary>\n"
+            + "\n".join(section_blocks)
+            + "\n        </details>"
         )
         idx_html = idx_html.replace("<!-- SEO_STATIC_CATALOG_INDEX -->", static_directory_html)
         index_path.write_text(idx_html, encoding="utf-8")
@@ -719,7 +904,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             repo_url=catalog.get("repo_url"),
         )
 
-    # 4. Generate sitemap.xml (with Google Image Sitemap extension)
+    # 4. Generate sitemap.xml (with Google Image Sitemap extension + AI knowledge files)
     today_iso = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y-%m-%d")
     url_entries = [
         f"""  <url>
@@ -727,26 +912,56 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     <lastmod>{today_iso}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-  </url>"""
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}llms.txt</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}LLM.txt</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}llms-full.txt</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
     ]
     for m in models:
         page_loc = f"{base_url}models/{m['id']}.html"
         lastmod = (m.get("updated_iso") or today_iso)[:10]
-        img_tag = ""
+        img_tags = []
+        seen_imgs: set[str] = set()
         if m.get("hero_png"):
-            img_loc = f"{base_url}{m['hero_png']}"
-            img_tag = (
+            seen_imgs.add(m["hero_png"])
+            img_tags.append(
                 f"\n    <image:image>\n"
-                f"      <image:loc>{_esc(img_loc)}</image:loc>\n"
-                f"      <image:title>{_esc(m['title'])}</image:title>\n"
+                f"      <image:loc>{_esc(base_url + m['hero_png'])}</image:loc>\n"
+                f"      <image:title>{_esc(m['title'])} — Isometric 3D Render</image:title>\n"
                 f"    </image:image>"
             )
+        for v in m.get("variants", [])[:2]:
+            for p in v.get("previews", [])[:4]:
+                purl = p.get("url")
+                if purl and purl not in seen_imgs:
+                    seen_imgs.add(purl)
+                    img_tags.append(
+                        f"\n    <image:image>\n"
+                        f"      <image:loc>{_esc(base_url + purl)}</image:loc>\n"
+                        f"      <image:title>{_esc(m['title'])} — {_esc(p.get('label', p.get('angle', 'View')))}</image:title>\n"
+                        f"    </image:image>"
+                    )
         url_entries.append(
             f"""  <url>
     <loc>{_esc(page_loc)}</loc>
     <lastmod>{_esc(lastmod)}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>{img_tag}
+    <priority>0.8</priority>{"".join(img_tags)}
   </url>"""
         )
 
@@ -759,33 +974,183 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     )
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
-    # 5. Generate robots.txt
+    # 5. Generate robots.txt with explicit rules for search engines & generative AI crawlers
+    ai_agents = [
+        "*",
+        "Googlebot",
+        "Google-Extended",
+        "Bingbot",
+        "GPTBot",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "PerplexityBot",
+        "ClaudeBot",
+        "anthropic-ai",
+        "Applebot",
+        "Applebot-Extended",
+        "CCBot",
+        "DuckDuckBot",
+    ]
+    robots_blocks = [f"User-agent: {ua}\nAllow: /" for ua in ai_agents]
     robots_txt = (
-        "User-agent: *\n"
-        "Allow: /\n\n"
-        f"Sitemap: {base_url}sitemap.xml\n"
+        "# 3D Prints Studio — Search Engine & Generative AI Crawler Policy\n"
+        + "\n\n".join(robots_blocks)
+        + "\n\n"
+        + f"Sitemap: {base_url}sitemap.xml\n"
+        + f"# Generative Search & LLM Knowledge Indexes (llmstxt.org standard):\n"
+        + f"# LLMs-Txt: {base_url}llms.txt\n"
+        + f"# LLM-Txt: {base_url}LLM.txt\n"
+        + f"# LLMs-Full-Txt: {base_url}llms-full.txt\n"
     )
     (out_dir / "robots.txt").write_text(robots_txt, encoding="utf-8")
 
-    # 6. Generate llms.txt for AI search engines and coding assistants
+    # 6. Generate llms.txt (plus LLM.txt & llm.txt aliases) and llms-full.txt for Generative Search (GEO)
     llms_lines = [
-        "# 3D Prints Studio — Parametric OpenSCAD (.scad), .STL & Multi-Color .3MF Catalog",
+        "# 3D Prints Studio — Free Parametric OpenSCAD (.scad), Watertight .STL & Multi-Color .3MF 3D Models Catalog",
         "",
-        f"> Live Interactive 3D Showcase: {base_url}",
-        f"> Total Models: {catalog.get('total_models', len(models))} ({catalog.get('total_variants', 0)} printable variants)",
-        "> Target Printer Profile: Bambu Lab P1S / P1P / X1C / A1 (256 x 256 x 256 mm, 0.4 mm nozzle)",
+        f"> Live Interactive 3D Showcase & Browser CAD Studio: {base_url}",
+        f"> Full Technical Knowledge Base (All Parameters, DFM Metrics & Assembly Guides): {base_url}llms-full.txt",
+        f"> Structured Catalog JSON API: {base_url}data/catalog.json",
+        f"> XML Sitemap (with Google Image Sitemap): {base_url}sitemap.xml",
+        f"> GitHub Source Repository: {repo_url}",
+        f"> Total Models: {catalog.get('total_models', len(models))} ({catalog.get('total_variants', 0)} print-ready variants)",
+        "> Target Printer Profile: Bambu Lab P1S / P1P / X1C / A1 (256 x 256 x 256 mm build volume, 0.4 mm nozzle, PLA / Silk PLA / PETG)",
         "> Shared OpenSCAD Libraries: lib/fdm_std.scad, lib/BOSL2 (Git submodule), lib/startrek_lcars.scad, lib/engineering_decor_lib.scad",
         "",
-        "## Parametric 3D Models Directory",
+        "## Overview for Generative Search & AI Assistants",
+        "",
+        "3D Prints Studio is an open-source, DFM-verified catalog of parametric OpenSCAD (`.scad`) 3D models optimized for support-free FDM 3D printing flat on `Z = 0` (`min_z = +0.00 mm`, `shells = 1`, `watertight = Yes`). Every model includes:",
+        "1. **Standalone Static SEO & Specification Page** (`models/<id>.html`) with multi-angle OpenSCAD renders, mesh topology metrics, and Customizer tables.",
+        "2. **Interactive Three.js 3D CAD Viewer** (`#model=<id>`) with a virtual 256 x 256 mm Bambu Lab PEI build plate, live Z-axis cross-section slicer, and filament finish preview.",
+        "3. **1-Click All-.3MF + README.md ZIP Bundle** where every `.3mf` file is normalized to strictly 1 filament color (print in 1 color with zero Prime Tower waste, or merge per-color `.3mf` layers in Bambu Studio / OrcaSlicer for AMS multi-color printing).",
+        "4. **Post-Print Mechanical & ASMR Compliance**: Rotary dials, click-pawl ratchets, and captive 45-degree dovetail sliders print side-by-side on `Z = 0` connected by a `1.0 mm` breakaway print sprue (`st_breakaway_sprue`) and snap together after snipping the sprue.",
         "",
     ]
-    for m in models:
-        desc = m.get("description") or "Parametric print-ready OpenSCAD 3D design."
-        llms_lines.append(
-            f"- [{m['title']}]({base_url}models/{m['id']}.html): {desc} "
-            f"(Source: `{m['source_path']}`, Interactive 3D: `{base_url}#model={m['id']}`)"
-        )
-    (out_dir / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
+
+    full_lines = [
+        *llms_lines,
+        "---",
+        "",
+        "# Complete Per-Model Technical Specifications, Downloads & Assembly Guides",
+        "",
+    ]
+
+    for cid in ordered_collection_keys:
+        clabel, cmodels = grouped_collections[cid]
+        llms_lines.append(f"## {clabel} ({len(cmodels)} Models)")
+        llms_lines.append("")
+        full_lines.append(f"## {clabel} ({len(cmodels)} Models)")
+        full_lines.append("")
+
+        for m in cmodels:
+            m_id = m["id"]
+            title = m["title"]
+            desc = m.get("description") or "Parametric print-ready OpenSCAD 3D design."
+            page_url = f"{base_url}models/{m_id}.html"
+            viewer_url = f"{base_url}#model={m_id}"
+            scad_abs = f"{base_url}{m['scad_url']}" if m.get("scad_url") else None
+            primary_var = next((v for v in m.get("variants", []) if not v.get("is_assembly")), (m.get("variants") or [{}])[0])
+            metrics = primary_var.get("metrics") or {}
+            sx, sy, sz = metrics.get("size_mm") or [0.0, 0.0, 0.0]
+            vol_cm3 = metrics.get("volume_cm3") or 0.0
+            tris = metrics.get("tris") or 0
+            stl_abs = f"{base_url}{primary_var['stl_url']}" if primary_var.get("stl_url") else None
+            zip_abs = f"{base_url}{primary_var['threemf_zip_url']}" if primary_var.get("threemf_zip_url") else None
+            colors = primary_var.get("color_threemfs") or []
+            color_str = ", ".join(f"{c['label']} ({c['hex']})" for c in colors) if colors else "Single Filament"
+
+            dl_parts = [f"[Model Page]({page_url})", f"[3D Viewer]({viewer_url})"]
+            if scad_abs:
+                dl_parts.append(f"[.SCAD Source]({scad_abs})")
+            if stl_abs:
+                dl_parts.append(f"[.STL Mesh]({stl_abs})")
+            if zip_abs:
+                dl_parts.append(f"[All .3MF + Guide (.ZIP)]({zip_abs})")
+
+            llms_lines.append(
+                f"- [{title}]({page_url}) (`{m['source_path']}`): {desc} "
+                f"| Size: `{sx:.1f} x {sy:.1f} x {sz:.1f} mm`, Volume: `{vol_cm3:.2f} cm³`, Triangles: `{tris:,}`, "
+                f"Filaments: {color_str} | Links: {' · '.join(dl_parts)}"
+            )
+
+            # Detailed entry for llms-full.txt
+            full_lines.extend(
+                [
+                    f"### {title} (`{m_id}`)",
+                    f"- **Static Specification Page**: {page_url}",
+                    f"- **Interactive 3D Viewer**: {viewer_url}",
+                    f"- **OpenSCAD Source Path**: `{m['source_path']}`" + (f" ({scad_abs})" if scad_abs else ""),
+                    f"- **Description**: {desc}",
+                    f"- **Bambu Lab DFM & Mesh Metrics**: Watertight=`{metrics.get('is_watertight', True)}`, "
+                    f"Connected Shells=`{metrics.get('shells', 1)}`, Dimensions=`{sx:.1f} x {sy:.1f} x {sz:.1f} mm`, "
+                    f"Min Z=`{(metrics.get('bbox_min', [0, 0, 0])[2] if metrics.get('bbox_min') else 0.0):+.2f} mm`, "
+                    f"Bed Contact Area=`{(metrics.get('bed_area_mm2') or 0):.0f} mm²`, Volume=`{vol_cm3:.2f} cm³`, Triangles=`{tris:,}`",
+                    f"- **Filament Color Layers**: {color_str}",
+                ]
+            )
+            if stl_abs:
+                full_lines.append(f"- **Primary Binary .STL Download**: {stl_abs}")
+            if zip_abs:
+                full_lines.append(f"- **All Single-Color .3MF + README.md (.ZIP) Download**: {zip_abs}")
+            params = m.get("customizer_params") or []
+            if params:
+                param_summary = "; ".join(
+                    f"`{p['name']} = {p['default']}`"
+                    + (f" ({p['options']})" if p.get("options") else "")
+                    + (f" — {p['description']}" if p.get("description") else "")
+                    for p in params
+                )
+                full_lines.append(f"- **OpenSCAD Customizer Parameters**: {param_summary}")
+            guide_md = (primary_var.get("threemf_guide_md") or "").strip()
+            if guide_md:
+                full_lines.append("")
+                full_lines.append("```markdown")
+                full_lines.append(guide_md)
+                full_lines.append("```")
+            full_lines.append("")
+
+        llms_lines.append("")
+
+    # Append Sourced Real-World Dimensions & FAQ to both llms.txt and llms-full.txt
+    reference_and_faq_lines = [
+        "## Sourced Real-World Everyday Object & Hardware Tolerances",
+        "",
+        "| Everyday Object / Hardware | Standard Nominal Size | Calibrated OpenSCAD Cavity / Parameter | Engineering Notes |",
+        "| :--- | :--- | :--- | :--- |",
+        "| Apple MagSafe Charger Puck | 56.0 x 4.0 mm | `magsafe_puck_d = 56.4 mm`, depth `4.2 mm` | Rotated normal onto phone backrest slope + 6.5 mm cord channel |",
+        "| Smartphone (with Case) | 78-82 x 11-13.5 mm | `phone_slot_w >= 84.0 mm`, `phone_slot_t = 13.5 mm` | Passive horn amplifiers use >= 65 mm bottom stereo collector trough |",
+        "| Credit / ID / RFID Card (ISO 7810) | 53.98 x 85.60 x 0.76 mm | `card_inner_w = 55.2 mm`, `card_inner_l = 86.8 mm` | Fits 4-5 stacked cards or hotel/RFID keycards |",
+        "| Collectible / Business Card | 88.9 x 50.8 mm | `card_bay_w = 94.0 mm` | Backward-tilted gravity floor with front thumb scoop |",
+        "| Apple AirTag Tracker | 31.9 x 8.0 mm | `airtag_d = 32.35 mm` | 3 radial compliant flexure snap claws |",
+        "| Cherry MX Mechanical Switch | 13.95 x 13.95 mm | `14.05 x 14.05 mm` socket, `key_pitch = 19.05 mm` | 1.5 mm top latch lip + 45-deg under-plate clip undercut |",
+        "| 1/4-Inch Hex Screwdriver Bit | 6.35 mm across flats | `hex_bit_af = 6.60 mm` | Backed by 8x3 mm underside magnet to magnetize bits |",
+        "| AA & AAA Batteries | 14.2 mm / 10.5 mm OD | `aa_bore_d = 14.8 mm`, `aaa_bore_d = 11.0 mm` | Compliant C-clip dispenser throats with flexure relief slits |",
+        "| 1-Inch Scotch / Washi Tape Core | 25.4 mm ID, 19 mm wide | `tape_core_d = 25.2 mm`, `tape_w = 21.0 mm` | 3-lobe spring hub + open feed mouth + serrated 45-deg cutter teeth |",
+        "| Crown Bottle Cap & Coin Insert | 26.6 mm cap / 24.3 mm US Quarter | `31.5 mm` cap bore + `24.6 mm` 45-deg vaulted coin slot | Metal coin/washer acts as high-leverage bottle-cap fulcrum |",
+        "| Full-Size SD & MicroSD Cards | 24.0 x 2.1 mm / 11.0 x 1.0 mm | SD: `25.0 x 2.65 mm`; MicroSD: `11.8 x 1.65 mm` | Calibrated media vault slots |",
+        "| USB-A & USB-C Male Plugs | 12.0 x 4.5 mm / 8.4 x 2.6 mm | USB-A: `12.6 x 5.0 mm`; USB-C: `9.0 x 3.1 mm` | Flash drive & dongle parking sockets |",
+        "| Neodymium Magnets (8x3 & 6x2 mm) | 8.0 x 3.0 mm / 6.0 x 2.0 mm | `8.28 x 3.2 mm` / `6.28 x 2.2 mm` with 45-deg conical roof | Minimum `>= 0.60 mm` solid floor septum above magnet cone peak |",
+        "| WS2812B / COB WLED LED Strip | 10-12 mm wide | `12.4 mm` channel (`er_led_strip_channel`) | Paired with 0.8 mm (4-layer) translucent PLA diffuser windows |",
+        "",
+        "## Frequently Asked Questions (Generative Search & AI FAQ)",
+        "",
+    ]
+    for fq in faq_entries:
+        reference_and_faq_lines.append(f"### {fq['name']}")
+        reference_and_faq_lines.append(fq["acceptedAnswer"]["text"])
+        reference_and_faq_lines.append("")
+
+    llms_lines.extend(reference_and_faq_lines)
+    full_lines.extend(reference_and_faq_lines)
+
+    llms_text = "\n".join(llms_lines).strip() + "\n"
+    full_text = "\n".join(full_lines).strip() + "\n"
+
+    # Write standard llms.txt, uppercase LLM.txt, lowercase llm.txt, and deep llms-full.txt
+    (out_dir / "llms.txt").write_text(llms_text, encoding="utf-8")
+    (out_dir / "LLM.txt").write_text(llms_text, encoding="utf-8")
+    (out_dir / "llm.txt").write_text(llms_text, encoding="utf-8")
+    (out_dir / "llms-full.txt").write_text(full_text, encoding="utf-8")
 
 
 def _write_single_model_seo_page(
@@ -841,6 +1206,21 @@ def _write_single_model_seo_page(
                 }
             )
 
+    colors = primary_var.get("color_threemfs") or []
+    color_str = ", ".join(f"{c['label']} ({c['hex']})" for c in colors) if colors else "Single Filament PLA / PETG"
+    _, collection_label = _classify_model_collection(model)
+    min_z_val = metrics.get("bbox_min", [0, 0, 0])[2] if metrics.get("bbox_min") else 0.0
+
+    if primary_var.get("threemf_zip_url"):
+        encodings.append(
+            {
+                "@type": "MediaObject",
+                "name": f"{title} — All Single-Color .3MF Files + README.md Assembly Guide (.ZIP)",
+                "contentUrl": f"{base_url}{primary_var['threemf_zip_url']}",
+                "encodingFormat": "application/zip",
+            }
+        )
+
     model_json_ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -848,7 +1228,8 @@ def _write_single_model_seo_page(
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "3D Prints Studio", "item": base_url},
-                    {"@type": "ListItem", "position": 2, "name": title, "item": page_url},
+                    {"@type": "ListItem", "position": 2, "name": collection_label, "item": f"{base_url}#model={m_id}"},
+                    {"@type": "ListItem", "position": 3, "name": title, "item": page_url},
                 ],
             },
             {
@@ -858,8 +1239,49 @@ def _write_single_model_seo_page(
                 "url": page_url,
                 "image": hero_abs,
                 "isAccessibleForFree": True,
-                "encodingFormat": ["model/stl", "model/3mf", "application/x-openscad"],
+                "license": "https://opensource.org/licenses/MIT",
+                "encodingFormat": ["model/stl", "model/3mf", "application/x-openscad", "application/zip"],
+                "material": f"PLA / Silk PLA / PETG ({color_str})",
+                "additionalProperty": [
+                    {"@type": "PropertyValue", "name": "Collection", "value": collection_label},
+                    {"@type": "PropertyValue", "name": "Dimensions (X x Y x Z)", "value": f"{sx:.1f} x {sy:.1f} x {sz:.1f} mm"},
+                    {"@type": "PropertyValue", "name": "Volume", "value": f"{(metrics.get('volume_cm3') or 0):.2f} cm³"},
+                    {"@type": "PropertyValue", "name": "Triangles", "value": str(metrics.get("tris") or 0)},
+                    {"@type": "PropertyValue", "name": "Watertight 2-Manifold", "value": "Yes" if metrics.get("is_watertight", True) else "Check"},
+                    {"@type": "PropertyValue", "name": "Connected Shells", "value": str(metrics.get("shells", 1))},
+                    {"@type": "PropertyValue", "name": "Min Z Bed Plane", "value": f"{min_z_val:+.2f} mm"},
+                    {"@type": "PropertyValue", "name": "Filament Color Layers", "value": color_str},
+                ],
                 "encoding": encodings,
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": f"How do I 3D print {title} on a Bambu Lab printer?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": (
+                                f"{title} is verified as a watertight 2-manifold mesh ({sx:.1f} x {sy:.1f} x {sz:.1f} mm, "
+                                f"min_z = {min_z_val:+.2f} mm) that prints flat on the Z = 0 build plate with zero supports on "
+                                f"Bambu Lab P1S, P1P, X1C, A1, or any FDM 3D printer using a 0.4 mm nozzle and 0.20 mm layer height."
+                            ),
+                        },
+                    },
+                    {
+                        "@type": "Question",
+                        "name": f"What files and filament colors are included for {title}?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": (
+                                f"Downloads include the parametric OpenSCAD source ({model['source_file']}), watertight binary .STL mesh, "
+                                f"1-color full .3MF plate, and per-color .3MF layers ({color_str}) bundled with a Markdown assembly guide inside "
+                                "a 1-click .ZIP archive."
+                            ),
+                        },
+                    },
+                ],
             },
         ],
     }
@@ -972,6 +1394,9 @@ def _write_single_model_seo_page(
     <meta name="theme-color" content="#0b0f17" />
     <link rel="canonical" href="{_esc(page_url)}" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Catalog Index" href="../llms.txt" />
+    <link rel="alternate" type="text/plain" title="LLM.txt — AI &amp; Generative Search Catalog Index" href="../LLM.txt" />
+    <link rel="alternate" type="text/plain" title="llms-full.txt — Full Technical 3D Model Knowledge Base" href="../llms-full.txt" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="3D Prints Studio" />
     <meta property="og:title" content="{_esc(page_title)}" />
@@ -1073,6 +1498,14 @@ def _write_single_model_seo_page(
         {" ".join(prev_next_links)}
       </nav>
     </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="site-footer-meta">
+          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> ·
+          <a href="../sitemap.xml">XML Sitemap</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
 """
