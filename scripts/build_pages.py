@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -12,6 +13,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+DEFAULT_SITE_URL = "https://productionnotes.dev/3d-print-lessons/"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
@@ -258,6 +261,7 @@ def build_site_catalog(
     site_template_dir: Path,
     out_dir: Path,
     repo_url: str | None = None,
+    site_url: str | None = None,
 ) -> dict:
     manifest_path = render_dir / "reports" / "render_manifest.json"
     if not manifest_path.exists():
@@ -422,6 +426,7 @@ def build_site_catalog(
                 "description": description,
                 "source_file": first["source"],
                 "source_path": rel_scad_str,
+                "page_url": f"models/{model_id}.html",
                 "scad_url": scad_download_url,
                 "scad_code": scad_code,
                 "hero_png": model_hero,
@@ -440,10 +445,13 @@ def build_site_catalog(
     # Sort models newest-first so latest .scad designs lead the showcase
     models_catalog.sort(key=lambda m: (-m["updated_timestamp"], m["id"]))
 
+    resolved_site_url = (site_url or os.environ.get("SITE_URL") or DEFAULT_SITE_URL).rstrip("/") + "/"
+
     catalog = {
         "generated_at": dt.datetime.now(tz=dt.timezone.utc).isoformat(),
         "openscad_version": manifest.get("openscad_version", "unknown"),
         "repo_url": resolved_repo_url,
+        "site_url": resolved_site_url,
         "printer_bed_mm": validation_meta.get("bed_mm", [256, 256, 256]),
         "total_models": len(models_catalog),
         "total_variants": sum(len(m["variants"]) for m in models_catalog),
@@ -452,7 +460,455 @@ def build_site_catalog(
 
     catalog_path = data_dir / "catalog.json"
     catalog_path.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+
+    _write_seo_artifacts(out_dir=out_dir, catalog=catalog, base_url=resolved_site_url)
     return catalog
+
+
+def _esc(val: object) -> str:
+    return html.escape(str(val or ""), quote=True)
+
+
+def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
+    models: list[dict] = catalog.get("models", [])
+    models_dir = out_dir / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Build Schema.org JSON-LD @graph for homepage
+    item_list_elements = []
+    for idx, m in enumerate(models, start=1):
+        model_page_url = f"{base_url}models/{m['id']}.html"
+        hero_abs = f"{base_url}{m['hero_png']}" if m.get("hero_png") else None
+        item_obj: dict = {
+            "@type": "3DModel",
+            "name": m["title"],
+            "description": m.get("description") or f"Parametric OpenSCAD 3D model ({m['source_file']})",
+            "url": model_page_url,
+            "isAccessibleForFree": True,
+            "encodingFormat": ["model/stl", "model/3mf", "application/x-openscad"],
+        }
+        if hero_abs:
+            item_obj["image"] = hero_abs
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "url": model_page_url,
+                "item": item_obj,
+            }
+        )
+
+    home_json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{base_url}#website",
+                "name": "3D Prints Studio — Parametric OpenSCAD & 3D CAD Showcase",
+                "url": base_url,
+                "description": (
+                    f"Interactive 3D CAD viewer, custom ambigram & planetary kinetic sign generators, "
+                    f"and {len(models)} print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs."
+                ),
+            },
+            {
+                "@type": "WebApplication",
+                "@id": f"{base_url}#webapp",
+                "name": "3D Prints Studio Interactive CAD & Ambigram Generator",
+                "url": base_url,
+                "applicationCategory": "DesignApplication",
+                "operatingSystem": "Any (WebGL / Three.js)",
+                "isAccessibleForFree": True,
+            },
+            {
+                "@type": "ItemList",
+                "@id": f"{base_url}#catalog",
+                "name": "Parametric OpenSCAD 3D Printable Models Catalog",
+                "numberOfItems": len(models),
+                "itemListElement": item_list_elements,
+            },
+        ],
+    }
+
+    # 2. Inject JSON-LD, canonical URL, and crawlable static catalog directory into out_dir/index.html
+    index_path = out_dir / "index.html"
+    if index_path.exists():
+        idx_html = index_path.read_text(encoding="utf-8")
+        json_ld_block = (
+            '<script id="seoJsonLd" type="application/ld+json">\n'
+            + json.dumps(home_json_ld, indent=2)
+            + "\n    </script>"
+        )
+        idx_html = re.sub(
+            r'<script id="seoJsonLd" type="application/ld\+json">.*?</script>',
+            lambda _: json_ld_block,
+            idx_html,
+            flags=re.DOTALL,
+        )
+        directory_items = "\n".join(
+            f'            <li><a href="./models/{_esc(m["id"])}.html">{_esc(m["title"])}</a> '
+            f'<span class="muted-small">({_esc(m["source_file"])})</span></li>'
+            for m in models
+        )
+        static_directory_html = (
+            '<details class="seo-directory-details">\n'
+            f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models (Static SEO Directory)</summary>\n"
+            '          <ul class="seo-directory-grid">\n'
+            f"{directory_items}\n"
+            "          </ul>\n"
+            "        </details>"
+        )
+        idx_html = idx_html.replace("<!-- SEO_STATIC_CATALOG_INDEX -->", static_directory_html)
+        index_path.write_text(idx_html, encoding="utf-8")
+
+    # 3. Generate dedicated static SEO HTML page for each model (out_dir/models/<id>.html)
+    for idx, m in enumerate(models):
+        prev_m = models[(idx - 1) % len(models)] if models else None
+        next_m = models[(idx + 1) % len(models)] if models else None
+        _write_single_model_seo_page(
+            models_dir=models_dir,
+            model=m,
+            prev_model=prev_m,
+            next_model=next_m,
+            base_url=base_url,
+            repo_url=catalog.get("repo_url"),
+        )
+
+    # 4. Generate sitemap.xml (with Google Image Sitemap extension)
+    today_iso = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y-%m-%d")
+    url_entries = [
+        f"""  <url>
+    <loc>{_esc(base_url)}</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>"""
+    ]
+    for m in models:
+        page_loc = f"{base_url}models/{m['id']}.html"
+        lastmod = (m.get("updated_iso") or today_iso)[:10]
+        img_tag = ""
+        if m.get("hero_png"):
+            img_loc = f"{base_url}{m['hero_png']}"
+            img_tag = (
+                f"\n    <image:image>\n"
+                f"      <image:loc>{_esc(img_loc)}</image:loc>\n"
+                f"      <image:title>{_esc(m['title'])}</image:title>\n"
+                f"    </image:image>"
+            )
+        url_entries.append(
+            f"""  <url>
+    <loc>{_esc(page_loc)}</loc>
+    <lastmod>{_esc(lastmod)}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>{img_tag}
+  </url>"""
+        )
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+        + "\n".join(url_entries)
+        + "\n</urlset>\n"
+    )
+    (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    # 5. Generate robots.txt
+    robots_txt = (
+        "User-agent: *\n"
+        "Allow: /\n\n"
+        f"Sitemap: {base_url}sitemap.xml\n"
+    )
+    (out_dir / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+    # 6. Generate llms.txt for AI search engines and coding assistants
+    llms_lines = [
+        "# 3D Prints Studio — Parametric OpenSCAD (.scad), .STL & Multi-Color .3MF Catalog",
+        "",
+        f"> Live Interactive 3D Showcase: {base_url}",
+        f"> Total Models: {catalog.get('total_models', len(models))} ({catalog.get('total_variants', 0)} printable variants)",
+        "> Target Printer Profile: Bambu Lab P1S / P1P / X1C / A1 (256 x 256 x 256 mm, 0.4 mm nozzle)",
+        "> Shared OpenSCAD Libraries: lib/fdm_std.scad, lib/BOSL2 (Git submodule), lib/startrek_lcars.scad, lib/engineering_decor_lib.scad",
+        "",
+        "## Parametric 3D Models Directory",
+        "",
+    ]
+    for m in models:
+        desc = m.get("description") or "Parametric print-ready OpenSCAD 3D design."
+        llms_lines.append(
+            f"- [{m['title']}]({base_url}models/{m['id']}.html): {desc} "
+            f"(Source: `{m['source_path']}`, Interactive 3D: `{base_url}#model={m['id']}`)"
+        )
+    (out_dir / "llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
+
+
+def _write_single_model_seo_page(
+    models_dir: Path,
+    model: dict,
+    prev_model: dict | None,
+    next_model: dict | None,
+    base_url: str,
+    repo_url: str | None,
+) -> None:
+    m_id = model["id"]
+    title = model["title"]
+    desc = (
+        model.get("description")
+        or f"Free parametric OpenSCAD (.scad), watertight .STL, and multi-color .3MF files for {title}, validated for Bambu Lab FDM 3D printing."
+    )
+    page_url = f"{base_url}models/{m_id}.html"
+    viewer_url = f"../#model={_esc(m_id)}"
+    hero_rel = f"../{model['hero_png']}" if model.get("hero_png") else None
+    hero_abs = f"{base_url}{model['hero_png']}" if model.get("hero_png") else f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png"
+
+    primary_var = next((v for v in model["variants"] if not v.get("is_assembly")), model["variants"][0])
+    metrics = primary_var.get("metrics") or {}
+    sx, sy, sz = metrics.get("size_mm") or [0.0, 0.0, 0.0]
+
+    encodings = []
+    if model.get("scad_url"):
+        encodings.append(
+            {
+                "@type": "MediaObject",
+                "name": f"{model['source_file']} (Parametric OpenSCAD Source)",
+                "contentUrl": f"{base_url}{model['scad_url']}",
+                "encodingFormat": "application/x-openscad",
+            }
+        )
+    for v in model["variants"]:
+        if v.get("stl_url"):
+            encodings.append(
+                {
+                    "@type": "MediaObject",
+                    "name": f"{title} - {v['label']} (.STL Mesh)",
+                    "contentUrl": f"{base_url}{v['stl_url']}",
+                    "encodingFormat": "model/stl",
+                }
+            )
+        if v.get("threemf_url"):
+            encodings.append(
+                {
+                    "@type": "MediaObject",
+                    "name": f"{title} - {v['label']} (.3MF Plate)",
+                    "contentUrl": f"{base_url}{v['threemf_url']}",
+                    "encodingFormat": "model/3mf",
+                }
+            )
+
+    model_json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "3D Prints Studio", "item": base_url},
+                    {"@type": "ListItem", "position": 2, "name": title, "item": page_url},
+                ],
+            },
+            {
+                "@type": "3DModel",
+                "name": title,
+                "description": desc,
+                "url": page_url,
+                "image": hero_abs,
+                "isAccessibleForFree": True,
+                "encodingFormat": ["model/stl", "model/3mf", "application/x-openscad"],
+                "encoding": encodings,
+            },
+        ],
+    }
+
+    # Build download links HTML
+    dl_buttons = [
+        f'<a class="btn btn-primary" href="{viewer_url}">▶ Launch Interactive 3D Viewer</a>'
+    ]
+    if model.get("scad_url"):
+        dl_buttons.append(
+            f'<a class="btn btn-secondary" href="../{_esc(model["scad_url"])}" download>↓ Download .SCAD</a>'
+        )
+    for v in model["variants"]:
+        v_prefix = f" ({v['label']})" if len(model["variants"]) > 1 else ""
+        if v.get("stl_url"):
+            kb = f" {v['stl_size_kb']} KB" if v.get("stl_size_kb") else ""
+            dl_buttons.append(
+                f'<a class="btn btn-secondary" href="../{_esc(v["stl_url"])}" download>↓ .STL{_esc(v_prefix)}{_esc(kb)}</a>'
+            )
+        if v.get("threemf_url"):
+            dl_buttons.append(
+                f'<a class="btn btn-secondary" href="../{_esc(v["threemf_url"])}" download>↓ .3MF{_esc(v_prefix)}</a>'
+            )
+        for c in v.get("color_threemfs", []):
+            dl_buttons.append(
+                f'<a class="btn btn-secondary" href="../{_esc(c["url"])}" download>'
+                f'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{_esc(c["hex"])};margin-right:5px;vertical-align:middle"></span>'
+                f'↓ .3MF ({_esc(c["label"])})</a>'
+            )
+
+    # Build multi-angle preview cards
+    preview_cards = []
+    for v in model["variants"]:
+        for p in v.get("previews", []):
+            cap = f"{v['label']} — {p['label']}" if len(model["variants"]) > 1 else p["label"]
+            preview_cards.append(
+                f'<div class="gallery-card">'
+                f'<a href="../{_esc(p["url"])}" target="_blank" rel="noopener">'
+                f'<img src="../{_esc(p["url"])}" alt="{_esc(title)} - {_esc(cap)} OpenSCAD 3D Render" loading="lazy" />'
+                f'</a>'
+                f'<div class="gallery-card-label"><span>{_esc(cap)}</span><span class="muted-small">{_esc(p["angle"])}.png</span></div>'
+                f'</div>'
+            )
+
+    # Build DFM metrics cards
+    min_z = metrics.get("bbox_min", [0, 0, 0])[2] if metrics.get("bbox_min") else 0.0
+    metric_pairs = [
+        ("Watertight 2-Manifold", "Yes (0 open edges)" if metrics.get("is_watertight") else "Check"),
+        ("Connected Shells", str(metrics.get("shells", 1))),
+        ("Size (X × Y × Z)", f"{sx:.1f} × {sy:.1f} × {sz:.1f} mm"),
+        ("Min Z (Bed Plane)", f"{min_z:+.2f} mm"),
+        ("1st-Layer Bed Area", f"{(metrics.get('bed_area_mm2') or 0):.0f} mm²"),
+        ("Volume", f"{(metrics.get('volume_cm3') or 0):.2f} cm³"),
+        ("Triangles", f"{(metrics.get('tris') or 0):,}"),
+        ("Source Path", model["source_path"]),
+    ]
+    metrics_html = "".join(
+        f'<div class="metric-box"><div class="m-label">{_esc(k)}</div><div class="m-val">{_esc(v)}</div></div>'
+        for k, v in metric_pairs
+    )
+
+    # Build Customizer parameters table
+    params = model.get("customizer_params") or []
+    if params:
+        row_items = []
+        for p in params:
+            opt_html = f' <code>{_esc(p["options"])}</code>' if p.get("options") else ""
+            row_items.append(
+                f'<tr><td class="param-name">{_esc(p["name"])}</td>'
+                f'<td class="param-default">{_esc(p["default"])}</td>'
+                f'<td>{_esc(p.get("description", ""))}{opt_html}</td></tr>'
+            )
+        rows = "".join(row_items)
+        params_html = f'<table class="param-table"><tbody>{rows}</tbody></table>'
+    else:
+        params_html = '<p class="muted-small">No top-level Customizer parameters.</p>'
+
+    prev_next_links = []
+    if prev_model:
+        prev_next_links.append(
+            f'<a class="btn btn-secondary" href="./{_esc(prev_model["id"])}.html">← {_esc(prev_model["title"])}</a>'
+        )
+    prev_next_links.append(f'<a class="btn btn-ghost" href="../">All 88 Models</a>')
+    if next_model:
+        prev_next_links.append(
+            f'<a class="btn btn-secondary" href="./{_esc(next_model["id"])}.html">{_esc(next_model["title"])} →</a>'
+        )
+
+    page_title = f"{title} — Free Parametric OpenSCAD (.scad), .STL & .3MF Download | 3D Prints Studio"
+    page_html = f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{_esc(page_title)}</title>
+    <meta name="description" content="{_esc(desc)}" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="canonical" href="{_esc(page_url)}" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="3D Prints Studio" />
+    <meta property="og:title" content="{_esc(page_title)}" />
+    <meta property="og:description" content="{_esc(desc)}" />
+    <meta property="og:url" content="{_esc(page_url)}" />
+    <meta property="og:image" content="{_esc(hero_abs)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{_esc(page_title)}" />
+    <meta name="twitter:description" content="{_esc(desc)}" />
+    <meta name="twitter:image" content="{_esc(hero_abs)}" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script type="application/ld+json">
+{json.dumps(model_json_ld, indent=2)}
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-row">
+        <a class="brand" href="../" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">3D Prints Studio</div>
+            <p class="brand-subtitle">Parametric OpenSCAD · .STL · Multi-Color .3MF</p>
+          </div>
+        </a>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="../">← Interactive Catalog</a>
+        <a class="btn btn-primary" href="{viewer_url}">▶ Open in 3D Viewer</a>
+        {f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>' if repo_url else ''}
+      </div>
+    </header>
+
+    <main class="main-panel" style="max-width:1280px;margin:0 auto">
+      <nav aria-label="Breadcrumb" class="muted-small">
+        <a href="../" style="color:var(--accent);text-decoration:none">3D Prints Studio</a> &rsaquo;
+        <span>{_esc(title)}</span>
+      </nav>
+
+      <section class="model-hero-bar">
+        <div class="model-meta">
+          <div class="model-title-row">
+            <h1 style="margin:0;font-size:1.5rem">{_esc(title)}</h1>
+            <span class="mono-tag">{_esc(model["source_path"])}</span>
+          </div>
+          <p class="model-desc">{_esc(desc)}</p>
+        </div>
+        <div class="download-group">
+          {" ".join(dl_buttons)}
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Multi-Angle OpenSCAD Renders</h2>
+        <div class="png-gallery-grid" style="margin-top:0.75rem">
+          {"".join(preview_cards)}
+        </div>
+      </section>
+
+      <div class="specs-grid">
+        <section class="card">
+          <h2>Bambu Lab FDM Printability &amp; Mesh Topology</h2>
+          <div class="metrics-cards">{metrics_html}</div>
+        </section>
+        <section class="card">
+          <h2>OpenSCAD Customizer Parameters</h2>
+          <div class="customizer-panel">{params_html}</div>
+        </section>
+      </div>
+
+      <section class="card code-card">
+        <div class="code-card-header">
+          <div>
+            <h2>{_esc(model["source_file"])}</h2>
+            <span class="muted-small">Parametric OpenSCAD source code (BOSL2 &amp; fdm_std.scad)</span>
+          </div>
+          <a class="btn btn-primary" href="{viewer_url}">▶ Customize &amp; View in 3D</a>
+        </div>
+        <pre class="scad-pre"><code>{_esc(model.get("scad_code", ""))}</code></pre>
+      </section>
+
+      <nav class="controls-strip" aria-label="Adjacent models" style="justify-content:space-between">
+        {" ".join(prev_next_links)}
+      </nav>
+    </main>
+  </body>
+</html>
+"""
+    (models_dir / f"{m_id}.html").write_text(page_html, encoding="utf-8")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -479,6 +935,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--repo-url",
         help="Optional GitHub repository URL for header/source links (auto-detected if omitted)",
     )
+    p.add_argument(
+        "--site-url",
+        default=DEFAULT_SITE_URL,
+        help=f"Canonical public base URL for SEO meta tags and sitemap.xml (default: {DEFAULT_SITE_URL})",
+    )
     return p
 
 
@@ -491,6 +952,7 @@ def main(argv: list[str] | None = None) -> int:
         site_template_dir=args.site_template_dir.resolve(),
         out_dir=args.out_dir.resolve(),
         repo_url=args.repo_url,
+        site_url=args.site_url,
     )
     print(
         f"Built GitHub Pages showcase -> {args.out_dir.resolve()} "

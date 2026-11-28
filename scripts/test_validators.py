@@ -265,6 +265,24 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn("touch-action: none;", css_text)
             self.assertIn("setMobileSidebarOpen", js_text)
             self.assertIn("populateMobileModelSelect", js_text)
+            self.assertIn("updateDocumentSeo", js_text)
+
+            # Verify SEO artifacts: JSON-LD, Open Graph, Twitter Cards, static model pages, sitemap.xml, robots.txt, llms.txt
+            self.assertIn('property="og:title"', html_text)
+            self.assertIn('name="twitter:card"', html_text)
+            self.assertIn('"@type": "3DModel"', html_text)
+            self.assertIn('href="./models/golden_snitch.html"', html_text)
+            self.assertTrue((site_out / "models" / "golden_snitch.html").exists())
+            model_page_html = (site_out / "models" / "golden_snitch.html").read_text(encoding="utf-8")
+            self.assertIn('"@type": "BreadcrumbList"', model_page_html)
+            self.assertIn('"@type": "3DModel"', model_page_html)
+            self.assertTrue((site_out / "sitemap.xml").exists())
+            sitemap_text = (site_out / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertIn("models/golden_snitch.html", sitemap_text)
+            self.assertIn("<image:image>", sitemap_text)
+            self.assertTrue((site_out / "robots.txt").exists())
+            self.assertIn("Sitemap:", (site_out / "robots.txt").read_text(encoding="utf-8"))
+            self.assertTrue((site_out / "llms.txt").exists())
 
     def test_browser_js_stl_exporter_produces_watertight_single_shell(self) -> None:
         import shutil

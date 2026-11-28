@@ -766,6 +766,11 @@ function selectVariant(variant) {
 
   // Render download buttons
   const dl = [];
+  if (state.activeModel.page_url) {
+    dl.push(
+      `<a class="btn btn-ghost" href="${escapeHtml(state.activeModel.page_url)}" title="Open dedicated static model specification &amp; download page">Model Page ↗</a>`
+    );
+  }
   if (state.activeModel.scad_url) {
     dl.push(
       `<a class="btn btn-secondary" href="${escapeHtml(state.activeModel.scad_url)}" download>↓ .SCAD</a>`
@@ -815,6 +820,7 @@ function selectVariant(variant) {
   // Update PNG filmstrip + gallery + DFM metrics
   renderPngViews(variant);
   renderDfmSpecs(variant);
+  updateDocumentSeo(state.activeModel, variant);
   if (state.activeModel?.id === "kinetic_sign" && variant.id === "assembly") {
     rebuildCustomKinetic3D({ autoPlay: false });
   } else {
@@ -822,6 +828,8 @@ function selectVariant(variant) {
   }
   syncUrlHash();
 }
+
+function syncUrlHash() {
 
 function renderPngViews(variant) {
   const previews = variant.previews || [];
@@ -1004,7 +1012,26 @@ function openLightbox(url, caption) {
   dom.lightboxDialog.showModal();
 }
 
-function syncUrlHash() {
+function updateDocumentSeo(model, variant) {
+  if (!model) return;
+  const varSuffix = variant && variant.id !== "default" ? ` (${variant.label})` : "";
+  const fullTitle = `${model.title}${varSuffix} — Free Parametric OpenSCAD, .STL & .3MF | 3D Prints Studio`;
+  document.title = fullTitle;
+
+  const desc =
+    model.description ||
+    `Download print-ready parametric OpenSCAD (.scad), watertight .STL, and multi-color .3MF files for ${model.title}, validated for Bambu Lab FDM 3D printers.`;
+
+  const setMeta = (id, attr, val) => {
+    const el = document.getElementById(id);
+    if (el && val) el.setAttribute(attr, val);
+  };
+  setMeta("metaDescription", "content", desc);
+  setMeta("ogTitle", "content", fullTitle);
+  setMeta("ogDescription", "content", desc);
+  setMeta("twitterTitle", "content", fullTitle);
+  setMeta("twitterDescription", "content", desc);
+}
   if (!state.activeModel || !state.activeVariant) return;
   const params = new URLSearchParams({
     model: state.activeModel.id,
