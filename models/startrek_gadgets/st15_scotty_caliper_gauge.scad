@@ -10,46 +10,59 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Engineering Gauge Parameters] */
 // Overall gauge length in mm
-gauge_length = 118.0;
+gauge_length = 118.0; // [82:2:166]
 // Overall gauge width in mm
-gauge_width = 42.0;
+gauge_width = 42.0; // [27.3:1.0:63.0]
 // Base thickness in mm
-gauge_h = 4.8;
+gauge_h = 5.0; // [3.0:0.5:8.0]
+
+// 2D rectangle with 4 distinct calibrated corner fillet radii (2, 4, 6, 8 mm)
+module st15_fillet_gauge_beam_2d(w, h) {
+    hull() {
+        translate([-w * 0.5 + 2.0, -h * 0.5 + 2.0]) circle(r = 2.0, $fn = 24);
+        translate([ w * 0.5 - 4.0, -h * 0.5 + 4.0]) circle(r = 4.0, $fn = 28);
+        translate([ w * 0.5 - 6.0,  h * 0.5 - 6.0]) circle(r = 6.0, $fn = 32);
+        translate([-w * 0.5 + 8.0,  h * 0.5 - 8.0]) circle(r = 8.0, $fn = 36);
+    }
+}
 
 module st15_scotty_caliper_gauge() {
-    slider_y = gauge_width * 0.5 + 22.0;
+    slider_y = gauge_width * 0.5 + 26.0;
+    // Fixed jaw right measuring face is at x = -38.0 mm; moving jaw is 16.0 mm wide (x_rel = -8..+8),
+    // so closed-jaw 0 mm cursor center is at x = -30.0 mm!
+    x_zero = -30.0;
 
     union() {
-        // PART A: LCARS Operations Gold Caliper Beam with Metric Screw & Fillet Gauges
+        // PART A: LCARS Operations Gold Caliper Beam with Metric Screw & 2/4/6/8 mm Corner Fillet Gauges
         difference() {
             union() {
                 st_color(ST_LCARS_GOLD)
                     linear_extrude(height = gauge_h, convexity = 8)
                         union() {
-                            st_rounded_rect_2d(gauge_length, gauge_width, 5.0);
-                            // Fixed left caliper jaw at x = -gauge_length/2 + 8
-                            translate([-gauge_length * 0.5 + 8.0, gauge_width * 0.5 + 7.0])
-                                st_rounded_rect_2d(16.0, 18.0, 3.0);
+                            st15_fillet_gauge_beam_2d(gauge_length, gauge_width);
+                            // Fixed left caliper jaw with right measuring face at x = -38.0 mm
+                            translate([-46.0, gauge_width * 0.5 + 6.0])
+                                st_rounded_rect_2d(16.0, 16.0, 2.5);
                         }
 
-                // High-contrast Charcoal 5 mm & 10 mm Raised Ruler Tick Bars
+                // High-contrast Charcoal 5 mm & 10 mm Raised Ruler Tick Bars (0..70 mm aligned to x_zero = -30.0!)
                 st_color(ST_HULL_DARK)
                     for (mm = [0 : 5 : 70])
-                        translate([-28.0 + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
-                            linear_extrude(height = 1.4)
-                                square([1.2, (mm % 10 == 0) ? 8.5 : 5.0], center = true);
+                        translate([x_zero + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
+                            linear_extrude(height = 1.2)
+                                square([1.2, (mm % 10 == 0) ? 7.5 : 4.5], center = true);
 
-                // 2.5 mm Pitch Clicky Detent Teeth along the central slider slot
+                // Phase-Aligned 5 mm Pitch Clicky Detent Teeth along the central slider slot (0..70 mm)
                 st_color(ST_CMD_RED)
-                    for (tx = [-25 : 5 : 40])
-                        translate([tx, 3.8, 0])
+                    for (mm = [0 : 5 : 70])
+                        translate([x_zero + mm, 3.8, 0])
                             cylinder(h = gauge_h, r = 0.85, $fn = 16);
             }
 
-            // Central T-Slot Guide Track for the Sliding Caliper Cursor
-            translate([8.0, 0, -0.5])
+            // Central Guide Track for the Sliding Caliper Cursor (x = -39.5 to +49.5 -> full 0..70 mm travel!)
+            translate([5.0, 0, -0.5])
                 linear_extrude(height = gauge_h + 2.0)
-                    st_lcars_pill_2d(78.0, 7.6);
+                    st_lcars_pill_2d(89.0, 7.6);
 
             // Precision Metric Screw Sizing Bores (M2, M2.5, M3, M4, M5, M6)
             for (idx = [0 : 5]) {
@@ -59,38 +72,48 @@ module st15_scotty_caliper_gauge() {
                     cylinder(h = gauge_h + 2.0, r = st_poly_r(diams[idx] * 0.5, 28), $fn = 28);
             }
 
-            // Underside 8x3 mm Magnet Pocket for sticking to 3D printer frame
-            translate([-44.0, 8.0, 0])
-                st_mag_pocket_bottom(8.28, 3.2);
+            // Underside 6x2 mm Magnet Pocket for sticking to 3D printer frame (leaves >1.1 mm solid top roof!)
+            translate([-46.0, 9.0, 0])
+                st_mag_pocket_bottom(6.28, 2.2);
         }
 
-        // PART B: Sliding Starfleet Delta Vernier Cursor with Compliant Clicker Spring
+        // PART B: Straddle-Bridge Sliding Starfleet Delta Vernier Cursor
+        // Bridge plate (z = 0..2.2 mm) spans across Part A's 17.2 mm upper beam while the compliant
+        // runner tenon (y_rel = -12.8) drops into the y=0 slot and the moving jaw (y_rel = +14.8) drops outside y=+21!
         translate([20.0, slider_y, 0]) {
-            st_color(ST_CMD_RED)
-                linear_extrude(height = gauge_h, convexity = 8)
-                    union() {
-                        // Moving caliper jaw + delta pointer
-                        st_rounded_rect_2d(22.0, 22.0, 3.5);
-                        // Guide runner tenon with compliant click slot that rides in the 7.6 mm track
-                        translate([0, -14.0])
-                            difference() {
-                                st_rounded_rect_2d(18.0, 7.1, 2.0);
-                                st_lcars_pill_2d(11.0, 2.8);
-                            }
-                        // Tactile detent tooth on runner
-                        translate([0, -10.3])
-                            circle(r = 0.8, $fn = 16);
-                    }
+            st_color(ST_CMD_RED) {
+                // Full-length bridge plate connecting jaw and slot runner
+                linear_extrude(height = 2.2, convexity = 8)
+                    st_rounded_rect_2d(16.0, 38.0, 3.0);
+
+                // Moving caliper jaw block (+Y) and compliant slot runner tenon (-Y), separated by 18.2 mm straddle gap
+                up(2.0)
+                    linear_extrude(height = gauge_h, convexity = 8)
+                        union() {
+                            // Moving caliper jaw (16.0 mm wide -> left measuring face at x_cursor - 8.0)
+                            translate([0, 14.5])
+                                st_rounded_rect_2d(16.0, 10.6, 2.0);
+                            // Guide runner tenon with compliant click slot riding in the 7.6 mm track
+                            translate([0, -12.6])
+                                difference() {
+                                    st_rounded_rect_2d(15.6, 7.0, 2.0);
+                                    st_lcars_pill_2d(10.0, 2.8);
+                                }
+                            // Tactile detent tooth on runner
+                            translate([0, -9.0])
+                                circle(r = 0.8, $fn = 16);
+                        }
+            }
 
             st_color(ST_STAR_SILVER)
-                translate([0, 1.0, gauge_h - 0.2])
-                    linear_extrude(height = 1.6)
-                        st_delta_2d(13.0, 16.0, 0.8);
+                translate([0, 14.5, gauge_h + 1.8])
+                    linear_extrude(height = 1.4)
+                        st_delta_2d(10.0, 9.0, 0.6);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([20.0, gauge_width * 0.5 - 1.5], [20.0, slider_y - 16.5], 2.4, 1.0);
+            st_breakaway_sprue([20.0, gauge_width * 0.5 - 1.5], [20.0, slider_y - 19.0 + 1.5], 2.4, 1.0);
     }
 }
 

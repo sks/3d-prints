@@ -14,3 +14,7 @@ __pycache__/
 # Machine-local editor / MCP settings & OS metadata
 .vscode/mcp.json
 .DS_Store
+
+# Optional third-party OpenSCAD libraries fetched via ./scripts/install_libs.sh (BOSL2 is a tracked git submodule)
+lib/MCAD/
+

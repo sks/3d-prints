@@ -10,18 +10,19 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Shuttlecraft Tag Parameters] */
 // Overall shuttle tag length in mm
-tag_length = 94.0;
+tag_length = 94.0; // [66:2:132]
 // Overall shuttle tag width across nacelles in mm
-tag_width = 58.0;
+tag_width = 58.0; // [40:2:82]
 // Luggage strap slot width in mm
-strap_slot_w = 14.0;
+strap_slot_w = 14.0; // [8.4:0.5:22.4]
 
 module st44_shuttlecraft_luggage_tag() {
     base_h = 4.8;
+    rail_h = 2.4;
     shutter_y = tag_width * 0.5 + 22.0;
 
     union() {
-        // PART A: Type-6 Shuttlecraft Hull & Twin Warp Nacelles with Privacy Track
+        // PART A: Type-6 Shuttlecraft Hull & Twin Warp Nacelles with Captive 45-Deg Dovetail Privacy Track
         difference() {
             union() {
                 // Shuttle White Tapered Planform & Twin Side Nacelles
@@ -40,21 +41,25 @@ module st44_shuttlecraft_luggage_tag() {
                                     st_lcars_pill_2d(56.0, 10.0);
                         }
 
-                // Command Red Shuttle Pennant Stripes & Guide Rails with Click Detents
+                // Command Red Shuttle Pennant Stripes & Captive 45-Deg Dovetail Guide Rails with Click Detents
                 st_color(ST_CMD_RED)
                     for (sy = [-1, 1])
-                        translate([-4.0, sy * 15.5, base_h - 0.2])
-                            linear_extrude(height = 2.4)
-                                union() {
+                        translate([-4.0, sy * 15.8, base_h - 0.2]) {
+                            hull() {
+                                linear_extrude(height = 0.2)
                                     st_lcars_pill_2d(58.0, 4.5);
-                                    for (dx = [-16.0, 14.0])
-                                        translate([dx, -sy * 2.4])
-                                            circle(r = 1.0, $fn = 16);
-                                }
+                                translate([0, -sy * 0.8, rail_h - 0.2])
+                                    linear_extrude(height = 0.2)
+                                        st_lcars_pill_2d(58.0, 6.1);
+                            }
+                            for (dx = [-16.0, 14.0])
+                                translate([dx, -sy * 2.5, 0])
+                                    cylinder(h = rail_h, r = 0.95, $fn = 16);
+                        }
             }
 
-            // Recessed ID Address Card Window between rails
-            translate([-4.0, 0, 2.6])
+            // Recessed ID Address Card Window between rails (shallow 1.8 mm recess -> thick 3.0 mm solid floor!)
+            translate([-4.0, 0, 3.0])
                 linear_extrude(height = base_h + 2.0)
                     st_rounded_rect_2d(52.0, 24.0, 3.0);
 
@@ -63,21 +68,27 @@ module st44_shuttlecraft_luggage_tag() {
                 linear_extrude(height = base_h + 4.0)
                     st_lcars_pill_2d(6.0, strap_slot_w);
 
-            // Underside 6x2 mm Magnet Pocket
-            translate([-20.0, 0, 0])
+            // Underside 6x2 mm Magnet Pocket positioned under the solid forward nose deck (outside the ID window!)
+            translate([27.0, 0, 0])
                 st_mag_pocket_bottom(6.28, 2.2);
         }
 
-        // PART B: Sliding Shuttle Cockpit Privacy Cover with Compliant Detent Slots
+        // PART B: Sliding Shuttle Cockpit Dovetail Privacy Cover with Compliant Detent Slots
         translate([-4.0, shutter_y, 0]) {
             st_color(ST_HULL_DARK)
-                linear_extrude(height = 2.4, convexity = 8)
-                    difference() {
-                        st_rounded_rect_2d(46.0, 25.4, 3.5);
-                        for (sy = [-1, 1])
-                            translate([0, sy * 10.2])
-                                st_lcars_pill_2d(18.0, 1.4);
+                difference() {
+                    hull() {
+                        linear_extrude(height = 0.3)
+                            st_rounded_rect_2d(46.0, 26.0, 3.5);
+                        up(2.1)
+                            linear_extrude(height = 0.3)
+                                st_rounded_rect_2d(46.0, 23.8, 3.5);
                     }
+                    for (sy = [-1, 1])
+                        translate([0, sy * 10.0, -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(18.0, 1.4);
+                }
 
             // Sciences Blue Shuttle Cockpit Wrap-Around Viewport & Delta Crest
             st_color(ST_SCI_BLUE)
@@ -94,7 +105,7 @@ module st44_shuttlecraft_luggage_tag() {
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([-4.0, tag_width * 0.5 - 1.5], [-4.0, shutter_y - 12.7 + 1.0], 2.4, 1.0);
+            st_breakaway_sprue([-4.0, tag_width * 0.5 - 1.5], [-4.0, shutter_y - 13.0 + 1.0], 2.4, 1.0);
     }
 }
 

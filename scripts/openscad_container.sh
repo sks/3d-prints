@@ -70,6 +70,7 @@ exec "${ENGINE}" run --rm \
     "${USER_FLAGS[@]}" \
     -e HOME=/tmp \
     -e XDG_RUNTIME_DIR=/tmp \
+    -e OPENSCADPATH=/workspace/lib \
     -v "${WORKSPACE_ROOT}:/workspace" \
     -w /workspace \
     --entrypoint sh \

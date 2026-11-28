@@ -10,57 +10,81 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Kobayashi Maru Fidget Parameters] */
 // Outer tactical ring diameter in mm
-fidget_d = 76.0;
+fidget_d = 76.0; // [54:2:106]
 // Total medallion thickness in mm
-fidget_h = 8.4;
+fidget_h = 8.4; // [5.0:0.5:13.4]
 // Number of outer ratchet teeth
-ratchet_teeth = 16;
+ratchet_teeth = 16; // [8:1:32]
 
 module st50_Kobayashi_Maru_fidget_puzzle_cube() {
     r_out = fidget_d * 0.5;
+    base_h = 5.8;
+    rotor_r = r_out - 9.0;
+    rotor_cx = r_out + rotor_r + 8.0;
 
-    difference() {
-        union() {
-            // 1. Hull Charcoal Tactical Simulation Base Disc
-            st_color(ST_HULL_DARK)
-                cylinder(h = 2.6, r = r_out, $fn = 64);
+    union() {
+        // PART A: Hull Charcoal Tactical Simulation Base with Command Red 16-Tooth Internal Ratchet & Snap Axle
+        difference() {
+            union() {
+                st_color(ST_HULL_DARK)
+                    cylinder(h = base_h, r = r_out, $fn = 64);
 
-            // 2. Command Red Outer 16-Tooth Internal Ratchet Ring
-            st_color(ST_CMD_RED)
-                translate([0, 0, 2.4])
-                    linear_extrude(height = fidget_h - 2.4, convexity = 8)
-                        st_internal_ratchet_2d(r_out, r_out - 6.5, ratchet_teeth, 1.2);
+                // Command Red Outer 16-Tooth Internal Ratchet Ring
+                st_color(ST_CMD_RED)
+                    up(base_h - 0.2)
+                        linear_extrude(height = 4.6, convexity = 8)
+                            st_internal_ratchet_2d(r_out, r_out - 6.5, ratchet_teeth, 1.2);
 
-            // 3. Operations Gold Middle Click-Pawl Rotor & S-Spring Gyro Ring
-            st_color(ST_LCARS_GOLD)
-                translate([0, 0, 0])
-                    linear_extrude(height = fidget_h - 0.8, convexity = 10)
-                        union() {
-                            difference() {
-                                circle(r = r_out - 9.0, $fn = 64);
-                                circle(r = 16.0, $fn = 48);
-                            }
-                            // 4 Outer Compliant Click Pawls engaging the 16-tooth Command Red ring
-                            for (a = [0, 90, 180, 270])
-                                rotate([0, 0, a])
-                                    translate([r_out - 15.0, 0])
-                                        st_click_pawl_2d(8.2, 1.6, 1.1, -0.8);
-                            // 4 Inner S-Curve Torsion Flexures linking to the Starfleet Delta core
-                            for (a = [45, 135, 225, 315])
-                                rotate([0, 0, a])
-                                    translate([12.5, 0])
-                                        square([8.0, 2.0], center = true);
-                        }
+                // Central Snap-Fit Rotary Axle Post
+                st_color(ST_LCARS_GOLD)
+                    st_rotary_axle_post(base_h, 5.0, 5.2, 6.6, 0.2);
+            }
 
-            // 4. Starfleet Silver Central Academy Delta Button
-            st_color(ST_STAR_SILVER)
-                translate([0, 1.0, 0])
-                    linear_extrude(height = fidget_h + 1.4, convexity = 8)
-                        st_delta_2d(20.0, 26.0, 1.0);
+            // Underside 8x3 mm Neodymium Magnet Pocket under the center axle
+            st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // Underside 8x3 mm Neodymium Magnet Pocket under the center Delta
-        st_mag_pocket_bottom(8.28, 3.2);
+        // PART B: Separate Concentric Click-Pawl Rotor, 4 Compliant S-Spring Torsion Flexures & Starfleet Delta Hub
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    // Operations Gold Middle Click-Pawl Rotor Ring + 4 Real S-Spring Torsion Flexures + Inner Hub
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.8, convexity = 10)
+                            union() {
+                                // Outer rotor ring
+                                difference() {
+                                    circle(r = rotor_r, $fn = 64);
+                                    circle(r = 18.0, $fn = 48);
+                                }
+                                // Inner axle bearing hub
+                                circle(r = 10.2, $fn = 36);
+                                // 4 Outer Compliant Click Pawls engaging Part A's 16-tooth Command Red ratchet ring
+                                zrot_copies(rots = [0, 90, 180, 270])
+                                        translate([r_out - 15.0, 0])
+                                            st_click_pawl_2d(8.2, 1.6, 1.1, -0.8);
+                                // 4 Inner Compliant S-Curve Torsion Flexures linking the rotor ring to the center hub!
+                                zrot_copies(rots = [45, 135, 225, 315])
+                                        translate([14.1, 0])
+                                            st_s_spring_2d(9.5, 2.2, 1.6);
+                            }
+
+                    // Starfleet Silver Central Academy Delta Button on the Inner Hub
+                    st_color(ST_STAR_SILVER)
+                        translate([0, 0.5, 3.6])
+                            linear_extrude(height = 2.0, convexity = 8)
+                                st_delta_2d(16.0, 20.0, 0.8);
+                }
+
+                // Center rotary axle snap bore
+                translate([0, 0, -0.5])
+                    cylinder(h = 8.0, r = 5.25, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([r_out - 1.5, 0], [rotor_cx - rotor_r + 1.5, 0], 2.4, 1.0);
     }
 }
 

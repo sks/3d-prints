@@ -15,6 +15,8 @@
 //                            when rotated 180 degrees in-plane)
 // ============================================================================
 
+include <../../lib/fdm_std.scad>
+
 /* [Text Settings] */
 // Primary word or phrase
 text_1 = "AMBIGRAM";
@@ -40,7 +42,7 @@ calligraphic_style = "gothic"; // ["gothic", "rounded", "block"]
 calligraphic_form = "plaque"; // ["plaque", "keychain", "upright_framed"]
 
 // Raised letter relief height (plaque/keychain) or extrusion depth (upright_framed) in mm
-calligraphic_relief = 2.8;
+calligraphic_relief = 2.8; // [1.5:0.2:4.9]
 
 // Optional comma-separated glyph variant override for word 1 (leave "" for automatic stem-matching solver)
 glyph_plan_1 = "";
@@ -50,13 +52,13 @@ glyph_plan_2 = "";
 
 /* [Letter Dimensions] */
 // Nominal character cell width (mm)
-letter_width = 16.0;
+letter_width = 16.0; // [10.4:1.0:24.0]
 
 // Nominal character height (mm)
-letter_height = 22.0;
+letter_height = 22.0; // [14.3:1.0:33.0]
 
 // Visual gap between adjacent characters (mm)
-letter_spacing = 2.4;
+letter_spacing = 2.4; // [1.3:0.2:4.2]
 
 // Add top/bottom slab serifs to ultra-narrow characters like 'I' and '1' so intersections stay sturdy and full-width
 serif_narrow_chars = true;
@@ -68,37 +70,25 @@ bridge_floating_dots = true;
 // Include unified printable base plate
 include_base = true;
 
-// Active color filter for multi-color 3MF export ("all" renders all colors)
-render_color = "all";
-
-AMB_BASE_COLOR = "#1e293b";
-AMB_TEXT_COLOR = "#f59e0b";
-
-module st_color(c) {
-    if (render_color == "all" || render_color == c) {
-        color(c) children();
-    }
-}
-
 // Base plate height/thickness (mm)
-base_height = 3.6;
+base_height = 3.6; // [2.0:0.2:8.0]
 
 // Extra margin around the letters on the base plate (mm)
-base_margin = 4.0;
+base_margin = 4.0; // [2.0:0.5:12.0]
 
 // Base corner fillet radius (mm)
-base_corner_radius = 4.0;
+base_corner_radius = 4.0; // [1.0:0.5:10.0]
 
 // Top edge chamfer on the base plate (mm)
-base_chamfer = 1.0;
+base_chamfer = 1.0; // [0.4:0.2:2.4]
 
 /* [Lenticular Plaque Settings] */
 // Ridge pitch for lenticular_180 mode (mm)
-ridge_pitch = 2.0;
+ridge_pitch = 2.0; // [1.2:0.2:4.0]
 
-/* [Render Quality] */
-$fa = $preview ? 8 : 3;
-$fs = $preview ? 1.0 : 0.35;
+/* [Hidden] */
+AMB_BASE_COLOR = "#1e293b";
+AMB_TEXT_COLOR = "#f59e0b";
 
 // ============================================================================
 // STRING & GLYPH HELPERS
@@ -182,7 +172,7 @@ module chamfered_extrude(h, chamfer = 1.0) {
         hull() {
             linear_extrude(height = h - c)
                 children();
-            translate([0, 0, h - c])
+            up(h - c)
                 linear_extrude(height = c)
                     offset(delta = -c)
                         children();
@@ -395,7 +385,7 @@ module ambigram_lenticular_180(word_a, word_b) {
                             ], center = true);
 
                     // Outer perimeter frame flush with ridge crests
-                    translate([0, 0, z_base - 0.1])
+                    up(z_base - 0.1)
                         linear_extrude(height = h_ridge + 0.1)
                             difference() {
                                 offset(r = base_corner_radius)
@@ -409,7 +399,7 @@ module ambigram_lenticular_180(word_a, word_b) {
 
                 // Continuous 45-degree triangular baffle ridges spanning the interior (combined in 2D before extruding)
                 st_color(AMB_TEXT_COLOR)
-                    translate([0, 0, z_base])
+                    up(z_base)
                         rotate([90, 0, 90])
                             linear_extrude(height = inner_w, center = true, convexity = 6)
                                 union() {
@@ -440,14 +430,14 @@ module lenticular_slope_cutout(word_str, target_w, target_h, inner_w, n_ridges, 
     rotate([0, 0, rot_z])
         intersection() {
             // Extrude word along the 45-degree viewing sightline so edges look razor-sharp from 45 deg
-            translate([0, 0, z_base + h_ridge * 0.35])
+            up(z_base + h_ridge * 0.35)
                 rotate([45, 0, 0])
                     linear_extrude(height = h_ridge * 4, center = true, convexity = 10)
                         scale([1, sqrt(0.5)]) // Foreshortening compensation so 45-deg view has true proportions!
                             lenticular_word_2d(word_str, target_w, target_h);
 
             // Restrict carving strictly to the front-facing half-slope of each ridge (combined in 2D before extruding)
-            translate([0, 0, z_base])
+            up(z_base)
                 rotate([90, 0, 90])
                     linear_extrude(height = inner_w + 1, center = true, convexity = 6)
                         union() {
@@ -700,7 +690,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         outer_h = span_y + 2 * rail_t + 2.0;
         top_rail_y = span_y / 2 + rail_t * 0.45;
 
-        translate([0, 0, outer_h / 2])
+        up(outer_h / 2)
             rotate([90, 0, 0])
                 union() {
                     // Full-depth 180-deg symmetric stadium frame + calligraphic letterforms
@@ -758,7 +748,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                 }
 
                 st_color(AMB_TEXT_COLOR)
-                    translate([0, 0, z_plate - embed])
+                    up(z_plate - embed)
                         linear_extrude(height = relief_h + embed, convexity = 10)
                             union() {
                                 cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);

@@ -10,16 +10,16 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Nacelle Stand Dimensions] */
 // Base width in mm
-stand_w = 96.0;
+stand_w = 96.0; // [68:2:134]
 // Base depth in mm
-stand_d = 54.0;
+stand_d = 54.0; // [38:2:76]
 // Nacelle tower height in mm
-nacelle_h = 56.0;
+nacelle_h = 56.0; // [40:2:78]
 // Toothbrush / electric handle bore diameter in mm
-brush_bore_d = 18.0;
+brush_bore_d = 18.0; // [11.7:1.0:27.0]
 
 module st36_warp_nacelle_toothbrush_dock() {
-    base_h = 6.0;
+    base_h = 6.2;
 
     difference() {
         union() {
@@ -29,7 +29,7 @@ module st36_warp_nacelle_toothbrush_dock() {
                     st_rounded_rect_2d(stand_w, stand_d, 10.0);
 
                 // Central Razor / Toothpaste Tube Rest Cradle
-                translate([0, 0, base_h - 0.2])
+                up(base_h - 0.2)
                     linear_extrude(height = 18.0, convexity = 6)
                         st_rounded_rect_2d(24.0, 28.0, 5.0);
             }
@@ -63,7 +63,7 @@ module st36_warp_nacelle_toothbrush_dock() {
                 cylinder(h = nacelle_h + 10.0, d = brush_bore_d, $fn = 48);
 
         // Central Razor / Paste Silo
-        translate([0, 0, 3.6])
+        up(3.6)
             linear_extrude(height = 24.0)
                 st_rounded_rect_2d(16.0, 20.0, 3.0);
 

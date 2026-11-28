@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Saucer Soap Dish Parameters] */
 // Saucer outer diameter in mm
-saucer_d = 112.0;
+saucer_d = 112.0; // [78:2:156]
 // Rim height in mm
-dish_h = 15.0;
+dish_h = 16.5; // [10.7:1.0:24.8]
 // Drainage spout width in mm
-spout_w = 22.0;
+spout_w = 22.0; // [14.3:1.0:33.0]
 
 module st35_enterprise_saucer_soap_dish() {
     r_out = saucer_d * 0.5;
@@ -26,13 +26,13 @@ module st35_enterprise_saucer_soap_dish() {
                 cylinder(h = dish_h, r1 = r_out - 4.0, r2 = r_out, $fn = 72);
                 // Cantilevered sink-edge waterfall drainage spout at -Y
                 translate([0, -r_out - 4.0, 0])
-                    linear_extrude(height = 9.0, convexity = 6)
+                    linear_extrude(height = 10.0, convexity = 6)
                         st_rounded_rect_2d(spout_w + 8.0, 18.0, 4.0);
             }
 
             // 2. Command Red NCC-1701 Pennant Ring & Impulse Engine Grille
             st_color(ST_CMD_RED)
-                translate([0, 0, dish_h - 0.2])
+                up(dish_h - 0.2)
                     linear_extrude(height = 1.8)
                         difference() {
                             circle(r = r_out - 1.5, $fn = 72);
@@ -42,13 +42,13 @@ module st35_enterprise_saucer_soap_dish() {
                         }
         }
 
-        // Sloped Interior Saucer Basin (tilted toward the -Y drainage spout!)
-        translate([0, 0, 4.5])
+        // Sloped Interior Saucer Basin (starts at z = 6.8 mm -> 100% waterproof floor above underside magnets!)
+        up(6.8)
             rotate([3.5, 0, 0])
                 cylinder(h = dish_h + 6.0, r1 = r_out - 9.0, r2 = r_out - 5.5, $fn = 72);
 
         // Open Waterfall Drainage Channel through the -Y Impulse Spout
-        translate([0, -r_out * 0.65, 3.0])
+        translate([0, -r_out * 0.65, 5.2])
             rotate([4.0, 0, 0])
                 linear_extrude(height = dish_h + 6.0)
                     st_lcars_pill_2d(spout_w, r_out * 0.9);
@@ -61,13 +61,13 @@ module st35_enterprise_saucer_soap_dish() {
 
     // 3. Sciences Blue Bridge Dome & 8 Radial Capillary-Break Soap Elevation Ribs
     st_color(ST_SCI_BLUE) {
-        translate([0, 4.0, 3.0])
-            cylinder(h = 6.5, r1 = 12.0, r2 = 8.0, $fn = 36);
+        translate([0, 4.0, 5.0])
+            cylinder(h = 6.8, r1 = 12.0, r2 = 8.0, $fn = 36);
 
         for (a = [22.5 : 45 : 337.5])
             rotate([0, 0, a])
-                translate([25.0, 0, 3.0])
-                    linear_extrude(height = 5.5)
+                translate([25.0, 0, 5.0])
+                    linear_extrude(height = 5.8)
                         st_lcars_pill_2d(24.0, 3.2);
     }
 }

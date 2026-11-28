@@ -179,7 +179,11 @@ def discover_customizer_params(scad_path: Path) -> list[dict]:
     assign_re = re.compile(
         r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);\s*(?://\s*(.*))?$"
     )
-    stop_re = re.compile(r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate)\b")
+    stop_re = re.compile(
+        r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"cyl|cuboid|prismoid|rect|hexagon|octagon|teardrop2d)\b"
+    )
 
     current_group = "Parameters"
     pending_comments: list[str] = []
@@ -205,10 +209,13 @@ def discover_customizer_params(scad_path: Path) -> list[dict]:
 
         asg_m = assign_re.match(raw_line)
         if asg_m:
+            if current_group.lower() == "hidden":
+                pending_comments.clear()
+                continue
             name = asg_m.group(1)
             default_expr = asg_m.group(2).strip()
             trailing = (asg_m.group(3) or "").strip()
-            if name.startswith("$") or name == "eps":
+            if name.startswith("$") or name in {"eps", "render_color"}:
                 pending_comments.clear()
                 continue
             options: str | None = None
@@ -343,6 +350,145 @@ def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
     return colors
 
 
+_STD_TESSELLATION_INCLUDES = (
+    "fdm_std.scad",
+    "startrek_lcars.scad",
+    "engineering_decor_lib.scad",
+    "BOSL2/std.scad",
+)
+
+
+def lint_scad_source(scad_path: Path) -> list[str]:
+    """Static source-code linter checking OpenSCAD coding, Customizer, and DFM standards."""
+    issues: list[str] = []
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+
+    # 1. Header banner title & description
+    title, description = parse_scad_header(scad_path)
+    if not title or not description:
+        issues.append("Missing leading // header banner with title and summary description")
+
+    # 2. Preview-aware tessellation ($fa/$fs or standard library include)
+    has_std_include = any(inc in text for inc in _STD_TESSELLATION_INCLUDES)
+    has_preview_fa_fs = ("$fa" in text and "$fs" in text and "$preview" in text)
+    if not (has_std_include or has_preview_fa_fs):
+        issues.append(
+            "Missing preview-aware tessellation ($fa/$fs gated on $preview or include <fdm_std.scad>)"
+        )
+
+    # 3. Line-by-line checks: unconditional high global $fn, leftover debug modifiers, Customizer leaks & slider ranges
+    section_re = re.compile(r"^\s*/\*\s*\[([^\]]+)\]\s*\*/")
+    assign_re = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_]*)\s*=\s*([^;]+);")
+    stop_re = re.compile(
+        r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"cyl|cuboid|prismoid|rect|hexagon|octagon|teardrop2d)\b"
+    )
+    debug_mod_re = re.compile(
+        r"(?:^|[\s){};])([#!%])\s*(?:translate|rotate|scale|mirror|multmatrix|color|st_color|offset|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"linear_extrude|rotate_extrude|union|difference|intersection|hull|minkowski|"
+        r"cube|sphere|cylinder|cyl|cuboid|prismoid|polyhedron|circle|square|rect|hexagon|octagon|teardrop2d|"
+        r"polygon|text|[A-Za-z_][A-Za-z0-9_]*\s*\()"
+    )
+    st_color_call_re = re.compile(r"\bst_color\s*\(\s*([^)]+?)\s*\)")
+
+    in_customizer = True
+    current_group = "Parameters"
+    in_block_comment = False
+
+    for lineno, raw_line in enumerate(lines, start=1):
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+
+        if in_block_comment:
+            if "*/" in stripped:
+                in_block_comment = False
+            continue
+
+        sec_m = section_re.match(stripped)
+        if sec_m:
+            current_group = sec_m.group(1).strip()
+            continue
+
+        if stripped.startswith("/*"):
+            if "*/" not in stripped:
+                in_block_comment = True
+            continue
+
+        if stripped.startswith("//"):
+            continue
+
+        # Strip trailing inline comment for code inspection
+        code_part = stripped.split("//", 1)[0].strip()
+        if not code_part:
+            continue
+
+        if stop_re.match(code_part) or "{" in code_part:
+            in_customizer = False
+
+        # Check leftover debug modifiers (#, !, %) outside string literals
+        code_no_strs = re.sub(r'"[^"]*"', '""', code_part)
+        dbg_m = debug_mod_re.search(code_no_strs)
+        if dbg_m:
+            issues.append(f"Line {lineno}: Leftover debug modifier '{dbg_m.group(1)}' on geometry statement")
+
+        asg_m = assign_re.match(code_part)
+        if asg_m:
+            var_name, var_expr = asg_m.group(1), asg_m.group(2).strip()
+            # Check unconditional high global $fn
+            if var_name == "$fn" and "$preview" not in var_expr:
+                try:
+                    if float(var_expr) > 32:
+                        issues.append(
+                            f"Line {lineno}: Unconditional global '$fn = {var_expr};' (>32) slows renders; "
+                            f"gate on $preview or use $fa/$fs"
+                        )
+                except ValueError:
+                    pass
+
+            # Check internal constants leaked into visible Customizer tabs & missing slider ranges
+            if in_customizer and current_group.lower() != "hidden":
+                if var_name in {"eps", "render_color", "sphere_fn"} or (
+                    var_name.isupper() and "_" in var_name
+                ):
+                    issues.append(
+                        f"Line {lineno}: Internal constant '{var_name}' exposed in Customizer tab "
+                        f"[{current_group}]; move after /* [Hidden] */"
+                    )
+                elif not var_name.startswith("$"):
+                    trailing_comment = stripped.split("//", 1)[1].strip() if "//" in stripped else ""
+                    try:
+                        float(var_expr)
+                        is_numeric_param = True
+                    except ValueError:
+                        is_numeric_param = False
+                    if is_numeric_param and not (trailing_comment.startswith("[") and "]" in trailing_comment):
+                        issues.append(
+                            f"Line {lineno}: Numeric Customizer parameter '{var_name} = {var_expr};' "
+                            f"is missing a '// [min:step:max]' range annotation"
+                        )
+
+        # Check st_color(...) tokens are registered in KNOWN_SCAD_COLORS or valid #RRGGBB hex
+        for cm in st_color_call_re.finditer(code_part):
+            arg = cm.group(1).strip()
+            for str_lit in re.findall(r'"([^"]*)"', arg):
+                if str_lit.lower() not in KNOWN_SCAD_COLORS and not re.fullmatch(r"#[0-9a-fA-F]{6}", str_lit):
+                    issues.append(
+                        f"Line {lineno}: Invalid color literal \"{str_lit}\" in st_color(); use #RRGGBB or palette constant"
+                    )
+            arg_no_strs = re.sub(r'"[^"]*"', "", arg)
+            for const_tok in re.findall(r"\b[A-Z][A-Z0-9_]+\b", arg_no_strs):
+                if const_tok not in KNOWN_SCAD_COLORS:
+                    issues.append(
+                        f"Line {lineno}: Unknown color constant '{const_tok}' in st_color() not in KNOWN_SCAD_COLORS"
+                    )
+
+    return issues
+
+
 
 class OpenSCADRunner:
     """Executes OpenSCAD CLI either directly on the host or inside an OCI container."""
@@ -383,6 +529,8 @@ class OpenSCADRunner:
                 "XDG_RUNTIME_DIR=/tmp",
                 "-e",
                 "DISPLAY=:99",
+                "-e",
+                "OPENSCADPATH=/workspace/lib",
                 "-v",
                 f"{self.workspace_root}:/workspace",
                 "-v",
@@ -467,7 +615,11 @@ class OpenSCADRunner:
                 and shutil.which("xvfb-run")
             ):
                 cmd = ["xvfb-run", "-a", *cmd]
-            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            env = os.environ.copy()
+            lib_dir = str(self.workspace_root / "lib")
+            existing_path = env.get("OPENSCADPATH", "")
+            env["OPENSCADPATH"] = f"{lib_dir}{os.pathsep}{existing_path}" if existing_path else lib_dir
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
 
         if not shutil.which(self.container_engine):
             raise RuntimeError(
@@ -496,6 +648,8 @@ class OpenSCADRunner:
                     "HOME=/tmp",
                     "-e",
                     "XDG_RUNTIME_DIR=/tmp",
+                    "-e",
+                    "OPENSCADPATH=/workspace/lib",
                     "-w",
                     "/workspace",
                     worker,
@@ -518,7 +672,16 @@ class OpenSCADRunner:
         docker_cmd = [self.container_engine, "run", "--rm"]
         if uid_gid and self.container_engine == "docker":
             docker_cmd.extend(["-u", uid_gid])
-        docker_cmd.extend(["-e", "HOME=/tmp", "-e", "XDG_RUNTIME_DIR=/tmp"])
+        docker_cmd.extend(
+            [
+                "-e",
+                "HOME=/tmp",
+                "-e",
+                "XDG_RUNTIME_DIR=/tmp",
+                "-e",
+                "OPENSCADPATH=/workspace/lib",
+            ]
+        )
         for host_p, cont_p in mounts:
             docker_cmd.extend(["-v", f"{host_p}:{cont_p}"])
         docker_cmd.extend(["-w", "/workspace", "--entrypoint", "sh", self.container_image, "-c"])

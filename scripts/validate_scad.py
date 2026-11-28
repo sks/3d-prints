@@ -21,6 +21,7 @@ from scad_utils import (  # noqa: E402
     discover_scad_files,
     evaluate_dfm,
     export_and_validate_scad,
+    lint_scad_source,
     parse_stl,
     resolve_bed_size,
 )
@@ -175,6 +176,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Gate exit status on clean compilation & manifold output only (report DFM issues as warnings)",
     )
+    p.add_argument(
+        "--lint-only",
+        action="store_true",
+        help="Run fast static source-code linter on .scad files without rendering geometry",
+    )
     p.add_argument("--export-dir", type=Path, help="Keep intermediate exported STLs in this directory")
     p.add_argument("--openscad-bin", help="Path to local openscad binary")
     p.add_argument(
@@ -212,6 +218,21 @@ def main(argv: list[str] | None = None) -> int:
     if not scad_files and not stl_inputs:
         print("No .scad or .stl files found to validate.", file=sys.stderr)
         return 2
+
+    if args.lint_only:
+        lint_failures = 0
+        for scad_path in scad_files:
+            rel = scad_path.relative_to(repo_root) if scad_path.is_relative_to(repo_root) else scad_path
+            issues = lint_scad_source(scad_path)
+            if issues:
+                lint_failures += 1
+                print(f"[FAIL] {rel}")
+                for issue in issues:
+                    print(f"       - {issue}")
+            else:
+                print(f"[PASS] {rel}")
+        print(f"\nStatic SCAD Lint Summary: {len(scad_files) - lint_failures}/{len(scad_files)} files passed.")
+        return 1 if lint_failures else 0
 
     runner = OpenSCADRunner(
         openscad_bin=args.openscad_bin,

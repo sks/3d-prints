@@ -3,38 +3,36 @@
 // Standalone Wizarding Orb on Ornate Pedestal — Bambu Lab Print-Ready Edition
 // ============================================================================
 
+include <../../lib/fdm_std.scad>
+
 /* [Export Settings] */
 // Select "assembly" for visual preview, or individual parts oriented flat on Z=0 for STL/3MF export
 part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
 
-// Active color filter for multi-color 3MF export ("all" renders all colors)
-render_color = "all";
-
-module st_color(c) {
-    if (render_color == "all" || render_color == c) {
-        color(c) children();
-    }
-}
-
-/* [Tessellation & Preview Speed] */
-$fa = $preview ? 8 : 3;
-$fs = $preview ? 1.0 : 0.35;
-sphere_fn = $preview ? 56 : 112;
-eps = 0.02;
-
 /* [Main Proportions (mm)] */
-r_outer = 58.0;            // 116 mm Golden Snitch sphere
-wall_t = 4.2;              // Robust shell thickness
-pedestal_h = 29.5;         // Meets sphere tangentially at 45 deg (zero lower-sphere supports!)
-sphere_z = 70.0;           // Sphere center Z (bottom pole at Z=12, safely inside pedestal)
+// Golden Snitch outer sphere radius (mm)
+r_outer = 58.0;            // [45.0:1.0:75.0]
+// Robust structural shell thickness (mm)
+wall_t = 4.2;              // [2.4:0.2:6.0]
+// Pedestal collar height meeting sphere tangentially at 45 deg (mm)
+pedestal_h = 29.5;         // [22.0:0.5:40.0]
+// Sphere center Z above build plate (mm)
+sphere_z = 70.0;           // [55.0:1.0:90.0]
 
 /* [Bambu Lab Calibrated Clearances (0.4mm Nozzle)] */
-wing_peg_clearance = 0.20; // Snug slip/press tenon fit per side
-door_gap = 0.38;           // Radial & axial clearance around circular door
-hinge_axial_gap = 0.32;    // Clearance between door knuckle and body hinge lugs
-filament_pin_d = 1.75;     // Standard 1.75mm filament piece used as hinge pin
+// Snug slip/press tenon fit per side (mm)
+wing_peg_clearance = 0.20; // [0.10:0.02:0.35]
+// Radial & axial clearance around circular door (mm)
+door_gap = 0.38;           // [0.25:0.02:0.55]
+// Clearance between door knuckle and body hinge lugs (mm)
+hinge_axial_gap = 0.32;    // [0.20:0.02:0.50]
+// Standard 1.75mm filament piece used as hinge pin (mm)
+filament_pin_d = 1.75;     // [1.70:0.05:2.00]
 
-/* [Door & Hinge Parameters] */
+/* [Hidden] */
+sphere_fn = $preview ? 56 : 112;
+
+// Door & Hinge internal datum parameters
 door_az = 16;              // Right-side doorway azimuth (deg)
 r_door_cap = 21.5;         // Outer circular door radius
 r_door_bore = 19.0;        // Inner doorway opening radius
@@ -45,13 +43,10 @@ hinge_y = 23.8;            // Hinge axis Y on rear edge of circular door
 r_knuckle = 3.1;           // Hinge barrel outer radius (3.1mm -> 53.6 - 3.1 = 50.5)
 knuckle_h = 10.4;          // Center door knuckle height
 
-/* [Wing Joint Parameters] */
+// Wing Joint internal datum parameters
 socket_w = 10.6;
 socket_h = 3.6;
 socket_depth = 8.2;
-
-// Polyhole compensation so small vertical/horizontal bores print true-to-size
-function r_poly(d, n = 24) = (d / 2) / cos(180 / n);
 
 // ============================================================================
 // RENDER ROUTER (All printable parts sit flat on Z = 0)
@@ -75,7 +70,7 @@ if (part == "body") {
     snitch_body_and_pedestal();
 
     st_color("#DAA520")
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             rotate([0, 0, door_az])
                 translate([hinge_x, hinge_y, 0])
                     rotate([0, 0, -108])
@@ -105,14 +100,14 @@ module snitch_body_and_pedestal() {
         union() {
             st_color("#D4AF37") {
                 // A. Main Golden Snitch Sphere
-                translate([0, 0, sphere_z])
+                up(sphere_z)
                     sphere(r = r_outer, $fn = sphere_fn);
 
                 // C. North-Pole Wizarding Crown Medallion
                 crown_medallion();
 
                 // D. Raised Spiral Scrollwork & Alcove Rim Trim
-                translate([0, 0, sphere_z])
+                up(sphere_z)
                     snitch_raised_scrollwork();
 
                 // E. Sculpted 45-deg Self-Supporting Wing Shoulder Bosses
@@ -120,7 +115,7 @@ module snitch_body_and_pedestal() {
                 wing_boss(side = -1);
 
                 // F. Coaxial Body Hinge Lugs (upper & lower)
-                translate([0, 0, sphere_z])
+                up(sphere_z)
                     rotate([0, 0, door_az])
                         body_hinge_lugs();
             }
@@ -138,12 +133,12 @@ module snitch_body_and_pedestal() {
         secret_chamber_cutout();
 
         // 3. Circular Rebated Side Doorway + Hinge Arm Swing Notch + Coaxial Pin Bore
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             rotate([0, 0, door_az])
                 doorway_and_hinge_cutouts();
 
         // 4. Classic Engraved Snitch Equatorial & Meridian Seams (fast rotate_extrude rings)
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             snitch_seam_grooves();
 
         // 5. Blind Angled Wing Mounting Sockets
@@ -191,12 +186,12 @@ module ornate_pedestal() {
 module crown_medallion() {
     // Subtle flat-topped seal boss at top pole (matching reference photo, 1 solid shell)
     intersection() {
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             sphere(r = r_outer + 1.3, $fn = sphere_fn);
-        translate([0, 0, sphere_z + r_outer - 3.0])
+        up(sphere_z + r_outer - 3.0)
             difference() {
                 cylinder(h = 5.0, r1 = 15.5, r2 = 12.5, $fn = 64);
-                translate([0, 0, 4.1])
+                up(4.1)
                     rotate_extrude(convexity = 4, $fn = 64)
                         translate([8.8, 0])
                             circle(r = 0.65, $fn = 16);
@@ -216,7 +211,7 @@ module upper_ring_alcove_shape(expand = 0) {
 
     intersection() {
         // Bound outer opening cleanly when expand == 0; allow outward punch when cutting
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             sphere(r = (expand == 0) ? (r_outer + 8) : (r_outer - wall_t + expand), $fn = 64);
 
         rotate([0, 0, alcove_az])
@@ -245,17 +240,17 @@ module upper_ring_alcove_cutout() {
                             cylinder(h = 55, r = 4.2, $fn = 32);
                 }
             // Round the back wall concentrically inside the sphere
-            translate([0, 0, sphere_z])
+            up(sphere_z)
                 cylinder(h = 140, r = r_outer + 5, center = true, $fn = 64);
         }
 
         // Subtle 2.2mm curved front retaining lip on the shelf so rings/coins stay put
         difference() {
-            translate([0, 0, sphere_z])
+            up(sphere_z)
                 sphere(r = r_outer + 1.0, $fn = sphere_fn);
-            translate([0, 0, sphere_z])
+            up(sphere_z)
                 sphere(r = r_outer - 3.6, $fn = sphere_fn);
-            translate([0, 0, sphere_z + 13.8])
+            up(sphere_z + 13.8)
                 cylinder(h = 60, r = r_outer + 5, $fn = 64);
         }
     }
@@ -271,12 +266,12 @@ module secret_chamber_cutout() {
     difference() {
         union() {
             // Main cylindrical chamber with small bottom fillet bevel
-            translate([0, 0, z_floor])
+            up(z_floor)
                 cylinder(h = 4.0, r1 = r_chamber - 4.0, r2 = r_chamber, $fn = 72);
-            translate([0, 0, z_floor + 4.0 - eps])
+            up(z_floor + 4.0 - eps)
                 cylinder(h = z_wall_top - (z_floor + 4.0) + 2 * eps, r = r_chamber, $fn = 72);
             // 45-deg self-supporting conical dome vault (peaks safely at Z = 99.5 < 123.8)
-            translate([0, 0, z_wall_top])
+            up(z_wall_top)
                 cylinder(h = r_chamber - 4.0, r1 = r_chamber, r2 = 4.0, $fn = 72);
         }
 
@@ -298,7 +293,7 @@ module secret_chamber_cutout() {
 module doorway_and_hinge_cutouts() {
     // 1. Through-bore into secret chamber with subtle 45-deg teardrop peak at top for clean bridging
     rotate([0, 90, 0])
-        translate([0, 0, 28.0])
+        up(28.0)
             linear_extrude(height = door_x_step - 28.0 + eps, convexity = 4)
                 union() {
                     circle(r = r_door_bore, $fn = 64);
@@ -313,9 +308,9 @@ module doorway_and_hinge_cutouts() {
     // 2. Outer circular 45-deg beveled rebate counterbore where spherical door cap seats flush
     bevel_h = r_door_cap - r_door_bore;
     rotate([0, 90, 0]) {
-        translate([0, 0, door_x_step - door_gap])
+        up(door_x_step - door_gap)
             cylinder(h = bevel_h + eps, r1 = r_door_bore, r2 = r_door_cap, $fn = 72);
-        translate([0, 0, door_x_step - door_gap + bevel_h])
+        up(door_x_step - door_gap + bevel_h)
             cylinder(h = 12.0, r = r_door_cap, $fn = 72);
     }
 
@@ -367,16 +362,16 @@ module snitch_door_local() {
             intersection() {
                 sphere(r = r_outer, $fn = sphere_fn);
                 rotate([0, 90, 0]) {
-                    translate([0, 0, door_x_step])
+                    up(door_x_step)
                         cylinder(h = bevel_h + eps, r1 = r_plug_solid, r2 = r_cap_solid, $fn = 72);
-                    translate([0, 0, door_x_step + bevel_h])
+                    up(door_x_step + bevel_h)
                         cylinder(h = 10.0, r = r_cap_solid, $fn = 72);
                 }
             }
 
             // B. Stepped inner circular rebate plug (flat back at x = door_x_back)
             rotate([0, 90, 0])
-                translate([0, 0, door_x_back])
+                up(door_x_back)
                     cylinder(
                         h = door_x_step - door_x_back + eps,
                         r1 = r_plug_solid - 0.4,
@@ -441,7 +436,7 @@ module snitch_seam_grooves() {
     rotate([0, 4, 0])
         for (z_off = [-4.2, 4.2]) {
             r_at_z = sqrt(r_outer * r_outer - z_off * z_off);
-            translate([0, 0, z_off])
+            up(z_off)
                 rotate_extrude(convexity = 4, $fn = sphere_fn)
                     translate([r_at_z - groove_d, -groove_w / 2])
                         square([groove_d + 2.5, groove_w]);
@@ -452,7 +447,7 @@ module snitch_seam_grooves() {
     y_med = sqrt(r_outer * r_outer - r_med * r_med);
     for (s = [-1, 1])
         rotate([90, 0, 8])
-            translate([0, 0, s * y_med - 1.5])
+            up(s * y_med - 1.5)
                 rotate_extrude(convexity = 4, $fn = 80)
                     translate([r_med - groove_w / 2, 0])
                         square([groove_w, 3.0]);
@@ -516,7 +511,7 @@ module wing_world_transform(side = 1) {
 
 module wing_boss(side = 1) {
     intersection() {
-        translate([0, 0, sphere_z])
+        up(sphere_z)
             sphere(r = r_outer + 9.0, $fn = 64);
         wing_world_transform(side = side)
             hull() {

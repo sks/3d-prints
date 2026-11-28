@@ -27,8 +27,10 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 │   │   └── README.md                   # Complete 35-design room-zone catalog & per-color .3MF export guide
 │   └── README.md                       # Conventions for adding new .scad projects
 ├── lib/
+│   ├── fdm_std.scad                    # Foundational Bambu Lab FDM constants ($slop, r_poly, ISO screws, heat-set inserts, bearings)
 │   ├── startrek_lcars.scad             # Shared Starfleet/LCARS 2D/3D primitives, clicky ratchets, S-springs, magnet pockets & st_color()
-│   └── engineering_decor_lib.scad      # Room-decor hardware cutters (3M Command-strip, keyholes, 12.4mm WLED channels, Cherry MX sockets)
+│   ├── engineering_decor_lib.scad      # Room-decor hardware cutters (3M Command-strip, keyholes, 12.4mm WLED channels, Cherry MX sockets)
+│   └── BOSL2/ & MCAD/                  # Upstream open-source OpenSCAD libraries (installed via `make libs` / `./scripts/install_libs.sh`)
 ├── site/                               # Static GitHub Pages frontend template
 │   ├── index.html                      # Showcase shell & Three.js ES module importmap
 │   ├── styles.css                      # Precision dark CAD studio UI
@@ -36,20 +38,28 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 ├── scripts/                            # Zero-dependency Python 3 + Bash build, DFM audit & Pages generator
 │   ├── build_pages.py                  # Packages rendered STLs, 3MFs, PNGs, validation data & .scad sources into build/site/
 │   ├── render_scad.py                  # Batch multi-angle PNG + binary STL + 3MF exporter
-│   ├── validate_scad.py                # Pure-Python 2-manifold topology & Bambu Lab DFM validator
-│   ├── scad_utils.py                   # Customizer parser, container runner & STL mesh analyzer
+│   ├── validate_scad.py                # Pure-Python 2-manifold topology, static .scad linter & Bambu Lab DFM validator
+│   ├── scad_utils.py                   # Customizer parser, static source linter, container runner & STL mesh analyzer
+│   ├── install_libs.sh                 # Installs upstream BOSL2 & MCAD libraries into lib/
 │   ├── ci_render_all.sh                # Turnkey containerized CI entrypoint
 │   ├── openscad_container.sh           # Docker/Podman OpenSCAD CLI wrapper with headless Xvfb
 │   └── test_validators.py              # Automated unit tests
 ├── docs/
+│   ├── scad-standards.md               # OpenSCAD coding style, BOSL2/fdm_std library usage & DFM standards guide
 │   └── validation-and-ci.md            # Deep-dive CI, container, and DFM validation guide
 ├── .github/
+│   ├── copilot-instructions.md         # Repository-wide AI coding agent rules
+│   ├── PULL_REQUEST_TEMPLATE.md        # Structured OpenSCAD & Bambu Lab DFM PR checklist
+│   ├── ISSUE_TEMPLATE/                 # Issue templates for new models and printability bugs
 │   ├── skills/openscad-bambu-printing/ # Agent skill & Bambu Lab FDM engineering rules
 │   └── workflows/
 │       ├── openscad-ci.yml             # PR/Push unit tests, container renders & strict DFM checks
 │       └── deploy-pages.yml            # Builds & deploys the interactive 3D showcase to GitHub Pages
+├── CONTRIBUTING.md                     # Human & AI agent contributor guide
+├── AGENTS.md                           # Dedicated instructions for autonomous coding agents
+├── .gitmodules                         # Tracks lib/BOSL2 (BelfrySCAD/BOSL2) Git submodule
 ├── .gitignore
-└── Makefile                            # Developer commands (`make site`, `make serve`, `make validate`, `make test`)
+└── Makefile                            # Developer commands (`make libs`, `make lint`, `make site`, `make serve`, `make validate`, `make test`)
 ```
 
 ---
@@ -93,6 +103,12 @@ Every push to `main` touching `models/**`, `scripts/**`, or `site/**` triggers [
 Requirements: **Python 3.10+** (standard library only) and either **OpenSCAD (`2024+` recommended)** or **Docker / Podman**.
 
 ```bash
+# Install upstream open-source OpenSCAD libraries (BOSL2, MCAD) into lib/
+make libs
+
+# Run fast static .scad coding & Customizer standards linter
+make lint
+
 # Run unit tests
 make test
 
@@ -106,4 +122,4 @@ make serve
 make site
 ```
 
-Adding a new design is automatic: drop `models/<my_design>/<my_design>.scad` into [`models/`](./models/) and run `make serve` or push to `main`—no config lists to update.
+Adding a new design is automatic: drop `models/<my_design>/<my_design>.scad` into [`models/`](./models/) and run `make lint && make validate` or push to `main`—no config lists to update. See **[`CONTRIBUTING.md`](./CONTRIBUTING.md)**, **[`AGENTS.md`](./AGENTS.md)**, and **[`docs/scad-standards.md`](./docs/scad-standards.md)** for full contribution guidelines.

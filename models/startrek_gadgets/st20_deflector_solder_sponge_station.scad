@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Soldering Station Dimensions] */
 // Base width in mm
-station_w = 96.0;
+station_w = 96.0; // [68:2:134]
 // Base depth in mm
-station_d = 76.0;
+station_d = 76.0; // [54:2:106]
 // Central brass-wool / tip-sponge cup diameter in mm
-sponge_cup_d = 46.0;
+sponge_cup_d = 46.0; // [32:2:66]
 
 module st20_deflector_solder_sponge_station() {
     base_h = 14.0;
@@ -35,11 +35,18 @@ module st20_deflector_solder_sponge_station() {
                             st_ratchet_wheel_2d((sponge_cup_d + 4.0) * 0.5, 16, 0.9);
                         }
 
-            // 3. Sciences Blue Solder-Wire Guide Arch at rear (+Y)
+            // 3. Sciences Blue Solder-Wire Guide Arch at rear (+Y) with Compliant Pinch Slots
             st_color(ST_SCI_BLUE)
                 translate([0, station_d * 0.5 - 7.0, base_h - 0.2])
                     linear_extrude(height = 8.0, convexity = 6)
-                        st_rounded_rect_2d(station_w - 20.0, 10.0, 3.5);
+                        difference() {
+                            st_rounded_rect_2d(station_w - 20.0, 10.0, 3.5);
+                            for (wx = [-24.0, -8.0, 8.0, 24.0])
+                                translate([wx, 0]) {
+                                    circle(d = 3.2, $fn = 20);
+                                    translate([0, 3.2]) square([1.8, 5.0], center = true);
+                                }
+                        }
 
             // 4. LCARS Gold Compliant Wire-Pinch Fingers on top of guide arch
             st_color(ST_LCARS_GOLD)
@@ -49,19 +56,13 @@ module st20_deflector_solder_sponge_station() {
                             difference() {
                                 circle(d = 8.5, $fn = 24);
                                 circle(d = 3.2, $fn = 20);
-                                translate([0, 3.0]) square([2.2, 4.0], center = true);
+                                translate([0, 3.0]) square([1.8, 4.0], center = true);
                             }
         }
 
         // Central Brass-Wool / Sponge Cup
         translate([0, -2.0, 3.2])
             cylinder(h = base_h + 8.0, d = sponge_cup_d, $fn = 64);
-
-        // 4 Solder-Wire Feed Channels through rear arch
-        for (wx = [-24.0, -8.0, 8.0, 24.0])
-            translate([wx, station_d * 0.5 - 7.0, base_h + 2.0])
-                linear_extrude(height = 10.0)
-                    square([2.8, 14.0], center = true);
 
         // Dual Side SMD / Flux Paste Wells
         for (sx = [-37.0, 37.0])

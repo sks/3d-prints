@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Adjustable Scoop Parameters] */
 // Overall scoop length including handle in mm
-scoop_length = 126.0;
+scoop_length = 126.0; // [88:2:176]
 // Scoop bowl outer width in mm
-bowl_width = 42.0;
+bowl_width = 42.0; // [27.3:1.0:63.0]
 // Scoop bowl height in mm
-bowl_height = 24.0;
+bowl_height = 24.0; // [15.6:1.0:36.0]
 
 module st40_replicator_measurement_scoop() {
     dam_y = bowl_width * 0.5 + 24.0;
@@ -63,20 +63,26 @@ module st40_replicator_measurement_scoop() {
                 st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Click-In Volume Divider Dam Plate with Compliant Side Detent Ribs
+        // PART B: Click-In Volume Divider Dam Plate with Compliant Side Detent Ribs & Flexure Slots
         translate([-20.0, dam_y, 0]) {
             st_color(ST_SCI_BLUE)
                 linear_extrude(height = 4.0, convexity = 8)
-                    union() {
-                        st_rounded_rect_2d(bowl_height - 3.2, bowl_width - 7.4, 4.0);
-                        // Compliant spring side-ears that click into the 3 volume grooves
+                    difference() {
+                        union() {
+                            st_rounded_rect_2d(bowl_height - 3.2, bowl_width - 7.4, 4.0);
+                            // Compliant spring side-ears that click into the 3 volume grooves
+                            for (sy = [-1, 1])
+                                translate([0, sy * ((bowl_width - 7.4) * 0.5)])
+                                    circle(r = 1.4, $fn = 16);
+                        }
+                        // Flexure relief slots behind side-ears so they compress smoothly when sliding into bowl grooves!
                         for (sy = [-1, 1])
-                            translate([0, sy * ((bowl_width - 7.4) * 0.5)])
-                                circle(r = 1.4, $fn = 16);
+                            translate([0, sy * ((bowl_width - 7.4) * 0.5 - 2.6)])
+                                st_lcars_pill_2d(12.0, 1.4);
                     }
 
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 3.8])
+                up(3.8)
                     linear_extrude(height = 1.6)
                         st_delta_2d(12.0, 16.0, 0.8);
         }

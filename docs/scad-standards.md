@@ -1,0 +1,171 @@
+# OpenSCAD Coding, Library & FDM Engineering Standards
+
+This document defines the coding conventions, open-source library architecture, and Design-for-Additive-Manufacturing (DFM) standards enforced across all `.scad` files in this repository.
+
+These standards synthesize best practices from:
+- **[OpenSCAD User Manual & Customizer Specification](https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Customizer)** (OpenSCAD GUI, Thingiverse, and Bambu Lab MakerWorld Parametric Model Maker)
+- **[`BelfrySCAD/BOSL2`](https://github.com/BelfrySCAD/BOSL2)** (attachments, `$slop` tolerance calibration, rounding, joiners, gears, threads, and fasteners)
+- **[`nophead/NopSCADlib`](https://github.com/nophead/NopSCADlib)** (circumscribed polyhole compensation, 45° self-supporting teardrop bores, and vitamin separation)
+- **[`SCA2D`](https://pypi.org/project/sca2d/)** (static lexical analysis and scoping hygiene for OpenSCAD)
+- **Sourced Mechanical Standards** (ISO 273 / ISO 4762 / ISO 4032 fasteners, CNC Kitchen / SPIROL heat-set inserts, Supermagnete disc magnets, and igus / BOSL2 ball bearings)
+
+---
+
+## 1. Open-Source Library Stack & `OPENSCADPATH`
+
+All OpenSCAD executions in this repository ([`OpenSCADRunner`](../scripts/scad_utils.py) on host/Docker and [`openscad_container.sh`](../scripts/openscad_container.sh)) automatically prepend [`lib/`](../lib/) to `OPENSCADPATH`.
+
+### Installed & Repository Libraries
+
+| Library | Import Statement | Purpose |
+| :--- | :--- | :--- |
+| **[`lib/fdm_std.scad`](../lib/fdm_std.scad)** | `include <fdm_std.scad>` | Foundational Bambu Lab FDM constants (`$fa`, `$fs`, `$slop`, `eps`), `st_color()` multi-color 3MF router, `r_poly(d)` / `st_poly_r(r)` polyholes, 45° teardrops, ISO 273 screws, CNC Kitchen heat-set inserts, Supermagnete magnet pockets, and ball bearings |
+| **[`lib/BOSL2/`](https://github.com/BelfrySCAD/BOSL2)** | `include <BOSL2/std.scad>` | Modern OpenSCAD standard library (`cuboid`, `cyl`, `anchor=BOT`, `attach()`, `rounding`, `chamfer`, `joiners.scad`, `gears.scad`, `screws.scad`, `threading.scad`, `hinges.scad`). Installed via `make libs` (`./scripts/install_libs.sh`) |
+| **[`lib/MCAD/`](https://github.com/openscad/MCAD)** | `use <MCAD/boxes.scad>` | Classic OpenSCAD mechanical library (`boxes.scad`, `involute_gears.scad`, `stepper.scad`). Installed via `make libs` |
+| **[`lib/startrek_lcars.scad`](../lib/startrek_lcars.scad)** | `include <startrek_lcars.scad>` | Includes `fdm_std.scad` + Starfleet/LCARS color palette (`ST_*`), 2D motifs (`st_rounded_rect_2d`, `st_delta_2d`, `st_lcars_elbow_2d`), clicky ratchets, compliant pawls, S-springs, and magnet pockets |
+| **[`lib/engineering_decor_lib.scad`](../lib/engineering_decor_lib.scad)** | `include <engineering_decor_lib.scad>` | Includes `startrek_lcars.scad` + room-decor colors (`ER_*`), 3M Command-strip recesses, 45°-vaulted keyholes (`er_keyhole_thru`), 12.4 mm WLED channels, Cherry MX switch sockets, and dovetail couplers |
+
+Install or refresh upstream open-source libraries at any time with:
+
+```bash
+make libs
+# or directly:
+./scripts/install_libs.sh
+```
+
+---
+
+## 2. Canonical `.scad` File Layout
+
+Every standalone model under [`models/`](../models/) is parsed statically by [`scripts/scad_utils.py`](../scripts/scad_utils.py) and must follow this top-to-bottom structure:
+
+```openscad
+// ============================================================================
+// <Human-Readable Model Title>
+// ============================================================================
+// <1–3 sentence description of the model, its print orientation on Z=0, and
+// any hardware/magnet/LED integrations. Used as the web showcase summary.>
+// ============================================================================
+
+include <fdm_std.scad>
+// Optional BOSL2 modules:
+// include <BOSL2/std.scad>
+// include <BOSL2/joiners.scad>
+
+/* [Export Settings] */
+// Select "assembly" for visual inspection, or individual parts oriented flat on Z=0
+part = "assembly"; // ["assembly", "body", "lid"]
+
+/* [Primary Dimensions] */
+// Outer housing width (mm)
+box_width = 80.0; // [40.0:1.0:200.0]
+// Structural wall thickness (mm)
+wall_t = 2.0;     // [1.2:0.2:4.0]
+
+/* [Bambu Lab Calibrated Clearances] */
+// Snug slip/press fit clearance per side (mm)
+lid_clearance = 0.20; // [0.08:0.02:0.40]
+
+/* [Hidden] */
+// Derived constants and internal variables (hidden from Customizer UI)
+inner_width = box_width - 2 * wall_t;
+
+// ============================================================================
+// RENDER ROUTER (Every printable part must sit flat on Z = 0)
+// ============================================================================
+if (part == "body") {
+    example_body();
+} else if (part == "lid") {
+    example_lid();
+} else {
+    example_assembly();
+}
+```
+
+### Customizer & Metadata Rules
+1. **Header Banner**: Must begin with a `//` banner comment block. The first non-border line becomes the showcase title; subsequent lines become the summary description.
+2. **Literal Defaults Only in Customizer Sections**: Only simple literals (`number`, `bool`, `"string"`, `[n1, n2, n3]`) before the first `{` or `module`/`function` are recognized by OpenSCAD Customizer and MakerWorld.
+3. **Always Annotate Ranges (`// [min:step:max]`)**: Every numeric Customizer parameter should include a range slider comment and state its unit (`mm` or `deg`) in the preceding `//` description line.
+4. **Hide Internal Constants under `/* [Hidden] */`**: Never leak `eps`, `render_color`, `sphere_fn`, derived math, or `UPPER_SNAKE_CASE` color constants into visible Customizer tabs.
+5. **Standard Variant Selector Names**:
+   - Multi-part models **must** use `part = "assembly"; // ["assembly", "part_1", ...]`.
+   - Multi-mode generators **must** use `<name>_mode = "mode_1"; // ["mode_1", ...]`.
+
+---
+
+## 3. Language, Naming & Static Analysis Hygiene (`make lint`)
+
+| Element | Standard | Example |
+| :--- | :--- | :--- |
+| **Units** | Millimeters (`mm`) and degrees (`deg`) exclusively | `desk_thickness = 26.0;` |
+| **Build Plate Datum** | Right-handed coordinates; `+Z` is up; every printable part rests on `Z = 0` (`min_z == 0.0 mm`) | `abs(min_z) <= 0.05` |
+| **Global Constants** | `UPPER_SNAKE_CASE` with library prefix (`FDM_`, `ST_`, `ER_`, `AMB_`) | `FDM_MIN_WALL_STRUCTURAL`, `ST_LCARS_GOLD` |
+| **Parameters & Locals** | `lower_snake_case` with dimensional suffix (`_d`, `_r`, `_h`, `_w`, `_t`, `_deg`, `_clearance`) | `journal_d`, `wall_t`, `rotary_clearance` |
+| **2D Profile Modules** | Always suffix with `_2d` so 2D and 3D geometry never mix | `st_rounded_rect_2d()`, `fdm_teardrop_2d()` |
+| **3D Cutters / Masks** | Suffix with `_hole`, `_pocket`, `_recess`, `_channel`, `_socket`, `_thru`, or `_mask` | `fdm_screw_hole()`, `er_keyhole_thru()` |
+| **Multi-Color Groups** | Wrap with `st_color(TOKEN)` using constants registered in `KNOWN_SCAD_COLORS` | `st_color(ST_LCARS_GOLD)` |
+
+### Enforced Linter Rules (`python3 scripts/validate_scad.py --lint-only`)
+- **Zero Debug Modifiers**: Never commit geometry statements prefixed with `#`, `!`, or `%`.
+- **No Unconditional High Global `$fn`**: Never write `$fn = 96;` at file scope. Gate tessellation on `$preview` via `include <fdm_std.scad>` (`$fa = $preview ? 8 : 3; $fs = $preview ? 1.0 : 0.35;`).
+- **Defensive `assert()` Checks**: Validate critical parameters with `assert()` or `fdm_assert_wall(wall_t)` at the top of entry modules.
+- **Zero Compiler Warnings**: Any OpenSCAD `WARNING:` or `DEPRECATED:` message fails CI compilation.
+
+---
+
+## 4. Manifold Geometry & Performance Rules
+
+1. **2D-First Booleans**:
+   - Combine same-thickness profiles with 2D `union()`, `difference()`, and `offset(r = ...)` before a single `linear_extrude(height = ..., convexity = 6)`.
+   - Never call `linear_extrude()` inside a `for()` loop when children share the same height.
+   - Avoid 3D `minkowski()`; prefer 2D `offset()` + extrusion or BOSL2 `cuboid(..., rounding=...)` / `cyl(..., chamfer=...)`.
+2. **Mandatory Cutter Epsilon (`eps = 0.02`)**:
+   - Every subtracted cutter in `difference()` must extend by `eps` past every face it penetrates (`translate([0, 0, -eps]) cylinder(h = depth + eps * 2, ...)`).
+3. **Single Connected Watertight Shell (`shells == 1`)**:
+   - Every printable variant must produce **1 connected 2-manifold shell** (`open_edges == 0`, `non_manifold_edges == 0`). Raised emblems, ribs, and lugs must overlap their parent surface by at least `0.2–0.4 mm`.
+
+---
+
+## 5. Sourced FDM Hardware & Clearance Reference (`lib/fdm_std.scad`)
+
+### Calibrated Clearances (Bambu Lab `0.4 mm` Nozzle, PLA / Silk PLA / PETG)
+
+| Fit Class | Constant in `fdm_std.scad` | Per-Side Clearance | Diametral Gap | Typical Application |
+| :--- | :--- | :---: | :---: | :--- |
+| **Press Fit** | `FDM_CLEARANCE_PRESS` | `0.12 mm` | `0.24 mm` | Permanent alignment pins, hex splines, magnet press pockets |
+| **BOSL2 `$slop`** | `$slop` | `0.15 mm` | `0.30 mm` | Default BOSL2 `get_slop()` allowance for joiners & threads |
+| **Snug Tenon / Slip** | `FDM_CLEARANCE_SNUG` | `0.20 mm` | `0.40 mm` | Removable pegs, dovetail couplers, rotary journals |
+| **Sliding Drawer / Lid** | `FDM_CLEARANCE_SLIP` | `0.25 mm` | `0.50 mm` | Sliding covers, drawers, and removable trays |
+| **Hinge / Print-in-Place** | `FDM_CLEARANCE_HINGE` | `0.38 mm` | `0.76 mm` | Print-in-place mechanisms and hinged doors |
+
+### Standard Hardware Helpers in [`lib/fdm_std.scad`](../lib/fdm_std.scad)
+
+- **Polyholes & Horizontal Teardrops**:
+  - `r_poly(d, n)` / `st_poly_r(r, n)` / `fdm_poly_cylinder(h, d)`
+  - `fdm_teardrop_2d(d, truncate=true)` / `fdm_teardrop_bore_y(len, d)`
+- **ISO 273 / 4762 / 4032 Metric Fasteners (`M2`..`M8`)**:
+  - `fdm_screw_hole(m="M3", h=12, fit="medium", counterbore_h=3.2, inverted_counterbore=true)`
+  - `fdm_captive_nut_trap(m="M3", z_pos=0)`
+- **CNC Kitchen / Voron Heat-Set Threaded Inserts (`M2`, `M2.5`, `M3`, `M3_VORON`, `M4`, `M5`)**:
+  - `fdm_heatset_hole(m="M3", z_top=8.0)`
+  - `fdm_heatset_boss(m="M3")`
+- **Ball Bearing Pockets (`608`, `623`, `625`, `626`, `688`, `6000`, `MR105`)**:
+  - `fdm_bearing_pocket(code="608", z_base=0)`
+
+---
+
+## 6. Verification & CI Commands
+
+```bash
+# 1. Install/update upstream OpenSCAD libraries (BOSL2, MCAD) into lib/
+make libs
+
+# 2. Run fast static source-code linter across all 88+ .scad files (<0.1s)
+make lint
+
+# 3. Run unit tests for mesh topology, DFM rules, Customizer parser, and linter
+make test
+
+# 4. Full geometry compilation, 2-manifold topology & Bambu Lab DFM validation
+make validate
+```

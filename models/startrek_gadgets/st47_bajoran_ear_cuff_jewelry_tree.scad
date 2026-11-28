@@ -10,13 +10,13 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Bajoran Valet Stand Parameters] */
 // Base dish outer diameter in mm
-valet_d = 98.0;
+valet_d = 98.0; // [68:2:138]
 // Central ring-holder spire height in mm
-spire_h = 58.0;
+spire_h = 58.0; // [40:2:82]
 
 module st47_bajoran_ear_cuff_jewelry_tree() {
     r_out = valet_d * 0.5;
-    base_h = 10.0;
+    base_h = 11.5;
 
     difference() {
         union() {
@@ -26,7 +26,7 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
 
             // 2. Antique LCARS Gold Bajoran Ear-Cuff Rim & Central Ring Spire
             st_color(ST_LCARS_GOLD) {
-                translate([0, 0, base_h - 0.2])
+                up(base_h - 0.2)
                     linear_extrude(height = 2.2, convexity = 8)
                         difference() {
                             circle(r = r_out - 1.0, $fn = 72);
@@ -34,13 +34,13 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
                         }
 
                 // Tapered Central Ring Cone + 3 Bajoran Filigree Earring/Chain Arms
-                translate([0, 0, 3.0])
+                up(3.0)
                     cylinder(h = spire_h, r1 = 11.0, r2 = 3.2, $fn = 48);
 
                 // Self-supporting 45-deg flared earring/watch crown near mid-spire
-                translate([0, 0, 22.0])
+                up(22.0)
                     cylinder(h = 12.0, r1 = 8.0, r2 = 20.0, $fn = 48);
-                translate([0, 0, 33.8])
+                up(33.8)
                     cylinder(h = 3.0, r = 20.0, $fn = 48);
             }
 
@@ -52,8 +52,8 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
                             cylinder(h = 1.6, d = 5.5, $fn = 24);
         }
 
-        // Annular Jewelry & Watch Valet Basin
-        translate([0, 0, 3.4])
+        // Annular Jewelry & Watch Valet Basin (starts at z = 6.2 mm -> solid floor above all 3 underside magnets!)
+        up(6.2)
             difference() {
                 cylinder(h = base_h + 2.0, r = r_out - 6.0, $fn = 72);
                 translate([0, 0, -1.0])
@@ -67,8 +67,7 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
                     cylinder(h = 8.0, d = 3.6, $fn = 20);
 
         // 3x Underside 8x3 mm Magnet Pockets to hold bobby pins, clasps, and stud backs!
-        for (a = [30, 150, 270])
-            rotate([0, 0, a])
+        zrot_copies(rots = [30, 150, 270])
                 translate([26.0, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }

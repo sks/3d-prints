@@ -10,28 +10,29 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Exobiology Planter Dimensions] */
 // Outer containment pod diameter in mm
-pod_d = 86.0;
+pod_d = 86.0; // [60:2:120]
 // Total planter height in mm
-pod_h = 62.0;
-// Side watering & buoyancy sight-tube bore in mm
-gauge_tube_d = 12.0;
+pod_h = 62.0; // [44:2:86]
+// Side watering & buoyancy sight-tube bore in mm (20.0 mm accommodates a 17.6 mm buoyant displacement cup!)
+gauge_tube_d = 20.0; // [13.0:1.0:30.0]
 
 module st42_biobed_monitor_plant_pot() {
     r_out = pod_d * 0.5;
-    float_cx = pod_d * 0.5 + 26.0;
+    float_d = gauge_tube_d - 2.4;
+    float_cx = r_out + (gauge_tube_d + 7.0) * 0.5 + float_d * 0.5 + 8.0;
 
     union() {
-        // PART A: Exobiology Planter & Reservoir with Integrated Side Sight-Tube
+        // PART A: Exobiology Planter, Perforated Sub-Irrigation Soil Deck & Side Buoyancy Sight-Tube
         difference() {
             union() {
                 // Hull Slate Water Reservoir Base
                 st_color(ST_HULL_DARK)
-                    cylinder(h = 20.0, r1 = r_out - 4.0, r2 = r_out, $fn = 64);
+                    cylinder(h = 22.0, r1 = r_out - 4.0, r2 = r_out, $fn = 64);
 
                 // Sciences Blue Upper Soil Containment Pod & Side Buoyancy Sight-Tube
                 st_color(ST_SCI_BLUE) {
-                    translate([0, 0, 19.8])
-                        cylinder(h = pod_h - 19.8, r = r_out, $fn = 64);
+                    up(21.8)
+                        cylinder(h = pod_h - 21.8, r = r_out, $fn = 64);
                     // Side watering & float-gauge column at +X
                     translate([r_out, 0, 0])
                         cylinder(h = pod_h, d = gauge_tube_d + 7.0, $fn = 36);
@@ -39,7 +40,7 @@ module st42_biobed_monitor_plant_pot() {
 
                 // LCARS Gold Rim Collar & Water-Level Scale Ticks on Sight-Tube
                 st_color(ST_LCARS_GOLD) {
-                    translate([0, 0, pod_h - 0.2])
+                    up(pod_h - 0.2)
                         linear_extrude(height = 2.2)
                             difference() {
                                 union() {
@@ -52,46 +53,73 @@ module st42_biobed_monitor_plant_pot() {
                 }
             }
 
-            // Upper Soil Chamber (z = 22..pod_h)
-            translate([0, 0, 22.0])
+            // Upper Soil Chamber (z = 23.0..pod_h, rests on the perforated sub-irrigation deck at z = 23.0!)
+            up(23.0)
                 cylinder(h = pod_h + 4.0, r = r_out - 4.2, $fn = 64);
 
-            // Lower Water Reservoir Annulus + Capillary Wicking Column
-            translate([0, 0, 3.6])
-                cylinder(h = 20.0, r1 = r_out - 14.0, r2 = r_out - 6.0, $fn = 64);
+            // Central Capillary Soil Wicking Well (extends soil core down to z = 5.8 mm reservoir floor!)
+            up(5.8)
+                cylinder(h = 18.0, r1 = 8.0, r2 = 10.5, $fn = 36);
 
-            // Vertical Buoyancy Float Sight-Tube & Bottom Water Passage into Reservoir
-            translate([r_out, 0, 3.6])
+            // 8 Radial Self-Supporting 45-Deg Vaulted Water Reservoir Galleries under the z = 23.0 Soil Deck!
+            for (a = [0 : 45 : 315])
+                rotate([0, 0, a]) {
+                    translate([21.0, 0, 11.5])
+                        rotate([0, 90, 0])
+                            rotate([0, 0, 45])
+                                cylinder(h = 26.0, d = 13.0, center = true, $fn = 4);
+                    // Perforated 3.2 mm aeration & wicking slit connecting each water gallery up into the soil deck
+                    translate([22.0, 0, 16.0])
+                        linear_extrude(height = 9.0)
+                            st_lcars_pill_2d(18.0, 3.2);
+                }
+
+            // Interconnecting Annular Water Reservoir Passage at bottom of galleries (45-deg vaulted!)
+            up(5.8)
+                rotate_extrude($fn = 56)
+                    translate([23.0, 0])
+                        polygon([
+                            [-4.5, 0],
+                            [ 4.5, 0],
+                            [ 4.5, 7.0],
+                            [ 0.0, 11.5],
+                            [-4.5, 7.0]
+                        ]);
+
+            // Vertical Buoyancy Float Sight-Tube & Bottom 45-Deg Water Passage into Reservoir
+            translate([r_out, 0, 5.8])
                 cylinder(h = pod_h + 6.0, d = gauge_tube_d, $fn = 36);
-            translate([r_out * 0.5, 0, 7.5])
+            translate([r_out * 0.5, 0, 10.5])
                 rotate([0, 90, 0])
                     rotate([0, 0, 45])
-                        cylinder(h = r_out + 4.0, d = 7.0, center = true, $fn = 4);
+                        cylinder(h = r_out + 4.0, d = 9.0, center = true, $fn = 4);
 
             // Underside 8x3 mm Magnet Pocket
             st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Sealed Hollow Archimedes Buoyancy Float Bobber & Starfleet Delta Mast
-        translate([float_cx + 12.0, 0, 0]) {
-            // Hollow sealed air-chamber float cylinder (45-deg conical vault inside = zero supports & watertight!)
+        // PART B: Positive-Buoyancy Open-Top Displacement Float Cup & Lightweight Indicator Mast
+        // Displaces 4.38 g of water while weighing only ~2.1 g in PLA -> 2.0x Archimedes buoyancy factor!
+        translate([float_cx, 0, 0]) {
             st_color(ST_BORG_GREEN)
                 difference() {
-                    cylinder(h = 18.0, d = gauge_tube_d - 2.4, $fn = 32);
-                    // Sealed internal air pocket is omitted so shell count stays 1; thin-wall cup displaces water float-up!
-                    translate([0, 0, -0.2])
-                        cylinder(h = 13.0, d1 = gauge_tube_d - 4.2, d2 = 2.0, $fn = 32);
+                    cylinder(h = 22.0, d = float_d, $fn = 36);
+                    up(1.2)
+                        cylinder(h = 22.0, d = float_d - 2.4, $fn = 36);
                 }
 
-            // Top Indicator Mast & LCARS Gold Tip
-            st_color(ST_LCARS_GOLD)
-                translate([0, 0, 17.8])
-                    cylinder(h = pod_h - 14.0, d = 3.2, $fn = 20);
+            // Internal Cross Web & Lightweight Indicator Mast rising from the float floor
+            st_color(ST_LCARS_GOLD) {
+                up(1.0)
+                    cylinder(h = 21.0, d = 3.2, $fn = 20);
+                up(21.8)
+                    cylinder(h = pod_h - 20.0, d = 2.6, $fn = 20);
+            }
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([r_out + (gauge_tube_d + 7.0) * 0.5 - 1.0, 0], [float_cx + 12.0 - (gauge_tube_d - 2.4) * 0.5 + 0.8, 0], 2.2, 1.0);
+            st_breakaway_sprue([r_out + (gauge_tube_d + 7.0) * 0.5 - 1.0, 0], [float_cx - float_d * 0.5 + 0.8, 0], 2.2, 1.0);
     }
 }
 

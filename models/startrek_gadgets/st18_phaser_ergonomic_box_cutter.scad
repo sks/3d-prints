@@ -10,61 +10,90 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Phaser Scraper Parameters] */
 // Overall phaser body length in mm
-phaser_length = 104.0;
+phaser_length = 104.0; // [72:2:146]
 // Scraper blade width in mm
-blade_width = 36.0;
+blade_width = 36.0; // [23.4:1.0:54.0]
 // Body height in mm
-body_h = 12.0;
+body_h = 12.0; // [7.2:0.5:19.2]
 
 module st18_phaser_ergonomic_box_cutter() {
-    difference() {
-        union() {
-            // 1. Starfleet Grey Swept Type-I Phaser Body + Chamfered 35-deg Scraper Wedge
-            st_color(ST_HULL_GREY)
-                hull() {
-                    translate([-12.0, 0, 0])
-                        linear_extrude(height = body_h)
-                            st_rounded_rect_2d(phaser_length - 28.0, blade_width, 10.0);
-                    // Front razor-sharp 0.6 mm first-layer scraper & package-tape edge on Z=0!
-                    translate([phaser_length * 0.5, 0, 0])
-                        linear_extrude(height = 0.8)
-                            st_rounded_rect_2d(4.0, blade_width - 4.0, 1.5);
-                }
+    wheel_pos = [14.0, 0];
+    wheel_print_pos = [14.0, blade_width * 0.5 + 14.0];
 
-            // 2. Matte Black Ribbed Grip Cowling
-            st_color(ST_HULL_DARK)
-                translate([-18.0, 0, body_h - 0.2])
-                    linear_extrude(height = 2.6, convexity = 8)
-                        st_rounded_rect_2d(54.0, blade_width - 8.0, 7.0);
+    union() {
+        // PART A: Type-I Phaser Body, 35-Deg Scraper Wedge, Snap Axle & Free-Flexing Clicker Pawl
+        difference() {
+            union() {
+                // 1. Starfleet Grey Swept Type-I Phaser Body + Chamfered 35-deg Scraper Wedge
+                st_color(ST_HULL_GREY)
+                    hull() {
+                        translate([-12.0, 0, 0])
+                            linear_extrude(height = body_h)
+                                st_rounded_rect_2d(phaser_length - 28.0, blade_width, 10.0);
+                        // Front razor-sharp 0.8 mm first-layer scraper & package-tape edge on Z=0!
+                        translate([phaser_length * 0.5, 0, 0])
+                            linear_extrude(height = 0.8)
+                                st_rounded_rect_2d(4.0, blade_width - 4.0, 1.5);
+                    }
 
-            // 3. Operations Amber Emitter Nozzle & Clicky Power-Level Thumb Wheel
-            st_color(ST_LCARS_AMBER) {
-                translate([14.0, 0, body_h - 0.2])
-                    linear_extrude(height = 2.4, convexity = 8)
-                        st_ratchet_wheel_2d(8.0, 12, 0.9);
+                // 2. Matte Black Ribbed Grip Cowling (notched around the pawl & thumb-wheel bay at x = 1.2..10.0!)
+                st_color(ST_HULL_DARK)
+                    translate([-18.0, 0, body_h - 0.2])
+                        linear_extrude(height = 2.6, convexity = 8)
+                            difference() {
+                                st_rounded_rect_2d(54.0, blade_width - 8.0, 7.0);
+                                translate([23.5, 0])
+                                    st_rounded_rect_2d(9.0, 10.0, 2.0);
+                            }
 
-                // Compliant clicker pawl engaging the thumb wheel
-                translate([1.5, 0, body_h - 0.2])
-                    linear_extrude(height = 2.4)
-                        st_click_pawl_2d(4.5, 1.8, 1.0, 0.0);
+                // 3. Operations Amber Thumb-Wheel Snap Axle
+                st_color(ST_LCARS_AMBER)
+                    translate([wheel_pos[0], wheel_pos[1], 0])
+                        st_rotary_axle_post(body_h - 0.2, 3.8, 4.8, 4.8, 0.2);
+
+                // 4. LCARS Gold Power Bar Sight
+                st_color(ST_LCARS_GOLD)
+                    for (bx = [-34 : 7 : -6])
+                        translate([bx, 0, body_h + 2.2])
+                            linear_extrude(height = 1.2)
+                                st_lcars_pill_2d(4.2, 14.0);
             }
 
-            // 4. LCARS Gold Power Bar Sight
-            st_color(ST_LCARS_GOLD)
-                for (bx = [-34 : 7 : -6])
-                    translate([bx, 0, body_h + 2.2])
-                        linear_extrude(height = 1.2)
-                            st_lcars_pill_2d(4.2, 14.0);
+            // Rear Lanyard / Carabiner Loop Bore
+            translate([-phaser_length * 0.5 + 11.0, 0, -0.5])
+                cylinder(h = body_h + 5.0, d = 6.0, $fn = 28);
+
+            // 2x Underside 8x3 mm Magnet Pockets for sticking to 3D printer enclosure or fridge
+            for (mx = [-26.0, 4.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // Rear Lanyard / Carabiner Loop Bore
-        translate([-phaser_length * 0.5 + 11.0, 0, -0.5])
-            cylinder(h = body_h + 5.0, d = 6.0, $fn = 28);
+        // Cantilevered Clicker Pawl anchored to the black grip cowling at x = 0.0 (engages the 12-tooth thumb wheel!)
+        st_color(ST_LCARS_AMBER)
+            up(body_h - 0.2)
+                linear_extrude(height = 2.6)
+                    st_click_pawl_2d(5.6, 1.6, 0.95, 0.0);
 
-        // 2x Underside 8x3 mm Magnet Pockets for sticking to 3D printer enclosure or fridge
-        for (mx = [-26.0, 4.0])
-            translate([mx, 0, 0])
-                st_mag_pocket_bottom(8.28, 3.2);
+        // PART B: Separate Clicky 12-Tooth Power-Setting Thumb Wheel (snaps onto top axle!)
+        translate([wheel_print_pos[0], wheel_print_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_AMBER)
+                        linear_extrude(height = 3.4, convexity = 8)
+                            st_ratchet_wheel_2d(7.8, 12, 0.9);
+                    st_color(ST_LCARS_GOLD)
+                        up(3.2)
+                            cylinder(h = 1.2, r = 6.2, $fn = 32);
+                }
+                translate([0, 0, -0.5])
+                    cylinder(h = 6.0, r = 4.02, $fn = 32);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([wheel_pos[0], blade_width * 0.5 - 2.0], [wheel_print_pos[0], wheel_print_pos[1] - 7.5], 2.2, 1.0);
     }
 }
 

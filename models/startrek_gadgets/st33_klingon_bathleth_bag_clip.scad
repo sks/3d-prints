@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Bat'leth Bag Clip Parameters] */
 // Overall Bat'leth tip-to-tip span in mm
-bathleth_span = 122.0;
+bathleth_span = 122.0; // [86:2:170]
 // Sealing channel slot length in mm
-seal_slot_len = 74.0;
+seal_slot_len = 74.0; // [52:2:104]
 // Extruded clip thickness in mm
-clip_h = 10.0;
+clip_h = 10.0; // [6.0:0.5:16.0]
 
 module st33_klingon_bathleth_bag_clip() {
     difference() {
@@ -28,8 +28,8 @@ module st33_klingon_bathleth_bag_clip() {
                             translate([0, 14.0]) circle(d = 28.0, $fn = 48);
                             translate([ bathleth_span * 0.5 - 8.0, -6.0]) circle(d = 12.0, $fn = 28);
                         }
-                        // Crescent lower arch cutout
-                        translate([0, -56.0])
+                        // Crescent lower arch cutout (leaves a strong 4.2 mm compliant lower pinch beam below y = -1.5!)
+                        translate([0, -57.5])
                             circle(r = 52.0, $fn = 72);
                         // 3 Traditional Bat'leth Handhold Cutouts along top spine
                         for (hx = [-24.0, 0.0, 24.0])
@@ -46,20 +46,32 @@ module st33_klingon_bathleth_bag_clip() {
 
             // 3. LCARS Gold Klingon Trefoil Crest Medallion at center
             st_color(ST_LCARS_GOLD)
-                translate([0, 2.0, clip_h - 0.2])
+                translate([0, 3.0, clip_h - 0.2])
                     linear_extrude(height = 2.0)
-                        st_klingon_trefoil_2d(9.5);
+                        st_klingon_trefoil_2d(8.5);
         }
 
-        // Compliant Pinch-Wave Bag Sealing Slot (undulating 1.3 mm slit grips bag tightly!)
-        translate([0, -1.5, -0.5])
-            linear_extrude(height = clip_h + 4.0, convexity = 8)
+        // Compliant Undulating Pinch-Wave Bag Sealing Slot + Open Flared Lead-In V-Mouth at Right Edge!
+        translate([0, -1.2, -0.5])
+            linear_extrude(height = clip_h + 4.0, convexity = 10)
                 union() {
-                    st_lcars_pill_2d(seal_slot_len, 1.35);
-                    // Lead-in V-mouth at right end of slot for sliding bag in
-                    translate([seal_slot_len * 0.5 + 6.0, -3.5])
-                        rotate([0, 0, -25])
-                            st_lcars_pill_2d(18.0, 2.2);
+                    // Undulating wave channel formed by hulling alternating wave crests
+                    for (wx = [-34 : 8 : 26]) {
+                        wy1 = ((wx / 8) % 2 == 0) ? 0.55 : -0.55;
+                        wy2 = (((wx + 8) / 8) % 2 == 0) ? 0.55 : -0.55;
+                        hull() {
+                            translate([wx, wy1]) circle(d = 1.35, $fn = 16);
+                            translate([wx + 8, wy2]) circle(d = 1.35, $fn = 16);
+                        }
+                    }
+                    // Left end turnaround loop for elastic compliance
+                    translate([-35.0, 0])
+                        circle(d = 2.8, $fn = 20);
+                    // Open flared lead-in V-mouth cutting completely through the lower-right blade edge!
+                    hull() {
+                        translate([34.0, -0.55]) circle(d = 1.6, $fn = 16);
+                        translate([46.0, -12.5]) circle(d = 5.5, $fn = 20);
+                    }
                 }
 
         // 2x Underside 6x2 mm Neodymium Magnet Pockets to park on the refrigerator!

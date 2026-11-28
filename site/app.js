@@ -30,6 +30,9 @@ const state = {
   activeModel: null,
   activeVariant: null,
   activeTab: "viewer",
+  activeCategory: "all",
+  filteredModels: [],
+  sidebarOpen: false,
   activeMaterial: "gold",
   isOrtho: false,
   modelBounds: { size: new THREE.Vector3(80, 80, 80), maxDim: 100, heightY: 80 },
@@ -57,6 +60,16 @@ const dom = {
   headerStats: document.getElementById("headerStats"),
   repoLink: document.getElementById("repoLink"),
   localStlInput: document.getElementById("localStlInput"),
+  mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+  mobileMenuCount: document.getElementById("mobileMenuCount"),
+  sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+  catalogSidebar: document.getElementById("catalogSidebar"),
+  closeSidebarBtn: document.getElementById("closeSidebarBtn"),
+  categoryFilterBar: document.getElementById("categoryFilterBar"),
+  prevModelBtn: document.getElementById("prevModelBtn"),
+  nextModelBtn: document.getElementById("nextModelBtn"),
+  mobileModelSelect: document.getElementById("mobileModelSelect"),
+  mobileBrowseDrawerBtn: document.getElementById("mobileBrowseDrawerBtn"),
   modelCountBadge: document.getElementById("modelCountBadge"),
   modelSearch: document.getElementById("modelSearch"),
   modelList: document.getElementById("modelList"),
@@ -535,9 +548,72 @@ function renderHudSpecs(metrics, validation = null, isAssembly = false) {
   `;
 }
 
+function getModelCategory(model) {
+  const sp = (model?.source_path || "").toLowerCase();
+  if (sp.includes("engineering_room_decor/")) return "decor";
+  if (sp.includes("startrek_gadgets/")) return "gadgets";
+  return "featured";
+}
+
+function setMobileSidebarOpen(open) {
+  state.sidebarOpen = Boolean(open);
+  if (dom.catalogSidebar) {
+    dom.catalogSidebar.classList.toggle("is-open", state.sidebarOpen);
+  }
+  if (dom.sidebarBackdrop) {
+    dom.sidebarBackdrop.classList.toggle("hidden", !state.sidebarOpen);
+  }
+  if (dom.mobileMenuBtn) {
+    dom.mobileMenuBtn.setAttribute("aria-expanded", String(state.sidebarOpen));
+  }
+  document.body.classList.toggle("drawer-open", state.sidebarOpen);
+}
+
+function populateMobileModelSelect() {
+  if (!dom.mobileModelSelect || !state.catalog?.models) return;
+  const groups = {
+    featured: { label: "✦ Featured Generators & Boxes", items: [] },
+    decor: { label: "🛠 Engineering Room Decor (35)", items: [] },
+    gadgets: { label: "🖖 Star Trek Everyday Gadgets (50)", items: [] },
+  };
+  for (const m of state.catalog.models) {
+    const cat = getModelCategory(m);
+    groups[cat].items.push(m);
+  }
+
+  let html = "";
+  for (const group of Object.values(groups)) {
+    if (!group.items.length) continue;
+    html += `<optgroup label="${escapeHtml(group.label)}">`;
+    for (const m of group.items) {
+      const sel = state.activeModel?.id === m.id ? " selected" : "";
+      html += `<option value="${escapeHtml(m.id)}"${sel}>${escapeHtml(m.title)}</option>`;
+    }
+    html += `</optgroup>`;
+  }
+  dom.mobileModelSelect.innerHTML = html;
+  if (state.activeModel) {
+    dom.mobileModelSelect.value = state.activeModel.id;
+  }
+  if (dom.mobileMenuCount) {
+    dom.mobileMenuCount.textContent = `Models (${state.catalog.models.length})`;
+  }
+}
+
+function stepAdjacentModel(delta) {
+  const list = state.filteredModels?.length ? state.filteredModels : state.catalog?.models || [];
+  if (!list.length) return;
+  const curIdx = list.findIndex((m) => m.id === state.activeModel?.id);
+  const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+  selectModel(list[nextIdx]);
+}
+
 function renderSidebar(filterText = "") {
   const q = filterText.trim().toLowerCase();
   const models = state.catalog.models.filter((m) => {
+    if (state.activeCategory !== "all" && getModelCategory(m) !== state.activeCategory) {
+      return false;
+    }
     if (!q) return true;
     return (
       m.title.toLowerCase().includes(q) ||
@@ -546,6 +622,7 @@ function renderSidebar(filterText = "") {
     );
   });
 
+  state.filteredModels = models;
   dom.modelCountBadge.textContent = String(models.length);
   dom.modelList.innerHTML = models
     .map((m) => {
@@ -575,7 +652,13 @@ function renderSidebar(filterText = "") {
   dom.modelList.querySelectorAll(".model-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const model = state.catalog.models.find((x) => x.id === btn.dataset.modelId);
-      if (model) selectModel(model);
+      if (model) {
+        selectModel(model);
+        setMobileSidebarOpen(false);
+        if (window.innerWidth <= 960) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
     });
   });
 }
@@ -585,6 +668,9 @@ function selectModel(model, preferredVariantId = null) {
   const variant =
     model.variants.find((v) => v.id === preferredVariantId) || model.variants[0] || null;
   renderSidebar(dom.modelSearch.value);
+  if (dom.mobileModelSelect) {
+    dom.mobileModelSelect.value = model.id;
+  }
 
   dom.activeModelTitle.textContent = model.title;
   dom.activeModelPath.textContent = model.source_path;

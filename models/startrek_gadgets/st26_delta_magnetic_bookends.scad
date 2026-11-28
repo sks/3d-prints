@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Bookend Dimensions] */
 // Overall bookend height/length on print bed in mm
-bookend_height = 108.0;
+bookend_height = 108.0; // [76:2:152]
 // Width in mm
-bookend_width = 74.0;
+bookend_width = 74.0; // [52:2:104]
 // Base tongue depth sliding under the books in mm
-tongue_depth = 56.0;
+tongue_depth = 56.0; // [40:2:78]
 
 module st26_delta_magnetic_bookends() {
     wall_t = 7.5;
@@ -27,17 +27,24 @@ module st26_delta_magnetic_bookends() {
                 linear_extrude(height = wall_t, convexity = 8)
                     st_rounded_rect_2d(bookend_width, bookend_height, 8.0);
 
-                // Bottom book-weight tongue rising in +Z on the print bed
-                translate([0, -bookend_height * 0.5 + 4.0, 0])
+                // Sleek 4.2 mm under-book weight tongue rising in +Z on the print bed (no bulky gussets blocking books!)
+                translate([0, -bookend_height * 0.5 + 2.1, 0])
                     linear_extrude(height = tongue_depth, convexity = 6)
-                        st_rounded_rect_2d(bookend_width, 8.0, 3.0);
+                        st_rounded_rect_2d(bookend_width, 4.2, 1.8);
 
-                // Dual 45-deg self-supporting gusset ribs tying tongue to backplate
-                for (gx = [-24.0, 24.0])
-                    translate([gx, -bookend_height * 0.5 + 7.5, wall_t - 0.5])
-                        rotate([0, -90, 0])
-                            linear_extrude(height = 6.0, center = true)
-                                polygon([[0, 0], [28.0, 0], [0, 28.0]]);
+                // Compact 4.5 mm 45-deg root chamfer fillet across the inner corner so books sit flush against the backplate
+                translate([0, -bookend_height * 0.5 + 4.0, wall_t - 0.2])
+                    rotate([0, -90, 0])
+                        linear_extrude(height = bookend_width - 8.0, center = true)
+                            polygon([[0, 0], [4.5, 0], [0, 4.5]]);
+
+                // Flush perimeter book-support arch rim (z = 0..13.2 mm) so books rest flat without catching on the Delta
+                translate([0, 2.0, wall_t - 0.2])
+                    linear_extrude(height = 5.6, convexity = 8)
+                        difference() {
+                            st_rounded_rect_2d(bookend_width, bookend_height - 4.0, 8.0);
+                            st_rounded_rect_2d(bookend_width - 9.0, bookend_height - 12.0, 5.0);
+                        }
             }
 
             // 2. LCARS Gold Orbital Swoosh Ring
@@ -45,15 +52,15 @@ module st26_delta_magnetic_bookends() {
                 translate([0, 4.0, wall_t - 0.2])
                     linear_extrude(height = 2.6, convexity = 8)
                         difference() {
-                            scale([1.2, 0.85]) circle(d = 54.0, $fn = 64);
-                            scale([1.2, 0.85]) circle(d = 42.0, $fn = 64);
+                            scale([1.1, 0.82]) circle(d = 52.0, $fn = 64);
+                            scale([1.1, 0.82]) circle(d = 40.0, $fn = 64);
                         }
 
             // 3. Starfleet Silver Monumental Delta Insignia
             st_color(ST_STAR_SILVER)
                 translate([0, 8.0, wall_t + 2.2])
-                    linear_extrude(height = 3.6, convexity = 8)
-                        st_delta_2d(48.0, 68.0, 1.6);
+                    linear_extrude(height = 3.2, convexity = 8)
+                        st_delta_2d(44.0, 64.0, 1.5);
         }
 
         // 2x Underside 8x3 mm Magnet Pockets so two bookends snap back-to-back as a desk statue!

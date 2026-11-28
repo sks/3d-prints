@@ -10,16 +10,21 @@ include <../../lib/startrek_lcars.scad>
 
 /* [PADD Stand Dimensions] */
 // Overall PADD dock width in mm
-padd_width = 116.0;
+padd_width = 116.0; // [82:2:162]
 // Overall PADD dock depth in mm
-padd_depth = 84.0;
+padd_depth = 84.0; // [58:2:118]
 // Tablet slot width in mm (fits tablets/phones with cases)
-tablet_slot_t = 13.5;
+tablet_slot_t = 13.5; // [8.1:0.5:21.6]
 // Stylus / Apple Pencil diameter in mm
-stylus_d = 9.6;
+stylus_d = 9.6; // [5.8:0.5:15.4]
 
 module st04_padd_desk_organizer() {
-    base_h = 5.4;
+    base_h = 6.2;
+    bumper_y = -13.0;
+    bumper_d = 7.0;
+    // Place backrest so the open slot between bumper back face and backrest front face equals tablet_slot_t
+    backrest_d = 24.0;
+    backrest_y = (bumper_y + bumper_d * 0.5) + tablet_slot_t + backrest_d * 0.5;
 
     difference() {
         union() {
@@ -29,24 +34,29 @@ module st04_padd_desk_organizer() {
                     st_rounded_rect_2d(padd_width, padd_depth, 10.0);
 
                 // Heavy counterbalanced tablet support backrest (self-supporting 45-deg chamfers)
-                translate([6.0, 10.0, base_h - 0.2])
+                translate([6.0, backrest_y, base_h - 0.2])
                     hull() {
                         linear_extrude(height = 2.0)
-                            st_rounded_rect_2d(padd_width - 24.0, 34.0, 5.0);
-                        translate([0, 6.0, 22.0])
+                            st_rounded_rect_2d(padd_width - 24.0, backrest_d, 5.0);
+                        translate([0, 5.0, 28.0])
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(padd_width - 30.0, 14.0, 4.0);
+                                st_rounded_rect_2d(padd_width - 28.0, 12.0, 4.0);
                     }
 
-                // Front tablet retaining bumper bar
-                translate([6.0, -10.0, base_h - 0.2])
-                    linear_extrude(height = 8.0, convexity = 6)
-                        st_rounded_rect_2d(padd_width - 24.0, 7.5, 3.0);
+                // Front tablet retaining bumper bar (leaves a clean 13.5 mm tablet slot!)
+                translate([6.0, bumper_y, base_h - 0.2])
+                    linear_extrude(height = 9.5, convexity = 6)
+                        st_rounded_rect_2d(padd_width - 24.0, bumper_d, 3.0);
+
+                // Raised front stylus cradle bolster so the stylus trough is deep and clears underside magnets
+                translate([8.0, -padd_depth * 0.5 + 10.0, base_h - 0.2])
+                    linear_extrude(height = 4.2, convexity = 6)
+                        st_rounded_rect_2d(padd_width - 30.0, 14.0, 3.5);
             }
 
             // 2. LCARS Amber Swept Corner Elbow Frame
             st_color(ST_LCARS_AMBER)
-                translate([0, 0, base_h - 0.2])
+                up(base_h - 0.2)
                     linear_extrude(height = 2.4, convexity = 8)
                         st_lcars_elbow_2d(padd_width - 4.0, padd_depth - 4.0, 18.0, 12.0, 8.0, 4.0);
 
@@ -59,18 +69,18 @@ module st04_padd_desk_organizer() {
         }
 
         // Front Magnetic Stylus / Apple Pencil Cradle Trough
-        translate([8.0, -padd_depth * 0.5 + 8.0, base_h + 2.4])
+        translate([8.0, -padd_depth * 0.5 + 10.0, base_h + 4.8])
             rotate([0, 90, 0])
                 cylinder(h = padd_width - 36.0, d = stylus_d, center = true, $fn = 32);
 
-        // Central Charging Cable Pass-Through Slot
-        translate([6.0, -10.0, base_h + 1.5])
-            linear_extrude(height = 10.0)
+        // Central Charging Cable Pass-Through Slot in Front Bumper
+        translate([6.0, bumper_y, base_h + 1.5])
+            linear_extrude(height = 12.0)
                 square([18.0, 12.0], center = true);
 
-        // 3x Underside 8x3 mm Magnet Pockets directly below stylus trough & base
-        for (mx = [-24.0, 8.0, 38.0])
-            translate([mx, -padd_depth * 0.5 + 10.0, 0])
+        // 3x Underside 8x3 mm Magnet Pockets positioned under the thick base & backrest
+        for (mx = [-26.0, 6.0, 38.0])
+            translate([mx, -20.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
 }

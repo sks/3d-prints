@@ -31,10 +31,11 @@ jobs:
       SITE_OUT_DIR: build/site
 
     steps:
-      - name: Checkout repository (with commit history for latest-model sorting)
+      - name: Checkout repository (with commit history and BOSL2 submodule)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - name: Pull OpenSCAD CLI container image
         run: docker pull "${OPENSCAD_IMAGE}"

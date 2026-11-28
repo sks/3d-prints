@@ -10,44 +10,55 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Webcam Slider Dimensions] */
 // Frame length in mm
-frame_length = 64.0;
+frame_length = 64.0; // [44:2:90]
 // Frame height/width in mm
-frame_width = 28.0;
+frame_width = 28.0; // [18.2:1.0:42.0]
 // Camera lens aperture diameter in mm
-lens_aperture_d = 12.0;
+lens_aperture_d = 12.0; // [7.2:0.5:19.2]
 
 module st28_vulcan_idic_webcam_slider() {
-    base_h = 3.2;
+    base_h = 4.6;
+    rail_h = 2.4;
     shutter_y = frame_width * 0.5 + 18.0;
 
     union() {
-        // PART A: Vulcan IDIC Circle Frame with Bistable Click-Detent Track
+        // PART A: Vulcan IDIC Circle Frame with Captive 45-Deg Dovetail Track & Monitor-Top Hook
         difference() {
             union() {
-                st_color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK) {
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(frame_length, frame_width, 6.0);
+
+                    // Monitor-top bezel rest lip at upper-left rear edge so it hooks onto a laptop or monitor screen!
+                    translate([-16.0, frame_width * 0.5 - 2.2, 0])
+                        linear_extrude(height = base_h + 5.5, convexity = 6)
+                            st_rounded_rect_2d(20.0, 4.4, 1.8);
+                }
 
                 // LCARS Gold Vulcan IDIC Circle Medallion around Camera Aperture
                 st_color(ST_LCARS_GOLD)
                     translate([-10.0, 0, base_h - 0.2])
-                        linear_extrude(height = 2.0, convexity = 6)
+                        linear_extrude(height = 0.8, convexity = 6)
                             difference() {
-                                circle(d = 22.0, $fn = 48);
-                                circle(d = lens_aperture_d + 2.0, $fn = 40);
+                                circle(d = 21.0, $fn = 48);
+                                circle(d = lens_aperture_d + 1.6, $fn = 40);
                             }
 
-                // Upper & Lower Guide Rails with Open/Closed Click Detent Nubs
+                // Upper & Lower Captive 45-Deg Dovetail Guide Rails with Open/Closed Click Detent Nubs
                 st_color(ST_SCI_BLUE)
                     for (sy = [-1, 1])
-                        translate([4.0, sy * (frame_width * 0.5 - 3.2), base_h - 0.2])
-                            linear_extrude(height = 2.2)
-                                union() {
-                                    st_lcars_pill_2d(46.0, 4.2);
-                                    for (dx = [-14.0, 10.0])
-                                        translate([dx, -sy * 2.2])
-                                            circle(r = 1.0, $fn = 16);
-                                }
+                        translate([4.0, sy * (frame_width * 0.5 - 3.0), base_h - 0.2]) {
+                            hull() {
+                                linear_extrude(height = 0.2)
+                                    st_lcars_pill_2d(46.0, 4.0);
+                                translate([0, -sy * 0.7, rail_h])
+                                    linear_extrude(height = 0.2)
+                                        st_lcars_pill_2d(46.0, 5.4);
+                            }
+                            for (dx = [-14.0, 10.0])
+                                translate([dx, -sy * 2.2, 0])
+                                    cylinder(h = rail_h + 0.2, r = 0.9, $fn = 16);
+                        }
             }
 
             // Webcam Lens Through-Hole Aperture
@@ -59,27 +70,33 @@ module st28_vulcan_idic_webcam_slider() {
                 st_mag_pocket_bottom(6.28, 2.2);
         }
 
-        // PART B: Sliding Vulcan IDIC Triangle Shutter with Compliant Flexure Slots
+        // PART B: Sliding Vulcan IDIC Triangle Dovetail Shutter with Compliant Flexure Slots
         translate([4.0, shutter_y, 0]) {
             st_color(ST_STAR_SILVER)
-                linear_extrude(height = 2.2, convexity = 8)
-                    difference() {
-                        st_rounded_rect_2d(22.0, frame_width - 11.4, 3.0);
-                        for (sy = [-1, 1])
-                            translate([0, sy * ((frame_width - 11.4) * 0.5 - 2.4)])
-                                st_lcars_pill_2d(12.0, 1.3);
+                difference() {
+                    hull() {
+                        linear_extrude(height = 0.3)
+                            st_rounded_rect_2d(22.0, frame_width - 10.8, 3.0);
+                        up(1.9)
+                            linear_extrude(height = 0.3)
+                                st_rounded_rect_2d(22.0, frame_width - 12.8, 3.0);
                     }
+                    for (sy = [-1, 1])
+                        translate([0, sy * ((frame_width - 11.4) * 0.5 - 2.4), -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(12.0, 1.3);
+                }
 
             // Sculpted Vulcan IDIC Triangle & Gem on Shutter Face
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 2.0])
+                up(2.0)
                     linear_extrude(height = 1.6)
                         st_vulcan_idic_2d(8.0);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([4.0, frame_width * 0.5 - 1.0], [4.0, shutter_y - (frame_width - 11.4) * 0.5 + 1.0], 2.2, 0.9);
+            st_breakaway_sprue([4.0, frame_width * 0.5 - 1.0], [4.0, shutter_y - (frame_width - 10.8) * 0.5 + 1.0], 2.2, 0.9);
     }
 }
 

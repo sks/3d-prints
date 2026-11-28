@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Isolinear Matrix Parameters] */
 // Tray width in mm
-matrix_width = 96.0;
+matrix_width = 96.0; // [68:2:134]
 // Tray depth in mm
-matrix_depth = 56.0;
+matrix_depth = 56.0; // [40:2:78]
 // Tray height in mm
-matrix_height = 14.0;
+matrix_height = 14.0; // [8.4:0.5:22.4]
 
 module st11_isolinear_sd_usb_vault() {
     difference() {
@@ -38,20 +38,31 @@ module st11_isolinear_sd_usb_vault() {
                             st_lcars_pill_2d(5.0, 34.0);
         }
 
-        // 4 Full-Size SD Card Slots (25.0 x 2.6 mm) with compliant side pinch ribs
-        for (sx = [-25.5, -8.5, 8.5, 25.5])
-            translate([sx, 5.0, 3.0])
+        // 4 Full-Size SD Card Slots (2.6 x 25.0 mm) + 4 Paired MicroSD Card Slots (1.6 x 11.8 mm)
+        for (sx = [-25.5, -8.5, 8.5, 25.5]) {
+            // Full-size SD card slot (standard SD card is 24.0 x 2.1 mm)
+            translate([sx - 2.4, 4.5, 3.2])
                 linear_extrude(height = matrix_height + 3.0)
-                    st_rounded_rect_2d(12.8, 25.0, 1.0);
-
-        // 4 USB-C Dongle / MicroSD Slots along front row (12.8 x 2.8 mm)
-        for (ux = [-25.5, -8.5, 8.5, 25.5])
-            translate([ux, -16.5, 4.0])
+                    st_rounded_rect_2d(2.65, 25.0, 0.6);
+            // Paired MicroSD card slot (standard MicroSD card is 11.0 x 1.0 mm)
+            translate([sx + 3.0, 4.5, 5.2])
                 linear_extrude(height = matrix_height + 3.0)
-                    st_rounded_rect_2d(10.0, 4.8, 1.2);
+                    st_rounded_rect_2d(1.65, 11.8, 0.5);
+        }
 
-        // 2x Underside 8x3 mm Neodymium Magnet Pockets for modular ganging / steel desk
-        for (mx = [-30.0, 30.0])
+        // Front Row: 2x USB-A Flash Drive Sockets (12.6 x 5.0 mm) + 2x USB-C Dongle Sockets (9.0 x 3.1 mm)
+        for (ux = [-25.5, -8.5])
+            translate([ux, -17.5, 3.5])
+                linear_extrude(height = matrix_height + 3.0)
+                    st_rounded_rect_2d(12.6, 5.0, 0.9);
+
+        for (ux = [8.5, 25.5])
+            translate([ux, -17.5, 4.5])
+                linear_extrude(height = matrix_height + 3.0)
+                    st_rounded_rect_2d(9.0, 3.1, 0.8);
+
+        // 2x Underside 8x3 mm Neodymium Magnet Pockets under the solid outer guide rails
+        for (mx = [-34.0, 34.0])
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }

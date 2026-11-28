@@ -10,14 +10,14 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Eyeglass Stand Dimensions] */
 // Valet base width in mm
-stand_w = 84.0;
+stand_w = 84.0; // [58:2:118]
 // Valet base depth in mm
-stand_d = 68.0;
+stand_d = 68.0; // [48:2:96]
 // Nose-bridge delta spire height in mm
-spire_h = 54.0;
+spire_h = 54.0; // [38:2:76]
 
 module st30_Ready_Room_eyeglass_stand() {
-    base_h = 8.0;
+    base_h = 8.8;
 
     difference() {
         union() {
@@ -28,7 +28,7 @@ module st30_Ready_Room_eyeglass_stand() {
 
             // 2. LCARS Gold Valet Rim & Temple-Arm Rest Bar
             st_color(ST_LCARS_GOLD) {
-                translate([0, 0, base_h - 0.2])
+                up(base_h - 0.2)
                     linear_extrude(height = 2.4, convexity = 8)
                         difference() {
                             st_rounded_rect_2d(stand_w - 3.0, stand_d - 3.0, 10.5);
@@ -48,16 +48,17 @@ module st30_Ready_Room_eyeglass_stand() {
                         st_delta_2d(26.0, 32.0, 1.5);
         }
 
-        // Shallow Accessory Valet Wells (Left & Right of Spire)
+        // Shallow Accessory Valet Wells (starts at z = 6.0 mm -> solid floor above underside magnets!)
         for (sx = [-24.0, 24.0])
-            translate([sx, -4.0, 3.6])
+            translate([sx, -4.0, 6.0])
                 linear_extrude(height = base_h + 2.0)
                     st_lcars_pill_2d(20.0, 42.0);
 
-        // Smooth Nose-Pad Saddle Notch near top of Delta Spire
+        // Self-Supporting 45-Deg V-Saddle Nose-Pad Notch near top of Delta Spire (zero overhang!)
         translate([0, -14.0, base_h + spire_h - 10.0])
             rotate([0, 90, 0])
-                cylinder(h = 24.0, d = 9.0, center = true, $fn = 28);
+                rotate([0, 0, 45])
+                    cylinder(h = 24.0, d = 10.0, center = true, $fn = 4);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets
         for (mx = [-24.0, 24.0])

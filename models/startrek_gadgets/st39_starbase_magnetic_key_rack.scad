@@ -10,14 +10,14 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Spacedock Key Rack Parameters] */
 // Backplate length in mm
-rack_length = 134.0;
+rack_length = 134.0; // [94:2:188]
 // Backplate height in mm
-rack_height = 66.0;
+rack_height = 66.0; // [46:2:92]
 // Number of key docking hooks
-hook_count = 4;
+hook_count = 4; // [2:1:8]
 
 module st39_starbase_magnetic_key_rack() {
-    base_h = 5.4;
+    base_h = 6.2;
     hook_xs = [-45.0, -15.0, 15.0, 45.0];
 
     difference() {
@@ -62,9 +62,21 @@ module st39_starbase_magnetic_key_rack() {
         }
 
         // 2 Countersunk Wall-Screw Keyholes (for drywall mounting in addition to magnets)
-        for (sx = [-52.0, 52.0])
-            translate([sx, -16.0, -0.5])
-                cylinder(h = base_h + 2.0, d = 4.5, $fn = 24);
+        for (sx = [-54.0, 54.0])
+            translate([sx, -16.0, 0]) {
+                // Through keyhole slot (8.2 mm screw-head entry + 4.5 mm upper locking shank slot)
+                translate([0, 0, -0.5])
+                    linear_extrude(height = base_h + 2.0)
+                        union() {
+                            circle(d = 8.2, $fn = 24);
+                            translate([0, 3.5])
+                                st_lcars_pill_2d(4.5, 7.0);
+                        }
+                // Underside screw-head recess groove along the keyhole slide
+                translate([0, 2.0, -0.2])
+                    linear_extrude(height = 2.4)
+                        st_lcars_pill_2d(8.4, 8.0);
+            }
 
         // 4x Underside 8x3 mm Neodymium Magnet Pockets (sticks directly to metal front doors or fridges!)
         for (mx = hook_xs)

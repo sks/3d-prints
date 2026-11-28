@@ -10,9 +10,9 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Console Clicker Parameters] */
 // Overall LCARS console width in mm
-console_w = 72.0;
+console_w = 72.0; // [50:2:100]
 // Overall LCARS console depth in mm
-console_d = 48.0;
+console_d = 48.0; // [34:2:68]
 // Include Cherry MX mechanical switch socket in right button
 cherry_mx_socket = true;
 
@@ -28,26 +28,30 @@ module st09_hailing_frequency_mute_button() {
 
             // 2. LCARS Gold Swept Frame Border
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, base_h - 0.2])
+                up(base_h - 0.2)
                     linear_extrude(height = 2.0, convexity = 8)
                         difference() {
                             st_rounded_rect_2d(console_w - 3.0, console_d - 3.0, 7.5);
                             st_rounded_rect_2d(console_w - 11.0, console_d - 11.0, 4.5);
                         }
 
-            // 3. Command Red Compliant Click-Button (Left) with S-Flexure Suspension
+            // 3. Command Red Compliant Click-Button (Left) with S-Flexure Suspension & Compliant Detent Spring
             st_color(ST_CMD_RED)
                 translate([-13.0, 0, 0])
                     linear_extrude(height = base_h + 3.2, convexity = 8)
-                        union() {
-                            st_lcars_pill_2d(18.0, 13.0);
-                            // Vertical bridge tying pill button to upper & lower S-springs
-                            square([4.2, 21.6], center = true);
-                            // Dual compliant S-springs tying button to outer console wall
-                            translate([0, 10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
-                            translate([0, -10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
-                            // Tactile clicker tooth on left edge
-                            translate([-9.5, 0]) circle(r = 1.2, $fn = 16);
+                        difference() {
+                            union() {
+                                st_lcars_pill_2d(18.0, 13.0);
+                                // Vertical bridge tying pill button to upper & lower S-springs
+                                square([4.2, 21.6], center = true);
+                                // Dual compliant S-springs tying button to outer console wall
+                                translate([0, 10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
+                                translate([0, -10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
+                                // Tactile clicker tooth on left edge (clicks past housing detent tooth when toggled in Y!)
+                                translate([-9.2, 0]) circle(r = 1.15, $fn = 16);
+                            }
+                            // Internal flexure relief slit behind the left click tooth
+                            translate([-6.8, 0]) st_lcars_pill_2d(1.3, 8.2);
                         }
 
             // 4. Operations Amber Status / MX Switch Pod (Right)
@@ -57,7 +61,7 @@ module st09_hailing_frequency_mute_button() {
                         st_rounded_rect_2d(22.0, 24.0, 4.0);
         }
 
-        // Flexure cutout window around the Command Red compliant button
+        // Flexure cutout window around the Command Red compliant button (leaves mating detent tooth at [-11.0, 0]!)
         translate([-13.0, 0, -0.5])
             linear_extrude(height = base_h + 5.0, convexity = 8)
                 difference() {
@@ -66,7 +70,9 @@ module st09_hailing_frequency_mute_button() {
                     square([4.2, 21.6], center = true);
                     translate([0, 10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
                     translate([0, -10.5]) st_s_spring_2d(24.0, 2.0, 1.6);
-                    translate([-9.5, 0]) circle(r = 1.2, $fn = 16);
+                    translate([-9.2, 0]) circle(r = 1.15, $fn = 16);
+                    // Mating stationary detent tooth on the console housing wall at x = -11.0
+                    translate([-11.0, 0]) circle(r = 1.15, $fn = 16);
                 }
 
         // Standard 14.0 x 14.0 mm Cherry MX Mechanical Switch Socket on Right Pod

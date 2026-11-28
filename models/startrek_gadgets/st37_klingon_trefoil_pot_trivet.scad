@@ -10,9 +10,9 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Klingon Trivet Parameters] */
 // Outer trivet ring diameter in mm
-trivet_d = 136.0;
+trivet_d = 136.0; // [96:2:190]
 // Total trivet thickness in mm
-trivet_h = 10.0;
+trivet_h = 10.0; // [6.0:0.5:16.0]
 
 module st37_klingon_trefoil_pot_trivet() {
     r_out = trivet_d * 0.5;
@@ -28,21 +28,20 @@ module st37_klingon_trefoil_pot_trivet() {
                             circle(r = r_out - 9.0, $fn = 72);
                         }
                         circle(r = 22.0, $fn = 48);
-                        for (a = [30, 150, 270])
-                            rotate([0, 0, a])
+                        zrot_copies(rots = [30, 150, 270])
                                 translate([r_out * 0.5, 0])
                                     square([r_out - 4.0, 8.0], center = true);
                     }
 
             // 2. Command Crimson Klingon Trefoil Blades (Elevated Convective Air-Gap Ribs)
             st_color(ST_CMD_RED)
-                translate([0, 0, 0])
+                up(0)
                     linear_extrude(height = trivet_h - 1.5, convexity = 8)
                         st_klingon_trefoil_2d(r_out - 2.0);
 
             // 3. LCARS Gold Central House of Martok Medallion & Contact Fins
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, trivet_h - 1.7])
+                up(trivet_h - 1.7)
                     linear_extrude(height = 1.7, convexity = 8)
                         difference() {
                             st_klingon_trefoil_2d(r_out - 6.0);
@@ -52,17 +51,16 @@ module st37_klingon_trefoil_pot_trivet() {
 
         // Convective Air-Circulation Grooves across top ribs (reduces conductive contact area by 60%!)
         for (cr = [18, 32, 46])
-            translate([0, 0, 5.2])
+            up(5.2)
                 linear_extrude(height = trivet_h)
                     difference() {
                         circle(r = cr + 2.2, $fn = 64);
                         circle(r = cr, $fn = 64);
                     }
 
-        // 3x Underside 8x3 mm Magnet Pockets for hanging on fridge or oven door
-        for (a = [90, 210, 330])
-            rotate([0, 0, a])
-                translate([36.0, 0, 0])
+        // 3x Underside 8x3 mm Magnet Pockets inside the thick r = 22 mm central hub medallion!
+        zrot_copies(rots = [90, 210, 330])
+                translate([11.5, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
 }

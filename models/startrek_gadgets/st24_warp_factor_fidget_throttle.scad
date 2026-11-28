@@ -10,14 +10,14 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Warp Throttle Dimensions] */
 // Console length in mm
-throttle_l = 112.0;
+throttle_l = 112.0; // [78:2:156]
 // Console width in mm
-throttle_w = 52.0;
+throttle_w = 52.0; // [36:2:72]
 // Number of Warp Factor detent stops
-warp_stops = 9;
+warp_stops = 9; // [4:1:18]
 
 module st24_warp_factor_fidget_throttle() {
-    base_h = 6.0;
+    base_h = 6.2;
     pitch = 9.5;
     x0 = -((warp_stops - 1) * pitch) * 0.5;
     knob_y = throttle_w * 0.5 + 18.0;
@@ -77,7 +77,7 @@ module st24_warp_factor_fidget_throttle() {
 
             // Upper Ergonomic Helm Finger Grip Cap
             st_color(ST_CMD_RED)
-                translate([0, 0, base_h + 1.8])
+                up(base_h + 1.8)
                     linear_extrude(height = 3.2, convexity = 6)
                         st_rounded_rect_2d(18.0, 18.0, 4.0);
         }

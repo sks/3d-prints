@@ -10,85 +10,121 @@ include <../../lib/startrek_lcars.scad>
 
 /* [DS9 Carousel Dimensions] */
 // Outer habitat/promenade ring diameter in mm
-station_d = 124.0;
+station_d = 124.0; // [86:2:174]
 // Central Ops spice/toothpick cup diameter in mm
-ops_cup_d = 34.0;
+ops_cup_d = 34.0; // [22.1:1.0:51.0]
 // Docking pylon height in mm
-pylon_h = 34.0;
+pylon_h = 34.0; // [22.1:1.0:51.0]
 
 module st32_ds9_promenade_spice_carousel() {
     r_out = station_d * 0.5;
-    base_h = 4.6;
+    base_h = 5.8;
+    turret_r = 26.0;
+    turret_cx = r_out + turret_r + 8.0;
 
-    difference() {
-        union() {
-            // 1. Cardassian Bronze Outer Habitat Ring, 3 Radial Bridges & Ops Core
-            st_color(ST_BAJOR_COPPER) {
-                // Solid first-layer base disc + 3 radial bridges + outer ring
-                linear_extrude(height = base_h, convexity = 8)
-                    union() {
+    union() {
+        // PART A: Rotating Deep Space Nine Promenade Station with Underside 12-Stop Ratchet Socket
+        difference() {
+            union() {
+                // 1. Cardassian Bronze Outer Habitat Ring, 3 Radial Bridges & Ops Core
+                st_color(ST_BAJOR_COPPER) {
+                    // Solid first-layer base disc + 3 radial bridges + outer ring
+                    linear_extrude(height = base_h, convexity = 8)
                         circle(r = r_out, $fn = 72);
-                    }
 
-                // Raised Outer Habitat Ring Wall (creates 3 tea-packet / condiment sectors!)
-                translate([0, 0, base_h - 0.2])
-                    linear_extrude(height = 14.0, convexity = 8)
-                        union() {
-                            difference() {
-                                circle(r = r_out, $fn = 72);
-                                circle(r = r_out - 6.0, $fn = 72);
+                    // Raised Outer Habitat Ring Wall (creates 3 tea-packet / condiment sectors!)
+                    up(base_h - 0.2)
+                        linear_extrude(height = 14.0, convexity = 8)
+                            union() {
+                                difference() {
+                                    circle(r = r_out, $fn = 72);
+                                    circle(r = r_out - 6.0, $fn = 72);
+                                }
+                                // 3 Radial Promenade Divider Spokes
+                                zrot_copies(rots = [0, 120, 240])
+                                        translate([r_out * 0.5, 0])
+                                            square([r_out - 4.0, 5.5], center = true);
                             }
-                            // 3 Radial Promenade Divider Spokes
-                            for (a = [0, 120, 240])
-                                rotate([0, 0, a])
-                                    translate([r_out * 0.5, 0])
-                                        square([r_out - 4.0, 5.5], center = true);
-                        }
 
-                // 3 Swept Upper Docking Pylons around the perimeter
-                for (a = [0, 120, 240])
-                    rotate([0, 0, a])
-                        translate([r_out - 5.5, 0, base_h + 13.5])
-                            hull() {
-                                linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(9.0, 14.0, 3.0);
-                                translate([-7.0, 0, pylon_h - 14.0])
+                    // 3 Swept Upper Docking Pylons around the perimeter
+                    zrot_copies(rots = [0, 120, 240])
+                            translate([r_out - 5.5, 0, base_h + 13.5])
+                                hull() {
                                     linear_extrude(height = 2.0)
-                                        st_rounded_rect_2d(6.0, 8.0, 2.0);
+                                        st_rounded_rect_2d(9.0, 14.0, 3.0);
+                                    translate([-7.0, 0, pylon_h - 14.0])
+                                        linear_extrude(height = 2.0)
+                                            st_rounded_rect_2d(6.0, 8.0, 2.0);
+                                }
+                }
+
+                // 2. Hull Slate Central Ops Tower
+                st_color(ST_HULL_DARK)
+                    up(base_h - 0.2)
+                        cylinder(h = 24.0, d = ops_cup_d + 8.0, $fn = 56);
+
+                // 3. LCARS Amber Promenade Window Ring & Ops Crown
+                st_color(ST_LCARS_AMBER) {
+                    up(base_h + 13.6)
+                        linear_extrude(height = 1.8)
+                            difference() {
+                                circle(r = r_out - 1.0, $fn = 72);
+                                circle(r = r_out - 5.0, $fn = 72);
                             }
+                    up(base_h + 23.6)
+                        linear_extrude(height = 2.0)
+                            difference() {
+                                circle(d = ops_cup_d + 8.0, $fn = 56);
+                                circle(d = ops_cup_d, $fn = 56);
+                            }
+                }
             }
 
-            // 2. Hull Slate Central Ops Tower & Clicky Inner Ratchet Ring
-            st_color(ST_HULL_DARK)
-                translate([0, 0, base_h - 0.2])
-                    cylinder(h = 24.0, d = ops_cup_d + 8.0, $fn = 56);
+            // Central Ops Cup for toothpicks, stirrers, or spice shaker (starts at z = 14.5 mm above rotary bearing socket!)
+            up(14.5)
+                cylinder(h = 22.0, d = ops_cup_d, $fn = 56);
 
-            // 3. LCARS Amber Promenade Window Ring & Ops Crown
-            st_color(ST_LCARS_AMBER) {
-                translate([0, 0, base_h + 13.6])
-                    linear_extrude(height = 1.8)
-                        difference() {
-                            circle(r = r_out - 1.0, $fn = 72);
-                            circle(r = r_out - 5.0, $fn = 72);
-                        }
-                translate([0, 0, base_h + 23.6])
-                    linear_extrude(height = 2.0)
-                        difference() {
-                            circle(d = ops_cup_d + 8.0, $fn = 56);
-                            circle(d = ops_cup_d, $fn = 56);
-                        }
+            // Underside 12-tooth ratchet pocket (z = 0..3.0) + 45-deg conical transition into central rotary axle socket!
+            translate([0, 0, -0.2])
+                cylinder(h = 3.2, r = 11.6, $fn = 48);
+            up(2.95)
+                cylinder(h = 5.4, r1 = 11.6, r2 = 6.25, $fn = 48);
+            up(8.2)
+                cylinder(h = 6.3, r1 = 6.25, r2 = 0, $fn = 36);
+        }
+
+        // 3 Inward Compliant Click-Detent Nubs inside Part A's underside ratchet socket
+        st_color(ST_LCARS_GOLD)
+            zrot_copies(rots = [0, 120, 240])
+                    translate([11.5, 0, 0])
+                        cylinder(h = 2.8, r = 0.9, $fn = 16);
+
+        // PART B: Lazy-Susan Rotary Base Pedestal with 12-Tooth Clicky Ratchet, Snap Axle & 3 Magnets
+        translate([turret_cx, 0, 0]) {
+            difference() {
+                union() {
+                    st_color(ST_HULL_DARK)
+                        cylinder(h = base_h, r = turret_r, $fn = 64);
+
+                    st_color(ST_SCI_BLUE)
+                        up(base_h - 0.2)
+                            linear_extrude(height = 2.8, convexity = 8)
+                                st_ratchet_wheel_2d(10.5, 12, 0.9);
+
+                    st_color(ST_LCARS_GOLD)
+                        st_rotary_axle_post(base_h, 6.0, 7.2, 7.5, 0.2);
+                }
+
+                // 3x Underside 8x3 mm Magnet Pockets in the stationary lazy-Susan base!
+                zrot_copies(rots = [60, 180, 300])
+                        translate([16.0, 0, 0])
+                            st_mag_pocket_bottom(8.28, 3.2);
             }
         }
 
-        // Central Ops Cup for toothpicks, stirrers, or spice shaker
-        translate([0, 0, 3.2])
-            cylinder(h = 30.0, d = ops_cup_d, $fn = 56);
-
-        // 3x Underside 8x3 mm Magnet Pockets
-        for (a = [60, 180, 300])
-            rotate([0, 0, a])
-                translate([32.0, 0, 0])
-                    st_mag_pocket_bottom(8.28, 3.2);
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([r_out - 1.5, 0], [turret_cx - turret_r + 1.5, 0], 2.4, 1.0);
     }
 }
 

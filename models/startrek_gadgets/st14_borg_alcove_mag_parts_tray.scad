@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Borg Alcove Tray Parameters] */
 // Overall octagonal alcove diameter in mm
-alcove_span = 108.0;
+alcove_span = 108.0; // [76:2:152]
 // Tray depth / height in mm
-alcove_h = 12.0;
+alcove_h = 14.0; // [8.4:0.5:22.4]
 // Underside magnet pocket diameter (8.28 for 8x3 mm magnets)
-magnet_d = 8.28;
+magnet_d = 8.28; // [5.0:0.02:12.5]
 
 module st14_borg_alcove_mag_parts_tray() {
     cell_af = 25.0;
@@ -29,7 +29,7 @@ module st14_borg_alcove_mag_parts_tray() {
 
             // 2. Borg Cyber-Green Conduit Trace Lattice & Sub-Basin Dividers
             st_color(ST_BORG_GREEN)
-                translate([0, 0, alcove_h - 0.2])
+                up(alcove_h - 0.2)
                     linear_extrude(height = 2.0, convexity = 10)
                         difference() {
                             union() {
@@ -51,12 +51,12 @@ module st14_borg_alcove_mag_parts_tray() {
                             cylinder(h = 1.4, d = 7.0, $fn = 6);
         }
 
-        // 7 Chamfered Screw & SMD Component Bowls (easy finger scoop!)
-        translate([0, 0, 4.2])
+        // 7 Chamfered Screw & SMD Component Bowls (starts at z = 6.2 mm -> solid septum floor above all 7 magnets!)
+        up(6.2)
             cylinder(h = alcove_h + 3.0, r1 = 9.0, r2 = 13.5, $fn = 6);
         for (a = [0 : 60 : 300])
             rotate([0, 0, a])
-                translate([ring_r, 0, 4.2])
+                translate([ring_r, 0, 6.2])
                     cylinder(h = alcove_h + 3.0, r1 = 9.0, r2 = 13.5, $fn = 6);
 
         // 7x Underside 8x3 mm Neodymium Magnet Pockets (1 under every hex basin!)

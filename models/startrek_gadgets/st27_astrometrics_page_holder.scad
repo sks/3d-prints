@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Page Holder Dimensions] */
 // Wing span from left page tip to right page tip in mm
-wing_span = 96.0;
+wing_span = 96.0; // [68:2:134]
 // Thumb hole diameter in mm (22 mm fits most thumbs comfortably)
-thumb_bore_d = 22.4;
+thumb_bore_d = 22.4; // [14.6:1.0:33.6]
 // Extruded thickness in mm
-holder_h = 8.0;
+holder_h = 8.0; // [4.8:0.5:12.8]
 
 module st27_astrometrics_page_holder() {
     difference() {
@@ -50,11 +50,16 @@ module st27_astrometrics_page_holder() {
         translate([0, -2.0, -0.5])
             cylinder(h = holder_h + 4.0, d = thumb_bore_d, $fn = 56);
 
-        // Compliant Page-Pinch Bookmark Slots in Left & Right Wings
+        // Compliant Page-Pinch Bookmark Slots in Left & Right Wings (open through top wing edge for sliding onto pages!)
         for (sx = [-1, 1])
-            translate([sx * 28.0, 4.0, -0.5])
-                linear_extrude(height = 3.2)
-                    st_lcars_pill_2d(16.0, 1.4);
+            translate([sx * 24.0, 8.0, -0.5])
+                rotate([0, 0, sx * -20])
+                    linear_extrude(height = holder_h + 4.0)
+                        union() {
+                            st_lcars_pill_2d(1.2, 16.0);
+                            translate([0, 8.0])
+                                circle(d = 2.6, $fn = 16);
+                        }
 
         // Underside 6x2 mm Neodymium Magnet Pocket
         translate([0, 14.0, 0])

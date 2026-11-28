@@ -10,19 +10,19 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Cable Winder Dimensions] */
 // Outer conduit housing span in mm
-winder_span = 74.0;
+winder_span = 74.0; // [52:2:104]
 // Cable pass-through slot width in mm
-cable_throat = 4.6;
+cable_throat = 4.6; // [2.8:0.5:7.4]
 // Number of ratchet click teeth on the winding hub
-ratchet_teeth = 12;
+ratchet_teeth = 12; // [6:1:24]
 
 module st13_jefferies_tube_cable_winder() {
-    base_h = 3.2;
+    base_h = 5.8;
     wall_h = 13.0;
     spool_cx = winder_span + 10.0;
 
     union() {
-        // PART A: Octagonal Jefferies Tube Bulkhead Housing with Internal Ratchet
+        // PART A: Octagonal Jefferies Tube Bulkhead Housing with Exposed Ratchet & Snap Axle
         difference() {
             union() {
                 st_color(ST_HULL_DARK)
@@ -31,33 +31,20 @@ module st13_jefferies_tube_cable_winder() {
 
                 // Operations Amber Conduit Bulkhead Rim
                 st_color(ST_LCARS_AMBER)
-                    translate([0, 0, base_h + wall_h - 0.2])
+                    up(base_h + wall_h - 0.2)
                         linear_extrude(height = 1.8, convexity = 8)
                             difference() {
                                 st_oct_2d(winder_span - 3.0);
                                 circle(d = winder_span - 12.0, $fn = 56);
                             }
-
-                // Center Snap-Fit Rotary Axle & 12-Tooth Ratchet Ring
-                st_color(ST_SCI_BLUE)
-                    translate([0, 0, base_h - 0.2])
-                        linear_extrude(height = 3.6, convexity = 8)
-                            st_ratchet_wheel_2d(12.5, ratchet_teeth, 1.1);
-
-                st_color(ST_LCARS_GOLD)
-                    st_rotary_axle_post(base_h, 5.2, 12.5, 8.0, 3.4);
             }
 
-            // Annular cable chamber inside housing
-            translate([0, 0, base_h])
-                difference() {
-                    cylinder(h = wall_h + 3.0, d = winder_span - 9.0, $fn = 56);
-                    translate([0, 0, -1.0])
-                        cylinder(h = wall_h + 5.0, r = 14.5, $fn = 48);
-                }
+            // Open cable chamber inside housing (cleared all the way to center so ratchet & axle are added cleanly!)
+            up(base_h)
+                cylinder(h = wall_h + 3.0, d = winder_span - 9.0, $fn = 56);
 
             // Opposing Left/Right Cable Entry & Exit Slots
-            translate([0, 0, base_h + 2.0])
+            up(base_h + 1.5)
                 linear_extrude(height = wall_h + 3.0)
                     square([winder_span + 6.0, cable_throat], center = true);
 
@@ -65,7 +52,16 @@ module st13_jefferies_tube_cable_winder() {
             st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Clicky Rotary Cable Spool with Finger-Turn Thumb Holes & Fork
+        // Center Snap-Fit Rotary Axle & Exposed 12-Tooth Ratchet Ring inside Housing Floor
+        st_color(ST_SCI_BLUE)
+            up(base_h - 0.2)
+                linear_extrude(height = 3.6, convexity = 8)
+                    st_ratchet_wheel_2d(11.6, ratchet_teeth, 1.0);
+
+        st_color(ST_LCARS_GOLD)
+            st_rotary_axle_post(base_h, 5.2, 12.5, 8.0, 3.4);
+
+        // PART B: Clicky Rotary Cable Spool with Finger-Turn Thumb Holes, Cord Fork & Detent Nubs
         translate([spool_cx, 0, 0]) {
             difference() {
                 union() {
@@ -75,26 +71,33 @@ module st13_jefferies_tube_cable_winder() {
 
                     // Spool winding drum + center cable-catch fork
                     st_color(ST_LCARS_GOLD)
-                        translate([0, 0, 2.6])
+                        up(2.6)
                             cylinder(h = 10.5, r = 17.5, $fn = 48);
                 }
 
-                // Center axle bore + ratchet clearance chamber
+                // Center axle bore + ratchet clearance chamber at open end of drum
                 translate([0, 0, -0.5])
-                    cylinder(h = 15.0, r = 5.5, $fn = 36);
-                translate([0, 0, 8.5])
-                    cylinder(h = 6.0, r = 14.2, $fn = 48);
+                    cylinder(h = 15.0, r = 5.45, $fn = 36);
+                up(9.2)
+                    cylinder(h = 5.0, r = 13.0, $fn = 48);
 
-                // Cable center-loop capture slot across the drum
-                translate([0, 0, 4.5])
-                    linear_extrude(height = 10.0)
-                        square([38.0, cable_throat], center = true);
+                // Cable center-loop capture slot across the drum (staying clear of the 0, 120, 240 deg detent nubs)
+                rotate([0, 0, 90])
+                    up(4.5)
+                        linear_extrude(height = 10.0)
+                            square([38.0, cable_throat], center = true);
 
                 // Dual finger-spin holes
                 for (fx = [-20.0, 20.0])
                     translate([fx, 0, -0.5])
                         cylinder(h = 5.0, d = 11.0, $fn = 28);
             }
+
+            // 3 Inward Compliant Click-Detent Nubs inside the drum rim engaging Part A's 12-tooth ratchet
+            st_color(ST_CMD_RED)
+                zrot_copies(rots = [30, 150, 210])
+                        translate([12.8, 0, 9.4])
+                            cylinder(h = 3.6, r = 0.9, $fn = 16);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue

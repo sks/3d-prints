@@ -10,23 +10,34 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Holodeck Card Stand Parameters] */
 // Inner card bay width in mm (93 mm fits standard business & playing cards)
-card_bay_w = 94.0;
+card_bay_w = 94.0; // [66:2:132]
 // Inner card stack depth in mm
-card_bay_d = 32.0;
+card_bay_d = 32.0; // [20.8:1.0:48.0]
 // Card backstop height in mm
-arch_height = 42.0;
+arch_height = 42.0; // [27.3:1.0:63.0]
 
 module st29_holodeck_grid_business_card_dispenser() {
     outer_w = card_bay_w + 12.0;
     outer_d = card_bay_d + 16.0;
-    base_h = 5.0;
+    base_h = 5.8;
 
     difference() {
         union() {
-            // 1. Matte Obsidian Holodeck Chamber Base & Rear Arch Wall
+            // 1. Matte Obsidian Holodeck Chamber Base, 10-Deg Gravity Feed Ramp & Rear Arch Wall
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(outer_w, outer_d, 7.0);
+
+                // 10-deg sloped gravity card-feed ramp (tilts cards forward toward the dispensing lip!)
+                translate([0, -1.0, base_h - 0.2])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = card_bay_w - 1.0, center = true)
+                            polygon([
+                                [-card_bay_d * 0.5, 0],
+                                [ card_bay_d * 0.5, 0],
+                                [ card_bay_d * 0.5, 5.4],
+                                [-card_bay_d * 0.5, 0.4]
+                            ]);
 
                 // Rear Holodeck Arch Backwall + Side Retaining Wings
                 translate([0, outer_d * 0.5 - 5.5, base_h - 0.2])
@@ -40,16 +51,22 @@ module st29_holodeck_grid_business_card_dispenser() {
 
                 // Front card-retaining lip
                 translate([0, -outer_d * 0.5 + 4.5, base_h - 0.2])
-                    linear_extrude(height = 7.5, convexity = 6)
+                    linear_extrude(height = 8.5, convexity = 6)
                         st_rounded_rect_2d(outer_w - 4.0, 7.0, 2.5);
             }
 
-            // 2. Holodeck Yellow Orthogonal Grid Lines on floor & top arch rim
+            // 2. Holodeck Yellow Orthogonal Grid Lines rising along the 10-deg floor ramp & top arch rim
             st_color(ST_LCARS_GOLD) {
                 for (gx = [-36 : 18 : 36])
-                    translate([gx, -2.0, base_h - 0.2])
-                        linear_extrude(height = 1.6)
-                            square([1.8, card_bay_d], center = true);
+                    translate([gx, -1.0, base_h - 0.2])
+                        rotate([90, 0, 90])
+                            linear_extrude(height = 2.0, center = true)
+                                polygon([
+                                    [-card_bay_d * 0.5, 0],
+                                    [ card_bay_d * 0.5, 5.0],
+                                    [ card_bay_d * 0.5, 6.4],
+                                    [-card_bay_d * 0.5, 1.4]
+                                ]);
 
                 translate([0, outer_d * 0.5 - 5.5, base_h + arch_height - 0.4])
                     linear_extrude(height = 2.0)
@@ -70,7 +87,7 @@ module st29_holodeck_grid_business_card_dispenser() {
 
         // Decorative Holodeck Grid Windows in Rear Backwall (45-deg diamond apertures = zero supports!)
         for (wx = [-32 : 16 : 32])
-            for (wz = [16, 30])
+            for (wz = [18, 32])
                 translate([wx, outer_d * 0.5 - 5.5, wz])
                     rotate([90, 45, 0])
                         cylinder(h = 14.0, d = 8.0, center = true, $fn = 4);

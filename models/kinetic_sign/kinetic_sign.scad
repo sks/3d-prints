@@ -13,6 +13,8 @@
 //     pairs use 180-deg carrier-fixed tiles with stem-matched ambigram glyphs!
 // ============================================================================
 
+include <../../lib/fdm_std.scad>
+
 /* [Words & Animation] */
 // First word shown at turn_angle = 0 deg
 word_1 = "OPEN";
@@ -27,48 +29,36 @@ turn_angle = 0; // [0:5:180]
 // Select "assembly" for upright desk-standing 3D inspection, or individual Z=0 print-ready parts
 part = "assembly"; // ["assembly", "base_frame", "gear_left", "gear_right", "sun_gear", "planet_1to1", "planet_3to2", "letter_1", "letter_2", "letter_3", "letter_4"]
 
-// Active color filter for multi-color 3MF export ("all" renders all colors)
-render_color = "all";
-
-module st_color(c) {
-    if (render_color == "all" || render_color == c) {
-        color(c) children();
-    }
-}
-
 /* [Mechanism Dimensions] */
 // Main carrier gear pitch radius in mm (center-to-center = 2 * main_pitch_r)
-main_pitch_r = 50.0;
+main_pitch_r = 50.0; // [36.0:2.0:70.0]
 
 // Main carrier gear tooth count (module = 2 * main_pitch_r / main_teeth = 2.0 mm)
-main_teeth = 50;
+main_teeth = 50; // [36:2:70]
 
 // Planet orbit radius from each carrier center in mm (25 mm gives uniform 50 mm letter spacing!)
-orbit_r = 25.0;
+orbit_r = 25.0; // [18.0:1.0:35.0]
 
 // Maximum 3D letter envelope diameter in mm (< 2 * orbit_r - 3 for 360-deg collision-free clearance)
-letter_size = 45.0;
+letter_size = 45.0; // [30.0:1.0:60.0]
 
 // Extruded thickness of each free-standing 3D letter in mm
-letter_thickness = 6.6;
+letter_thickness = 6.6; // [4.0:0.2:10.0]
 
 // Font for standard upright / 90-deg / natural-dual 3D letters
 font_name = "Liberation Sans:style=Bold";
 
 /* [Calibrated Bambu Clearances] */
 // Free-running radial clearance on rotary journals (mm)
-rotary_clearance = 0.22;
+rotary_clearance = 0.22; // [0.12:0.02:0.35]
 
 // Snug press-fit radial clearance on hex splines and tile sockets (mm)
-press_clearance = 0.12;
+press_clearance = 0.12; // [0.05:0.02:0.25]
 
 // Spur gear tooth backlash per flank (mm)
-gear_backlash = 0.16;
+gear_backlash = 0.16; // [0.08:0.02:0.30]
 
-/* [Render Quality] */
-$fa = $preview ? 8 : 3;
-$fs = $preview ? 1.0 : 0.35;
-
+/* [Hidden] */
 // ============================================================================
 // DERIVED CONSTANTS
 // ============================================================================
@@ -518,7 +508,7 @@ module ks_base_frame() {
             translate([sx, 0, 0]) {
                 cylinder(h = base_strut_h + 1.0, d = journal_d + 6.0, $fn = 44);
                 cylinder(h = base_strut_h + 1.0 + carrier_h + 0.4, d = journal_d, $fn = 48);
-                translate([0, 0, base_strut_h + 1.0 + carrier_h])
+                up(base_strut_h + 1.0 + carrier_h)
                     linear_extrude(height = 7.8)
                         hex_2d(hex_af_sun - 2 * press_clearance);
             }
@@ -549,9 +539,8 @@ module ks_carrier_gear(side = "L", slots = []) {
                 difference() {
                     union() {
                         circle(d = bore_d + 8.4, $fn = 48);
-                        for (a = [0, 60, 120])
-                            rotate([0, 0, a])
-                                square([rim_in_r * 2 + 2.0, (a == 0) ? 9.6 : 6.8], center = true);
+                        zrot_copies(rots = [0, 60, 120])
+                            square([rim_in_r * 2 + 2.0, ($ang == 0) ? 9.6 : 6.8], center = true);
                         for (dx = [-orbit_r, orbit_r])
                             translate([dx, 0])
                                 circle(d = 14.0, $fn = 36);
@@ -579,7 +568,7 @@ module ks_carrier_gear(side = "L", slots = []) {
                         } else {
                             // Carrier-fixed 180-deg hex stem rising directly to the 3D letter back boss!
                             cylinder(h = carrier_h + 4.8, d = 10.6, $fn = 32);
-                            translate([0, 0, carrier_h + 4.6])
+                            up(carrier_h + 4.6)
                                 linear_extrude(height = 3.2)
                                     hex_2d(hex_af_tile - 2 * press_clearance);
                         }
@@ -605,7 +594,7 @@ module ks_sun_gear() {
                 spur_gear_2d(z_sun_3to2, planet_mod, backlash = gear_backlash);
 
             // Narrower tier on top: 20 teeth (meshes with 20-tooth 1:1 planet)
-            translate([0, 0, 3.6])
+            up(3.6)
                 linear_extrude(height = 4.0, convexity = 10)
                     spur_gear_2d(z_sun_1to1, planet_mod, backlash = gear_backlash);
         }
@@ -689,7 +678,7 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
                 translate([0, 0, -0.1])
                     linear_extrude(height = 2.1)
                         hex_2d(sock_af);
-                translate([0, 0, 1.95])
+                up(1.95)
                     cylinder(h = (sock_af / sqrt(3)) * 0.85, r1 = sock_af / sqrt(3), r2 = 0, $fn = 6);
             }
 
@@ -700,7 +689,7 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
                 translate([0, 0, -0.1])
                     linear_extrude(height = 2.1)
                         hex_2d(sock_af);
-                translate([0, 0, 1.95])
+                up(1.95)
                     cylinder(h = (sock_af / sqrt(3)) * 0.85, r1 = sock_af / sqrt(3), r2 = 0, $fn = 6);
             }
     } else {
@@ -723,7 +712,7 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
             translate([0, 0, -0.05])
                 linear_extrude(height = 2.05)
                     hex_2d(sock_af);
-            translate([0, 0, 1.98])
+            up(1.98)
                 cylinder(h = (sock_af / sqrt(3)) * 0.85, r1 = sock_af / sqrt(3), r2 = 0, $fn = 6);
         }
     }
@@ -773,16 +762,16 @@ module ks_assembly() {
                     translate(world_pos) {
                         if (mode == "planet_1to1") {
                             st_color("#f43f5e")
-                                translate([0, 0, 4.8])
+                                up(4.8)
                                     rotate([0, 0, tile_rot])
                                         ks_planet_1to1_printable();
                         } else if (mode == "planet_3to2") {
                             st_color("#a855f7")
-                                translate([0, 0, 4.8])
+                                up(4.8)
                                     rotate([0, 0, tile_rot])
                                         ks_planet_3to2_printable();
                         }
-                        translate([0, 0, carrier_h + 5.0])
+                        up(carrier_h + 5.0)
                             rotate([0, 0, tile_rot])
                                 ks_letter_piece(idx, slots, split_colors = true);
                     }
@@ -806,16 +795,16 @@ module ks_assembly() {
                     translate(world_pos) {
                         if (mode == "planet_1to1") {
                             st_color("#f43f5e")
-                                translate([0, 0, 4.8])
+                                up(4.8)
                                     rotate([0, 0, tile_rot])
                                         ks_planet_1to1_printable();
                         } else if (mode == "planet_3to2") {
                             st_color("#a855f7")
-                                translate([0, 0, 4.8])
+                                up(4.8)
                                     rotate([0, 0, tile_rot])
                                         ks_planet_3to2_printable();
                         }
-                        translate([0, 0, carrier_h + 5.0])
+                        up(carrier_h + 5.0)
                             rotate([0, 0, tile_rot])
                                 ks_letter_piece(idx, slots, split_colors = true);
                     }

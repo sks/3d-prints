@@ -81,6 +81,12 @@ done
 cd "${REPO_ROOT}"
 mkdir -p "${OUTPUT_DIR}/reports"
 
+# Ensure upstream open-source OpenSCAD libraries (BOSL2, MCAD) are present in lib/
+if [[ ! -f "${REPO_ROOT}/lib/BOSL2/std.scad" ]] && [[ -x "${SCRIPT_DIR}/install_libs.sh" ]]; then
+    "${SCRIPT_DIR}/install_libs.sh"
+fi
+export OPENSCADPATH="${REPO_ROOT}/lib${OPENSCADPATH:+:${OPENSCADPATH}}"
+
 # Decide whether we are already inside an OpenSCAD container (e.g. GitHub Actions
 # `container: openscad/openscad:dev`) or should invoke containerized OpenSCAD via Docker/Podman.
 CONTAINER_FLAGS=()

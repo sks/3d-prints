@@ -10,13 +10,17 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Headphone Hanger Dimensions] */
 // Desk or shelf thickness capacity in mm
-desk_thickness = 26.0;
+desk_thickness = 26.0; // [12.0:0.5:50.0]
 // Headphone headband cradle length in mm
-cradle_length = 48.0;
+cradle_length = 48.0; // [30.0:1.0:80.0]
 // Extruded structural width of hanger (printed flat on Z=0 for max layer strength!)
-hanger_thickness = 22.0;
+hanger_thickness = 22.0; // [14.0:1.0:36.0]
 
 module st10_starfleet_headphone_hanger() {
+    assert(desk_thickness >= 10 && desk_thickness <= 60, "desk_thickness must be between 10 and 60 mm");
+    assert(cradle_length >= 25, "cradle_length must be >= 25 mm");
+    fdm_assert_wall(hanger_thickness, FDM_MIN_WALL_STRUCTURAL, "hanger_thickness");
+
     jaw_wall = 8.5;
     top_arm = 44.0;
     bot_arm = 38.0;
@@ -65,7 +69,9 @@ module st10_starfleet_headphone_hanger() {
                         difference() {
                             circle(d = 12.0, $fn = 32);
                             circle(d = 5.0, $fn = 24);
-                            translate([4.5, 2.0]) square([6.0, 3.6], center = true);
+                            rotate([0, 0, 24])
+                                translate([4.8, 0])
+                                    square([6.0, 3.5], center = true);
                         }
         }
 

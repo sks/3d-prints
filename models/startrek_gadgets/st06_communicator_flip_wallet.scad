@@ -10,86 +10,110 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Card Wallet Dimensions] */
 // Standard credit card width + clearance in mm
-card_inner_w = 55.2;
+card_inner_w = 55.2; // [38:2:78]
 // Standard credit card length + clearance in mm
-card_inner_l = 86.8;
+card_inner_l = 86.8; // [60:2:122]
 // Card stack capacity height in mm (5.2 mm holds ~5 cards)
-card_stack_h = 5.4;
+card_stack_h = 5.4; // [3.2:0.5:8.6]
 
 module st06_communicator_flip_wallet() {
-    wall = 3.2;
+    wall = 3.6;
     w = card_inner_w + wall * 2;
     l = card_inner_l + wall * 2;
     base_t = 2.4;
     total_h = base_t + card_stack_h;
-    grille_cx = w + 5.0;
+    grille_cx = w + 10.0;
+    hinge_mid = grille_cx * 0.5;
 
     union() {
-        // PART A: Matte Obsidian Communicator Card Tray with Compliant S-Spring Grip
+        // PART A: Matte Obsidian Communicator Card Tray with 45-Deg Card Retaining Rails & Cantilever Spring
         difference() {
             union() {
-                st_color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK) {
                     linear_extrude(height = total_h, convexity = 8)
                         st_rounded_rect_2d(w, l, 7.0);
 
-                // Sciences Blue Moire Transceiver Dial Accent at bottom
+                    // Self-supporting 45-deg overhanging top retaining rails on left & right walls
+                    // Keeps 1-5 credit cards securely inside the tray when the flip cover is open!
+                    for (sx = [-1, 1])
+                        translate([sx * (card_inner_w * 0.5 + 0.9), 2.0, total_h - 0.1])
+                            hull() {
+                                translate([sx * 0.9, 0, 0])
+                                    linear_extrude(height = 0.2)
+                                        st_rounded_rect_2d(wall - 0.4, l - 16.0, 1.5);
+                                linear_extrude(height = 1.6)
+                                    st_rounded_rect_2d(wall + 1.4, l - 18.0, 1.5);
+                            }
+                }
+
+                // Sciences Blue Moire Transceiver Dial Accent at bottom-left
                 st_color(ST_SCI_BLUE)
-                    translate([-12.0, -l * 0.5 + 14.0, total_h - 0.2])
+                    translate([-13.0, -l * 0.5 + 11.0, total_h - 0.2])
                         linear_extrude(height = 1.6)
                             difference() {
-                                circle(d = 18.0, $fn = 40);
-                                circle(d = 6.0, $fn = 24);
+                                circle(d = 16.0, $fn = 40);
+                                circle(d = 5.5, $fn = 24);
                             }
             }
 
-            // Card cavity open at top (+Y) with thumb-slide ejection slot
-            translate([0, 4.0, base_t])
-                linear_extrude(height = card_stack_h + 2.0)
-                    st_rounded_rect_2d(card_inner_w, card_inner_l + 6.0, 3.0);
+            // Card cavity open at top (+Y) with thumb-slide ejection slot (leaves 18 mm solid bottom deck for dial & latch!)
+            translate([0, 11.0, base_t])
+                linear_extrude(height = card_stack_h + 0.2)
+                    st_rounded_rect_2d(card_inner_w, card_inner_l, 2.5);
+
+            // Top entry clearance between the 45-deg retaining rails so cards slide in/out from +Y
+            translate([0, 12.0, total_h - 0.2])
+                linear_extrude(height = 3.0)
+                    st_rounded_rect_2d(card_inner_w - 3.2, card_inner_l + 6.0, 2.0);
 
             // Bottom thumb-push ejection window
             translate([0, 6.0, -0.5])
                 linear_extrude(height = base_t + 2.0)
                     st_lcars_pill_2d(20.0, 44.0);
 
-            // Side compliant spring relief slit
-            translate([-card_inner_w * 0.5 - 1.4, 8.0, base_t])
-                linear_extrude(height = card_stack_h + 2.0)
-                    st_lcars_pill_2d(1.4, 42.0);
+            // Side compliant cantilever spring relief slit (opens into card bay at +Y end so arm flexes freely!)
+            translate([-card_inner_w * 0.5 - 1.3, 8.0, base_t])
+                linear_extrude(height = card_stack_h + 3.0)
+                    union() {
+                        st_lcars_pill_2d(1.4, 42.0);
+                        translate([1.2, 20.0])
+                            square([2.8, 1.6], center = true);
+                    }
 
-            // 6x2 mm magnetic latch pocket
-            translate([14.0, -l * 0.5 + 14.0, 0])
-                st_mag_pocket_bottom(6.28, 2.2);
+            // Top-facing 6x2 mm magnetic latch pocket so it meets the cover magnet face-to-face when folded!
+            translate([14.0, -l * 0.5 + 11.0, 0])
+                st_mag_pocket_top(total_h, 6.28, 2.2);
         }
 
-        // Built-in compliant detent nub protruding into card bay
+        // Built-in compliant detent nub on the free end of the cantilever side spring arm
         st_color(ST_LCARS_GOLD)
-            translate([-card_inner_w * 0.5 + 0.5, 8.0, base_t])
-                cylinder(h = card_stack_h, r = 1.3, $fn = 20);
+            translate([-card_inner_w * 0.5 + 0.4, 24.0, base_t])
+                cylinder(h = card_stack_h - 0.2, r = 1.2, $fn = 20);
 
-        // PART B: Classic Gold Perforated Antenna Flip Grille Cover + Living Hinge Strap
+        // PART B: Classic Gold Perforated Antenna Flip Grille Cover
         translate([grille_cx, 0, 0]) {
             difference() {
                 st_color(ST_LCARS_GOLD)
                     linear_extrude(height = 2.4, convexity = 10)
                         st_rounded_rect_2d(w - 2.0, l - 4.0, 7.0);
 
-                // Iconic Communicator acoustic grille perforation matrix (45-deg diamond holes)
+                // Iconic Communicator acoustic grille perforation matrix
                 for (gx = [-18 : 9 : 18])
-                    for (gy = [-26 : 9 : 26])
+                    for (gy = [-22 : 9 : 26])
                         translate([gx, gy, -0.5])
                             cylinder(h = 4.0, d = 4.6, $fn = 6);
 
-                translate([-14.0, -l * 0.5 + 14.0, 0])
-                    st_mag_pocket_bottom(6.28, 2.2);
+                // Top-side 6x2 mm magnet pocket (mirrors across x = hinge_mid to x = +14.0 when folded 180 deg!)
+                translate([-14.0, -l * 0.5 + 11.0, 0])
+                    st_mag_pocket_top(2.4, 6.28, 2.2);
             }
         }
 
-        // Compliant Living-Hinge / Sprue Bridge on Z=0..1.0 mm
+        // Compliant 3-Layer (0.6 mm) Living-Hinge Strap on Z=0 with 11 mm fold span
         st_color(ST_LCARS_AMBER)
-            translate([w * 0.5 + 2.5, 0, 0])
-                linear_extrude(height = 1.0)
-                    square([12.0, 36.0], center = true);
+            translate([hinge_mid, 0, 0])
+                linear_extrude(height = 0.6)
+                    square([15.0, 36.0], center = true);
     }
 }
 

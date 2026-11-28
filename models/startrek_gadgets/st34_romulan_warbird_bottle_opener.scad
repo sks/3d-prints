@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Warbird Bottle Opener Parameters] */
 // Wingtip-to-wingtip span in mm
-wingspan = 94.0;
+wingspan = 94.0; // [66:2:132]
 // Nose-to-tail length in mm
-hull_length = 88.0;
+hull_length = 88.0; // [62:2:124]
 // Hull thickness in mm
-hull_h = 11.0;
+hull_h = 11.0; // [6.6:0.5:17.6]
 
 module st34_romulan_warbird_bottle_opener() {
     difference() {
@@ -64,13 +64,17 @@ module st34_romulan_warbird_bottle_opener() {
                         }
         }
 
-        // Central Bottle-Cap Catch Aperture (between forward beak and aft tail)
-        translate([0, -9.0, -0.5])
-            cylinder(h = hull_h + 4.0, d = 31.0, $fn = 48);
+        // Central Bottle-Cap Catch Aperture (d = 31.5 mm -> leaves 26.9 mm cap clearance in front of coin lip!)
+        translate([0, -9.2, -0.5])
+            cylinder(h = hull_h + 4.0, d = 31.5, $fn = 48);
 
-        // Metal Coin / M8 Washer Reinforcement Slot under forward beak lip (z = 4.0..6.4 mm)
-        translate([0, 9.5, 4.0])
-            cylinder(h = 2.4, d = 24.6, $fn = 40);
+        // Metal Coin / M8 Washer Reinforcement Slot under forward beak lip (y = +14.0 -> self-retaining & 45-deg vaulted!)
+        translate([0, 14.0, 4.0]) {
+            cylinder(h = 2.3, d = 24.6, $fn = 40);
+            // 45-deg self-supporting conical roof over the coin slot (zero unsupported flat ceiling!)
+            up(2.25)
+                cylinder(h = 4.6, d1 = 24.6, d2 = 2.0, $fn = 40);
+        }
 
         // 2x Underside 8x3 mm Neodymium Fridge Magnet Pockets
         for (mx = [-22.0, 22.0])

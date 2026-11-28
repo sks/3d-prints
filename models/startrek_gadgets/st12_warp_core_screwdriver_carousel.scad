@@ -10,47 +10,53 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Warp Core Bit Tower Parameters] */
 // Base diameter in mm
-core_base_d = 74.0;
+core_base_d = 74.0; // [52:2:104]
 // Standard hex bit socket across-flats in mm (6.55 for 1/4" bits, 4.2 for 4mm bits)
-hex_bit_af = 6.6;
+hex_bit_af = 6.6; // [4.0:0.5:10.6]
 // Number of hex bit sockets around the reaction chamber ring
-bit_count = 10;
+bit_count = 10; // [5:1:20]
 
 module st12_warp_core_screwdriver_carousel() {
     r_base = core_base_d * 0.5;
     rotor_cx = core_base_d + 10.0;
+    base_h = 5.8;
 
     union() {
-        // PART A: Warp Core Reaction Chamber Base with 8-Tooth Clicky Ratchet & Axle
+        // PART A: Warp Core Reaction Chamber Base with 10-Tooth Clicky Ratchet & Axle
         difference() {
             union() {
                 st_color(ST_HULL_DARK)
-                    cylinder(h = 5.0, r = r_base, $fn = 64);
+                    cylinder(h = base_h, r = r_base, $fn = 64);
+
+                // Lower 10-Tooth Clicky Ratchet Ring engaging the rotary bit carousel
+                st_color(ST_SCI_BLUE)
+                    up(base_h - 0.2)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            st_ratchet_wheel_2d(16.8, bit_count, 0.85);
 
                 // Warp Plasma Cyan Ribbed Intercooler Column
                 st_color(ST_WARP_CYAN)
                     for (iz = [0 : 2])
-                        translate([0, 0, 4.8 + iz * 5.0])
-                            cylinder(h = 3.6, r1 = 17.5, r2 = 16.0, $fn = 48);
+                        up(base_h + 3.2 + iz * 4.6)
+                            cylinder(h = 3.2, r1 = 17.5, r2 = 16.0, $fn = 48);
 
                 // Gunmetal Constriction Collars
                 st_color(ST_HULL_GREY)
-                    translate([0, 0, 4.8])
-                        cylinder(h = 15.0, r = 14.5, $fn = 48);
+                    up(base_h - 0.2)
+                        cylinder(h = 17.0, r = 14.5, $fn = 48);
 
                 // LCARS Gold Dilithium Articulation Crown & Rotary Axle
                 st_color(ST_LCARS_GOLD)
-                    st_rotary_axle_post(19.6, 5.6, 9.0, 12.0, 2.2);
+                    st_rotary_axle_post(base_h + 16.6, 5.6, 9.0, 12.0, 2.2);
             }
 
             // Central Screwdriver Handle / Bit Extender Silo in top of axle
-            translate([0, 0, 14.0])
-                linear_extrude(height = 18.0)
+            up(16.0)
+                linear_extrude(height = 20.0)
                     st_hex_2d(hex_bit_af);
 
             // 3x Underside 8x3 mm Magnet Pockets to magnetize bits & anchor tower
-            for (a = [0, 120, 240])
-                rotate([0, 0, a])
+            zrot_copies(rots = [0, 120, 240])
                     translate([16.0, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
         }
@@ -64,7 +70,7 @@ module st12_warp_core_screwdriver_carousel() {
 
                     // Top Command Red Warp Field Index Ring
                     st_color(ST_CMD_RED)
-                        translate([0, 0, 11.8])
+                        up(11.8)
                             linear_extrude(height = 1.8, convexity = 6)
                                 difference() {
                                     circle(r = r_base - 3.5, $fn = 64);
@@ -76,13 +82,24 @@ module st12_warp_core_screwdriver_carousel() {
                 translate([0, 0, -0.5])
                     cylinder(h = 16.0, r = 18.2, $fn = 48);
 
+                // 3 Compliant Flexure Relief Slits behind the inner click-detent nubs
+                zrot_copies(rots = [0, 120, 240])
+                        translate([19.6, 0, -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(1.3, 9.0);
+
                 // 10 Hex Screwdriver Bit Sockets around the perimeter
-                for (i = [0 : bit_count - 1])
-                    rotate([0, 0, i * 360 / bit_count])
+                zrot_copies(n = bit_count)
                         translate([r_base - 9.5, 0, 2.2])
                             linear_extrude(height = 14.0)
                                 st_hex_2d(hex_bit_af);
             }
+
+            // 3 Inward Compliant Click-Detent Nubs engaging Part A's 10-tooth ratchet ring
+            st_color(ST_LCARS_AMBER)
+                zrot_copies(rots = [0, 120, 240])
+                        translate([18.1, 0, 0])
+                            cylinder(h = 3.0, r = 0.85, $fn = 16);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue

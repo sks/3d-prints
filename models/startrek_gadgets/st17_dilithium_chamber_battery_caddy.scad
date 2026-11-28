@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Battery Matrix Dimensions] */
 // AA battery diameter + clearance in mm (standard AA is 14.2 mm)
-aa_bore_d = 14.8;
+aa_bore_d = 14.8; // [8.9:0.5:23.7]
 // AAA battery diameter + clearance in mm (standard AAA is 10.5 mm)
-aaa_bore_d = 11.0;
+aaa_bore_d = 11.0; // [6.6:0.5:17.6]
 // Base height in mm
-caddy_h = 18.0;
+caddy_h = 18.0; // [11.7:1.0:27.0]
 
 module st17_dilithium_chamber_battery_caddy() {
     w = 114.0;
@@ -29,37 +29,42 @@ module st17_dilithium_chamber_battery_caddy() {
 
             // 2. LCARS Gold Top Articulation Bezel
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, caddy_h - 0.2])
+                up(caddy_h - 0.2)
                     linear_extrude(height = 2.0, convexity = 8)
                         st_rounded_rect_2d(w - 3.0, d - 3.0, 7.0);
 
-            // 3. Dilithium Violet/Magenta Central Crystal Matrix & Clicky Status Dial
+            // 3. Dilithium Violet/Magenta Central Crystal Matrix Medallion
             st_color(ST_LCARS_VIOLET)
-                translate([0, 0, caddy_h + 1.6])
+                translate([0, -1.0, caddy_h + 1.6])
                     linear_extrude(height = 2.2, convexity = 8)
                         union() {
-                            st_hex_2d(18.0);
-                            for (a = [0, 120, 240])
-                                rotate([0, 0, a])
-                                    translate([9.0, 0])
-                                        st_click_pawl_2d(6.0, 1.5, 1.0, 0.8);
+                            difference() {
+                                st_hex_2d(18.0);
+                                st_hex_2d(12.0);
+                            }
+                            st_hex_2d(7.5);
                         }
         }
 
-        // 6x AA Battery Compliant C-Clip Silos (Back Row, open front entry throat for click-in!)
+        // 6x AA Battery Compliant C-Clip Silos (Back Row, calibrated 13.8 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
             cx = ix * 17.8;
             cy = 13.5;
             translate([cx, cy, 3.0]) {
                 cylinder(h = caddy_h + 4.0, d = aa_bore_d, $fn = 36);
-                // Compliant front snap-entry throat (width = 0.84 * aa_bore_d)
+                // Calibrated compliant front snap-entry throat (13.8 mm for 14.2 mm AA cells!)
                 translate([0, 10.0, 0])
                     linear_extrude(height = caddy_h + 4.0)
-                        square([aa_bore_d * 0.82, 16.0], center = true);
+                        square([aa_bore_d - 1.0, 16.0], center = true);
             }
         }
+        // Compliant flexure relief slots inside the AA divider posts so C-clip arms flex smoothly
+        for (ix = [-3 : 3])
+            translate([ix * 17.8, 18.5, 3.0])
+                linear_extrude(height = caddy_h + 4.0)
+                    st_lcars_pill_2d(1.3, 12.0);
 
-        // 6x AAA Battery Compliant C-Clip Silos (Front Row)
+        // 6x AAA Battery Compliant C-Clip Silos (Front Row, calibrated 10.1 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
             cx = ix * 15.0;
             cy = -15.5;
@@ -67,9 +72,14 @@ module st17_dilithium_chamber_battery_caddy() {
                 cylinder(h = caddy_h + 4.0, d = aaa_bore_d, $fn = 32);
                 translate([0, -10.0, 0])
                     linear_extrude(height = caddy_h + 4.0)
-                        square([aaa_bore_d * 0.82, 16.0], center = true);
+                        square([aaa_bore_d - 0.9, 16.0], center = true);
             }
         }
+        // Compliant flexure relief slots inside the AAA divider posts
+        for (ix = [-3 : 3])
+            translate([ix * 15.0, -20.0, 3.0])
+                linear_extrude(height = caddy_h + 4.0)
+                    st_lcars_pill_2d(1.3, 11.0);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets
         for (mx = [-34.0, 34.0])

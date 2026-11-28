@@ -10,11 +10,11 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Delta Flyer Clip Parameters] */
 // Overall clip length from nose to wingtips in mm
-flyer_length = 72.0;
+flyer_length = 72.0; // [50:2:100]
 // Wing span in mm
-flyer_wingspan = 54.0;
+flyer_wingspan = 54.0; // [38:2:76]
 // Extruded clip height in mm
-clip_h = 10.0;
+clip_h = 10.0; // [6.0:0.5:16.0]
 
 module st46_delta_flyer_cord_organizer_clip() {
     difference() {
@@ -22,12 +22,7 @@ module st46_delta_flyer_cord_organizer_clip() {
             // 1. Starfleet Silver Aerodynamic Delta Flyer Hull & Compliant Pinch Jaws
             st_color(ST_STAR_SILVER)
                 linear_extrude(height = clip_h, convexity = 8)
-                    union() {
-                        st_delta_2d(flyer_wingspan, flyer_length, 2.0);
-                        // Aft S-Spring Fulcrum Bridge connecting Left & Right Pinch Arms
-                        translate([0, -14.0])
-                            st_s_spring_2d(22.0, 3.8, 2.4);
-                    }
+                    st_delta_2d(flyer_wingspan, flyer_length, 2.0);
 
             // 2. Command Red Dorsal Pennant Stripes on Left & Right Wings
             st_color(ST_CMD_RED)
@@ -37,31 +32,43 @@ module st46_delta_flyer_cord_organizer_clip() {
                             linear_extrude(height = 1.6)
                                 st_lcars_pill_2d(4.5, 36.0);
 
-            // 3. Sciences Blue Borg-Enhanced Cockpit Canopy
+            // 3. Sciences Blue Borg-Enhanced Cockpit Canopy mounted on the central pivot fulcrum (y = -3.0)
             st_color(ST_SCI_BLUE)
-                translate([0, -14.0, clip_h - 0.2])
+                translate([0, -3.0, clip_h - 0.2])
                     linear_extrude(height = 1.8)
-                        st_rounded_rect_2d(10.0, 12.0, 3.0);
+                        st_rounded_rect_2d(9.0, 5.5, 2.0);
         }
 
-        // Forward Compliant Pinch-Jaw Slit & Serrated Cord-Grip Teeth
-        translate([0, 10.0, -0.5])
-            linear_extrude(height = clip_h + 4.0, convexity = 8)
-                union() {
-                    // Narrow 1.4 mm pinch slit opening at nose tip (+Y)
-                    translate([0, 12.0])
-                        square([1.5, 26.0], center = true);
-                    // Circular cord / strap capture bay
-                    translate([0, 2.0])
-                        circle(d = 9.0, $fn = 28);
-                    // Flexure hinge cavity ahead of the S-spring
-                    translate([0, -10.0])
-                        st_rounded_rect_2d(14.0, 12.0, 3.0);
+        // Complete Centerline Division Channel separated only by the Central Pivot Fulcrum (y = -3.0) & Aft S-Spring!
+        translate([0, 0, -0.5])
+            linear_extrude(height = clip_h + 4.0, convexity = 10)
+                difference() {
+                    union() {
+                        // Forward 1.3 mm pinch-jaw slit opening all the way out through the nose apex (+Y = +36 mm)!
+                        translate([0, 23.0])
+                            square([1.3, 28.0], center = true);
+                        // Flared V-mouth at the nose tip (y = +35.5 mm) so cords snap easily into the jaws
+                        translate([0, 35.8])
+                            circle(d = 3.6, $fn = 20);
+                        // Circular cord / strap capture bay ahead of fulcrum
+                        translate([0, 9.5])
+                            circle(d = 9.2, $fn = 28);
+                        // Narrow throat linking cord bay down to the y = -3.0 pivot fulcrum
+                        translate([0, 3.5])
+                            square([3.2, 7.0], center = true);
+                        // Wide aft squeeze gap between the left & right aft wings (y = -36..-5.2 mm)
+                        // Squeezing the aft wings together closes this gap and pivots the forward jaws open!
+                        translate([0, -21.0])
+                            st_rounded_rect_2d(9.0, 31.0, 3.0);
+                    }
+                    // Preserve the aft compliant return S-spring across the aft squeeze gap at y = -13.5 mm!
+                    translate([0, -13.5])
+                        st_s_spring_2d(12.0, 2.8, 1.8);
                 }
 
         // 2x Underside 6x2 mm Magnet Pockets in Aft Wings
-        for (mx = [-15.0, 15.0])
-            translate([mx, -16.0, 0])
+        for (mx = [-14.5, 14.5])
+            translate([mx, -15.5, 0])
                 st_mag_pocket_bottom(6.28, 2.2);
     }
 }

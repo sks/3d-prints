@@ -10,13 +10,13 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Sticky Note Holder Dimensions] */
 // Inner pocket width/depth for 3x3" sticky note pad in mm
-pad_inner_span = 78.0;
+pad_inner_span = 78.0; // [54:2:110]
 // Sticky note stack capacity height in mm
-pad_stack_h = 11.0;
+pad_stack_h = 11.0; // [6.6:0.5:17.6]
 
 module st23_captains_log_sticky_stencil() {
     tray_span = pad_inner_span + 12.0;
-    base_h = 3.2;
+    base_h = 5.8;
     stencil_cx = tray_span + 6.0;
 
     union() {
@@ -29,7 +29,7 @@ module st23_captains_log_sticky_stencil() {
 
                 // LCARS Gold Corner Elbow Trim
                 st_color(ST_LCARS_GOLD)
-                    translate([0, 0, base_h + pad_stack_h - 0.2])
+                    up(base_h + pad_stack_h - 0.2)
                         linear_extrude(height = 1.8, convexity = 8)
                             difference() {
                                 st_rounded_rect_2d(tray_span - 2.0, tray_span - 2.0, 7.0);
@@ -37,8 +37,8 @@ module st23_captains_log_sticky_stencil() {
                             }
             }
 
-            // 78x78 mm Sticky-Note Pad Cavity
-            translate([0, 0, base_h])
+            // 78x78 mm Sticky-Note Pad Cavity (starts at z = 5.8 mm -> solid floor above magnets!)
+            up(base_h)
                 linear_extrude(height = pad_stack_h + 4.0)
                     st_rounded_rect_2d(pad_inner_span, pad_inner_span, 2.5);
 
@@ -53,15 +53,31 @@ module st23_captains_log_sticky_stencil() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Fold-Over LCARS Checklist Stencil Template (Checkboxes + Priority Bars + Delta)
+        // PART B: Drop-In LCARS Checklist Stencil Template (Checkboxes + Priority Header Bar + Starfleet Delta + Lift Tab)
         translate([stencil_cx, 0, 0]) {
             difference() {
-                st_color(ST_SCI_BLUE)
-                    linear_extrude(height = 2.2, convexity = 10)
-                        st_rounded_rect_2d(pad_inner_span - 2.0, pad_inner_span - 2.0, 4.0);
+                union() {
+                    st_color(ST_SCI_BLUE)
+                        linear_extrude(height = 2.2, convexity = 10)
+                            st_rounded_rect_2d(pad_inner_span - 2.0, pad_inner_span - 2.0, 4.0);
 
-                // 5 Task Checkbox Stencil Squares + 5 Line Guide Slots
-                for (iy = [-24 : 12 : 24]) {
+                    // Raised LCARS Gold Finger-Lift Handle Bar at bottom of stencil
+                    st_color(ST_LCARS_GOLD)
+                        translate([0, -31.0, 2.0])
+                            linear_extrude(height = 2.4)
+                                st_lcars_pill_2d(28.0, 5.5);
+                }
+
+                // Top LCARS Priority Header Bar + Starfleet Delta Stencil Cutout
+                translate([-23.0, 26.0, -0.5])
+                    linear_extrude(height = 4.0)
+                        st_delta_2d(12.0, 15.0, 0.6);
+                translate([7.0, 26.0, -0.5])
+                    linear_extrude(height = 4.0)
+                        st_lcars_pill_2d(36.0, 4.5);
+
+                // 4 Task Checkbox Stencil Squares + 4 Line Guide Slots
+                for (iy = [-18 : 11 : 15]) {
                     translate([-24.0, iy, -0.5])
                         linear_extrude(height = 4.0)
                             square([6.5, 6.5], center = true);
@@ -72,11 +88,9 @@ module st23_captains_log_sticky_stencil() {
             }
         }
 
-        // Compliant Living-Hinge / Sprue Bridge on Z=0..0.9 mm
+        // First-Layer Z=0 Breakaway Print Sprue (snip to drop stencil directly onto any height Post-it stack!)
         st_color(ST_LCARS_AMBER)
-            translate([tray_span * 0.5 + 6.0, 0, 0])
-                linear_extrude(height = 0.9)
-                    square([24.0, 32.0], center = true);
+            st_breakaway_sprue([tray_span * 0.5 - 1.5, 0], [stencil_cx - (pad_inner_span - 2.0) * 0.5 + 1.5, 0], 2.4, 1.0);
     }
 }
 

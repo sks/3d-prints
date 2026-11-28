@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
+    OpenSCADRunner,
     Triangle,
     analyze_mesh,
     discover_customizer_enums,
@@ -19,6 +20,7 @@ from scad_utils import (  # noqa: E402
     discover_scad_colors,
     discover_scad_files,
     evaluate_dfm,
+    lint_scad_source,
     parse_scad_header,
     parse_stl,
     resolve_bed_size,
@@ -261,6 +263,64 @@ class MeshValidatorTests(unittest.TestCase):
     def test_resolve_bed_size_presets_and_custom(self) -> None:
         self.assertEqual(resolve_bed_size(None, "bambu-a1-mini"), (180.0, 180.0, 180.0))
         self.assertEqual(resolve_bed_size("300,300,320", None), (300.0, 300.0, 320.0))
+
+    def test_lint_scad_source_passes_all_repo_models_and_catches_violations(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        scad_files = discover_scad_files([], repo_root)
+        self.assertGreaterEqual(len(scad_files), 88)
+        for p in scad_files:
+            issues = lint_scad_source(p)
+            self.assertEqual(issues, [], msg=f"Unexpected lint issues in {p.name}: {issues}")
+
+        # Verify /* [Hidden] */ constants are excluded from Customizer parameter tables
+        snitch_params = {p["name"] for p in discover_customizer_params(repo_root / "models/golden_snitch/golden_snitch.scad")}
+        self.assertIn("r_outer", snitch_params)
+        self.assertNotIn("sphere_fn", snitch_params)
+        self.assertNotIn("door_x_back", snitch_params)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_scad = Path(tmp) / "bad_model.scad"
+            bad_scad.write_text(
+                "$fn = 96;\n"
+                "unbounded_width = 50.0;\n"
+                "INTERNAL_CONST = 42;\n"
+                "st_color(UNKNOWN_TOKEN) #cube([10, 10, 10]);\n",
+                encoding="utf-8",
+            )
+            bad_issues = lint_scad_source(bad_scad)
+            self.assertTrue(any("header banner" in x for x in bad_issues))
+            self.assertTrue(any("preview-aware tessellation" in x for x in bad_issues))
+            self.assertTrue(any("Unconditional global '$fn = 96;'" in x for x in bad_issues))
+            self.assertTrue(any("unbounded_width" in x and "missing a '// [min:step:max]'" in x for x in bad_issues))
+            self.assertTrue(any("INTERNAL_CONST" in x for x in bad_issues))
+            self.assertTrue(any("debug modifier '#'" in x for x in bad_issues))
+            self.assertTrue(any("UNKNOWN_TOKEN" in x for x in bad_issues))
+
+    def test_fdm_std_library_resolves_via_openscadpath(self) -> None:
+        import shutil
+
+        repo_root = Path(__file__).resolve().parent.parent
+        runner = OpenSCADRunner(workspace_root=repo_root)
+        if not shutil.which(runner.openscad_bin):
+            self.skipTest("openscad binary not installed on host")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scad_p = Path(tmp) / "test_fdm_std.scad"
+            stl_p = Path(tmp) / "test_fdm_std.stl"
+            scad_p.write_text(
+                "include <fdm_std.scad>\n"
+                "difference() {\n"
+                "    fdm_heatset_boss(m = \"M3\", h = 8.0);\n"
+                "    fdm_screw_hole(m = \"M3\", h = 8.0, fit = \"medium\");\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = runner.run(["-o", str(stl_p), str(scad_p)])
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            self.assertTrue(stl_p.exists())
+            metrics = analyze_mesh(parse_stl(stl_p))
+            self.assertTrue(metrics.is_watertight)
+            self.assertEqual(metrics.shells, 1)
 
 
 if __name__ == "__main__":

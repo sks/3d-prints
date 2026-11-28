@@ -20,17 +20,29 @@
   </head>
   <body>
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
-            <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
-          </svg>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">3D Prints Studio</h1>
+            <p class="brand-subtitle">Parametric OpenSCAD Showcase · Multi-Angle PNGs · Interactive 3D CAD Viewer</p>
+          </div>
         </div>
-        <div>
-          <h1 class="brand-title">3D Prints Studio</h1>
-          <p class="brand-subtitle">Parametric OpenSCAD Showcase · Multi-Angle PNGs · Interactive 3D CAD Viewer</p>
-        </div>
+
+        <button
+          id="mobileMenuBtn"
+          class="btn btn-secondary mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="catalogSidebar"
+        >
+          ☰ <span id="mobileMenuCount">Models</span>
+        </button>
       </div>
 
       <div class="topbar-actions">
@@ -50,24 +62,50 @@
     </header>
 
     <div class="workspace">
-      <aside class="sidebar" aria-label="OpenSCAD Models">
+      <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+      <aside class="sidebar" id="catalogSidebar" aria-label="OpenSCAD Models">
         <div class="sidebar-header">
           <div class="sidebar-heading-row">
-            <h2>Latest Designs</h2>
-            <span id="modelCountBadge" class="badge">0</span>
+            <div class="sidebar-heading-title">
+              <h2>Designs Catalog</h2>
+              <span id="modelCountBadge" class="badge">0</span>
+            </div>
+            <button id="closeSidebarBtn" class="sidebar-close-btn" type="button" aria-label="Close models drawer">
+              ✕
+            </button>
           </div>
           <input
             type="search"
             id="modelSearch"
             class="search-input"
-            placeholder="Filter .scad models or parts…"
+            placeholder="Search 88 .scad models or parts…"
             autocomplete="off"
           />
+          <div class="category-filter-bar" id="categoryFilterBar" role="tablist" aria-label="Filter models by collection">
+            <button class="cat-chip active" data-cat="all" type="button">All</button>
+            <button class="cat-chip" data-cat="featured" type="button">Featured</button>
+            <button class="cat-chip" data-cat="decor" type="button">Room Decor</button>
+            <button class="cat-chip" data-cat="gadgets" type="button">Gadgets</button>
+          </div>
         </div>
         <div id="modelList" class="model-list" role="list"></div>
       </aside>
 
       <main class="main-panel" id="mainPanel">
+        <nav class="mobile-nav-bar" aria-label="Quick model navigation">
+          <button id="prevModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Previous model" title="Previous model">
+            ←
+          </button>
+          <select id="mobileModelSelect" class="mobile-model-select" aria-label="Select 3D model"></select>
+          <button id="nextModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Next model" title="Next model">
+            →
+          </button>
+          <button id="mobileBrowseDrawerBtn" class="btn btn-primary mobile-browse-btn" type="button" title="Search and filter all models">
+            ☰ Search
+          </button>
+        </nav>
+
         <section class="model-hero-bar">
           <div class="model-meta">
             <div class="model-title-row">

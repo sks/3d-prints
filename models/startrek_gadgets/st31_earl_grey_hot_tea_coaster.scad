@@ -10,65 +10,83 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Replicator Coaster Dimensions] */
 // Overall coaster diameter in mm
-coaster_d = 98.0;
+coaster_d = 98.0; // [68:2:138]
 // Mug well diameter in mm
-mug_well_d = 78.0;
+mug_well_d = 78.0; // [54:2:110]
 // Number of clicky hydration cup counter stops
-cup_stops = 8;
+cup_stops = 8; // [4:1:16]
 
 module st31_earl_grey_hot_tea_coaster() {
     r_out = coaster_d * 0.5;
-    base_h = 5.4;
+    base_h = 5.8;
+    rotor_r = r_out - 8.5;
+    rotor_cx = r_out + rotor_r + 8.0;
 
-    difference() {
-        union() {
-            // 1. Hull Slate Replicator Pad Base with 8-Stop Internal Ratchet Rim
-            st_color(ST_HULL_DARK) {
-                cylinder(h = 2.8, r = r_out, $fn = 64);
-                translate([0, 0, 2.6])
-                    linear_extrude(height = 3.2, convexity = 8)
-                        st_internal_ratchet_2d(r_out, r_out - 5.5, cup_stops, 1.0);
+    union() {
+        // PART A: Hull Slate Replicator Pad Base with 8-Stop Internal Ratchet Rim & Snap Axle
+        difference() {
+            union() {
+                st_color(ST_HULL_DARK) {
+                    cylinder(h = base_h, r = r_out, $fn = 64);
+                    up(base_h - 0.2)
+                        linear_extrude(height = 3.4, convexity = 8)
+                            st_internal_ratchet_2d(r_out, r_out - 5.5, cup_stops, 1.0);
+                }
+
+                // LCARS Gold 8-Cup Hydration Index Pips on Outer Rim & Central Snap Axle
+                st_color(ST_LCARS_GOLD) {
+                    zrot_copies(n = cup_stops)
+                        translate([r_out - 2.6, 0, base_h + 3.0])
+                            cylinder(h = 1.2, d = ($idx == 0) ? 4.2 : 2.6, $fn = 16);
+
+                    st_rotary_axle_post(base_h, 5.0, 5.2, 6.6, 0.2);
+                }
             }
 
-            // 2. LCARS Amber Captive Click-Pawl Counter Dial Ring & Pointer
-            st_color(ST_LCARS_AMBER)
-                translate([0, 0, 0])
-                    linear_extrude(height = 5.4, convexity = 8)
-                        union() {
-                            difference() {
-                                circle(r = r_out - 7.5, $fn = 64);
-                                circle(r = r_out - 12.0, $fn = 64);
-                            }
-                            for (a = [0, 90, 180, 270])
-                                rotate([0, 0, a])
-                                    translate([r_out - 12.5, 0])
-                                        st_click_pawl_2d(7.2, 1.6, 1.1, -0.6);
-                        }
-
-            // 3. Warp Plasma Cyan Hexagonal Anti-Vacuum Mug Drainage Pad
-            st_color(ST_WARP_CYAN)
-                translate([0, 0, 2.6])
-                    linear_extrude(height = 2.4, convexity = 8)
-                        union() {
-                            st_hex_2d(18.0);
-                            for (a = [0 : 60 : 300])
-                                rotate([0, 0, a])
-                                    translate([21.0, 0])
-                                        st_hex_2d(16.0);
-                        }
-
-            // 4. LCARS Gold 8-Cup Hydration Index Pips on Outer Rim
-            st_color(ST_LCARS_GOLD)
-                for (i = [0 : cup_stops - 1])
-                    rotate([0, 0, i * 360 / cup_stops])
-                        translate([r_out - 2.6, 0, 5.6])
-                            cylinder(h = 1.2, d = (i == 0) ? 4.2 : 2.6, $fn = 16);
+            // 2x Underside 8x3 mm Magnet Pockets for stacking coasters neatly
+            for (mx = [-22.0, 22.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // 2x Underside 8x3 mm Magnet Pockets for stacking coasters neatly
-        for (mx = [-22.0, 22.0])
-            translate([mx, 0, 0])
-                st_mag_pocket_bottom(8.28, 3.2);
+        // PART B: Separate Rotary Replicator Mug Pad with 4 Compliant Click Pawls & Hydration Pointer
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    // LCARS Amber Rotary Carrier Disc, 4 Click Pawls & Cup-Count Pointer Tab
+                    st_color(ST_LCARS_AMBER)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = rotor_r, $fn = 64);
+                                zrot_copies(rots = [0, 90, 180, 270])
+                                        translate([r_out - 13.0, 0])
+                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                // Pointer arrow at 0 deg (+X)
+                                translate([rotor_r - 3.5, 0])
+                                    st_lcars_pill_2d(7.0, 3.6);
+                            }
+
+                    // Warp Plasma Cyan Hexagonal Anti-Vacuum Mug Drainage Pad on Top
+                    st_color(ST_WARP_CYAN)
+                        up(3.0)
+                            linear_extrude(height = 2.0, convexity = 8)
+                                union() {
+                                    for (a = [0 : 60 : 300])
+                                        rotate([0, 0, a])
+                                            translate([21.5, 0])
+                                                st_hex_2d(15.5);
+                                }
+                }
+
+                // Center axle snap bore
+                translate([0, 0, -0.5])
+                    cylinder(h = 8.0, r = 5.25, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([r_out - 1.5, 0], [rotor_cx - rotor_r + 1.5, 0], 2.4, 1.0);
     }
 }
 

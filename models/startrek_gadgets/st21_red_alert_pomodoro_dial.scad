@@ -10,14 +10,14 @@ include <../../lib/startrek_lcars.scad>
 
 /* [Red Alert Dial Parameters] */
 // Outer beacon frame width in mm
-beacon_w = 82.0;
+beacon_w = 82.0; // [58:2:114]
 // Outer beacon frame depth in mm
-beacon_d = 68.0;
+beacon_d = 68.0; // [48:2:96]
 // Number of 5-minute click stops around the 60-minute dial
-click_stops = 12;
+click_stops = 12; // [6:1:24]
 
 module st21_red_alert_pomodoro_dial() {
-    base_h = 5.0;
+    base_h = 5.8;
     dial_r = 25.0;
     bezel_cx = beacon_w * 0.5 + dial_r + 8.0;
 
@@ -39,11 +39,11 @@ module st21_red_alert_pomodoro_dial() {
 
                 // Yellow Alert Inner Ring & 12-Tooth Ratchet Hub
                 st_color(ST_LCARS_GOLD) {
-                    translate([0, 0, base_h - 0.2])
-                        linear_extrude(height = 3.8, convexity = 8)
-                            st_ratchet_wheel_2d(13.5, click_stops, 1.1);
+                    up(base_h - 0.2)
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(9.5, click_stops, 0.9);
 
-                    st_rotary_axle_post(base_h, 5.0, 9.5, 8.0, 3.6);
+                    st_rotary_axle_post(base_h, 4.8, 7.2, 6.0, 0.2);
                 }
             }
 
@@ -53,12 +53,16 @@ module st21_red_alert_pomodoro_dial() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Clicky Rotary 60-Minute Bezel with Starfleet Delta Pointer
+        // PART B: Clicky Rotary 60-Minute Bezel with Starfleet Delta Pointer (zero-overhang 45-deg ratchet socket!)
         translate([bezel_cx, 0, 0]) {
             difference() {
                 union() {
-                    st_color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER) {
                         cylinder(h = 5.4, r = dial_r, $fn = 64);
+                        // Raised center hub boss covering the 45-deg conical ratchet transition
+                        up(5.2)
+                            cylinder(h = 2.4, r1 = 12.0, r2 = 8.5, $fn = 48);
+                    }
 
                     // Command Red Delta Pointer at 12-o'clock (+Y)
                     st_color(ST_CMD_RED)
@@ -72,25 +76,22 @@ module st21_red_alert_pomodoro_dial() {
                             rotate([0, 0, i * 30])
                                 translate([0, dial_r - 4.5, 5.2])
                                     cylinder(h = 1.4, d = (i % 3 == 0) ? 3.6 : 2.2, $fn = 16);
-
-                    // 3 Internal Compliant Detent Nubs engaging the 12-tooth ratchet
-                    st_color(ST_LCARS_AMBER)
-                        for (a = [0, 120, 240])
-                            rotate([0, 0, a])
-                                translate([14.6, 0, 0])
-                                    cylinder(h = 3.6, r = 1.2, $fn = 16);
                 }
 
-                // Axle bore + ratchet pocket
-                translate([0, 0, -0.5])
-                    cylinder(h = 8.0, r = 5.3, $fn = 36);
+                // Full cylindrical ratchet pocket (z = 0..3.0) tapering at 45 deg into the r = 5.05 mm axle bore
                 translate([0, 0, -0.2])
-                    difference() {
-                        cylinder(h = 3.8, r = 15.2, $fn = 48);
-                        translate([0, 0, -1.0])
-                            cylinder(h = 6.0, r = 8.2, $fn = 36);
-                    }
+                    cylinder(h = 3.2, r = 10.6, $fn = 48);
+                up(2.95)
+                    cylinder(h = 4.6, r1 = 10.6, r2 = 5.05, $fn = 48);
+                translate([0, 0, -0.5])
+                    cylinder(h = 9.0, r = 5.05, $fn = 36);
             }
+
+            // 3 Internal Compliant Detent Nubs added after pocket subtraction so they engage the 12-tooth ratchet cleanly!
+            st_color(ST_LCARS_AMBER)
+                zrot_copies(rots = [0, 120, 240])
+                        translate([10.5, 0, 0])
+                            cylinder(h = 2.8, r = 0.9, $fn = 16);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue

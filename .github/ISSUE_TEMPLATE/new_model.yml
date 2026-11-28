@@ -1,0 +1,43 @@
+name: New Parametric 3D Model Proposal
+description: Propose a new print-ready OpenSCAD (.scad) model or gadget for the catalog
+title: "[Model]: "
+labels: ["enhancement", "scad-model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new parametric OpenSCAD design. See [`docs/scad-standards.md`](../blob/main/docs/scad-standards.md) for our BOSL2, Customizer, and Bambu Lab DFM standards.
+  - type: input
+    id: model_name
+    attributes:
+      label: Model Title & Target Path
+      description: Proposed title and file path under `models/`
+      placeholder: "e.g. models/startrek_gadgets/st51_subspace_cable_organiser.scad"
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Functional Purpose & Mechanism
+      description: What everyday problem does this print solve? Does it have moving/clicky/magnetic parts or hardware integrations (magnets, WLED strips, screws, inserts)?
+      placeholder: "Describe the physical mechanism, print-in-place or multi-part assembly, and hardware..."
+    validations:
+      required: true
+  - type: textarea
+    id: customizer_params
+    attributes:
+      label: Key Customizer Parameters & Ranges
+      description: List the primary user-tunable dimensions and slider ranges (`// [min:step:max]`)
+      placeholder: |
+        - `width = 80.0; // [50:2:140]`
+        - `cable_d = 4.5; // [2.5:0.2:8.0]`
+    validations:
+      required: false
+  - type: checkboxes
+    id: dfm_targets
+    attributes:
+      label: Printability & DFM Targets
+      options:
+        - label: Printable flat on `Z = 0` (`min_z == 0.0 mm`) without external supports on visible faces
+        - label: Fits inside `256 × 256 × 256 mm` Bambu Lab P1S / X1C / A1 build volume
+        - label: Multi-color `.3MF` layer separation via `st_color()`
