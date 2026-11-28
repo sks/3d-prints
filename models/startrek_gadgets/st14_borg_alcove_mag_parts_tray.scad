@@ -1,0 +1,71 @@
+// ============================================================================
+// Borg Regeneration Alcove Magnetic Screw & SMD Parts Tray
+// ============================================================================
+// Electronics repair & 3D-printer hardware sorting tray inspired by Seven of
+// Nine's Borg Regeneration Alcove. Features 7 hexagonal sub-basins backed by
+// 7 underside 8x3 mm neodymium magnet pockets so M2/M3 screws snap in place.
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Borg Alcove Tray Parameters] */
+// Overall octagonal alcove diameter in mm
+alcove_span = 108.0;
+// Tray depth / height in mm
+alcove_h = 12.0;
+// Underside magnet pocket diameter (8.28 for 8x3 mm magnets)
+magnet_d = 8.28;
+
+module st14_borg_alcove_mag_parts_tray() {
+    cell_af = 25.0;
+    ring_r = 30.0;
+
+    difference() {
+        union() {
+            // 1. Matte Obsidian Borg Octagonal Hull Plinth
+            color(ST_HULL_DARK)
+                linear_extrude(height = alcove_h, convexity = 8)
+                    st_oct_2d(alcove_span);
+
+            // 2. Borg Cyber-Green Conduit Trace Lattice & Sub-Basin Dividers
+            color(ST_BORG_GREEN)
+                translate([0, 0, alcove_h - 0.2])
+                    linear_extrude(height = 2.0, convexity = 10)
+                        difference() {
+                            union() {
+                                st_oct_2d(alcove_span - 4.0);
+                            }
+                            // 1 Center + 6 Orbital Hexagonal Screw Basins
+                            st_hex_2d(cell_af);
+                            for (a = [0 : 60 : 300])
+                                rotate([0, 0, a])
+                                    translate([ring_r, 0])
+                                        st_hex_2d(cell_af);
+                        }
+
+            // 3. Starfleet Silver Alcove Perimeter Data Nodes
+            color(ST_STAR_SILVER)
+                for (a = [30 : 60 : 330])
+                    rotate([0, 0, a])
+                        translate([alcove_span * 0.44, 0, alcove_h + 1.6])
+                            cylinder(h = 1.4, d = 7.0, $fn = 6);
+        }
+
+        // 7 Chamfered Screw & SMD Component Bowls (easy finger scoop!)
+        translate([0, 0, 4.2])
+            cylinder(h = alcove_h + 3.0, r1 = 9.0, r2 = 13.5, $fn = 6);
+        for (a = [0 : 60 : 300])
+            rotate([0, 0, a])
+                translate([ring_r, 0, 4.2])
+                    cylinder(h = alcove_h + 3.0, r1 = 9.0, r2 = 13.5, $fn = 6);
+
+        // 7x Underside 8x3 mm Neodymium Magnet Pockets (1 under every hex basin!)
+        st_mag_pocket_bottom(magnet_d, 3.2);
+        for (a = [0 : 60 : 300])
+            rotate([0, 0, a])
+                translate([ring_r, 0, 0])
+                    st_mag_pocket_bottom(magnet_d, 3.2);
+    }
+}
+
+st14_borg_alcove_mag_parts_tray();

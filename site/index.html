@@ -35,8 +35,11 @@
 
       <div class="topbar-actions">
         <div class="stat-pills" id="headerStats"></div>
-        <button id="openDesignerJumpBtn" class="btn btn-primary" title="Design your own custom 3D ambigram and export .STL + .SCAD">
-          ✦ Custom Ambigram Builder
+        <button id="openKineticJumpBtn" class="btn btn-primary" title="Design a rotating planetary-geared two-word sign and export .STL + .SCAD">
+          ⚙ Custom Kinetic Sign
+        </button>
+        <button id="openDesignerJumpBtn" class="btn btn-secondary" title="Design your own custom 3D ambigram and export .STL + .SCAD">
+          ✦ Custom Ambigram
         </button>
         <label class="btn btn-secondary file-upload-btn" title="Preview any local binary or ASCII .stl file on the 256mm build plate">
           <input type="file" id="localStlInput" accept=".stl" hidden />
@@ -92,8 +95,97 @@
           </div>
         </section>
 
-        <!-- TAB 1: Interactive 3D Viewer + Custom Ambigram Designer + PNG Filmstrip -->
+        <!-- TAB 1: Interactive 3D Viewer + Custom Designers + PNG Filmstrip -->
         <section id="tab-viewer" class="tab-panel active">
+          <!-- Interactive Planetary Kinetic Two-Word Sign Studio (shown when kinetic_sign is active) -->
+          <div id="kineticDesignerCard" class="designer-card hidden">
+            <div class="designer-header">
+              <div>
+                <div class="designer-badge-row">
+                  <span class="designer-kicker">⚙ Interactive Planetary Gear Generator</span>
+                  <span id="kineticStatusTag" class="pill-ok">Live 3D Gear Rig · Watertight .STL + .SCAD</span>
+                </div>
+                <h3>Design Your Own Rotating Two-Word Kinetic Sign (0° ↔ 180°)</h3>
+              </div>
+              <div class="designer-export-btns">
+                <button id="kineticBuildBtn" class="btn btn-secondary" title="Rebuild 3D planetary sign for your two words">
+                  ↻ Update Sign
+                </button>
+                <button id="downloadKineticScadBtn" class="btn btn-secondary" title="Download parametric OpenSCAD (.scad) file for your two words">
+                  ↓ Download .SCAD
+                </button>
+                <button id="downloadKineticStlBtn" class="btn btn-primary" title="Download print-ready binary .STL for the selected part">
+                  ↓ Download .STL
+                </button>
+              </div>
+            </div>
+
+            <div class="designer-presets-row">
+              <span class="muted-small">Try word pair:</span>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="OPEN" data-kw2="CLOSED">OPEN ↔ CLOSED</button>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="WORK" data-kw2="PLAY">WORK ↔ PLAY</button>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="DREAM" data-kw2="MAGIC">DREAM ↔ MAGIC</button>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="FREE" data-kw2="BUSY">FREE ↔ BUSY</button>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="COFFEE" data-kw2="ASLEEP">COFFEE ↔ ASLEEP</button>
+              <button class="kinetic-preset-chip preset-chip" data-kw1="ENTER" data-kw2="QUIET">ENTER ↔ QUIET</button>
+            </div>
+
+            <div class="designer-grid">
+              <label class="field">
+                <span>Word 1 (at 0°)</span>
+                <input type="text" id="kinWord1" value="OPEN" maxlength="12" placeholder="e.g. OPEN" />
+              </label>
+
+              <label class="field">
+                <span>Word 2 (at 180°)</span>
+                <input type="text" id="kinWord2" value="CLOSED" maxlength="12" placeholder="e.g. CLOSED" />
+              </label>
+
+              <label class="field">
+                <span>STL Export Target</span>
+                <select id="kinExportPart">
+                  <option value="letters_plate">4 Custom 3D Letters Plate (Z=0)</option>
+                  <option value="letter_1">Letter 1 Only (Z=0, 1 Shell)</option>
+                  <option value="letter_2">Letter 2 Only (Z=0, 1 Shell)</option>
+                  <option value="letter_3">Letter 3 Only (Z=0, 1 Shell)</option>
+                  <option value="letter_4">Letter 4 Only (Z=0, 1 Shell)</option>
+                  <option value="gear_left">Left Open-Spoke Gear (Matched Pins)</option>
+                  <option value="gear_right">Right Open-Spoke Gear (Matched Pins)</option>
+                  <option value="base_frame">Upright Standing Frame (148×75mm)</option>
+                  <option value="sun_gear">Stepped Sun Gear (×2 Needed)</option>
+                  <option value="planet_1to1">1:1 Upright Planet Gear</option>
+                  <option value="planet_3to2">3:2 90°-Turn Planet Gear</option>
+                  <option value="assembly">Upright Full Assembly (Visual)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Letter Size: <strong id="kinTileDVal">45</strong> mm</span>
+                <input type="range" id="kinTileD" min="36" max="47" step="1" value="45" />
+              </label>
+
+              <label class="field">
+                <span>Letter Thickness: <strong id="kinReliefVal">6.6</strong> mm</span>
+                <input type="range" id="kinRelief" min="5.0" max="9.0" step="0.2" value="6.6" />
+              </label>
+            </div>
+
+            <div class="kinetic-motion-bar">
+              <div class="kinetic-motion-controls">
+                <button type="button" id="kinPlayBtn" class="btn btn-primary">▶ Animate 0° ↔ 180°</button>
+                <button type="button" id="kinSnap0Btn" class="btn btn-secondary">0° (Word 1)</button>
+                <button type="button" id="kinSnap180Btn" class="btn btn-secondary">180° (Word 2)</button>
+                <button type="button" id="kinTopCamBtn" class="btn btn-ghost" title="Snap camera straight-on to read the upright desk sign">Front Read View</button>
+              </div>
+              <label class="kinetic-slider-wrap">
+                <span>Gear Turn: <strong id="kinAngleVal">0°</strong></span>
+                <input type="range" id="kinAngleSlider" min="0" max="180" step="1" value="0" />
+              </label>
+            </div>
+
+            <div id="kinSlotsStrip" class="kinetic-slots-strip"></div>
+          </div>
+
           <!-- Interactive Ambigram Designer Studio (shown when Ambigram generator is active) -->
           <div id="ambigramDesignerCard" class="designer-card hidden">
             <div class="designer-header">

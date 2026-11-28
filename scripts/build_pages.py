@@ -84,13 +84,23 @@ def _file_git_or_mtime_meta(scad_path: Path, repo_root: Path) -> dict:
 def _suggested_material(model_name: str, variant_name: str) -> str:
     m = model_name.lower()
     v = variant_name.lower()
-    if "wing" in v or "silver" in m:
-        return "silver"
-    if "snitch" in m or "gold" in m:
+    if any(k in m for k in ("combadge", "communicator", "scotty", "stardate", "latinum", "bajoran", "kobayashi")):
         return "gold"
-    if "lenticular" in v:
+    if any(k in m for k in ("saucer", "shuttle", "hypospray", "bathleth", "delta_magnetic", "delta_flyer")):
+        return "silver"
+    if any(k in m for k in ("red_alert", "uhura", "trefoil", "ds9", "deflector", "phoenix", "earl_grey")):
+        return "terracotta"
+    if any(k in m for k in ("borg", "holodeck", "phaser", "starbase", "padd", "captains_log")):
         return "charcoal"
-    if "ambigram" in m:
+    if "wing" in v or "silver" in m or v.startswith("letter_") or v.startswith("tile_"):
+        return "silver"
+    if "snitch" in m or "gold" in m or "sun" in v:
+        return "gold"
+    if "planet" in v:
+        return "terracotta"
+    if "lenticular" in v or "base_frame" in v:
+        return "charcoal"
+    if "ambigram" in m or "kinetic" in m:
         return "teal"
     return "teal"
 
@@ -99,6 +109,7 @@ def _hero_preview(previews: list[str]) -> str | None:
     if not previews:
         return None
     preferred_stems = (
+        "kinetic_state_0",
         "iso_front_right",
         "ambigram_top_0",
         "ambigram_left_45",
@@ -280,7 +291,12 @@ def build_site_catalog(
                 url = _copy_artifact(render_dir, rel_png, assets_dir)
                 if url:
                     angle_id = Path(rel_png).stem
-                    label = re.sub(r"_+", " ", angle_id).title()
+                    if angle_id == "kinetic_state_0":
+                        label = "State 0° (Word 1)"
+                    elif angle_id == "kinetic_state_180":
+                        label = "State 180° (Word 2)"
+                    else:
+                        label = re.sub(r"_+", " ", angle_id).title()
                     copied_previews.append({"angle": angle_id, "label": label, "url": url})
 
             hero_rel = _hero_preview(entry.get("previews", []))

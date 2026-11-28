@@ -115,10 +115,16 @@ class MeshValidatorTests(unittest.TestCase):
     def test_customizer_discovery_parses_modes_and_parts(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         scad_files = discover_scad_files([], repo_root)
-        self.assertEqual(
-            [p.name for p in scad_files],
-            ["ambigram.scad", "golden_snitch.scad"],
-        )
+        names = {p.name for p in scad_files}
+        self.assertTrue({"ambigram.scad", "golden_snitch.scad", "kinetic_sign.scad"}.issubset(names))
+        st_files = [p.name for p in scad_files if p.parent.name == "startrek_gadgets"]
+        self.assertEqual(len(st_files), 50)
+
+        kinetic = repo_root / "models" / "kinetic_sign" / "kinetic_sign.scad"
+        kinetic_variants = discover_printable_variants(kinetic, discover_modes=True)
+        self.assertEqual(len(kinetic_variants), 10)
+        self.assertEqual(kinetic_variants[0][0], "base_frame")
+        self.assertEqual(kinetic_variants[-1][0], "letter_4")
 
         ambigram = repo_root / "models" / "ambigram" / "ambigram.scad"
         enums = discover_customizer_enums(ambigram)

@@ -1,6 +1,7 @@
 # Generated renders, meshes, validation reports, and static site builds
 output/
 build/
+_site/
 *.stl
 *.3mf
 result.json

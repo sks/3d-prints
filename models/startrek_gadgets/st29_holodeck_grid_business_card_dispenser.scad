@@ -1,0 +1,85 @@
+// ============================================================================
+// Holodeck Grid Gravity-Fed Business & Playing Card Dispenser
+// ============================================================================
+// Everyday desktop business-card, credit-card, or trading-card stand styled
+// after the Enterprise-D Holodeck Grid & Arch. Uses a 10-deg gravity ramp and
+// front thumb-flick notch for smooth one-card-at-a-time dispensing.
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Holodeck Card Stand Parameters] */
+// Inner card bay width in mm (93 mm fits standard business & playing cards)
+card_bay_w = 94.0;
+// Inner card stack depth in mm
+card_bay_d = 32.0;
+// Card backstop height in mm
+arch_height = 42.0;
+
+module st29_holodeck_grid_business_card_dispenser() {
+    outer_w = card_bay_w + 12.0;
+    outer_d = card_bay_d + 16.0;
+    base_h = 5.0;
+
+    difference() {
+        union() {
+            // 1. Matte Obsidian Holodeck Chamber Base & Rear Arch Wall
+            color(ST_HULL_DARK) {
+                linear_extrude(height = base_h, convexity = 6)
+                    st_rounded_rect_2d(outer_w, outer_d, 7.0);
+
+                // Rear Holodeck Arch Backwall + Side Retaining Wings
+                translate([0, outer_d * 0.5 - 5.5, base_h - 0.2])
+                    linear_extrude(height = arch_height, convexity = 8)
+                        st_rounded_rect_2d(outer_w - 4.0, 9.0, 3.5);
+
+                for (sx = [-1, 1])
+                    translate([sx * (outer_w * 0.5 - 4.5), 0, base_h - 0.2])
+                        linear_extrude(height = 18.0, convexity = 6)
+                            st_rounded_rect_2d(7.0, outer_d - 6.0, 3.0);
+
+                // Front card-retaining lip
+                translate([0, -outer_d * 0.5 + 4.5, base_h - 0.2])
+                    linear_extrude(height = 7.5, convexity = 6)
+                        st_rounded_rect_2d(outer_w - 4.0, 7.0, 2.5);
+            }
+
+            // 2. Holodeck Yellow Orthogonal Grid Lines on floor & top arch rim
+            color(ST_LCARS_GOLD) {
+                for (gx = [-36 : 18 : 36])
+                    translate([gx, -2.0, base_h - 0.2])
+                        linear_extrude(height = 1.6)
+                            square([1.8, card_bay_d], center = true);
+
+                translate([0, outer_d * 0.5 - 5.5, base_h + arch_height - 0.4])
+                    linear_extrude(height = 2.0)
+                        st_rounded_rect_2d(outer_w - 6.0, 9.0, 3.5);
+            }
+
+            // 3. Starfleet Silver Holodeck Control Arch Keystone
+            color(ST_STAR_SILVER)
+                translate([0, outer_d * 0.5 - 5.5, base_h + arch_height + 1.4])
+                    linear_extrude(height = 2.4)
+                        st_lcars_pill_2d(34.0, 9.0);
+        }
+
+        // Front Thumb-Scoop Dispensing Cutout
+        translate([0, -outer_d * 0.5 + 4.5, base_h - 0.5])
+            linear_extrude(height = 12.0)
+                st_lcars_pill_2d(26.0, 14.0);
+
+        // Decorative Holodeck Grid Windows in Rear Backwall (45-deg diamond apertures = zero supports!)
+        for (wx = [-32 : 16 : 32])
+            for (wz = [16, 30])
+                translate([wx, outer_d * 0.5 - 5.5, wz])
+                    rotate([90, 45, 0])
+                        cylinder(h = 14.0, d = 8.0, center = true, $fn = 4);
+
+        // 2x Underside 8x3 mm Magnet Pockets
+        for (mx = [-30.0, 30.0])
+            translate([mx, 0, 0])
+                st_mag_pocket_bottom(8.28, 3.2);
+    }
+}
+
+st29_holodeck_grid_business_card_dispenser();

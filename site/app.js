@@ -3,8 +3,19 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildCalligraphicSegmentsMm, generateCalligraphicCandidates } from "./js/glyphs.js";
+import {
+  buildKineticAssemblyRig,
+  buildKineticSlots,
+  computeKineticTransforms,
+  generateKineticExportMesh,
+} from "./js/kinetic-builder.js";
 import { generateAmbigramMesh } from "./js/mesh-builder.js";
-import { buildSafeFilename, generateCustomScadSource } from "./js/scad-generator.js";
+import {
+  buildKineticFilename,
+  buildSafeFilename,
+  generateCustomKineticScadSource,
+  generateCustomScadSource,
+} from "./js/scad-generator.js";
 
 const MATERIALS = {
   gold: { color: 0xd4af37, metalness: 0.58, roughness: 0.27, name: "Gold Silk PLA" },
@@ -28,12 +39,17 @@ const state = {
   customStlBuffer: null,
   customScadCode: null,
   customOpts: null,
+  kineticRigData: null,
+  kineticTurnAngle: 0,
+  kineticPlaying: false,
+  kineticAnimClock: 0,
+  kineticLastTs: 0,
 };
 
 // Three.js objects
 let renderer, scene, perspCamera, orthoCamera, activeCamera, controls;
 let stlLoader;
-let bedGroup, meshGroup, currentMesh, bboxHelper;
+let bedGroup, meshGroup, currentMesh, currentKineticGroup, bboxHelper;
 let clipPlane;
 let cameraTween = null;
 
@@ -102,6 +118,26 @@ const dom = {
   calCandidatesLabel: document.getElementById("calCandidatesLabel"),
   calCandidatesStrip: document.getElementById("calCandidatesStrip"),
   spinAllCandidatesBtn: document.getElementById("spinAllCandidatesBtn"),
+  openKineticJumpBtn: document.getElementById("openKineticJumpBtn"),
+  kineticDesignerCard: document.getElementById("kineticDesignerCard"),
+  kineticStatusTag: document.getElementById("kineticStatusTag"),
+  kineticBuildBtn: document.getElementById("kineticBuildBtn"),
+  downloadKineticScadBtn: document.getElementById("downloadKineticScadBtn"),
+  downloadKineticStlBtn: document.getElementById("downloadKineticStlBtn"),
+  kinWord1: document.getElementById("kinWord1"),
+  kinWord2: document.getElementById("kinWord2"),
+  kinExportPart: document.getElementById("kinExportPart"),
+  kinTileD: document.getElementById("kinTileD"),
+  kinTileDVal: document.getElementById("kinTileDVal"),
+  kinRelief: document.getElementById("kinRelief"),
+  kinReliefVal: document.getElementById("kinReliefVal"),
+  kinPlayBtn: document.getElementById("kinPlayBtn"),
+  kinSnap0Btn: document.getElementById("kinSnap0Btn"),
+  kinSnap180Btn: document.getElementById("kinSnap180Btn"),
+  kinTopCamBtn: document.getElementById("kinTopCamBtn"),
+  kinAngleSlider: document.getElementById("kinAngleSlider"),
+  kinAngleVal: document.getElementById("kinAngleVal"),
+  kinSlotsStrip: document.getElementById("kinSlotsStrip"),
 };
 
 function escapeHtml(str) {
@@ -178,7 +214,30 @@ function initThreeViewer(bedSizeMm = [256, 256, 256]) {
   const resizeObserver = new ResizeObserver(() => onResize());
   resizeObserver.observe(dom.canvasContainer);
 
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((now) => {
+    if (state.kineticPlaying && currentKineticGroup && state.kineticRigData) {
+      const dt = state.kineticLastTs ? Math.min(0.06, (now - state.kineticLastTs) / 1000) : 0.016;
+      state.kineticLastTs = now;
+      // Full cycle = 5.2s (0.7s hold at 0°, 1.9s sweep to 180°, 0.7s hold at 180°, 1.9s sweep to 0°)
+      state.kineticAnimClock = (state.kineticAnimClock + dt) % 5.2;
+      const t = state.kineticAnimClock;
+      let deg = 0;
+      if (t < 0.7) {
+        deg = 0;
+      } else if (t < 2.6) {
+        const u = (t - 0.7) / 1.9;
+        deg = 180 * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+      } else if (t < 3.3) {
+        deg = 180;
+      } else {
+        const u = (t - 3.3) / 1.9;
+        deg = 180 * (1 - (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2));
+      }
+      setKineticTurnAngle(deg, { fromLoop: true });
+    } else {
+      state.kineticLastTs = now;
+    }
+
     if (cameraTween) {
       const t = Math.min(1, (performance.now() - cameraTween.start) / cameraTween.duration);
       const ease = 1 - Math.pow(1 - t, 3);
@@ -290,18 +349,34 @@ function buildMeshMaterial() {
   });
 }
 
-function applyGeometryToScene(geometry, labelMeta = null) {
+function clearSceneModelObjects() {
   if (currentMesh) {
     meshGroup.remove(currentMesh);
     currentMesh.geometry.dispose();
     currentMesh.material.dispose();
     currentMesh = null;
   }
+  if (currentKineticGroup) {
+    meshGroup.remove(currentKineticGroup);
+    currentKineticGroup.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.geometry?.dispose();
+        obj.material?.dispose();
+      }
+    });
+    currentKineticGroup = null;
+  }
   if (bboxHelper) {
     scene.remove(bboxHelper);
     bboxHelper.dispose?.();
     bboxHelper = null;
   }
+}
+
+function applyGeometryToScene(geometry, labelMeta = null) {
+  state.kineticPlaying = false;
+  if (dom.kinPlayBtn) dom.kinPlayBtn.textContent = "▶ Animate 0° ↔ 180°";
+  clearSceneModelObjects();
 
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
@@ -425,6 +500,15 @@ function updateClippingPlane() {
     currentMesh.material.dispose();
     currentMesh.material = buildMeshMaterial();
   }
+  if (currentKineticGroup) {
+    currentKineticGroup.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        obj.material.clippingPlanes = pct < 100 ? [clipPlane] : [];
+        obj.material.side = pct < 100 ? THREE.DoubleSide : THREE.FrontSide;
+        obj.material.needsUpdate = true;
+      }
+    });
+  }
 }
 
 function renderHudSpecs(metrics, validation = null, isAssembly = false) {
@@ -521,12 +605,21 @@ function selectModel(model, preferredVariantId = null) {
   dom.scadCodeBlock.textContent = model.scad_code || "// Source unavailable";
   renderCustomizerParams(model.customizer_params || []);
 
-  // Show interactive Ambigram Designer when the ambigram project is active
+  // Show interactive Designer card matching the active project
   if (dom.ambigramDesignerCard) {
     const isAmbigram = model.id === "ambigram";
     dom.ambigramDesignerCard.classList.toggle("hidden", !isAmbigram);
     if (isAmbigram) {
       refreshCalligraphicCandidateStrip({ autoSelectFirst: true });
+    }
+  }
+  if (dom.kineticDesignerCard) {
+    const isKinetic = model.id === "kinetic_sign";
+    dom.kineticDesignerCard.classList.toggle("hidden", !isKinetic);
+    if (!isKinetic) {
+      state.kineticPlaying = false;
+    } else {
+      renderKineticSlotsSummary();
     }
   }
 
@@ -544,6 +637,24 @@ function selectVariant(variant) {
     if (validModes.includes(variant.id)) {
       dom.desMode.value = variant.id;
       syncDesignerFieldVisibility();
+    }
+  }
+  if (state.activeModel?.id === "kinetic_sign" && dom.kinExportPart) {
+    const validParts = [
+      "assembly",
+      "base_frame",
+      "gear_left",
+      "gear_right",
+      "sun_gear",
+      "planet_1to1",
+      "planet_3to2",
+      "letter_1",
+      "letter_2",
+      "letter_3",
+      "letter_4",
+    ];
+    if (validParts.includes(variant.id) && variant.id !== "assembly") {
+      dom.kinExportPart.value = variant.id;
     }
   }
 
@@ -611,7 +722,11 @@ function selectVariant(variant) {
   // Update PNG filmstrip + gallery + DFM metrics
   renderPngViews(variant);
   renderDfmSpecs(variant);
-  loadVariantMesh(variant);
+  if (state.activeModel?.id === "kinetic_sign" && variant.id === "assembly") {
+    rebuildCustomKinetic3D({ autoPlay: false });
+  } else {
+    loadVariantMesh(variant);
+  }
   syncUrlHash();
 }
 
@@ -630,12 +745,17 @@ function renderPngViews(variant) {
     )
     .join("");
 
-  // Optical dual-view highlight banner if ambigram views exist
-  const opticalAngles = previews.filter((p) => p.angle.startsWith("ambigram_"));
+  // Optical / Kinematic dual-state highlight banner if ambigram or kinetic state views exist
+  const opticalAngles = previews.filter(
+    (p) => p.angle.startsWith("ambigram_") || p.angle.startsWith("kinetic_state_")
+  );
   if (opticalAngles.length >= 2) {
     dom.opticalPairShowcase.classList.remove("hidden");
+    const bannerTitle = opticalAngles[0].angle.startsWith("kinetic_")
+      ? "Kinematic Word 1 (0°) ↔ Word 2 (180°) Verification Renders"
+      : "Optical Dual-Angle Verification Renders";
     dom.opticalPairShowcase.innerHTML = `
-      <h3>Optical Dual-Angle Verification Renders</h3>
+      <h3>${bannerTitle}</h3>
       <div class="optical-pair-grid">
         ${opticalAngles
           .map(
@@ -840,6 +960,11 @@ function bindUiEvents() {
 
   dom.toggleWireframe.addEventListener("change", () => {
     if (currentMesh) currentMesh.material.wireframe = dom.toggleWireframe.checked;
+    if (currentKineticGroup) {
+      currentKineticGroup.traverse((obj) => {
+        if (obj.isMesh && obj.material) obj.material.wireframe = dom.toggleWireframe.checked;
+      });
+    }
   });
 
   dom.toggleAutorotate.addEventListener("change", () => {
@@ -888,6 +1013,7 @@ function bindUiEvents() {
   });
 
   bindAmbigramDesignerEvents();
+  bindKineticDesignerEvents();
 }
 
 function triggerBlobDownload(blob, filename) {
@@ -1153,7 +1279,7 @@ function bindAmbigramDesignerEvents() {
     });
   });
 
-  document.querySelectorAll(".preset-chip").forEach((chip) => {
+  dom.ambigramDesignerCard.querySelectorAll(".preset-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       dom.desText1.value = chip.dataset.w1 || "AMBIGRAM";
       dom.desText2.value = chip.dataset.w2 || "";
@@ -1180,6 +1306,325 @@ function bindAmbigramDesignerEvents() {
     const opts = state.customOpts || collectDesignerOptions();
     const scadText = generateCustomScadSource(state.activeModel?.scad_code || "", opts);
     const fname = buildSafeFilename(opts, "scad");
+    triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname);
+  });
+}
+
+// ============================================================================
+// INTERACTIVE PLANETARY KINETIC TWO-WORD SIGN BUILDER & 60-FPS RIG
+// ============================================================================
+
+function collectKineticOptions() {
+  return {
+    word1: (dom.kinWord1?.value || "OPEN").trim() || "OPEN",
+    word2: (dom.kinWord2?.value || "CLOSED").trim() || "CLOSED",
+    exportPart: dom.kinExportPart?.value || "letters_plate",
+    letterSize: Number(dom.kinTileD?.value ?? 45),
+    letterThickness: Number(dom.kinRelief?.value ?? 6.6),
+    turnAngle: Number(dom.kinAngleSlider?.value ?? 0),
+  };
+}
+
+function renderKineticSlotsSummary() {
+  if (!dom.kinSlotsStrip) return;
+  const opts = collectKineticOptions();
+  const slots = buildKineticSlots(opts.word1, opts.word2);
+  dom.kinSlotsStrip.innerHTML = slots
+    .map(
+      (s, i) => `
+      <div class="kinetic-slot-pill">
+        <div>
+          <div class="muted-small">Letter ${i + 1} (${s.side === "L" ? "Left Gear" : "Right Gear"})</div>
+          <div class="kinetic-slot-pair">"${escapeHtml(s.chunk0.toUpperCase())}" ↔ "${escapeHtml(s.chunk180.toUpperCase())}"</div>
+        </div>
+        <span class="kinetic-slot-mode">${escapeHtml(s.modeLabel)}</span>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function makePartMeshZUp(posArray, hexColor, roughness = 0.42, metalness = 0.16) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    color: hexColor,
+    roughness,
+    metalness,
+    clippingPlanes: Number(dom.sectionSlider?.value ?? 100) < 100 ? [clipPlane] : [],
+  });
+  return new THREE.Mesh(geo, mat);
+}
+
+/**
+ * Dual-tone vertex-colored mesh for free-standing 3D letters:
+ * recessed rear socket/web (z <= 2.35 mm) is dark slate (#334155),
+ * while the proud front 3D letter (z > 2.35 mm) is crisp ivory-white (#f8fafc)!
+ */
+function makeSculptedLetterMesh(posArray) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
+  const colors = new Float32Array(posArray.length);
+  const cDark = [0.2, 0.255, 0.333];
+  const cWhite = [0.973, 0.98, 0.988];
+
+  for (let i = 0; i < posArray.length; i += 9) {
+    const zMax = Math.max(posArray[i + 2], posArray[i + 5], posArray[i + 8]);
+    const c = zMax <= 2.35 ? cDark : cWhite;
+    for (let k = 0; k < 3; k++) {
+      colors[i + k * 3] = c[0];
+      colors[i + k * 3 + 1] = c[1];
+      colors[i + k * 3 + 2] = c[2];
+    }
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.34,
+    metalness: 0.08,
+    clippingPlanes: Number(dom.sectionSlider?.value ?? 100) < 100 ? [clipPlane] : [],
+  });
+  return new THREE.Mesh(geo, mat);
+}
+
+function setKineticTurnAngle(deg, { fromLoop = false } = {}) {
+  const clamped = Math.max(0, Math.min(180, Number(deg) || 0));
+  state.kineticTurnAngle = clamped;
+  if (!fromLoop) {
+    state.kineticPlaying = false;
+    if (dom.kinPlayBtn) dom.kinPlayBtn.textContent = "▶ Animate 0° ↔ 180°";
+  }
+  if (dom.kinAngleSlider) dom.kinAngleSlider.value = String(Math.round(clamped));
+  if (dom.kinAngleVal) dom.kinAngleVal.textContent = `${Math.round(clamped)}°`;
+
+  if (!currentKineticGroup || !state.kineticRigData) return;
+  const { rig, refs } = state.kineticRigData;
+  const pose = computeKineticTransforms(rig.slots, clamped);
+
+  refs.gearL.rotation.z = THREE.MathUtils.degToRad(pose.angL);
+  refs.gearR.rotation.z = THREE.MathUtils.degToRad(pose.angR);
+
+  rig.slots.forEach((_, i) => {
+    const sp = pose.slotPoses[i];
+    const rad = THREE.MathUtils.degToRad(sp.tileRot);
+    if (refs.planets[i]) {
+      refs.planets[i].position.set(sp.wx, sp.wy, sp.zPlanet);
+      refs.planets[i].rotation.z = rad;
+    }
+    refs.tiles[i].position.set(sp.wx, sp.wy, sp.zTile);
+    refs.tiles[i].rotation.z = rad;
+  });
+}
+
+function rebuildCustomKinetic3D({ autoPlay = false, snapTopView = false } = {}) {
+  if (!state.activeModel || state.activeModel.id !== "kinetic_sign") return;
+  const opts = collectKineticOptions();
+  renderKineticSlotsSummary();
+
+  if (dom.kineticStatusTag) dom.kineticStatusTag.textContent = "Building planetary gear rig…";
+  dom.viewerLoading.textContent = "Building custom planetary kinetic sign…";
+  dom.viewerLoading.classList.remove("hidden");
+
+  requestAnimationFrame(() => {
+    const t0 = performance.now();
+    const rig = buildKineticAssemblyRig(opts);
+    const dtMs = Math.round(performance.now() - t0);
+    dom.viewerLoading.classList.add("hidden");
+
+    clearSceneModelObjects();
+
+    // Stand upright on the Three.js Y=0 Bambu build plate facing forward (+Z)!
+    // Mechanism local coordinates have +X right, +Y up (feet at y = -63), +Z forward!
+    const group = new THREE.Group();
+    group.position.set(0, 63.0, -13.5);
+
+    const baseMesh = makePartMeshZUp(rig.base.positions, 0x334155, 0.6, 0.15);
+    group.add(baseMesh);
+
+    const zCarrier = 6.5;
+    const zSun = zCarrier + 4.8;
+
+    const sunL = makePartMeshZUp(rig.sun.positions, 0xeab308, 0.3, 0.45);
+    sunL.position.set(-50, 0, zSun + 7.6);
+    sunL.rotation.x = Math.PI;
+    group.add(sunL);
+
+    const sunR = makePartMeshZUp(rig.sun.positions, 0xeab308, 0.3, 0.45);
+    sunR.position.set(50, 0, zSun + 7.6);
+    sunR.rotation.x = Math.PI;
+    group.add(sunR);
+
+    const gearL = makePartMeshZUp(rig.gearL.positions, 0x0d9488, 0.42, 0.16);
+    gearL.position.set(-50, 0, zCarrier);
+    group.add(gearL);
+
+    const gearR = makePartMeshZUp(rig.gearR.positions, 0x0284c7, 0.42, 0.16);
+    gearR.position.set(50, 0, zCarrier);
+    group.add(gearR);
+
+    const planetRefs = [];
+    const tileRefs = [];
+    let totalTris = rig.base.tris + rig.sun.tris * 2 + rig.gearL.tris + rig.gearR.tris;
+
+    rig.slots.forEach((s, i) => {
+      if (s.mode === "planet_1to1" && rig.planet1to1) {
+        const pm = makePartMeshZUp(rig.planet1to1.positions, 0xf43f5e, 0.38, 0.2);
+        group.add(pm);
+        planetRefs.push(pm);
+        totalTris += rig.planet1to1.tris;
+      } else if (s.mode === "planet_3to2" && rig.planet3to2) {
+        const pm = makePartMeshZUp(rig.planet3to2.positions, 0xa855f7, 0.38, 0.2);
+        group.add(pm);
+        planetRefs.push(pm);
+        totalTris += rig.planet3to2.tris;
+      } else {
+        planetRefs.push(null);
+      }
+
+      const tm = makeSculptedLetterMesh(rig.tiles[i].positions);
+      group.add(tm);
+      tileRefs.push(tm);
+      totalTris += rig.tiles[i].tris;
+    });
+
+    currentKineticGroup = group;
+    meshGroup.add(group);
+
+    state.kineticRigData = {
+      rig,
+      refs: { gearL, gearR, planets: planetRefs, tiles: tileRefs },
+    };
+
+    const size = new THREE.Vector3(204, 115, 30);
+    state.modelBounds = { size, maxDim: 204, heightY: 115 };
+
+    const box = new THREE.Box3(new THREE.Vector3(-102, 0, -16), new THREE.Vector3(102, 115, 16));
+    bboxHelper = new THREE.Box3Helper(box, 0x2dd4bf);
+    bboxHelper.visible = dom.toggleBbox.checked;
+    scene.add(bboxHelper);
+
+    setKineticTurnAngle(opts.turnAngle, { fromLoop: true });
+    state.kineticPlaying = autoPlay;
+    if (dom.kinPlayBtn) {
+      dom.kinPlayBtn.textContent = autoPlay ? "⏸ Pause Gear Spin" : "▶ Animate 0° ↔ 180°";
+    }
+
+    const customScad = generateCustomKineticScadSource(state.activeModel.scad_code || "", opts);
+    dom.scadCodeBlock.textContent = customScad;
+
+    if (dom.kineticStatusTag) {
+      dom.kineticStatusTag.textContent = `Ready · ${totalTris.toLocaleString()} tris in ${dtMs}ms`;
+    }
+
+    renderHudSpecs({
+      size_mm: [203.4, 30.0, 114.8],
+      tris: totalTris,
+      customLabel: `${opts.word1.toUpperCase()} ↔ ${opts.word2.toUpperCase()} (Upright Rig)`,
+    });
+
+    onResize();
+    if (snapTopView) {
+      flyCameraTo({ azimuth_deg: 0, elevation_deg: 8, orthographic: true });
+    } else {
+      flyCameraTo({ azimuth_deg: 16, elevation_deg: 14, orthographic: false });
+    }
+  });
+}
+
+function bindKineticDesignerEvents() {
+  if (!dom.kineticDesignerCard) return;
+
+  let debounceTimer = null;
+  const scheduleKineticRebuild = () => {
+    renderKineticSlotsSummary();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => rebuildCustomKinetic3D({ autoPlay: state.kineticPlaying }), 240);
+  };
+
+  dom.openKineticJumpBtn?.addEventListener("click", () => {
+    const kinModel = state.catalog?.models.find((m) => m.id === "kinetic_sign");
+    if (kinModel) selectModel(kinModel, "assembly");
+    setActiveTab("viewer");
+    dom.kineticDesignerCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    dom.kinWord1?.focus();
+  });
+
+  dom.kinWord1?.addEventListener("input", scheduleKineticRebuild);
+  dom.kinWord2?.addEventListener("input", scheduleKineticRebuild);
+
+  dom.kinTileD?.addEventListener("input", () => {
+    dom.kinTileDVal.textContent = dom.kinTileD.value;
+    scheduleKineticRebuild();
+  });
+
+  dom.kinRelief?.addEventListener("input", () => {
+    dom.kinReliefVal.textContent = dom.kinRelief.value;
+    scheduleKineticRebuild();
+  });
+
+  dom.kineticBuildBtn?.addEventListener("click", () => rebuildCustomKinetic3D({ autoPlay: false }));
+
+  dom.kinAngleSlider?.addEventListener("input", () => {
+    setKineticTurnAngle(Number(dom.kinAngleSlider.value));
+  });
+
+  dom.kinPlayBtn?.addEventListener("click", () => {
+    if (!currentKineticGroup) {
+      rebuildCustomKinetic3D({ autoPlay: true });
+      return;
+    }
+    state.kineticPlaying = !state.kineticPlaying;
+    state.kineticLastTs = performance.now();
+    dom.kinPlayBtn.textContent = state.kineticPlaying ? "⏸ Pause Gear Spin" : "▶ Animate 0° ↔ 180°";
+  });
+
+  dom.kinSnap0Btn?.addEventListener("click", () => {
+    if (!currentKineticGroup) rebuildCustomKinetic3D({ autoPlay: false, snapTopView: true });
+    setKineticTurnAngle(0);
+    flyCameraTo({ azimuth_deg: 0, elevation_deg: 8, orthographic: true });
+  });
+
+  dom.kinSnap180Btn?.addEventListener("click", () => {
+    if (!currentKineticGroup) rebuildCustomKinetic3D({ autoPlay: false, snapTopView: true });
+    setKineticTurnAngle(180);
+    flyCameraTo({ azimuth_deg: 0, elevation_deg: 8, orthographic: true });
+  });
+
+  dom.kinTopCamBtn?.addEventListener("click", () => {
+    flyCameraTo({ azimuth_deg: 0, elevation_deg: 8, orthographic: true });
+  });
+
+  dom.kineticDesignerCard.querySelectorAll(".kinetic-preset-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      dom.kinWord1.value = chip.dataset.kw1 || "OPEN";
+      dom.kinWord2.value = chip.dataset.kw2 || "CLOSED";
+      setKineticTurnAngle(0);
+      rebuildCustomKinetic3D({ autoPlay: true, snapTopView: true });
+    });
+  });
+
+  dom.downloadKineticStlBtn?.addEventListener("click", () => {
+    const opts = collectKineticOptions();
+    const prevLabel = dom.downloadKineticStlBtn.textContent;
+    dom.downloadKineticStlBtn.textContent = "Generating .STL…";
+    requestAnimationFrame(() => {
+      const built = generateKineticExportMesh(opts.exportPart, opts);
+      const fname = buildKineticFilename(opts, "stl");
+      triggerBlobDownload(new Blob([built.stlBuffer], { type: "model/stl" }), fname);
+      const kb = (built.stlBuffer.byteLength / 1024).toFixed(0);
+      dom.downloadKineticStlBtn.textContent = `↓ Download .STL (${kb} KB)`;
+      setTimeout(() => {
+        dom.downloadKineticStlBtn.textContent = prevLabel;
+      }, 2500);
+    });
+  });
+
+  dom.downloadKineticScadBtn?.addEventListener("click", () => {
+    const opts = collectKineticOptions();
+    const scadText = generateCustomKineticScadSource(state.activeModel?.scad_code || "", opts);
+    const fname = buildKineticFilename(opts, "scad");
     triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname);
   });
 }

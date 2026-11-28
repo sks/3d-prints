@@ -380,6 +380,42 @@ def main(argv: list[str] | None = None) -> int:
                             f"Assembly PNG '{view_name}' failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                         )
                         failures += 1
+
+                # For kinetic mechanisms exposing `turn_angle`, also render 0-deg and 180-deg word states
+                scad_src = scad_path.read_text(encoding="utf-8", errors="replace")
+                if "turn_angle" in scad_src:
+                    for state_name, ang_val in (("kinetic_state_0", 0), ("kinetic_state_180", 180)):
+                        png_out = asm_png_dir / f"{state_name}.png"
+                        cmd = [
+                            "--render",
+                            f"--imgsize={args.imgsize}",
+                            f"--colorscheme={args.colorscheme}",
+                            "--projection=p",
+                            "--viewall",
+                            "--autocenter",
+                            "--camera=0,0,0,84,0,0,0",
+                            "-D",
+                            'part="assembly"',
+                            "-D",
+                            f"turn_angle={ang_val}",
+                            *sum((["-D", d] for d in args.define), []),
+                            "-o",
+                            str(png_out),
+                            str(scad_path),
+                        ]
+                        t0 = time.perf_counter()
+                        res = runner.run(cmd, extra_mounts=[scad_path.parent, out_root], needs_display=True)
+                        dt = time.perf_counter() - t0
+                        if res.returncode == 0 and png_out.exists():
+                            rel_png = str(png_out.relative_to(out_root))
+                            asm_entry["previews"].append(rel_png)
+                            print(f"  [PNG] {rel_png:<42} | {dt:>5.2f}s | {png_out.stat().st_size / 1024:>6.1f} KB")
+                        else:
+                            asm_entry["ok"] = False
+                            asm_entry["errors"].append(
+                                f"Kinematic PNG '{state_name}' failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
+                            )
+                            failures += 1
             manifest_items.append(asm_entry)
 
     manifest_path = report_dir / "render_manifest.json"

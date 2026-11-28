@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import atexit
 import collections
 import math
 import os
@@ -12,6 +13,7 @@ import shlex
 import shutil
 import struct
 import subprocess
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -294,6 +296,56 @@ class OpenSCADRunner:
         self.supports_summary = False
         self.supports_binstl = False
         self.version_str = "unknown"
+        self._worker_container: str | None = None
+        self._host_tmp = Path(tempfile.gettempdir()).resolve()
+
+    def _ensure_worker_container(self) -> str | None:
+        if self._worker_container is not None:
+            return self._worker_container
+        name = f"scad_worker_{os.getpid()}_{int(time.time() * 1000) % 100000}"
+        uid_gid = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else None
+        cmd = [self.container_engine, "run", "-d", "--rm", "--name", name]
+        if uid_gid and self.container_engine == "docker":
+            cmd.extend(["-u", uid_gid])
+        cmd.extend(
+            [
+                "-e",
+                "HOME=/tmp",
+                "-e",
+                "XDG_RUNTIME_DIR=/tmp",
+                "-e",
+                "DISPLAY=:99",
+                "-v",
+                f"{self.workspace_root}:/workspace",
+                "-v",
+                f"{self._host_tmp}:/mnt/host_tmp",
+                "-w",
+                "/workspace",
+                "--entrypoint",
+                "sh",
+                self.container_image,
+                "-c",
+                "if command -v Xvfb >/dev/null 2>&1; then Xvfb :99 -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 0.2; fi; exec sleep 7200",
+            ]
+        )
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+        if res.returncode == 0:
+            self._worker_container = name
+            atexit.register(self.close)
+            return name
+        return None
+
+    def close(self) -> None:
+        if self._worker_container:
+            name = self._worker_container
+            self._worker_container = None
+            subprocess.run(
+                [self.container_engine, "rm", "-f", name],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
 
     @staticmethod
     def _detect_engine() -> str:
@@ -353,6 +405,36 @@ class OpenSCADRunner:
             raise RuntimeError(
                 f"Container engine '{self.container_engine}' not found in PATH, cannot run {self.container_image}"
             )
+
+        # Fast path: reuse persistent worker container with warm Xvfb :99 display when all mounts lie in workspace or /tmp
+        base_mounts: list[tuple[Path, str]] = [
+            (self.workspace_root, "/workspace"),
+            (self._host_tmp, "/mnt/host_tmp"),
+        ]
+        can_use_worker = all(
+            any(self._is_subpath(d.resolve(), root) for root, _ in base_mounts)
+            for d in extra_mounts
+        )
+        if can_use_worker:
+            worker = self._ensure_worker_container()
+            if worker:
+                mapped_args = [self._map_arg(a, base_mounts) for a in args]
+                exec_cmd = [
+                    self.container_engine,
+                    "exec",
+                    "-e",
+                    "DISPLAY=:99",
+                    "-e",
+                    "HOME=/tmp",
+                    "-e",
+                    "XDG_RUNTIME_DIR=/tmp",
+                    "-w",
+                    "/workspace",
+                    worker,
+                    "openscad",
+                    *mapped_args,
+                ]
+                return subprocess.run(exec_cmd, capture_output=True, text=True, timeout=timeout)
 
         mounts: list[tuple[Path, str]] = [(self.workspace_root, "/workspace")]
         seen_roots = [self.workspace_root]

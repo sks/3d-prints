@@ -338,7 +338,7 @@ function sanitizeVoxelGrid(grid, nx, ny, nz) {
  * apply constrained Taubin surface fairing (preserving flat Z=0 bed & flat horizontal plateaus),
  * and serialize to both Float32Array and binary STL ArrayBuffer.
  */
-function extractManifoldMesh(grid, nx, ny, nz, originX, originY, dx, dy, dz, smoothPasses = 3) {
+export function extractManifoldMesh(grid, nx, ny, nz, originX, originY, dx, dy, dz, smoothPasses = 3) {
   sanitizeVoxelGrid(grid, nx, ny, nz);
 
   const strideY = nx;

@@ -27,6 +27,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${OUTPUT_DIR:-${REPO_ROOT}/build/ci}"
 IMAGE="${OPENSCAD_IMAGE:-openscad/openscad:dev}"
 FORMATS="${RENDER_FORMATS:-stl,3mf,png}"
+ANGLES="${RENDER_ANGLES:-compact}"
 BED="${PRINTER_BED:-256,256,256}"
 STRICT_DFM=0
 FORCE_LOCAL=0
@@ -48,6 +49,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --formats)
             FORMATS="$2"
+            shift 2
+            ;;
+        --angles)
+            ANGLES="$2"
             shift 2
             ;;
         --bed)
@@ -88,10 +93,11 @@ else
     CONTAINER_FLAGS=(--use-container --container-image "${IMAGE}")
 fi
 
-echo "==> Step 1/2: Rendering all .scad models (${FORMATS}) -> ${OUTPUT_DIR}"
+echo "==> Step 1/2: Rendering all .scad models (${FORMATS}, angles=${ANGLES}) -> ${OUTPUT_DIR}"
 python3 "${SCRIPT_DIR}/render_scad.py" \
     --output-dir "${OUTPUT_DIR}" \
     --formats "${FORMATS}" \
+    --angles "${ANGLES}" \
     --discover-modes \
     "${CONTAINER_FLAGS[@]}" \
     "${TARGETS[@]}"

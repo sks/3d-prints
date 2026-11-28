@@ -1,0 +1,83 @@
+// ============================================================================
+// Twin Warp Nacelle Ventilated Toothbrush & Razor Stand
+// ============================================================================
+// Bathroom countertop organizer for 2 electric/manual toothbrushes and a
+// razor modeled after twin upright Starship Warp Nacelles. Features chimney
+// convection drying louvers and a central Starfleet delta drip tray.
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Nacelle Stand Dimensions] */
+// Base width in mm
+stand_w = 96.0;
+// Base depth in mm
+stand_d = 54.0;
+// Nacelle tower height in mm
+nacelle_h = 56.0;
+// Toothbrush / electric handle bore diameter in mm
+brush_bore_d = 18.0;
+
+module st36_warp_nacelle_toothbrush_dock() {
+    base_h = 6.0;
+
+    difference() {
+        union() {
+            // 1. Hull Slate Engineering Drip Tray Base & Swept Nacelle Pylons
+            color(ST_HULL_DARK) {
+                linear_extrude(height = base_h, convexity = 6)
+                    st_rounded_rect_2d(stand_w, stand_d, 10.0);
+
+                // Central Razor / Toothpaste Tube Rest Cradle
+                translate([0, 0, base_h - 0.2])
+                    linear_extrude(height = 18.0, convexity = 6)
+                        st_rounded_rect_2d(24.0, 28.0, 5.0);
+            }
+
+            // 2. Starfleet Grey Twin Upright Warp Nacelle Towers
+            color(ST_HULL_GREY)
+                for (nx = [-28.0, 28.0])
+                    translate([nx, 0, base_h - 0.2])
+                        cylinder(h = nacelle_h, d = brush_bore_d + 8.0, $fn = 48);
+
+            // 3. Command Red Bussard Collector Top Crowns
+            color(ST_CMD_RED)
+                for (nx = [-28.0, 28.0])
+                    translate([nx, 0, base_h + nacelle_h - 0.4])
+                        cylinder(h = 4.5, d1 = brush_bore_d + 8.0, d2 = brush_bore_d + 5.0, $fn = 48);
+
+            // 4. Warp Plasma Cyan Vertical Field Grille Fins on Both Nacelles
+            color(ST_WARP_CYAN)
+                for (nx = [-28.0, 28.0])
+                    for (a = [0, 90, 180, 270])
+                        translate([nx, 0, base_h + 6.0])
+                            rotate([0, 0, a])
+                                translate([(brush_bore_d + 8.0) * 0.5, 0, 0])
+                                    linear_extrude(height = nacelle_h - 10.0)
+                                        st_lcars_pill_2d(3.2, 4.0);
+        }
+
+        // Twin Toothbrush Silos
+        for (nx = [-28.0, 28.0])
+            translate([nx, 0, 3.6])
+                cylinder(h = nacelle_h + 10.0, d = brush_bore_d, $fn = 48);
+
+        // Central Razor / Paste Silo
+        translate([0, 0, 3.6])
+            linear_extrude(height = 24.0)
+                st_rounded_rect_2d(16.0, 20.0, 3.0);
+
+        // Self-Supporting 45-Deg Chimney Airflow & Drainage Vents at base of Nacelles
+        for (nx = [-28.0, 28.0])
+            translate([nx, 0, 6.5])
+                rotate([90, 45, 0])
+                    cylinder(h = 34.0, d = 8.0, center = true, $fn = 4);
+
+        // 2x Underside 8x3 mm Magnet Pockets
+        for (mx = [-28.0, 28.0])
+            translate([mx, 18.0, 0])
+                st_mag_pocket_bottom(8.28, 3.2);
+    }
+}
+
+st36_warp_nacelle_toothbrush_dock();

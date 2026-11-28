@@ -1,0 +1,96 @@
+// ============================================================================
+// Universal Translator Rotary Pen & Stylus Turret
+// ============================================================================
+// Rotating desktop pen, hobby-knife, and stylus carousel inspired by the
+// Starfleet Universal Translator spire. Features an internal 12-position
+// clicky compliant ratchet ring and 6 angled tool silos.
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Turret Dimensions] */
+// Base ring outer diameter in mm
+base_diameter = 78.0;
+// Pen / stylus bore diameter in mm
+pen_bore_d = 12.2;
+// Number of pen slots around the spire
+pen_slots = 6;
+// Number of tactile click detents per revolution
+click_teeth = 12;
+
+module st07_universal_translator_pen_dock() {
+    r_base = base_diameter * 0.5;
+    turret_cx = base_diameter + 10.0;
+
+    union() {
+        // PART A: Stationary LCARS Ratchet Base Dock with Center Axle Post
+        difference() {
+            union() {
+                color(ST_HULL_DARK)
+                    cylinder(h = 5.0, r = r_base, $fn = 64);
+
+                // Sciences Blue 12-Tooth Internal Clicky Ratchet Ring
+                color(ST_SCI_BLUE)
+                    translate([0, 0, 4.8])
+                        linear_extrude(height = 4.2, convexity = 8)
+                            st_internal_ratchet_2d(r_base - 4.0, r_base - 10.5, click_teeth, 1.3);
+
+                // Central Rotary Snap-Axle Post
+                color(ST_LCARS_GOLD)
+                    st_rotary_axle_post(4.8, 6.0, 12.0, 9.5, 2.2);
+            }
+
+            // 3x Underside 8x3 mm Magnet Pockets for steel desk stability
+            for (a = [0, 120, 240])
+                rotate([0, 0, a])
+                    translate([18.0, 0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Rotary Fluted Translator Pen Spire with 3 Compliant Click Pawls
+        translate([turret_cx, 0, 0]) {
+            difference() {
+                union() {
+                    // Lower compliant pawl carrier plate
+                    color(ST_LCARS_AMBER)
+                        linear_extrude(height = 3.8, convexity = 8)
+                            union() {
+                                circle(r = r_base - 13.5, $fn = 56);
+                                for (a = [0, 120, 240])
+                                    rotate([0, 0, a])
+                                        translate([r_base - 21.0, 0])
+                                            st_click_pawl_2d(9.5, 1.8, 1.2, -1.0);
+                            }
+
+                    // Starfleet Silver Fluted Translator Spire Body
+                    color(ST_STAR_SILVER)
+                        translate([0, 0, 3.6])
+                            cylinder(h = 44.0, r1 = r_base - 11.5, r2 = r_base - 16.0, $fn = 48);
+
+                    // Top LCARS Gold Translator Emitter Crown
+                    color(ST_LCARS_GOLD)
+                        translate([0, 0, 47.4])
+                            cylinder(h = 6.0, r1 = 10.0, r2 = 6.5, $fn = 36);
+                }
+
+                // Center rotary axle bearing bore (with 45-deg self-supporting peak)
+                translate([0, 0, -0.2])
+                    cylinder(h = 15.5, r = 6.32, $fn = 36);
+                translate([0, 0, 15.2])
+                    cylinder(h = 6.4, r1 = 6.32, r2 = 0, $fn = 36);
+
+                // 6 Pen & Stylus Silos around the spire
+                for (i = [0 : pen_slots - 1])
+                    rotate([0, 0, i * 360 / pen_slots])
+                        translate([16.5, 0, 5.5])
+                            cylinder(h = 46.0, d = pen_bore_d, $fn = 32);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        color(ST_HULL_GREY)
+            st_breakaway_sprue([r_base - 1.5, 0], [turret_cx - (r_base - 13.5) + 1.0, 0], 2.4, 1.0);
+    }
+}
+
+st07_universal_translator_pen_dock();

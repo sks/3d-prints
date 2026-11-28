@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "models/**"
+      - "lib/**"
       - "**.scad"
       - "scripts/**"
       - "site/**"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "models/**"
+      - "lib/**"
       - "**.scad"
       - "scripts/**"
       - "site/**"

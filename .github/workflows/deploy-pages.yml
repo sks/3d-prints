@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "models/**"
+      - "lib/**"
       - "**.scad"
       - "scripts/**"
       - "site/**"

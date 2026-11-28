@@ -1,0 +1,91 @@
+// ============================================================================
+// Helm Warp Factor 1-9 Linear Clicky Detent Throttle Slider
+// ============================================================================
+// Tactile desk fidget slider & visual daily task-progress tracker inspired by
+// the Enterprise-D Helm Warp-Speed Console. Slide the throttle from Warp 1 to
+// Warp 9 with 9 crisp compliant leaf-spring click detents!
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Warp Throttle Dimensions] */
+// Console length in mm
+throttle_l = 112.0;
+// Console width in mm
+throttle_w = 52.0;
+// Number of Warp Factor detent stops
+warp_stops = 9;
+
+module st24_warp_factor_fidget_throttle() {
+    base_h = 6.0;
+    pitch = 9.5;
+    x0 = -((warp_stops - 1) * pitch) * 0.5;
+    knob_y = throttle_w * 0.5 + 18.0;
+
+    union() {
+        // PART A: Obsidian Helm Console with 9 Clicky Detent Notches & Graduated Warp Bars
+        difference() {
+            union() {
+                color(ST_HULL_DARK)
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(throttle_l, throttle_w, 8.0);
+
+                // 9 Graduated LCARS Warp Power Bars (Warp 1..9)
+                for (i = [0 : warp_stops - 1]) {
+                    bx = x0 + i * pitch;
+                    bar_len = 12.0 + i * 1.4;
+                    color((i >= 7) ? ST_CMD_RED : (i >= 4) ? ST_LCARS_AMBER : ST_LCARS_GOLD)
+                        translate([bx, 11.0, base_h - 0.2])
+                            linear_extrude(height = 2.0)
+                                st_lcars_pill_2d(5.2, bar_len);
+                }
+
+                // 9 Precision Opposing Clicky Detent Teeth along the throttle slot
+                color(ST_SCI_BLUE)
+                    for (i = [0 : warp_stops - 1])
+                        for (sy = [-1, 1])
+                            translate([x0 + i * pitch, -9.0 + sy * 4.4, 0])
+                                cylinder(h = base_h, r = 1.05, $fn = 16);
+            }
+
+            // Linear Throttle Guide Slot
+            translate([0, -9.0, -0.5])
+                linear_extrude(height = base_h + 2.0)
+                    st_lcars_pill_2d(88.0, 8.4);
+
+            // 2x Underside 8x3 mm Magnet Pockets
+            for (mx = [-32.0, 32.0])
+                translate([mx, 8.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Compliant Click-Detent Warp Throttle Slider Knob
+        translate([0, knob_y, 0]) {
+            color(ST_LCARS_GOLD)
+                linear_extrude(height = base_h + 2.0, convexity = 8)
+                    difference() {
+                        union() {
+                            // Split compliant oval runner that rides inside the 8.4 mm slot
+                            st_lcars_pill_2d(16.0, 7.8);
+                            for (sy = [-1, 1])
+                                translate([0, sy * 4.1])
+                                    circle(r = 0.95, $fn = 16);
+                        }
+                        // Center flexure slot so the detent teeth compress with a crisp click!
+                        st_lcars_pill_2d(10.5, 3.4);
+                    }
+
+            // Upper Ergonomic Helm Finger Grip Cap
+            color(ST_CMD_RED)
+                translate([0, 0, base_h + 1.8])
+                    linear_extrude(height = 3.2, convexity = 6)
+                        st_rounded_rect_2d(18.0, 18.0, 4.0);
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        color(ST_HULL_GREY)
+            st_breakaway_sprue([0, throttle_w * 0.5 - 1.5], [0, knob_y - 3.5], 2.4, 1.0);
+    }
+}
+
+st24_warp_factor_fidget_throttle();

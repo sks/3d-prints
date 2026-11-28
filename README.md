@@ -14,11 +14,17 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 3d-prints/
 ├── models/                             # Parametric OpenSCAD designs (one folder per project)
 │   ├── ambigram/
-│   │   └── ambigram.scad               # Parametric 3D Ambigram Generator (dual_view_3d, rotational_180, lenticular_180)
+│   │   └── ambigram.scad               # Parametric 3D Ambigram Generator (calligraphic_180, dual_view_3d, rotational_180, lenticular_180)
 │   ├── golden_snitch/
 │   │   └── golden_snitch.scad          # Golden Snitch Keepsake Box (assembly, body, door, wing_left, wing_right)
-│   ├── lib/                            # Shared OpenSCAD helper modules (`use <../lib/...>`, excluded from standalone builds)
+│   ├── kinetic_sign/
+│   │   └── kinetic_sign.scad           # Planetary Kinetic Two-Word Sign (turn gears 180° to transform word_1 into word_2)
+│   ├── startrek_gadgets/
+│   │   ├── st01..st50_*.scad           # 50 Star Trek-Inspired Functional Everyday Gadgets (rotary, clicky, magnetic & physical)
+│   │   └── README.md                   # Complete 50-gadget master catalog, mechanisms & multi-color filament guide
 │   └── README.md                       # Conventions for adding new .scad projects
+├── lib/
+│   └── startrek_lcars.scad             # Shared Starfleet/LCARS 2D/3D primitives, clicky ratchets, S-springs & magnet pockets
 ├── site/                               # Static GitHub Pages frontend template
 │   ├── index.html                      # Showcase shell & Three.js ES module importmap
 │   ├── styles.css                      # Precision dark CAD studio UI
@@ -48,6 +54,8 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 
 | Project | File | Printable Parts / Modes | Highlights |
 | :--- | :--- | :--- | :--- |
+| **50 Star Trek Everyday Gadgets** | [`models/startrek_gadgets/st01..st50_*.scad`](./models/startrek_gadgets/README.md) | 50 print-ready `.scad` models across 5 Starfleet divisions (`st01`–`st50`) | Functional everyday life helpers (Combadge magnetic cable dock, Tricorder MagSafe stand, Subspace passive phone amp, PADD tablet dock, Isolinear SD/USB rack, Warp Core rotary bit tower, Borg magnetic screw tray, Red Alert Pomodoro dial, Stardate perpetual calendar, Helm Warp 1–9 clicky throttle, Earl Grey replicator coaster, DS9 spice carousel, Klingon Bat'leth bag clip, Romulan Warbird bottle opener, Enterprise saucer soap dish, Ferengi gravity coin sorter, Sickbay 7-day pill carousel, Exobiology buoyancy-gauge planter, Phoenix toothpaste ratchet, Kobayashi Maru gyro fidget, etc.). |
+| **Planetary Kinetic Two-Word Sign** | [`models/kinetic_sign/kinetic_sign.scad`](./models/kinetic_sign/kinetic_sign.scad) | `base_frame`, `gear_left`, `gear_right`, `sun_gear`, `planet_1to1`, `planet_3to2`, `letter_1`..`letter_4` (+ upright `assembly`) | Upright desk-standing open-frame A-stand + twin open 6-spoke 50T meshing gears + stepped 20T/24T planetary gear train that physically orbits and rotates free-standing 3D sculpted letters (no background discs!) by `0°`, `±90°`, or `180°` to transform any `word_1` (e.g. `OPEN`) into `word_2` (`CLOSED`). |
 | **Parametric 3D Ambigram Generator** | [`models/ambigram/ambigram.scad`](./models/ambigram/ambigram.scad) | `calligraphic_180`, `dual_view_3d`, `rotational_180`, `lenticular_180` | Stem-matched 180° calligraphic ambigrams (plaques, keychains & flippable upright desk signs), 90° dual-view 3D sculptures, 180° table-spin V-sculptures, and 45° baffle plaques. |
 | **Golden Snitch Keepsake Box** | [`models/golden_snitch/golden_snitch.scad`](./models/golden_snitch/golden_snitch.scad) | `body`, `door`, `wing_left`, `wing_right` (+ posed `assembly`) | 116 mm ornate keepsake orb on a 45° support-free pedestal with secret chamber, ring alcove, 1.75 mm filament-pin hinged door, and snap-in filigree wings. |
 
@@ -57,9 +65,9 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 
 Every push to `main` touching `models/**`, `scripts/**`, or `site/**` triggers [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml), which renders all `.scad` files inside `openscad/openscad:dev` and publishes the static site:
 
-- **Live Browser Custom Ambigram Builder (`.STL` & `.SCAD` Export)**:
-  - Design custom one-word or two-word ambigrams directly on GitHub Pages across all four modes (`calligraphic_180`, `dual_view_3d`, `rotational_180`, `lenticular_180`).
-  - Browse ranked **stem-matched calligraphic variations** (allowing words of different letter counts to pair cleanly), spin 2D previews 180°, preview the resulting mesh live on the 256 mm build plate, and download print-ready **binary `.STL`** and **parametric `.SCAD`** files client-side with zero backend server.
+- **Live Browser Custom Kinetic Sign & Ambigram Builders (`.STL` & `.SCAD` Export)**:
+  - **Planetary Kinetic Two-Word Sign Generator**: Enter any two words (`OPEN ↔ CLOSED`, `WORK ↔ PLAY`, `DREAM ↔ MAGIC`), animate the upright `0° ↔ 180°` open-spoked planetary gear mechanism at 60 FPS in Three.js, and download custom print-ready **`.STL`** parts (`letters_plate`, `letter_1..4`, matched `gear_left`/`gear_right`, `base_frame`, `sun_gear`, `planet_*`) and **parametric `.SCAD`** source files.
+  - **4-Mode 3D Ambigram Generator**: Design custom one-word or two-word ambigrams across `calligraphic_180`, `dual_view_3d`, `rotational_180`, and `lenticular_180`, browse ranked **stem-matched calligraphic variations**, and export watertight **`.STL`** and **`.SCAD`** files client-side with zero backend server.
 - **Interactive Three.js 3D CAD Viewer**:
   - Orbit, pan, and zoom every printable part (resting on a virtual **256 × 256 mm Bambu Lab PEI build plate** at `Z = 0`) as well as posed multi-part assemblies.
   - **Optical Ambigram Camera Presets**: One-click orthographic `-45°` / `+45°` and `0°` / `180°` camera transitions to experience dual-view sculptures live in 3D.

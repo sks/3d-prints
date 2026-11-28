@@ -53,3 +53,29 @@ export function buildSafeFilename(opts = {}, ext = "stl") {
   const pairSlug = w2 && w2 !== w1 ? `${w1}_${w2}` : w1;
   return `ambigram_${pairSlug}_${mode}.${ext}`;
 }
+
+export function generateCustomKineticScadSource(baseScadCode, opts = {}) {
+  let code = baseScadCode || "";
+  const rawPart = opts.exportPart || "assembly";
+  const exportPart = rawPart === "letters_plate" || rawPart === "tiles_plate" ? "assembly" : rawPart;
+  const replacements = [
+    ["word_1", `"${escapeScadString(opts.word1 || "OPEN")}"`],
+    ["word_2", `"${escapeScadString(opts.word2 || "CLOSED")}"`],
+    ["turn_angle", String(Math.round(Number(opts.turnAngle ?? 0)))],
+    ["part", `"${escapeScadString(exportPart)}"`],
+    ["letter_size", Number(opts.letterSize ?? opts.tileDiameter ?? 45.0).toFixed(1)],
+    ["letter_thickness", Number(opts.letterThickness ?? opts.letterRelief ?? 6.6).toFixed(1)],
+  ];
+
+  for (const [param, val] of replacements) {
+    code = replaceScadParam(code, param, val);
+  }
+  return code;
+}
+
+export function buildKineticFilename(opts = {}, ext = "stl") {
+  const w1 = (opts.word1 || "open").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "open";
+  const w2 = (opts.word2 || "closed").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "closed";
+  const part = ext === "scad" ? "parametric" : opts.exportPart || "assembly";
+  return `kinetic_sign_${w1}_${w2}_${part}.${ext}`;
+}

@@ -1,0 +1,69 @@
+// ============================================================================
+// Picard Ready Room Nose-Bridge Eyeglass & Sunglass Stand
+// ============================================================================
+// Nightstand and desk eyeglass rest inspired by Captain Picard's Ready Room.
+// Cradles reading glasses or sunglasses upright on a sculpted Starfleet Delta
+// nose-bridge spire with a magnetic valet dish for lens cloths, rings, or pins.
+// ============================================================================
+
+include <../../lib/startrek_lcars.scad>
+
+/* [Eyeglass Stand Dimensions] */
+// Valet base width in mm
+stand_w = 84.0;
+// Valet base depth in mm
+stand_d = 68.0;
+// Nose-bridge delta spire height in mm
+spire_h = 54.0;
+
+module st30_Ready_Room_eyeglass_stand() {
+    base_h = 8.0;
+
+    difference() {
+        union() {
+            // 1. Hull Slate Valet Tray Base
+            color(ST_HULL_DARK)
+                linear_extrude(height = base_h, convexity = 8)
+                    st_rounded_rect_2d(stand_w, stand_d, 12.0);
+
+            // 2. LCARS Gold Valet Rim & Temple-Arm Rest Bar
+            color(ST_LCARS_GOLD) {
+                translate([0, 0, base_h - 0.2])
+                    linear_extrude(height = 2.4, convexity = 8)
+                        difference() {
+                            st_rounded_rect_2d(stand_w - 3.0, stand_d - 3.0, 10.5);
+                            st_rounded_rect_2d(stand_w - 11.0, stand_d - 11.0, 7.5);
+                        }
+
+                // Rear folded temple-arm rest saddle
+                translate([0, 16.0, base_h - 0.2])
+                    linear_extrude(height = 10.0, convexity = 6)
+                        st_lcars_pill_2d(36.0, 8.0);
+            }
+
+            // 3. Starfleet Silver Sculpted Delta Nose-Bridge Spire (tapered for self-centering!)
+            color(ST_STAR_SILVER)
+                translate([0, -10.0, base_h - 0.2])
+                    linear_extrude(height = spire_h, scale = 0.52, convexity = 8)
+                        st_delta_2d(26.0, 32.0, 1.5);
+        }
+
+        // Shallow Accessory Valet Wells (Left & Right of Spire)
+        for (sx = [-24.0, 24.0])
+            translate([sx, -4.0, 3.6])
+                linear_extrude(height = base_h + 2.0)
+                    st_lcars_pill_2d(20.0, 42.0);
+
+        // Smooth Nose-Pad Saddle Notch near top of Delta Spire
+        translate([0, -14.0, base_h + spire_h - 10.0])
+            rotate([0, 90, 0])
+                cylinder(h = 24.0, d = 9.0, center = true, $fn = 28);
+
+        // 2x Underside 8x3 mm Neodymium Magnet Pockets
+        for (mx = [-24.0, 24.0])
+            translate([mx, -4.0, 0])
+                st_mag_pocket_bottom(8.28, 3.2);
+    }
+}
+
+st30_Ready_Room_eyeglass_stand();
