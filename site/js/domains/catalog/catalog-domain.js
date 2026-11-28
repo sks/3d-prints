@@ -284,6 +284,66 @@ export function groupCustomizerParams(params = []) {
   return Array.from(grouped.entries()).map(([group, items]) => ({ group, items }));
 }
 
+export const DEFAULT_SITE_URL = "https://productionnotes.dev/3d-prints/";
+
+export function buildSocialShareSpecs(model, variant = null, siteUrl = DEFAULT_SITE_URL) {
+  if (!model) return null;
+  const base = String(siteUrl || DEFAULT_SITE_URL).replace(/\/?$/, "/");
+  const shareUrl = `${base}models/${encodeURIComponent(model.id)}.html`;
+  const varSuffix = variant && variant.id !== "default" ? ` (${variant.label})` : "";
+  const shareTitle = `${model.title}${varSuffix} — Free Parametric OpenSCAD (.scad), .STL & Multi-Color .3MF`;
+  const shareText = `${model.title}${varSuffix} — Free parametric OpenSCAD (.scad), watertight .STL & multi-color .3MF for Bambu Lab 3D printers`;
+
+  const encUrl = encodeURIComponent(shareUrl);
+  const encTitle = encodeURIComponent(shareTitle);
+  const encText = encodeURIComponent(shareText);
+  const encCombined = encodeURIComponent(`${shareText} ${shareUrl}`);
+
+  return {
+    shareUrl,
+    shareTitle,
+    shareText,
+    platforms: [
+      {
+        id: "x",
+        label: "𝕏 Post",
+        title: "Share on X (Twitter) with 1 click",
+        href: `https://x.com/intent/tweet?text=${encText}&url=${encUrl}`,
+      },
+      {
+        id: "reddit",
+        label: "Reddit",
+        title: "Share to Reddit (r/3Dprinting, r/BambuLab, r/openscad)",
+        href: `https://www.reddit.com/submit?url=${encUrl}&title=${encTitle}`,
+      },
+      {
+        id: "bluesky",
+        label: "Bluesky",
+        title: "Share on Bluesky with 1 click",
+        href: `https://bsky.app/intent/compose?text=${encCombined}`,
+      },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        title: "Share on LinkedIn with 1 click",
+        href: `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`,
+      },
+      {
+        id: "whatsapp",
+        label: "WhatsApp",
+        title: "Share via WhatsApp with 1 click",
+        href: `https://api.whatsapp.com/send?text=${encCombined}`,
+      },
+      {
+        id: "hackernews",
+        label: "HN",
+        title: "Submit to Hacker News with 1 click",
+        href: `https://news.ycombinator.com/submitlink?u=${encUrl}&t=${encTitle}`,
+      },
+    ],
+  };
+}
+
 export function extractOpticalShowcasePair(previews = []) {
   const opticalAngles = previews.filter(
     (p) => p.angle.startsWith("ambigram_") || p.angle.startsWith("kinetic_state_")

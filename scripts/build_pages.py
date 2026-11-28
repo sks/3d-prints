@@ -13,8 +13,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
-DEFAULT_SITE_URL = "https://productionnotes.dev/3d-print-lessons/"
+DEFAULT_SITE_URL = "https://productionnotes.dev/3d-prints/"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
@@ -631,7 +632,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     models: list[dict] = catalog.get("models", [])
     models_dir = out_dir / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
-    repo_url = catalog.get("repo_url") or "https://github.com/sks/3d-print-lessons"
+    repo_url = catalog.get("repo_url") or "https://github.com/sks/3d-prints"
 
     # 1. Build Schema.org JSON-LD @graph for homepage (WebSite, WebApplication, Dataset, FAQPage, ItemList)
     item_list_elements = []
@@ -1524,6 +1525,22 @@ def _write_single_model_seo_page(
         )
 
     page_title = f"{title} — Free Parametric OpenSCAD (.scad), .STL & .3MF Download | 3D Prints Studio"
+    share_text = f"{title} — Free parametric OpenSCAD (.scad), watertight .STL & multi-color .3MF for Bambu Lab 3D printers"
+    enc_url = quote(page_url, safe="")
+    enc_title = quote(page_title, safe="")
+    enc_text = quote(share_text, safe="")
+    enc_combined = quote(f"{share_text} {page_url}", safe="")
+    share_pills_html = (
+        '<div class="share-bar" aria-label="1-click social media sharing">'
+        '<span class="share-label">Share:</span>'
+        f'<a class="share-pill" href="https://x.com/intent/tweet?text={enc_text}&amp;url={enc_url}" target="_blank" rel="noopener noreferrer" title="Share on X (Twitter) with 1 click">𝕏 Post</a>'
+        f'<a class="share-pill" href="https://www.reddit.com/submit?url={enc_url}&amp;title={enc_title}" target="_blank" rel="noopener noreferrer" title="Share to Reddit (r/3Dprinting, r/BambuLab, r/openscad)">Reddit</a>'
+        f'<a class="share-pill" href="https://bsky.app/intent/compose?text={enc_combined}" target="_blank" rel="noopener noreferrer" title="Share on Bluesky with 1 click">Bluesky</a>'
+        f'<a class="share-pill" href="https://www.linkedin.com/sharing/share-offsite/?url={enc_url}" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn with 1 click">LinkedIn</a>'
+        f'<a class="share-pill" href="https://api.whatsapp.com/send?text={enc_combined}" target="_blank" rel="noopener noreferrer" title="Share via WhatsApp with 1 click">WhatsApp</a>'
+        f'<a class="share-pill" href="https://news.ycombinator.com/submitlink?u={enc_url}&amp;t={enc_title}" target="_blank" rel="noopener noreferrer" title="Submit to Hacker News with 1 click">HN</a>'
+        "</div>"
+    )
     page_html = f"""<!doctype html>
 <html lang="en">
   <head>
@@ -1591,6 +1608,7 @@ def _write_single_model_seo_page(
             <span class="mono-tag">{_esc(model["source_path"])}</span>
           </div>
           <p class="model-desc">{_esc(desc)}</p>
+          {share_pills_html}
         </div>
         <div class="download-group">
           {" ".join(dl_buttons)}

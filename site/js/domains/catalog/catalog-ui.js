@@ -10,6 +10,7 @@ import { bindCopyButton, escapeHtml } from "../../core/dom.js";
 import {
   buildDfmMetricBoxes,
   buildHudSpecViewModel,
+  buildSocialShareSpecs,
   buildVariantDownloadSpecs,
   extractOpticalShowcasePair,
   filterCatalogModels,
@@ -181,7 +182,63 @@ export function createCatalogController({
     });
   }
 
+  function renderSocialShareBar(model, variant) {
+    if (!dom.shareActions || !model) return;
+    const siteUrl = store.getState().catalog?.site_url || "https://productionnotes.dev/3d-prints/";
+    const share = buildSocialShareSpecs(model, variant, siteUrl);
+    if (!share) return;
+
+    const platformLinksHtml = share.platforms
+      .map(
+        (p) =>
+          `<a class="share-pill" href="${escapeHtml(p.href)}" target="_blank" rel="noopener noreferrer" data-share-platform="${escapeHtml(p.id)}" title="${escapeHtml(p.title)}">${escapeHtml(p.label)}</a>`
+      )
+      .join("");
+
+    const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+    const nativeBtnHtml = canNativeShare
+      ? `<button type="button" class="share-pill" data-share-native="true" title="Open native OS / mobile share sheet">📤 Share</button>`
+      : "";
+
+    dom.shareActions.innerHTML = `
+      <span class="share-label">Share:</span>
+      ${platformLinksHtml}
+      <button type="button" class="share-pill" data-share-copy="true" title="Copy direct model link to clipboard">🔗 Copy Link</button>
+      ${nativeBtnHtml}
+    `;
+
+    const copyBtn = dom.shareActions.querySelector?.("[data-share-copy]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        if (typeof navigator !== "undefined" && navigator.clipboard) {
+          await navigator.clipboard.writeText(share.shareUrl);
+        }
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "✓ Link Copied!";
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1500);
+      });
+    }
+
+    const nativeBtn = dom.shareActions.querySelector?.("[data-share-native]");
+    if (nativeBtn) {
+      nativeBtn.addEventListener("click", async () => {
+        try {
+          await navigator.share({
+            title: share.shareTitle,
+            text: share.shareText,
+            url: share.shareUrl,
+          });
+        } catch {
+          // User cancelled native share sheet
+        }
+      });
+    }
+  }
+
   function renderDownloadActions(model, variant) {
+    renderSocialShareBar(model, variant);
     if (!dom.downloadActions) return;
     const specs = buildVariantDownloadSpecs(model, variant);
     dom.downloadActions.innerHTML = specs

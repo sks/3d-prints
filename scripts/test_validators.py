@@ -283,28 +283,43 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn('"@type": "3DModel"', html_text)
             self.assertIn('"@type": "Dataset"', html_text)
             self.assertIn('"@type": "FAQPage"', html_text)
+            self.assertIn('href="./feed.xml"', html_text)
+            self.assertIn('href="./rss.xml"', html_text)
             self.assertIn('href="./llms.txt"', html_text)
             self.assertIn('href="./LLM.txt"', html_text)
             self.assertIn('href="./llms-full.txt"', html_text)
+            self.assertIn('<details class="seo-directory-details" open>', html_text)
             self.assertIn('href="./models/golden_snitch.html"', html_text)
             self.assertTrue((site_out / "models" / "golden_snitch.html").exists())
             model_page_html = (site_out / "models" / "golden_snitch.html").read_text(encoding="utf-8")
             self.assertIn('"@type": "BreadcrumbList"', model_page_html)
             self.assertIn('"@type": "3DModel"', model_page_html)
             self.assertIn('"@type": "FAQPage"', model_page_html)
+            self.assertIn('href="../feed.xml"', model_page_html)
+            self.assertIn('href="../rss.xml"', model_page_html)
             self.assertIn('href="../llms.txt"', model_page_html)
             self.assertIn('href="../LLM.txt"', model_page_html)
             self.assertIn('href="../llms-full.txt"', model_page_html)
+            self.assertIn("https://x.com/intent/tweet", model_page_html)
+            self.assertIn("https://www.reddit.com/submit", model_page_html)
+            self.assertIn("https://bsky.app/intent/compose", model_page_html)
             self.assertTrue((site_out / "sitemap.xml").exists())
             sitemap_text = (site_out / "sitemap.xml").read_text(encoding="utf-8")
-            self.assertIn("models/golden_snitch.html", sitemap_text)
+            self.assertIn("https://productionnotes.dev/3d-prints/models/golden_snitch.html", sitemap_text)
+            self.assertIn("feed.xml", sitemap_text)
+            self.assertIn("rss.xml", sitemap_text)
             self.assertIn("llms.txt", sitemap_text)
             self.assertIn("LLM.txt", sitemap_text)
             self.assertIn("llms-full.txt", sitemap_text)
             self.assertIn("<image:image>", sitemap_text)
+            self.assertTrue((site_out / "feed.xml").exists())
+            self.assertIn("<feed xmlns=", (site_out / "feed.xml").read_text(encoding="utf-8"))
+            self.assertTrue((site_out / "rss.xml").exists())
+            self.assertIn("<rss version=", (site_out / "rss.xml").read_text(encoding="utf-8"))
             self.assertTrue((site_out / "robots.txt").exists())
             robots_text = (site_out / "robots.txt").read_text(encoding="utf-8")
-            self.assertIn("Sitemap:", robots_text)
+            self.assertIn("Sitemap: https://productionnotes.dev/3d-prints/sitemap.xml", robots_text)
+            self.assertIn("Sitemap: https://productionnotes.dev/3d-prints/feed.xml", robots_text)
             for bot in ("GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Google-Extended"):
                 self.assertIn(f"User-agent: {bot}", robots_text)
             for llm_file in ("llms.txt", "LLM.txt", "llm.txt", "llms-full.txt"):
@@ -728,6 +743,7 @@ import {{
   getModelCategory,
   filterCatalogModels,
   findAdjacentModel,
+  buildSocialShareSpecs,
   buildVariantDownloadSpecs,
   buildDfmMetricBoxes,
   extractOpticalShowcasePair,
@@ -784,6 +800,12 @@ assert.equal(filterCatalogModels(models, {{ query: "univrsal trnslator" }})[0].i
 assert.equal(filterCatalogModels(models, {{ query: "lcars wal frme" }})[0].id, "er01");
 assert.equal(filterCatalogModels(models, {{ query: "utpd" }})[0].id, "st07");
 assert.equal(findAdjacentModel(models, "ambigram", -1).id, "rf11");
+
+const shareSpecs = buildSocialShareSpecs(models[0]);
+assert.equal(shareSpecs.shareUrl, "https://productionnotes.dev/3d-prints/models/ambigram.html");
+assert.equal(shareSpecs.platforms.length, 6);
+assert.ok(shareSpecs.platforms.some((p) => p.id === "x" && p.href.includes("x.com/intent/tweet")));
+assert.ok(shareSpecs.platforms.some((p) => p.id === "reddit" && p.href.includes("reddit.com/submit")));
 
 const dlSpecs = buildVariantDownloadSpecs(
   {{ page_url: "models/st01.html", scad_url: "assets/scad/st01.scad" }},
@@ -858,7 +880,7 @@ const uiStore = createStore({{
     total_models: 3,
     total_variants: 3,
     openscad_version: "2026.10",
-    repo_url: "https://github.com/sks/3d-print-lessons",
+    repo_url: "https://github.com/sks/3d-prints",
     models: [
       {{
         id: "st01",
@@ -912,6 +934,8 @@ controller.applyActiveTabUi("source");
 assert.ok(mockDom.customizerPanel.innerHTML.includes("Dimensions"));
 assert.ok(mockDom.dfmMetricsPanel.innerHTML.includes("Watertight"));
 assert.ok(mockDom.downloadActions.innerHTML.includes(".ZIP"));
+assert.ok(mockDom.shareActions.innerHTML.includes("x.com/intent/tweet"));
+assert.ok(mockDom.shareActions.innerHTML.includes("reddit.com/submit"));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)

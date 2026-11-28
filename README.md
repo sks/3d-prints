@@ -1,10 +1,10 @@
 # 3D Prints — Parametric OpenSCAD Models & Interactive 3D Showcase
 
-[![OpenSCAD Render & Validate](https://github.com/sks/3d-print-lessons/actions/workflows/openscad-ci.yml/badge.svg)](https://github.com/sks/3d-print-lessons/actions/workflows/openscad-ci.yml)
-[![Deploy 3D Showcase to GitHub Pages](https://github.com/sks/3d-print-lessons/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/sks/3d-print-lessons/actions/workflows/deploy-pages.yml)
-[![Live Interactive 3D Showcase](https://img.shields.io/badge/Live_3D_Showcase-productionnotes.dev-2dd4bf)](https://productionnotes.dev/3d-print-lessons/)
+[![OpenSCAD Render & Validate](https://github.com/sks/3d-prints/actions/workflows/openscad-ci.yml/badge.svg)](https://github.com/sks/3d-prints/actions/workflows/openscad-ci.yml)
+[![Deploy 3D Showcase to GitHub Pages](https://github.com/sks/3d-prints/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/sks/3d-prints/actions/workflows/deploy-pages.yml)
+[![Live Interactive 3D Showcase](https://img.shields.io/badge/Live_3D_Showcase-productionnotes.dev-2dd4bf)](https://productionnotes.dev/3d-prints/)
 
-A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs optimized for **Bambu Lab FDM printers**, paired with zero-dependency validation tooling and an automated **[GitHub Pages interactive 3D CAD showcase](https://productionnotes.dev/3d-print-lessons/)**.
+A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs optimized for **Bambu Lab FDM printers**, paired with zero-dependency validation tooling and an automated **[GitHub Pages interactive 3D CAD showcase](https://productionnotes.dev/3d-prints/)**.
 
 ---
 
@@ -103,8 +103,8 @@ Every push to `main` touching `models/**`, `scripts/**`, or `site/**` triggers [
 
 ### GitHub Pages Setup
 
-1. In [**sks/3d-print-lessons → Settings → Pages**](https://github.com/sks/3d-print-lessons/settings/pages), set **Build and deployment → Source** to **GitHub Actions**.
-2. The **Deploy OpenSCAD 3D Showcase to GitHub Pages** workflow publishes the interactive showcase automatically at [`https://productionnotes.dev/3d-print-lessons/`](https://productionnotes.dev/3d-print-lessons/).
+1. In [**sks/3d-prints → Settings → Pages**](https://github.com/sks/3d-prints/settings/pages), set **Build and deployment → Source** to **GitHub Actions**.
+2. The **Deploy OpenSCAD 3D Showcase to GitHub Pages** workflow publishes the interactive showcase automatically at [`https://productionnotes.dev/3d-prints/`](https://productionnotes.dev/3d-prints/).
 
 ---
 

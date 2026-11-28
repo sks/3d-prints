@@ -1,4 +1,4 @@
-# Contributing to `3d-print-lessons`
+# Contributing to `3d-prints`
 
 Thank you for contributing! This repository is designed for both **human CAD engineers** and **AI coding agents** to build, validate, and showcase parametric, print-ready OpenSCAD (`.scad`) models for **Bambu Lab FDM 3D printers**.
 
@@ -17,8 +17,8 @@ This repository uses **[`BelfrySCAD/BOSL2`](https://github.com/BelfrySCAD/BOSL2)
 ### Clone & Initialize Libraries
 ```bash
 # Clone with the BOSL2 git submodule
-git clone --recurse-submodules https://github.com/sks/3d-print-lessons.git
-cd 3d-print-lessons
+git clone --recurse-submodules https://github.com/sks/3d-prints.git
+cd 3d-prints
 
 # Or initialize/update BOSL2 & MCAD in an existing checkout
 make libs
