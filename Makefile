@@ -45,7 +45,7 @@ DEFINE_ARGS := $(foreach d,$(DEFINES),-D '$(d)')
 
 .DEFAULT_GOAL := png
 
-.PHONY: help libs lint png png-compact png-container models all site site-fast serve validate validate-container ci test clean
+.PHONY: help libs lint audit png png-compact png-container models all site site-fast serve validate validate-container ci test clean
 
 help: ## Show available Make targets and configurable variables
 	@echo "Usage: make [target] [VARIABLE=value ...]"
@@ -71,6 +71,9 @@ libs: ## Fetch open-source OpenSCAD libraries (BOSL2, MCAD) into lib/
 
 lint: ## Run fast static source-code linter across all .scad models
 	$(PYTHON) scripts/validate_scad.py --lint-only $(SCAD_FILES)
+
+audit: ## Run deep mechanical usability, magnet-septum ray-cast, virtual sprue-snip & dimension audit
+	$(PYTHON) scripts/audit_gadget_usability.py $(SCAD_FILES)
 
 png: ## Render PNGs in all angles for all .scad files into $(OUTPUT_DIR)/png/<model>/<variant>/
 	$(PYTHON) scripts/render_scad.py \

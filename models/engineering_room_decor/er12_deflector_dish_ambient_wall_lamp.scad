@@ -127,9 +127,10 @@ module er12_deflector_dish_ambient_wall_lamp() {
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 17.5, l = 42.0, depth = 1.4);
 
-        // Blind Rear Top Keyhole Wall Hanger (never punches through the front copper ring!)
-        translate([0, r_out * 0.68, 0])
-            er_keyhole_thru(total_h = 4.8);
+        // Dual Blind Rear Top Keyhole Wall Hangers on Solid Outer Collar (clear of x=0 WLED channel!)
+        for (sx = [-26.0, 26.0])
+            translate([sx, r_out * 0.72, 0])
+                er_keyhole_thru(total_h = 4.8, head_d = 8.2, shaft_d = 4.2, slot_len = 6.0);
     }
 }
 

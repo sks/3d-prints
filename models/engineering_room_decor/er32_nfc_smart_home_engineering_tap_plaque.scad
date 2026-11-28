@@ -88,8 +88,8 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 15.0, l = 48.0, depth = 1.2);
 
-        // Blind Rear Keyhole Mount at Upper Center
-        translate([-nfc_w * 0.34, 14.0, 0])
+        // Blind Rear Keyhole Mount at Upper Center (clear of both 3M recesses & NFC pocket!)
+        translate([-16.0, 20.0, 0])
             er_keyhole_thru(total_h = base_h, head_d = 7.8, shaft_d = 4.0, slot_len = 6.0);
     }
 }

@@ -83,16 +83,16 @@ module er26_starfleet_comms_boom_arm_cable_shroud() {
                                     st_pill_2d(12.0, 5.5);
         }
 
-        // Underside 15.6 mm Self-Supporting 45-Deg Vaulted Boom-Arm Tube Saddle on Z = 0
+        // Underside 15.6 mm Self-Supporting 45-Deg Gothic-Vaulted Boom-Arm Tube Saddle on Z = 0
         // (Cradles tubular studio microphone boom arms like Rode PSA1 / Blue Compass / Elgato Wave!)
         rotate([90, 0, 90])
             linear_extrude(height = fair_l + 10, center = true, convexity = 6)
                 polygon([
                     [-7.8, -0.1],
-                    [-7.8,  2.8],
-                    [-4.0,  6.6],
-                    [ 4.0,  6.6],
-                    [ 7.8,  2.8],
+                    [-7.8,  1.2],
+                    [-1.3,  7.5],
+                    [ 1.3,  7.5],
+                    [ 7.8,  1.2],
                     [ 7.8, -0.1]
                 ]);
 
@@ -101,12 +101,20 @@ module er26_starfleet_comms_boom_arm_cable_shroud() {
             translate([i * 28.0, 0, fair_h - 3.5])
                 cube([2.2, 20.0, 10.0], center = true);
 
-        // Velcro Tie-Strap Slots for Universal Boom-Arm Tube Diameters (12-22 mm)
+        // 14mm Wide 45-Deg Vaulted Velcro Tie-Strap Slots for Universal Boom-Arm Tube Diameters (12-22 mm)
         for (sx = [-fair_l * 0.32, fair_l * 0.32])
             for (sy = [-fair_w * 0.36, fair_w * 0.36])
-                translate([sx, sy, 11.5])
+                translate([sx, sy, 8.2])
                     rotate([90, 0, 0])
-                        cylinder(h = 16.0, d = 5.6, center = true, $fn = 4);
+                        linear_extrude(height = 16.0, center = true, convexity = 4)
+                            polygon([
+                                [-7.0, 0.0],
+                                [-7.0, 2.2],
+                                [-3.8, 5.4],
+                                [ 3.8, 5.4],
+                                [ 7.0, 2.2],
+                                [ 7.0, 0.0]
+                            ]);
 
         // 4 Underside 8x3 mm Neodymium Magnet Pockets on Outer Flanks for Steel Boom Arms
         for (sx = [-fair_l * 0.22, fair_l * 0.22])

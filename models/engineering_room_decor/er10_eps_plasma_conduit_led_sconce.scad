@@ -94,10 +94,10 @@ module er10_eps_plasma_conduit_led_sconce() {
                 translate([sx, sy, 0])
                     er_command_strip_recess(w = 36.0, l = 12.0, depth = 1.2);
 
-        // Blind Rear Keyhole Wall Mounts on Left & Right Ends
-        for (sx = [-sconce_len * 0.42, sconce_len * 0.42])
-            translate([sx, 0, 0])
-                er_keyhole_thru(total_h = 4.6);
+        // Blind Rear Keyhole Wall Mounts on Upper Flange (clear of central y=0 WLED trench!)
+        for (sx = [-sconce_len * 0.40, sconce_len * 0.40])
+            translate([sx, sconce_w * 0.24, 0])
+                er_keyhole_thru(total_h = 4.6, head_d = 8.0, shaft_d = 4.2, slot_len = 6.0);
     }
 }
 

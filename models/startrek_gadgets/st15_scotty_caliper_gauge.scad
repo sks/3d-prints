@@ -60,9 +60,18 @@ module st15_scotty_caliper_gauge() {
             }
 
             // Central Guide Track for the Sliding Caliper Cursor (x = -39.5 to +49.5 -> full 0..70 mm travel!)
+            // with underside 45-deg vaulted T-slot undercut so the snap-in cursor stays 100% captive in +-Z!
             translate([5.0, 0, -0.5])
                 linear_extrude(height = gauge_h + 2.0)
                     st_lcars_pill_2d(89.0, 7.6);
+            hull() {
+                translate([5.0, 0, -0.2])
+                    linear_extrude(height = 1.4)
+                        st_lcars_pill_2d(89.0, 9.8);
+                translate([5.0, 0, 2.3])
+                    linear_extrude(height = 0.1)
+                        st_lcars_pill_2d(89.0, 7.6);
+            }
 
             // Precision Metric Screw Sizing Bores (M2, M2.5, M3, M4, M5, M6)
             for (idx = [0 : 5]) {
@@ -86,8 +95,8 @@ module st15_scotty_caliper_gauge() {
                 linear_extrude(height = 2.2, convexity = 8)
                     st_rounded_rect_2d(16.0, 38.0, 3.0);
 
-                // Moving caliper jaw block (+Y) and compliant slot runner tenon (-Y), separated by 18.2 mm straddle gap
-                up(2.0)
+                // Moving caliper jaw block (+Y) and compliant snap-captive slot runner tenon (-Y)
+                up(2.0) {
                     linear_extrude(height = gauge_h, convexity = 8)
                         union() {
                             // Moving caliper jaw (16.0 mm wide -> left measuring face at x_cursor - 8.0)
@@ -103,6 +112,24 @@ module st15_scotty_caliper_gauge() {
                             translate([0, -9.0])
                                 circle(r = 0.8, $fn = 16);
                         }
+                    // Upper 45-deg snap-retention barbs on the split runner tenon (locks into Part A's underside T-slot!)
+                    translate([0, -12.6, gauge_h - 1.4])
+                        difference() {
+                            hull() {
+                                linear_extrude(height = 0.1)
+                                    st_rounded_rect_2d(12.0, 7.0, 1.8);
+                                up(0.7)
+                                    linear_extrude(height = 0.3)
+                                        st_rounded_rect_2d(12.0, 8.6, 1.8);
+                                up(1.4)
+                                    linear_extrude(height = 0.1)
+                                        st_rounded_rect_2d(12.0, 6.8, 1.8);
+                            }
+                            translate([0, 0, -0.5])
+                                linear_extrude(height = 3.0)
+                                    st_lcars_pill_2d(10.2, 2.8);
+                        }
+                }
             }
 
             st_color(ST_STAR_SILVER)

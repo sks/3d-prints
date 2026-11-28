@@ -22,30 +22,40 @@ back_h = 54.0;  // [42:2:75]
 module er28_mass_effect_cic_hologram_phone_hud_dock() {
     difference() {
         union() {
-            // Color 1: Dark Hull CIC Command Deck Plinth, Precision 15mm Phone Trough & 65-Deg Backrest Pylons
-            // (Front retaining lip at y = -28 mm and backrest face at y = -12 mm form a snug 15 mm wide
-            // x 11 mm deep angled cradle trough that holds any smartphone or 7" dashboard display at 65 deg!)
+            // Color 1: Dark Hull CIC Command Deck Plinth, Elevated Portrait/Landscape Phone Cradles & 65-Deg Backrest Pylons
+            // (Elevated seating bolsters at z = 19.5 mm leave a 19.5 mm tall x 22 mm wide central under-phone
+            // USB-C charging plug & cable bend bay, while the 14.5 mm trough at z = 19.5..29.0 mm holds phones & 7" displays!)
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 6.5, convexity = 6)
                     st_chamfer_rect_2d(dock_w, dock_d, 10);
 
-                // Front Device Retaining Lip with Central USB-C Window & Acoustic Waveguide Ports
-                for (sx = [-dock_w * 0.24, dock_w * 0.24])
-                    translate([sx, -28.0, 6.0])
+                // Dual Elevated Phone Cradle Bolsters (z = 6.0..19.5 mm) + Front Retaining Lips (z = 19.5..29.0 mm)
+                // (Separated by a 22 mm wide central USB-C plug & cable pass-through channel!)
+                for (sx = [-dock_w * 0.24, dock_w * 0.24]) {
+                    // Cradle bolster base (y = -32 .. -10 mm, z = 6.0..19.5 mm)
+                    translate([sx, -21.0, 6.0])
                         hull() {
-                            cube([34.0, 9.0, 0.2], center = true);
-                            translate([0, 1.0, 12.0])
-                                cube([28.0, 6.0, 0.2], center = true);
+                            cube([34.0, 24.0, 0.2], center = true);
+                            up(13.5)
+                                cube([30.0, 21.0, 0.2], center = true);
                         }
+                    // Front retaining lip rising in front of the 14.5 mm phone seating trough (y = -28.0 mm, z = 19.3..28.5 mm)
+                    translate([sx, -28.0, 19.3])
+                        hull() {
+                            cube([30.0, 7.5, 0.2], center = true);
+                            translate([0, 0.5, 9.2])
+                                cube([26.0, 5.5, 0.2], center = true);
+                        }
+                }
 
-                // Dual 65-Deg Angled Backrest Pylons directly behind the 15mm Phone Trough (y = -11.5 mm at base!)
-                for (sx = [-dock_w * 0.22, dock_w * 0.22])
+                // Dual 65-Deg Angled Backrest Pylons directly behind the 14.5mm Phone Trough (y = -10.5 mm at z = 19.5 mm!)
+                for (sx = [-dock_w * 0.24, dock_w * 0.24])
                     translate([sx, 0, 6.0])
                         hull() {
                             translate([0, 6.0, 0])
-                                cube([18.0, 35.0, 0.2], center = true);
+                                cube([22.0, 35.0, 0.2], center = true);
                             translate([0, 17.5, back_h - 6.0])
-                                cube([13.0, 13.0, 0.2], center = true);
+                                cube([14.0, 13.0, 0.2], center = true);
                         }
             }
 
@@ -98,23 +108,23 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                         }
                 // Silver anti-slip caps on the front retaining lips
                 for (sx = [-dock_w * 0.24, dock_w * 0.24])
-                    translate([sx, -27.0, 17.6])
-                        linear_extrude(height = 1.6, convexity = 6)
-                            st_rounded_rect_2d(26.0, 5.5, 1.8);
+                    translate([sx, -27.5, 28.3])
+                        linear_extrude(height = 1.4, convexity = 6)
+                            st_rounded_rect_2d(25.5, 5.2, 1.8);
             }
         }
 
-        // Recessed 14.5 mm Wide Angled Phone Seating Groove in Base Deck (y = -18.5 mm, z = 4.2..9.0 mm)
+        // Recessed 14.5 mm Wide Angled Phone Seating Groove in Elevated Bolsters (y = -18.0 mm, z = 18.0..23.0 mm)
         // with Dual Forward-Firing Acoustic Speaker Waveguide Channels!
-        translate([0, -18.5, 4.2])
+        translate([0, -18.0, 18.0])
             linear_extrude(height = 5.0, convexity = 6)
                 st_rounded_rect_2d(dock_w - 28, 13.5, 3.0);
-        for (sx = [-24.0, 24.0])
-            translate([sx, -29.0, 4.2])
-                linear_extrude(height = 3.6, convexity = 4)
-                    st_rounded_rect_2d(14.0, 22.0, 2.5);
+        for (sx = [-dock_w * 0.24, dock_w * 0.24])
+            translate([sx, -26.0, 16.5])
+                linear_extrude(height = 3.2, convexity = 4)
+                    st_rounded_rect_2d(14.0, 18.0, 2.5);
 
-        // Central Front-to-Back USB-C Charging Cable Trench on Z = 0 + Vertical USB-C Plug Well at y = -18.5 mm
+        // Central Front-to-Back USB-C Charging Cable Trench on Z = 0
         rotate([90, 0, 0])
             linear_extrude(height = dock_d + 10, center = true, convexity = 4)
                 polygon([
@@ -124,9 +134,6 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                     [ 6.5,  2.5],
                     [ 6.5, -0.1]
                 ]);
-        translate([0, -18.5, -0.1])
-            linear_extrude(height = 10.0, convexity = 4)
-                st_rounded_rect_2d(16.0, 13.5, 3.0);
 
         // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
         for (sx = [-dock_w * 0.34, dock_w * 0.34])

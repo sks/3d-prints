@@ -68,12 +68,16 @@ module st41_sickbay_7day_pill_carousel() {
                 }
 
                 // Underside 7-tooth ratchet pocket (z = 0..2.9) tapering at 45 deg into the r = 4.65 mm axle bore
-                translate([0, 0, -0.2])
-                    cylinder(h = 3.1, r = 7.9, $fn = 48);
-                up(2.85)
-                    cylinder(h = 3.3, r1 = 7.9, r2 = 4.65, $fn = 48);
-                translate([0, 0, -0.5])
-                    cylinder(h = 8.0, r = 4.65, $fn = 36);
+                // + top 45-deg snap-catch bevel + 2 compliant flexure relief slits behind the detent nubs!
+                st_rotary_ratchet_socket(
+                    r_pitch = 6.8,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.4,
+                    axle_clear = 0.25,
+                    total_h = 6.4,
+                    angles = [0, 180]
+                );
 
                 // Single-Day Pill Dispensing Sector Aperture at 0 deg (+X)
                 translate([22.5, 0, -0.5])

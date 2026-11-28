@@ -79,12 +79,15 @@ module st21_red_alert_pomodoro_dial() {
                 }
 
                 // Full cylindrical ratchet pocket (z = 0..3.0) tapering at 45 deg into the r = 5.05 mm axle bore
-                translate([0, 0, -0.2])
-                    cylinder(h = 3.2, r = 10.6, $fn = 48);
-                up(2.95)
-                    cylinder(h = 4.6, r1 = 10.6, r2 = 5.05, $fn = 48);
-                translate([0, 0, -0.5])
-                    cylinder(h = 9.0, r = 5.05, $fn = 36);
+                // + top 45-deg snap-catch bevel + 3 compliant flexure relief slits behind the detent nubs!
+                st_rotary_ratchet_socket(
+                    r_pitch = 9.5,
+                    tooth_h = 0.9,
+                    h_ratchet = 2.9,
+                    axle_r = 4.8,
+                    axle_clear = 0.25,
+                    total_h = 7.6
+                );
             }
 
             // 3 Internal Compliant Detent Nubs added after pocket subtraction so they engage the 12-tooth ratchet cleanly!

@@ -75,13 +75,20 @@ module st13_jefferies_tube_cable_winder() {
                             cylinder(h = 10.5, r = 17.5, $fn = 48);
                 }
 
-                // Center axle bore + ratchet clearance chamber at open end of drum
+                // Center axle bore + bottom snap-catch bevel + ratchet clearance chamber at open end of drum
                 translate([0, 0, -0.5])
                     cylinder(h = 15.0, r = 5.45, $fn = 36);
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.6, r1 = 6.1, r2 = 5.45, $fn = 36);
                 up(9.2)
                     cylinder(h = 5.0, r = 13.0, $fn = 48);
+                // 4 Compliant Flexure Relief Slits behind the detent nubs (30, 150, 210, 330 deg -> clear of 90/270 deg cable slot!)
+                zrot_copies(rots = [30, 150, 210, 330])
+                    translate([14.35, 0, 9.2])
+                        linear_extrude(height = 4.5)
+                            st_lcars_pill_2d(1.3, 7.2);
 
-                // Cable center-loop capture slot across the drum (staying clear of the 0, 120, 240 deg detent nubs)
+                // Cable center-loop capture slot across the drum (along 90/270 deg Y-axis, clear of the 4 detent nubs)
                 rotate([0, 0, 90])
                     up(4.5)
                         linear_extrude(height = 10.0)
@@ -93,11 +100,11 @@ module st13_jefferies_tube_cable_winder() {
                         cylinder(h = 5.0, d = 11.0, $fn = 28);
             }
 
-            // 3 Inward Compliant Click-Detent Nubs inside the drum rim engaging Part A's 12-tooth ratchet
+            // 4 Inward Compliant Click-Detent Nubs inside the drum rim engaging Part A's 12-tooth ratchet
             st_color(ST_CMD_RED)
-                zrot_copies(rots = [30, 150, 210])
-                        translate([12.8, 0, 9.4])
-                            cylinder(h = 3.6, r = 0.9, $fn = 16);
+                zrot_copies(rots = [30, 150, 210, 330])
+                        translate([12.8, 0, 9.0])
+                            cylinder(h = 4.0, r = 0.9, $fn = 16);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue

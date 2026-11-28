@@ -58,23 +58,41 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
 - **Silk PLA (Gold / Silver)**: Slow outer wall speed to `50-60 mm/s` for consistent metallic gloss; enable **Arachne** wall generator and **Variable Layer Height** near curved sphere poles.
 - **Supports**: Prefer `Tree (auto)` with **On build plate only** enabled whenever internal cavities use self-supporting `45 deg` vaults.
 
-## 5. Mandatory Verification Workflow (MCP + Script + Vision)
+## 5. Functional Mechanism, Magnet-Septum & Usability Rules
+
+1. **No Fused Rotary Dials on `Z = 0`**:
+   - Never extrude both a stationary ratchet ring (`st_internal_ratchet_2d` / `st_ratchet_wheel_2d`) and a click-pawl rotor (`st_click_pawl_2d`) from `Z = 0` at the same `(X, Y)` center—they will fuse into a non-rotating solid.
+   - Place the rotor/lid/thumb-wheel side-by-side on `Z = 0` connected via a first-layer breakaway print sprue (`st_breakaway_sprue(..., h = 1.0)`) and snap it onto a central axle (`st_rotary_axle_post`).
+2. **Flush-Seated Rotary Lids (`st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs`)**:
+   - Print rotary lids right-side-up on `Z = 0` with an underside cylindrical ratchet pocket that tapers at `45 deg` into the axle bore, and add the inward detent nubs **outside** the `difference()` block so the pocket cutter does not erase them.
+3. **Underside Magnet Pocket Floor Septum (`>= 0.60 mm`)**:
+   - `st_mag_pocket_bottom(8.28, 3.2)` reaches `z = 5.08 mm` (`3.63 mm` for `6.28 x 2.2 mm` magnets). Any top bowl, socket, or tray floor directly above an `8x3 mm` underside magnet pocket must start at **`z >= 5.8 mm`** (`z >= 4.6 mm` above `6x2 mm` magnets) so the conical roof never pierces or thins the floor.
+4. **Captive 45° Dovetail Sliders & Compliant Flexure Relief Slots**:
+   - Vertical linear sliders (door signs, webcam covers, luggage tags) must use captive `45 deg` dovetail rails (`st_dovetail_rail_pair` + `st_dovetail_shutter_plate`) and include a `1.3-1.4 mm` flexure relief slot behind every detent bump.
+5. **Open Entry Throats**:
+   - Cable clips (`st_pass_through_cable_jaw_2d`), bag clips, bookmark slots, squeeze-to-open fulcrum clips, and tape dispensers must have open entry throats—never blind cable pockets or closed loops.
+
+## 6. Mandatory Verification Workflow (MCP + Script + Vision)
 
 Never declare a `.scad` design "3D-printer ready" from code reading alone. Run this check loop:
 
-1. **Automated Geometry & Printability Audit**:
-   - Run the bundled validator (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
+1. **Automated Geometry, Printability & Mechanical Usability Audit**:
+   - Run the bundled validator and the functional gadget usability auditor (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
      ```bash
      python3 .github/skills/openscad-bambu-printing/scripts/verify_scad.py <model.scad> \
        --bed 256,256,256 \
        --render-dir /tmp/scad_check \
        --pack-3mf <model_plate.3mf>
+
+     # Deep usability audit (magnet-septum ray-cast, virtual sprue-snip separation & sourced dimensions):
+     python3 scripts/audit_gadget_usability.py <model.scad_or_dir>
      ```
    - Confirm for **every** printable part:
      - `Status: NoError` (watertight manifold, zero self-intersections, zero OpenSCAD warnings).
-     - `shells == 1` (no floating detached geometry).
+     - `shells == 1` on the print plate (and `shells_after_snip >= 2` when `st_breakaway_sprue` is neutralized).
+     - `min_cavity_roof_mm >= 0.60 mm` above every underside magnet pocket.
      - `min_z` within `[-0.02, +0.02] mm` and `bed_verts > 0`.
-     - Dimensions fit inside the printer build volume.
+     - Dimensions fit inside the printer build volume and match sourced everyday object tolerances.
 2. **Visual Multi-Angle & Cross-Section Inspection**:
    - View the generated `iso`, `front`, `back_right`, and `section` PNGs using vision tools (`view` or `openscad-mcp` `render`).
    - Verify cavities do not punch through outer walls, hinges align coaxially, and decorative details sit cleanly on surfaces.

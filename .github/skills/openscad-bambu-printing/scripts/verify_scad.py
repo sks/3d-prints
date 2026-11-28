@@ -113,6 +113,47 @@ def analyze_mesh(tris: list[tuple[tuple[float, float, float], ...]], overhang_de
     for v in parent:
         comps[find(v)].append(v)
 
+    # Vertical ray-cast above underside magnet-pocket caps to detect pierced/thin floors
+    def _pt_in_tri(px, py, a, b, c):
+        d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1])
+        d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1])
+        d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1])
+        return not (((d1 < -1e-6) or (d2 < -1e-6) or (d3 < -1e-6)) and ((d1 > 1e-6) or (d2 > 1e-6) or (d3 > 1e-6)))
+
+    caps = []
+    up_tris = []
+    for v1, v2, v3 in tris:
+        ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+        bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+        cx, cy, cz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx
+        norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+        if norm < 1e-9:
+            continue
+        nz = cz / norm
+        area = 0.5 * norm
+        zc = (v1[2] + v2[2] + v3[2]) / 3.0
+        rel_z = zc - min_z
+        if nz < -0.95 and area < 2.5 and ((3.50 <= rel_z <= 3.68) or (5.00 <= rel_z <= 5.15)):
+            caps.append(((v1[0] + v2[0] + v3[0]) / 3.0, (v1[1] + v2[1] + v3[1]) / 3.0, zc))
+        elif nz > 0.15:
+            up_tris.append((v1, v2, v3))
+
+    min_septum = None
+    if caps:
+        best = 999.0
+        for qx, qy, qz in caps:
+            above = [
+                ((u1[2] + u2[2] + u3[2]) / 3.0) - qz
+                for u1, u2, u3 in up_tris
+                if max(u1[2], u2[2], u3[2]) > qz + 0.05
+                and ((u1[2] + u2[2] + u3[2]) / 3.0) > qz + 0.05
+                and _pt_in_tri(qx, qy, u1, u2, u3)
+            ]
+            if above:
+                best = min(best, min(above))
+        if best < 999.0:
+            min_septum = round(best, 3)
+
     return {
         "tris": len(tris),
         "shells": len(comps),
@@ -122,6 +163,7 @@ def analyze_mesh(tris: list[tuple[tuple[float, float, float], ...]], overhang_de
         "bed_area_mm2": round(bed_area, 1),
         "steep_overhang_mm2": round(steep_overhang_area, 1),
         "total_area_mm2": round(total_area, 1),
+        "min_cavity_roof_mm": min_septum,
     }
 
 
@@ -238,6 +280,8 @@ def main() -> int:
         fits_bed = fits_bed and (sz <= bed_z)
         on_bed = abs(min_z) <= 0.05 and metrics["bed_area_mm2"] >= 15.0
         single_shell = metrics["shells"] == 1
+        min_septum = metrics.get("min_cavity_roof_mm")
+        septum_ok = min_septum is None or min_septum >= 0.60
 
         supports_hint = (
             "None needed"
@@ -245,14 +289,15 @@ def main() -> int:
             else f"Tree(auto) recommended (~{metrics['steep_overhang_mm2']:.0f} mm^2 >50 deg overhang)"
         )
 
-        status_ok = manifold_ok and fits_bed and on_bed and single_shell
+        status_ok = manifold_ok and fits_bed and on_bed and single_shell and septum_ok
         if not status_ok:
             failed = True
         tag = "PASS" if status_ok else "FAIL"
+        septum_str = f" | septum={min_septum:.2f}mm" if min_septum is not None else ""
         print(
             f"  [{tag}] {part:<12} | {dt:.2f}s | {metrics['tris']:>6} tris | "
             f"shells={metrics['shells']} | size={sx:.1f}x{sy:.1f}x{sz:.1f} mm | "
-            f"min_z={min_z:+.2f} mm | bed={metrics['bed_area_mm2']:.0f} mm^2 | supports: {supports_hint}"
+            f"min_z={min_z:+.2f} mm | bed={metrics['bed_area_mm2']:.0f} mm^2{septum_str} | supports: {supports_hint}"
         )
         if not on_bed:
             print(f"         -> Not flat on Z=0 (min_z={min_z:+.2f}, bed_area={metrics['bed_area_mm2']} mm^2)")
@@ -260,6 +305,8 @@ def main() -> int:
             print(f"         -> Expected 1 connected shell, found {metrics['shells']} (floating parts!)")
         if not fits_bed:
             print(f"         -> Exceeds build volume {bed_x}x{bed_y}x{bed_z} mm")
+        if not septum_ok:
+            print(f"         -> Underside magnet/cavity roof septum too thin ({min_septum:.2f} mm < 0.60 mm)")
         stl_paths.append(stl_out)
 
     if args.render_dir:

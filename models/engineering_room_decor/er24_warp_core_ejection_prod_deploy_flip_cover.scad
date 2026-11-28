@@ -34,23 +34,24 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
                     linear_extrude(height = base_h - 2.0, convexity = 6)
                         st_chamfer_rect_2d(guard_w, guard_l, 7);
 
-                    // Dual Rear Hinge Knuckle Piers (x = ±16.5 mm, y = guard_l*0.5 - 6.0)
+                    // Dual Rear Top-Opening C-Clip Snap-Hinge Cradles (x = ±14.0 mm, y = guard_l*0.5 - 5.5)
+                    // (Anchored at z = base_h - 2.4 directly into the dark hull base; Part B's Z=0 trunnions snap right in!)
                     for (sx = [-1, 1])
-                        translate([sx * 16.5, guard_l * 0.5 - 6.0, base_h - 2.4])
-                            hull() {
-                                cube([8.0, 10.0, 0.2], center = true);
-                                up(7.0)
-                                    cube([8.0, 8.0, 0.2], center = true);
-                            }
-
-                    // Coaxial Snap-Fit Hinge Trunnion Pins (d = 4.2 mm with 45-deg self-supporting base gusset!)
-                    for (sx = [-1, 1])
-                        translate([sx * 11.5, guard_l * 0.5 - 6.0, base_h + 1.5])
-                            rotate([0, 90, 0])
-                                cylinder(h = 4.0, d = 4.2, center = true, $fn = 24);
-                    for (sx = [-1, 1])
-                        translate([sx * 11.5, guard_l * 0.5 - 6.0, base_h - 1.2])
-                            cube([4.0, 4.2, 2.8], center = true);
+                        translate([sx * 14.0, guard_l * 0.5 - 5.5, base_h - 2.4])
+                            rotate([90, 0, 90])
+                                linear_extrude(height = 6.0, center = true, convexity = 8)
+                                    difference() {
+                                        hull() {
+                                            translate([0, 0.2]) square([10.0, 0.4], center = true);
+                                            translate([0, 6.2]) circle(d = 8.8, $fn = 28);
+                                        }
+                                        // 4.55 mm hinge pin socket bore
+                                        translate([0, 6.2])
+                                            circle(d = 4.55, $fn = 24);
+                                        // 3.35 mm elastic C-clip snap-in entry throat opening at +Z
+                                        translate([0, 9.4])
+                                            square([3.35, 4.2], center = true);
+                                    }
                 }
 
                 // Color 2: LCARS Gold Hazard Collar (flush switch plate at z = base_h - 1.8)
@@ -60,8 +61,8 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
                             difference() {
                                 st_chamfer_rect_2d(guard_w - 4, guard_l - 4, 5);
                                 square([14.05, 14.05], center = true);
-                                translate([0, guard_l * 0.5 - 6.0])
-                                    square([30.0, 12.0], center = true);
+                                translate([0, guard_l * 0.5 - 5.5])
+                                    square([36.0, 11.5], center = true);
                             }
 
                 // Color 4: Operations Amber Diagonal Hazard Warning Chevrons
@@ -101,49 +102,62 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
         }
 
         // ====================================================================
-        // PART B: COMMAND RED SNAP-HINGE SAFETY FLIP-COVER HOOD (ON Z = 0)
-        // (After snipping the breakaway sprue, the rear C-clip knuckles snap
-        // onto Part A's top hinge trunnions and pivot 0 <-> 135 deg!)
+        // PART B: COMMAND RED 45-DEG VAULTED SAFETY FLIP-COVER HOOD (ON Z = 0)
+        // (Printed top-up on Z = 0 with a 14.8 mm tall underside 45-deg vaulted
+        // switch/keycap cavity and rear Z = 0 coaxial trunnion pins! Snip the
+        // sprue and snap the rear trunnions straight down into Part A's C-clips!)
         // ====================================================================
         translate([0, cover_y, 0]) {
-            // Color 3: Command Red Safety Flip-Cover Shell, Side Guard Walls & C-Clip Hinge Arms
-            st_color(ST_CMD_RED) {
-                linear_extrude(height = 3.4, convexity = 6)
-                    st_chamfer_rect_2d(guard_w - 8, 52.0, 5);
-
-                // Side protective shrouds with front lift tab
-                for (sx = [-1, 1])
-                    translate([sx * (guard_w - 14) * 0.5, 0, 3.0])
+            difference() {
+                union() {
+                    // Color 3: Command Red Vaulted Safety Hood Shell & Rear Trunnion Hinge Arms
+                    st_color(ST_CMD_RED) {
                         hull() {
-                            cube([4.6, 46.0, 0.2], center = true);
-                            up(10.5)
-                                cube([3.4, 38.0, 0.2], center = true);
+                            linear_extrude(height = 10.5)
+                                st_chamfer_rect_2d(guard_w - 10, 46.0, 5);
+                            up(17.2)
+                                linear_extrude(height = 0.4)
+                                    st_chamfer_rect_2d(guard_w - 18, 40.0, 4);
                         }
+                        // Front finger-lift visor lip above the front arch (z = 14.8..17.6 mm)
+                        translate([0, 20.5, 14.8])
+                            linear_extrude(height = 2.6, convexity = 4)
+                                st_rounded_rect_2d(22.0, 7.0, 2.0);
+                        // Rear Hinge Arms (at x = ±9.0 mm) & Coaxial Trunnion Pins (x = ±10.8..17.2 mm, resting flat on Z = 0!)
+                        for (sx = [-1, 1]) {
+                            translate([sx * 9.0, -23.0, 0])
+                                linear_extrude(height = 4.2, convexity = 4)
+                                    st_rounded_rect_2d(3.8, 9.0, 1.2);
+                        }
+                        translate([0, -25.8, 2.1])
+                            rotate([0, 90, 0])
+                                rotate([0, 0, 22.5])
+                                    cylinder(h = 34.8, d = 4.2, center = true, $fn = 8);
+                    }
 
-                // Rear C-Clip Snap-Hinge Knuckle Arms (at y = -22.0 mm, engaging Part A's d=4.2 mm trunnions!)
-                for (sx = [-1, 1])
-                    translate([sx * 10.8, -22.0, 3.0])
-                        rotate([90, 0, 90])
-                            linear_extrude(height = 3.8, center = true, convexity = 8)
-                                difference() {
-                                    hull() {
-                                        translate([0, 0]) square([10.0, 0.4], center = true);
-                                        translate([0, 8.0]) circle(d = 8.4, $fn = 24);
-                                    }
-                                    // 4.55 mm hinge pin socket bore
-                                    translate([0, 8.0])
-                                        circle(d = 4.55, $fn = 24);
-                                    // 3.3 mm elastic C-clip snap-in entry throat at +Z
-                                    translate([0, 11.2])
-                                        square([3.3, 4.5], center = true);
-                                }
+                    // Color 2: LCARS Gold Starfleet Delta Emergency Seal on Top of Flip Cover Hood
+                    st_color(ST_LCARS_GOLD)
+                        translate([0, -1.0, 17.4])
+                            linear_extrude(height = 1.4, convexity = 8)
+                                st_delta_2d(w = 16, h = 22);
+                }
+
+                // Underside 45-Deg Self-Supporting Switch & Keycap Clearance Dome (open at Z=0 & front +Y!)
+                translate([0, 4.0, -0.1])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 44.0, center = true, convexity = 6)
+                            polygon([
+                                [-15.5,  0.0],
+                                [-15.5,  7.5],
+                                [ -8.0, 15.0],
+                                [  8.0, 15.0],
+                                [ 15.5,  7.5],
+                                [ 15.5,  0.0]
+                            ]);
+                // Central gap between left and right trunnion pins
+                translate([0, -26.0, -0.5])
+                    cube([13.0, 8.0, 10.0], center = true);
             }
-
-            // Color 2: LCARS Gold Starfleet Delta Emergency Seal on Flip Cover
-            st_color(ST_LCARS_GOLD)
-                translate([0, 2.0, 3.0])
-                    linear_extrude(height = 1.8, convexity = 8)
-                        st_delta_2d(w = 18, h = 25);
         }
 
         // ====================================================================
@@ -160,10 +174,10 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
 
         // First-Layer Breakaway Print Sprues uniting Base, Flip Cover & Keycap on Z = 0
         st_color(ST_HULL_DARK) {
-            for (sx = [-12.0, 12.0])
+            for (sx = [-17.5, 17.5])
                 st_breakaway_sprue(
                     [sx, guard_l * 0.5 - 1.5],
-                    [sx, cover_y - 25.0],
+                    [sx, cover_y - 21.0],
                     w = 2.4,
                     h = 0.6
                 );

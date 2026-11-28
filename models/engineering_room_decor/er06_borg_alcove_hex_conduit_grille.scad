@@ -104,9 +104,10 @@ module er06_borg_alcove_hex_conduit_grille() {
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 17.5, l = 40.0, depth = 1.4);
 
-        // Blind Rear Keyhole Mount at Upper Rim
-        translate([0, r_out * 0.74, 0])
-            er_keyhole_thru(total_h = 4.8, head_d = 8.2, shaft_d = 4.2, slot_len = 6.0);
+        // Dual Blind Rear Keyhole Mounts on Solid Outer Rim (clear of x=0 WLED channel!)
+        for (sx = [-24.0, 24.0])
+            translate([sx, r_out * 0.78, 0])
+                er_keyhole_thru(total_h = 4.8, head_d = 8.0, shaft_d = 4.2, slot_len = 5.5);
     }
 }
 

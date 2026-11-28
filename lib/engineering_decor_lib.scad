@@ -44,21 +44,22 @@ module er_command_strip_recess(w = 17.0, l = 50.0, depth = 1.0) {
             st_rounded_rect_2d(w, l, 2.5);
 }
 
-// Blind Rear Wall-Screw Keyhole Slot (100% support-free 45-deg vaulted cavity on Z=0;
-// NEVER punches holes through the front decorative LCARS/sci-fi face!)
+// Blind Rear Wall-Screw Keyhole Slot (100% support-free straight-bridged T-slot & 45-deg vaulted
+// cavity on Z=0; bridges cleanly in straight horizontal lines and NEVER punches holes through front faces!)
 module er_keyhole_thru(plate_h = 8.0, total_h = undef, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0) {
-    h_eff = (total_h != undef) ? total_h : plate_h;
-    lip_h = 1.6;
-    undercut_h = min(3.4, max(2.2, h_eff - 2.2));
-    apex_h = min(5.4, max(3.2, h_eff - 1.2));
+    h_eff      = (total_h != undef) ? total_h : plate_h;
+    lip_h      = 1.4;
+    undercut_h = min(3.6, max(2.4, h_eff - 2.0));
+    apex_h     = min(5.6, max(3.3, h_eff - 1.0));
+    uc_w       = head_d + 0.4;
     union() {
-        // 1. Lower circular screw-head entry pocket (at y = 0) with 45-deg self-supporting roof
+        // 1. Lower circular screw-head entry pocket (at y = 0) with 45-deg self-supporting conical roof
         down(eps)
             cylinder(h = undercut_h + eps, d = head_d, $fn = 28);
         up(undercut_h - eps)
             cylinder(h = (apex_h - undercut_h) + eps, d1 = head_d, d2 = 2.4, $fn = 28);
 
-        // 2. Narrow rear shaft slot through the Z=0..lip_h retaining wall
+        // 2. Narrow rear shaft slot through the Z=0..lip_h retaining wall (y = 0 .. +slot_len)
         down(eps)
             hull() {
                 cylinder(h = lip_h + 0.2, d = shaft_d, $fn = 24);
@@ -66,18 +67,19 @@ module er_keyhole_thru(plate_h = 8.0, total_h = undef, head_d = 8.8, shaft_d = 4
                     cylinder(h = lip_h + 0.2, d = shaft_d, $fn = 24);
             }
 
-        // 3. Internal screw-head undercut track (z = lip_h .. undercut_h) + 45-deg vaulted ceiling
-        up(lip_h)
-            hull() {
-                cylinder(h = undercut_h - lip_h + eps, d = head_d + 0.4, $fn = 28);
-                back(slot_len)
-                    cylinder(h = undercut_h - lip_h + eps, d = head_d + 0.4, $fn = 28);
-                up(apex_h - lip_h)
-                    cylinder(h = 0.2, d = 2.2, $fn = 20);
-                back(slot_len)
-                    up(apex_h - lip_h)
-                        cylinder(h = 0.2, d = 2.2, $fn = 20);
-            }
+        // 3. Straight-bridged rectangular screw-head undercut track (z = lip_h .. undercut_h)
+        // + 45-deg gabled ceiling (eliminates curved mid-air perimeters so slicers bridge straight across X!)
+        translate([0, slot_len * 0.5 + shaft_d * 0.15, lip_h])
+            rotate([90, 0, 180])
+                linear_extrude(height = slot_len + shaft_d * 0.5, center = true, convexity = 4)
+                    polygon([
+                        [-uc_w * 0.5, 0.0],
+                        [-uc_w * 0.5, undercut_h - lip_h],
+                        [ -1.2,       apex_h - lip_h],
+                        [  1.2,       apex_h - lip_h],
+                        [ uc_w * 0.5, undercut_h - lip_h],
+                        [ uc_w * 0.5, 0.0]
+                    ]);
     }
 }
 
@@ -118,9 +120,9 @@ module er_cherry_mx_socket(z_start = 3.6, depth = 13.0, plate_z = undef) {
 }
 
 // Printable Starfleet LCARS Beveled Cherry MX Keycap (printed top-up on Z=0 with
-// bridged cross-stem socket + 45-deg internal dome)
+// d=5.5mm standard stem boss, full '+' elephant's-foot chamfer, and 45-deg internal dome)
 module er_cherry_mx_keycap(w = 17.4, d = 17.4, h = 7.6) {
-    stem_h = 4.2;
+    stem_h = 4.0;
     difference() {
         union() {
             // Outer beveled keycap shell
@@ -132,29 +134,51 @@ module er_cherry_mx_keycap(w = 17.4, d = 17.4, h = 7.6) {
                         st_rounded_rect_2d(w - 2.6, d - 2.6, 2.0);
             }
         }
-        // Underside hollow skirt around the central cross-stem column (45-deg roof)
+        // Underside hollow skirt around the central d=5.5mm cross-stem column (45-deg roof)
         difference() {
             hull() {
                 translate([0, 0, -eps])
-                    linear_extrude(height = 2.4)
+                    linear_extrude(height = 2.2)
                         st_rounded_rect_2d(w - 2.8, d - 2.8, 1.4);
-                translate([0, 0, stem_h + 1.2])
+                translate([0, 0, stem_h + 1.3])
                     linear_extrude(height = 0.2)
-                        st_rounded_rect_2d(7.2, 7.2, 1.2);
+                        st_rounded_rect_2d(6.8, 6.8, 1.2);
             }
-            // Keep the central Cherry MX stem boss solid
+            // Keep the central Cherry MX stem boss solid (d = 5.5 mm clears Cherry MX top housing!)
             translate([0, 0, -eps])
-                cylinder(h = stem_h + 1.6, d = 6.0, $fn = 28);
+                cylinder(h = stem_h + 1.6, d = 5.5, $fn = 28);
         }
-        // Cherry MX '+' cross-stem mortise (4.15 x 1.32 mm + 1.32 x 4.15 mm)
+        // Cherry MX '+' cross-stem mortise (4.22 x 1.36 mm + 1.36 x 4.22 mm) with 45-deg roof
         translate([0, 0, -eps])
-            linear_extrude(height = stem_h + eps) {
-                square([4.20, 1.34], center = true);
-                square([1.34, 4.20], center = true);
+            linear_extrude(height = stem_h - 0.3) {
+                square([4.22, 1.36], center = true);
+                square([1.36, 4.22], center = true);
             }
-        // Bottom lead-in chamfer on cross stem
-        translate([0, 0, -eps])
-            cylinder(h = 0.5, d1 = 4.6, d2 = 1.4, $fn = 20);
+        hull() {
+            translate([0, 0, stem_h - 0.4])
+                linear_extrude(height = 0.1) {
+                    square([4.22, 1.36], center = true);
+                    square([1.36, 4.22], center = true);
+                }
+            translate([0, 0, stem_h + 0.25])
+                linear_extrude(height = 0.1) {
+                    square([3.2, 0.4], center = true);
+                    square([0.4, 3.2], center = true);
+                }
+        }
+        // Full '+' cross lead-in chamfer on Z=0 so first-layer elephant's foot never pinches the stem!
+        hull() {
+            translate([0, 0, -eps])
+                linear_extrude(height = 0.1) {
+                    square([4.65, 1.80], center = true);
+                    square([1.80, 4.65], center = true);
+                }
+            translate([0, 0, 0.45])
+                linear_extrude(height = 0.1) {
+                    square([4.22, 1.36], center = true);
+                    square([1.36, 4.22], center = true);
+                }
+        }
     }
 }
 

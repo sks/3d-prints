@@ -120,16 +120,16 @@ module er22_lcars_monitor_corner_bezel_wing() {
                                 st_pill_2d(arm_w - 14, 7.0);
         }
 
-        // Rear 3M Command-Strip Recesses on Horizontal & Vertical Arms
-        translate([12.0, wing_h / 2 - bar_h * 0.39, 0])
+        // Rear 3M Command-Strip Recesses on Horizontal & Vertical Arms (separated from bias-LED channel!)
+        translate([14.0, wing_h / 2 - bar_h * 0.68, 0])
             rotate([0, 0, 90])
-                er_command_strip_recess(w = 15.0, l = 48.0, depth = 1.4);
+                er_command_strip_recess(w = 10.5, l = 48.0, depth = 1.4);
         translate([-wing_w / 2 + arm_w * 0.46, -12.0, 0])
             er_command_strip_recess(w = 15.0, l = 44.0, depth = 1.4);
 
-        // Rear Bias-LED Strip Channel along Top Horizontal Wing
-        translate([8.0, wing_h / 2 - bar_h * 0.39, 0])
-            er_led_strip_channel(len = wing_w * 0.72, strip_w = 12.4, depth = 2.8);
+        // Rear Bias-LED Strip Channel along Outer Top Edge of Horizontal Wing
+        translate([10.0, wing_h / 2 - 7.0, 0])
+            er_led_strip_channel(len = wing_w * 0.72, strip_w = 10.5, depth = 2.8);
     }
 }
 

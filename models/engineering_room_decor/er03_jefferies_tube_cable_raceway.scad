@@ -114,9 +114,9 @@ module er03_jefferies_tube_cable_raceway() {
                 rotate([0, 0, 90])
                     er_command_strip_recess(w = 19.5, l = 42.0, depth = 1.4);
 
-        // Blind Rear Keyhole Mounts on Outer Flanges (clear of central cable bay)
-        for (sx = [-seg_len * 0.25, seg_len * 0.25])
-            for (sy = [-seg_w * 0.34, seg_w * 0.34])
+        // Blind Rear Keyhole Mounts on Outer Flanges (clear of central cable bay & outer flange edges)
+        for (sx = [-seg_len * 0.22, seg_len * 0.22])
+            for (sy = [-18.0, 12.5])
                 translate([sx, sy, 0])
                     er_keyhole_thru(total_h = 4.0, head_d = 7.4, shaft_d = 3.8, slot_len = 5.0);
     }

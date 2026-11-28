@@ -98,15 +98,15 @@ module er34_starfleet_heavy_headset_vr_wall_bollard() {
                     cylinder(h = 3.5, d1 = 4.5, d2 = 9.0, $fn = 24);
             }
 
-        // Blind Rear Wall-Screw Keyholes on Upper & Lower Flanges
-        for (sx = [-22.0, 22.0])
-            translate([sx, flange_h * 0.26, 0])
-                er_keyhole_thru(total_h = 6.5);
+        // Blind Rear Wall-Screw Keyholes on Upper Flange (clear of 3M Command-strip recesses!)
+        for (sx = [-15.0, 15.0])
+            translate([sx, flange_h * 0.25, 0])
+                er_keyhole_thru(total_h = 6.5, head_d = 8.0, shaft_d = 4.2, slot_len = 6.0);
 
-        // Rear 3M Command-Strip Recesses on Left & Right Flanks
-        for (sx = [-flange_w * 0.34, flange_w * 0.34])
+        // Rear 3M Command-Strip Recesses on Left & Right Outer Flanks
+        for (sx = [-flange_w * 0.37, flange_w * 0.37])
             translate([sx, 0, 0])
-                er_command_strip_recess(w = 16.0, l = 54.0, depth = 1.4);
+                er_command_strip_recess(w = 14.5, l = 54.0, depth = 1.4);
 
         // 2 Underside 8x3 mm Neodymium Magnet Pockets
         for (sx = [-flange_w * 0.30, flange_w * 0.30])

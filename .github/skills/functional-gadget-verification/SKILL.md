@@ -1,0 +1,121 @@
+---
+name: functional-gadget-verification
+description: Mechanical usability, real-world dimensional accuracy, and functional mechanism verification rules for 3D-printable everyday gadgets, Star Trek LCARS accessories, organizers, stands, clips, rotary dials, sliders, and magnetic docks in OpenSCAD (.scad). Load whenever creating, editing, or auditing functional 3D-printable gadgets or mechanisms.
+---
+
+# Functional 3D-Printable Gadget & Mechanism Verification Standards
+
+A `.scad` model that compiles with `shells = 1`, `watertight = Yes`, and `min_z = 0.00 mm` can still be **physically unusable** if rotary parts are fused to the floor, underside magnet pockets pierce shallow tray floors, linear sliders fall off vertical doors, or real-world items (cards, MagSafe pucks, SD cards, bottle caps) do not fit.
+
+Follow these **7 Mechanical Usability Laws** and run the bundled automated auditor (`scripts/audit_gadget_usability.py`) before declaring any functional gadget complete.
+
+---
+
+## 1. Never Fuse Rotary Dials, Thumb Wheels, or Pawls to the Base Floor (`Z = 0`)
+
+- **Anti-Pattern (Broken)**: Extruding both an outer internal-ratchet bezel (`st_internal_ratchet_2d`) AND an inner click-pawl rotor (`st_click_pawl_2d`) at the same `(X, Y)` center from `Z = 0` (`translate([cx, cy, 0]) linear_extrude(...)`). Both parts fuse into the solid base floor and **cannot rotate**.
+- **Anti-Pattern (Broken)**: Extruding a pawl carrier at `z = 0..3.8 mm` with pawls at `r = 18 mm`, and then extruding a solid spire cylinder at `z = 3.6 mm` with `r = 27.5 mm` directly on top of it—burying the flexible pawl arms inside solid plastic.
+- **Required Pattern**:
+  1. Place the stationary base + ratchet ring + central snap-fit axle post (`st_rotary_axle_post(base_z, post_r, post_h, flange_r, flange_h)`) in **Part A**.
+  2. Place the rotating dial / spire / thumb wheel / coaster rotor in **Part B**, translated side-by-side onto `Z = 0` (`translate([rotor_cx, 0, 0])`).
+  3. Connect Part A and Part B on the build plate using a `0.6–1.0 mm` first-layer breakaway print sprue (`st_breakaway_sprue(p1, p2, w = 2.4, h = 1.0)`) so the file prints as `1` connected shell and separates cleanly with flush cutters.
+  4. Keep cantilever click pawls (`st_click_pawl_2d`) outside the outer radius of any upper cylinder/spire on the same part so the flexure arms have an unobstructed radial air gap.
+
+---
+
+## 2. Flush-Seated Rotary Lids & Bezels (Zero Unsupported Overhangs)
+
+- **Anti-Pattern (Broken)**: Printing a rotary lid right-side-up on `Z = 0` (`z = 0..3.2 mm`) and putting the mating detent collar on top (`z = 3.0..7.6 mm`)—which forces the user to flip the lid upside-down (hiding top artwork/crosses/fins) or leaves the lid floating `4 mm` above the container rim.
+- **Anti-Pattern (Broken)**: Cutting an annular groove in the underside of a bezel (`difference() { cylinder(r=15.2); cylinder(r=8.2); }`) that leaves a solid inner ring at `z = 0..3.8 mm` which collides with Part A's ratchet hub, or placing inward detent nubs inside the `union()` block *before* subtracting the ratchet pocket cylinder (which erases the detent nubs!).
+- **Required Pattern (Use `st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs` from `lib/startrek_lcars.scad`)**:
+  ```openscad
+  // Inside Part B (printed right-side-up on Z = 0):
+  difference() {
+      union() {
+          cylinder(h = 3.2, r = r_out, $fn = 64);
+          // Raised center hub boss housing the 45-deg conical ratchet transition
+          translate([0, 0, 3.0])
+              cylinder(h = 3.4, r1 = 11.2, r2 = 8.4, $fn = 48);
+      }
+      // Full cylindrical ratchet pocket (z=0..3.1) tapering at 45 deg into axle bore
+      st_rotary_ratchet_socket(r_pitch = 6.8, tooth_h = 0.85, h_ratchet = 2.8, axle_r = 4.4);
+  }
+  // Add inward compliant detent nubs OUTSIDE difference() so they are never erased!
+  st_rotary_ratchet_nubs(r_pitch = 6.8, tooth_h = 0.85, h_nub = 2.7, nub_r = 0.85);
+  ```
+
+---
+
+## 3. Underside Magnet Pocket Septum Thickness (`>= 0.60 mm` Solid Floor)
+
+- **Physics**: `st_mag_pocket_bottom(8.28, 3.2)` includes a self-supporting 45° conical vault roof whose peak reaches `z = 5.08 mm` (`z = 3.63 mm` for `6.28 × 2.2 mm` magnets).
+- **Anti-Pattern (Broken)**: Starting a top screw bowl, nozzle socket, card well, soap basin, or planter reservoir at `z = 3.0–5.0 mm` directly above an `8 × 3 mm` underside magnet pocket. The magnet pocket cone **pierces through the floor** (or leaves a 1-layer `< 0.4 mm` skin), even though the mesh still reports `watertight = Yes`!
+- **Required Pattern**:
+  - Above an `8 × 3 mm` underside magnet pocket (`st_mag_pocket_bottom(8.28, 3.2)`), any top surface or cavity floor directly overhead must sit at **`z >= 5.8 mm`** (leaving `>= 0.72 mm` = `3–4` solid FDM layers of floor septum).
+  - Above a `6 × 2 mm` underside magnet pocket (`st_mag_pocket_bottom(6.28, 2.2)`), any top surface or cavity floor directly overhead must sit at **`z >= 4.6 mm`** (leaving `>= 0.95 mm` solid floor septum).
+  - For folding magnetic latches (e.g., flip wallets), place the magnet pockets on the **mating top faces** (`st_mag_pocket_top(z_top, 6.28, 2.2)`) at mirror-symmetric X coordinates across the hinge centerline (`x_hinge - dx` and `x_hinge + dx`) so they meet face-to-face when folded `180°`.
+
+---
+
+## 4. Captive 45° Dovetail Sliders & Compliant Flexure Relief Slots
+
+- **Anti-Pattern (Broken)**: Using plain vertical guide walls (`linear_extrude` of a pill) for a door sign, webcam privacy cover, or luggage tag that hangs vertically—the sliding shutter falls straight out onto the floor.
+- **Anti-Pattern (Broken)**: Unioning solid semicircular detent bumps onto the edges of a `20–35 mm` wide solid plate without a relief slot behind them—solid PLA cannot compress, so the slider jams.
+- **Anti-Pattern (Broken)**: Subtracting a cylindrical detent notch tangent to the bottom edge of a dovetail rail (`y_center - r_hole == y_rail_edge`), which creates non-manifold knife-edges (`non_manifold_edges > 0`).
+- **Required Pattern (Use `st_dovetail_rail_pair` + `st_dovetail_shutter_plate` from `lib/startrek_lcars.scad`)**:
+  - Use **45° overhanging dovetail rails** on the base and **45° beveled edges** on the sliding shutter so the shutter is vertically captive without supports.
+  - Always cut a `1.3–1.4 mm` wide **compliant flexure relief slot** (`st_lcars_pill_2d(14.0, 1.35)`) `2.2–2.6 mm` behind every detent bump so the bump acts as a leaf spring.
+
+---
+
+## 5. Open Entry Throats for Cables, Clips, Bags, Pages & Tape
+
+- **Cable Clips & Cord Anchors (`st01`, `st16`)**: Never end a `4.4 mm` cable channel in a blind pocket inside the dock (a `12 × 6.5 mm` USB-C plug head cannot thread through a `4.4 mm` hole). Every cable slot must be **open at the top** (with a narrowed `0.78 × cord_d` compliant snap throat + flanking relief slits) and **pass all the way through** from front to back (`st_pass_through_cable_jaw_2d`).
+- **Squeeze-to-Open Clips (`st46`)**: A 1-piece compliant spring clip must have an **open forward pinch-jaw slit** exiting the nose tip AND an **open aft squeeze gap** between the rear wings, connected only by a **central pivot fulcrum** and an **aft S-curve return spring** (`st_s_spring_2d`). Never fuse both the nose and tail into a closed loop.
+- **Bag Clips, Bookmark Wings & Tape Dispensers (`st27`, `st33`, `st48`)**:
+  - Bag-sealing slots and bookmark page-pinch slots must cut **all the way through `Z`** and open through the outer edge via a flared lead-in V-mouth.
+  - Tape dispenser rings (`st48`) must have an open tape-feed and finger-access mouth cut through the wall between the central 1" tape-core hub and the forward serrated cutter anvil.
+
+---
+
+## 6. Sourced Real-World Everyday Object Dimensions
+
+Always verify functional cavities against these sourced real-world dimensions (enforced automatically by `audit_gadget_usability.py`):
+
+| Everyday Object | Standard Nominal Size | Required Printable Cavity / Parameter | Notes |
+| :--- | :--- | :--- | :--- |
+| **Apple MagSafe Puck** | `56.0 × 4.0 mm` | `magsafe_puck_d = 56.4 mm`, depth `4.2 mm` | Must be rotated normal (`rotate([90 - tilt_deg, 0, 0])`) onto the phone-facing backrest slope + `6.5 mm` cord channel |
+| **Smartphone (with case)** | `78–82 × 11–13.5 mm` | `phone_slot_w >= 84.0 mm`, `phone_slot_t = 12.5–14.0 mm` | Passive acoustic amps need a wide (`>= 65 mm`) bottom collector trough to capture left & right stereo speakers |
+| **Tablet / iPad (with case)** | `10–13 mm` thick | Clear gap between bumper & backrest `= 13.5 mm` | Account for half-thicknesses: `y_backrest - y_bumper = d_bumper/2 + tablet_slot_t + d_backrest/2` |
+| **Credit / ID Card (ISO 7810)** | `53.98 × 85.60 × 0.76 mm` | `card_inner_w = 55.2 mm`, `card_inner_l = 86.8 mm` | Add 45° overhanging side retaining rails so cards don't fall out the front when open |
+| **Business Card (US/EU)** | `88.9 × 50.8 mm` / `85 × 55 mm` | `card_bay_w = 94.0 mm` | Tilt dispenser floor `8–10°` backward toward rear backstop wall |
+| **Apple AirTag** | `31.9 × 8.0 mm` | `airtag_d = 32.35 mm`, `wall_h = 6.8 mm` | Use 3 pairs of **radial** slits (`±14°`) around 3 cantilever snap claws |
+| **Cherry MX Mechanical Switch** | `13.95 × 13.95 mm` | Square socket `14.1 × 14.1 mm`, depth `>= 5.5 mm` | Standard mechanical keyswitch mount |
+| **Full-Size SD Card** | `24.0 × 2.1 mm` | Slot `25.0 × 2.65 mm`, depth `>= 11 mm` | Never make SD slots `12.8 mm` wide |
+| **MicroSD Card** | `11.0 × 1.0 mm` | Slot `11.8 × 1.65 mm`, depth `>= 7 mm` | Pair alongside full-size SD slots |
+| **USB-A / USB-C Male Plugs** | `12.0 × 4.5 mm` / `8.4 × 2.6 mm` | USB-A: `12.6 × 5.0 mm`; USB-C: `9.0 × 3.1 mm` | Standard dongle / flash-drive parking sockets |
+| **1/4" Hex Screwdriver Bit** | `6.35 mm` across flats | `st_hex_2d(6.60)` (`hex_bit_af = 6.6 mm`) | Place `8×3 mm` magnets under base to magnetize bits |
+| **AA / AAA Batteries** | `14.2 mm` / `10.5 mm` OD | `aa_bore_d = 14.8 mm` (throat `13.8 mm`); `aaa_bore_d = 11.0 mm` (throat `10.1 mm`) | Cut vertical flexure relief slits inside divider posts so C-clips flex |
+| **3×3" Post-it Sticky Pad** | `76.2 × 76.2 mm` | `pad_inner_span = 78.0 mm` | Use a drop-in stencil plate (via breakaway sprue) so it rests flat at any pad stack height |
+| **US Coins (Dime/Penny/Nickel/Quarter)** | `17.91 / 19.05 / 21.21 / 24.26 mm` | Silos: `18.5, 19.8, 22.0, 25.0 mm` | Gravity coin sorters must align all 4 bores tangent to a **common rear reference guide wall** tilted `4–5°` toward that wall |
+| **Crown Bottle Cap & Coin Insert** | Cap `26.6 mm` OD; US Quarter / M8 washer `24.3 mm` | Cap hole `d = 31.5 mm`; clear gap ahead of coin lip `>= 26.8 mm` | Roof horizontal coin slots (`d = 24.6 mm`) with a 45° self-supporting cone |
+| **1" Scotch / Washi Tape Core** | `25.4 mm` ID, `19 mm` wide | `tape_core_d = 25.2 mm` 3-lobe spring hub, `tape_w = 21.0 mm` | Cut open tape-feed throat between hub and cutter anvil |
+| **ChapStick / Lip-Balm Tube** | `16.0 mm` OD | `vial_bore_d = 16.5 mm` with `0.68 × d` front C-spring window | Extend front window to bore floor so thumb can push tube upward |
+| **3D-Printed PLA Water Float (`1.24 g/cm³`)** | Water density `1.00 g/cm³` | Sight-tube `d >= 20.0 mm`, open-top thin-wall (`1.2 mm`) float cup `d = 17.6 mm` | Must displace `>= 1.5×` its total PLA mass (float + indicator mast) to float |
+
+---
+
+## 7. Mandatory Verification Workflow
+
+Run the automated usability, dimensional accuracy, magnet-septum ray-cast, and virtual sprue-snip auditor on every modified or newly created gadget:
+
+```bash
+# 1. Run deep mechanical usability, magnet-septum ray-cast & virtual sprue-snip audit
+python3 scripts/audit_gadget_usability.py models/startrek_gadgets/
+
+# 2. Run static SCAD code & mechanism linter + unit test suite
+python3 scripts/validate_scad.py --lint-only
+python3 scripts/test_validators.py
+
+# 3. Visually inspect multi-angle orthographic renders via openscad-mcp render tool
+```

@@ -39,23 +39,23 @@ module er27_transporter_pad_4slider_eq_console() {
                     // 4 Guide walls with 5 click detents + upper 45-deg captive dovetail retention overhangs
                     for (i = [-1.5 : 1 : 1.5]) {
                         wx = i * ch_pitch;
-                        // Lower serrated detent guide rail (z = 5.0..8.6 mm, width = 8.0 mm)
+                        // Lower serrated detent guide rail (z = 5.0..8.9 mm, width = 8.0 mm)
                         translate([wx, -4.0, 5.0])
-                            linear_extrude(height = 3.6, convexity = 8)
+                            linear_extrude(height = 3.9, convexity = 8)
                                 union() {
                                     st_rounded_rect_2d(8.0, 56.0, 2.5);
                                     for (d = [-2 : 2])
                                         translate([0, d * 10.0])
                                             circle(d = 10.4, $fn = 20);
                                 }
-                        // Upper 45-deg flared captive dovetail overhang rail (z = 8.4..con_h, flaring from 8.0 to 11.6 mm!)
-                        // (Shortened at front y = -32..-22 mm to provide a drop-in loading gate for the faders!)
-                        translate([wx, -1.0, 8.4]) {
+                        // Upper 45-deg flared captive dovetail overhang rail (z = 8.8..con_h, flaring from 8.0 to 11.6 mm!)
+                        // (3.4 mm vertical clearance above the z = 5.4 mm floor so Part B's 3.0 mm shoe glides smoothly!)
+                        translate([wx, -1.0, 8.8]) {
                             hull() {
                                 linear_extrude(height = 0.2)
                                     st_rounded_rect_2d(8.0, 50.0, 2.5);
                                 up(1.8)
-                                    linear_extrude(height = con_h - 8.4 - 1.8)
+                                    linear_extrude(height = con_h - 8.8 - 1.8)
                                         st_rounded_rect_2d(11.6, 50.0, 2.5);
                             }
                         }
@@ -74,14 +74,22 @@ module er27_transporter_pad_4slider_eq_console() {
                                         circle(d = 15.0, $fn = 32);
                             }
 
-                // Color 3: Warp Cyan Annular Confinement Beam Meter Scales
-                st_color(ST_WARP_CYAN)
+                // Color 3: Warp Cyan Annular Confinement Beam Meter Scales (flush on track floor at z = 5.4 mm
+                // + raised telemetry ticks on top of the 4 guide rails so fader shoes never snag!)
+                st_color(ST_WARP_CYAN) {
                     up(5.0)
-                        linear_extrude(height = 1.6, convexity = 8)
+                        linear_extrude(height = 0.45, convexity = 8)
                             for (i = [-1, 0, 1])
                                 for (d = [-2 : 2])
                                     translate([i * ch_pitch, -4.0 + d * 10.0])
                                         st_pill_2d(12.0, 3.6);
+                    up(con_h - 0.2)
+                        linear_extrude(height = 1.0, convexity = 8)
+                            for (i = [-1.5 : 1 : 1.5])
+                                for (d = [-2 : 2])
+                                    translate([i * ch_pitch, -4.0 + d * 10.0])
+                                        st_pill_2d(8.5, 2.6);
+                }
             }
 
             // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0

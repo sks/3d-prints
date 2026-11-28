@@ -71,16 +71,45 @@ module er23_chief_engineer_6key_cherry_mx_macro_console() {
                         er_cherry_mx_socket(z_start = 3.8, plate_z = pad_h - 0.8);
                 }
 
-            // Internal 45-Deg Self-Supporting Wiring & Raspberry Pi Pico / Pro Micro MCU Bay
-            // linking all 6 switch sockets to the rear USB-C port (zero internal supports!)
-            translate([12.0, -4.0, 3.8])
-                hull() {
-                    linear_extrude(height = 7.2)
-                        square([key_pitch * 2 + 14.0, key_pitch + 14.0], center = true);
-                    up(11.2)
-                        linear_extrude(height = 0.2)
-                            square([key_pitch * 2 + 6.0, key_pitch + 6.0], center = true);
-                }
+            // Internal 45-Deg Self-Supporting Wire-Routing Tunnels & Left MCU Bay!
+            // (Preserves solid vertical grid walls between all 6 Cherry MX switch sockets all the way
+            // from Z=0 to the top 1.5mm latch plate while connecting every switch well to the MCU & USB-C port!)
+            for (row = [-0.5, 0.5])
+                translate([4.0, -4.0 + row * key_pitch, 3.8])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = key_pitch * 2 + 34.0, center = true, convexity = 4)
+                            polygon([
+                                [-4.5, 0.0],
+                                [-4.5, 3.5],
+                                [-1.2, 6.8],
+                                [ 1.2, 6.8],
+                                [ 4.5, 3.5],
+                                [ 4.5, 0.0]
+                            ]);
+            for (col = [-1, 0, 1])
+                translate([12.0 + col * key_pitch, 2.0, 3.8])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = key_pitch + 22.0, center = true, convexity = 4)
+                            polygon([
+                                [-4.5, 0.0],
+                                [-4.5, 3.5],
+                                [-1.2, 6.8],
+                                [ 1.2, 6.8],
+                                [ 4.5, 3.5],
+                                [ 4.5, 0.0]
+                            ]);
+            // Dedicated 45-Deg Vaulted Raspberry Pi Pico / Pro Micro MCU Bay under Left LCARS Column
+            translate([-pad_w * 0.33, 0, 3.8])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 54.0, center = true, convexity = 4)
+                        polygon([
+                            [-11.0,  0.0],
+                            [-11.0,  4.0],
+                            [ -2.0, 13.0],
+                            [  2.0, 13.0],
+                            [ 11.0,  4.0],
+                            [ 11.0,  0.0]
+                        ]);
 
             // Rear 45-Degree Self-Supporting USB-C Cable Port opening into the MCU & wiring bay
             translate([12.0, pad_d * 0.35, 3.8])

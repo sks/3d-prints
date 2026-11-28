@@ -1027,6 +1027,63 @@ function parseInitialHash() {
 function bindUiEvents() {
   dom.modelSearch.addEventListener("input", (e) => renderSidebar(e.target.value));
 
+  dom.mobileMenuBtn?.addEventListener("click", () => {
+    setMobileSidebarOpen(!state.sidebarOpen);
+    if (state.sidebarOpen) {
+      setTimeout(() => dom.modelSearch?.focus(), 80);
+    }
+  });
+
+  dom.mobileBrowseDrawerBtn?.addEventListener("click", () => {
+    setMobileSidebarOpen(true);
+    setTimeout(() => dom.modelSearch?.focus(), 80);
+  });
+
+  dom.closeSidebarBtn?.addEventListener("click", () => setMobileSidebarOpen(false));
+  dom.sidebarBackdrop?.addEventListener("click", () => setMobileSidebarOpen(false));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.sidebarOpen) {
+      setMobileSidebarOpen(false);
+    }
+  });
+
+  dom.categoryFilterBar?.querySelectorAll(".cat-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.activeCategory = chip.dataset.cat || "all";
+      dom.categoryFilterBar.querySelectorAll(".cat-chip").forEach((el) => {
+        el.classList.toggle("active", el === chip);
+      });
+      renderSidebar(dom.modelSearch.value);
+    });
+  });
+
+  dom.mobileModelSelect?.addEventListener("change", (e) => {
+    const found = state.catalog?.models.find((m) => m.id === e.target.value);
+    if (found) {
+      selectModel(found);
+      setMobileSidebarOpen(false);
+    }
+  });
+
+  dom.prevModelBtn?.addEventListener("click", () => stepAdjacentModel(-1));
+  dom.nextModelBtn?.addEventListener("click", () => stepAdjacentModel(1));
+
+  window.addEventListener("hashchange", () => {
+    if (!state.catalog) return;
+    const h = parseInitialHash();
+    const targetModel = state.catalog.models.find((m) => m.id === h.model);
+    if (targetModel && targetModel.id !== state.activeModel?.id) {
+      selectModel(targetModel, h.variant);
+    } else if (targetModel && h.variant && h.variant !== state.activeVariant?.id) {
+      const v = targetModel.variants.find((x) => x.id === h.variant);
+      if (v) selectVariant(v);
+    }
+    if (h.tab && ["viewer", "gallery", "source"].includes(h.tab) && h.tab !== state.activeTab) {
+      setActiveTab(h.tab);
+    }
+  });
+
   document.querySelectorAll(".mode-tab").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
   });
@@ -1331,6 +1388,7 @@ function bindAmbigramDesignerEvents() {
   };
 
   dom.openDesignerJumpBtn?.addEventListener("click", () => {
+    setMobileSidebarOpen(false);
     const ambModel = state.catalog?.models.find((m) => m.id === "ambigram");
     if (ambModel) selectModel(ambModel, "calligraphic_180");
     setActiveTab("viewer");
@@ -1637,6 +1695,7 @@ function bindKineticDesignerEvents() {
   };
 
   dom.openKineticJumpBtn?.addEventListener("click", () => {
+    setMobileSidebarOpen(false);
     const kinModel = state.catalog?.models.find((m) => m.id === "kinetic_sign");
     if (kinModel) selectModel(kinModel, "assembly");
     setActiveTab("viewer");
@@ -1749,6 +1808,8 @@ async function boot() {
   const hash = parseInitialHash();
   const initialModel =
     catalog.models.find((m) => m.id === hash.model) || catalog.models[0];
+
+  populateMobileModelSelect();
 
   if (initialModel) {
     selectModel(initialModel, hash.variant);

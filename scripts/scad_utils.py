@@ -49,6 +49,7 @@ class MeshMetrics:
     total_area_mm2: float = 0.0
     bed_area_mm2: float = 0.0
     steep_overhang_mm2: float = 0.0
+    min_cavity_roof_mm: float | None = None
     bbox_min: tuple[float, float, float] = (0.0, 0.0, 0.0)
     bbox_max: tuple[float, float, float] = (0.0, 0.0, 0.0)
     size_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
@@ -486,6 +487,36 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                         f"Line {lineno}: Unknown color constant '{const_tok}' in st_color() not in KNOWN_SCAD_COLORS"
                     )
 
+    # 4. Functional mechanism & usability checks (prevent fused rotary dials & erased detent nubs)
+    uncommented_lines: list[str] = []
+    for raw_line in lines:
+        s = raw_line.strip()
+        if not s or s.startswith("//"):
+            continue
+        uncommented_lines.append(s.split("//", 1)[0])
+    active_code = "\n".join(uncommented_lines)
+
+    has_pawl = "st_click_pawl_2d(" in active_code
+    has_ratchet = ("st_internal_ratchet_2d(" in active_code) or ("st_ratchet_wheel_2d(" in active_code)
+    has_part_sep = (
+        ("st_breakaway_sprue(" in active_code)
+        or ("st_rotary_axle_post(" in active_code)
+        or ('part = "' in active_code)
+        or ('part="' in active_code)
+    )
+    if has_pawl and has_ratchet and not has_part_sep and "module st_click_pawl_2d" not in active_code:
+        issues.append(
+            "Rotary ratchet + click pawl mechanism detected without part separation "
+            "(st_breakaway_sprue / st_rotary_axle_post / part selector) — rotor will print fused to stator"
+        )
+
+    if "st_rotary_ratchet_nubs(" in active_code and "st_rotary_ratchet_socket(" in active_code:
+        if active_code.find("st_rotary_ratchet_nubs(") < active_code.find("st_rotary_ratchet_socket("):
+            issues.append(
+                "st_rotary_ratchet_nubs() called before st_rotary_ratchet_socket(); "
+                "add detent nubs outside difference() after subtracting the socket so they are not erased"
+            )
+
     return issues
 
 
@@ -759,8 +790,17 @@ def _parse_binary_stl(data: bytes, count: int) -> list[Triangle]:
     return tris
 
 
+def _point_in_tri_2d(px: float, py: float, v1: Vertex, v2: Vertex, v3: Vertex) -> bool:
+    d1 = (px - v2[0]) * (v1[1] - v2[1]) - (v1[0] - v2[0]) * (py - v2[1])
+    d2 = (px - v3[0]) * (v2[1] - v3[1]) - (v2[0] - v3[0]) * (py - v3[1])
+    d3 = (px - v1[0]) * (v3[1] - v1[1]) - (v3[0] - v1[0]) * (py - v1[1])
+    has_neg = (d1 < -1e-6) or (d2 < -1e-6) or (d3 < -1e-6)
+    has_pos = (d1 > 1e-6) or (d2 > 1e-6) or (d3 > 1e-6)
+    return not (has_neg and has_pos)
+
+
 def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMetrics:
-    """Compute topology (shells, watertightness) and DFM metrics (volume, bed area, overhangs)."""
+    """Compute topology (shells, watertightness) and DFM metrics (volume, bed area, overhangs, septum thickness)."""
     if not tris:
         return MeshMetrics()
 
@@ -793,6 +833,8 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
     steep_overhang_area = 0.0
     signed_vol6 = 0.0
     degenerate_tris = 0
+    cavity_caps: list[tuple[float, float, float]] = []
+    upward_tris: list[Triangle] = []
 
     for v1, v2, v3 in tris:
         for v in (v1, v2, v3):
@@ -837,6 +879,29 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
         elif tri_min_z > min_z + 0.6 and nz < nz_thresh:
             steep_overhang_area += area
 
+        zc = (v1[2] + v2[2] + v3[2]) / 3.0
+        rel_z = zc - min_z
+        if nz < -0.95 and area < 2.5 and ((3.50 <= rel_z <= 3.68) or (5.00 <= rel_z <= 5.15)):
+            cavity_caps.append(((v1[0] + v2[0] + v3[0]) / 3.0, (v1[1] + v2[1] + v3[1]) / 3.0, zc))
+        elif nz > 0.15:
+            upward_tris.append((v1, v2, v3))
+
+    min_cavity_roof_mm: float | None = None
+    if cavity_caps:
+        best_septum = 999.0
+        for qx, qy, qz in cavity_caps:
+            above_deltas = [
+                ((u1[2] + u2[2] + u3[2]) / 3.0) - qz
+                for u1, u2, u3 in upward_tris
+                if max(u1[2], u2[2], u3[2]) > qz + 0.05
+                and ((u1[2] + u2[2] + u3[2]) / 3.0) > qz + 0.05
+                and _point_in_tri_2d(qx, qy, u1, u2, u3)
+            ]
+            if above_deltas:
+                best_septum = min(best_septum, min(above_deltas))
+        if best_septum < 999.0:
+            min_cavity_roof_mm = round(best_septum, 3)
+
     shells = len({find(v) for v in parent})
     open_edges = sum(1 for c in undirected_edges.values() if c == 1)
     non_manifold_edges = sum(1 for c in undirected_edges.values() if c > 2)
@@ -869,6 +934,7 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
         total_area_mm2=round(total_area, 1),
         bed_area_mm2=round(bed_area, 1),
         steep_overhang_mm2=round(steep_overhang_area, 1),
+        min_cavity_roof_mm=min_cavity_roof_mm,
         bbox_min=(round(min_x, 3), round(min_y, 3), round(min_z, 3)),
         bbox_max=(round(max_x, 3), round(max_y, 3), round(max_z, 3)),
         size_mm=(round(max_x - min_x, 3), round(max_y - min_y, 3), round(max_z - min_z, 3)),
@@ -882,6 +948,7 @@ def evaluate_dfm(
     min_bed_area: float = 15.0,
     allow_multi_shell: bool = False,
     overhang_deg: float = 50.0,
+    min_septum_mm: float = 0.60,
 ) -> tuple[bool, list[str], str]:
     """Evaluate 3D-printability rules against computed mesh metrics."""
     issues: list[str] = []
@@ -908,6 +975,12 @@ def evaluate_dfm(
     if metrics.bed_area_mm2 < min_bed_area:
         issues.append(
             f"Insufficient first-layer bed contact area ({metrics.bed_area_mm2:.1f} mm^2 < {min_bed_area:.1f} mm^2)"
+        )
+
+    if metrics.min_cavity_roof_mm is not None and metrics.min_cavity_roof_mm < min_septum_mm:
+        issues.append(
+            f"Underside magnet/cavity roof septum too thin ({metrics.min_cavity_roof_mm:.2f} mm < "
+            f"{min_septum_mm:.2f} mm; increase base_h or raise top bowl/socket floor Z)"
         )
 
     fits_xy = (sx <= bed_x and sy <= bed_y) or (sy <= bed_x and sx <= bed_y)

@@ -46,13 +46,6 @@ module st45_phoenix_warp_toothpaste_squeezer() {
                     up(base_h + top_h - 0.2)
                         linear_extrude(height = 1.8, convexity = 8)
                             st_rounded_rect_2d(cradle_len - 6.0, 14.0, 4.0);
-
-                // Built-in Compliant Clicker Pawl at left end (-X) engaging the winding key gear!
-                st_color(ST_CMD_RED)
-                    translate([-cradle_len * 0.5 + 8.0, -10.5, 5.8])
-                        linear_extrude(height = 8.0)
-                            rotate([0, 0, 90])
-                                st_click_pawl_2d(8.0, 1.8, 1.1, -1.2);
             }
 
             // Lower Tube Roll Chamber (z = 6.0..15.0, width 22.0 mm, tapers at 45 deg up into the 2.8 mm top squeezing slit!)
@@ -70,8 +63,8 @@ module st45_phoenix_warp_toothpaste_squeezer() {
                 linear_extrude(height = top_h + 4.0)
                     square([tube_slot_len, 2.8], center = true);
 
-            // Ratchet Gear Pocket at Left End (-X = -43..-29 mm) where the 12-tooth gear & pawl mesh
-            translate([-cradle_len * 0.5 + 8.0, 0, 6.0])
+            // Ratchet Gear Pocket at Left End (-X = -43..-29 mm, z = 2.4..26 mm) where the 12-tooth gear & bottom pawl mesh!
+            translate([-cradle_len * 0.5 + 8.0, 0, 2.4])
                 linear_extrude(height = base_h + top_h + 4.0)
                     st_rounded_rect_2d(10.0, 23.0, 3.0);
 
@@ -87,6 +80,21 @@ module st45_phoenix_warp_toothpaste_squeezer() {
             translate([16.0, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
         }
+
+        // Built-in Compliant Tangential Clicker Pawl at bottom of Left Gear Pocket (z = 2.2..5.2 mm)
+        // (Engages the bottom teeth of Part B's r_pitch=8.6mm ratchet gear at z = 3.0..4.5 mm while
+        // leaving the y = -5.6..+5.6 mm, z = 11.6 mm winding shaft bore 100% unobstructed!)
+        st_color(ST_CMD_RED)
+            translate([-cradle_len * 0.5 + 8.0, 0, 2.2])
+                linear_extrude(height = 3.0, convexity = 6)
+                    union() {
+                        hull() {
+                            translate([0, -11.5]) circle(d = 2.2, $fn = 16);
+                            translate([0,  -3.5]) circle(d = 1.6, $fn = 16);
+                        }
+                        translate([0, -1.8])
+                            circle(r = 1.1, $fn = 20);
+                    }
 
         // PART B: Slotted Rotary Winding Key with 12-Tooth Ratchet Gear & Thruster Knob
         translate([0, key_y, 0]) {

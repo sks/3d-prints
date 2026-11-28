@@ -48,10 +48,18 @@ module st24_warp_factor_fidget_throttle() {
                                 cylinder(h = base_h, r = 1.05, $fn = 16);
             }
 
-            // Linear Throttle Guide Slot
+            // Linear Throttle Guide Slot with Underside 45-Deg Vaulted T-Slot Undercut (keeps Part B 100% captive!)
             translate([0, -9.0, -0.5])
                 linear_extrude(height = base_h + 2.0)
                     st_lcars_pill_2d(88.0, 8.4);
+            hull() {
+                translate([0, -9.0, -0.2])
+                    linear_extrude(height = 1.6)
+                        st_lcars_pill_2d(88.0, 11.2);
+                translate([0, -9.0, 2.8])
+                    linear_extrude(height = 0.1)
+                        st_lcars_pill_2d(88.0, 8.4);
+            }
 
             // 2x Underside 8x3 mm Magnet Pockets
             for (mx = [-32.0, 32.0])
@@ -59,21 +67,33 @@ module st24_warp_factor_fidget_throttle() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Compliant Click-Detent Warp Throttle Slider Knob
+        // PART B: Snap-Captive Compliant Click-Detent Warp Throttle Slider Knob
         translate([0, knob_y, 0]) {
             st_color(ST_LCARS_GOLD)
-                linear_extrude(height = base_h + 2.0, convexity = 8)
-                    difference() {
-                        union() {
-                            // Split compliant oval runner that rides inside the 8.4 mm slot
-                            st_lcars_pill_2d(16.0, 7.8);
-                            for (sy = [-1, 1])
-                                translate([0, sy * 4.1])
-                                    circle(r = 0.95, $fn = 16);
+                difference() {
+                    union() {
+                        linear_extrude(height = base_h + 2.0, convexity = 8)
+                            union() {
+                                // Split compliant oval runner that rides inside the 8.4 mm slot
+                                st_lcars_pill_2d(16.0, 7.8);
+                                for (sy = [-1, 1])
+                                    translate([0, sy * 4.1])
+                                        circle(r = 0.95, $fn = 16);
+                            }
+                        // Lower 45-deg snap-retention barbs (compress through the 8.4mm slot and lock into the 11.2mm underside T-slot!)
+                        hull() {
+                            linear_extrude(height = 1.0)
+                                st_lcars_pill_2d(12.0, 9.8);
+                            up(2.0)
+                                linear_extrude(height = 0.1)
+                                    st_lcars_pill_2d(12.0, 7.8);
                         }
-                        // Center flexure slot so the detent teeth compress with a crisp click!
-                        st_lcars_pill_2d(10.5, 3.4);
                     }
+                    // Center flexure slot so the snap barbs & detent teeth compress with a crisp click!
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = base_h + 3.0)
+                            st_lcars_pill_2d(11.5, 3.6);
+                }
 
             // Upper Ergonomic Helm Finger Grip Cap
             st_color(ST_CMD_RED)

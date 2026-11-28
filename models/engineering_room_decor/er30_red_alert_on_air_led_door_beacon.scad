@@ -109,9 +109,10 @@ module er30_red_alert_on_air_led_door_beacon() {
         // 3 Rear 12.4 mm WLED Strip Channels stopping at z = 4.2 directly beneath the 0.8mm Opal Diffuser!
         for (sy = [-14.0, 0.0, 14.0])
             translate([0, sy, 0])
-                er_led_strip_channel(len = alert_w - 22, strip_w = 11.5, depth = 4.2);
-        // End Wire Exit Channel
-        er_led_strip_channel(len = alert_w + 6, strip_w = 8.0, depth = 3.4);
+                er_led_strip_channel(len = alert_w - 44, strip_w = 11.5, depth = 4.2);
+        // End Wire Exit Channel at y = -18.0 mm (clear of keyholes at y = +4.0 mm!)
+        translate([0, -18.0, 0])
+            er_led_strip_channel(len = alert_w + 6, strip_w = 7.0, depth = 3.2);
 
         // Rear 3M Command-Strip Recesses on Top & Bottom Flanks
         for (sy = [-alert_h * 0.38, alert_h * 0.38])
@@ -119,10 +120,10 @@ module er30_red_alert_on_air_led_door_beacon() {
                 rotate([0, 0, 90])
                     er_command_strip_recess(w = 13.0, l = 52.0, depth = 1.4);
 
-        // Blind Rear Left & Right Keyhole Wall Mounts
+        // Blind Rear Left & Right Keyhole Wall Mounts on Solid Outer Flanges (clear of WLED channels!)
         for (sx = [-alert_w * 0.41, alert_w * 0.41])
-            translate([sx, -14.0, 0])
-                er_keyhole_thru(total_h = 4.6);
+            translate([sx, 2.0, 0])
+                er_keyhole_thru(total_h = 4.6, head_d = 8.0, shaft_d = 4.2, slot_len = 6.0);
     }
 }
 

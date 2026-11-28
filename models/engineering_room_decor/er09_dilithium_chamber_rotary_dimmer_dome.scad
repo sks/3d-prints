@@ -28,17 +28,23 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
         // ====================================================================
         difference() {
             union() {
-                // Color 1: Dark Hull Octagonal Containment Base, Bearing Drum & Compliant Click Pawls
+                // Color 1: Dark Hull Octagonal Containment Base, Bearing Drum & Tangential Compliant Click Pawls
                 st_color(ST_HULL_DARK) {
                     cylinder(h = 5.8, d1 = base_d, d2 = base_d - 4.0, $fn = 8);
                     // Stationary Dilithium chamber bearing drum (d = 42.0 mm, z = 5.4..14.0 mm)
+                    // with radial relief scallops at z = 5.4..10.2 mm behind the tangential click pawls!
                     up(5.4)
-                        cylinder(h = 8.6, d = hub_d, $fn = 56);
-                    // Dual compliant clicker pawls at z = 5.8..10.0 mm engaging Part B's lower ratchet skirt
+                        difference() {
+                            cylinder(h = 8.6, d = hub_d, $fn = 56);
+                            zrot_copies(rots = [0, 180])
+                                translate([hub_d * 0.5, 1.5, -0.2])
+                                    cylinder(h = 5.0, d = 5.5, $fn = 24);
+                        }
+                    // Dual tangential compliant clicker pawls at z = 5.8..10.0 mm engaging Part B's r_inner=23.8mm ratchet skirt!
                     zrot_copies(rots = [0, 180])
-                            translate([hub_d * 0.5 - 2.0, 0, 5.8])
+                            translate([14.4, 0, 5.8])
                                 linear_extrude(height = 4.2, convexity = 6)
-                                    st_click_pawl_2d(arm_len = 10.5, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.6);
+                                    st_click_pawl_2d(arm_len = 9.3, arm_w = 1.6, tip_r = 1.1, tip_drop = 0.6);
                 }
 
                 // Color 2: LCARS Gold Outer Articulation Pedestal Collar
@@ -77,10 +83,13 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
             rotate([0, 0, 90])
                 er_led_strip_channel(len = base_d + 4, strip_w = 12.8, depth = 3.6);
 
-            // Central Vertical Light Well (z = 0..12.6 mm) conducting WLED light up to the violet crystal
-            // and out through the 6 radial shutter ports!
-            translate([0, 0, -0.1])
-                cylinder(h = 12.8, d = 23.0, $fn = 36);
+            // Central Vertical Light Well (z = 0..12.6 mm) with 45-deg upper taper so the 0.9mm violet
+            // crystal floor bridges cleanly across a 12.6 mm aperture while feeding all 6 radial shutter ports!
+            translate([0, 0, -0.1]) {
+                cylinder(h = 7.6, d = 23.0, $fn = 36);
+                up(7.5)
+                    cylinder(h = 5.3, d1 = 23.0, d2 = 12.6, $fn = 36);
+            }
 
             // 6 Radial 45-Deg Vaulted Chamber Light Ports exiting through the d = 42 mm drum (z = 9.8..13.0)
             for (a = [30 : 60 : 330])

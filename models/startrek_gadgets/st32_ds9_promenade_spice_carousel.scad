@@ -84,13 +84,23 @@ module st32_ds9_promenade_spice_carousel() {
             up(14.5)
                 cylinder(h = 22.0, d = ops_cup_d, $fn = 56);
 
-            // Underside 12-tooth ratchet pocket (z = 0..3.0) + 45-deg conical transition into central rotary axle socket!
+            // Underside 12-tooth ratchet pocket (z = 0..3.0) + 45-deg conical transition into central rotary axle socket
+            // + 3 compliant flexure relief slits behind the detent nubs!
             translate([0, 0, -0.2])
                 cylinder(h = 3.2, r = 11.6, $fn = 48);
             up(2.95)
                 cylinder(h = 5.4, r1 = 11.6, r2 = 6.25, $fn = 48);
             up(8.2)
                 cylinder(h = 6.3, r1 = 6.25, r2 = 0, $fn = 36);
+            zrot_copies(rots = [0, 120, 240])
+                translate([13.05, 0, -0.2])
+                    hull() {
+                        linear_extrude(height = 3.0)
+                            st_lcars_pill_2d(1.3, 8.2);
+                        up(3.7)
+                            linear_extrude(height = 0.1)
+                                st_lcars_pill_2d(0.4, 6.4);
+                    }
         }
 
         // 3 Inward Compliant Click-Detent Nubs inside Part A's underside ratchet socket

@@ -85,17 +85,18 @@ module er29_main_engineering_deck_doorframe_header() {
                             );
         }
 
-        // Rear 12.4 mm WLED Cove Backlight Channel
-        er_led_strip_channel(len = header_w - 16, strip_w = 12.4, depth = 3.0);
+        // Rear 12.4 mm WLED Cove Backlight Channel along Lower Bulkhead (separated from upper keyholes!)
+        translate([0, -header_h * 0.25, 0])
+            er_led_strip_channel(len = header_w - 16, strip_w = 12.4, depth = 3.0);
 
         // Rear 3M Command-Strip Recesses
         for (sx = [-header_w * 0.36, header_w * 0.36])
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 19.0, l = 48.0, depth = 1.4);
 
-        // Blind Rear Wall-Screw Keyholes (never punch holes through front lettering!)
+        // Blind Rear Wall-Screw Keyholes on Upper Bulkhead (completely clear of WLED channel & front lettering!)
         for (sx = [-header_w * 0.24, header_w * 0.24])
-            translate([sx, -12.0, 0])
+            translate([sx, header_h * 0.12, 0])
                 er_keyhole_thru(total_h = base_h);
     }
 }

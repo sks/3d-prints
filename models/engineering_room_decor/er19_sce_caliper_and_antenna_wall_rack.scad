@@ -106,14 +106,14 @@ module er19_sce_caliper_and_antenna_wall_rack() {
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 19.0, l = 48.0, depth = 1.4);
 
-        // 4 Underside 8x3 mm Magnet Pockets
-        for (sx = [-rack_w * 0.20, rack_w * 0.20])
-            for (sy = [-rack_h * 0.24, rack_h * 0.24])
+        // 4 Underside 8x3 mm Magnet Pockets (clear of keyholes & 3M recesses)
+        for (sx = [-rack_w * 0.14, rack_w * 0.14])
+            for (sy = [-rack_h * 0.26, rack_h * 0.26])
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
 
-        // Blind Rear Wall-Screw Keyholes (never punch through front gold bars!)
-        for (sx = [-rack_w * 0.32, rack_w * 0.32])
+        // Blind Rear Wall-Screw Keyholes on Full-Thickness Backplate (clear of 3M recesses!)
+        for (sx = [-34.0, 34.0])
             translate([sx, rack_h * 0.14, 0])
                 er_keyhole_thru(total_h = 6.0);
     }

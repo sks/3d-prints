@@ -26,6 +26,10 @@ from scad_utils import (  # noqa: E402
     resolve_bed_size,
 )
 from build_pages import build_site_catalog  # noqa: E402
+from audit_gadget_usability import (  # noqa: E402
+    audit_mechanism_patterns,
+    audit_sourced_dimensions,
+)
 
 
 def make_box_tris(
@@ -235,6 +239,26 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertTrue((site_out / m["scad_url"]).exists())
             self.assertTrue((site_out / m["variants"][0]["stl_url"]).exists())
 
+            html_text = (site_out / "index.html").read_text(encoding="utf-8")
+            css_text = (site_out / "styles.css").read_text(encoding="utf-8")
+            js_text = (site_out / "app.js").read_text(encoding="utf-8")
+            for required_id in (
+                'id="mobileMenuBtn"',
+                'id="catalogSidebar"',
+                'id="sidebarBackdrop"',
+                'id="categoryFilterBar"',
+                'id="mobileModelSelect"',
+                'id="prevModelBtn"',
+                'id="nextModelBtn"',
+                'id="mobileBrowseDrawerBtn"',
+            ):
+                self.assertIn(required_id, html_text)
+            self.assertIn("@media (max-width: 960px)", css_text)
+            self.assertIn("@media (max-width: 640px)", css_text)
+            self.assertIn("touch-action: none;", css_text)
+            self.assertIn("setMobileSidebarOpen", js_text)
+            self.assertIn("populateMobileModelSelect", js_text)
+
     def test_browser_js_stl_exporter_produces_watertight_single_shell(self) -> None:
         import shutil
         import subprocess
@@ -321,6 +345,62 @@ class MeshValidatorTests(unittest.TestCase):
             metrics = analyze_mesh(parse_stl(stl_p))
             self.assertTrue(metrics.is_watertight)
             self.assertEqual(metrics.shells, 1)
+
+    def test_gadget_usability_checks_catch_fused_dials_thin_septums_and_bad_dimensions(self) -> None:
+        import shutil
+
+        repo_root = Path(__file__).resolve().parent.parent
+        st_files = sorted((repo_root / "models" / "startrek_gadgets").glob("st*.scad"))
+        self.assertEqual(len(st_files), 50)
+        for p in st_files:
+            self.assertEqual(audit_sourced_dimensions(p), [], msg=f"Dimension issue in {p.name}")
+            self.assertEqual(audit_mechanism_patterns(p), [], msg=f"Mechanism issue in {p.name}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fused_scad = Path(tmp) / "fused_dial.scad"
+            fused_scad.write_text(
+                "// ============================================================================\n"
+                "// Broken Fused Dial Gadget\n"
+                "// ============================================================================\n"
+                "// Test model with fused rotary ratchet and bad AirTag dimension.\n"
+                "// ============================================================================\n"
+                "include <startrek_lcars.scad>\n"
+                "airtag_d = 28.0; // [25:0.5:35]\n"
+                "magsafe_puck_d = 56.4; // [50:0.2:60]\n"
+                "module broken() {\n"
+                "    linear_extrude(height = 4) st_internal_ratchet_2d(16, 12, 12, 1.0);\n"
+                "    linear_extrude(height = 4) st_click_pawl_2d(9.5, 1.5, 1.0, 1.0);\n"
+                "}\n"
+                "broken();\n",
+                encoding="utf-8",
+            )
+            lint_issues = lint_scad_source(fused_scad)
+            self.assertTrue(any("Rotary ratchet + click pawl" in x for x in lint_issues))
+            dim_issues = audit_sourced_dimensions(fused_scad)
+            self.assertTrue(any("airtag_d" in x for x in dim_issues))
+            mech_issues = audit_mechanism_patterns(fused_scad)
+            self.assertTrue(any("magsafe_puck_d" in x for x in mech_issues))
+
+            runner = OpenSCADRunner(workspace_root=repo_root)
+            if shutil.which(runner.openscad_bin):
+                thin_scad = Path(tmp) / "thin_septum.scad"
+                thin_stl = Path(tmp) / "thin_septum.stl"
+                thin_scad.write_text(
+                    "include <startrek_lcars.scad>\n"
+                    "difference() {\n"
+                    "    cylinder(h = 5.3, r = 12, $fn = 32);\n"
+                    "    st_mag_pocket_bottom(8.28, 3.2);\n"
+                    "}\n",
+                    encoding="utf-8",
+                )
+                res = runner.run(["-o", str(thin_stl), str(thin_scad)])
+                self.assertEqual(res.returncode, 0, msg=res.stderr)
+                m = analyze_mesh(parse_stl(thin_stl))
+                self.assertIsNotNone(m.min_cavity_roof_mm)
+                self.assertLess(m.min_cavity_roof_mm, 0.40)  # type: ignore[arg-type]
+                ok, dfm_issues, _ = evaluate_dfm(m, bed_xyz=(256.0, 256.0, 256.0))
+                self.assertFalse(ok)
+                self.assertTrue(any("septum too thin" in x for x in dfm_issues))
 
 
 if __name__ == "__main__":

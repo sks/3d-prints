@@ -58,9 +58,9 @@ module er33_magnetic_secret_hatch_inspection_vault() {
                                     circle(d = 17.5, $fn = 32);
                             }
 
-                    // Snap-Fit Rotary Pivot Post seated on the Recessed Shelf (z = shelf_z .. vault_h + 1.2)
+                    // Snap-Fit Split-Fork Rotary Pivot Post seated flush on the Recessed Shelf (z = shelf_z .. shelf_z + 6.2)
                     translate([pivot_r, 0, 0])
-                        st_rotary_axle_post(base_z = shelf_z - 0.2, post_r = 4.2, post_h = 5.4, flange_r = 4.55, flange_h = 1.2);
+                        st_rotary_axle_post(base_z = shelf_z, post_r = 4.2, post_h = 6.0, flange_r = 4.2, flange_h = 0.2);
                 }
 
                 // Color 2: LCARS Gold Bulkhead Rim Bezel & Internal YubiKey Divider Rail
@@ -83,10 +83,6 @@ module er33_magnetic_secret_hatch_inspection_vault() {
                             st_pill_2d(40.0, 3.2);
                 }
             }
-
-            // Compliance Split-Slot in Pivot Post Head so Hatch Door Snaps On/Off Easily
-            translate([pivot_r, 0, shelf_z + 3.5])
-                cube([12.0, 1.4, 8.0], center = true);
 
             // Top-Open 8x3 mm Magnet Latch Pocket seated flush on the Recessed Shelf (z_top = shelf_z)!
             // (Mates face-to-face with Part B's underside magnet when closed!)
@@ -128,9 +124,11 @@ module er33_magnetic_secret_hatch_inspection_vault() {
                                 er_sce_gear_delta_2d(r_outer = door_d * 0.36, teeth = 14);
                 }
 
-                // Pivot Bore at -pivot_r with top snap chamfer (fits r=4.2 post with r=4.55 retaining flange)
+                // Pivot Bore at -pivot_r with top 45-deg snap-catch bevel (locks onto r=4.2 split-fork post!)
                 translate([-pivot_r, 0, -0.5])
-                    cylinder(h = 10.0, r = r_poly(8.8, 28), $fn = 28);
+                    cylinder(h = 10.0, r = r_poly(8.85, 28), $fn = 28);
+                translate([-pivot_r, 0, 4.4])
+                    cylinder(h = 1.6, r1 = 4.42, r2 = 5.15, $fn = 28);
 
                 // Matching 8x3 mm Magnet Pocket at +pivot_r on Z = 0
                 translate([pivot_r, 0, 0])
