@@ -1,0 +1,135 @@
+// ============================================================================
+// RF15: Tobikage vs. Zerokage ("Null Shadow") Prophecy Duel Dials & AirTag Pod
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #5 — Inspired by the Ladorian
+// Ninja Prophecy and rivalry between Joe Maya's Tobikage (Cybertron) and
+// General Icelander's Zerokage (Null Shadow), whose reciprocal power levels
+// unite in the secret chamber of Xenos 5 to emit the Great Light. Features
+// twin 12-tooth Tobikage & Zerokage rotary click dials and an AirTag cradle.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Prophecy Duel Fidget Parameters] */
+// Forbidden chamber altar width in mm
+altar_width = 108.0; // [92:2:142]
+// Forbidden chamber altar depth in mm
+altar_depth = 76.0; // [62:2:104]
+// Calibrated Apple AirTag snap cavity diameter in mm (31.9 mm nominal + clearance)
+airtag_d = 32.35; // [32.0:0.05:32.8]
+
+module rf15_zerokage_vs_tobikage_prophecy_duel_gyro() {
+    base_h = 6.2;
+    dial_xs = [-33.0, 33.0];
+    dial_y = 4.0;
+    tag_pos = [0.0, -10.0];
+    rotor_y = altar_depth * 0.5 + 17.0;
+
+    union() {
+        // PART A: Xenos-5 Forbidden Prophecy Chamber Base, Twin Tobikage/Zerokage Ratchets & AirTag Claw Cradle
+        difference() {
+            union() {
+                // 1. Matte Charcoal Ladorian Forbidden Chamber Plinth & Central Great-Light AirTag Ring
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(altar_width, altar_depth, 14.0);
+
+                    // Central Snap-In Apple AirTag Retaining Wall Ring (z = 6.0..12.8 mm)
+                    translate([tag_pos[0], tag_pos[1], base_h - 0.2])
+                        cylinder(h = 6.8, d = airtag_d + 6.4, $fn = 64);
+                }
+
+                // 2. Left Tobikage (Crimson Red) & Right Zerokage (Dark Violet) 12-Tooth Internal Ratchet Rings
+                st_color(ST_CMD_RED)
+                    translate([dial_xs[0], dial_y, base_h - 0.2])
+                        linear_extrude(height = 3.8, convexity = 8)
+                            st_internal_ratchet_2d(15.2, 11.5, 12, 1.0);
+
+                st_color(ST_LCARS_VIOLET)
+                    translate([dial_xs[1], dial_y, base_h - 0.2])
+                        linear_extrude(height = 3.8, convexity = 8)
+                            st_internal_ratchet_2d(15.2, 11.5, 12, 1.0);
+
+                // 3. Ladorian Gold Twin Split-Fork Snap Axle Posts, Prophecy Crest & 3 AirTag Snap Lips
+                st_color(ST_LCARS_GOLD) {
+                    for (dx = dial_xs)
+                        translate([dx, dial_y, 0])
+                            st_rotary_axle_post(base_h, 4.4, 6.6, 6.0, flange_h = 1.2);
+
+                    // Upper Great-Light Ladorian Star Crest between the Twin Dials
+                    translate([0, 23.0, base_h - 0.2])
+                        linear_extrude(height = 2.2)
+                            st_delta_2d(16.0, 18.0, 0.8);
+
+                    for (a = [30, 150, 270])
+                        translate([tag_pos[0], tag_pos[1], base_h + 5.2])
+                            rotate([0, 0, a])
+                                translate([airtag_d * 0.5 - 0.2, 0, 0])
+                                    sphere(r = 0.85, $fn = 16);
+                }
+            }
+
+            // Calibrated Apple AirTag Pocket (floor at z = base_h = 6.2 mm -> >= 1.1 mm magnet septum!)
+            translate([tag_pos[0], tag_pos[1], base_h])
+                cylinder(h = 9.0, d = airtag_d, $fn = 64);
+
+            // 3 Pairs of Radial Relief Slits (±14 deg) forming 3 Cantilever AirTag Snap Claws
+            for (a = [30, 150, 270])
+                for (da = [-14, 14])
+                    translate([tag_pos[0], tag_pos[1], base_h + 0.4])
+                        rotate([0, 0, a + da])
+                            translate([airtag_d * 0.5 + 1.4, 0, 0])
+                                linear_extrude(height = 8.0)
+                                    st_lcars_pill_2d(5.2, 1.35);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-22.0, 22.0])
+                translate([mx, -10.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B & PART C: Twin Reciprocal Tobikage (Left) & Zerokage (Right) 12-Tooth Click Wheels on Z=0
+        for (i = [0, 1])
+            translate([dial_xs[i], rotor_y, 0]) {
+                difference() {
+                    union() {
+                        st_color(ST_LCARS_GOLD)
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = 8.2, $fn = 40);
+                                    zrot_copies(rots = [0, 120, 240])
+                                        st_click_pawl_2d(10.3, 1.45, 0.98, 1.0);
+                                }
+
+                        st_color(ST_STAR_SILVER)
+                            up(3.0)
+                                linear_extrude(height = 3.2, convexity = 8)
+                                    union() {
+                                        circle(r = 8.0, $fn = 40);
+                                        zrot_copies(n = 12)
+                                            translate([7.8, 0])
+                                                circle(d = 1.8, $fn = 12);
+                                    }
+
+                        // Reciprocal Great-Light Energy Pointer Crest (Crimson for Tobikage, Violet for Zerokage)
+                        st_color((i == 0) ? ST_CMD_RED : ST_LCARS_VIOLET)
+                            up(6.0)
+                                linear_extrude(height = 1.4, convexity = 6)
+                                    st_delta_2d(7.5, 9.5, 0.5);
+                    }
+
+                    translate([0, 0, -0.2])
+                        cylinder(h = 1.5, r1 = 6.3, r2 = 4.65, $fn = 36);
+                    translate([0, 0, -0.5])
+                        cylinder(h = 10.0, r = 4.65, $fn = 36);
+                }
+            }
+
+        // First-Layer Z=0 Breakaway Print Sprues connecting Both Prophecy Dials
+        st_color(ST_HULL_GREY)
+            for (dx = dial_xs)
+                st_breakaway_sprue([dx, altar_depth * 0.5 - 1.5], [dx, rotor_y - 7.8], 2.2, 1.0);
+    }
+}
+
+rf15_zerokage_vs_tobikage_prophecy_duel_gyro();

@@ -1,0 +1,195 @@
+// ============================================================================
+// RF13: Houraioh ("Phoenix Thunderhawk" Sky Demon) Wing Slider & Pen/Eyeglass Dock
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #3 — Inspired by Jenny (Lennie)
+// Ai's 7.2 m crimson-and-gold Phoenix Thunderhawk (Sky Demon Houraioh), which
+// casts a fiery flame across its wings. Features a captive 45-deg dovetail
+// 5-stop "Flame-Span" wing slider, a 12-tooth rotary tail-crest click wheel,
+// twin wing-cannon pen/marker silos (13.5 mm), and a front eyeglass bridge cradle.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Houraioh Phoenix Dock Parameters] */
+// Swept phoenix wingspan width in mm
+wingspan_w = 122.0; // [96:2:160]
+// Chassis depth in mm
+chassis_d = 72.0; // [56:2:98]
+// Twin wing-cannon pen silo height in mm
+cannon_h = 44.0; // [32:2:64]
+// Standard pen, marker & tool silo bore diameter in mm
+pen_bore_d = 13.5; // [11.0:0.5:15.0]
+
+module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
+    base_h = 6.4;
+    cannon_dx = 38.0;
+    cannon_y = 8.0;
+    cannon_r = 18.5;
+    dial_pos = [0.0, -4.0];
+    rail_y = 18.0;
+    rail_h = 2.8;
+    shutter_pos = [-18.0, chassis_d * 0.5 + 17.0];
+    rotor_pos = [22.0, chassis_d * 0.5 + 17.0];
+    flame_xs = [-16.0, -8.0, 0.0, 8.0, 16.0];
+
+    union() {
+        // PART A: Swept Crimson Phoenix Wing Chassis, Twin Pen Cannons, Eyeglass Beak Saddle & Dual Fidget Tracks
+        difference() {
+            union() {
+                // 1. Crimson Sky-Demon Swept Wing Base, Twin Wing-Cannon Barrels & Eyeglass Nose-Bridge Cradle
+                st_color(ST_CMD_RED) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        union() {
+                            st_rounded_rect_2d(wingspan_w, chassis_d, 14.0);
+                            for (sx = [-1, 1])
+                                translate([sx * cannon_dx, cannon_y])
+                                    circle(r = cannon_r + 2.0, $fn = 56);
+                        }
+
+                    // Left & Right Phoenix Wing-Cannon Pen Silo Towers with Swept Feather Fins
+                    for (sx = [-1, 1])
+                        translate([sx * cannon_dx, cannon_y, base_h - 0.2])
+                            linear_extrude(height = cannon_h - base_h + 0.2, convexity = 8)
+                                union() {
+                                    circle(r = cannon_r, $fn = 56);
+                                    for (a = [-35, 0, 35])
+                                        rotate([0, 0, sx > 0 ? a : 180 + a])
+                                            translate([cannon_r - 0.5, 0])
+                                                st_rounded_rect_2d(4.0, 5.0, 1.2);
+                                }
+
+                    // Contoured Phoenix Beak Eyeglass Nose-Bridge Saddle & Forward Temple Retaining Lip at -Y
+                    translate([0, -21.0, base_h - 0.2])
+                        linear_extrude(height = 13.5, convexity = 6)
+                            st_rounded_rect_2d(30.0, 14.0, 4.5);
+                    translate([0, -chassis_d * 0.5 + 5.5, base_h - 0.2])
+                        linear_extrude(height = 8.0, convexity = 6)
+                            st_rounded_rect_2d(wingspan_w - 32.0, 6.5, 2.8);
+                }
+
+                // 2. Solar Amber Flame-Wing Plume Bars & 12-Tooth Internal Ratchet Ring
+                st_color(ST_LCARS_AMBER) {
+                    translate([dial_pos[0], dial_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.6, convexity = 8)
+                            st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
+
+                    for (sx = [-1, 1])
+                        translate([sx * cannon_dx, cannon_y, cannon_h - 0.2])
+                            linear_extrude(height = 2.2, convexity = 6)
+                                difference() {
+                                    circle(r = cannon_r, $fn = 56);
+                                    circle(r = cannon_r - 4.0, $fn = 48);
+                                }
+                }
+
+                // 3. Ladorian Gold Split-Fork Axle Post & Captive 45-Deg Dovetail Flame-Span Wing Rails
+                st_color(ST_LCARS_GOLD) {
+                    translate([dial_pos[0], dial_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+
+                    for (sy = [-1, 1])
+                        translate([0, rail_y + sy * 5.6, base_h - 0.2])
+                            hull() {
+                                linear_extrude(height = 0.4)
+                                    st_lcars_pill_2d(44.0, 3.6);
+                                translate([0, -sy * 0.75, rail_h])
+                                    linear_extrude(height = 0.3)
+                                        st_lcars_pill_2d(44.0, 5.1);
+                            }
+                }
+            }
+
+            // Dual Pen / Marker / Stylus Silos inside Each Wing Cannon (floor at z = base_h = 6.4 mm!)
+            for (sx = [-1, 1]) {
+                translate([sx * cannon_dx - sx * 3.5, cannon_y + 2.0, base_h])
+                    cylinder(h = cannon_h + 6.0, d = pen_bore_d, $fn = 36);
+                translate([sx * cannon_dx + sx * 5.5, cannon_y - 4.5, base_h])
+                    cylinder(h = cannon_h + 6.0, d = pen_bore_d - 1.5, $fn = 32);
+            }
+
+            // Smooth U-Shaped Eyeglass Nose-Bridge Cradle Saddle at Front Center
+            translate([0, -21.0, base_h + 13.0])
+                rotate([90, 0, 0])
+                    cylinder(h = 18.0, d = 13.5, center = true, $fn = 36);
+
+            // 5 Tactile Flame-Wing Detent Notches along Captive Dovetail Track
+            for (fx = flame_xs)
+                for (sy = [-1, 1])
+                    translate([fx, rail_y + sy * 3.8, base_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.1, $fn = 16);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.4 mm solid floor!)
+            for (mx = [-cannon_dx, cannon_dx])
+                translate([mx, cannon_y, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Captive 45-Deg Dovetail "Flame-Span" Wing Slider with Compliant Relief Slots (on Z=0!)
+        translate([shutter_pos[0], shutter_pos[1], 0]) {
+            st_color(ST_LCARS_GOLD)
+                difference() {
+                    union() {
+                        hull() {
+                            linear_extrude(height = 0.4)
+                                st_rounded_rect_2d(20.0, 9.0, 2.5);
+                            up(2.2)
+                                linear_extrude(height = 0.4)
+                                    st_rounded_rect_2d(20.0, 7.2, 2.5);
+                        }
+                        for (sy = [-1, 1])
+                            translate([0, sy * 4.0, 0])
+                                cylinder(h = 2.4, r = 1.0, $fn = 16);
+                    }
+                    // Compliant leaf-spring relief slots behind detent bumps
+                    for (sy = [-1, 1])
+                        translate([0, sy * 2.1, -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(12.0, 1.25);
+                }
+
+            // Sculpted Phoenix Flame Crest Grip on Top of Slider
+            st_color(ST_CMD_RED)
+                up(2.4)
+                    linear_extrude(height = 2.0)
+                        st_delta_2d(12.0, 7.0, 0.6);
+        }
+
+        // PART C: Clicky 12-Tooth Phoenix Tail-Crest Wheel (printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 7.0, $fn = 36);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
+                            }
+
+                    st_color(ST_STAR_SILVER)
+                        up(3.0)
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = 6.9, $fn = 36);
+                                    zrot_copies(n = 12)
+                                        translate([6.8, 0])
+                                            circle(d = 1.7, $fn = 12);
+                                }
+                }
+
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 9.0, r = 4.45, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprues
+        st_color(ST_HULL_GREY) {
+            st_breakaway_sprue([shutter_pos[0], chassis_d * 0.5 - 1.5], [shutter_pos[0], shutter_pos[1] - 4.0], 2.2, 1.0);
+            st_breakaway_sprue([rotor_pos[0], chassis_d * 0.5 - 1.5], [rotor_pos[0], rotor_pos[1] - 6.6], 2.2, 1.0);
+        }
+    }
+}
+
+rf13_houraioh_phoenix_thunderhawk_wing_slider();

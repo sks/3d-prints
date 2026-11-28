@@ -1,0 +1,151 @@
+// ============================================================================
+// RF11: Tobikage ("Cybertron" Flying Shadow) 8-Blade Shuriken Gyro & Bit Dock
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #1 — Inspired by Tobikage
+// ("Cybertron" / Flying Shadow), the 3.6 m crimson-silver-gold ninja robot
+// that appears from Xenos 5 when Joe Maya is in danger. Features a 16-tooth
+// 8-blade ninja throwing-shuriken gyro rotor, a compliant S-spring "Cybertron
+// Merge" summon button, and 6 magnetized 1/4" (6.60 mm AF) hex bit sockets.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Tobikage Shuriken Gyro Parameters] */
+// Shinobi gauntlet dock outer diameter in mm
+dock_d = 82.0; // [68:2:110]
+// 8-blade ninja shuriken rotor outer diameter in mm
+shuriken_d = 60.0; // [48:2:82]
+// Calibrated 1/4-inch (6.35 mm) hex screwdriver bit socket across-flats in mm
+hex_bit_af = 6.60; // [6.45:0.05:6.80]
+
+module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
+    base_h = 6.2;
+    r_dock = dock_d * 0.5;
+    r_star = shuriken_d * 0.5;
+    rotor_cx = r_dock + r_star + 8.0;
+    bit_r = r_dock - 10.5;
+    btn_pos = [0.0, -r_dock + 11.5];
+
+    union() {
+        // PART A: Tobikage Shinobi Gauntlet Base, 6x 1/4" Hex Bit Arsenal, S-Spring Summon Key & 16-Tooth Ratchet
+        difference() {
+            union() {
+                // 1. Matte Charcoal Octagonal Shinobi Armor Plinth & 6 Hex-Bit Turret Ring
+                st_color(ST_HULL_DARK) {
+                    cylinder(h = base_h, r = r_dock, $fn = 64);
+
+                    // Raised Hex-Bit Ring Wall (z = 6.0..17.6 mm)
+                    up(base_h - 0.2)
+                        linear_extrude(height = 11.6, convexity = 8)
+                            difference() {
+                                st_oct_2d((r_dock - 2.0) * 2);
+                                circle(r = r_dock - 18.8, $fn = 56);
+                            }
+                }
+
+                // 2. Crimson Tobikage Battle Trim & Compliant S-Spring "Cybertron Merge" Summon Button
+                st_color(ST_CMD_RED) {
+                    up(base_h + 11.2)
+                        linear_extrude(height = 1.6, convexity = 8)
+                            difference() {
+                                circle(r = r_dock - 3.5, $fn = 64);
+                                circle(r = r_dock - 17.5, $fn = 56);
+                            }
+
+                    translate([btn_pos[0], btn_pos[1], base_h - 0.2])
+                        linear_extrude(height = 11.6, convexity = 8)
+                            union() {
+                                st_s_spring_2d(16.0, 3.0, 1.45);
+                                st_rounded_rect_2d(8.2, 8.2, 2.0);
+                            }
+                }
+
+                // 3. Ladorian Gold 16-Tooth External Ratchet Gear & Central Split-Fork Snap Axle Post
+                st_color(ST_LCARS_GOLD) {
+                    up(base_h - 0.2)
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(9.6, 16, 0.9);
+
+                    st_rotary_axle_post(base_h, 4.8, 7.4, 6.2, flange_h = 0.2);
+                }
+            }
+
+            // 6x Calibrated 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (at 0, 60, 120, 180, 240, 300 deg, z >= 6.2 mm!)
+            for (a = [0, 60, 120, 180, 240, 300])
+                rotate([0, 0, a])
+                    translate([bit_r, 0, base_h])
+                        linear_extrude(height = 15.0)
+                            st_hex_2d(hex_bit_af);
+
+            // Open Deflection Pocket around Front S-Spring Summon Button (z >= base_h = 6.2 mm!)
+            translate([btn_pos[0], btn_pos[1], base_h])
+                linear_extrude(height = 15.0)
+                    difference() {
+                        st_rounded_rect_2d(14.2, 9.6, 2.2);
+                        st_s_spring_2d(16.4, 3.0, 1.65);
+                        st_rounded_rect_2d(8.4, 8.4, 2.0);
+                    }
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-16.0, 16.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: 8-Pointed Tobikage Ninja Throwing-Shuriken Gyro Rotor (printed right-side-up on Z=0!)
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    // Pearl Silver 8-Pointed Swept Ninja Shuriken Star Blades & Center Hub Boss
+                    st_color(ST_STAR_SILVER) {
+                        linear_extrude(height = 5.2, convexity = 8)
+                            union() {
+                                circle(r = r_star - 5.5, $fn = 64);
+                                zrot_copies(n = 8)
+                                    polygon([
+                                        [r_star - 10.0, -4.2],
+                                        [r_star,         0.0],
+                                        [r_star - 10.0,  4.2]
+                                    ]);
+                            }
+                        up(5.0)
+                            cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
+                    }
+
+                    // Crimson & Gold Tobikage Shinobi Forehead Crest on Shuriken Faces (clear of center bore!)
+                    st_color(ST_CMD_RED)
+                        up(5.0)
+                            linear_extrude(height = 1.6, convexity = 8)
+                                zrot_copies(n = 8)
+                                    translate([r_star - 8.5, 0])
+                                        st_rounded_rect_2d(5.4, 2.8, 0.9);
+                }
+
+                // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits
+                st_rotary_ratchet_socket(
+                    r_pitch = 9.6,
+                    tooth_h = 0.9,
+                    h_ratchet = 2.9,
+                    axle_r = 4.8,
+                    axle_clear = 0.25,
+                    total_h = 7.8
+                );
+            }
+
+            // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
+            st_color(ST_LCARS_GOLD)
+                st_rotary_ratchet_nubs(
+                    r_pitch = 9.6,
+                    tooth_h = 0.9,
+                    h_nub = 2.8,
+                    nub_r = 0.9
+                );
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([r_dock - 1.5, 0], [rotor_cx - r_star + 2.0, 0], 2.4, 1.0);
+    }
+}
+
+rf11_tobikage_cybertron_shuriken_gyro_bit_dock();

@@ -1,0 +1,120 @@
+// ============================================================================
+// GT18: Port VC "SCOOP Container" 6-Game PS5 Blu-ray Disc Rack & Saw Clicker
+// ============================================================================
+// GTA 6 PS5 & Game Room Utility #18 (inspired by Equipment #10 Cut-Off Tool &
+// the orange SCOOP shipping containers at Port VC in Chapter 3: Meet the
+// Heders). Corrugated shipping-container desktop game organizer holding 6x
+// PS5 / PS4 Blu-ray game cases in calibrated 15.2 mm vertical slots (14.0 mm
+// case + 1.2 mm clearance) with a 16-tooth rotary Cut-Off Saw game-picker dial.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [PS5 Disc Rack Parameters] */
+// Standard PS5 / PS4 Blu-ray game case slot width in mm (14.0 mm case + 1.2 mm clearance)
+disc_slot_w = 15.2; // [14.6:0.2:16.5]
+// Overall container rack depth in mm
+rack_depth = 92.0; // [76:2:126]
+// Divider wall height in mm
+rack_h = 38.0; // [28:2:56]
+
+module gt18_scoop_container_ps5_game_disc_rack() {
+    base_h = 6.2;
+    pitch_x = disc_slot_w + 4.4;
+    rack_w = pitch_x * 6 + 10.0;
+    dial_pos = [0.0, -rack_depth * 0.5 - 14.0];
+    dial_r = 18.0;
+    rotor_pos = [rack_w * 0.5 + dial_r + 8.0, 0.0];
+
+    union() {
+        // PART A: Port VC SCOOP Container 6-Bay PS5 Game Case Rack & 16-Tooth Cut-Off Saw Ratchet Deck
+        difference() {
+            union() {
+                // 1. Matte Charcoal Container Floor Plinth & Front Cut-Off Saw Turret Deck
+                st_color(ST_HULL_DARK)
+                    linear_extrude(height = base_h, convexity = 8)
+                        union() {
+                            st_rounded_rect_2d(rack_w, rack_depth, 8.0);
+                            translate(dial_pos)
+                                st_rounded_rect_2d(44.0, 32.0, 8.0);
+                        }
+
+                // 2. SCOOP Container Safety Orange Corrugated Divider Ribs (7 walls forming 6x 15.2 mm PS5 bays!)
+                st_color(ST_LCARS_AMBER)
+                    up(base_h - 0.2)
+                        for (i = [0 : 6]) {
+                            wx = -3.0 * pitch_x + i * pitch_x;
+                            translate([wx, 0, 0])
+                                hull() {
+                                    linear_extrude(height = 2.0)
+                                        st_rounded_rect_2d(4.4, rack_depth - 6.0, 2.0);
+                                    up(rack_h - base_h)
+                                        linear_extrude(height = 1.0)
+                                            st_rounded_rect_2d(3.6, rack_depth - 20.0, 1.8);
+                                }
+                        }
+
+                // 3. Leonida Gold Container Corner Locks, 16-Tooth Ratchet Hub & Split-Fork Axle Post
+                st_color(ST_LCARS_GOLD) {
+                    for (sx = [-1, 1])
+                        translate([sx * (rack_w * 0.5 - 3.5), 0, base_h - 0.2])
+                            linear_extrude(height = 4.0)
+                                st_rounded_rect_2d(6.0, rack_depth - 4.0, 2.0);
+
+                    translate([dial_pos[0], dial_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(8.5, 16, 0.85);
+
+                    translate([dial_pos[0], dial_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.4, 7.0, 5.6, flange_h = 0.0);
+                }
+            }
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-38.0, 38.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 16-Tooth Rotary Cut-Off Saw Blade & Game-Selector Wheel (printed right-side-up on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_STAR_SILVER) {
+                        cylinder(h = 5.2, r = dial_r, $fn = 64);
+                        up(5.0)
+                            cylinder(h = 2.4, r1 = 11.0, r2 = 8.0, $fn = 48);
+                    }
+
+                    st_color(ST_CMD_RED)
+                        translate([0, dial_r - 5.5, 5.0])
+                            linear_extrude(height = 1.6)
+                                st_delta_2d(8.0, 10.0, 0.5);
+                }
+
+                st_rotary_ratchet_socket(
+                    r_pitch = 8.5,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.4,
+                    axle_clear = 0.25,
+                    total_h = 7.4
+                );
+            }
+
+            st_color(ST_LCARS_AMBER)
+                st_rotary_ratchet_nubs(
+                    r_pitch = 8.5,
+                    tooth_h = 0.85,
+                    h_nub = 2.7,
+                    nub_r = 0.85
+                );
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([rack_w * 0.5 - 1.5, 0], [rotor_pos[0] - dial_r + 1.5, rotor_pos[1]], 2.4, 1.0);
+    }
+}
+
+gt18_scoop_container_ps5_game_disc_rack();

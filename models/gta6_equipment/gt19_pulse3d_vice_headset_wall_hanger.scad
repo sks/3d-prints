@@ -1,0 +1,150 @@
+// ============================================================================
+// GT19: Vice Beats PS5 Pulse 3D Headset Wall Hanger & USB Audio Dongle Vault
+// ============================================================================
+// GTA 6 PS5 & Game Room Utility #19 (inspired by Equipment #4 Headphones & #5
+// Pry Bar). Wall-mounted PS5 Pulse 3D / Pulse Elite wireless headset hanger
+// featuring a wide contoured headband arch saddle, twin lower pry-bar hooks
+// for VR2 / DualSense charging cords, top parking sockets for the PS5 USB-A
+// PlayStation Link / Wireless Audio Dongle (12.6 x 5.0 mm) & USB-C Dongle
+// (9.0 x 3.1 mm), rear keyholes, and a 12-tooth rotary Mic-Mute / EQ jog dial.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [PS5 Headset Wall Hanger Parameters] */
+// Wall backplate width in mm
+hanger_width = 104.0; // [84:2:138]
+// Wall backplate height/length in mm
+hanger_length = 92.0; // [76:2:124]
+// Headset headband saddle projection height in mm
+saddle_h = 38.0; // [28:2:52]
+// Backplate thickness in mm
+base_h = 8.0; // [6.8:0.4:12.0]
+
+module gt19_pulse3d_vice_headset_wall_hanger() {
+    dial_pos = [0.0, 14.0];
+    rotor_pos = [hanger_width * 0.5 + 18.0, 14.0];
+
+    union() {
+        // PART A: PS5 Pulse 3D Headset Wall Plaque, Contoured Saddle, Pry-Bar Hooks, USB Dongle Vault & 12T Ratchet
+        difference() {
+            union() {
+                // 1. Matte Charcoal Wall Backplate, Contoured Pulse 3D Headband Saddle & Twin Pry-Bar Cord Hooks
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(hanger_width, hanger_length, 14.0);
+
+                    // Wide Contoured PS5 Pulse 3D Headband Saddle Arch at y = -12.0 + Upturned Front Pommel
+                    translate([0, -12.0, base_h - 0.2])
+                        hull() {
+                            linear_extrude(height = 2.0)
+                                st_rounded_rect_2d(62.0, 16.0, 6.0);
+                            up(saddle_h - base_h - 6.0)
+                                linear_extrude(height = 2.0)
+                                    st_rounded_rect_2d(54.0, 14.0, 5.0);
+                        }
+                    translate([0, -14.5, saddle_h - 6.5])
+                        linear_extrude(height = 6.5, convexity = 6)
+                            st_rounded_rect_2d(56.0, 10.0, 4.0);
+
+                    // Twin Lower Heist Pry-Bar Cable & Lanyard Hooks at x = +-28.0, y = -34.0
+                    for (sx = [-1, 1])
+                        translate([sx * 28.0, -34.0, base_h - 0.2]) {
+                            linear_extrude(height = 14.0, convexity = 6)
+                                st_rounded_rect_2d(12.0, 10.0, 3.5);
+                            translate([0, -2.0, 13.8])
+                                linear_extrude(height = 4.5, convexity = 6)
+                                    st_rounded_rect_2d(14.0, 12.0, 4.0);
+                        }
+
+                    // Upper USB-A & USB-C Wireless Audio Dongle Parking Bosses at y = +32.0
+                    for (sx = [-1, 1])
+                        translate([sx * 32.0, 32.0, base_h - 0.2])
+                            linear_extrude(height = 8.5, convexity = 6)
+                                st_rounded_rect_2d(22.0, 14.0, 4.0);
+                }
+
+                // 2. PlayStation / Vice Cyan 12-Tooth Internal Ratchet Ring & Synthwave EQ Bars
+                st_color(ST_WARP_CYAN) {
+                    translate([dial_pos[0], dial_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.6, convexity = 8)
+                            st_internal_ratchet_2d(14.5, 10.8, 12, 1.0);
+
+                    for (sx = [-1, 1])
+                        translate([sx * 26.0, 10.0, base_h - 0.2])
+                            linear_extrude(height = 2.0)
+                                st_lcars_pill_2d(5.0, 20.0);
+                }
+
+                // 3. Leonida Gold Headband Lip Trim & Split-Fork Rotary Axle Post
+                st_color(ST_LCARS_GOLD) {
+                    translate([dial_pos[0], dial_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.4, 6.4, 6.0, flange_h = 1.4);
+
+                    translate([0, -14.5, saddle_h - 0.2])
+                        linear_extrude(height = 1.8)
+                            st_rounded_rect_2d(46.0, 6.5, 2.5);
+                }
+            }
+
+            // Left Top Socket: PS5 Wireless USB-A Audio Dongle (12.6 x 5.0 mm, floor at z = 6.2 mm!)
+            translate([-32.0, 32.0, 6.2])
+                linear_extrude(height = 14.0)
+                    st_rounded_rect_2d(12.6, 5.0, 0.8);
+
+            // Right Top Socket: PS5 Pulse / VR2 USB-C Audio Dongle (9.0 x 3.1 mm, floor at z = 6.2 mm!)
+            translate([32.0, 32.0, 6.2])
+                linear_extrude(height = 14.0)
+                    st_rounded_rect_2d(9.0, 3.1, 0.8);
+
+            // 2 Straight-Bridged Rear Wall-Screw Keyholes (at x = +-34.0, y = +12.0 -> disjoint from 3M & magnets!)
+            for (kx = [-34.0, 34.0])
+                translate([kx, 12.0, 0])
+                    er_keyhole_thru(plate_h = base_h, total_h = base_h);
+
+            // Central Rear 3M Command-Strip Recess (x = 0, y = -28.0 -> strictly disjoint from keyholes!)
+            translate([0, -28.0, 0])
+                er_command_strip_recess(17.0, 28.0, 1.0);
+
+            // 2x Underside 8x3 mm Magnet Pockets (at x = +-20.0, y = -12.0 -> under 38 mm tall saddle!)
+            for (mx = [-20.0, 20.0])
+                translate([mx, -12.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 12-Tooth PS5 Party-Chat / Mic-Mute Rotary Wheel (printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 7.4, $fn = 36);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(9.2, 1.5, 1.0, 1.0);
+                            }
+
+                    st_color(ST_STAR_SILVER)
+                        up(3.0)
+                            cylinder(h = 3.2, r = 7.2, $fn = 36);
+
+                    st_color(ST_CMD_RED)
+                        translate([0, 0.5, 6.0])
+                            linear_extrude(height = 1.4)
+                                st_delta_2d(7.5, 9.5, 0.5);
+                }
+
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.6, r1 = 6.4, r2 = 4.65, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 9.0, r = 4.65, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([hanger_width * 0.5 - 1.5, dial_pos[1]], [rotor_pos[0] - 7.0, rotor_pos[1]], 2.2, 1.0);
+    }
+}
+
+gt19_pulse3d_vice_headset_wall_hanger();

@@ -616,14 +616,14 @@ def _esc(val: object) -> str:
 
 def _classify_model_collection(model: dict) -> tuple[str, str]:
     sp = (model.get("source_path") or "").lower()
+    if "retro_90s_2000s_fidgets/" in sp:
+        return ("retro", "90s & 2000s Retro Video Game, Cartoon & Ninja Senshi Tobikage Fidgets")
     if "gta6_equipment/" in sp:
-        return ("gta6", "GTA 6 Equipment & Heist Collectible 3D-Printable Household Gadgets")
+        return ("gta6", "GTA 6 Equipment, Heist Collectibles & PS5 / Game Room Utility Gadgets")
     if "engineering_room_decor/" in sp:
         return ("decor", "Star Trek Main Engineering & Sci-Fi Room Decor (WLED, Homelab & Battlestation)")
     if "startrek_gadgets/" in sp:
         return ("gadgets", "Star Trek Everyday Functional 3D-Printable Gadgets")
-    if "retro_90s_2000s_fidgets/" in sp:
-        return ("fidgets", "Retro 90s & 2000s Tactile ASMR Fidgets")
     return ("featured", "Featured Interactive 3D Generators & Keepsake Boxes")
 
 
@@ -841,7 +841,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     }
 
     # Group models by collection for semantic HTML directory & llms.txt
-    collection_order = ["featured", "gta6", "decor", "gadgets", "fidgets"]
+    collection_order = ["featured", "retro", "gta6", "decor", "gadgets"]
     grouped_collections: dict[str, tuple[str, list[dict]]] = {}
     for m in models:
         cid, clabel = _classify_model_collection(m)

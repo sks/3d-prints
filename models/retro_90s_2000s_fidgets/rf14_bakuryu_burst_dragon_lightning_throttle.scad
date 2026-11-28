@@ -1,0 +1,165 @@
+// ============================================================================
+// RF14: Bakuryu ("Burst Dragon" Sea Demon) Lightning-Strike Throttle & USB Vault
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #4 — Inspired by Mike Coil's
+// 8.3 m, 12-ton heavy Burst Dragon (Sea Demon Bakuryu), whose special ability
+// is an army-wiping Lightning Strike. Features a 7-stop captive 45-deg T-slot
+// Lightning-Strike charge throttle, a compliant S-spring discharge button,
+// 2x SD + 2x MicroSD + 2x USB-A + 2x USB-C bays, and 2x USB-C cord jaws.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Bakuryu Burst Dragon Parameters] */
+// Dragon console overall length in mm
+dragon_length = 124.0; // [100:2:162]
+// Dragon console depth/width in mm
+dragon_width = 72.0; // [58:2:96]
+// Charging cable diameter capacity in mm
+cable_slot_d = 4.4; // [3.0:0.2:6.5]
+
+module rf14_bakuryu_burst_dragon_lightning_throttle() {
+    base_h = 6.4;
+    vault_h = 18.0;
+    track_y = -11.0;
+    stops = 7;
+    pitch = 9.0;
+    x0 = -((stops - 1) * pitch) * 0.5;
+    knob_y = dragon_width * 0.5 + 18.0;
+    btn_pos = [38.0, -11.0];
+
+    union() {
+        // PART A: Cobalt Sea-Demon Dragon Console, 7-Stop Lightning Track, S-Spring Trigger, Media Vault & Cord Jaws
+        difference() {
+            union() {
+                // 1. Cobalt Blue & Charcoal Armored Sea-Dragon Chassis, Rear Media Deck & Side Cable Flanks
+                st_color(ST_SCI_BLUE) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(dragon_length, dragon_width, 12.0);
+
+                    // Rear Armored Dragon-Scale Media Vault & Left/Right Cable Jaw Pillars (z = 6.2..18.0 mm)
+                    translate([0, 17.0, base_h - 0.2])
+                        linear_extrude(height = vault_h - base_h + 0.2, convexity = 8)
+                            st_rounded_rect_2d(dragon_length - 8.0, 24.0, 6.0);
+
+                    // Raised S-Spring Discharge Button Arena Frame at Right Front
+                    translate([btn_pos[0], btn_pos[1], base_h - 0.2])
+                        linear_extrude(height = 5.4, convexity = 6)
+                            st_rounded_rect_2d(22.0, 18.0, 4.0);
+                }
+
+                // 2. Graduated Sea-Demon Lightning Charge Bars (Level 1..7)
+                for (i = [0 : stops - 1]) {
+                    bx = x0 + i * pitch - 12.0;
+                    st_color((i >= 5) ? ST_LCARS_GOLD : (i >= 3) ? ST_WARP_CYAN : ST_STAR_SILVER)
+                        translate([bx, 0.5, base_h - 0.2])
+                            linear_extrude(height = 1.8)
+                                st_lcars_pill_2d(4.8, 6.0 + i * 0.8);
+                }
+
+                // 3. 7 Opposing Clicky Detent Teeth along the Throttle Slot & S-Spring Thunder Discharge Button
+                st_color(ST_LCARS_GOLD) {
+                    for (i = [0 : stops - 1])
+                        for (sy = [-1, 1])
+                            translate([x0 + i * pitch - 12.0, track_y + sy * 4.4, 0])
+                                cylinder(h = base_h, r = 1.05, $fn = 16);
+
+                    translate([btn_pos[0], btn_pos[1], base_h - 0.2])
+                        linear_extrude(height = 5.6, convexity = 8)
+                            union() {
+                                st_s_spring_2d(16.0, 2.8, 1.4);
+                                st_rounded_rect_2d(7.8, 7.8, 2.0);
+                            }
+                }
+            }
+
+            // Captive Linear Throttle Slot with Underside 45-Deg Vaulted T-Slot Undercut
+            translate([-12.0, track_y, -0.5])
+                linear_extrude(height = base_h + 2.0)
+                    st_lcars_pill_2d(74.0, 8.4);
+            hull() {
+                translate([-12.0, track_y, -0.2])
+                    linear_extrude(height = 1.6)
+                        st_lcars_pill_2d(74.0, 11.2);
+                translate([-12.0, track_y, 2.8])
+                    linear_extrude(height = 0.1)
+                        st_lcars_pill_2d(74.0, 8.4);
+            }
+
+            // Open Deflection Pocket around Right S-Spring Thunder Button (z >= base_h = 6.4 mm!)
+            translate([btn_pos[0], btn_pos[1], base_h])
+                linear_extrude(height = 8.0)
+                    difference() {
+                        st_rounded_rect_2d(14.0, 9.6, 2.2);
+                        st_s_spring_2d(16.5, 2.8, 1.55);
+                        st_rounded_rect_2d(8.0, 8.0, 2.0);
+                    }
+
+            // 2x USB-A (12.6 x 5.0 mm), 2x USB-C (9.0 x 3.1 mm), 2x Full-Size SD (25.0 x 2.65 mm) & 2x MicroSD (11.8 x 1.65 mm) Slots (z >= 6.6 mm!)
+            for (sx = [-1, 1]) {
+                translate([sx * 31.0, 21.0, base_h + 0.2])
+                    linear_extrude(height = 14.0)
+                        st_rounded_rect_2d(12.6, 5.0, 0.8);
+                translate([sx * 31.0, 12.5, base_h + 0.2])
+                    linear_extrude(height = 14.0)
+                        st_rounded_rect_2d(9.0, 3.1, 0.8);
+                translate([sx * 14.0, 12.5, base_h + 4.0])
+                    linear_extrude(height = 10.0)
+                        st_rounded_rect_2d(11.8, 1.65, 0.4);
+            }
+            for (sy = [18.5, 23.5])
+                translate([0.0, sy, base_h + 0.2])
+                    linear_extrude(height = 14.0)
+                        st_rounded_rect_2d(25.0, 2.65, 0.6);
+
+            // 2x Front-to-Back Pass-Through Compliant USB-C Charging Cord Jaws at Outer Rear Wingtips
+            for (sx = [-1, 1])
+                translate([sx * (dragon_length * 0.5 - 11.0), 17.0, 2.8])
+                    linear_extrude(height = vault_h + 4.0, convexity = 6)
+                        st_pass_through_cable_jaw_2d(28.0, cable_slot_d, 0.78);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (under 18 mm tall vault deck -> >11 mm septum!)
+            for (mx = [-22.0, 22.0])
+                translate([mx, 17.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Snap-Captive Compliant Dragon-Claw Lightning Throttle Knob (printed on Z=0!)
+        translate([-12.0, knob_y, 0]) {
+            st_color(ST_LCARS_GOLD)
+                difference() {
+                    union() {
+                        linear_extrude(height = base_h + 2.0, convexity = 8)
+                            union() {
+                                st_lcars_pill_2d(16.0, 7.8);
+                                for (sy = [-1, 1])
+                                    translate([0, sy * 4.1])
+                                        circle(r = 0.95, $fn = 16);
+                            }
+                        hull() {
+                            linear_extrude(height = 1.0)
+                                st_lcars_pill_2d(12.0, 9.8);
+                            up(2.0)
+                                linear_extrude(height = 0.1)
+                                    st_lcars_pill_2d(12.0, 7.8);
+                        }
+                    }
+                    // Central compliant flexure slot
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = base_h + 3.0)
+                            st_lcars_pill_2d(11.5, 3.6);
+                }
+
+            st_color(ST_WARP_CYAN)
+                up(base_h + 1.8)
+                    linear_extrude(height = 3.2, convexity = 6)
+                        st_rounded_rect_2d(16.0, 20.0, 4.0);
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([-12.0, dragon_width * 0.5 - 1.5], [-12.0, knob_y - 3.5], 2.4, 1.0);
+    }
+}
+
+rf14_bakuryu_burst_dragon_lightning_throttle();

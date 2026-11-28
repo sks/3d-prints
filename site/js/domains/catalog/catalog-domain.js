@@ -39,12 +39,12 @@ export const COLLECTION_DEFINITIONS = {
   },
   gta6: {
     id: "gta6",
-    label: "🌴 GTA 6 Equipment & Heist Gadgets (16)",
+    label: "🌴 GTA 6 & PS5 Game Room Gadgets (24)",
     matchPath: (sp) => sp.includes("gta6_equipment/"),
   },
   retro: {
     id: "retro",
-    label: "🕹 90s & 2000s Retro Toy & Game Fidgets (10)",
+    label: "🕹 90s & 2000s Retro & Tobikage Fidgets (16)",
     matchPath: (sp) => sp.includes("retro_90s_2000s_fidgets/"),
   },
 };

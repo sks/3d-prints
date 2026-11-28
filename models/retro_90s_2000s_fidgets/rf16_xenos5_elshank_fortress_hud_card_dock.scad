@@ -1,0 +1,175 @@
+// ============================================================================
+// RF16: Spaceship Xenos 5 ("Elshank") Phone HUD Dock, Tiara Slider & Card Vault
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #6 — Inspired by Princess
+// Rowena Ladorio's 300 m transformable mothership Xenos 5 ("Elshank") and the
+// Two-Half Torn Ninja Prophecy Parchment hidden in her tiara. Features a
+// captive 45-deg dovetail "Two-Half Prophecy" slider, a 12-tooth warp-drive
+// rotary wheel, an ISO credit/ID card vault, and a smartphone/SSD HUD stand.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Xenos 5 Elshank Dock Parameters] */
+// Elshank mothership dock width in mm
+ship_width = 122.0; // [104:2:160]
+// Elshank mothership dock depth in mm
+ship_depth = 82.0; // [68:2:112]
+// Calibrated M.2 SSD / Smartphone with Case HUD cradle bay width in mm
+slot_w = 14.5; // [13.0:0.5:17.5]
+// ISO 7810 ID-1 credit/keycard inner width in mm (55.2 mm standard)
+card_inner_w = 55.2; // [54.5:0.2:56.5]
+// ISO 7810 ID-1 credit/keycard inner length in mm (86.8 mm standard)
+card_inner_l = 86.8; // [86.0:0.2:88.5]
+
+module rf16_xenos5_elshank_fortress_hud_card_dock() {
+    base_h = 6.4;
+    cradle_h = 22.0;
+    rail_y = -20.0;
+    rail_h = 2.8;
+    dial_pos = [36.0, -18.0];
+    shutter_pos = [-16.0, -ship_depth * 0.5 - 17.0];
+    rotor_pos = [36.0, -ship_depth * 0.5 - 17.0];
+    prophecy_xs = [-32.0, -16.0, 0.0];
+
+    union() {
+        // PART A: Xenos-5 Elshank Twin-Hull Mothership Base, Phone/SSD HUD Cradle, ISO Card Slot & Dual Fidgets
+        difference() {
+            union() {
+                // 1. Pearl Silver & Charcoal Elshank Mothership Hull, HUD Cradle Walls & ISO Card Backstop
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        union() {
+                            st_rounded_rect_2d(ship_width, ship_depth, 14.0);
+                            // Forward twin Elshank bow sponsons
+                            for (sx = [-1, 1])
+                                translate([sx * (ship_width * 0.5 - 16.0), -ship_depth * 0.5 + 8.0])
+                                    st_rounded_rect_2d(26.0, 20.0, 6.0);
+                        }
+
+                    // Rear Bridge Tower housing Smartphone / M.2 SSD HUD Bay & ISO Credit/ID Card Slot (z = 6.2..22.0)
+                    translate([0, 14.0, base_h - 0.2])
+                        linear_extrude(height = cradle_h - base_h + 0.2, convexity = 8)
+                            st_rounded_rect_2d(max(card_inner_l + 12.0, ship_width - 14.0), slot_w + 18.0, 6.0);
+                }
+
+                // 2. Ladorian Cyan Bridge Windows, 12-Tooth Warp Engine Ratchet & Prophecy Parchment Half A
+                st_color(ST_WARP_CYAN) {
+                    translate([dial_pos[0], dial_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.6, convexity = 8)
+                            st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
+
+                    // Stationary Right Half of the Torn Ladorian Prophecy Parchment on Front Deck
+                    translate([10.0, rail_y, base_h - 0.2])
+                        linear_extrude(height = 1.6)
+                            st_rounded_rect_2d(14.0, 7.6, 1.5);
+                }
+
+                // 3. Princess Rowena Tiara Gold Split-Fork Axle & Captive 45-Deg Dovetail Prophecy Track Rails
+                st_color(ST_LCARS_GOLD) {
+                    translate([dial_pos[0], dial_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+
+                    for (sy = [-1, 1])
+                        translate([-16.0, rail_y + sy * 5.6, base_h - 0.2])
+                            hull() {
+                                linear_extrude(height = 0.4)
+                                    st_lcars_pill_2d(54.0, 3.6);
+                                translate([0, -sy * 0.75, rail_h])
+                                    linear_extrude(height = 0.3)
+                                        st_lcars_pill_2d(54.0, 5.1);
+                            }
+                }
+            }
+
+            // Calibrated Smartphone / M.2 NVMe SSD Cockpit HUD Cradle Bay (slot_w = 14.5 mm, z >= 6.4 mm!)
+            translate([0, 10.0, base_h])
+                linear_extrude(height = cradle_h + 4.0)
+                    st_rounded_rect_2d(84.0, slot_w, 2.5);
+
+            // Upright Rear ISO Credit / Ladorian Keycard Slot (card_inner_l = 86.8 mm, z >= 6.4 mm!)
+            translate([0, 24.5, base_h])
+                linear_extrude(height = cradle_h + 4.0)
+                    st_rounded_rect_2d(card_inner_l, 3.8, 1.2);
+
+            // 3 Tactile Detent Notches along Captive Dovetail Prophecy Rail
+            for (px = prophecy_xs)
+                for (sy = [-1, 1])
+                    translate([px, rail_y + sy * 3.8, base_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.1, $fn = 16);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (under 22 mm tall bridge tower -> >15 mm septum!)
+            for (mx = [-28.0, 28.0])
+                translate([mx, 14.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Captive 45-Deg Dovetail "Princess Rowena Tiara Prophecy Parchment" Slider (on Z=0!)
+        translate([shutter_pos[0], shutter_pos[1], 0]) {
+            st_color(ST_STAR_SILVER)
+                difference() {
+                    union() {
+                        hull() {
+                            linear_extrude(height = 0.4)
+                                st_rounded_rect_2d(18.0, 9.0, 2.5);
+                            up(2.2)
+                                linear_extrude(height = 0.4)
+                                    st_rounded_rect_2d(18.0, 7.2, 2.5);
+                        }
+                        for (sy = [-1, 1])
+                            translate([0, sy * 4.0, 0])
+                                cylinder(h = 2.4, r = 1.0, $fn = 16);
+                    }
+                    // Compliant leaf-spring relief slots behind detent bumps
+                    for (sy = [-1, 1])
+                        translate([0, sy * 2.1, -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(11.0, 1.25);
+                }
+
+            // Sculpted Golden Princess Rowena Tiara Crown on Top of Prophecy Slider
+            st_color(ST_LCARS_GOLD)
+                up(2.4)
+                    linear_extrude(height = 2.0)
+                        st_delta_2d(10.0, 6.8, 0.5);
+        }
+
+        // PART C: Clicky 12-Tooth Xenos-5 Warp-Drive Engine Wheel (printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 7.0, $fn = 36);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
+                            }
+
+                    st_color(ST_STAR_SILVER)
+                        up(3.0)
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = 6.9, $fn = 36);
+                                    zrot_copies(n = 12)
+                                        translate([6.8, 0])
+                                            circle(d = 1.7, $fn = 12);
+                                }
+                }
+
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 9.0, r = 4.45, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprues
+        st_color(ST_HULL_GREY) {
+            st_breakaway_sprue([shutter_pos[0], -ship_depth * 0.5 + 1.5], [shutter_pos[0], shutter_pos[1] + 4.0], 2.2, 1.0);
+            st_breakaway_sprue([rotor_pos[0], -ship_depth * 0.5 + 1.5], [rotor_pos[0], rotor_pos[1] + 6.6], 2.2, 1.0);
+        }
+    }
+}
+
+rf16_xenos5_elshank_fortress_hud_card_dock();

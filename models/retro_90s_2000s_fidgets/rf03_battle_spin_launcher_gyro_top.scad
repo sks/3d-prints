@@ -1,0 +1,140 @@
+// ============================================================================
+// RF03: 2000s Anime Battle-Spin Ripcord Launcher & 16-Tooth Gyro Top Bit Pod
+// ============================================================================
+// Early-2000s Saturday-Morning Anime Metal-Ring Battle Spinning Top Fidget &
+// 1/4-Inch Hex Screwdriver Bit Arsenal. Features a 6-blade attack-ring gyro
+// rotor with underside compliant ratchet detents that spins on a 16-tooth
+// launcher dock holding 6 magnetized 1/4" (6.60 mm AF) hex screwdriver bits.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Battle-Spin Gyro Parameters] */
+// Launcher dock diameter in mm
+launcher_d = 78.0; // [64:2:104]
+// Attack-ring gyro rotor diameter in mm
+blade_d = 56.0; // [46:2:76]
+// Calibrated 1/4-inch (6.35 mm) hex screwdriver bit socket across-flats in mm
+hex_bit_af = 6.60; // [6.45:0.05:6.80]
+
+module rf03_battle_spin_launcher_gyro_top() {
+    base_h = 6.2;
+    r_base = launcher_d * 0.5;
+    r_blade = blade_d * 0.5;
+    rotor_cx = r_base + r_blade + 8.0;
+    bit_r = r_base - 10.5;
+
+    union() {
+        // PART A: Hexagonal Battle-Launcher Arena Dock, 6x 1/4" Hex Bit Silos & 16-Tooth Ratchet Hub
+        difference() {
+            union() {
+                // 1. Matte Charcoal Armored Launcher Base & 6 Hex-Bit Turret Pillars
+                st_color(ST_HULL_DARK) {
+                    cylinder(h = base_h, r = r_base, $fn = 64);
+
+                    // Raised Hex-Bit Ring Wall (z = 6.0..17.5 mm)
+                    up(base_h - 0.2)
+                        linear_extrude(height = 11.5, convexity = 8)
+                            difference() {
+                                circle(r = r_base - 2.0, $fn = 64);
+                                circle(r = r_base - 18.5, $fn = 56);
+                            }
+                }
+
+                // 2. Electric Cyan Ripcord Launch Guide Rails & 6 Attack Corner Fins
+                st_color(ST_WARP_CYAN) {
+                    up(base_h + 11.1)
+                        linear_extrude(height = 1.6, convexity = 8)
+                            difference() {
+                                st_oct_2d((r_base - 2.5) * 2);
+                                circle(r = r_base - 17.5, $fn = 56);
+                            }
+                }
+
+                // 3. Gold 16-Tooth External Ratchet Gear & Central Split-Fork Snap Axle Post
+                st_color(ST_LCARS_GOLD) {
+                    up(base_h - 0.2)
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(9.6, 16, 0.9);
+
+                    st_rotary_axle_post(base_h, 4.8, 7.4, 6.2, flange_h = 0.2);
+                }
+            }
+
+            // 6x Calibrated 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (floor at z = base_h = 6.2 mm!)
+            for (a = [0 : 60 : 300])
+                rotate([0, 0, a])
+                    translate([bit_r, 0, base_h])
+                        linear_extrude(height = 14.0)
+                            st_hex_2d(hex_bit_af);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-16.0, 16.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: 6-Blade Attack-Ring Battle Gyro Rotor (printed right-side-up on Z=0!)
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    // Swept 6-Blade Attack Ring Disc & Raised Center Bit-Beast Core Boss
+                    st_color(ST_STAR_SILVER) {
+                        linear_extrude(height = 5.2, convexity = 8)
+                            union() {
+                                circle(r = r_blade - 4.0, $fn = 64);
+                                zrot_copies(n = 6)
+                                    hull() {
+                                        translate([r_blade - 7.5, 0])
+                                            circle(r = 4.2, $fn = 20);
+                                        rotate([0, 0, 26])
+                                            translate([r_blade, 0])
+                                                circle(r = 1.6, $fn = 16);
+                                    }
+                            }
+                        up(5.0)
+                            cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
+                    }
+
+                    // Crimson Bit-Crest Center Medallion & 6 Attack-Blade Energy Lugs
+                    st_color(ST_CMD_RED) {
+                        up(5.0)
+                            linear_extrude(height = 1.6, convexity = 8)
+                                zrot_copies(n = 6)
+                                    translate([r_blade - 7.0, 0])
+                                        st_rounded_rect_2d(5.2, 3.2, 1.0);
+
+                        up(7.6)
+                            linear_extrude(height = 1.4, convexity = 6)
+                                st_hex_2d(13.0);
+                    }
+                }
+
+                // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits
+                st_rotary_ratchet_socket(
+                    r_pitch = 9.6,
+                    tooth_h = 0.9,
+                    h_ratchet = 2.9,
+                    axle_r = 4.8,
+                    axle_clear = 0.25,
+                    total_h = 7.8
+                );
+            }
+
+            // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
+            st_color(ST_LCARS_GOLD)
+                st_rotary_ratchet_nubs(
+                    r_pitch = 9.6,
+                    tooth_h = 0.9,
+                    h_nub = 2.8,
+                    nub_r = 0.9
+                );
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([r_base - 1.5, 0], [rotor_cx - (r_blade - 4.5), 0], 2.4, 1.0);
+    }
+}
+
+rf03_battle_spin_launcher_gyro_top();

@@ -1,0 +1,158 @@
+// ============================================================================
+// RF12: Kurojishi ("Black Lion" Beast Demon) Mane Clicker, MX Key & Battery Pod
+// ============================================================================
+// Ninja Senshi Tobikage (Ninja Robots) Fidget #2 — Inspired by Joe Maya's
+// 6.5 m Black Lion ninja robot (Beast Demon Kurojishi), whose armored golden
+// mane fires rapid-fire rounds when merged with Tobikage. Features a 12-tooth
+// rotary Lion-Mane click wheel, a Cherry MX "Beast Merge" switch socket (+
+// printable keycap), and 4x AA + 4x AAA C-clip battery dispenser silos.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Kurojishi Black Lion Parameters] */
+// Armored lion chassis width in mm
+lion_width = 96.0; // [82:2:128]
+// Armored lion chassis depth in mm
+lion_depth = 86.0; // [72:2:114]
+// Calibrated AA battery silo bore diameter in mm (14.8 mm standard)
+aa_bore_d = 14.8; // [14.5:0.1:15.3]
+// Calibrated AAA battery silo bore diameter in mm (11.0 mm standard)
+aaa_bore_d = 11.0; // [10.7:0.1:11.4]
+// Standard Cherry MX 1u keyswitch center-to-center pitch in mm
+key_pitch = 19.05; // [18.8:0.05:19.3]
+
+module rf12_kurojishi_black_lion_mane_clicker_caddy() {
+    base_h = 6.2;
+    silo_h = 20.0;
+    switch_h = 16.6;
+    mane_pos = [0.0, -8.0];
+    sw_pos = [0.0, 24.0];
+    rotor_x = lion_width * 0.5 + 19.0;
+    rotor_pos = [rotor_x, -10.0];
+    cap_pos = [rotor_x, 18.0];
+    aa_xs = [-35.0, 35.0];
+    aaa_xs = [-24.0, 24.0];
+
+    union() {
+        // PART A: Obsidian Black Lion Chassis, AA/AAA Shoulder Silos, Cherry MX Merge Tower & 12-Tooth Mane Ratchet
+        difference() {
+            union() {
+                // 1. Obsidian Black Lion Armored Torso, Battery Silo Shoulders & 360-Deg Cherry MX Switch Tower
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(lion_width, lion_depth, 12.0);
+
+                    // Unified Upper Armored Lion Chest & Battery Dispenser Block (z = 6.0..20.0 mm)
+                    up(base_h - 0.2)
+                        linear_extrude(height = silo_h - base_h + 0.2, convexity = 8)
+                            difference() {
+                                st_rounded_rect_2d(lion_width - 4.0, lion_depth - 4.0, 10.0);
+                                translate([mane_pos[0], mane_pos[1]])
+                                    circle(r = 18.2, $fn = 56);
+                            }
+                }
+
+                // 2. Kurojishi Golden 12-Tooth Internal Ratchet Ring, Split-Fork Axle & Lion Fang Reliefs
+                st_color(ST_LCARS_GOLD) {
+                    translate([mane_pos[0], mane_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.8, convexity = 8)
+                            st_internal_ratchet_2d(16.2, 12.4, 12, 1.0);
+
+                    translate([mane_pos[0], mane_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.4, 6.6, 6.0, flange_h = 1.2);
+
+                    // Twin Sculpted Golden Lion Cheek Fang Crests
+                    for (sx = [-1, 1])
+                        translate([sx * 22.0, -32.0, silo_h - 0.2])
+                            linear_extrude(height = 1.8)
+                                st_delta_2d(10.0, 14.0, 0.7);
+                }
+
+                // 3. Crimson Beast-Demon Forehead Crest around Cherry MX Switch Socket
+                st_color(ST_CMD_RED)
+                    translate([sw_pos[0], sw_pos[1], silo_h - 0.2])
+                        linear_extrude(height = 1.6, convexity = 6)
+                            difference() {
+                                st_rounded_rect_2d(24.0, 24.0, 4.0);
+                                square([16.0, 16.0], center = true);
+                            }
+            }
+
+            // 4x Outer AA Battery C-Clip Silos + Outward Snap-In Throats (z >= base_h = 6.2 mm!)
+            for (ax = aa_xs)
+                for (sy = [-1, 1]) {
+                    translate([ax, sy * 22.0, base_h]) {
+                        cylinder(h = silo_h + 4.0, d = aa_bore_d, $fn = 36);
+                        translate([sign(ax) * (aa_bore_d * 0.45), 0, -0.2])
+                            linear_extrude(height = silo_h + 4.5)
+                                square([aa_bore_d, aa_bore_d * 0.78], center = true);
+                    }
+                }
+
+            // 4x Inner AAA Battery Silos (z >= base_h = 6.2 mm!)
+            for (ax = aaa_xs)
+                for (sy = [-1, 1])
+                    translate([ax, sy * 8.0 + 14.0, base_h])
+                        cylinder(h = silo_h + 4.0, d = aaa_bore_d, $fn = 32);
+
+            // Calibrated Cherry MX "Beast Demon Merge" Switch Socket at Top Center
+            translate([sw_pos[0], sw_pos[1], 0])
+                er_cherry_mx_socket(z_start = silo_h - 13.0, depth = 13.0, plate_z = silo_h);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-20.0, 20.0])
+                translate([mx, -8.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 12-Tooth Kurojishi Armored Bullet-Mane Rotor Wheel (printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 9.0, $fn = 40);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(11.2, 1.5, 1.0, 1.0);
+                            }
+
+                    // 12-Lug Bullet-Mane Turret Crown (kept within r = 8.8 so tangential pawls flex freely!)
+                    st_color(ST_LCARS_AMBER)
+                        up(3.0)
+                            linear_extrude(height = 3.6, convexity = 8)
+                                union() {
+                                    circle(r = 8.6, $fn = 40);
+                                    zrot_copies(n = 12)
+                                        translate([8.4, 0])
+                                            circle(d = 2.0, $fn = 12);
+                                }
+
+                    st_color(ST_CMD_RED)
+                        up(6.4)
+                            linear_extrude(height = 1.4, convexity = 6)
+                                st_hex_2d(10.5);
+                }
+
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.5, r1 = 6.3, r2 = 4.65, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 10.0, r = 4.65, $fn = 36);
+            }
+        }
+
+        // PART C: Printable Beveled Kurojishi Gold Cherry MX Keycap on Z=0
+        translate([cap_pos[0], cap_pos[1], 0])
+            st_color(ST_LCARS_GOLD)
+                er_cherry_mx_keycap(17.4, 17.4, 7.6);
+
+        // First-Layer Z=0 Breakaway Print Sprues
+        st_color(ST_HULL_GREY) {
+            st_breakaway_sprue([lion_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 8.6, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([lion_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
+        }
+    }
+}
+
+rf12_kurojishi_black_lion_mane_clicker_caddy();

@@ -1,0 +1,133 @@
+// ============================================================================
+// RF10: 2000s Anime Duel-Disk Trading-Card Dispenser & Twin Life-Point Dials
+// ============================================================================
+// Early-2000s Anime Wrist Duel-Blade Trading-Card, Business-Card & ISO ID Card
+// Gravity Dispenser with Twin 10-Stop (0-9) Rotary Life-Point Counter Dials.
+// Features an 8-deg backward-tilted card bay, 45-deg card retaining rails, and
+// dual clicky tangential J-loop ratchet dials.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Duel-Blade Card Box Parameters] */
+// Trading & business card dispenser bay width in mm (94.0 mm standard)
+card_bay_w = 94.0; // [92.0:0.5:96.5]
+// ISO 7810 ID-1 credit/keycard inner width in mm (55.2 mm standard)
+card_inner_w = 55.2; // [54.5:0.2:56.5]
+// ISO 7810 ID-1 credit/keycard inner length in mm (86.8 mm standard)
+card_inner_l = 86.8; // [86.0:0.2:88.5]
+
+module rf10_duel_deck_card_box_life_counter() {
+    base_h = 6.4;
+    dock_w = card_bay_w + 18.0;
+    dock_d = 84.0;
+    dial_y = -18.0;
+    dial_xs = [-22.0, 22.0];
+    rotor_y = -dock_d * 0.5 - 17.0;
+
+    union() {
+        // PART A: Angular Duel-Blade Card Dispenser Base, 8-Deg Gravity Ramp & Twin 10-Tooth Life-Point Ratchets
+        difference() {
+            union() {
+                // 1. Matte Charcoal & Pearl Silver Angular Duel-Blade Chassis & Rear Card Backstop Wall
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        union() {
+                            st_rounded_rect_2d(dock_w, dock_d, 10.0);
+                            // Swept Duel-Blade Wing Fins on Left & Right
+                            for (sx = [-1, 1])
+                                translate([sx * (dock_w * 0.5 - 2.0), -6.0])
+                                    st_rounded_rect_2d(12.0, 48.0, 4.0);
+                        }
+
+                    // Rear & Side Trading-Card Backstop & 45-Deg Retaining Frame (y = +4..+38, z = 6.2..28.0)
+                    translate([0, 15.0, base_h - 0.2])
+                        linear_extrude(height = 21.8, convexity = 8)
+                            st_rounded_rect_2d(dock_w - 6.0, 46.0, 8.0);
+                }
+
+                // 2. Crimson Duelist Trim Crest & Twin 10-Tooth (0-9) Internal Ratchet Counter Rings
+                st_color(ST_CMD_RED) {
+                    for (dx = dial_xs)
+                        translate([dx, dial_y, base_h - 0.2])
+                            linear_extrude(height = 3.6, convexity = 8)
+                                st_internal_ratchet_2d(13.8, 10.4, 10, 0.95);
+
+                    // Center "LP" Duelist Shield Emblem between the Counter Dials
+                    translate([0, dial_y, base_h - 0.2])
+                        linear_extrude(height = 2.2)
+                            st_delta_2d(12.0, 16.0, 0.8);
+                }
+
+                // 3. Millennium Gold Twin Split-Fork Snap Axle Posts
+                st_color(ST_LCARS_GOLD)
+                    for (dx = dial_xs)
+                        translate([dx, dial_y, 0])
+                            st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+            }
+
+            // 8-Deg Backward-Tilted Trading / Business Card Gravity Bay (card_bay_w = 94.0 mm, z >= 6.4 mm!)
+            translate([0, 13.0, base_h + 3.2])
+                rotate([-8, 0, 0])
+                    translate([0, 0, 12.0])
+                        cube([card_bay_w, 34.0, 24.0], center = true);
+
+            // Front Finger-Scoop Cutout into the Card Dispenser Bay (z >= base_h)
+            translate([0, -2.0, base_h])
+                cylinder(h = 26.0, d = 28.0, $fn = 44);
+
+            // Upright Rear ISO Credit / Duelist ID Card Display Slot (card_inner_l = 86.8 mm, z >= base_h)
+            translate([0, 32.5, base_h])
+                linear_extrude(height = 25.0)
+                    st_rounded_rect_2d(card_inner_l, 3.8, 1.2);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.4 mm solid floor!)
+            for (mx = [-28.0, 28.0])
+                translate([mx, 14.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B & PART C: Twin 10-Stop (0-9) Clicky Life-Point Counter Wheels (printed on Z=0!)
+        for (dx = dial_xs)
+            translate([dx, rotor_y, 0]) {
+                difference() {
+                    union() {
+                        st_color(ST_LCARS_GOLD)
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = 7.1, $fn = 36);
+                                    zrot_copies(rots = [0, 120, 240])
+                                        st_click_pawl_2d(8.9, 1.45, 0.95, 0.95);
+                                }
+
+                        // 10-Tick Numbered Life-Point Drum & Pointer Pip
+                        st_color(ST_STAR_SILVER)
+                            up(3.0)
+                                linear_extrude(height = 3.2, convexity = 8)
+                                    union() {
+                                        circle(r = 7.0, $fn = 36);
+                                        zrot_copies(n = 10)
+                                            translate([6.9, 0])
+                                                circle(d = 1.7, $fn = 12);
+                                    }
+
+                        st_color(ST_CMD_RED)
+                            translate([0, 3.6, 6.0])
+                                cylinder(h = 1.4, d = 2.6, $fn = 16);
+                    }
+
+                    translate([0, 0, -0.2])
+                        cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                    translate([0, 0, -0.5])
+                        cylinder(h = 9.0, r = 4.45, $fn = 36);
+                }
+            }
+
+        // First-Layer Z=0 Breakaway Print Sprues connecting Both Life-Point Dials
+        st_color(ST_HULL_GREY)
+            for (dx = dial_xs)
+                st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.7], 2.2, 1.0);
+    }
+}
+
+rf10_duel_deck_card_box_life_counter();

@@ -144,7 +144,7 @@ class MeshValidatorTests(unittest.TestCase):
         er_files = [p for p in scad_files if p.parent.name == "engineering_room_decor"]
         self.assertEqual(len(er_files), 35)
         gt_files = [p for p in scad_files if p.parent.name == "gta6_equipment"]
-        self.assertEqual(len(gt_files), 16)
+        self.assertEqual(len(gt_files), 24)
 
         for p in [*st_files, *er_files, *gt_files]:
             colors = discover_scad_colors(p)
@@ -409,7 +409,7 @@ class MeshValidatorTests(unittest.TestCase):
         gt_files = sorted((repo_root / "models" / "gta6_equipment").glob("gt*.scad"))
         self.assertEqual(len(st_files), 50)
         self.assertEqual(len(er_files), 35)
-        self.assertEqual(len(gt_files), 16)
+        self.assertEqual(len(gt_files), 24)
         for p in [*st_files, *er_files, *gt_files]:
             self.assertEqual(audit_sourced_dimensions(p), [], msg=f"Dimension issue in {p.name}")
             self.assertEqual(audit_mechanism_patterns(p), [], msg=f"Mechanism issue in {p.name}")
@@ -766,11 +766,15 @@ const models = [
   {{ id: "er01", title: "LCARS Wall Frame", description: "Backlit room plaque", source_path: "models/engineering_room_decor/er01.scad", variants: [{{ id: "default", label: "Default" }}] }},
   {{ id: "st01", title: "Combadge Magnetic Dock", description: "Starfleet charger stand", source_path: "models/startrek_gadgets/st01.scad", variants: [{{ id: "default", label: "Default" }}] }},
   {{ id: "st07", title: "Universal Translator Pen Dock", description: "Helical desktop silo", source_path: "models/startrek_gadgets/st07.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "rf11", title: "Tobikage Cybertron Shuriken Gyro", description: "Ninja Senshi Tobikage shuriken bit dock", source_path: "models/retro_90s_2000s_fidgets/rf11.scad", variants: [{{ id: "default", label: "Default" }}] }},
 ];
 assert.equal(getModelCategory(models[0]), "featured");
 assert.equal(getModelCategory(models[2]), "decor");
 assert.equal(getModelCategory(models[3]), "gadgets");
+assert.equal(getModelCategory(models[5]), "retro");
 assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 2);
+assert.equal(filterCatalogModels(models, {{ category: "retro" }}).length, 1);
+assert.equal(filterCatalogModels(models, {{ category: "retro" }})[0].id, "rf11");
 assert.equal(filterCatalogModels(models, {{ query: "combadge" }})[0].id, "st01");
 // Fuzzy typo & adjacent-transposition tolerance:
 assert.equal(filterCatalogModels(models, {{ query: "amibgram" }})[0].id, "ambigram");
@@ -779,7 +783,7 @@ assert.equal(filterCatalogModels(models, {{ query: "combdge" }})[0].id, "st01");
 assert.equal(filterCatalogModels(models, {{ query: "univrsal trnslator" }})[0].id, "st07");
 assert.equal(filterCatalogModels(models, {{ query: "lcars wal frme" }})[0].id, "er01");
 assert.equal(filterCatalogModels(models, {{ query: "utpd" }})[0].id, "st07");
-assert.equal(findAdjacentModel(models, "ambigram", -1).id, "st07");
+assert.equal(findAdjacentModel(models, "ambigram", -1).id, "rf11");
 
 const dlSpecs = buildVariantDownloadSpecs(
   {{ page_url: "models/st01.html", scad_url: "assets/scad/st01.scad" }},

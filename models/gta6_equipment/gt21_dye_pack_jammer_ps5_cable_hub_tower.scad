@@ -1,0 +1,127 @@
+// ============================================================================
+// GT21: Karim's "Dye Pack Jammer" PS5 HDMI 2.1 & USB-C Cable Hub & SSD Bit Dock
+// ============================================================================
+// GTA 6 PS5 & Game Room Utility #21 (inspired by Equipment #12 Dye Pack Jammer
+// & #8 Slim Jim). TV console & entertainment-center cable management bungee
+// featuring 2 wide compliant jaws for 7.2 mm PS5 HDMI 2.1 / AC power cords,
+// 2 compliant jaws for 4.4 mm DualSense USB-C charging cables, 4 magnetic
+// 1/4-inch (6.60 mm AF) hex screwdriver bit sockets for PS5 M.2 SSD bay
+// screws, and a 16-tooth rotary ECM cable-tension turret dial.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [PS5 Cable Hub Parameters] */
+// Hub width in mm
+hub_width = 112.0; // [88:2:148]
+// Hub depth in mm
+hub_depth = 68.0; // [54:2:92]
+// Hub chassis height in mm
+hub_h = 20.0; // [15:1:28]
+// Standard 1/4-inch hex screwdriver bit socket across-flats in mm (6.60 mm standard)
+hex_bit_af = 6.60; // [6.45:0.05:6.80]
+// PS5 DualSense USB-C charging cord diameter capacity in mm
+usb_cord_d = 4.4; // [3.2:0.2:6.0]
+// PS5 Ultra High Speed HDMI 2.1 cable diameter capacity in mm
+hdmi_cord_d = 7.2; // [6.0:0.2:9.0]
+
+module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
+    base_h = 6.2;
+    dial_r = 18.0;
+    rotor_cx = hub_width * 0.5 + dial_r + 8.0;
+    bit_xs = [-16.0, 16.0];
+    bit_ys = [-16.0, 16.0];
+
+    union() {
+        // PART A: Fleeca ECM PS5 Cable Bungee Block, 2x HDMI 2.1 Jaws, 2x USB-C Jaws, 4x Hex Bit Sockets & 16T Hub
+        difference() {
+            union() {
+                // 1. Matte Charcoal Heatsink-Finned PS5 Cable Management Hub Chassis
+                st_color(ST_HULL_DARK)
+                    linear_extrude(height = hub_h, convexity = 8)
+                        st_chamfer_rect_2d(hub_width, hub_depth, 8.0);
+
+                // 2. Fleeca Emerald ECM Signal Strips & Cable-Channel Marker Bars
+                st_color(ST_BORG_GREEN)
+                    for (cx = [-40.0, -24.0, 24.0, 40.0])
+                        translate([cx, 14.0, hub_h - 0.2])
+                            linear_extrude(height = 1.4)
+                                st_lcars_pill_2d(5.0, 16.0);
+
+                // 3. Leonida Gold 16-Tooth ECM Turret Ratchet & Split-Fork Axle Post (flange_h = 0!)
+                st_color(ST_LCARS_GOLD) {
+                    up(hub_h - 0.2)
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(8.5, 16, 0.85);
+
+                    st_rotary_axle_post(hub_h, 4.4, 7.0, 5.6, flange_h = 0.0);
+                }
+            }
+
+            // Outer Left & Right Channels: Wide Compliant Jaws for PS5 HDMI 2.1 / Power Cords (7.2 mm, z >= 6.2 mm!)
+            for (cx = [-40.0, 40.0])
+                translate([cx, 0, base_h])
+                    linear_extrude(height = hub_h + 4.0, convexity = 6)
+                        st_pass_through_cable_jaw_2d(hub_depth, hdmi_cord_d, 0.78);
+
+            // Inner Left & Right Channels: Compliant Jaws for DualSense USB-C Charging Cords (4.4 mm, z >= 6.2 mm!)
+            for (cx = [-24.0, 24.0])
+                translate([cx, 0, base_h])
+                    linear_extrude(height = hub_h + 4.0, convexity = 6)
+                        st_pass_through_cable_jaw_2d(hub_depth, usb_cord_d, 0.78);
+
+            // 4x Top 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets for PS5 M.2 SSD Cover Screws (z >= 6.2 mm!)
+            for (bx = bit_xs)
+                for (by = bit_ys)
+                    translate([bx, by, base_h])
+                        linear_extrude(height = hub_h + 6.0)
+                            st_hex_2d(hex_bit_af);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            for (mx = [-16.0, 16.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 16-Tooth Rotary ECM Cable-Lock & Frequency Scrambler Ring (printed right-side-up on Z=0!)
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    st_color(ST_STAR_SILVER) {
+                        cylinder(h = 5.2, r = dial_r, $fn = 64);
+                        up(5.0)
+                            cylinder(h = 2.4, r1 = 11.0, r2 = 8.0, $fn = 48);
+                    }
+
+                    st_color(ST_WARP_CYAN)
+                        translate([0, dial_r - 5.5, 5.0])
+                            linear_extrude(height = 1.6)
+                                st_delta_2d(8.0, 10.0, 0.5);
+                }
+
+                st_rotary_ratchet_socket(
+                    r_pitch = 8.5,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.4,
+                    axle_clear = 0.25,
+                    total_h = 7.4
+                );
+            }
+
+            st_color(ST_LCARS_AMBER)
+                st_rotary_ratchet_nubs(
+                    r_pitch = 8.5,
+                    tooth_h = 0.85,
+                    h_nub = 2.7,
+                    nub_r = 0.85
+                );
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([hub_width * 0.5 - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
+    }
+}
+
+gt21_dye_pack_jammer_ps5_cable_hub_tower();

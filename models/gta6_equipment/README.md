@@ -1,12 +1,12 @@
-# 16 GTA 6 Equipment & Heist Collectible 3D-Printable Household Gadgets (`models/gta6_equipment/`)
+# 24 GTA 6 Equipment, Heist Collectible & PS5 / Game Room Utility 3D-Printable Gadgets (`models/gta6_equipment/`)
 
-A 16-model collection of **support-free, multi-color 3D-printable household items** inspired by all **12 GTA 6 Equipment items** in the [PowerPyx GTA 6 All Equipment Guide](https://www.powerpyx.com/gta-6-all-equipment/) (`gt01`–`gt12`) plus **4 iconic GTA 6 Progress Database Collectibles** (`gt13`–`gt16`).
+A 24-model collection of **support-free, multi-color 3D-printable household & game-room items** inspired by all **12 GTA 6 Equipment items** in the [PowerPyx GTA 6 All Equipment Guide](https://www.powerpyx.com/gta-6-all-equipment/) (`gt01`–`gt12`), **4 iconic GTA 6 Progress Database Collectibles** (`gt13`–`gt16`), and **8 GTA 6 PS5 & Game Room Utility Tools** (`gt17`–`gt24`).
 
 Every design blends **Decorative Vice City / Leonida heist aesthetics**, **tactile ASMR fidget mechanisms** (split-fork rotary snap axles, tangential J-loop click pawls, flush rotary detent bezels, captive 45° dovetail click sliders, and bistable S-springs), and **sourced real-world functional utility** (`min_z = +0.00 mm`, `shells = 1`, `watertight = Yes`, and per-color `.3MF` export support).
 
 ---
 
-## Master Catalog of All 16 GTA 6 Household Gadgets (`gt01`–`gt16`)
+## Master Catalog of All 24 GTA 6 Household & PS5 Game-Room Gadgets (`gt01`–`gt24`)
 
 ### Part I: All 12 GTA 6 Equipment Items (`gt01`–`gt12`)
 
@@ -33,3 +33,16 @@ Every design blends **Decorative Vice City / Leonida heist aesthetics**, **tacti
 | **14** | [`gt14_vice_card_deck_dispenser_vault.scad`](./gt14_vice_card_deck_dispenser_vault.scad) | **Collectible Card Sets** *(18 Sets / 480 Cards)* | Collectible trading card & business card (`94.0 mm` bay) gravity dispenser with backward-tilted ramp & thumb scoop | **12-Tooth Rotary Set-Tracker Star Dial** on elevated crown deck + `2×` 8×3 mm magnets |
 | **15** | [`gt15_waink_horn_phone_scanner_amp.scad`](./gt15_waink_horn_phone_scanner_amp.scad) | **WAiNK App Scanner** *(108 Scans + Moses Tracker)* | Battery-free `+8 dB` passive smartphone speaker amplifier (`85.0 × 13.5 mm` slot) with wide `72 mm` stereo collector trough | **Twin Exponential Acoustic Horn Waveguides** + **12-Tooth Rotary Tracker-Scan Mode Dial** + `2×` 8×3 mm magnets |
 | **16** | [`gt16_stick_bomb_cable_hex_bit_pod.scad`](./gt16_stick_bomb_cable_hex_bit_pod.scad) | **Stick Bomb** *(Karim's Planning Desk)* | Heavy 4-way desktop USB-C power-cord anchor + 6-socket `1/4"` (`6.60 mm` AF) hex screwdriver bit turret | **16-Tooth Rotary Detonator Countdown Timer Ring** + 4 compliant cable pinch jaws + `3×` 8×3 mm magnets |
+
+### Part III: 8 GTA 6 PS5 & Game Room Utility Tools (`gt17`–`gt24`)
+
+| # | File | GTA 6 Tool Inspiration | PS5 & Game Room Utility | ASMR & Mechanical Features |
+| :-: | :--- | :--- | :--- | :--- |
+| **17** | [`gt17_dualsense_heist_mask_controller_dock.scad`](./gt17_dualsense_heist_mask_controller_dock.scad) | **#6 Heist Masks & #11 Key Cloner** | PS5 DualSense wireless controller stand (`110 mm` grip-horn cradles + USB-C charging channel + `2×` `23.0 mm` thumbstick cap wells) | **12-Tooth Rotary "Wanted Level / Squad Status" Clicky Star Dial** + `2×` 8×3 mm magnets |
+| **18** | [`gt18_scoop_container_ps5_game_disc_rack.scad`](./gt18_scoop_container_ps5_game_disc_rack.scad) | **#10 Cut-Off Tool & Port VC SCOOP Containers** | 6-bay vertical PS5 / PS4 Blu-ray game disc case organizer (`15.2 mm` calibrated slots for `14.0 mm` cases) | **16-Tooth Rotary Cut-Off Saw Blade & Game-Picker Wheel** + `2×` 8×3 mm magnets |
+| **19** | [`gt19_pulse3d_vice_headset_wall_hanger.scad`](./gt19_pulse3d_vice_headset_wall_hanger.scad) | **#4 Headphones & #5 Pry Bar** | Wall-mounted PS5 Pulse 3D / Pulse Elite headset hanger + twin pry-bar VR2/cord hooks + USB-A (`12.6 × 5.0 mm`) & USB-C (`9.0 × 3.1 mm`) audio dongle vault | **12-Tooth Rotary Party-Chat / Mic-Mute Jog Wheel** + rear straight-bridged keyholes, 3M pocket & `2×` 8×3 mm magnets |
+| **20** | [`gt20_key_cloner_ps5_media_remote_caddy.scad`](./gt20_key_cloner_ps5_media_remote_caddy.scad) | **#11 Key Cloner & #1 Binoculars** | Couch-side caddy for the **PS5 Media Remote (`47.0 × 31.0 mm`)** and **TV / Soundbar Remote (`54.0 × 31.0 mm`)** | **3-Stop Captive 45° Dovetail RF Input-Selector Slider** (*PS5 / TV / STREAM*) + `2×` 8×3 mm magnets |
+| **21** | [`gt21_dye_pack_jammer_ps5_cable_hub_tower.scad`](./gt21_dye_pack_jammer_ps5_cable_hub_tower.scad) | **#12 Dye Pack Jammer & #8 Slim Jim** | PS5 console cable management bungee (`2×` `7.2 mm` HDMI 2.1 / power jaws + `2×` `4.4 mm` DualSense USB-C jaws + `4×` `1/4"` hex bit sockets for PS5 M.2 SSD screws) | **16-Tooth Rotary ECM Cable-Tension & Frequency Ring** + `2×` 8×3 mm magnets |
+| **22** | [`gt22_wanted_star_wled_game_room_beacon.scad`](./gt22_wanted_star_wled_game_room_beacon.scad) | **#2 Flashlight & #7 Metal Detector** | Wall / monitor-top **5-Star Wanted Level WLED Game Room Sign** (`0.8 mm` diffuser stars over a rear `12.4 mm` WS2812B LED channel + keyholes) | **5-Stop Captive 45° Dovetail Wanted-Level Selector Slider** (`★1 Chill` to `★★★★★ Heist Boss`) + `2×` 8×3 mm magnets |
+| **23** | [`gt23_snap_gun_cherry_mx_stream_macro_pad.scad`](./gt23_snap_gun_cherry_mx_stream_macro_pad.scad) | **#9 Snap Gun & #12 Dye Pack Jammer** | Game-room / streamer 4-key Cherry MX mechanical macro console (`14.05 × 14.05 mm` sockets on `19.05 mm` pitch with 360° solid post walls & 45°-vaulted wire tunnel) | **12-Tooth Rotary Party-Audio Mix Thumb Wheel** + 4 Cherry MX sockets + `2×` 8×3 mm magnets |
+| **24** | [`gt24_duffel_loot_game_room_drink_coaster.scad`](./gt24_duffel_loot_game_room_drink_coaster.scad) | **#3 Duffel Bag & #7 Metal Detector** | Gaming-desk drink coaster (`88 mm` mug/can well with raised Fleeca "Marked Cash" anti-condensation bars) | **18-Tooth Rotary Game-Room Score / Win-Streak Counter Dial** + `3×` 8×3 mm magnets |
