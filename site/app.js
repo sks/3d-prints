@@ -31,6 +31,7 @@ import { createGuidesController } from "./js/domains/guides/guides-ui.js";
 import { createKineticStudio } from "./js/domains/kinetic/kinetic-studio.js";
 import { createSvgStudio } from "./js/domains/svg/svg-studio.js";
 import { createCadViewport } from "./js/domains/viewport/cad-viewport.js";
+import { registerWebMcpTools } from "./js/webmcp.js";
 
 const INITIAL_STATE = {
   catalog: null,
@@ -371,6 +372,16 @@ async function boot() {
   } else {
     catalogController.renderSidebar();
   }
+
+  registerWebMcpTools({
+    store,
+    selectModel: (modelId, variantName) => {
+      const m = findModelById(store.getState().catalog, modelId);
+      if (m) selectModel(m, variantName || null);
+    },
+    selectGuide: (slug) => guidesController.selectGuide(slug),
+    setActiveTab,
+  });
 }
 
 boot();

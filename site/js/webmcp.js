@@ -1,0 +1,272 @@
+/**
+ * WebMCP (W3C webmachinelearning/webmcp) Tool Registration for 3D Prints Studio.
+ * Exposes structured tools for AI agents to search/inspect 3D designs,
+ * read blog guides, and query DFM guidelines & technical glossary terms.
+ */
+
+import {
+  BLOG_GUIDES,
+  GLOSSARY_TERMS,
+  UTILITY_FUNCTION_ANNOTATIONS,
+} from "./domains/guides/guides-data.js";
+import { findModelById } from "./domains/catalog/catalog-domain.js";
+
+function getModelContext() {
+  if (typeof document !== "undefined" && document.modelContext && typeof document.modelContext.registerTool === "function") {
+    return document.modelContext;
+  }
+  if (typeof navigator !== "undefined" && navigator.modelContext && typeof navigator.modelContext.registerTool === "function") {
+    return navigator.modelContext;
+  }
+  return null;
+}
+
+function textResult(payload) {
+  return {
+    content: [
+      {
+        type: "text",
+        text: typeof payload === "string" ? payload : JSON.stringify(payload, null, 2),
+      },
+    ],
+  };
+}
+
+export function registerWebMcpTools({
+  store,
+  selectModel,
+  selectGuide,
+  setActiveTab,
+} = {}) {
+  const mc = getModelContext();
+  if (!mc) return false;
+
+  const tools = [
+    {
+      name: "search_designs",
+      description:
+        "Search and filter parametric OpenSCAD 3D printable designs in the catalog by keyword, category, mechanism, or utility.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Search query (model name, tag, description, or mechanism)",
+          },
+          category: {
+            type: "string",
+            description: "Optional category filter (e.g. 'all', 'startrek_gadgets', 'gta6_equipment', 'engineering_room_decor', 'ambigram', 'kinetic_sign')",
+          },
+          limit: {
+            type: "number",
+            description: "Maximum number of results to return (default 20)",
+          },
+        },
+      },
+      async execute({ query = "", category = "all", limit = 20 } = {}) {
+        const state = store ? store.getState() : {};
+        const catalog = state.catalog;
+        const models = Array.isArray(catalog?.models) ? catalog.models : [];
+        const q = String(query || "").trim().toLowerCase();
+        const cat = String(category || "all").trim().toLowerCase();
+        const filtered = models.filter((m) => {
+          if (cat !== "all" && String(m.category || "").toLowerCase() !== cat) return false;
+          if (!q) return true;
+          const haystack = [m.id, m.title, m.name, m.summary, m.description, m.category, ...(m.tags || [])]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+        const items = filtered.slice(0, Math.max(1, Number(limit) || 20)).map((m) => ({
+          id: m.id,
+          title: m.title || m.name || m.id,
+          category: m.category,
+          summary: m.summary || m.description || "",
+          variantCount: Array.isArray(m.variants) ? m.variants.length : 0,
+          scadUrl: m.scadUrl || m.scad_url || null,
+        }));
+        return textResult({ totalMatches: filtered.length, items });
+      },
+    },
+    {
+      name: "get_design_details",
+      description:
+        "Get full technical details, DFM metrics, variants, and .STL / .3MF / .SCAD download URLs for a specific 3D design.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          modelId: {
+            type: "string",
+            description: "The design/model ID (e.g. 'golden_snitch', 'ambigram')",
+          },
+        },
+        required: ["modelId"],
+      },
+      async execute({ modelId } = {}) {
+        const state = store ? store.getState() : {};
+        const model = findModelById(state.catalog, modelId);
+        if (!model) {
+          return textResult({ error: `Design '${modelId}' not found.` });
+        }
+        return textResult(model);
+      },
+    },
+    {
+      name: "open_design_in_viewer",
+      description:
+        "Open a specific 3D design (and optional variant) in the interactive Three.js 3D CAD viewer.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          modelId: {
+            type: "string",
+            description: "The design/model ID to open",
+          },
+          variantName: {
+            type: "string",
+            description: "Optional variant name (e.g. 'assembly', 'default')",
+          },
+        },
+        required: ["modelId"],
+      },
+      async execute({ modelId, variantName } = {}) {
+        const state = store ? store.getState() : {};
+        const model = findModelById(state.catalog, modelId);
+        if (!model) {
+          return textResult({ error: `Design '${modelId}' not found.` });
+        }
+        if (typeof setActiveTab === "function") setActiveTab("viewer");
+        if (typeof selectModel === "function") selectModel(modelId, variantName);
+        return textResult({ ok: true, modelId, variantName: variantName || "default" });
+      },
+    },
+    {
+      name: "list_blog_guides",
+      description:
+        "List all 3D printing, DFM, and OpenSCAD engineering blog guides available on the site.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+      },
+      async execute() {
+        const guides = BLOG_GUIDES.map((g) => ({
+          number: g.number,
+          slug: g.slug,
+          title: g.title,
+          summary: g.summary,
+          readTime: g.readTime,
+          tags: g.tags,
+        }));
+        return textResult({ count: guides.length, guides });
+      },
+    },
+    {
+      name: "read_blog_guide",
+      description:
+        "Read the full markdown content of a 3D printing or OpenSCAD blog guide by its slug, and optionally display it in the Guides tab.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          slug: {
+            type: "string",
+            description: "Guide slug (e.g. '01-3d-printing-101-from-mesh-to-plastic')",
+          },
+          openInUi: {
+            type: "boolean",
+            description: "Whether to switch the UI to the Guides tab and open this guide (default false)",
+          },
+        },
+        required: ["slug"],
+      },
+      async execute({ slug, openInUi = false } = {}) {
+        const guide = BLOG_GUIDES.find((g) => g.slug === slug);
+        if (!guide) {
+          return textResult({
+            error: `Guide '${slug}' not found.`,
+            availableSlugs: BLOG_GUIDES.map((g) => g.slug),
+          });
+        }
+        if (openInUi) {
+          if (typeof setActiveTab === "function") setActiveTab("guides");
+          if (typeof selectGuide === "function") selectGuide(slug);
+        }
+        let markdown = null;
+        if (typeof fetch === "function" && guide.url) {
+          try {
+            const resp = await fetch(guide.url);
+            if (resp.ok) markdown = await resp.text();
+          } catch {
+            // Fallback to metadata if fetch is unavailable
+          }
+        }
+        return textResult({
+          slug: guide.slug,
+          title: guide.title,
+          summary: guide.summary,
+          tags: guide.tags,
+          markdown,
+        });
+      },
+    },
+    {
+      name: "search_guidelines_and_glossary",
+      description:
+        "Search 3D printing DFM guidelines, technical glossary terms, and OpenSCAD utility functions.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Keyword to search across glossary terms and OpenSCAD utility functions",
+          },
+        },
+        required: ["query"],
+      },
+      async execute({ query = "" } = {}) {
+        const q = String(query).trim().toLowerCase();
+        const terms = GLOSSARY_TERMS.filter(
+          (t) =>
+            !q ||
+            t.term.toLowerCase().includes(q) ||
+            (t.definition || "").toLowerCase().includes(q) ||
+            (t.category || "").toLowerCase().includes(q)
+        );
+        const utilities = UTILITY_FUNCTION_ANNOTATIONS.filter(
+          (u) =>
+            !q ||
+            u.name.toLowerCase().includes(q) ||
+            (u.description || "").toLowerCase().includes(q) ||
+            (u.file || "").toLowerCase().includes(q)
+        );
+        return textResult({ terms, utilities });
+      },
+    },
+    {
+      name: "get_dfm_guidelines",
+      description:
+        "Get the Bambu Lab FDM 3D printing and OpenSCAD Design-for-Manufacturability (DFM) engineering guidelines.",
+      inputSchema: {
+        type: "object",
+        properties: {},
+      },
+      async execute() {
+        return textResult({
+          printerBedMm: { x: 256, y: 256, z: 256 },
+          rules: [
+            "Every printable part must sit flush on Z = 0.00 mm (within +/-0.05 mm).",
+            "Exported meshes must be watertight 2-manifold single shells (unless multi-part assembly).",
+            "Keep unsupported overhangs <= 45 degrees; use vaulted lattices or chamfers.",
+            "Standard FDM clearances: 0.20-0.25 mm sliding fit, 0.15 mm press fit, 0.30 mm loose fit.",
+            "Minimum wall thickness: >= 1.2 mm (3 perimeters at 0.4 mm nozzle).",
+          ],
+        });
+      },
+    },
+  ];
+
+  for (const tool of tools) {
+    mc.registerTool(tool);
+  }
+  return true;
+}
