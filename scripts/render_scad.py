@@ -244,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
                 if res.returncode != 0 or not stl_out.exists():
                     entry["ok"] = False
                     entry["errors"].append(f"STL export failed (rc={res.returncode}): {res.stderr.strip()[:240]}")
-                    failures += 1
+                    file_failures += 1
                 else:
                     metrics = analyze_mesh(parse_stl(stl_out))
                     entry["stl"] = str(stl_out.relative_to(out_root))
@@ -270,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
                 if res.returncode != 0 or not tmf_out.exists():
                     entry["ok"] = False
                     entry["errors"].append(f"3MF export failed (rc={res.returncode}): {res.stderr.strip()[:240]}")
-                    failures += 1
+                    file_failures += 1
                 else:
                     primary_c = model_colors[0] if model_colors else {"label": "Primary Filament", "hex": "#1e293b"}
                     normalize_single_color_3mf(
@@ -351,13 +351,13 @@ def main(argv: list[str] | None = None) -> int:
                         entry["errors"].append(
                             f"PNG '{view_name}' failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                         )
-                        failures += 1
+                        file_failures += 1
                     else:
                         rel_png = str(png_out.relative_to(out_root))
                         entry["previews"].append(rel_png)
                         print(f"  [PNG] {rel_png:<42} | {dt:>5.2f}s | {png_out.stat().st_size / 1024:>6.1f} KB")
 
-            manifest_items.append(entry)
+            file_entries.append(entry)
 
         # Also render posed assembly STL + 3MF + previews for visual 3D inspection & gallery
         if ("png" in formats or "stl" in formats or "3mf" in formats) and "part" in enums and "assembly" in enums["part"][1]:
@@ -404,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
                     asm_entry["errors"].append(
                         f"Assembly STL failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                     )
-                    failures += 1
+                    file_failures += 1
 
             if "3mf" in formats and asm_entry["ok"]:
                 model_tmf_dir = threemf_dir / model_name
@@ -502,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
                         asm_entry["errors"].append(
                             f"Assembly PNG '{view_name}' failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                         )
-                        failures += 1
+                        file_failures += 1
 
                 # For kinetic mechanisms exposing `turn_angle`, also render 0-deg and 180-deg word states
                 scad_src = scad_path.read_text(encoding="utf-8", errors="replace")
@@ -538,8 +538,30 @@ def main(argv: list[str] | None = None) -> int:
                             asm_entry["errors"].append(
                                 f"Kinematic PNG '{state_name}' failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                             )
-                            failures += 1
-            manifest_items.append(asm_entry)
+                            file_failures += 1
+            file_entries.append(asm_entry)
+        return file_entries, file_failures
+
+    manifest_items: list[dict] = []
+    failures = 0
+    max_workers = max(1, min(args.jobs, len(scad_files)))
+    if max_workers == 1:
+        for scad_path in scad_files:
+            entries, f_count = _render_single_scad(scad_path)
+            manifest_items.extend(entries)
+            failures += f_count
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(_render_single_scad, p): idx for idx, p in enumerate(scad_files)}
+            ordered: list[tuple[list[dict], int] | None] = [None] * len(scad_files)
+            for fut in as_completed(futures):
+                idx = futures[fut]
+                ordered[idx] = fut.result()
+            for item in ordered:
+                if item is not None:
+                    entries, f_count = item
+                    manifest_items.extend(entries)
+                    failures += f_count
 
     manifest_path = report_dir / "render_manifest.json"
     final_items = manifest_items

@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -193,6 +195,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_CONTAINER_IMAGE,
         help=f"Container image to use with --use-container (default: {DEFAULT_CONTAINER_IMAGE})",
     )
+    p.add_argument(
+        "-j",
+        "--jobs",
+        type=int,
+        default=max(1, os.cpu_count() or 4),
+        help="Number of parallel validation workers (default: CPU count)",
+    )
     p.add_argument("--json-report", type=Path, help="Write structured JSON validation report to path")
     p.add_argument("--markdown-report", type=Path, help="Write Markdown summary table to path")
     return p
@@ -257,7 +266,8 @@ def main(argv: list[str] | None = None) -> int:
         out_dir = args.export_dir.resolve() if args.export_dir else Path(temp_ctx.name).resolve()  # type: ignore[union-attr]
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        for scad_path in scad_files:
+        def _validate_single_scad(scad_path: Path) -> list[ValidationResult]:
+            file_results: list[ValidationResult] = []
             variants = discover_printable_variants(
                 scad_path,
                 explicit_parts=explicit_parts,
@@ -281,8 +291,23 @@ def main(argv: list[str] | None = None) -> int:
                     overhang_deg=args.overhang_deg,
                     compile_only=args.compile_only,
                 )
-                results.append(res)
+                file_results.append(res)
                 _print_result_line(res)
+            return file_results
+
+        max_workers = max(1, min(args.jobs, len(scad_files))) if scad_files else 1
+        if max_workers == 1:
+            for scad_path in scad_files:
+                results.extend(_validate_single_scad(scad_path))
+        else:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = {pool.submit(_validate_single_scad, p): idx for idx, p in enumerate(scad_files)}
+                ordered: list[list[ValidationResult] | None] = [None] * len(scad_files)
+                for fut in as_completed(futures):
+                    ordered[futures[fut]] = fut.result()
+                for item in ordered:
+                    if item is not None:
+                        results.extend(item)
 
         for stl_path in stl_inputs:
             res = validate_stl_file(
