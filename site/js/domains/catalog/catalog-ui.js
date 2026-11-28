@@ -19,6 +19,7 @@ import {
   groupCustomizerParams,
   groupModelsByCategory,
   resolveDfmAdvisoryNote,
+  warmCatalogSearchIndex,
 } from "./catalog-domain.js";
 import { isValidTab } from "./url-seo-service.js";
 
@@ -48,6 +49,7 @@ export function createCatalogController({
   function populateMobileModelSelect() {
     const { catalog, activeModel } = store.getState();
     if (!dom.mobileModelSelect || !catalog?.models) return;
+    warmCatalogSearchIndex(catalog.models);
     const groups = groupModelsByCategory(catalog.models);
 
     let html = "";
@@ -421,6 +423,15 @@ export function createCatalogController({
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && store.getState().sidebarOpen) {
         setMobileSidebarOpen(false);
+        return;
+      }
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+      const tag = e.target?.tagName;
+      const inEditable = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
+      if (isCmdK || (e.key === "/" && !inEditable)) {
+        e.preventDefault();
+        dom.modelSearch?.focus();
+        dom.modelSearch?.select?.();
       }
     });
 

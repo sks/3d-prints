@@ -7,6 +7,20 @@
  * Zero DOM or Three.js dependencies.
  */
 
+import {
+  boundedDamerauLevenshtein,
+  fuzzySearchModels,
+  getOrCreateModelSearchIndex,
+  scoreModelFuzzyMatch,
+} from "./fuzzy-search.js";
+
+export {
+  boundedDamerauLevenshtein,
+  fuzzySearchModels,
+  getOrCreateModelSearchIndex,
+  scoreModelFuzzyMatch,
+};
+
 export const COLLECTION_DEFINITIONS = {
   featured: {
     id: "featured",
@@ -25,7 +39,7 @@ export const COLLECTION_DEFINITIONS = {
   },
   gta6: {
     id: "gta6",
-    label: "🌴 GTA 6 Equipment & Heist Gadgets (6)",
+    label: "🌴 GTA 6 Equipment & Heist Gadgets (16)",
     matchPath: (sp) => sp.includes("gta6_equipment/"),
   },
   retro: {
@@ -46,18 +60,17 @@ export function getModelCategory(model) {
 }
 
 export function filterCatalogModels(models = [], { category = "all", query = "" } = {}) {
-  const q = String(query || "").trim().toLowerCase();
-  return models.filter((m) => {
-    if (category && category !== "all" && getModelCategory(m) !== category) {
-      return false;
-    }
-    if (!q) return true;
-    return (
-      String(m.title || "").toLowerCase().includes(q) ||
-      String(m.source_path || "").toLowerCase().includes(q) ||
-      (m.variants || []).some((v) => String(v.label || "").toLowerCase().includes(q))
-    );
-  });
+  const categoryFiltered =
+    category && category !== "all"
+      ? models.filter((m) => getModelCategory(m) === category)
+      : models;
+  return fuzzySearchModels(categoryFiltered, query);
+}
+
+export function warmCatalogSearchIndex(models = []) {
+  for (const model of models) {
+    getOrCreateModelSearchIndex(model);
+  }
 }
 
 export function groupModelsByCategory(models = []) {
