@@ -1681,17 +1681,29 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             self.assertIn('data-component="glossary-card"', index_html_text)
             for g in BLOG_GUIDE_SPECS:
                 guide_html_path = built_site / "guides" / f"{g['slug']}.html"
+                guide_md_path = built_site / "guides" / f"{g['slug']}.md"
                 self.assertTrue(guide_html_path.exists())
+                self.assertTrue(guide_md_path.exists())
                 html_text = guide_html_path.read_text(encoding="utf-8")
                 self.assertIn('data-page-kind="guide-article"', html_text)
                 self.assertIn(f'data-guide-slug="{g["slug"]}"', html_text)
                 self.assertIn('data-component="blog-guide-article"', html_text)
                 self.assertIn('data-component="mermaid-diagram"', html_text)
+                self.assertIn('data-component="guide-faq"', html_text)
+                self.assertIn('data-component="guide-topic-cluster"', html_text)
+                self.assertIn('"LearningResource"', html_text)
+                self.assertIn('"@type": "FAQPage"', html_text)
                 self.assertIn('"mermaid": "https://cdn.jsdelivr.net/npm/mermaid@', html_text)
                 self.assertIn('id="themeToggleBtn"', html_text)
                 self.assertIn('id="fnHelperPopover"', html_text)
                 self.assertIn('id="utilityFnDialog"', html_text)
-                self.assertIn('"@type": "TechArticle"', html_text)
+                self.assertIn("reddit.com/submit", html_text)
+            feed_xml = (built_site / "feed.xml").read_text(encoding="utf-8")
+            rss_xml = (built_site / "rss.xml").read_text(encoding="utf-8")
+            llms_full = (built_site / "llms-full.txt").read_text(encoding="utf-8")
+            self.assertIn("guides/01-3d-printing-101-from-mesh-to-plastic.html", feed_xml)
+            self.assertIn("guides/01-3d-printing-101-from-mesh-to-plastic.html", rss_xml)
+            self.assertIn("Complete Technical 3D Printing & OpenSCAD Blog Guides (Full Text)", llms_full)
 
 
 if __name__ == "__main__":

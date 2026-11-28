@@ -1189,17 +1189,27 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 1,
         "track": "starter",
         "trackLabel": "Starter Track (101)",
-        "readingTimeMin": 7,
-        "title": "3D Printing 101: From Watertight 3D Mesh to Molten Plastic Layers",
-        "subtitle": "How FDM 3D printers turn digital triangles (.STL / .3MF) into strong physical parts layer by layer.",
-        "summary": "Learn the 4-stage pipeline from Parametric CAD to G-code, why Z = 0 first-layer bed contact is the foundation of every print, and how perimeter wall loops beat generic infill.",
+        "readingTimeMin": 8,
+        "title": "3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic",
+        "subtitle": "How FDM 3D printers turn digital triangles (.STL / .3MF) into strong physical parts layer by layer on Z = 0.",
+        "summary": "Learn the 5-stage pipeline from Parametric OpenSCAD (.SCAD) to G-code, why Z = 0 first-layer bed contact is the foundation of every print, and how perimeter wall loops beat generic infill.",
         "exampleModels": [
-            {"id": "calibration_cube", "title": "XYZ Calibration Cube (20 mm)"},
-            {"id": "desk_organizer", "title": "Hexagonal Desk Organizer"},
-            {"id": "cable_clip", "title": "Compliant Desk Cable Clip"},
+            {"id": "st01_combadge_mag_cable_clip", "title": "Starfleet Combadge Magnetic Cable Clip"},
+            {"id": "st31_earl_grey_hot_tea_coaster", "title": "Earl Grey Replicator Clicky Tea Coaster"},
+            {"id": "golden_snitch", "title": "Golden Snitch Support-Free Keepsake Orb"},
         ],
         "glossaryTerms": [
             "fdm", "layer-height", "nozzle-diameter", "stl", "3mf", "slicer", "g-code", "manifold", "z-zero-bed", "perimeter-wall-loops", "infill", "pla", "petg"
+        ],
+        "faqs": [
+            {
+                "q": "What is the difference between .SCAD, .STL, and .3MF 3D printing file formats?",
+                "a": "An OpenSCAD (.SCAD) file is parametric source code that lets you customize dimensions via variables. A Stereolithography (.STL) file is a watertight 2-manifold triangle mesh containing geometry only (no colors). A 3D Manufacturing Format (.3MF) file is a modern XML+ZIP container that stores geometry, explicit millimeter units, and filament color assignments for Bambu Studio and OrcaSlicer.",
+            },
+            {
+                "q": "Why must every 3D-printable part rest flat on the Z = 0 build plate?",
+                "a": "Fused Deposition Modeling (FDM) printers build from the bottom up starting at Z = 0.00 mm. Enforcing min_z == 0.00 mm, first-layer contact area bed_area_mm2 >= 15.0 mm², and shells == 1 prevents mid-air spaghetti failures and ensures strong first-layer adhesion on textured Polyetherimide (PEI) plates.",
+            },
         ],
     },
     {
@@ -1208,38 +1218,59 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 2,
         "track": "engineering",
         "trackLabel": "Core Engineering Track",
-        "readingTimeMin": 9,
-        "title": "Structural Lightweighting: Choosing Between Honeycomb, Isogrid, Ortho-Rib, Diamond Truss & Radial Web",
+        "readingTimeMin": 10,
+        "title": "Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting",
         "subtitle": "Why honeycomb isn't the only structural core — how to match 5 cellular topologies to real-world mechanical loads and see them in your slicer.",
-        "summary": "Explore Gibson-Ashby cellular mechanics, I-beam sandwich stiffness (z^3), and why carving 3D 45-degree vaulted cores into OpenSCAD beats generic slicer infill.",
+        "summary": "Explore Gibson-Ashby cellular mechanics, I-beam sandwich stiffness (z^3), and why carving 3D 51-degree vaulted cores (fdm_structural_core_cutter) into OpenSCAD beats generic slicer infill.",
         "exampleModels": [
-            {"id": "desk_organizer", "title": "Desk Organizer (honeycomb)"},
-            {"id": "headphone_stand", "title": "Under-Desk Headphone Hanger (isogrid)"},
-            {"id": "caliper_gauge", "title": "Pocket Vernier Caliper (ortho_rib)"},
-            {"id": "phone_stand", "title": "Folding Phone Stand (diamond_truss)"},
-            {"id": "rotary_tool_carousel", "title": "Rotary Tool Carousel (radial_web)"},
+            {"id": "er01_lcars_wall_header_tile", "title": "LCARS Wall Header Tile (honeycomb)"},
+            {"id": "er02_msd_starship_cutaway_plaque", "title": "MSD Starship Cutaway Plaque (isogrid)"},
+            {"id": "st25_bridge_status_door_slider", "title": "Bridge Status Door Slider (ortho_rib)"},
+            {"id": "gt01_binoculars_eyeglass_pen_dock", "title": "Kingfisher Binoculars Pen Dock (diamond_truss)"},
+            {"id": "st31_earl_grey_hot_tea_coaster", "title": "Earl Grey Tea Coaster (radial_web)"},
         ],
         "glossaryTerms": [
             "structural-lightweighting", "honeycomb-core", "isogrid-core", "ortho-rib-core", "diamond-truss-core", "radial-web-core", "sandwich-beam-theory", "perimeter-wall-loops"
+        ],
+        "faqs": [
+            {
+                "q": "Why is a 3D model with a carved honeycomb or isogrid core stronger than 15% generic slicer infill?",
+                "a": "In FDM 3D printing, strength comes from continuous vertical perimeter wall loops rather than sparse rectilinear infill crossovers. Carving 3D 51-degree vaulted cells (fdm_structural_core_cutter) into the CAD model forces Bambu Studio to wrap every cell in 4 continuous perimeter wall loops (rib_t = 1.60 mm), retaining >88% of sandwich-beam flexural rigidity while saving 15-35% filament and eliminating first-layer thermal warp curl.",
+            },
+            {
+                "q": "When should I choose honeycomb vs. isogrid vs. ortho_rib vs. diamond_truss vs. radial_web?",
+                "a": "Use honeycomb for isotropic planar trays and tiles; isogrid (NASA triangular truss) for wall brackets, headphone hangers, and plaques under bending/torsion; ortho_rib for longitudinal linear sliders and caliper beams; diamond_truss for diagonal shear in angled phone docks and Cherry MX macro pads; and radial_web for circular coasters, carousels, and domes around a central axle hub.",
+            },
         ],
     },
     {
         "id": "guide-03",
         "slug": "03-overhangs-bridging-and-support-free-vaults",
         "order": 3,
-        "track": "engineering",
-        "trackLabel": "Core Engineering Track",
-        "readingTimeMin": 7,
-        "title": "Gravity vs. Molten Plastic: The 45° Overhang Rule, Straight Bridging & Self-Supporting Vaults",
+        "track": "starter",
+        "trackLabel": "Starter Track (101)",
+        "readingTimeMin": 9,
+        "title": "Defying Gravity: The 45° Overhang Law, Self-Supporting Vaults & Zero-Support Design",
         "subtitle": "How to design internal cavities, keyholes, and honeycomb pockets that print cleanly in mid-air with zero support waste.",
         "summary": "Understand stepover physics (w = h * tan(theta)), why flat roofs sag while 51-degree pyramidal roofs self-support, and how T-slot keyholes bridge straight across X.",
         "exampleModels": [
-            {"id": "st01_commbadge_coaster", "title": "Starfleet Commbadge Coaster"},
-            {"id": "er14_nixie_clock_housing", "title": "Retro Nixie Clock Housing"},
-            {"id": "wall_hook_keyhole", "title": "Heavy-Duty Keyhole Wall Hook"},
+            {"id": "golden_snitch", "title": "Golden Snitch Support-Free Orb"},
+            {"id": "er05_hex_isolator_acoustic_wall_tile", "title": "Hex Isolator Acoustic Wall Tile"},
+            {"id": "er01_lcars_wall_header_tile", "title": "LCARS Wall Header Tile"},
+            {"id": "st38_ferengi_latinum_coin_sorter", "title": "Ferengi Latinum Coin Sorter"},
         ],
         "glossaryTerms": [
             "overhang-angle", "bridging", "pyramidal-vault", "keyhole-tslot", "layer-height", "nozzle-diameter"
+        ],
+        "faqs": [
+            {
+                "q": "What is the 45-degree overhang rule in FDM 3D printing?",
+                "a": "At a 45-degree slope with a 0.20 mm layer height and 0.40 mm nozzle width, each new perimeter bead steps outward by 0.20 mm, resting on 50% of the layer below. Beyond 50-55 degrees from vertical (unit normal nz < -0.6428), molten filament extrudes over empty air and droops unless roofed with a 45-51 degree conical/pyramidal vault or teardrop profile.",
+            },
+            {
+                "q": "Why do circular mid-air keyhole undercuts fail while rectangular T-slot keyholes print cleanly?",
+                "a": "A nozzle pulling molten plastic around a circular curve in mid-air pulls the strand inward like a bowstring across the screw slot. Using a rectangular T-slot undercut (er_keyhole_thru) topped with a 45-degree gabled roof allows the slicer to pull straight horizontal bridge strands under tension between two parallel anchor walls.",
+            },
         ],
     },
     {
@@ -1248,17 +1279,28 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 4,
         "track": "engineering",
         "trackLabel": "Core Engineering Track",
-        "readingTimeMin": 8,
-        "title": "Why a 10 mm Peg Never Fits a 10 mm Hole: Clearances, Tolerances & Real-World Hardware Fit",
+        "readingTimeMin": 10,
+        "title": "Why a 3 mm Peg Won't Fit a 3 mm Hole: Clearances, Polyholes & Real-World Hardware Fit",
         "subtitle": "Engineering exact fits for neodymium magnets, Cherry MX switches, MagSafe pucks, credit cards, and elephant's-foot compensation.",
-        "summary": "Master polygon chordal undersizing, first-layer elephant's foot chamfers, press-fit vs. running-fit clearance classes, and real-world hardware pocket dimensions.",
+        "summary": "Master Nophead circumscribed polyhole compensation (r_poly), first-layer elephant's foot chamfers, press-fit vs. running-fit clearance classes, and real-world hardware pocket dimensions.",
         "exampleModels": [
-            {"id": "gt11_randy_key_cloner_dock", "title": "Key Cloner MagSafe & RFID Dock"},
-            {"id": "er23_mission_abort_keypad", "title": "4-Key Cherry MX Macro Pad"},
-            {"id": "magnetic_bit_tray", "title": "Magnetic Hex Bit Organizer"},
+            {"id": "st02_tricorder_magsafe_stand", "title": "Tricorder MagSafe Charger Stand"},
+            {"id": "er23_chief_engineer_6key_cherry_mx_macro_console", "title": "6-Key Cherry MX Macro Console"},
+            {"id": "rf01_pocket_brick_handheld_fidget_pad", "title": "Pocket Brick Handheld Fidget Pad"},
+            {"id": "st14_borg_alcove_mag_parts_tray", "title": "Borg Alcove Magnetic Parts Tray"},
         ],
         "glossaryTerms": [
             "clearance-fit", "elephants-foot", "magnet-septum", "cherry-mx-socket", "nozzle-diameter"
+        ],
+        "faqs": [
+            {
+                "q": "Why does a 10 mm peg never fit into a 10 mm 3D-printed hole?",
+                "a": "Inscribed polygon chord undersizing shrinks regular n-sided holes by cos(180/n), inward centripetal filament pull narrows concave perimeters by ~0.12 mm, and first-layer elephant's-foot squish flares Z = 0 edges inward. Using Nophead circumscribed polyholes r_poly(d, n) = (d/2)/cos(180/n), a 0.50 mm bottom 45-degree chamfer, and calibrated radial clearances (0.12 mm press, 0.20 mm snug, 0.25 mm sliding) guarantees accurate fits.",
+            },
+            {
+                "q": "How thick must the floor septum be above an underside neodymium magnet pocket?",
+                "a": "An 8x3 mm magnet pocket (st_mag_pocket_bottom(8.28, 3.2)) has a 45-degree conical roof reaching z = 5.08 mm. Any overhead tray bowl or slot floor must sit at z >= 5.80 mm to preserve at least min_cavity_roof_mm >= 0.60 mm (3+ solid 0.20 mm layers) of unbroken floor septum.",
+            },
         ],
     },
     {
@@ -1267,17 +1309,29 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 5,
         "track": "advanced",
         "trackLabel": "Advanced Mechanisms & Parametric CAD",
-        "readingTimeMin": 8,
-        "title": "Plastic That Bends & Clicks: Compliant Snap-Fit Axles, J-Loop Ratchets & Captive 45° Sliders",
+        "readingTimeMin": 11,
+        "title": "Making Plastic Click, Spin & Flex: Rotary Ratchets, Split-Fork Axles & Captive Dovetail Sliders",
         "subtitle": "How to build satisfying tactile click wheels, captive linear sliders, and breakaway print-sprue assemblies with zero metal screws.",
-        "summary": "Learn the 4 mechanical laws that prevent printed mechanisms from snapping or seizing: split-fork axles, tangential J-loop click pawls, detent relief slits, and breakaway sprues.",
+        "summary": "Learn the 5 mechanical laws that prevent printed mechanisms from snapping or seizing: split-fork axles, tangential J-loop click pawls (st_click_pawl_2d), detent relief slits, captive 45-degree dovetails, and breakaway sprues.",
         "exampleModels": [
-            {"id": "st04_red_alert_dial", "title": "Red Alert Rotary Desk Dial"},
-            {"id": "er27_analog_vu_fader_bank", "title": "4-Channel Analog Fader Console"},
-            {"id": "gt03_duffel_bag_valet_tray", "title": "Duffel Bag Valet & Dovetail Slider"},
+            {"id": "st07_universal_translator_pen_dock", "title": "Universal Translator Helical Pen Dock"},
+            {"id": "st13_jefferies_tube_cable_winder", "title": "Jefferies Tube Ratchet Cable Winder"},
+            {"id": "st25_bridge_status_door_slider", "title": "Bridge Status Captive Door Slider"},
+            {"id": "er27_transporter_pad_4slider_eq_console", "title": "Transporter 4-Slider EQ Console"},
+            {"id": "na01_india_bengal_tiger_tricolor_face", "title": "India Royal Bengal Tiger Rotary Plaque"},
         ],
         "glossaryTerms": [
             "compliant-mechanism", "breakaway-sprue", "dovetail-slider", "clearance-fit"
+        ],
+        "faqs": [
+            {
+                "q": "What is st_click_pawl_2d and why does a tangential J-loop click pawl outperform a radial pawl stub?",
+                "a": "st_click_pawl_2d is a 2D compliant cantilever click-pawl utility module in lib/startrek_lcars.scad. A straight radial pawl beam unioned with a rotor hub disc buries 80% of the beam and loads the stub in pure radial compression, jamming against ratchet teeth. st_click_pawl_2d steps outside the hub at y = +y_top and runs a 1.3 mm cantilever beam tangentially along -Y with an open radial air gap behind it so teeth deflect the beam transversely like a watch escapement spring.",
+            },
+            {
+                "q": "How do you prevent multi-part 3D-printed rotary dials from printing fused to the base plate?",
+                "a": "Print Part A (stationary stator + st_rotary_axle_post) and Part B (rotating wheel or lid) side-by-side flat on Z = 0 connected by a 1.0 mm tall necked-down breakaway print sprue (st_breakaway_sprue). After printing as a single shell (shells == 1), snip the sprue and snap Part B onto the split-fork axle post.",
+            },
         ],
     },
     {
@@ -1286,17 +1340,28 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 6,
         "track": "advanced",
         "trackLabel": "Advanced Mechanisms & Parametric CAD",
-        "readingTimeMin": 7,
-        "title": "Multi-Color 3D Printing & .3MF Mastery: Single-Color Purity, AMS Filament Slots & Zero-Waste Setup",
+        "readingTimeMin": 8,
+        "title": "Multi-Color 3D Printing Demystified: AMS Filament Layers, Zero-Bleed .3MF Files & Slicer Workflows",
         "subtitle": "How .3MF containers work, why uncolored CSG cutters cause accidental Prime Towers, and how to merge per-color layers in Bambu Studio.",
-        "summary": "Avoid the two biggest multi-color traps in Bambu Studio: OpenSCAD's default 2-color CSG artifact and duplicate root .3MF overlapping meshes.",
+        "summary": "Avoid the two biggest multi-color traps in Bambu Studio: OpenSCAD's default #9DCB51 2-color CSG artifact and duplicate root .3MF overlapping meshes.",
         "exampleModels": [
-            {"id": "st07_warp_core_pen_turret", "title": "Warp Core Helical Pen Turret"},
-            {"id": "golden_snitch", "title": "Golden Snitch Multi-Color Orb"},
-            {"id": "na01_bengal_tiger_face", "title": "Bengal Tiger Multi-Color Wall Mask"},
+            {"id": "na01_india_bengal_tiger_tricolor_face", "title": "India Bengal Tiger 9-Color Plaque"},
+            {"id": "st07_universal_translator_pen_dock", "title": "Universal Translator Pen Dock"},
+            {"id": "gt17_dualsense_heist_mask_controller_dock", "title": "DualSense Heist Mask Controller Dock"},
+            {"id": "er01_lcars_wall_header_tile", "title": "LCARS Wall Header Tile"},
         ],
         "glossaryTerms": [
             "3mf", "prime-tower", "slicer", "structural-lightweighting"
+        ],
+        "faqs": [
+            {
+                "q": "Why does a single-color .3MF exported from OpenSCAD sometimes show 2 colors and spawn a Prime Tower in Bambu Studio?",
+                "a": "Whenever an uncolored negative cutter inside difference() subtracts faces from a colored st_color() solid, OpenSCAD assigns its default negative-CSG green (#9DCB51) to the cut triangles and writes multiple <base> materials into <basematerials id=\"1\">. Our pipeline normalizes every .3MF via normalize_single_color_3mf() so each file has strictly 1 <base> color and zero per-triangle material overrides.",
+            },
+            {
+                "q": "How do I import a multi-color <model>_all_3mf.zip bundle into Bambu Studio or OrcaSlicer?",
+                "a": "Unzip the archive, select all per-color .3MF files in the root folder (the monolithic 1-color .3MF is isolated inside single_color/ so selecting all root .3MF files never creates duplicate meshes), drag them together onto the Bambu Studio build plate, click 'Yes' on 'Load these files as a single object with multiple parts?', and map each named part to its AMS slot.",
+            },
         ],
     },
     {
@@ -1305,16 +1370,27 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "order": 7,
         "track": "advanced",
         "trackLabel": "Advanced Mechanisms & Parametric CAD",
-        "readingTimeMin": 9,
-        "title": "Parametric CAD as Code: Designing 4-Mode 3D Ambigrams & Planetary Kinetic Gears in OpenSCAD",
+        "readingTimeMin": 12,
+        "title": "Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work",
         "subtitle": "How constructive solid geometry (CSG), whole-cell analytic lattices, and epicyclic gear trains power interactive 3D generators.",
-        "summary": "Discover how code-driven CAD generates 4 optical ambigram architectures and a compound planetary gear sign that transforms WORD 1 into WORD 2 in 0.50 seconds.",
+        "summary": "Discover how code-driven CAD generates 4 optical ambigram architectures and a compound planetary gear sign that transforms WORD 1 into WORD 2 in a 180-degree turn.",
         "exampleModels": [
-            {"id": "ambigram", "title": "4-Mode Parametric 3D Ambigram"},
+            {"id": "ambigram", "title": "4-Mode Parametric 3D Ambigram Generator"},
             {"id": "kinetic_sign", "title": "Planetary Kinetic Two-Word Sign"},
+            {"id": "golden_snitch", "title": "Golden Snitch Parametric Orb"},
         ],
         "glossaryTerms": [
             "parametric-cad", "ambigram-3d", "planetary-gear", "isogrid-core", "ortho-rib-core"
+        ],
+        "faqs": [
+            {
+                "q": "What are the 4 geometric modes in the 3D Ambigram Generator?",
+                "a": "1) calligraphic_180 decomposes letters into 1-, 2-, or 3-stem half-arches matched via cal_solve_word_plan for 180-degree rotational symmetry; 2) dual_view_3d intersects orthogonal -45 and +45 degree extrusions; 3) rotational_180 intersects +45 degree V-tilted forward and 180-degree rotated glyphs on a shared baseline bar; and 4) lenticular_180 carves Word 1 and Word 2 into opposite faces of 45-degree sawtooth baffle ridges.",
+            },
+            {
+                "q": "How does the Planetary Kinetic Two-Word Sign transform one word into another with a 180-degree gear turn?",
+                "a": "Two meshed 50-tooth carrier gears orbit four letter tiles by 180 degrees. A 1:1 epicyclic planet gear (20T sun / 20T planet) keeps shared upright letters at 0-degree world rotation; a 3:2 planet gear (24T sun / 16T planet) rotates 90-degree geometric dual glyphs (like S <-> n via ks_s_n_dual_2d) by -90 degrees; and a carrier-fixed hex spline rotates 180-degree duals (like p <-> cl) by 180 degrees.",
+            },
         ],
     },
     {
@@ -1334,6 +1410,12 @@ BLOG_GUIDE_SPECS: list[dict] = [
         ],
         "glossaryTerms": [
             "3mf", "prime-tower", "compliant-mechanism", "dovetail-slider", "keyhole-tslot", "honeycomb-core"
+        ],
+        "faqs": [
+            {
+                "q": "How do you convert a flat 2D .SVG illustration into a multi-color 3D-printable OpenSCAD relief plaque?",
+                "a": "Use scripts/svg_to_scad.py or the browser SVG-to-3D Studio in 3D Prints Studio. It flattens cubic and quadratic Bézier curves to <0.15 mm tolerance, computes Shoelace signed area to subtract inner holes from outer contours, and maps paths into 5 distinct Z-axis relief tiers (z = 0..15.0 mm) above a lightweighted base plate with raised cloisonné borders.",
+            },
         ],
     },
 ]
@@ -1831,51 +1913,111 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     guides: list[dict] = guides_payload.get("guides", [])
     glossary: list[dict] = guides_payload.get("glossary", [])
 
-    # 1. Write standalone HTML page for each blog guide (out_dir/guides/<slug>.html)
+    # 1. Write standalone HTML page and raw .md mirror for each blog guide (out_dir/guides/<slug>.html and <slug>.md)
+    today_iso = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y-%m-%d")
     for idx, g in enumerate(guides):
         slug = g["slug"]
         title = g["title"]
         subtitle = g.get("subtitle") or g.get("summary") or ""
         page_url = f"{base_url}guides/{slug}.html"
+        md_url = f"{base_url}guides/{slug}.md"
         app_url = f"./#guide={_esc(slug)}"
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
 
+        raw_md_content = g.get("markdown", "")
+        (guides_dir / f"{slug}.md").write_text(raw_md_content, encoding="utf-8")
+        word_count = len(raw_md_content.split())
+
+        faqs = g.get("faqs") or []
+        faq_entities = [
+            {
+                "@type": "Question",
+                "name": fq["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": fq["a"]},
+            }
+            for fq in faqs
+        ]
+
+        graph_nodes: list[dict] = [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "3D Prints Studio", "item": base_url},
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "3D Printing Guides & Technical Glossary",
+                        "item": f"{base_url}guides/index.html",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": f"Guide {g['order']}: {title}",
+                        "item": page_url,
+                    },
+                ],
+            },
+            {
+                "@type": ["TechArticle", "LearningResource"],
+                "@id": f"{page_url}#article",
+                "headline": title,
+                "name": title,
+                "description": subtitle,
+                "articleSection": g.get("trackLabel", "3D Printing Engineering Guide"),
+                "url": page_url,
+                "datePublished": "2026-11-28",
+                "dateModified": today_iso,
+                "wordCount": word_count,
+                "proficiencyLevel": "Beginner to Advanced",
+                "educationalLevel": g.get("trackLabel", "Beginner to Advanced"),
+                "learningResourceType": "Technical Guide",
+                "timeRequired": f"PT{g.get('readingTimeMin', 8)}M",
+                "inLanguage": "en-US",
+                "isAccessibleForFree": True,
+                "license": "https://opensource.org/licenses/MIT",
+                "image": f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png",
+                "author": {"@type": "Organization", "name": "3D Prints Studio", "url": base_url},
+                "publisher": {"@type": "Organization", "name": "3D Prints Studio", "url": base_url},
+                "isPartOf": {
+                    "@type": "CreativeWorkSeries",
+                    "name": "3D Prints Studio Self-Paced 3D Printing & OpenSCAD Engineering Curriculum",
+                    "url": f"{base_url}guides/index.html",
+                },
+                "speakable": {
+                    "@type": "SpeakableSpecification",
+                    "cssSelector": ["h1", ".model-desc", ".fn-eli5-box"],
+                },
+                "about": [
+                    {
+                        "@type": "DefinedTerm",
+                        "name": tid,
+                        "url": f"{base_url}guides/index.html#term-{tid}",
+                    }
+                    for tid in g.get("glossaryTerms", [])
+                ],
+                "mentions": [
+                    {
+                        "@type": "3DModel",
+                        "name": m["title"],
+                        "url": f"{base_url}models/{m['id']}.html",
+                    }
+                    for m in g.get("exampleModels", [])
+                ],
+            },
+        ]
+        if faq_entities:
+            graph_nodes.append(
+                {
+                    "@type": "FAQPage",
+                    "@id": f"{page_url}#faq",
+                    "mainEntity": faq_entities,
+                }
+            )
+
         guide_json_ld = {
             "@context": "https://schema.org",
-            "@graph": [
-                {
-                    "@type": "BreadcrumbList",
-                    "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "3D Prints Studio", "item": base_url},
-                        {
-                            "@type": "ListItem",
-                            "position": 2,
-                            "name": "3D Printing Guides & Technical Glossary",
-                            "item": f"{base_url}guides/index.html",
-                        },
-                        {
-                            "@type": "ListItem",
-                            "position": 3,
-                            "name": f"Guide {g['order']}: {title}",
-                            "item": page_url,
-                        },
-                    ],
-                },
-                {
-                    "@type": "TechArticle",
-                    "headline": title,
-                    "description": subtitle,
-                    "articleSection": g.get("trackLabel", "3D Printing Engineering Guide"),
-                    "url": page_url,
-                    "proficiencyLevel": "Beginner to Advanced",
-                    "timeRequired": f"PT{g.get('readingTimeMin', 8)}M",
-                    "inLanguage": "en-US",
-                    "image": f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png",
-                    "author": {"@type": "Organization", "name": "3D Prints Studio", "url": base_url},
-                    "publisher": {"@type": "Organization", "name": "3D Prints Studio", "url": base_url},
-                },
-            ],
+            "@graph": graph_nodes,
         }
 
         hero_img_abs = f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png"
@@ -1884,7 +2026,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         )
 
         models_links_html = " ".join(
-            f'<a class="btn btn-secondary" href="../#model={_esc(m["id"])}">▶ Open {_esc(m["title"])} in 3D Viewer</a>'
+            f'<a class="btn btn-primary" href="../#model={_esc(m["id"])}">▶ {_esc(m["title"])} (3D Viewer)</a> '
+            f'<a class="btn btn-secondary" href="../models/{_esc(m["id"])}.html">📄 {_esc(m["title"])} Specs</a>'
             for m in g.get("exampleModels", [])
         )
         glossary_links_html = " ".join(
@@ -1895,14 +2038,66 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         if prev_g:
             nav_btns.insert(
                 0,
-                f'<a class="btn btn-secondary" href="./{_esc(prev_g["slug"])}.html">← Guide {prev_g["order"]}: {_esc(prev_g["title"][:42])}</a>',
+                f'<a class="btn btn-secondary" rel="prev" href="./{_esc(prev_g["slug"])}.html">← Guide {prev_g["order"]}: {_esc(prev_g["title"][:42])}</a>',
             )
         if next_g:
             nav_btns.append(
-                f'<a class="btn btn-primary" href="./{_esc(next_g["slug"])}.html">Guide {next_g["order"]}: {_esc(next_g["title"][:42])} →</a>'
+                f'<a class="btn btn-primary" rel="next" href="./{_esc(next_g["slug"])}.html">Guide {next_g["order"]}: {_esc(next_g["title"][:42])} →</a>'
             )
 
-        raw_guide_md_json = json.dumps(g.get("markdown", "")).replace("</", "<\\/")
+        prev_head_link = f'\n    <link rel="prev" href="{_esc(base_url)}guides/{_esc(prev_g["slug"])}.html" />' if prev_g else ""
+        next_head_link = f'\n    <link rel="next" href="{_esc(base_url)}guides/{_esc(next_g["slug"])}.html" />' if next_g else ""
+
+        share_title = f"Guide #{g['order']}: {title} — 3D Printing & OpenSCAD Engineering Guide"
+        enc_url = quote(page_url, safe="")
+        enc_title = quote(share_title, safe="")
+        enc_text = quote(f"{share_title} — {subtitle}", safe="")
+        enc_combined = quote(f"{share_title} {page_url}", safe="")
+        guide_share_html = (
+            '<div class="share-bar" style="margin-top:0.6rem" aria-label="1-click social media sharing">'
+            '<span class="share-label">Share Guide:</span>'
+            f'<a class="share-pill" href="https://x.com/intent/tweet?text={enc_text}&amp;url={enc_url}" target="_blank" rel="noopener noreferrer" title="Share on X (Twitter)">𝕏 Post</a>'
+            f'<a class="share-pill" href="https://www.reddit.com/submit?url={enc_url}&amp;title={enc_title}" target="_blank" rel="noopener noreferrer" title="Share to Reddit (r/3Dprinting, r/BambuLab, r/openscad)">Reddit</a>'
+            f'<a class="share-pill" href="https://news.ycombinator.com/submitlink?u={enc_url}&amp;t={enc_title}" target="_blank" rel="noopener noreferrer" title="Submit to Hacker News">HN</a>'
+            f'<a class="share-pill" href="https://bsky.app/intent/compose?text={enc_combined}" target="_blank" rel="noopener noreferrer" title="Share on Bluesky">Bluesky</a>'
+            f'<a class="share-pill" href="https://www.linkedin.com/sharing/share-offsite/?url={enc_url}" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn">LinkedIn</a>'
+            f'<a class="share-pill" href="https://api.whatsapp.com/send?text={enc_combined}" target="_blank" rel="noopener noreferrer" title="Share via WhatsApp">WhatsApp</a>'
+            f'<a class="share-pill" href="./{_esc(slug)}.md" target="_blank" rel="noopener" title="View clean Markdown source for AI &amp; LLM ingestion">📄 Raw .MD</a>'
+            "</div>"
+        )
+
+        faq_section_html = ""
+        if faqs:
+            faq_items_html = "\n".join(
+                f'<details class="seo-directory-details" open style="margin-top:0.55rem">'
+                f'<summary>{_esc(fq["q"])}</summary>'
+                f'<p class="muted-small" style="margin:0.45rem 0 0;line-height:1.55">{_esc(fq["a"])}</p>'
+                f'</details>'
+                for fq in faqs
+            )
+            faq_section_html = (
+                f'<section class="card" data-component="guide-faq">'
+                f'<h2>❓ Frequently Asked Questions — Guide #{g["order"]}</h2>'
+                f'{faq_items_html}'
+                f'</section>'
+            )
+
+        cluster_links_html = "\n".join(
+            f'<li>'
+            f'<a href="./{_esc(cg["slug"])}.html" style="font-weight:{"700" if cg["slug"] == slug else "500"}">'
+            f'Guide {cg["order"]}: {_esc(cg["title"])}</a> '
+            f'<span class="muted-small">({_esc(cg["trackLabel"])} · {cg["readingTimeMin"]} min)</span>'
+            f'</li>'
+            for cg in guides
+        )
+        topic_cluster_html = (
+            f'<section class="card" data-component="guide-topic-cluster">'
+            f'<h2>📚 Complete {len(guides)}-Part 3D Printing &amp; OpenSCAD Engineering Curriculum</h2>'
+            f'<ul class="seo-directory-grid" style="margin-top:0.65rem">{cluster_links_html}</ul>'
+            f'</section>'
+        )
+
+        raw_guide_md_json = json.dumps(raw_md_content).replace("</", "<\\/")
 
         guide_page_html = f"""<!doctype html>
 <html lang="en" data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}">
@@ -1914,10 +2109,11 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta name="keywords" content="{_esc(keywords_str)}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b0f17" />
-    <link rel="canonical" href="{_esc(page_url)}" />
+    <link rel="canonical" href="{_esc(page_url)}" />{prev_head_link}{next_head_link}
     <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
     <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed" href="../feed.xml" />
     <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed" href="../rss.xml" />
+    <link rel="alternate" type="text/markdown" title="{_esc(title)} (Raw Markdown)" href="{_esc(md_url)}" />
     <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Index" href="../llms.txt" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="3D Prints Studio" />
@@ -1975,6 +2171,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         </div>
         <h1 style="margin:0.4rem 0;font-size:1.5rem">{_esc(title)}</h1>
         <p class="model-desc">{_esc(subtitle)}</p>
+        {guide_share_html}
         <nav id="staticGuideToc" class="guide-meta-strip" style="margin-top:0.55rem" aria-label="Table of Contents"></nav>
         <div class="download-group" style="margin-top:0.65rem">{models_links_html}</div>
         <div id="staticGuideUtilityFns" class="guide-meta-strip" style="margin-top:0.55rem"></div>
@@ -1985,6 +2182,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       <article id="staticGuideArticle" class="card markdown-body guide-article-body" data-component="blog-guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}" data-guide-reading-minutes="{g.get('readingTimeMin', 8)}" data-guide-doc-path="{_esc(g.get('source_path', ''))}" itemscope itemtype="https://schema.org/TechArticle">
         {_render_markdown_to_html(g.get("markdown", ""))}
       </article>
+      {faq_section_html}
+      {topic_cluster_html}
       <script id="rawStaticGuideMd" type="application/json">{raw_guide_md_json}</script>
       <nav class="controls-strip" aria-label="Adjacent guides" style="justify-content:space-between">
         {" ".join(nav_btns)}
@@ -2787,6 +2986,14 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     <priority>0.9</priority>
   </url>"""
         )
+        url_entries.append(
+            f"""  <url>
+    <loc>{_esc(base_url)}guides/{_esc(g['slug'])}.md</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>"""
+        )
     for m in models:
         page_loc = f"{base_url}models/{m['id']}.html"
         lastmod = (m.get("updated_iso") or today_iso)[:10]
@@ -2867,6 +3074,34 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     now_rfc2822 = now_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")
     atom_entries = []
     rss_items = []
+    for g in guides_list:
+        g_slug = g["slug"]
+        g_title = f"Guide #{g['order']}: {g['title']}"
+        g_url = f"{base_url}guides/{g_slug}.html"
+        g_md_url = f"{base_url}guides/{g_slug}.md"
+        g_track = g.get("trackLabel") or "3D Printing Engineering Guide"
+        g_summary = f"{g.get('subtitle') or ''} — {g.get('summary') or ''} [Track: {g_track} | Reading Time: {g.get('readingTimeMin', 8)} min]"
+        atom_entries.append(
+            f"""  <entry>
+    <title>{_esc(g_title)}</title>
+    <link rel="alternate" type="text/html" href="{_esc(g_url)}" />
+    <link rel="related" type="text/markdown" title="Raw Markdown Guide (.MD)" href="{_esc(g_md_url)}" />
+    <id>{_esc(g_url)}</id>
+    <updated>{_esc(now_rfc3339)}</updated>
+    <category term="{_esc(g_track)}" />
+    <summary>{_esc(g_summary)}</summary>
+  </entry>"""
+        )
+        rss_items.append(
+            f"""    <item>
+      <title>{_esc(g_title)}</title>
+      <link>{_esc(g_url)}</link>
+      <guid isPermaLink="true">{_esc(g_url)}</guid>
+      <pubDate>{_esc(now_rfc2822)}</pubDate>
+      <category>{_esc(g_track)}</category>
+      <description>{_esc(g_summary)}</description>
+    </item>"""
+        )
     for m in models:
         m_id = m["id"]
         title = m["title"]
@@ -3094,8 +3329,9 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     ]
     for g in guides_list:
         g_url = f"{base_url}guides/{g['slug']}.html"
+        g_md_url = f"{base_url}guides/{g['slug']}.md"
         guides_and_glossary_lines.append(
-            f"- **Guide {g['order']} ({g['trackLabel']}, {g['readingTimeMin']} min)**: [{g['title']}]({g_url}) — {g['summary']}"
+            f"- **Guide {g['order']} ({g['trackLabel']}, {g['readingTimeMin']} min)**: [{g['title']}]({g_url}) ([Raw .MD]({g_md_url})) — {g['summary']}"
         )
     guides_and_glossary_lines.extend(
         [
@@ -3143,6 +3379,27 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
 
     llms_lines.extend(reference_and_faq_lines)
     full_lines.extend(reference_and_faq_lines)
+
+    # Also embed the full Markdown text of all 8 technical blog guides in llms-full.txt for deep AI/GEO ingestion
+    full_lines.extend(
+        [
+            "---",
+            "",
+            "# Complete Technical 3D Printing & OpenSCAD Blog Guides (Full Text)",
+            "",
+        ]
+    )
+    for g in guides_list:
+        full_lines.extend(
+            [
+                f"## Guide #{g['order']}: {g['title']}",
+                f"- **Canonical Guide URL**: {base_url}guides/{g['slug']}.html",
+                f"- **Raw Markdown Mirror**: {base_url}guides/{g['slug']}.md",
+                "",
+                g.get("markdown", "").strip(),
+                "",
+            ]
+        )
 
     llms_text = "\n".join(llms_lines).strip() + "\n"
     full_text = "\n".join(full_lines).strip() + "\n"
@@ -3520,6 +3777,7 @@ def _write_single_model_seo_page(
       </div>
       <div class="topbar-actions">
         <a class="btn btn-secondary" href="../">← Interactive Catalog</a>
+        <a class="btn btn-secondary" href="../guides/">📚 3D Printing Guides</a>
         <a class="btn btn-primary" href="{viewer_url}">▶ Open in 3D Viewer</a>
         {f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>' if repo_url else ''}
       </div>
@@ -3591,6 +3849,24 @@ def _write_single_model_seo_page(
         <pre class="scad-pre"><code>{_esc(model.get("scad_code", ""))}</code></pre>
       </section>
 
+      <section class="card" data-component="model-related-guides">
+        <h2>📚 Related 3D Printing &amp; OpenSCAD Engineering Guides</h2>
+        <p class="muted-small" style="margin:0.25rem 0 0.65rem">
+          Learn the engineering principles used in <strong>{_esc(title)}</strong>—from first-layer bed adhesion and 51°-vaulted structural lightweighting (<code>fdm_structural_core_cutter</code>) to compliant mechanisms (<code>st_click_pawl_2d</code>) and single-color <code>.3MF</code> slicing:
+        </p>
+        <ul class="seo-directory-grid">
+          <li><a href="../guides/index.html"><strong>📚 All 8 3D Printing Guides &amp; 52-Term Technical Glossary</strong></a></li>
+          <li><a href="../guides/01-3d-printing-101-from-mesh-to-plastic.html"><strong>Guide 1: 3D Printing 101 — From Mesh to Molten Plastic</strong></a></li>
+          <li><a href="../guides/02-structural-lightweighting-honeycomb-isogrid-modes.html"><strong>Guide 2: Honeycomb, Isogrid &amp; 5-Mode Structural Lightweighting</strong></a></li>
+          <li><a href="../guides/03-overhangs-bridging-and-support-free-vaults.html"><strong>Guide 3: The 45° Overhang Law &amp; Support-Free Vaults</strong></a></li>
+          <li><a href="../guides/04-dimensional-accuracy-clearances-and-hardware-fit.html"><strong>Guide 4: Clearances, Polyholes &amp; Sourced Hardware Fit</strong></a></li>
+          <li><a href="../guides/05-compliant-mechanisms-rotary-dials-and-sliders.html"><strong>Guide 5: Compliant Ratchets (st_click_pawl_2d) &amp; Dovetail Sliders</strong></a></li>
+          <li><a href="../guides/06-multicolor-3mf-bambu-studio-and-ams-guides.html"><strong>Guide 6: Multi-Color .3MF Purity &amp; Bambu Studio AMS Workflow</strong></a></li>
+          <li><a href="../guides/07-parametric-openscad-ambigrams-and-kinetic-gears.html"><strong>Guide 7: Parametric OpenSCAD, 3D Ambigrams &amp; Planetary Gears</strong></a></li>
+          <li><a href="../guides/08-svg-to-3d-relief-kawaii-and-multicolor-plaques.html"><strong>Guide 8: 2D SVG to 5-Tier 3D Relief Plaques</strong></a></li>
+        </ul>
+      </section>
+
       <nav class="controls-strip" aria-label="Adjacent models" style="justify-content:space-between">
         {" ".join(prev_next_links)}
       </nav>
@@ -3598,8 +3874,8 @@ def _write_single_model_seo_page(
     <footer class="site-footer">
       <div class="site-footer-inner">
         <div class="site-footer-meta">
-          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> ·
-          <a href="../sitemap.xml">sitemap.xml</a> · <a href="../feed.xml">feed.xml</a> · <a href="../rss.xml">rss.xml</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a>
+          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> · <a href="../guides/">3D Printing Guides &amp; Glossary</a> ·
+          <a href="../sitemap.xml">sitemap.xml</a> · <a href="../feed.xml">feed.xml</a> · <a href="../rss.xml">rss.xml</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a> · <a href="../data/guides.json">guides.json</a>
         </div>
       </div>
     </footer>
