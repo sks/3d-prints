@@ -740,18 +740,27 @@ store.setState({{ count: 2 }});
 assert.equal(observed, 2);
 unsub();
 
-// 2. Catalog Domain
+// 2. Catalog Domain & Typo-Tolerant Fuzzy Search
 const models = [
-  {{ id: "ambigram", title: "3D Ambigram", source_path: "models/ambigram/ambigram.scad", variants: [{{ id: "default", label: "Default" }}] }},
-  {{ id: "er01", title: "LCARS Wall Frame", source_path: "models/engineering_room_decor/er01.scad", variants: [{{ id: "default", label: "Default" }}] }},
-  {{ id: "st01", title: "Combadge Dock", source_path: "models/startrek_gadgets/st01.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "ambigram", title: "3D Ambigram Generator", description: "Rotational optical text", source_path: "models/ambigram/ambigram.scad", variants: [{{ id: "default", label: "Calligraphic 180" }}] }},
+  {{ id: "kinetic_sign", title: "Planetary Kinetic Two-Word Sign", description: "Rotating gears", source_path: "models/kinetic_sign/kinetic_sign.scad", variants: [{{ id: "assembly", label: "Posed Assembly" }}] }},
+  {{ id: "er01", title: "LCARS Wall Frame", description: "Backlit room plaque", source_path: "models/engineering_room_decor/er01.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "st01", title: "Combadge Magnetic Dock", description: "Starfleet charger stand", source_path: "models/startrek_gadgets/st01.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "st07", title: "Universal Translator Pen Dock", description: "Helical desktop silo", source_path: "models/startrek_gadgets/st07.scad", variants: [{{ id: "default", label: "Default" }}] }},
 ];
 assert.equal(getModelCategory(models[0]), "featured");
-assert.equal(getModelCategory(models[1]), "decor");
-assert.equal(getModelCategory(models[2]), "gadgets");
-assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 1);
+assert.equal(getModelCategory(models[2]), "decor");
+assert.equal(getModelCategory(models[3]), "gadgets");
+assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 2);
 assert.equal(filterCatalogModels(models, {{ query: "combadge" }})[0].id, "st01");
-assert.equal(findAdjacentModel(models, "ambigram", -1).id, "st01");
+// Fuzzy typo & adjacent-transposition tolerance:
+assert.equal(filterCatalogModels(models, {{ query: "amibgram" }})[0].id, "ambigram");
+assert.equal(filterCatalogModels(models, {{ query: "kientic sgn" }})[0].id, "kinetic_sign");
+assert.equal(filterCatalogModels(models, {{ query: "combdge" }})[0].id, "st01");
+assert.equal(filterCatalogModels(models, {{ query: "univrsal trnslator" }})[0].id, "st07");
+assert.equal(filterCatalogModels(models, {{ query: "lcars wal frme" }})[0].id, "er01");
+assert.equal(filterCatalogModels(models, {{ query: "utpd" }})[0].id, "st07");
+assert.equal(findAdjacentModel(models, "ambigram", -1).id, "st07");
 
 const dlSpecs = buildVariantDownloadSpecs(
   {{ page_url: "models/st01.html", scad_url: "assets/scad/st01.scad" }},
