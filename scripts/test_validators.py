@@ -997,6 +997,10 @@ const {{
   findUtilityFunctionsInMarkdown,
   annotateUtilityFunctionsInHtml,
   extractGuideTableOfContents,
+  buildUtilityAnnotationDataAttrs,
+  buildGuideDataAttrs,
+  buildGlossaryTermDataAttrs,
+  resolveUtilityAnnotationFromDataset,
 }} = await import("{js_root}/domains/guides/guides-domain.js");
 const {{
   createGuidesController,
@@ -1177,8 +1181,30 @@ assert.ok(clickPawlFn.short_summary.includes("Tangential J-loop"));
 const guide5 = findGuideBySlug("05-compliant-mechanisms-rotary-dials-and-sliders");
 assert.ok(findUtilityFunctionsInMarkdown(guide5.markdown).some((f) => f.id === "st_click_pawl_2d"));
 assert.ok(extractGuideTableOfContents(guide5.markdown).length >= 5);
-const annotatedHtml = annotateUtilityFunctionsInHtml("<p>Use <code>st_click_pawl_2d(12, 2.0)</code> and <pre><code>st_click_pawl_2d()</code></pre></p>");
+const annotatedHtml = annotateUtilityFunctionsInHtml("<h2>1. Click Pawl</h2><p>Use <code>st_click_pawl_2d(12, 2.0)</code> and <pre><code>st_click_pawl_2d()</code></pre></p>");
+assert.ok(annotatedHtml.includes('data-component="utility-annotation"'));
 assert.ok(annotatedHtml.includes('data-fn-id="st_click_pawl_2d"'));
+assert.ok(annotatedHtml.includes('data-fn-eli5='));
+assert.ok(annotatedHtml.includes('data-section-id="sec-1-click-pawl"'));
+assert.ok(buildGuideDataAttrs(guide5).includes('data-component="blog-guide"'));
+assert.ok(buildGlossaryTermDataAttrs(GLOSSARY_TERMS[0]).includes('data-component="glossary-term"'));
+assert.ok(buildUtilityAnnotationDataAttrs(clickPawlFn).includes('data-fn-signature='));
+// Forward-looking custom inline data-fn-* element resolution without registry modification:
+const customResolved = resolveUtilityAnnotationFromDataset({{
+  dataset: {{
+    fnId: "future_custom_cutter",
+    fnName: "future_custom_cutter",
+    fnKind: "Future Custom Module",
+    fnLibrary: "lib/future_std.scad",
+    fnSignature: "module future_custom_cutter(d = 10)",
+    fnSummary: "Custom future cutter module",
+    fnEli5: "Punches a custom future hole!",
+    fnModels: "st01,er01",
+  }},
+}});
+assert.equal(customResolved.id, "future_custom_cutter");
+assert.equal(customResolved.eli5, "Punches a custom future hole!");
+assert.deepEqual(customResolved.example_models, ["st01", "er01"]);
 assert.ok(buildGuideSeoMetadata(guide5).canonicalUrl.endsWith("guides/05-compliant-mechanisms-rotary-dials-and-sliders.html"));
 
 // 4. Viewport Domain
@@ -1610,10 +1636,17 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             guides_json = json.loads((built_site / "data" / "guides.json").read_text(encoding="utf-8"))
             self.assertEqual(guides_json["total_guides"], 8)
             self.assertTrue((built_site / "guides" / "index.html").exists())
+            index_html_text = (built_site / "guides" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('data-page-kind="guides-hub"', index_html_text)
+            self.assertIn('data-component="guide-card"', index_html_text)
+            self.assertIn('data-component="glossary-card"', index_html_text)
             for g in BLOG_GUIDE_SPECS:
                 guide_html_path = built_site / "guides" / f"{g['slug']}.html"
                 self.assertTrue(guide_html_path.exists())
                 html_text = guide_html_path.read_text(encoding="utf-8")
+                self.assertIn('data-page-kind="guide-article"', html_text)
+                self.assertIn(f'data-guide-slug="{g["slug"]}"', html_text)
+                self.assertIn('data-component="blog-guide-article"', html_text)
                 self.assertIn('id="themeToggleBtn"', html_text)
                 self.assertIn('id="fnHelperPopover"', html_text)
                 self.assertIn('id="utilityFnDialog"', html_text)

@@ -197,6 +197,134 @@ export function extractGuideTableOfContents(markdownText) {
   return toc;
 }
 
+export function escapeAttr(val) {
+  return String(val ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+export function buildUtilityAnnotationDataAttrs(fn) {
+  if (!fn) return "";
+  const modelsStr = Array.isArray(fn.example_models) ? fn.example_models.join(",") : "";
+  return [
+    `data-component="utility-annotation"`,
+    `data-fn-id="${escapeAttr(fn.id)}"`,
+    `data-fn-name="${escapeAttr(fn.name || fn.id)}"`,
+    `data-fn-kind="${escapeAttr(fn.kind || "OpenSCAD Utility")}"`,
+    `data-fn-library="${escapeAttr(fn.library || "")}"`,
+    `data-fn-prefix="${escapeAttr(fn.prefix_meaning || "")}"`,
+    `data-fn-signature="${escapeAttr(fn.signature || "")}"`,
+    `data-fn-summary="${escapeAttr(fn.short_summary || "")}"`,
+    `data-fn-eli5="${escapeAttr(fn.eli5 || "")}"`,
+    modelsStr ? `data-fn-models="${escapeAttr(modelsStr)}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function buildGuideDataAttrs(guide) {
+  if (!guide) return "";
+  const modelsStr = Array.isArray(guide.example_models)
+    ? guide.example_models.join(",")
+    : Array.isArray(guide.exampleModels)
+      ? guide.exampleModels.map((m) => (typeof m === "string" ? m : m.id)).join(",")
+      : "";
+  const termsStr = Array.isArray(guide.glossary_ids)
+    ? guide.glossary_ids.join(",")
+    : Array.isArray(guide.glossaryTerms)
+      ? guide.glossaryTerms.join(",")
+      : "";
+  return [
+    `data-component="blog-guide"`,
+    `data-guide-slug="${escapeAttr(guide.slug)}"`,
+    `data-guide-number="${escapeAttr(guide.number ?? guide.order ?? "")}"`,
+    `data-guide-track="${escapeAttr(guide.track_id ?? guide.track ?? "")}"`,
+    `data-guide-level="${escapeAttr(guide.level ?? guide.trackLabel ?? "")}"`,
+    `data-guide-reading-minutes="${escapeAttr(guide.reading_minutes ?? guide.readingTimeMin ?? 8)}"`,
+    guide.doc_path || guide.source_path
+      ? `data-guide-doc-path="${escapeAttr(guide.doc_path || guide.source_path)}"`
+      : "",
+    modelsStr ? `data-guide-models="${escapeAttr(modelsStr)}"` : "",
+    termsStr ? `data-guide-terms="${escapeAttr(termsStr)}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function buildGlossaryTermDataAttrs(term) {
+  if (!term) return "";
+  const modelsStr = Array.isArray(term.example_models)
+    ? term.example_models.join(",")
+    : Array.isArray(term.exampleModels)
+      ? term.exampleModels.join(",")
+      : "";
+  return [
+    `data-component="glossary-term"`,
+    `data-term-id="${escapeAttr(term.id)}"`,
+    `data-term-name="${escapeAttr(term.term || term.id)}"`,
+    `data-term-category="${escapeAttr(term.category || "")}"`,
+    `data-term-level="${escapeAttr(term.level || term.categoryLabel || "")}"`,
+    `data-term-short="${escapeAttr(term.short_def || term.shortDef || "")}"`,
+    `data-term-eli5="${escapeAttr(term.eli5 || "")}"`,
+    term.scad_primitive || term.openscadHint
+      ? `data-term-scad="${escapeAttr(term.scad_primitive || term.openscadHint)}"`
+      : "",
+    modelsStr ? `data-term-models="${escapeAttr(modelsStr)}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function resolveUtilityAnnotationFromDataset(
+  fnIdOrEl,
+  functions = UTILITY_FUNCTION_ANNOTATIONS
+) {
+  if (!fnIdOrEl) return null;
+  if (typeof fnIdOrEl === "string") {
+    return findUtilityFunctionByName(fnIdOrEl, functions);
+  }
+  const ds = fnIdOrEl.dataset || fnIdOrEl;
+  const getAttr = (camel, kebab) =>
+    ds?.[camel] ||
+    (typeof fnIdOrEl.getAttribute === "function" ? fnIdOrEl.getAttribute(kebab) : "") ||
+    "";
+
+  const fnId = getAttr("fnId", "data-fn-id") || getAttr("fnName", "data-fn-name");
+  const base = fnId ? findUtilityFunctionByName(fnId, functions) : null;
+  const modelsRaw = getAttr("fnModels", "data-fn-models");
+  const parsedModels = modelsRaw
+    ? modelsRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : base?.example_models || [];
+
+  if (!base && !fnId) return null;
+
+  return {
+    ...(base || {}),
+    id: fnId || base?.id || "",
+    name: getAttr("fnName", "data-fn-name") || base?.name || fnId,
+    kind: getAttr("fnKind", "data-fn-kind") || base?.kind || "OpenSCAD Utility",
+    library: getAttr("fnLibrary", "data-fn-library") || base?.library || "lib/fdm_std.scad",
+    prefix_meaning:
+      getAttr("fnPrefix", "data-fn-prefix") || base?.prefix_meaning || "",
+    signature:
+      getAttr("fnSignature", "data-fn-signature") || base?.signature || `${fnId}()`,
+    short_summary:
+      getAttr("fnSummary", "data-fn-summary") || base?.short_summary || "",
+    eli5: getAttr("fnEli5", "data-fn-eli5") || base?.eli5 || "",
+    detailed_explanation:
+      getAttr("fnDetail", "data-fn-detail") ||
+      base?.detailed_explanation ||
+      getAttr("fnSummary", "data-fn-summary") ||
+      "",
+    code_example:
+      getAttr("fnCode", "data-fn-code") || base?.code_example || "",
+    parameters: base?.parameters || [],
+    example_models: parsedModels,
+  };
+}
+
 export function annotateUtilityFunctionsInHtml(
   htmlString,
   functions = UTILITY_FUNCTION_ANNOTATIONS
@@ -212,14 +340,14 @@ export function annotateUtilityFunctionsInHtml(
     return token;
   });
 
-  // Also add deterministic anchor IDs to <h2> and <h3> headings for TOC navigation & SEO
+  // Add deterministic anchor IDs and declarative data-section-* attributes to <h2> and <h3> headings
   const withHeadings = masked.replace(
-    /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
-    (full, tag, attrs, inner) => {
+    /<(h([23]))([^>]*)>([\s\S]*?)<\/\1>/gi,
+    (full, tag, levelNum, attrs, inner) => {
       if (/\bid\s*=/.test(attrs)) return full;
       const plain = inner.replace(/<[^>]+>/g, "").trim();
       const id = slugifyHeading(plain);
-      return `<${tag}${attrs} id="${id}">${inner}</${tag}>`;
+      return `<${tag}${attrs} id="${id}" data-section-id="${id}" data-section-level="${levelNum}" data-section-title="${escapeAttr(plain)}">${inner}</${tag}>`;
     }
   );
 
@@ -228,13 +356,14 @@ export function annotateUtilityFunctionsInHtml(
     (full, attrs, codeInner) => {
       const fn = findUtilityFunctionByName(codeInner, functions);
       if (!fn) return full;
-      const safeId = fn.id.replace(/"/g, "&quot;");
-      const safeLib = String(fn.library || "").replace(/"/g, "&quot;");
-      const safeSum = String(fn.short_summary || "").replace(/"/g, "&quot;");
-      const safeEli5 = String(fn.eli5 || "").replace(/"/g, "&quot;");
+      const dataAttrs = buildUtilityAnnotationDataAttrs(fn);
+      const safeId = escapeAttr(fn.id);
+      const safeLib = escapeAttr(fn.library || "");
+      const safeSum = escapeAttr(fn.short_summary || "");
+      const safeEli5 = escapeAttr(fn.eli5 || "");
       return (
         `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" ` +
-        `data-fn-id="${safeId}" title="${safeId} (${safeLib}): ${safeSum}${safeEli5 ? ` | ELI5: ${safeEli5}` : ""} — Click or press Enter for full utility reference">` +
+        `${dataAttrs} title="${safeId} (${safeLib}): ${safeSum}${safeEli5 ? ` | ELI5: ${safeEli5}` : ""} — Click or press Enter for full utility reference">` +
         `<code${attrs}>${codeInner}</code>` +
         `<span class="fn-annotation-badge" aria-hidden="true">𝑓(x)</span>` +
         `</span>`

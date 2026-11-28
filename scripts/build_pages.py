@@ -1890,7 +1890,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         raw_guide_md_json = json.dumps(g.get("markdown", "")).replace("</", "<\\/")
 
         guide_page_html = f"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1919,8 +1919,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 {json.dumps(guide_json_ld, indent=2)}
     </script>
   </head>
-  <body data-theme="dark">
-    <header class="topbar">
+  <body data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}" data-guide-reading-minutes="{g.get('readingTimeMin', 8)}">
+    <header class="topbar" data-component="topbar">
       <div class="brand-row">
         <a class="brand" href="../" style="text-decoration:none;color:inherit">
           <div>
@@ -1958,7 +1958,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
           <span class="muted-small">Glossary Terms:</span> {glossary_links_html}
         </div>
       </section>
-      <article id="staticGuideArticle" class="card markdown-body guide-article-body" itemscope itemtype="https://schema.org/TechArticle">
+      <article id="staticGuideArticle" class="card markdown-body guide-article-body" data-component="blog-guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}" data-guide-reading-minutes="{g.get('readingTimeMin', 8)}" data-guide-doc-path="{_esc(g.get('source_path', ''))}" itemscope itemtype="https://schema.org/TechArticle">
         {_render_markdown_to_html(g.get("markdown", ""))}
       </article>
       <script id="rawStaticGuideMd" type="application/json">{raw_guide_md_json}</script>
@@ -1993,9 +1993,10 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       import {{
         UTILITY_FUNCTION_ANNOTATIONS,
         annotateUtilityFunctionsInHtml,
+        buildUtilityAnnotationDataAttrs,
         extractGuideTableOfContents,
-        findUtilityFunctionByName,
         findUtilityFunctionsInMarkdown,
+        resolveUtilityAnnotationFromDataset,
       }} from "../js/domains/guides/guides-domain.js";
 
       applyTheme(resolveInitialTheme(), document);
@@ -2029,7 +2030,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         const usedFns = findUtilityFunctionsInMarkdown(rawMd, UTILITY_FUNCTION_ANNOTATIONS);
         if (usedFns.length) {{
           fnsBarEl.innerHTML = '<span class="muted-small">𝑓(x) Utility Functions in This Guide (hover/Tab for helper, click/Enter for modal):</span>' +
-            usedFns.map((fn) => `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" data-fn-id="${{escapeHtml(fn.id)}}"><code>${{escapeHtml(fn.name)}}</code><span class="fn-annotation-badge">𝑓(x)</span></span>`).join("");
+            usedFns.map((fn) => `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" ${{buildUtilityAnnotationDataAttrs(fn)}}><code>${{escapeHtml(fn.name)}}</code><span class="fn-annotation-badge">𝑓(x)</span></span>`).join("");
         }}
       }}
       if (articleEl) {{
@@ -2040,11 +2041,14 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       const hidePop = () => {{
         if (hideTimer) clearTimeout(hideTimer);
         popEl?.classList.add("hidden");
+        popEl?.setAttribute("data-popover-state", "closed");
       }};
-      const openModal = (fnId) => {{
-        const fn = findUtilityFunctionByName(fnId, UTILITY_FUNCTION_ANNOTATIONS);
+      const openModal = (fnIdOrEl) => {{
+        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
         if (!fn || !dialogEl) return;
         hidePop();
+        dialogEl.setAttribute("data-active-fn-id", fn.id);
+        dialogEl.setAttribute("data-active-fn-library", fn.library || "");
         if (modalTitleEl) modalTitleEl.textContent = `𝑓(x) ${{fn.name}} — ${{fn.kind}}`;
         if (modalBodyEl) {{
           const paramsRows = (fn.parameters || []).map((p) => `<tr><td><code>${{escapeHtml(p.name)}}</code></td><td><code>${{escapeHtml(p.default_val)}}</code></td><td>${{escapeHtml(p.purpose)}}</td></tr>`).join("");
@@ -2066,10 +2070,13 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         }}
         if (!dialogEl.open) dialogEl.showModal?.();
       }};
-      const showPop = (fnId, anchor) => {{
-        const fn = findUtilityFunctionByName(fnId, UTILITY_FUNCTION_ANNOTATIONS);
+      const showPop = (fnIdOrEl, anchor) => {{
+        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
         if (!fn || !popEl) return;
         if (hideTimer) clearTimeout(hideTimer);
+        popEl.setAttribute("data-popover-state", "open");
+        popEl.setAttribute("data-active-fn-id", fn.id);
+        popEl.setAttribute("data-active-fn-library", fn.library || "");
         popEl.innerHTML = `
           <div class="fn-popover-header"><div><span class="designer-kicker">𝑓(x) ${{escapeHtml(fn.kind)}}</span><div class="fn-popover-title"><code>${{escapeHtml(fn.name)}}</code></div></div><span class="mono-tag">${{escapeHtml(fn.library)}}</span></div>
           <div class="fn-popover-prefix"><strong>Prefix:</strong> ${{escapeHtml(fn.prefix_meaning)}}</div>
@@ -2086,14 +2093,13 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       }};
 
       document.querySelectorAll(".fn-annotation-chip[data-fn-id]").forEach((chip) => {{
-        const fnId = chip.dataset.fnId;
-        chip.addEventListener("mouseenter", () => showPop(fnId, chip));
+        chip.addEventListener("mouseenter", () => showPop(chip, chip));
         chip.addEventListener("mouseleave", () => {{ hideTimer = setTimeout(hidePop, 180); }});
-        chip.addEventListener("focus", () => showPop(fnId, chip));
+        chip.addEventListener("focus", () => showPop(chip, chip));
         chip.addEventListener("blur", () => {{ hideTimer = setTimeout(hidePop, 180); }});
-        chip.addEventListener("click", (e) => {{ e.preventDefault(); openModal(fnId); }});
+        chip.addEventListener("click", (e) => {{ e.preventDefault(); openModal(chip); }});
         chip.addEventListener("keydown", (e) => {{
-          if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); openModal(fnId); }}
+          if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); openModal(chip); }}
           else if (e.key === "Escape") hidePop();
         }});
       }});
@@ -2107,22 +2113,22 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 """
         (guides_dir / f"{slug}.html").write_text(guide_page_html, encoding="utf-8")
 
-    # 2. Write guides/index.html containing all 7 guide cards and the complete DefinedTermSet glossary directory
+    # 2. Write guides/index.html containing all 8 guide cards and the complete DefinedTermSet glossary directory
     guide_cards_html = "\n".join(
-        f'<div class="card" style="display:flex;flex-direction:column;gap:0.45rem">'
+        f'<div class="card" data-component="guide-card" data-guide-slug="{_esc(g["slug"])}" data-guide-order="{g["order"]}" data-guide-track="{_esc(g["track"])}" data-guide-reading-minutes="{g["readingTimeMin"]}" data-guide-terms="{_esc(",".join(g.get("glossaryTerms", [])))}" style="display:flex;flex-direction:column;gap:0.45rem">'
         f'<div class="designer-badge-row"><span class="designer-kicker">{_esc(g["trackLabel"])}</span>'
         f'<span class="mono-tag">Guide {g["order"]} · {g["readingTimeMin"]} min read</span></div>'
         f'<h3 style="margin:0"><a href="./{_esc(g["slug"])}.html" style="color:#f8fafc;text-decoration:none">{_esc(g["title"])}</a></h3>'
         f'<p class="muted-small" style="margin:0">{_esc(g["summary"])}</p>'
         f'<div style="margin-top:0.35rem;display:flex;gap:0.5rem;flex-wrap:wrap">'
-        f'<a class="btn btn-primary" href="./{_esc(g["slug"])}.html">Read Standalone Guide {g["order"]} →</a>'
+        f'<a class="btn btn-primary" href="./{_esc(g["slug"])}.html" data-guide-link="{_esc(g["slug"])}">Read Standalone Guide {g["order"]} →</a>'
         f'<a class="btn btn-secondary" href="#guide={_esc(g["slug"])}" data-select-guide="{_esc(g["slug"])}">Open in Interactive Reader Above</a>'
         f'</div></div>'
         for g in guides
     )
 
     glossary_rows_html = "\n".join(
-        f'<div class="card" id="term-{_esc(t["id"])}" style="display:flex;flex-direction:column;gap:0.35rem">'
+        f'<div class="card" id="term-{_esc(t["id"])}" data-component="glossary-card" data-term-id="{_esc(t["id"])}" data-term-category="{_esc(t["category"])}" data-term-short="{_esc(t["shortDef"])}" data-term-eli5="{_esc(t.get("eli5", ""))}" data-term-scad="{_esc(t.get("openscadHint", ""))}" style="display:flex;flex-direction:column;gap:0.35rem">'
         f'<div class="designer-badge-row"><span class="designer-kicker">{_esc(t["categoryLabel"])}</span>'
         f'<code class="mono-tag">{_esc(t["id"])}</code></div>'
         f'<h3 style="margin:0;font-size:1rem">{_esc(t["term"])}</h3>'
@@ -2174,7 +2180,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     }
 
     guides_index_html = f"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-page-kind="guides-hub">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -2200,8 +2206,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 {json.dumps(index_json_ld, indent=2)}
     </script>
   </head>
-  <body data-theme="dark">
-    <header class="topbar">
+  <body data-theme="dark" data-page-kind="guides-hub">
+    <header class="topbar" data-component="topbar">
       <div class="brand-row">
         <a class="brand" href="../" style="text-decoration:none;color:inherit">
           <div>

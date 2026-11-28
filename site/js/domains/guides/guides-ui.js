@@ -14,6 +14,9 @@ import {
   GLOSSARY_TERMS,
   UTILITY_FUNCTION_ANNOTATIONS,
   annotateUtilityFunctionsInHtml,
+  buildGlossaryTermDataAttrs,
+  buildGuideDataAttrs,
+  buildUtilityAnnotationDataAttrs,
   computeReadingProgress,
   extractGuideTableOfContents,
   filterGlossaryTerms,
@@ -23,6 +26,7 @@ import {
   findUtilityFunctionByName,
   findUtilityFunctionsInMarkdown,
   groupGuidesByTrack,
+  resolveUtilityAnnotationFromDataset,
 } from "./guides-domain.js";
 
 const STORAGE_KEY_READ_GUIDES = "3d_prints_read_guides_v1";
@@ -80,7 +84,7 @@ export function createGuidesController({
     dom.guidesTrackList.innerHTML = tracks
       .map(
         (track) => `
-        <div class="guide-track-group">
+        <div class="guide-track-group" data-component="guide-track" data-track-id="${escapeHtml(track.id)}" data-track-badge="${escapeHtml(track.badge)}">
           <div class="guide-track-header">
             <span class="guide-track-title">${escapeHtml(track.label)}</span>
             <span class="badge">${escapeHtml(track.badge)}</span>
@@ -95,7 +99,9 @@ export function createGuidesController({
                   <button
                     type="button"
                     class="guide-nav-card ${isActive ? "active" : ""} ${isRead ? "is-read" : ""}"
-                    data-guide-slug="${escapeHtml(g.slug)}"
+                    ${buildGuideDataAttrs(g)}
+                    data-guide-active="${String(isActive)}"
+                    data-guide-read="${String(isRead)}"
                   >
                     <div class="guide-nav-top">
                       <span class="guide-num-pill">Guide #${g.number}</span>
@@ -143,8 +149,17 @@ export function createGuidesController({
     }
     if (dom.guideStandaloneLink) {
       dom.guideStandaloneLink.href = `./guides/${guide.slug}.html`;
+      dom.guideStandaloneLink.setAttribute?.("data-guide-slug", guide.slug);
       dom.guideStandaloneLink.title = `Open standalone SEO blog page: guides/${guide.slug}.html`;
     }
+
+    dom.guideArticleBody.setAttribute?.("data-component", "blog-guide-article");
+    dom.guideArticleBody.setAttribute?.("data-guide-slug", guide.slug);
+    dom.guideArticleBody.setAttribute?.("data-guide-number", String(guide.number));
+    dom.guideArticleBody.setAttribute?.("data-guide-track", guide.track_id || "");
+    dom.guideArticleBody.setAttribute?.("data-guide-level", guide.level || "");
+    dom.guideArticleBody.setAttribute?.("data-guide-reading-minutes", String(guide.reading_minutes || 8));
+    dom.guideArticleBody.setAttribute?.("data-guide-doc-path", guide.doc_path || "");
 
     // Render linked example models bar so starters can jump straight to the 3D CAD viewer
     if (dom.guideExampleModelsBar) {
@@ -192,6 +207,7 @@ export function createGuidesController({
                 type="button"
                 class="preset-chip guide-term-chip ${t.id === selectedGlossaryId ? "active" : ""}"
                 data-lookup-term="${escapeHtml(t.id)}"
+                ${buildGlossaryTermDataAttrs(t)}
               >
                 📖 ${escapeHtml(t.term)}
               </button>
@@ -245,7 +261,7 @@ export function createGuidesController({
                 tabindex="0"
                 role="button"
                 aria-haspopup="dialog"
-                data-fn-id="${escapeHtml(fn.id)}"
+                ${buildUtilityAnnotationDataAttrs(fn)}
                 title="${escapeHtml(fn.name)} (${escapeHtml(fn.library)}): ${escapeHtml(fn.short_summary)}"
               >
                 <code>${escapeHtml(fn.name)}</code>
@@ -299,13 +315,17 @@ export function createGuidesController({
     if (!dom.fnHelperPopover) return;
     dom.fnHelperPopover.classList.add("hidden");
     dom.fnHelperPopover.setAttribute?.("aria-hidden", "true");
+    dom.fnHelperPopover.setAttribute?.("data-popover-state", "closed");
   }
 
-  function showUtilityPopover(fnId, anchorEl) {
-    const fn = findUtilityFunctionByName(fnId, UTILITY_FUNCTION_ANNOTATIONS);
+  function showUtilityPopover(fnIdOrEl, anchorEl) {
+    const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
     if (!fn || !dom.fnHelperPopover) return;
     clearPopoverHideTimer();
     activePopoverFnId = fn.id;
+    dom.fnHelperPopover.setAttribute?.("data-popover-state", "open");
+    dom.fnHelperPopover.setAttribute?.("data-active-fn-id", fn.id);
+    dom.fnHelperPopover.setAttribute?.("data-active-fn-library", fn.library || "");
 
     dom.fnHelperPopover.innerHTML = `
       <div class="fn-popover-header">
@@ -356,10 +376,12 @@ export function createGuidesController({
     }
   }
 
-  function openUtilityFunctionModal(fnId) {
-    const fn = findUtilityFunctionByName(fnId, UTILITY_FUNCTION_ANNOTATIONS);
+  function openUtilityFunctionModal(fnIdOrEl) {
+    const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
     if (!fn || !dom.utilityFnDialog) return;
     hideUtilityPopover();
+    dom.utilityFnDialog.setAttribute?.("data-active-fn-id", fn.id);
+    dom.utilityFnDialog.setAttribute?.("data-active-fn-library", fn.library || "");
 
     if (dom.utilityFnModalTitle) {
       dom.utilityFnModalTitle.textContent = `𝑓(x) ${fn.name} — ${fn.kind}`;
@@ -481,13 +503,13 @@ export function createGuidesController({
       if (!fnId) continue;
 
       chip.addEventListener("mouseenter", () => {
-        showUtilityPopover(fnId, chip);
+        showUtilityPopover(chip, chip);
       });
       chip.addEventListener("mouseleave", () => {
         scheduleHideUtilityPopover(200);
       });
       chip.addEventListener("focus", () => {
-        showUtilityPopover(fnId, chip);
+        showUtilityPopover(chip, chip);
       });
       chip.addEventListener("blur", () => {
         scheduleHideUtilityPopover(180);
@@ -495,13 +517,13 @@ export function createGuidesController({
       chip.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation?.();
-        openUtilityFunctionModal(fnId);
+        openUtilityFunctionModal(chip);
       });
       chip.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           e.stopPropagation?.();
-          openUtilityFunctionModal(fnId);
+          openUtilityFunctionModal(chip);
         } else if (e.key === "Escape") {
           hideUtilityPopover();
         }
@@ -537,6 +559,11 @@ export function createGuidesController({
     const catLabel =
       GLOSSARY_CATEGORIES.find((c) => c.id === termObj.category)?.label || termObj.category;
     const examples = termObj.example_models || [];
+
+    dom.glossaryDetailCard.setAttribute?.("data-component", "glossary-inspector");
+    dom.glossaryDetailCard.setAttribute?.("data-term-id", termObj.id);
+    dom.glossaryDetailCard.setAttribute?.("data-term-category", termObj.category || "");
+    dom.glossaryDetailCard.setAttribute?.("data-term-level", termObj.level || "");
 
     dom.glossaryDetailCard.innerHTML = `
       <div class="glossary-detail-header">
@@ -628,7 +655,8 @@ export function createGuidesController({
           <button
             type="button"
             class="glossary-item-card ${isSel ? "active" : ""}"
-            data-term-id="${escapeHtml(t.id)}"
+            ${buildGlossaryTermDataAttrs(t)}
+            data-term-selected="${String(isSel)}"
           >
             <div class="glossary-item-top">
               <strong>${escapeHtml(t.term)}</strong>

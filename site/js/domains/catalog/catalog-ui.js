@@ -760,6 +760,8 @@ export function createCatalogController({
     store.setState({ activeTab: tabId });
     const isGuidesMode = tabId === "guides";
     document.body?.classList?.toggle?.("guides-mode-active", isGuidesMode);
+    document.body?.setAttribute?.("data-active-tab", tabId);
+    document.documentElement?.setAttribute?.("data-active-tab", tabId);
     if (dom.openGuidesJumpBtn) {
       dom.openGuidesJumpBtn.classList?.toggle?.("btn-primary", isGuidesMode);
       dom.openGuidesJumpBtn.classList?.toggle?.("btn-secondary", !isGuidesMode);
