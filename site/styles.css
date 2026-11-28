@@ -2096,3 +2096,231 @@ body {
   }
 }
 
+/* ============================================================================
+   Multi-Dimensional Catalog Filters, Rich Metadata Badges & Keyboard UX
+   ============================================================================ */
+
+.catalog-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+  margin-top: 0.55rem;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.filter-field-wide {
+  grid-column: 1 / -1;
+}
+
+.filter-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.filter-select {
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.34rem 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.filter-select:hover {
+  border-color: var(--border-bright);
+}
+
+.active-filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.48rem;
+  padding: 0.32rem 0.55rem;
+  background: rgba(45, 212, 191, 0.09);
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  border-radius: 6px;
+}
+
+.empty-filter-state {
+  padding: 1.15rem 0.75rem;
+  text-align: center;
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.model-card-tags-sub {
+  margin-top: 0.26rem;
+}
+
+.pill-creator {
+  color: #cbd5e1;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
+.pill-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.pill-feature {
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.11);
+  color: var(--accent);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+
+.mini-color-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.model-meta-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.45rem 0 0.25rem;
+}
+
+.meta-filter-pill,
+.meta-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+.meta-filter-pill {
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.meta-filter-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+
+kbd,
+.kbd-hint {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.18rem 0.38rem;
+  border-radius: 4px;
+  background: #0b111c;
+  border: 1px solid var(--border-bright);
+  color: #e2e8f0;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.shortcuts-dialog {
+  max-width: min(94vw, 820px);
+  width: 100%;
+}
+
+.shortcuts-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+.shortcuts-section {
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+}
+
+.shortcuts-section h4 {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+}
+
+.shortcuts-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-main);
+}
+
+/* High-Contrast Keyboard Focus Rings (:focus-visible) */
+.btn:focus-visible,
+.cat-chip:focus-visible,
+.filter-select:focus-visible,
+.search-input:focus-visible,
+.model-card:focus-visible,
+.variant-pill:focus-visible,
+.mode-tab:focus-visible,
+.cam-btn:focus-visible,
+.swatch:focus-visible,
+.meta-filter-pill:focus-visible,
+.share-pill:focus-visible,
+.png-thumb-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+

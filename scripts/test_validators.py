@@ -944,8 +944,12 @@ const {{ renderMarkdownToHtml }} = await import("{js_root}/core/markdown.js");
 const {{
   getCatalogCollections,
   getModelCategory,
+  deriveModelFacets,
+  extractCatalogFilterOptions,
   filterCatalogModels,
   findAdjacentModel,
+  buildModelCardMeta,
+  buildActiveModelMetaPills,
   buildSocialShareSpecs,
   buildVariantDownloadSpecs,
   buildDfmMetricBoxes,
@@ -1027,6 +1031,51 @@ assert.equal(filterCatalogModels(models, {{ query: "univrsal trnslator" }})[0].i
 assert.equal(filterCatalogModels(models, {{ query: "lcars wal frme" }})[0].id, "er01");
 assert.equal(filterCatalogModels(models, {{ query: "utpd" }})[0].id, "st07");
 assert.equal(findAdjacentModel(models, "ambigram", -1).id, "rf11");
+
+// Multi-facet filtering (category, createdBy, mechanism, utility, sortBy) & rich metadata pills
+const facetedModels = [
+  {{
+    id: "gt17_dualsense",
+    title: "PS5 DualSense Controller Dock",
+    description: "PS5 controller stand with rotary dial",
+    source_path: "models/gta6_equipment/gt17_dualsense.scad",
+    scad_code: "st_rotary_axle_post(6.2, 4.4, 6.4, 6.0); st_mag_pocket_bottom(8.28, 3.2); st_breakaway_sprue([0,0],[10,0]);",
+    created_by: "sabith + Copilot",
+    creators: ["sabith", "Copilot"],
+    color_count: 5,
+    updated_timestamp: 200,
+    variants: [{{ id: "default", label: "Default", metrics: {{ size_mm: [146, 86, 51], volume_cm3: 42.1, tris: 4686 }} }}],
+  }},
+  {{
+    id: "er23_macro",
+    title: "Cherry MX Macro Console",
+    description: "6-key macro pad with WLED",
+    source_path: "models/engineering_room_decor/er23_macro.scad",
+    scad_code: "er_cherry_mx_socket(); er_led_strip_channel();",
+    created_by: "sabith",
+    creators: ["sabith"],
+    color_count: 4,
+    updated_timestamp: 100,
+    variants: [{{ id: "default", label: "Default", metrics: {{ size_mm: [80, 60, 20], volume_cm3: 18.0, tris: 2100 }} }}],
+  }},
+];
+const gtFacets = deriveModelFacets(facetedModels[0]);
+assert.equal(gtFacets.category, "gta6");
+assert.equal(gtFacets.createdBy, "sabith + Copilot");
+assert.ok(gtFacets.mechanisms.includes("rotary"));
+assert.ok(gtFacets.mechanisms.includes("magnetic"));
+assert.ok(gtFacets.utilities.includes("ps5_gaming"));
+const filterOpts = extractCatalogFilterOptions(facetedModels);
+assert.ok(filterOpts.creators.some((c) => c.id === "sabith" && c.count === 2));
+assert.ok(filterOpts.creators.some((c) => c.id === "Copilot" && c.count === 1));
+assert.equal(filterCatalogModels(facetedModels, {{ createdBy: "Copilot" }}).length, 1);
+assert.equal(filterCatalogModels(facetedModels, {{ mechanism: "cherry_mx" }})[0].id, "er23_macro");
+assert.equal(filterCatalogModels(facetedModels, {{ utility: "ps5_gaming" }})[0].id, "gt17_dualsense");
+assert.equal(filterCatalogModels(facetedModels, {{ sortBy: "size_asc" }})[0].id, "er23_macro");
+assert.equal(filterCatalogModels(facetedModels, {{ sortBy: "colors_desc" }})[0].id, "gt17_dualsense");
+assert.equal(filterCatalogModels(facetedModels, {{ sortBy: "tris_desc" }})[0].id, "gt17_dualsense");
+assert.equal(buildModelCardMeta(facetedModels[0]).createdBy, "sabith + Copilot");
+assert.ok(buildActiveModelMetaPills(facetedModels[0]).some((p) => p.kind === "creator"));
 
 const shareSpecs = buildSocialShareSpecs(models[0]);
 assert.equal(shareSpecs.shareUrl, "https://productionnotes.dev/3d-prints/models/ambigram.html");
