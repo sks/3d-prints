@@ -16,7 +16,13 @@ card_inner_l = 86.8; // [60:2:122]
 // Card stack capacity height in mm (5.2 mm holds ~5 cards)
 card_stack_h = 5.4; // [3.2:0.5:8.6]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st06_communicator_flip_wallet() {
+
     wall = 3.6;
     w = card_inner_w + wall * 2;
     l = card_inner_l + wall * 2;
@@ -25,6 +31,8 @@ module st06_communicator_flip_wallet() {
     grille_cx = w + 10.0;
     hinge_mid = grille_cx * 0.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Matte Obsidian Communicator Card Tray with 45-Deg Card Retaining Rails & Cantilever Spring
         difference() {
@@ -115,6 +123,21 @@ module st06_communicator_flip_wallet() {
                 linear_extrude(height = 0.6)
                     square([15.0, 36.0], center = true);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 133.8,
+            d = 94.0,
+            h = 1.3,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -31.0, 56.0, 26.0], [-20.5, 0.0, 17.0, 84.0], [20.0, 0.0, 16.0, 88.0], [0.0, 37.5, 52.0, 15.0], [0.0, -31.5, 52.0, 27.0], [20.5, 0.0, 17.0, 34.0], [19.5, 33.0, 19.0, 18.0], [0.0, -30.5, 58.0, 23.0], [-19.0, 34.0, 18.0, 20.0], [-17.0, -30.0, 22.0, 28.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st06_communicator_flip_wallet();

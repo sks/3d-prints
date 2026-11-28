@@ -14,9 +14,17 @@ trivet_d = 136.0; // [96:2:190]
 // Total trivet thickness in mm
 trivet_h = 10.0; // [6.0:0.5:16.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st37_klingon_trefoil_pot_trivet() {
+
     r_out = trivet_d * 0.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Matte Obsidian Outer Defense Ring & 3 Radial Support Spokes on Z=0
@@ -63,6 +71,21 @@ module st37_klingon_trefoil_pot_trivet() {
                 translate([11.5, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 136.0,
+            d = 136.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -30.0, 4.0, 70.0], [0.0, 3.0, 38.0, 4.0], [-63.0, 0.0, 4.0, 20.0], [63.0, 0.0, 4.0, 20.0], [0.0, 63.0, 20.0, 4.0], [0.0, -14.5, 20.0, 5.0], [-12.5, 6.5, 11.0, 11.0], [12.5, 6.5, 11.0, 11.0], [-53.5, 31.0, 5.0, 6.0], [53.5, 31.0, 5.0, 6.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st37_klingon_trefoil_pot_trivet();

@@ -18,13 +18,21 @@ coaster_h = 12.0; // [9:1:18]
 // Number of rotary score-counter click stops
 click_stops = 18; // [12:2:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt24_duffel_loot_game_room_drink_coaster() {
+
     base_h = 6.2;
     coaster_r = coaster_d * 0.5;
     dial_pos = [-coaster_r - 16.0, 0.0];
     dial_r = 18.0;
     rotor_cx = coaster_r + dial_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Gaming Drink Coaster, Anti-Condensation Cash-Brick Grid & 18-Tooth Score Counter Turret
         difference() {
@@ -111,6 +119,21 @@ module gt24_duffel_loot_game_room_drink_coaster() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([coaster_r - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 184.0,
+            d = 104.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 34.0, 92.0], [0.0, -19.5, 76.0, 25.0], [0.0, 19.5, 76.0, 25.0], [-46.0, 0.0, 30.0, 28.0], [38.0, 0.0, 14.0, 42.0], [-80.0, 0.0, 10.0, 28.0], [-68.0, -12.5, 26.0, 11.0], [-68.0, 12.5, 26.0, 11.0], [0.0, -24.0, 56.0, 34.0], [0.0, 24.0, 56.0, 34.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt24_duffel_loot_game_room_drink_coaster();

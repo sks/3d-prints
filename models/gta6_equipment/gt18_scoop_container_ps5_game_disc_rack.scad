@@ -18,7 +18,13 @@ rack_depth = 92.0; // [76:2:126]
 // Divider wall height in mm
 rack_h = 38.0; // [28:2:56]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt18_scoop_container_ps5_game_disc_rack() {
+
     base_h = 6.2;
     pitch_x = disc_slot_w + 4.4;
     rack_w = pitch_x * 6 + 10.0;
@@ -26,6 +32,8 @@ module gt18_scoop_container_ps5_game_disc_rack() {
     dial_r = 18.0;
     rotor_pos = [rack_w * 0.5 + dial_r + 8.0, 0.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Port VC SCOOP Container 6-Bay PS5 Game Case Rack & 16-Tooth Cut-Off Saw Ratchet Deck
         difference() {
@@ -115,6 +123,21 @@ module gt18_scoop_container_ps5_game_disc_rack() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([rack_w * 0.5 - 1.5, 0], [rotor_pos[0] - dial_r + 1.5, rotor_pos[1]], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 171.6,
+            d = 150.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 62.0, 88.0], [0.0, -24.5, 120.0, 35.0], [0.0, 24.5, 120.0, 35.0], [0.0, -14.5, 32.0, 117.0], [-53.0, 0.0, 16.0, 80.0], [53.0, 0.0, 16.0, 80.0], [0.0, -60.0, 38.0, 20.0], [0.0, -25.5, 108.0, 37.0], [0.0, 25.5, 108.0, 37.0], [0.0, -60.0, 40.0, 14.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt18_scoop_container_ps5_game_disc_rack();

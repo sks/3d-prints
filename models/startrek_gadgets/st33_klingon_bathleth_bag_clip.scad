@@ -16,7 +16,14 @@ seal_slot_len = 74.0; // [52:2:104]
 // Extruded clip thickness in mm
 clip_h = 10.0; // [6.0:0.5:16.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st33_klingon_bathleth_bag_clip() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Brushed Steel Crescent Bat'leth Blade Body
@@ -79,6 +86,21 @@ module st33_klingon_bathleth_bag_clip() {
             translate([mx, 3.5, 0])
                 st_mag_pocket_bottom(6.28, 2.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 118.0,
+            d = 50.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 4.0, 32.0, 6.0], [-39.5, -7.5, 25.0, 5.0], [0.0, 20.5, 16.0, 5.0], [-11.5, 10.0, 5.0, 18.0], [11.5, 10.0, 5.0, 18.0], [-43.5, -4.5, 9.0, 11.0], [32.5, 4.5, 9.0, 5.0], [51.0, -5.5, 8.0, 5.0], [-32.5, 5.0, 9.0, 4.0], [28.5, -7.0, 7.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st33_klingon_bathleth_bag_clip();

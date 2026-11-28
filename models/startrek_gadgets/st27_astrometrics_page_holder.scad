@@ -16,7 +16,14 @@ thumb_bore_d = 22.4; // [14.6:1.0:33.6]
 // Extruded thickness in mm
 holder_h = 8.0; // [4.8:0.5:12.8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st27_astrometrics_page_holder() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Sciences Blue Astrometrics Gull-Wing Page Spreader Body
@@ -65,6 +72,21 @@ module st27_astrometrics_page_holder() {
         translate([0, 14.0, 0])
             st_mag_pocket_bottom(6.28, 2.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 94.0,
+            d = 42.0,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_SCI_BLUE,
+            offset_xy = [0.0, 0.0],
+            zones = [[-16.0, 2.0, 6.0, 24.0], [16.0, 2.0, 6.0, 24.0], [-35.5, 9.5, 13.0, 7.0], [35.5, 9.5, 13.0, 7.0], [-30.5, 4.0, 9.0, 6.0], [30.5, 4.0, 9.0, 6.0], [-13.5, 12.0, 17.0, 4.0], [13.5, 12.0, 17.0, 4.0], [0.0, -17.0, 8.0, 4.0], [-19.5, -3.0, 13.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st27_astrometrics_page_holder();

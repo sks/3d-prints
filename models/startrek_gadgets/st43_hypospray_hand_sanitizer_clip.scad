@@ -16,9 +16,17 @@ holster_h = 56.0; // [40:2:78]
 // Carabiner loop bore diameter in mm
 carabiner_d = 6.5; // [3.9:0.5:10.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st43_hypospray_hand_sanitizer_clip() {
+
     outer_d = vial_bore_d + 7.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Brushed Silver Hypospray Cylindrical Chassis + Carabiner Fin
@@ -57,6 +65,21 @@ module st43_hypospray_hand_sanitizer_clip() {
 
         st_mag_pocket_bottom(6.28, 2.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 34.5,
+            d = 25.9,
+            h = 1.3,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[-8.5, 0.0, 7.0, 10.0], [7.0, 0.0, 4.0, 10.0], [0.0, -7.0, 10.0, 4.0], [0.0, 7.0, 10.0, 4.0], [0.0, -7.5, 4.0, 5.0], [7.5, 0.0, 5.0, 4.0], [0.0, 7.5, 4.0, 5.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st43_hypospray_hand_sanitizer_clip();

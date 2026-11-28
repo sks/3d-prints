@@ -19,9 +19,17 @@ wing_h = 104.0; // [80:4:150]
 // Arm width (mm)
 arm_w = 34.0;   // [26:2:48]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er22_lcars_monitor_corner_bezel_wing() {
+
     bar_h = arm_w * 0.78;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Structural L-Wing Chassis, Inner Monitor-Corner Registration Lip
@@ -131,6 +139,21 @@ module er22_lcars_monitor_corner_bezel_wing() {
         translate([10.0, wing_h / 2 - 7.0, 0])
             er_led_strip_channel(len = wing_w * 0.72, strip_w = 10.5, depth = 2.8);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 264.0,
+            d = 104.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-58.0, 0.0],
+            zones = [[0.0, 24.5, 28.0, 25.0], [11.0, -6.5, 6.0, 87.0], [114.0, 32.5, 32.0, 9.0], [16.0, 32.5, 60.0, 9.0], [-14.0, 0.0, 4.0, 58.0], [3.5, 30.0, 15.0, 36.0], [3.5, -41.0, 21.0, 10.0], [0.5, 27.5, 21.0, 31.0], [1.0, -38.5, 26.0, 5.0], [6.5, -42.5, 15.0, 13.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er22_lcars_monitor_corner_bezel_wing();

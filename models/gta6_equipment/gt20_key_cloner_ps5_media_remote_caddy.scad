@@ -21,7 +21,16 @@ remote_depth = 31.0; // [29.5:0.5:38.0]
 // Caddy wall height in mm
 caddy_h = 36.0; // [26:2:52]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module gt20_key_cloner_ps5_media_remote_caddy() {
+
+
     base_h = 6.2;
     caddy_w = ps5_remote_w + tv_remote_w + 18.0;
     caddy_d = 76.0;
@@ -31,6 +40,8 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
     zone_xs = [-24.0, 0.0, 24.0];
     zone_colors = [ST_WARP_CYAN, ST_LCARS_GOLD, ST_CMD_RED];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Dual Remote Caddy (PS5 Media Remote + TV Remote), Thumbstick Silos & Captive Input Slider Track
         difference() {
@@ -131,6 +142,21 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, caddy_d * 0.5 - 1.5], [0, shutter_y - 6.5], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 119.0,
+            d = 103.6,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -13.0, 108.0, 42.0], [0.0, 0.0, 50.0, 72.0], [0.0, 28.5, 104.0, 13.0], [-48.0, 0.0, 18.0, 58.0], [48.0, 0.0, 18.0, 58.0], [0.0, -14.0, 96.0, 44.0], [0.0, 29.0, 96.0, 14.0], [0.0, 27.5, 110.0, 11.0], [0.0, -12.0, 112.0, 40.0], [0.0, -13.0, 56.0, 46.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt20_key_cloner_ps5_media_remote_caddy();

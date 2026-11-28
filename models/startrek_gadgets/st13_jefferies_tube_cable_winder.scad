@@ -16,11 +16,19 @@ cable_throat = 4.6; // [2.8:0.5:7.4]
 // Number of ratchet click teeth on the winding hub
 ratchet_teeth = 12; // [6:1:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st13_jefferies_tube_cable_winder() {
+
     base_h = 5.8;
     wall_h = 13.0;
     spool_cx = winder_span + 10.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Octagonal Jefferies Tube Bulkhead Housing with Exposed Ratchet & Snap Axle
         difference() {
@@ -111,6 +119,21 @@ module st13_jefferies_tube_cable_winder() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([winder_span * 0.5 - 1.5, 0], [spool_cx - (winder_span - 11.0) * 0.5 + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 155.5,
+            d = 80.1,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -17.0, 50.0, 20.0], [0.0, 17.0, 50.0, 20.0], [-19.0, 0.0, 24.0, 32.0], [19.0, 0.0, 24.0, 32.0], [0.0, -20.0, 22.0, 26.0], [0.0, 20.0, 22.0, 26.0], [-21.0, 0.0, 28.0, 12.0], [21.0, 0.0, 28.0, 12.0], [-17.5, 0.0, 21.0, 46.0], [17.5, 0.0, 21.0, 46.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st13_jefferies_tube_cable_winder();

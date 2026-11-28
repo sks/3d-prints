@@ -19,7 +19,13 @@ hex_bit_af = 6.60; // [6.45:0.05:6.80]
 // Standard pen, marker & stylus barrel silo diameter in mm
 pen_bore_d = 13.5; // [11.0:0.5:15.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf09_toon_lab_raygun_dial_slider_fidget() {
+
     base_h = 6.4;
     dial_pos = [-16.0, 4.0];
     pen_pos = [-42.0, 6.0];
@@ -31,6 +37,8 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
     shutter_pos = [18.0, raygun_width * 0.5 + 17.0];
     freq_xs = [4.0, 14.0, 24.0, 34.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Secret-Lab Plasma Raygun Chassis, Pen Silo, Hex-Bit Emitter, S-Spring Trigger & Dual Tracks
         difference() {
@@ -190,6 +198,21 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
             st_breakaway_sprue([shutter_pos[0], 24.5], [shutter_pos[0], shutter_pos[1] - 4.0], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 120.0,
+            d = 86.6,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[4.0, 8.5, 78.0, 31.0], [-16.0, -0.5, 34.0, 49.0], [0.0, 18.0, 106.0, 8.0], [0.0, -3.0, 106.0, 6.0], [-53.0, 8.0, 8.0, 18.0], [-16.0, -9.0, 40.0, 26.0], [-16.0, -1.5, 24.0, 51.0], [27.0, -3.0, 38.0, 10.0], [0.0, 19.0, 94.0, 10.0], [0.0, 16.5, 112.0, 5.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf09_toon_lab_raygun_dial_slider_fidget();

@@ -19,7 +19,13 @@ jammer_depth = 76.0; // [62:2:104]
 // Console chassis height in mm
 base_h = 18.0; // [15:1:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt12_dye_pack_jammer_macro_media_box() {
+
     dial_pos = [-32.0, -8.0];
     dial_r = 18.0;
     rotor_pos = [jammer_width * 0.5 + dial_r + 8.0, -8.0];
@@ -28,6 +34,8 @@ module gt12_dye_pack_jammer_macro_media_box() {
     rail_h = 2.8;
     mx_pos = [0.0, 12.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Fleeca ECM Jammer Chassis, SD/MicroSD/USB-A/USB-C Vault, Cherry MX Socket & 16T Scrambler Hub
         difference() {
@@ -183,6 +191,21 @@ module gt12_dye_pack_jammer_macro_media_box() {
             st_breakaway_sprue([26.0, jammer_depth * 0.5 - 1.5], [26.0, slider_y - 7.0], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 164.8,
+            d = 104.1,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -17.0, 54.0, 38.0], [-32.0, 10.5, 44.0, 43.0], [32.0, 10.5, 44.0, 43.0], [0.0, 29.0, 100.0, 14.0], [0.0, -30.5, 100.0, 11.0], [-48.5, 0.0, 15.0, 60.0], [48.5, 0.0, 15.0, 60.0], [0.0, -29.0, 106.0, 8.0], [0.0, -6.0, 58.0, 16.0], [0.0, -29.0, 58.0, 14.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt12_dye_pack_jammer_macro_media_box();

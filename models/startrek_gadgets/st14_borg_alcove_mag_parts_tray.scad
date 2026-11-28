@@ -16,10 +16,18 @@ alcove_h = 14.0; // [8.4:0.5:22.4]
 // Underside magnet pocket diameter (8.28 for 8x3 mm magnets)
 magnet_d = 8.28; // [5.0:0.02:12.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st14_borg_alcove_mag_parts_tray() {
+
     cell_af = 25.0;
     ring_r = 30.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Matte Obsidian Borg Octagonal Hull Plinth
@@ -66,6 +74,21 @@ module st14_borg_alcove_mag_parts_tray() {
                 translate([ring_r, 0, 0])
                     st_mag_pocket_bottom(magnet_d, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 116.9,
+            d = 134.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, -13.0],
+            zones = [[0.0, 0.0, 96.0, 12.0], [0.0, 26.0, 96.0, 12.0], [0.0, -25.5, 58.0, 11.0], [0.0, 51.5, 58.0, 11.0], [0.0, -16.5, 16.0, 45.0], [0.0, 42.5, 16.0, 45.0], [-31.0, -9.5, 18.0, 31.0], [31.0, -9.5, 18.0, 31.0], [-31.0, 35.5, 18.0, 31.0], [31.0, 35.5, 18.0, 31.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st14_borg_alcove_mag_parts_tray();

@@ -18,10 +18,18 @@ ring_d = 68.0;  // [54:2:92]
 // Total base height (mm)
 dome_h = 26.0;  // [20:1:38]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er09_dilithium_chamber_rotary_dimmer_dome() {
+
     ring_x = base_d * 0.5 + ring_d * 0.5 + 10.0;
     hub_d  = 42.0; // Stationary Dilithium chamber outer bearing diameter
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // ====================================================================
         // PART A: DILITHIUM ARTICULATION BASE & ILLUMINATED CRYSTAL CHAMBER
@@ -158,6 +166,21 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
                 h = 0.6
             );
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 164.0,
+            d = 83.5,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-23.5, 0.0],
+            zones = [[0.0, 0.0, 19.0, 28.0], [47.0, 0.0, 19.0, 28.0], [12.0, -22.0, 5.0, 22.0], [35.0, -22.0, 5.0, 22.0], [12.0, 22.0, 5.0, 22.0], [35.0, 22.0, 5.0, 22.0], [-5.5, 0.0, 4.0, 40.0], [52.5, 0.0, 4.0, 40.0], [-1.5, 0.0, 22.0, 16.0], [48.5, 0.0, 22.0, 16.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er09_dilithium_chamber_rotary_dimmer_dome();

@@ -16,12 +16,23 @@ calendar_d = 64.0; // [44:2:90]
 // Console base thickness in mm
 base_h = 5.8; // [3.5:0.5:9.3]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module st22_stardate_perpetual_calendar() {
+
+
     dial_xs = [-36.0, 0.0, 36.0];
     dial_teeth = [12, 8, 10];
     dial_colors = [ST_LCARS_AMBER, ST_SCI_BLUE, ST_LCARS_VIOLET];
     rotor_y = -calendar_d * 0.5 - 15.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Hull Slate LCARS Captain's Log Console Base with 3 Internal-Ratchet Bezels & Snap Axles
         difference() {
@@ -108,6 +119,21 @@ module st22_stardate_perpetual_calendar() {
                 st_breakaway_sprue([cx, -calendar_d * 0.5 + 1.5], [cx, rotor_y + 6.5], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 128.0,
+            d = 89.7,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -11.0, 114.0, 36.0], [0.0, 0.0, 58.0, 60.0], [0.0, 25.0, 114.0, 8.0], [-52.5, 0.0, 19.0, 42.0], [52.5, 0.0, 19.0, 42.0], [0.0, -11.5, 106.0, 37.0], [0.0, 25.5, 106.0, 9.0], [0.0, -9.0, 122.0, 32.0], [0.0, 23.0, 122.0, 4.0], [0.0, -10.5, 64.0, 39.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st22_stardate_perpetual_calendar();

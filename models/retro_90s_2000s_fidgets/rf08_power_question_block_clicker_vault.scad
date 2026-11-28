@@ -19,13 +19,21 @@ aa_bore_d = 14.8; // [14.5:0.1:15.3]
 // Calibrated AAA battery silo bore diameter in mm (11.0 mm standard)
 aaa_bore_d = 11.0; // [10.7:0.1:11.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf08_power_question_block_clicker_vault() {
+
     base_h = 6.2;
     r_coin = 22.0;
     rotor_cx = block_span * 0.5 + r_coin + 8.0;
     aa_xs = [-22.0, 22.0];
     aaa_xs = [-19.0, 19.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Riveted Golden Mystery Block, AA/AAA C-Clip Silos, S-Spring "?" Button & 12-Tooth Ratchet
         difference() {
@@ -157,6 +165,21 @@ module rf08_power_question_block_clicker_vault() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([block_span * 0.5 - 1.5, 0], [rotor_cx - r_coin + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 184.0,
+            d = 82.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_LCARS_GOLD,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -22.5, 68.0, 31.0], [0.0, 22.5, 68.0, 31.0], [-28.5, 0.0, 21.0, 60.0], [28.5, 0.0, 21.0, 60.0], [0.0, 0.0, 8.0, 78.0], [56.0, 0.0, 4.0, 20.0], [71.0, -17.0, 10.0, 4.0], [88.0, 0.0, 4.0, 10.0], [76.0, 15.0, 10.0, 4.0], [0.0, -23.0, 60.0, 32.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf08_power_question_block_clicker_vault();

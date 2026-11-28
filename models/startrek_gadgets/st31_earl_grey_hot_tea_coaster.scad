@@ -16,12 +16,20 @@ mug_well_d = 78.0; // [54:2:110]
 // Number of clicky hydration cup counter stops
 cup_stops = 8; // [4:1:16]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st31_earl_grey_hot_tea_coaster() {
+
     r_out = coaster_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 8.5;
     rotor_cx = r_out + rotor_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Hull Slate Replicator Pad Base with 8-Stop Internal Ratchet Rim & Snap Axle
         difference() {
@@ -88,6 +96,21 @@ module st31_earl_grey_hot_tea_coaster() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out - 1.5, 0], [rotor_cx - rotor_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 191.2,
+            d = 98.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 30.0, 88.0], [0.0, -19.0, 70.0, 24.0], [0.0, 19.0, 70.0, 24.0], [-36.0, 0.0, 14.0, 36.0], [36.0, 0.0, 14.0, 36.0], [0.0, -22.5, 54.0, 31.0], [0.0, 22.5, 54.0, 31.0], [0.0, 0.0, 16.0, 92.0], [0.0, -15.5, 80.0, 17.0], [0.0, 15.5, 80.0, 17.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st31_earl_grey_hot_tea_coaster();

@@ -21,9 +21,17 @@ pad_h = 20.0;  // [16:1:28]
 // Key pitch (standard 1U = 19.05 mm)
 key_pitch = 19.05; // [12.4:1.0:28.6]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er23_chief_engineer_6key_cherry_mx_macro_console() {
+
     cap_y = -pad_d * 0.5 - 14.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // ====================================================================
         // PART A: 6-KEY CHERRY MX MACRO CONSOLE ENCLOSURE (1.5mm LATCH PLATE)
@@ -166,6 +174,21 @@ module er23_chief_engineer_6key_cherry_mx_macro_console() {
                 );
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 114.0,
+            d = 106.9,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.5, 68.0, 79.0], [0.0, 0.0, 110.0, 40.0], [-51.5, 0.0, 7.0, 66.0], [51.5, 0.0, 7.0, 66.0], [0.0, 37.0, 96.0, 6.0], [0.0, -36.5, 98.0, 5.0], [0.0, 0.0, 72.0, 46.0], [-50.0, 0.0, 4.0, 72.0], [50.0, 0.0, 4.0, 72.0], [-18.0, 0.0, 14.0, 80.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er23_chief_engineer_6key_cherry_mx_macro_console();

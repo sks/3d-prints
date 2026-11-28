@@ -16,12 +16,20 @@ fidget_h = 8.4; // [5.0:0.5:13.4]
 // Number of outer ratchet teeth
 ratchet_teeth = 16; // [8:1:32]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st50_Kobayashi_Maru_fidget_puzzle_cube() {
+
     r_out = fidget_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 9.0;
     rotor_cx = r_out + rotor_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Hull Charcoal Tactical Simulation Base with Command Red 16-Tooth Internal Ratchet & Snap Axle
         difference() {
@@ -86,6 +94,21 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out - 1.5, 0], [rotor_cx - rotor_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 145.3,
+            d = 76.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -17.5, 44.0, 21.0], [0.0, 17.5, 44.0, 21.0], [-19.0, 0.0, 24.0, 34.0], [19.0, 0.0, 24.0, 34.0], [0.0, -20.5, 22.0, 27.0], [0.0, 20.5, 22.0, 27.0], [-20.5, 0.0, 27.0, 22.0], [20.5, 0.0, 27.0, 22.0], [-17.5, 0.0, 21.0, 44.0], [17.5, 0.0, 21.0, 44.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st50_Kobayashi_Maru_fidget_puzzle_cube();

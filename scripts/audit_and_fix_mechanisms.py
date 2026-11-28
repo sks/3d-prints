@@ -330,6 +330,14 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
         if apply_fix and text != orig_text:
             decor_path.write_text(text, encoding="utf-8")
 
+    fdm_path = repo_root / "lib" / "fdm_std.scad"
+    if fdm_path.exists():
+        fdm_text = fdm_path.read_text(encoding="utf-8")
+        if "module fdm_structural_core_cutter" not in fdm_text or '"isogrid"' not in fdm_text:
+            issues.append(
+                "lib/fdm_std.scad: missing multi-mode fdm_structural_core_cutter engine (honeycomb/isogrid/ortho_rib/diamond_truss/radial_web)"
+            )
+
     return issues, fixes
 
 

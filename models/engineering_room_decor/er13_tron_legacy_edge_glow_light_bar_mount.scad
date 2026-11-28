@@ -19,7 +19,14 @@ bar_w = 54.0;    // [44:2:72]
 // Projection height (mm)
 bar_h = 26.0;    // [20:1:36]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er13_tron_legacy_edge_glow_light_bar_mount() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Angled 45-Degree Wall-Wash Reflector Body with Integrated WLED Cradle
@@ -105,6 +112,21 @@ module er13_tron_legacy_edge_glow_light_bar_mount() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 160.0,
+            d = 54.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 38.0, 50.0], [0.0, -22.5, 142.0, 5.0], [0.0, 22.5, 142.0, 5.0], [-54.5, -15.0, 45.0, 8.0], [54.5, -15.0, 45.0, 8.0], [-54.5, 15.0, 45.0, 8.0], [54.5, 15.0, 45.0, 8.0], [0.0, 0.0, 56.0, 12.0], [-76.0, -13.5, 4.0, 9.0], [76.0, -13.5, 4.0, 9.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er13_tron_legacy_edge_glow_light_bar_mount();

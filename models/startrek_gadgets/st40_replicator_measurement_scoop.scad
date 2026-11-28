@@ -16,9 +16,17 @@ bowl_width = 42.0; // [27.3:1.0:63.0]
 // Scoop bowl height in mm
 bowl_height = 24.0; // [15.6:1.0:36.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st40_replicator_measurement_scoop() {
+
     dam_y = bowl_width * 0.5 + 24.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Starfleet Galley Scoop Bowl & LCARS Handle with 3 Click-Detent Stops
         difference() {
@@ -91,6 +99,21 @@ module st40_replicator_measurement_scoop() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([-20.0, bowl_width * 0.5 - 1.5], [-20.0, dam_y - (bowl_width - 7.4) * 0.5 + 1.5], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 114.0,
+            d = 84.7,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[-20.0, 0.0, 56.0, 36.0], [-20.5, 0.0, 63.0, 26.0], [-20.0, 0.0, 52.0, 38.0], [-20.0, 0.0, 60.0, 32.0], [-20.0, 0.0, 64.0, 20.0], [-20.0, 0.0, 62.0, 30.0], [-20.0, 0.0, 58.0, 34.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st40_replicator_measurement_scoop();

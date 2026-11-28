@@ -19,9 +19,17 @@ tower_h = 124.0;  // [90:4:180]
 // Core column outer diameter (mm)
 core_d = 46.0;    // [36:2:64]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er08_warp_core_led_column_tower() {
+
     chamber_z = tower_h * 0.48;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Engineering Floor Pedestal & Vertical Structural Trusses
@@ -125,6 +133,21 @@ module er08_warp_core_led_column_tower() {
                 translate([base_span * 0.34, 0, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 88.0,
+            d = 85.5,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -15.5, 60.0, 15.0], [-15.5, 0.0, 15.0, 60.0], [15.5, 0.0, 15.0, 60.0], [-19.5, 14.5, 23.0, 15.0], [19.5, 14.5, 23.0, 15.0], [0.0, -12.5, 66.0, 9.0], [-12.5, 0.0, 9.0, 66.0], [12.5, 0.0, 9.0, 66.0], [-17.0, -17.5, 20.0, 23.0], [17.0, -17.5, 20.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er08_warp_core_led_column_tower();

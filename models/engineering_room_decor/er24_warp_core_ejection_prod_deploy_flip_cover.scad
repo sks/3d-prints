@@ -19,10 +19,18 @@ guard_l = 66.0; // [52:2:85]
 // Switch base height (mm)
 base_h = 18.0;  // [14:1:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er24_warp_core_ejection_prod_deploy_flip_cover() {
+
     cover_y = guard_l * 0.5 + 36.0;
     cap_x   = guard_w * 0.5 + 16.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // ====================================================================
         // PART A: CHERRY MX DEPLOY BUTTON BASE WITH SNAP-HINGE TRUNNION EARS
@@ -189,6 +197,21 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
             );
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 82.7,
+            d = 126.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -22.0, 42.0, 18.0], [-18.5, 13.0, 17.0, 24.0], [18.5, 13.0, 17.0, 24.0], [0.0, -19.0, 54.0, 12.0], [-14.0, 20.5, 14.0, 21.0], [14.0, 20.5, 14.0, 21.0], [0.0, -20.5, 22.0, 21.0], [-25.0, 0.0, 4.0, 50.0], [25.0, 0.0, 4.0, 50.0], [0.0, -20.5, 48.0, 15.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er24_warp_core_ejection_prod_deploy_flip_cover();

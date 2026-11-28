@@ -16,12 +16,20 @@ ops_cup_d = 34.0; // [22.1:1.0:51.0]
 // Docking pylon height in mm
 pylon_h = 34.0; // [22.1:1.0:51.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st32_ds9_promenade_spice_carousel() {
+
     r_out = station_d * 0.5;
     base_h = 5.8;
     turret_r = 26.0;
     turret_cx = r_out + turret_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Rotating Deep Space Nine Promenade Station with Underside 12-Stop Ratchet Socket
         difference() {
@@ -136,6 +144,21 @@ module st32_ds9_promenade_spice_carousel() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out - 1.5, 0], [turret_cx - turret_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 184.0,
+            d = 124.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_BAJOR_COPPER,
+            offset_xy = [0.0, 0.0],
+            zones = [[-30.0, 0.0, 32.0, 76.0], [31.0, 0.0, 30.0, 76.0], [0.0, -34.0, 58.0, 36.0], [0.0, 34.0, 58.0, 36.0], [-34.5, 0.0, 41.0, 46.0], [35.5, 0.0, 39.0, 46.0], [0.0, -36.5, 34.0, 41.0], [0.0, 36.5, 34.0, 41.0], [0.0, -31.0, 76.0, 30.0], [0.0, 31.0, 76.0, 30.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st32_ds9_promenade_spice_carousel();

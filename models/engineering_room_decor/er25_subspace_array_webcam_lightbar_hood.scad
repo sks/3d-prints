@@ -18,7 +18,14 @@ hood_d = 68.0;  // [52:2:95]
 // Overhead anti-glare canopy arch height (mm)
 hood_h = 42.0;  // [34:2:56]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er25_subspace_array_webcam_lightbar_hood() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Monitor-Top Base Deck, Side Sensor Wings & Overhead 45-Deg Anti-Glare Canopy Visor!
@@ -116,6 +123,21 @@ module er25_subspace_array_webcam_lightbar_hood() {
             translate([sx, 0, 0])
                 st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 136.0,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 17.0, 48.0, 30.0], [0.0, -21.0, 48.0, 22.0], [-60.0, 0.0, 12.0, 48.0], [60.0, 0.0, 12.0, 48.0], [0.0, -28.0, 116.0, 8.0], [0.0, 28.0, 116.0, 8.0], [-17.5, 0.0, 13.0, 64.0], [17.5, 0.0, 13.0, 64.0], [-54.0, -17.5, 16.0, 21.0], [54.0, -17.5, 16.0, 21.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er25_subspace_array_webcam_lightbar_hood();

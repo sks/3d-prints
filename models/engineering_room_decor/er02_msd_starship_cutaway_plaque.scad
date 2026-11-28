@@ -18,9 +18,20 @@ plaque_h = 96.0;  // [75:5:130]
 // Base thickness (mm)
 base_h = 6.2;     // [5.0:0.2:8.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er02_msd_starship_cutaway_plaque() {
+
+
     sf = (plaque_w - 42.0) / 120.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Bulkhead Chassis
@@ -149,6 +160,21 @@ module er02_msd_starship_cutaway_plaque() {
             translate([sx, 0, 0])
                 er_keyhole_thru(total_h = base_h);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 186.0,
+            d = 96.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -40.0, 168.0, 12.0], [0.0, 40.0, 168.0, 12.0], [0.0, 0.0, 64.0, 32.0], [0.0, -11.5, 110.0, 9.0], [-85.0, 0.0, 12.0, 32.0], [85.0, 0.0, 12.0, 32.0], [-52.5, 0.0, 5.0, 32.0], [52.5, 0.0, 5.0, 32.0], [0.0, -39.0, 178.0, 10.0], [0.0, 39.0, 178.0, 10.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er02_msd_starship_cutaway_plaque();

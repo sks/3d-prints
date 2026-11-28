@@ -18,6 +18,11 @@ gauge_width = 42.0; // [32:2:60]
 // Base beam thickness in mm
 gauge_h = 5.2; // [4.6:0.2:8.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt08_fillet_beam_2d(w, h) {
     hull() {
         translate([-w * 0.5 + 2.0, -h * 0.5 + 2.0]) circle(r = 2.0, $fn = 24);
@@ -28,9 +33,12 @@ module gt08_fillet_beam_2d(w, h) {
 }
 
 module gt08_slim_jim_caliper_cable_slider() {
+
     slider_y = gauge_width * 0.5 + 26.0;
     x_zero = -34.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Slim Jim Spring-Steel Beam, Notched Cable-Pulling Hook, M2-M6 Gauge & Sweet-Spot Bar
         difference() {
@@ -151,6 +159,21 @@ module gt08_slim_jim_caliper_cable_slider() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([16.0, gauge_width * 0.5 - 1.5], [16.0, slider_y - 18.0], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 132.0,
+            d = 87.8,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.5, 13.0, 83.0, 12.0], [-57.0, -7.5, 14.0, 21.0], [58.5, 5.5, 9.0, 23.0], [-50.0, 23.5, 10.0, 17.0], [7.0, -13.0, 8.0, 12.0], [-59.0, -1.0, 6.0, 36.0], [-10.5, -13.0, 7.0, 12.0], [24.5, -13.0, 7.0, 12.0], [-39.0, -13.0, 6.0, 12.0], [-25.0, -13.0, 6.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt08_slim_jim_caliper_cable_slider();

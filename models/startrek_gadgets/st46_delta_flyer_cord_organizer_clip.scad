@@ -16,7 +16,14 @@ flyer_wingspan = 54.0; // [38:2:76]
 // Extruded clip height in mm
 clip_h = 10.0; // [6.0:0.5:16.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st46_delta_flyer_cord_organizer_clip() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Starfleet Silver Aerodynamic Delta Flyer Hull & Compliant Pinch Jaws
@@ -71,6 +78,21 @@ module st46_delta_flyer_cord_organizer_clip() {
             translate([mx, -15.5, 0])
                 st_mag_pocket_bottom(6.28, 2.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 46.0,
+            d = 63.1,
+            h = 1.3,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [-8.0, 0.0],
+            zones = [[0.0, -6.0, 4.0, 20.0], [16.0, -5.0, 4.0, 18.0], [-1.5, -7.5, 7.0, 7.0], [17.5, -7.5, 7.0, 7.0], [1.5, 0.5, 5.0, 9.0], [14.5, 0.5, 5.0, 9.0], [16.5, -5.0, 5.0, 14.0], [-0.5, -5.5, 5.0, 13.0], [1.0, 0.5, 4.0, 11.0], [15.0, 0.5, 4.0, 11.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st46_delta_flyer_cord_organizer_clip();

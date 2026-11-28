@@ -19,11 +19,19 @@ vault_h = 18.0; // [14:1:26]
 // Hatch door diameter (mm)
 door_d = 72.0;  // [58:2:96]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er33_magnetic_secret_hatch_inspection_vault() {
+
     door_x  = vault_d * 0.5 + door_d * 0.5 + 12.0;
     pivot_r = vault_d * 0.36;
     shelf_z = vault_h - 5.2; // Recessed flush hatch seating shelf (z = 12.8 mm)
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // ====================================================================
         // PART A: WALL BULKHEAD VAULT HOUSING WITH FLUSH RECESSED DOOR SEAT
@@ -144,6 +152,21 @@ module er33_magnetic_secret_hatch_inspection_vault() {
                 h = 0.6
             );
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 189.3,
+            d = 98.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-25.0, 0.0, 32.0, 26.0], [25.0, 0.0, 32.0, 26.0], [-29.0, 0.0, 8.0, 64.0], [29.0, 0.0, 8.0, 64.0], [0.0, -38.0, 26.0, 6.0], [0.0, 38.0, 26.0, 6.0], [-31.0, 0.0, 12.0, 46.0], [31.0, 0.0, 12.0, 46.0], [0.0, -37.0, 36.0, 4.0], [0.0, 37.0, 36.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er33_magnetic_secret_hatch_inspection_vault();

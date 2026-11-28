@@ -16,9 +16,17 @@ emitter_h = 16.0; // [10.4:1.0:24.0]
 // Cable channel diameter in mm
 cord_d = 4.6; // [2.8:0.5:7.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st16_tractor_beam_cord_anchor() {
+
     r_base = emitter_d * 0.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Turret Plinth
@@ -71,6 +79,21 @@ module st16_tractor_beam_cord_anchor() {
                 translate([16.0, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 66.0,
+            d = 66.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -4.0, 56.0, 10.0], [0.0, 9.5, 14.0, 37.0], [0.0, 19.5, 34.0, 9.0], [-14.0, -10.0, 14.0, 22.0], [14.0, -10.0, 14.0, 22.0], [0.0, -25.0, 24.0, 4.0], [-22.5, 0.0, 5.0, 32.0], [22.5, 0.0, 5.0, 32.0], [0.0, 18.0, 42.0, 6.0], [0.0, 20.5, 22.0, 13.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st16_tractor_beam_cord_anchor();

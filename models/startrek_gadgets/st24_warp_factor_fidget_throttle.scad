@@ -16,12 +16,20 @@ throttle_w = 52.0; // [36:2:72]
 // Number of Warp Factor detent stops
 warp_stops = 9; // [4:1:18]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st24_warp_factor_fidget_throttle() {
+
     base_h = 6.2;
     pitch = 9.5;
     x0 = -((warp_stops - 1) * pitch) * 0.5;
     knob_y = throttle_w * 0.5 + 18.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Obsidian Helm Console with 9 Clicky Detent Notches & Graduated Warp Bars
         difference() {
@@ -106,6 +114,21 @@ module st24_warp_factor_fidget_throttle() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, throttle_w * 0.5 - 1.5], [0, knob_y - 3.5], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 112.0,
+            d = 79.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 11.5, 50.0, 25.0], [0.0, -20.5, 94.0, 7.0], [0.0, 19.0, 100.0, 8.0], [-50.0, 0.0, 8.0, 34.0], [50.0, 0.0, 8.0, 34.0], [-45.5, 10.5, 13.0, 23.0], [45.5, 10.5, 13.0, 23.0], [0.0, -19.5, 104.0, 5.0], [0.0, 19.5, 94.0, 9.0], [0.0, 1.0, 56.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st24_warp_factor_fidget_throttle();

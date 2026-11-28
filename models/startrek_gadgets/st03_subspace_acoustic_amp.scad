@@ -18,9 +18,17 @@ phone_slot_w = 84.0; // [58:2:118]
 // Smartphone slot thickness in mm
 phone_slot_t = 12.5; // [7.5:0.5:20.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st03_subspace_acoustic_amp() {
+
     body_h = 26.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Acoustic Chamber Block with swept sides
@@ -89,6 +97,21 @@ module st03_subspace_acoustic_amp() {
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 96.0,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -18.5, 82.0, 23.0], [0.0, -14.0, 46.0, 36.0], [-41.0, 0.0, 8.0, 50.0], [41.0, 0.0, 8.0, 50.0], [-37.0, 18.0, 8.0, 24.0], [37.0, 18.0, 8.0, 24.0], [0.0, -19.5, 70.0, 25.0], [-41.5, 0.0, 9.0, 42.0], [41.5, 0.0, 9.0, 42.0], [-37.5, 10.0, 17.0, 6.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st03_subspace_acoustic_amp();

@@ -21,9 +21,17 @@ fin_h = 38.0;   // [28:2:55]
 // SSD slot width (mm)
 slot_w = 15.0;  // [12.0:0.5:20.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er16_isolinear_nvme_ssd_cooling_dock() {
+
     pitch = slot_w + 9.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Heavy Desktop Plinth, 5 Sloped Divider Fins & Compliant S-Spring Side Grips
@@ -103,6 +111,21 @@ module er16_isolinear_nvme_ssd_cooling_dock() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 126.0,
+            d = 82.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 78.0, 78.0], [0.0, 0.0, 122.0, 40.0], [-56.5, 0.0, 9.0, 64.0], [56.5, 0.0, 9.0, 64.0], [0.0, -36.0, 108.0, 6.0], [0.0, 36.0, 108.0, 6.0], [-55.0, 0.0, 6.0, 70.0], [55.0, 0.0, 6.0, 70.0], [0.0, 0.0, 80.0, 44.0], [0.0, -35.0, 82.0, 8.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er16_isolinear_nvme_ssd_cooling_dock();

@@ -19,13 +19,24 @@ mask_length = 96.0; // [76:2:130]
 // Base plaque thickness in mm
 base_h = 7.8; // [6.5:0.5:12.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module gt06_heist_mask_controller_key_plaque() {
+
+
     visor_y = 14.0;
     rail_h = 3.0;
     shutter_y = mask_length * 0.5 + 22.0;
     zone_xs = [-24.0, 0.0, 24.0];
     zone_colors = [ST_BORG_GREEN, ST_LCARS_AMBER, ST_CMD_RED];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Geometric Heist Mask Plaque, 3 Jaw Key Hooks, Controller Brow Cradle & Captive Visor Track
         difference() {
@@ -143,6 +154,21 @@ module gt06_heist_mask_controller_key_plaque() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, 41.0], [0, shutter_y - 7.8], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 114.0,
+            d = 125.8,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 20.5, 54.0, 39.0], [0.0, -35.5, 58.0, 17.0], [0.0, 9.0, 108.0, 16.0], [0.0, 15.5, 34.0, 49.0], [-36.5, -3.0, 11.0, 40.0], [36.5, -3.0, 11.0, 40.0], [-48.5, 15.5, 7.0, 39.0], [48.5, 15.5, 7.0, 39.0], [-30.5, -24.5, 9.0, 23.0], [30.5, -24.5, 9.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt06_heist_mask_controller_key_plaque();

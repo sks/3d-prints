@@ -16,11 +16,19 @@ beacon_d = 68.0; // [48:2:96]
 // Number of 5-minute click stops around the 60-minute dial
 click_stops = 12; // [6:1:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st21_red_alert_pomodoro_dial() {
+
     base_h = 5.8;
     dial_r = 25.0;
     bezel_cx = beacon_w * 0.5 + dial_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Bridge Alert Wall/Desk Plaque with 12-Tooth Clicky Ratchet Core
         difference() {
@@ -101,6 +109,21 @@ module st21_red_alert_pomodoro_dial() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([beacon_w * 0.5 - 1.5, 0], [bezel_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 140.0,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 30.0, 64.0], [0.0, -17.5, 74.0, 21.0], [0.0, 17.5, 74.0, 21.0], [-34.0, 0.0, 10.0, 46.0], [34.0, 0.0, 10.0, 46.0], [0.0, -19.5, 60.0, 25.0], [0.0, 19.5, 60.0, 25.0], [0.0, -19.0, 68.0, 24.0], [0.0, 19.0, 68.0, 24.0], [0.0, -18.5, 36.0, 27.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st21_red_alert_pomodoro_dial();

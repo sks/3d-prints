@@ -29,6 +29,10 @@ hinge_axial_gap = 0.32;    // [0.20:0.02:0.50]
 // Standard 1.75mm filament piece used as hinge pin (mm)
 filament_pin_d = 1.75;     // [1.70:0.05:2.00]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
 /* [Hidden] */
 sphere_fn = $preview ? 56 : 112;
 
@@ -144,6 +148,19 @@ module snitch_body_and_pedestal() {
         // 5. Blind Angled Wing Mounting Sockets
         wing_socket_cutout(side = 1);
         wing_socket_cutout(side = -1);
+
+        // 6. 45-Deg Vaulted Structural Lightweighting Core in Ornate Pedestal Base (Z = 0..6.2 mm)
+        fdm_structural_core_cutter(
+            w = 70.0,
+            d = 70.0,
+            h = 6.2,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.8,
+            rim_w = 4.6,
+            shape = "circle",
+            target_color = "#DAA520"
+        );
     }
 }
 

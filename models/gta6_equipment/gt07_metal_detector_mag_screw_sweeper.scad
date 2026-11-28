@@ -19,12 +19,20 @@ coil_h = 13.0; // [10:1:20]
 // Number of rotary signal-bezel click detents
 click_stops = 18; // [12:2:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt07_metal_detector_mag_screw_sweeper() {
+
     base_h = 6.2;
     coil_r = coil_d * 0.5;
     dial_r = 21.0;
     rotor_cx = coil_r + dial_r + 12.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 7-Magnet Search-Coil Screw Sweeper Base, 6 Hex Hardware Basins & 18-Tooth Signal Hub
         difference() {
@@ -142,6 +150,21 @@ module gt07_metal_detector_mag_screw_sweeper() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([coil_r - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 178.0,
+            d = 104.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-15.0, 0.0, 16.0, 88.0], [15.0, 0.0, 16.0, 88.0], [-37.5, 0.0, 61.0, 16.0], [27.5, 0.0, 41.0, 20.0], [0.0, -17.0, 46.0, 20.0], [0.0, 17.0, 46.0, 20.0], [-39.5, 0.0, 7.0, 50.0], [39.5, 0.0, 7.0, 50.0], [0.0, -44.5, 26.0, 7.0], [0.0, 44.5, 26.0, 7.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt07_metal_detector_mag_screw_sweeper();

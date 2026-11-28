@@ -16,9 +16,17 @@ bookend_width = 74.0; // [52:2:104]
 // Base tongue depth sliding under the books in mm
 tongue_depth = 56.0; // [40:2:78]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st26_delta_magnetic_bookends() {
+
     wall_t = 7.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Charcoal L-Cantilever Plinth (printed flat on its back on Z=0 -> zero supports!)
@@ -68,6 +76,21 @@ module st26_delta_magnetic_bookends() {
             translate([0, my, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 74.0,
+            d = 108.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-20.5, -2.0, 27.0, 100.0], [20.5, -2.0, 27.0, 100.0], [0.0, 40.5, 56.0, 23.0], [0.0, -37.5, 68.0, 29.0], [0.0, 3.0, 70.0, 24.0], [-21.0, 0.0, 28.0, 90.0], [21.0, 0.0, 28.0, 90.0], [0.0, 39.5, 66.0, 21.0], [-20.0, 3.0, 30.0, 30.0], [20.0, 3.0, 30.0, 30.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st26_delta_magnetic_bookends();

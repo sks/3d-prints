@@ -22,7 +22,18 @@ lcars_h = 1.8;  // [1.2:0.2:3.0]
 // Telemetry accent relief height (mm)
 accent_h = 2.8; // [2.0:0.2:4.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
+
+
 module er01_lcars_wall_header_tile() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Bulkhead Backing Plate + Interlocking Side Dovetail
@@ -119,6 +130,21 @@ module er01_lcars_wall_header_tile() {
             translate([sx, -tile_h * 0.22, 0])
                 er_keyhole_thru(total_h = base_h + accent_h + 1);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 182.0,
+            d = 85.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -13.5, 58.0, 53.0], [0.0, 35.5, 160.0, 9.0], [0.0, -33.0, 160.0, 14.0], [0.0, 4.0, 92.0, 18.0], [76.5, -11.0, 13.0, 48.0], [-73.0, -13.5, 6.0, 53.0], [-76.5, -22.5, 13.0, 25.0], [0.0, 34.5, 164.0, 7.0], [79.5, 0.0, 19.0, 4.0], [0.0, -31.5, 64.0, 17.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er01_lcars_wall_header_tile();

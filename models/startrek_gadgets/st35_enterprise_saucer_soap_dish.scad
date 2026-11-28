@@ -16,9 +16,17 @@ dish_h = 16.5; // [10.7:1.0:24.8]
 // Drainage spout width in mm
 spout_w = 22.0; // [14.3:1.0:33.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st35_enterprise_saucer_soap_dish() {
+
     r_out = saucer_d * 0.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Starfleet Silver/White Tapered Saucer Rim & Aft Impulse Drainage Spout
@@ -70,6 +78,21 @@ module st35_enterprise_saucer_soap_dish() {
                     linear_extrude(height = 5.8)
                         st_lcars_pill_2d(24.0, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 112.0,
+            d = 125.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 4.5, 38.0, 81.0], [0.0, -13.5, 82.0, 29.0], [0.0, 24.0, 74.0, 18.0], [-40.0, 0.0, 14.0, 32.0], [40.0, 0.0, 14.0, 32.0], [0.0, -17.5, 68.0, 37.0], [0.0, 28.0, 56.0, 26.0], [0.0, 20.0, 86.0, 10.0], [0.0, 6.0, 26.0, 84.0], [0.0, -11.0, 88.0, 24.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st35_enterprise_saucer_soap_dish();

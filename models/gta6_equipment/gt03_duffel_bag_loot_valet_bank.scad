@@ -22,13 +22,21 @@ card_inner_w = 55.2; // [54.5:0.2:56.5]
 // ISO 7810 ID-1 credit/keycard slot length in mm (86.8 mm standard)
 card_inner_l = 86.8; // [86.0:0.2:88.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt03_duffel_bag_loot_valet_bank() {
+
     base_h = 6.2;
     rail_y = bag_depth * 0.5 - 9.0;
     rail_h = 3.0;
     shutter_y = bag_depth * 0.5 + 22.0;
     zip_xs = [-36.0, -24.0, -12.0, 0.0, 12.0, 24.0, 36.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Sculpted Canvas Heist Duffel Valet Tray, Marked-Cash Relief Bricks & Captive Zipper Track
         difference() {
@@ -151,6 +159,21 @@ module gt03_duffel_bag_loot_valet_bank() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([20.0, bag_depth * 0.5 - 1.5], [0, shutter_y - 4.8], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 142.0,
+            d = 112.2,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 54.0, 68.0], [0.0, 13.5, 114.0, 29.0], [0.0, -23.5, 106.0, 17.0], [-50.0, 0.0, 18.0, 42.0], [50.0, 0.0, 18.0, 42.0], [0.0, 16.0, 100.0, 34.0], [-66.5, 0.0, 5.0, 14.0], [66.5, 0.0, 5.0, 14.0], [0.0, -24.5, 92.0, 19.0], [0.0, -21.5, 114.0, 13.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt03_duffel_bag_loot_valet_bank();

@@ -16,7 +16,14 @@ hull_length = 88.0; // [62:2:124]
 // Hull thickness in mm
 hull_h = 11.0; // [6.6:0.5:17.6]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st34_romulan_warbird_bottle_opener() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Romulan Emerald Swept Double-Wing Warbird Fuselage
@@ -81,6 +88,21 @@ module st34_romulan_warbird_bottle_opener() {
             translate([mx, 8.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 94.0,
+            d = 87.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_BORG_GREEN,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 22.5, 22.0, 27.0], [0.0, -33.5, 36.0, 11.0], [0.0, 21.0, 44.0, 10.0], [-36.0, 2.5, 6.0, 17.0], [36.0, 2.5, 6.0, 17.0], [0.0, 18.5, 56.0, 5.0], [0.0, 25.0, 10.0, 32.0], [-31.0, -11.0, 4.0, 10.0], [31.0, -11.0, 4.0, 10.0], [0.0, 23.5, 32.0, 15.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st34_romulan_warbird_bottle_opener();

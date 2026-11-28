@@ -19,7 +19,14 @@ flange_h = 108.0; // [85:2:145]
 // Saddle projection height (mm)
 saddle_z = 48.0;  // [36:2:68]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er34_starfleet_heavy_headset_vr_wall_bollard() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Shield-Shaped Bulkhead Flange, Arched Headband Saddle & Lower Cable J-Hook
@@ -113,6 +120,21 @@ module er34_starfleet_heavy_headset_vr_wall_bollard() {
             translate([sx, -flange_h * 0.36, 0])
                 st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 88.0,
+            d = 108.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -6.0, 46.0, 54.0], [0.0, 45.5, 62.0, 13.0], [0.0, -10.0, 40.0, 62.0], [-32.5, 35.0, 19.0, 12.0], [32.5, 35.0, 19.0, 12.0], [-18.0, -49.0, 26.0, 6.0], [18.0, -49.0, 26.0, 6.0], [-37.5, -35.0, 9.0, 12.0], [37.5, -35.0, 9.0, 12.0], [0.0, 42.5, 14.0, 19.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er34_starfleet_heavy_headset_vr_wall_bollard();

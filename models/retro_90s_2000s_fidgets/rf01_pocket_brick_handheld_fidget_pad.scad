@@ -17,7 +17,16 @@ pad_length = 112.0; // [92:2:144]
 // Standard Cherry MX 1u keyswitch center-to-center pitch in mm
 key_pitch = 19.05; // [18.8:0.05:19.3]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module rf01_pocket_brick_handheld_fidget_pad() {
+
+
     base_h = 6.2;
     switch_h = 16.6;
     dial_pos = [0.0, 38.0];
@@ -29,6 +38,8 @@ module rf01_pocket_brick_handheld_fidget_pad() {
     sw_a_pos = [6.0, -25.0];
     sw_b_pos = [6.0 + key_pitch * 0.866, -25.0 + key_pitch * 0.5];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 90s Pocket Brick Console Chassis, S-Spring D-Pad, Cherry MX A/B Sockets & SD Vault
         difference() {
@@ -168,6 +179,21 @@ module rf01_pocket_brick_handheld_fidget_pad() {
             st_breakaway_sprue([pad_width * 0.5 - 1.5, cap_b_pos[1]], [cap_b_pos[0] - 7.9, cap_b_pos[1]], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 101.7,
+            d = 112.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 32.0, 70.0, 34.0], [-19.5, -24.0, 31.0, 50.0], [0.0, -44.0, 62.0, 18.0], [0.0, 19.5, 22.0, 69.0], [34.0, 0.0, 4.0, 90.0], [-30.5, 0.0, 11.0, 90.0], [28.0, 24.0, 6.0, 58.0], [25.5, -37.5, 19.0, 23.0], [0.0, 34.5, 54.0, 39.0], [0.0, -2.0, 72.0, 6.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf01_pocket_brick_handheld_fidget_pad();

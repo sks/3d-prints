@@ -17,13 +17,21 @@ blade_d = 56.0; // [46:2:76]
 // Calibrated 1/4-inch (6.35 mm) hex screwdriver bit socket across-flats in mm
 hex_bit_af = 6.60; // [6.45:0.05:6.80]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf03_battle_spin_launcher_gyro_top() {
+
     base_h = 6.2;
     r_base = launcher_d * 0.5;
     r_blade = blade_d * 0.5;
     rotor_cx = r_base + r_blade + 8.0;
     bit_r = r_base - 10.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Hexagonal Battle-Launcher Arena Dock, 6x 1/4" Hex Bit Silos & 16-Tooth Ratchet Hub
         difference() {
@@ -135,6 +143,21 @@ module rf03_battle_spin_launcher_gyro_top() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_base - 1.5, 0], [rotor_cx - (r_blade - 4.5), 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 141.3,
+            d = 79.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 18.0, 70.0], [0.0, -16.0, 54.0, 18.0], [0.0, 16.0, 54.0, 18.0], [-28.0, 0.0, 10.0, 32.0], [28.0, 0.0, 10.0, 32.0], [0.0, -19.5, 36.0, 25.0], [0.0, 19.5, 36.0, 25.0], [-29.0, 0.0, 12.0, 22.0], [29.0, 0.0, 12.0, 22.0], [0.0, -18.0, 44.0, 22.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf03_battle_spin_launcher_gyro_top();

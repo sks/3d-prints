@@ -14,10 +14,18 @@ valet_d = 98.0; // [68:2:138]
 // Central ring-holder spire height in mm
 spire_h = 58.0; // [40:2:82]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st47_bajoran_ear_cuff_jewelry_tree() {
+
     r_out = valet_d * 0.5;
     base_h = 11.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Bajoran Terracotta/Copper Filigree Valet Dish
@@ -71,6 +79,21 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
                 translate([26.0, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 98.0,
+            d = 98.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_BAJOR_COPPER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -6.5, 76.0, 25.0], [0.0, 10.0, 32.0, 58.0], [0.0, 26.0, 56.0, 12.0], [-17.0, -13.5, 20.0, 39.0], [17.0, -13.5, 20.0, 39.0], [0.0, -36.5, 30.0, 7.0], [-32.5, 0.0, 7.0, 46.0], [32.5, 0.0, 7.0, 46.0], [0.0, -1.0, 84.0, 14.0], [0.0, 28.0, 46.0, 16.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st47_bajoran_ear_cuff_jewelry_tree();

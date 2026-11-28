@@ -16,7 +16,14 @@ matrix_depth = 56.0; // [40:2:78]
 // Tray height in mm
 matrix_height = 14.0; // [8.4:0.5:22.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st11_isolinear_sd_usb_vault() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Isolinear Circuit Bay Chassis
@@ -66,6 +73,21 @@ module st11_isolinear_sd_usb_vault() {
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 96.0,
+            d = 56.0,
+            h = 2.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 54.0, 52.0], [0.0, -15.5, 88.0, 17.0], [0.0, 15.5, 88.0, 17.0], [-43.5, 0.0, 5.0, 40.0], [43.5, 0.0, 5.0, 40.0], [0.0, -16.5, 80.0, 19.0], [0.0, 16.5, 80.0, 19.0], [0.0, -14.5, 58.0, 23.0], [0.0, 14.5, 58.0, 23.0], [-41.0, -14.0, 8.0, 18.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st11_isolinear_sd_usb_vault();

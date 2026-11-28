@@ -24,17 +24,28 @@ export const AMBIGRAM_MODES = [
   "lenticular_180",
 ];
 
+export const CORE_PATTERNS = [
+  "honeycomb",
+  "isogrid",
+  "ortho_rib",
+  "diamond_truss",
+  "radial_web",
+  "solid",
+];
+
 export function isCalligraphicAmbigramMode(mode) {
   return mode === "calligraphic_180";
 }
 
 export function normalizeAmbigramOptions(raw = {}, selectedCandidate = null) {
   const mode = AMBIGRAM_MODES.includes(raw.ambigramMode) ? raw.ambigramMode : "calligraphic_180";
+  const corePattern = CORE_PATTERNS.includes(raw.corePattern) ? raw.corePattern : "isogrid";
   const isCal = isCalligraphicAmbigramMode(mode);
   return {
     text1: String(raw.text1 ?? "").trim() || "AMBIGRAM",
     text2: String(raw.text2 ?? "").trim(),
     ambigramMode: mode,
+    corePattern,
     calligraphicStyle: raw.calligraphicStyle || "gothic",
     calligraphicForm: raw.calligraphicForm || "plaque",
     calligraphicRelief: Number(raw.calligraphicRelief ?? 2.8),

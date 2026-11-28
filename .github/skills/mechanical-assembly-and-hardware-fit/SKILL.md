@@ -102,18 +102,33 @@ Always follow the **8 Mechanical Engineering Laws** below and run the bundled **
 
 ---
 
-## 9. Mandatory Automated Audit & Auto-Fix Workflow
+## 9. Multi-Mode Structural Core Lightweighting & Hardware Keep-Out Protection (`fdm_structural_core_cutter`)
 
-Run the bundled mechanical audit and auto-fix script whenever creating, modifying, or reviewing `.scad` libraries, gadgets, or engineering room decor models:
+- **Failure Mode**: Carving underside honeycomb pockets without hardware keep-out zones erodes the `z = 0..1.4 mm` retaining lip of `er_keyhole_thru`, breaks the press-fit walls of `st_mag_pocket_bottom`, or perforates `er_command_strip_recess` and `er_led_strip_channel`.
+- **Required Pattern**:
+  - Use `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `core_pattern` (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`) and verified safe `zones` / `keepouts` / `keepout_boxes` so all keyholes, magnets, Command strips, WLED channels, and snap-axle posts remain 100% solid while reducing filament usage and exposing self-supporting `51°`-vaulted structural ribs in Bambu Studio slicing.
+
+---
+
+## 10. Mandatory Automated Audit & Auto-Fix Workflow
+
+Run the bundled mechanical audit, lightweighting auditor, and auto-fix script whenever creating, modifying, or reviewing `.scad` libraries, gadgets, or engineering room decor models:
 
 ```bash
 # 1. Audit shared libraries, models & .3MF single-color purity (add --fix to auto-repair regressions)
 python3 scripts/audit_and_fix_mechanisms.py --fix
 
-# 2. Run the full usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
+# 2. Audit (or apply with --apply) multi-mode structural lightweighting & material reduction
+python3 scripts/audit_and_apply_lightweighting.py --verify
+
+# 3. Run the full usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
 python3 scripts/audit_gadget_usability.py
 
-# 3. Run the unit test suite & full DFM validator
+# 4. Run the unit test suite & full DFM validator
 make test
 make validate
+
+# 5. When adding new models or a new section (models/<section_dir>/), render and incrementally
+#    merge into build/site/data/catalog.json so web catalog category filter chips stay populated:
+make site-section SCAD_FILES=models/<section_dir>
 ```

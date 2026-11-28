@@ -19,7 +19,14 @@ alert_h = 84.0;  // [64:2:120]
 // Beacon projection depth (mm)
 alert_z = 22.0;  // [16:1:32]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er30_red_alert_on_air_led_door_beacon() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Octagonal Bulkhead Frame & Side Blast Coaming
@@ -125,6 +132,21 @@ module er30_red_alert_on_air_led_door_beacon() {
             translate([sx, 2.0, 0])
                 er_keyhole_thru(total_h = 4.6, head_d = 8.0, shaft_d = 4.2, slot_len = 6.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 235.0,
+            d = 146.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-43.5, 31.0],
+            zones = [[0.0, 0.0, 31.0, 18.0], [87.0, 0.0, 31.0, 18.0], [0.0, -63.0, 31.0, 16.0], [87.0, -63.0, 31.0, 16.0], [-19.5, -10.5, 18.0, 13.0], [106.5, -10.5, 18.0, 13.0], [-19.5, -39.0, 18.0, 8.0], [106.5, -39.0, 18.0, 8.0], [-4.0, -59.0, 39.0, 8.0], [91.0, -59.0, 39.0, 8.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er30_red_alert_on_air_led_door_beacon();

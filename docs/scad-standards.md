@@ -151,6 +151,9 @@ if (part == "body") {
   - `fdm_heatset_boss(m="M3")`
 - **Ball Bearing Pockets (`608`, `623`, `625`, `626`, `688`, `6000`, `MR105`)**:
   - `fdm_bearing_pocket(code="608", z_base=0)`
+- **Multi-Mode 45°-Vaulted Structural Lightweighting Core Engine (`fdm_structural_core_cutter`)**:
+  - `fdm_structural_core_cutter(w, d, h, mode=core_pattern, cell_size=5.2, rib_t=1.6, rim_w=3.0, zones=[...])`
+  - Modes: `"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`.
 
 ---
 

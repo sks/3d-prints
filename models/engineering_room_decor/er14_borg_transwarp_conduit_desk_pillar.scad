@@ -16,9 +16,17 @@ base_d = 84.0;   // [68:2:110]
 // Pillar height (mm)
 pillar_h = 116.0; // [85:4:165]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er14_borg_transwarp_conduit_desk_pillar() {
+
     core_d = base_d * 0.60; // Borg Emerald inner translucent diffuser column diameter
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Hexagonal Subspace Base, 6 Corner Buttresses & Perforated Exoskeleton
@@ -112,6 +120,21 @@ module er14_borg_transwarp_conduit_desk_pillar() {
                 translate([base_d * 0.32, 0, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 84.0,
+            d = 72.7,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -13.5, 54.0, 13.0], [-12.5, 0.0, 9.0, 66.0], [12.5, 0.0, 9.0, 66.0], [-21.0, 0.0, 26.0, 14.0], [21.0, 0.0, 26.0, 14.0], [-14.0, -18.0, 14.0, 24.0], [14.0, -18.0, 14.0, 24.0], [0.0, -10.0, 62.0, 6.0], [-15.0, 24.0, 14.0, 8.0], [15.0, 24.0, 14.0, 8.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er14_borg_transwarp_conduit_desk_pillar();

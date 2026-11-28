@@ -18,9 +18,17 @@ panel_h = 64.0;  // [50:2:90]
 // Base thickness (mm)
 base_h = 6.0;    // [4.5:0.5:8.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er18_subspace_router_patch_panel_bezel() {
+
     port_pitch = 22.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Bulkhead Plate & 6 Compliant Omega (Ω) Snap-In RJ45/CAT6A Cable Jaws
@@ -90,6 +98,21 @@ module er18_subspace_router_patch_panel_bezel() {
             translate([sx, -4.0, 0])
                 er_keyhole_thru(total_h = base_h);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 172.0,
+            d = 64.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 62.0, 60.0], [0.0, 0.0, 94.0, 22.0], [0.0, -27.5, 156.0, 5.0], [0.0, 27.5, 156.0, 5.0], [-77.0, 17.0, 14.0, 14.0], [77.0, 17.0, 14.0, 14.0], [-77.0, -17.5, 14.0, 13.0], [77.0, -17.5, 14.0, 13.0], [-60.0, -26.0, 40.0, 4.0], [60.0, -26.0, 40.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er18_subspace_router_patch_panel_bezel();

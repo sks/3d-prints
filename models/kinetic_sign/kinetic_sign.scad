@@ -58,6 +58,10 @@ press_clearance = 0.12; // [0.05:0.02:0.25]
 // Spur gear tooth backlash per flank (mm)
 gear_backlash = 0.16; // [0.08:0.02:0.30]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
 /* [Hidden] */
 // ============================================================================
 // DERIVED CONSTANTS
@@ -447,7 +451,8 @@ module ks_base_frame() {
     foot_y = -stand_leg_drop;
     leg_w = 10.0;
 
-    union() {
+    difference() {
+        union() {
         // Minimalist skeleton A-frame struts + central bridge (90% open air behind spoked gears!)
         linear_extrude(height = base_strut_h, convexity = 8)
             union() {
@@ -513,6 +518,25 @@ module ks_base_frame() {
                         hex_2d(hex_af_sun - 2 * press_clearance);
             }
         }
+        }
+
+        // 45-Deg Vaulted Structural Lightweighting Core along central arch & foot pads
+        fdm_structural_core_cutter(
+            w = main_pitch_r * 2.0 + 50.0,
+            d = stand_leg_drop * 2.0 + 30.0,
+            h = 2.6,
+            mode = core_pattern,
+            cell_size = 3.2,
+            rib_t = 1.35,
+            target_color = "#334155",
+            zones = [
+                [0.0, -9.5, 11.0, 8.5],
+                [-main_pitch_r * 0.45, -5.0, 24.0, 7.6],
+                [ main_pitch_r * 0.45, -5.0, 24.0, 7.6],
+                [-main_pitch_r, foot_y + 3.2, 38.0, 5.2],
+                [ main_pitch_r, foot_y + 3.2, 38.0, 5.2]
+            ]
+        );
     }
 }
 

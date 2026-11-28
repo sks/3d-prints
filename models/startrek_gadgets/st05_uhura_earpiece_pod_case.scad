@@ -16,10 +16,18 @@ vault_h = 20.0; // [13.0:1.0:30.0]
 // Include first-layer breakaway sprue between base and rotary lid
 include_sprue = true;
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st05_uhura_earpiece_pod_case() {
+
     r_out = vault_d * 0.5;
     lid_cx = vault_d + 10.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Command Red Storage Pod with Exposed Cord Spool, 12-Tooth Ratchet & Snap Axle
         difference() {
@@ -104,6 +112,21 @@ module st05_uhura_earpiece_pod_case() {
                 st_breakaway_sprue([r_out - 1.5, 0], [lid_cx - r_out + 1.5, 0], 2.4, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 126.0,
+            d = 58.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_CMD_RED,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -14.5, 30.0, 15.0], [0.0, 14.5, 30.0, 15.0], [-14.5, 0.0, 15.0, 30.0], [14.5, 0.0, 15.0, 30.0], [0.0, -16.0, 18.0, 18.0], [-16.0, 0.0, 18.0, 18.0], [16.0, 0.0, 18.0, 18.0], [0.0, 16.0, 18.0, 18.0], [0.0, -13.0, 36.0, 12.0], [0.0, 13.0, 36.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st05_uhura_earpiece_pod_case();

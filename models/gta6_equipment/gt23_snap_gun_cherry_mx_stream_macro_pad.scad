@@ -20,11 +20,19 @@ console_depth = 62.0; // [50:2:84]
 // Switch deck height in mm
 base_h = 18.0; // [15:1:24]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt23_snap_gun_cherry_mx_stream_macro_pad() {
+
     dial_pos = [34.0, 0.0];
     rotor_pos = [console_width * 0.5 + 18.0, 0.0];
     key_xs = [-36.0 - key_pitch * 0.5, -36.0 + key_pitch * 0.5, -16.95 + key_pitch * 0.5, 2.1 + key_pitch * 0.5];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 4-Key Cherry MX Stream Deck (360° Solid Vertical Post Walls to Z=0!) & 12-Tooth Audio Mix Hub
         difference() {
@@ -127,6 +135,21 @@ module gt23_snap_gun_cherry_mx_stream_macro_pad() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([console_width * 0.5 - 1.5, 0], [rotor_pos[0] - 6.8, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 141.7,
+            d = 62.0,
+            h = 2.2,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -3.0, 110.0, 20.0], [22.5, 8.0, 51.0, 42.0], [-32.0, 8.0, 32.0, 42.0], [0.0, -11.0, 42.0, 36.0], [-44.5, 0.0, 19.0, 46.0], [44.5, 0.0, 19.0, 46.0], [-40.5, -26.0, 15.0, 6.0], [40.5, -26.0, 15.0, 6.0], [0.0, -27.0, 50.0, 4.0], [-44.0, 2.5, 22.0, 39.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt23_snap_gun_cherry_mx_stream_macro_pad();

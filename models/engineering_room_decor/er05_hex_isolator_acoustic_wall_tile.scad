@@ -18,7 +18,16 @@ tile_h = 12.0;  // [9:0.5:18]
 // Magnet diameter (mm)
 mag_d = 8.0; // [5.0:0.02:12.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er05_hex_isolator_acoustic_wall_tile() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Hexagonal Structural Frame & Stepped Helmholtz Acoustic Scatter Wells
@@ -128,6 +137,21 @@ module er05_hex_isolator_acoustic_wall_tile() {
             translate([0, sy, 0])
                 er_command_strip_recess(w = 19.5, l = 46.0, depth = 1.4);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 170.0,
+            d = 216.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-24.0, -45.0],
+            zones = [[0.0, 0.0, 24.0, 32.0], [48.0, 0.0, 24.0, 32.0], [0.0, 90.0, 24.0, 32.0], [48.0, 90.0, 24.0, 32.0], [-26.5, 30.0, 17.0, 12.0], [74.5, 30.0, 17.0, 12.0], [-26.5, 60.0, 17.0, 12.0], [74.5, 60.0, 17.0, 12.0], [-15.0, 6.0, 4.0, 26.0], [63.0, 6.0, 4.0, 26.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er05_hex_isolator_acoustic_wall_tile();

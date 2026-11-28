@@ -18,12 +18,20 @@ vault_depth = 68.0; // [54:2:92]
 // Rear backstop wall height in mm
 vault_h = 34.0; // [24:2:48]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt14_vice_card_deck_dispenser_vault() {
+
     base_h = 6.2;
     vault_w = card_bay_w + 12.0;
     dial_pos = [0.0, vault_depth * 0.5 - 12.0];
     rotor_pos = [vault_w * 0.5 + 18.0, 0.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Backward-Tilted Gravity Card Dispenser Bay, Front Thumb Scoop & 12-Tooth Star Ratchet
         difference() {
@@ -114,6 +122,21 @@ module gt14_vice_card_deck_dispenser_vault() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([vault_w * 0.5 - 1.5, 0], [rotor_pos[0] - 6.8, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 133.7,
+            d = 69.5,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 42.0, 64.0], [0.0, -19.0, 92.0, 24.0], [0.0, 19.0, 92.0, 24.0], [-43.0, 0.0, 16.0, 46.0], [43.0, 0.0, 16.0, 46.0], [0.0, -19.5, 84.0, 25.0], [0.0, 19.5, 84.0, 25.0], [0.0, -17.0, 100.0, 20.0], [0.0, 17.0, 100.0, 20.0], [0.0, -18.5, 48.0, 27.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt14_vice_card_deck_dispenser_vault();

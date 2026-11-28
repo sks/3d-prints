@@ -22,7 +22,13 @@ card_inner_w = 55.2; // [54.5:0.2:56.5]
 // ISO 7810 ID-1 credit/keycard inner length in mm (86.8 mm standard)
 card_inner_l = 86.8; // [86.0:0.2:88.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf16_xenos5_elshank_fortress_hud_card_dock() {
+
     base_h = 6.4;
     cradle_h = 22.0;
     rail_y = -20.0;
@@ -32,6 +38,8 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
     rotor_pos = [36.0, -ship_depth * 0.5 - 17.0];
     prophecy_xs = [-32.0, -16.0, 0.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Xenos-5 Elshank Twin-Hull Mothership Base, Phone/SSD HUD Cradle, ISO Card Slot & Dual Fidgets
         difference() {
@@ -170,6 +178,21 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
             st_breakaway_sprue([rotor_pos[0], -ship_depth * 0.5 + 1.5], [rotor_pos[0], rotor_pos[1] + 6.6], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 122.0,
+            d = 108.8,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -16.0, 110.0, 46.0], [0.0, 29.0, 106.0, 16.0], [0.0, 0.0, 42.0, 78.0], [-47.0, 0.0, 24.0, 52.0], [47.0, 0.0, 24.0, 52.0], [0.0, 30.0, 92.0, 18.0], [0.0, 27.0, 114.0, 12.0], [0.0, -13.0, 114.0, 40.0], [-44.5, -1.5, 11.0, 79.0], [44.5, -1.5, 11.0, 79.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf16_xenos5_elshank_fortress_hud_card_dock();

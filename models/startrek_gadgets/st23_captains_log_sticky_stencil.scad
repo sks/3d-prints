@@ -14,11 +14,19 @@ pad_inner_span = 78.0; // [54:2:110]
 // Sticky note stack capacity height in mm
 pad_stack_h = 11.0; // [6.6:0.5:17.6]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st23_captains_log_sticky_stencil() {
+
     tray_span = pad_inner_span + 12.0;
     base_h = 5.8;
     stencil_cx = tray_span + 6.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Ready Room LCARS Sticky-Note Dispenser Tray
         difference() {
@@ -92,6 +100,21 @@ module st23_captains_log_sticky_stencil() {
         st_color(ST_LCARS_AMBER)
             st_breakaway_sprue([tray_span * 0.5 - 1.5, 0], [stencil_cx - (pad_inner_span - 2.0) * 0.5 + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 179.0,
+            d = 90.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -24.0, 82.0, 34.0], [0.0, 24.0, 82.0, 34.0], [0.0, 0.0, 30.0, 86.0], [-36.0, 0.0, 14.0, 72.0], [36.0, 0.0, 14.0, 72.0], [0.0, -25.0, 72.0, 36.0], [0.0, 25.0, 72.0, 36.0], [0.0, -24.0, 36.0, 38.0], [0.0, 24.0, 36.0, 38.0], [-34.0, -22.0, 16.0, 34.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st23_captains_log_sticky_stencil();

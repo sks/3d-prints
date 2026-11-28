@@ -19,13 +19,21 @@ clamp_d = 54.0;  // [42:2:75]
 // Total saddle height (mm)
 clamp_h = 20.0;  // [16:1:28]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er21_expanse_rocinante_mag_cable_bulkhead_clamp() {
+
     // 6 Graduated Compliant Omega (Ω) Snap-In Cable Channels:
     //   Outer pair (i = ±2.5): 5.4 mm bore (3.8 mm throat) for USB-C / fiber / sensor cables
     //   Mid pair   (i = ±1.5): 6.8 mm bore (4.8 mm throat) for CAT6 / coax / HDMI cables
     //   Inner pair (i = ±0.5): 8.4 mm bore (6.0 mm throat) for thick DisplayPort / AC power cords
     ch_pitch = 17.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Rocinante Slate Industrial Mounting Flange
@@ -103,6 +111,21 @@ module er21_expanse_rocinante_mag_cable_bulkhead_clamp() {
             translate([sx, -3.5, 0])
                 er_keyhole_thru(total_h = 5.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 136.0,
+            d = 54.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ER_EXPANSE_SLATE,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -18.0, 84.0, 14.0], [0.0, 18.0, 84.0, 14.0], [-35.5, 0.0, 15.0, 20.0], [35.5, 0.0, 15.0, 20.0], [0.0, -22.5, 120.0, 5.0], [0.0, 22.5, 120.0, 5.0], [-61.0, -14.5, 10.0, 9.0], [61.0, -14.5, 10.0, 9.0], [-61.0, 14.5, 10.0, 9.0], [61.0, 14.5, 10.0, 9.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er21_expanse_rocinante_mag_cable_bulkhead_clamp();

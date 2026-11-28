@@ -79,21 +79,32 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
 6. **Open Entry Throats & 360° Cherry MX Switch Post Support**:
    - Cable clips (`st_pass_through_cable_jaw_2d`), bag clips, bookmark slots, squeeze-to-open fulcrum clips, and tape dispensers must have open entry throats—never blind cable pockets or closed loops.
    - Multi-key Cherry MX switch plates (`14.05 x 14.05 mm` sockets on `19.05 mm` pitch) must have 360° solid vertical walls down to `Z = 0` around every switch socket (linked by `45 deg`-vaulted wire tunnels), and keycap stem bosses (`er_cherry_mx_keycap`) must use `d = 5.5 mm` OD with a `+`-shaped first-layer elephant's-foot chamfer.
+7. **Multi-Mode 45°-Vaulted Structural Lightweighting & Slicer Visibility (`fdm_structural_core_cutter`)**:
+   - Never leave thick bases, pedestals, plaques, or docks as solid plastic bricks. Expose `core_pattern` (`["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]`) in Customizer, defaulting to the domain-matched mode for the part's primary load path:
+     - `"honeycomb"` (`$fn=6` staggered hex cells): isotropic in-plane compression & shear (trays, organizers, tiles, soap dishes, planters).
+     - `"isogrid"` (`$fn=3` alternating `0°/+60°/-60°` triangular truss): maximum specific buckling & torsional stiffness (wall brackets, hangers, bollards, pry bars, bookends).
+     - `"ortho_rib"` (`$fn=4` rotated `45°` X/Y box-girder I-beams): longitudinal bending stiffness (linear sliders, calipers, door signs, raceways, card dispensers).
+     - `"diamond_truss"` (`$fn=4` diagonal `±45°` X-braced shear webs): diagonal shear & cantilever torsion (angled MagSafe/phone stands, Cherry MX macro pads, handheld game consoles, towers).
+     - `"radial_web"` (polar concentric rings & radial spokes): axisymmetric radial & hoop stiffness (coasters, rotary carousels, domes, round pods, gyro tops, orbs).
+   - Every cell in `fdm_structural_core_cutter` uses vertical perimeter rib walls (`rib_t >= 1.6 mm`) topped by a `>= 50.9 deg` pyramidal apex (`r2 = 0.0`, `0.0 mm²` added steep overhang), reducing filament volume while remaining directly visible in Bambu Studio slicing (`z = 0.2..3.6 mm`) and keeping all hardware keepouts (magnets, keyholes, Command strips, WLED channels, axles) 100% solid.
 
 ## 6. Mandatory Verification & Auto-Fix Workflow (MCP + Script + Vision)
 
 Never declare a `.scad` design "3D-printer ready" from code reading alone. Run this check loop:
 
 1. **Automated Geometry, Printability & Mechanical Assembly Audit + Auto-Fix**:
-   - Run the bundled validator, mechanical auto-fixer, and usability auditor (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
+   - Run the bundled validator, mechanical auto-fixer, lightweighting auditor, and usability auditor (or `openscad-mcp` `validate` + `measure` + `check` tools if loaded):
      ```bash
      # 1. Audit shared libraries & models and auto-fix regressions (--fix):
      python3 scripts/audit_and_fix_mechanisms.py --fix
 
-     # 2. Deep usability audit (magnet-septum ray-cast, per-part virtual sprue-snip, keyhole lip & dimensions):
+     # 2. Audit (or apply with --apply) multi-mode structural lightweighting & material reduction:
+     python3 scripts/audit_and_apply_lightweighting.py --verify
+
+     # 3. Deep usability audit (magnet-septum ray-cast, per-part virtual sprue-snip, keyhole lip & dimensions):
      python3 scripts/audit_gadget_usability.py <model.scad_or_dir>
 
-     # 3. Single-model multi-angle verifier & 3MF plate packer:
+     # 4. Single-model multi-angle verifier & 3MF plate packer:
      python3 .github/skills/openscad-bambu-printing/scripts/verify_scad.py <model.scad> \
        --bed 256,256,256 \
        --render-dir /tmp/scad_check \
@@ -109,3 +120,14 @@ Never declare a `.scad` design "3D-printer ready" from code reading alone. Run t
    - View the generated `iso`, `front`, `back_right`, and `section` PNGs using vision tools (`view` or `openscad-mcp` `render`).
    - Verify cavities do not punch through outer walls, hinges align coaxially, and decorative details sit cleanly on surfaces.
    - Clean up temporary `/tmp/scad_check` images once verified.
+3. **Adding a New Model Section / Updating the Interactive Showcase (`make site-section`)**:
+   - Whenever adding a new collection folder `models/<section_dir>/` or new `.scad` models to an existing section, always render and merge them into `build/site/data/catalog.json` so the web catalog search and category filter chips (`#categoryFilterBar`) return the new models:
+     ```bash
+     # Render STL, single-color 3MFs, 10-angle PNGs & validation report for the section
+     # and incrementally merge into build/site/ without wiping other collections:
+     make site-section SCAD_FILES=models/<section_dir>
+
+     # Verify static lint and unit tests (including non-empty category chip assertions):
+     make lint && make test
+     ```
+

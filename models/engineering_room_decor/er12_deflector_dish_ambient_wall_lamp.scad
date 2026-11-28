@@ -17,9 +17,17 @@ dish_d = 146.0; // [110:4:200]
 // Total projection height (mm)
 dish_h = 26.0;  // [20:1:38]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er12_deflector_dish_ambient_wall_lamp() {
+
     r_out = dish_d / 2;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Secondary-Hull Mounting Collar with 6 Open Backlight Sector Windows
@@ -132,6 +140,21 @@ module er12_deflector_dish_ambient_wall_lamp() {
             translate([sx, r_out * 0.72, 0])
                 er_keyhole_thru(total_h = 4.8, head_d = 8.2, shaft_d = 4.2, slot_len = 6.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 176.0,
+            d = 234.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-24.0, -47.0],
+            zones = [[0.0, 0.0, 30.0, 24.0], [48.0, 0.0, 30.0, 24.0], [-10.5, 85.0, 37.0, 16.0], [58.5, 85.0, 37.0, 16.0], [-18.0, 14.0, 28.0, 20.0], [66.0, 14.0, 28.0, 20.0], [10.5, 98.5, 9.0, 33.0], [37.5, 98.5, 9.0, 33.0], [-21.0, 75.5, 34.0, 11.0], [69.0, 75.5, 34.0, 11.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er12_deflector_dish_ambient_wall_lamp();

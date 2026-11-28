@@ -16,9 +16,17 @@ station_d = 76.0; // [54:2:106]
 // Central brass-wool / tip-sponge cup diameter in mm
 sponge_cup_d = 46.0; // [32:2:66]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st20_deflector_solder_sponge_station() {
+
     base_h = 14.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Navy/Charcoal Workbench Plinth
@@ -75,6 +83,21 @@ module st20_deflector_solder_sponge_station() {
                 translate([mx, my, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 96.0,
+            d = 76.0,
+            h = 2.2,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 46.0, 72.0], [0.0, 0.0, 92.0, 26.0], [0.0, -31.0, 80.0, 8.0], [0.0, 31.0, 80.0, 8.0], [-41.0, 0.0, 8.0, 60.0], [41.0, 0.0, 8.0, 60.0], [0.0, 0.0, 50.0, 34.0], [0.0, -31.5, 72.0, 9.0], [0.0, 31.5, 72.0, 9.0], [-41.5, 0.0, 9.0, 52.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st20_deflector_solder_sponge_station();

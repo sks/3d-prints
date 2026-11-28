@@ -16,11 +16,19 @@ hex_bit_af = 6.6; // [4.0:0.5:10.6]
 // Number of hex bit sockets around the reaction chamber ring
 bit_count = 10; // [5:1:20]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st12_warp_core_screwdriver_carousel() {
+
     r_base = core_base_d * 0.5;
     rotor_cx = core_base_d + 10.0;
     base_h = 5.8;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Warp Core Reaction Chamber Base with 10-Tooth Clicky Ratchet & Axle
         difference() {
@@ -106,6 +114,21 @@ module st12_warp_core_screwdriver_carousel() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_base - 1.5, 0], [rotor_cx - (r_base - 2.0) + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 156.0,
+            d = 74.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[4.0, 0.0, 10.0, 66.0], [-22.0, 0.0, 14.0, 38.0], [12.5, -15.0, 27.0, 16.0], [12.5, 15.0, 27.0, 16.0], [-12.5, 0.0, 43.0, 14.0], [0.0, -24.5, 38.0, 9.0], [0.0, 24.5, 38.0, 9.0], [27.5, 0.0, 9.0, 26.0], [-20.0, 0.0, 10.0, 48.0], [0.0, -26.0, 26.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st12_warp_core_screwdriver_carousel();

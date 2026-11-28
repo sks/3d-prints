@@ -16,7 +16,13 @@ vault_depth = 52.0; // [36:2:72]
 // Coin tube height in mm
 tube_h = 28.0; // [18.2:1.0:42.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st38_ferengi_latinum_coin_sorter() {
+
     // Graduated coin diameters: Dime (18.5), Penny (19.8), Nickel (22.0), Quarter (25.0)
     coin_diams = [18.5, 19.8, 22.0, 25.0];
     bay_xs = [-44.0, -16.0, 13.0, 44.0];
@@ -25,6 +31,8 @@ module st38_ferengi_latinum_coin_sorter() {
     // and bridge over every bore smaller than their diameter until dropping into their exact silo!
     y_ref = 11.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Ferengi Bronze Stepped Vault Plinth
@@ -88,6 +96,21 @@ module st38_ferengi_latinum_coin_sorter() {
             translate([mx, 16.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 128.0,
+            d = 52.0,
+            h = 2.2,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_BAJOR_COPPER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -7.0, 118.0, 32.0], [0.0, 0.0, 58.0, 48.0], [-52.0, 0.0, 18.0, 42.0], [52.0, 0.0, 18.0, 42.0], [0.0, -4.5, 124.0, 27.0], [0.0, -7.5, 112.0, 33.0], [-48.5, 21.5, 15.0, 5.0], [48.5, 21.5, 15.0, 5.0], [0.0, 21.5, 62.0, 5.0], [0.0, -6.5, 66.0, 35.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st38_ferengi_latinum_coin_sorter();

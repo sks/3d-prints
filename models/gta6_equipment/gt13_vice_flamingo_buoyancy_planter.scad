@@ -18,11 +18,19 @@ pod_h = 62.0; // [46:2:86]
 // Side watering & buoyancy sight-tube bore in mm (20.0 mm accommodates a 17.6 mm buoyant displacement cup!)
 gauge_tube_d = 20.0; // [18.0:0.5:26.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt13_vice_flamingo_buoyancy_planter() {
+
     r_out = pod_d * 0.5;
     float_d = gauge_tube_d - 2.4;
     float_cx = r_out + (gauge_tube_d + 7.0) * 0.5 + float_d * 0.5 + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Vice City Planter Pod, Perforated Sub-Irrigation Deck & Side Buoyancy Sight-Tube
         difference() {
@@ -124,6 +132,21 @@ module gt13_vice_flamingo_buoyancy_planter() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out + (gauge_tube_d + 7.0) * 0.5 - 1.0, 0], [float_cx - float_d * 0.5 + 0.8, 0], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 127.1,
+            d = 90.6,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -18.0, 50.0, 22.0], [0.0, 18.0, 50.0, 22.0], [-20.5, 0.0, 27.0, 34.0], [20.5, 0.0, 27.0, 34.0], [0.0, -21.0, 30.0, 28.0], [0.0, 21.0, 30.0, 28.0], [-18.0, 0.0, 22.0, 50.0], [18.0, 0.0, 22.0, 50.0], [-22.0, 0.0, 30.0, 18.0], [22.0, 0.0, 30.0, 18.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt13_vice_flamingo_buoyancy_planter();

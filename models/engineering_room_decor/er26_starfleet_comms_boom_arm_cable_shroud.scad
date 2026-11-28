@@ -19,7 +19,14 @@ fair_w = 48.0;  // [38:2:64]
 // Fairing height (mm)
 fair_h = 26.0;  // [20:1:36]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er26_starfleet_comms_boom_arm_cable_shroud() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Boom-Arm Saddle Base & Top Compliant Omega (Ω) XLR/USB-C Cable Jaws!
@@ -122,6 +129,21 @@ module er26_starfleet_comms_boom_arm_cable_shroud() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 154.0,
+            d = 80.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, -16.0],
+            zones = [[0.0, 0.0, 54.0, 12.0], [0.0, 32.0, 54.0, 12.0], [-55.0, 0.0, 28.0, 12.0], [55.0, 0.0, 28.0, 12.0], [-55.0, 32.0, 28.0, 12.0], [55.0, 32.0, 28.0, 12.0], [-58.0, 3.0, 34.0, 6.0], [58.0, 3.0, 34.0, 6.0], [-58.0, 29.0, 34.0, 6.0], [58.0, 29.0, 34.0, 6.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er26_starfleet_comms_boom_arm_cable_shroud();

@@ -23,12 +23,20 @@ card_inner_w = 55.2; // [54.5:0.1:56.5]
 // Apple AirTag snap pocket diameter in mm (32.35 mm standard)
 airtag_d = 32.35; // [32.0:0.05:32.8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt11_key_cloner_magsafe_rfid_dock() {
+
     base_h = 6.2;
     dial_pos = [-22.0, -stand_depth * 0.5 + 21.0];
     rotor_pos = [stand_width * 0.5 + 18.0, -stand_depth * 0.5 + 21.0];
     airtag_pos = [22.0, -stand_depth * 0.5 + 22.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: key_cloner_v1.6.9 Chassis, Angled MagSafe Backrest, RFID Card Bay, AirTag Socket & RF Ratchet
         difference() {
@@ -149,6 +157,21 @@ module gt11_key_cloner_magsafe_rfid_dock() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([stand_width * 0.5 - 1.5, dial_pos[1]], [rotor_pos[0] - 7.0, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 124.2,
+            d = 98.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 14.0, 38.0, 66.0], [-25.5, -18.5, 39.0, 47.0], [25.5, -18.5, 39.0, 47.0], [0.0, 31.0, 88.0, 24.0], [0.0, -39.5, 74.0, 15.0], [-39.5, 0.0, 13.0, 76.0], [39.5, 0.0, 13.0, 76.0], [0.0, 33.0, 74.0, 28.0], [0.0, -39.0, 82.0, 14.0], [0.0, 32.5, 82.0, 27.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt11_key_cloner_magsafe_rfid_dock();

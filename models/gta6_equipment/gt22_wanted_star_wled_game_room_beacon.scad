@@ -19,13 +19,24 @@ sign_width = 58.0; // [46:2:82]
 // Plaque thickness in mm
 base_h = 7.8; // [6.8:0.4:11.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module gt22_wanted_star_wled_game_room_beacon() {
+
+
     rail_y = -11.0;
     rail_h = 3.0;
     shutter_y = sign_width * 0.5 + 20.0;
     star_xs = [-44.0, -22.0, 0.0, 22.0, 44.0];
     star_colors = [ST_BORG_GREEN, ST_WARP_CYAN, ST_LCARS_GOLD, ST_LCARS_AMBER, ST_CMD_RED];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 5-Star Wanted Level WLED Plaque, 0.8 mm Translucent Star Windows & 5-Stop Captive Dovetail Track
         difference() {
@@ -113,6 +124,21 @@ module gt22_wanted_star_wled_game_room_beacon() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, sign_width * 0.5 - 1.5], [0, shutter_y - 6.8], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 148.0,
+            d = 85.8,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -11.0, 54.0, 32.0], [0.0, 0.5, 144.0, 9.0], [0.0, -22.5, 130.0, 9.0], [0.0, 25.0, 98.0, 4.0], [-56.5, -7.5, 31.0, 25.0], [56.5, -7.5, 31.0, 25.0], [-43.5, 10.5, 11.0, 33.0], [43.5, 10.5, 11.0, 33.0], [-69.5, 0.0, 5.0, 40.0], [69.5, 0.0, 5.0, 40.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt22_wanted_star_wled_game_room_beacon();

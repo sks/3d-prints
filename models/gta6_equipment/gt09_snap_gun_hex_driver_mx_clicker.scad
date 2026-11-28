@@ -21,11 +21,19 @@ frame_h = 18.0; // [15:1:24]
 // Standard 1/4-inch hex screwdriver bit socket across-flats in mm (6.60 mm standard)
 hex_bit_af = 6.60; // [6.45:0.05:6.80]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt09_snap_gun_hex_driver_mx_clicker() {
+
     dial_pos = [-24.0, 8.0];
     rotor_pos = [-24.0, gun_width * 0.5 + 16.0];
     mx_pos = [4.0, 10.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Snap-Gun Frame, 1/4" Hex Bit Driver Barrel, Cherry MX Switch Socket & S-Spring Trigger
         difference() {
@@ -148,6 +156,21 @@ module gt09_snap_gun_hex_driver_mx_clicker() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([dial_pos[0], 23.5], [rotor_pos[0], rotor_pos[1] - 6.2], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 114.0,
+            d = 90.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-24.0, 7.0, 36.0, 28.0], [25.5, 10.0, 23.0, 26.0], [1.5, -11.0, 27.0, 22.0], [-34.0, -24.5, 20.0, 7.0], [-14.5, 4.5, 17.0, 37.0], [53.0, 10.0, 4.0, 18.0], [-40.0, -17.5, 6.0, 21.0], [31.5, 0.0, 35.0, 6.0], [31.5, 20.0, 35.0, 6.0], [2.0, -14.0, 30.0, 14.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt09_snap_gun_hex_driver_mx_clicker();

@@ -18,9 +18,17 @@ hole_pitch = 105.0; // [74:2:148]
 // Frame thickness (mm)
 frame_h = 6.5;    // [4.5:0.5:10.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er20_server_rack_120mm_fan_deflector_grille() {
+
     r_bore = fan_size * 0.47; // 112.8 mm open fan bore
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull 120mm Square Fan Shroud, 6 Slim Stator Vanes & 2.2mm High-Airflow Louver Rings
@@ -108,6 +116,21 @@ module er20_server_rack_120mm_fan_deflector_grille() {
                 translate([fan_size * 0.44, 0, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 120.0,
+            d = 120.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 22.0, 22.0], [-54.0, -37.5, 8.0, 17.0], [54.0, -37.5, 8.0, 17.0], [-54.0, 37.5, 8.0, 17.0], [54.0, 37.5, 8.0, 17.0], [-37.5, -54.5, 17.0, 7.0], [37.5, -54.5, 17.0, 7.0], [-40.5, 52.5, 11.0, 11.0], [37.5, 54.5, 17.0, 7.0], [0.0, 0.0, 28.0, 16.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er20_server_rack_120mm_fan_deflector_grille();

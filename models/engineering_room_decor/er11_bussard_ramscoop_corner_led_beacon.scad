@@ -17,7 +17,14 @@ beacon_r = 92.0; // [70:2:125]
 // Beacon dome height (mm)
 beacon_h = 34.0; // [24:2:48]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er11_bussard_ramscoop_corner_led_beacon() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull 90-Degree Corner Bulkhead Frame with Internal Light-Diffuser Plenum
@@ -115,6 +122,21 @@ module er11_bussard_ramscoop_corner_led_beacon() {
         translate([11.0, beacon_r * 0.52, 0])
             er_command_strip_recess(w = 16.0, l = 44.0, depth = 1.4);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 128.0,
+            d = 112.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [76.0, 32.0],
+            zones = [[0.0, 0.0, 8.0, 16.0], [-42.0, 43.0, 16.0, 8.0], [-7.5, 14.0, 9.0, 12.0], [-30.0, 36.5, 12.0, 9.0], [-51.0, 48.5, 12.0, 7.0], [5.0, -7.5, 6.0, 13.0], [-4.0, 8.0, 8.0, 14.0], [-56.5, 52.0, 11.0, 4.0], [9.0, -15.0, 4.0, 8.0], [-36.0, 40.0, 14.0, 8.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er11_bussard_ramscoop_corner_led_beacon();

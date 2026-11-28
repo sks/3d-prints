@@ -18,7 +18,13 @@ dragon_width = 72.0; // [58:2:96]
 // Charging cable diameter capacity in mm
 cable_slot_d = 4.4; // [3.0:0.2:6.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf14_bakuryu_burst_dragon_lightning_throttle() {
+
     base_h = 6.4;
     vault_h = 18.0;
     track_y = -11.0;
@@ -28,6 +34,8 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
     knob_y = dragon_width * 0.5 + 18.0;
     btn_pos = [38.0, -11.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Cobalt Sea-Demon Dragon Console, 7-Stop Lightning Track, S-Spring Trigger, Media Vault & Cord Jaws
         difference() {
@@ -160,6 +168,21 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([-12.0, dragon_width * 0.5 - 1.5], [-12.0, knob_y - 3.5], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 124.0,
+            d = 100.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_SCI_BLUE,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -26.0, 106.0, 14.0], [0.0, 3.5, 88.0, 13.0], [0.0, 29.0, 92.0, 10.0], [43.0, -14.0, 32.0, 26.0], [0.0, 15.5, 30.0, 37.0], [36.5, 0.0, 15.0, 68.0], [-55.0, -14.0, 8.0, 26.0], [-36.5, 15.5, 15.0, 37.0], [0.0, -26.5, 98.0, 15.0], [-58.0, -10.0, 4.0, 26.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf14_bakuryu_burst_dragon_lightning_throttle();

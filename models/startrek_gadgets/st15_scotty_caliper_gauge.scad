@@ -17,6 +17,11 @@ gauge_width = 42.0; // [27.3:1.0:63.0]
 gauge_h = 5.0; // [3.0:0.5:8.0]
 
 // 2D rectangle with 4 distinct calibrated corner fillet radii (2, 4, 6, 8 mm)
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
 module st15_fillet_gauge_beam_2d(w, h) {
     hull() {
         translate([-w * 0.5 + 2.0, -h * 0.5 + 2.0]) circle(r = 2.0, $fn = 24);
@@ -27,11 +32,14 @@ module st15_fillet_gauge_beam_2d(w, h) {
 }
 
 module st15_scotty_caliper_gauge() {
+
     slider_y = gauge_width * 0.5 + 26.0;
     // Fixed jaw right measuring face is at x = -38.0 mm; moving jaw is 16.0 mm wide (x_rel = -8..+8),
     // so closed-jaw 0 mm cursor center is at x = -30.0 mm!
     x_zero = -30.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: LCARS Operations Gold Caliper Beam with Metric Screw & 2/4/6/8 mm Corner Fillet Gauges
         difference() {
@@ -142,6 +150,21 @@ module st15_scotty_caliper_gauge() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([20.0, gauge_width * 0.5 - 1.5], [20.0, slider_y - 19.0 + 1.5], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 118.0,
+            d = 87.8,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_LCARS_GOLD,
+            offset_xy = [0.0, 0.0],
+            zones = [[7.5, 13.0, 89.0, 12.0], [-51.0, -7.5, 12.0, 21.0], [-46.0, 23.5, 10.0, 17.0], [54.5, -1.0, 5.0, 30.0], [-36.0, -17.0, 40.0, 4.0], [11.0, -13.0, 8.0, 12.0], [49.0, -13.0, 10.0, 12.0], [-6.5, -13.0, 7.0, 12.0], [28.5, -13.0, 7.0, 12.0], [-35.5, -13.0, 7.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st15_scotty_caliper_gauge();

@@ -16,7 +16,14 @@ base_d = 96.0;    // [75:2:130]
 // Total monument height (mm)
 trophy_h = 112.0; // [85:4:160]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er35_cochrane_warp_field_code_review_trophy() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Stepped Octagonal Monument Plinth
@@ -101,6 +108,21 @@ module er35_cochrane_warp_field_code_review_trophy() {
                 translate([base_d * 0.32, 0, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 96.0,
+            d = 96.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 48.0, 48.0], [0.0, -15.0, 68.0, 16.0], [0.0, 15.0, 68.0, 16.0], [-15.0, 0.0, 16.0, 68.0], [15.0, 0.0, 16.0, 68.0], [0.0, -39.0, 12.0, 4.0], [-39.0, 0.0, 4.0, 12.0], [39.0, 0.0, 4.0, 12.0], [0.0, 39.0, 12.0, 4.0], [0.0, -11.5, 74.0, 9.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er35_cochrane_warp_field_code_review_trophy();

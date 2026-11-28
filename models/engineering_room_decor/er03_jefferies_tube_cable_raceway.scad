@@ -20,11 +20,22 @@ seg_h = 22.0;    // [18:1:32]
 // Number of structural truss ribs
 rib_count = 5;   // [3:1:8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er03_jefferies_tube_cable_raceway() {
+
+
     rib_pitch = (seg_len - 26) / max(1, rib_count - 1);
     trough_w  = 22.0; // Wide central cable bay
     throat_w  = 9.6;  // Compliant front snap-in cable insertion slot
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Bulkhead Mounting Base & Continuous Sloped Cable Trough Walls
@@ -120,6 +131,21 @@ module er03_jefferies_tube_cable_raceway() {
                 translate([sx, sy, 0])
                     er_keyhole_thru(total_h = 4.0, head_d = 7.4, shaft_d = 3.8, slot_len = 5.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 170.0,
+            d = 52.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 56.0, 48.0], [61.5, -17.5, 35.0, 11.0], [61.5, 17.5, 35.0, 11.0], [-59.5, -18.0, 31.0, 12.0], [-59.5, 18.0, 31.0, 12.0], [78.0, 0.0, 4.0, 44.0], [-78.0, 0.0, 4.0, 20.0], [0.0, 0.5, 58.0, 21.0], [60.0, -18.0, 32.0, 12.0], [60.0, 18.0, 32.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er03_jefferies_tube_cable_raceway();

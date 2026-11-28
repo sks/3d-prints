@@ -19,7 +19,14 @@ dock_d = 92.0;  // [75:2:125]
 // Backrest height (mm)
 back_h = 54.0;  // [42:2:75]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er28_mass_effect_cic_hologram_phone_hud_dock() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull CIC Command Deck Plinth, Elevated Portrait/Landscape Phone Cradles & 65-Deg Backrest Pylons
@@ -141,6 +148,21 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 174.0,
+            d = 92.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-23.0, 0.0],
+            zones = [[0.0, 0.0, 28.0, 88.0], [46.0, 0.0, 28.0, 88.0], [-12.5, 0.0, 53.0, 42.0], [58.5, 0.0, 53.0, 42.0], [-33.0, 0.0, 12.0, 70.0], [79.0, 0.0, 12.0, 70.0], [-8.0, -39.0, 44.0, 10.0], [54.0, -39.0, 44.0, 10.0], [-8.0, 39.0, 44.0, 10.0], [54.0, 39.0, 44.0, 10.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er28_mass_effect_cic_hologram_phone_hud_dock();

@@ -17,7 +17,13 @@ card_inner_w = 55.2; // [54.5:0.2:56.5]
 // ISO 7810 ID-1 credit/keycard inner length in mm (86.8 mm standard)
 card_inner_l = 86.8; // [86.0:0.2:88.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf10_duel_deck_card_box_life_counter() {
+
     base_h = 6.4;
     dock_w = card_bay_w + 18.0;
     dock_d = 84.0;
@@ -25,6 +31,8 @@ module rf10_duel_deck_card_box_life_counter() {
     dial_xs = [-22.0, 22.0];
     rotor_y = -dock_d * 0.5 - 17.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Angular Duel-Blade Card Dispenser Base, 8-Deg Gravity Ramp & Twin 10-Tooth Life-Point Ratchets
         difference() {
@@ -128,6 +136,21 @@ module rf10_duel_deck_card_box_life_counter() {
             for (dx = dial_xs)
                 st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.7], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 120.0,
+            d = 111.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -16.0, 98.0, 46.0], [0.0, 30.0, 98.0, 18.0], [0.0, 0.0, 42.0, 80.0], [0.0, -9.0, 116.0, 32.0], [-44.0, 0.0, 18.0, 70.0], [44.0, 0.0, 18.0, 70.0], [0.0, -16.5, 90.0, 47.0], [0.0, 30.5, 90.0, 19.0], [-46.0, -6.0, 22.0, 42.0], [46.0, -6.0, 22.0, 42.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf10_duel_deck_card_box_life_counter();

@@ -21,10 +21,21 @@ base_h = 6.0;   // [4.5:0.5:8.5]
 // Structural rib height (mm)
 rib_h = 6.0;    // [4.0:0.5:10.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er07_nostromo_expanse_bulkhead_rib_tile() {
+
+
     bay_w = 96.0; // Flat unobstructed universal laptop/monitor power-brick bay width
     bay_h = 54.0; // Flat unobstructed power-brick bay height
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Rocinante Slate Heavy Armor Backing Plate + Cooling Air Channels
@@ -136,6 +147,21 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
             translate([sx, 0, 0])
                 er_keyhole_thru(total_h = base_h);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 160.0,
+            d = 96.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ER_EXPANSE_SLATE,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 40.0, 92.0], [0.0, -37.0, 138.0, 18.0], [0.0, 37.0, 138.0, 18.0], [0.0, -26.5, 84.0, 39.0], [0.0, 30.0, 84.0, 32.0], [-75.0, 0.0, 6.0, 74.0], [75.0, 0.0, 6.0, 74.0], [-72.5, 0.0, 11.0, 30.0], [72.5, 0.0, 11.0, 30.0], [-40.0, 0.0, 4.0, 92.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er07_nostromo_expanse_bulkhead_rib_tile();

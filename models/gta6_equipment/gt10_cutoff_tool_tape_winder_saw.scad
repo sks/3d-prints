@@ -18,13 +18,21 @@ max_roll_d = 60.0; // [48:2:76]
 // Tape width capacity in mm (fits standard 19 mm / 3/4" tape)
 tape_w = 21.0; // [15:1:28]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt10_cutoff_tool_tape_winder_saw() {
+
     guard_r = 40.0;
     base_h = 6.2;
     saw_pos = [-48.0, -6.0];
     saw_r = 19.0;
     rotor_pos = [-48.0, guard_r + saw_r + 10.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: SCOOP Orange Cut-Off Saw Guard, 1" Tape-Core Hub, Cutter Anvil & 24-Tooth Motor Ratchet
         difference() {
@@ -136,6 +144,21 @@ module gt10_cutoff_tool_tape_winder_saw() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([saw_pos[0], saw_pos[1] + 21.5], [rotor_pos[0], rotor_pos[1] - 9.0], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 131.5,
+            d = 129.9,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_LCARS_AMBER,
+            offset_xy = [0.0, -36.0],
+            zones = [[-8.0, 0.0, 86.0, 8.0], [47.5, 7.5, 17.0, 17.0], [54.5, 10.0, 5.0, 18.0], [-7.5, 0.5, 91.0, 5.0], [-21.0, 1.5, 4.0, 11.0], [21.0, 1.5, 4.0, 11.0], [48.0, 7.0, 12.0, 18.0], [-19.5, 0.5, 9.0, 9.0], [19.5, 0.5, 9.0, 9.0], [-8.0, 0.0, 90.0, 6.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt10_cutoff_tool_tape_winder_saw();

@@ -20,7 +20,13 @@ aa_bore_d = 14.8; // [14.5:0.1:15.3]
 // AAA battery silo bore diameter in mm (11.0 mm standard)
 aaa_bore_d = 11.0; // [10.7:0.1:11.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt02_flashlight_battery_caddy_beacon() {
+
     base_h = 6.0;
     silo_h = 22.0;
     bezel_cx = 36.0;
@@ -29,6 +35,8 @@ module gt02_flashlight_battery_caddy_beacon() {
     aa_xs = [-44.0, -25.0];
     aaa_xs = [-6.0, 9.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Tactical Flashlight Battery Dispenser Body, S-Spring Thumb Clicker & 12-Tooth Bezel Ratchet
         difference() {
@@ -174,6 +182,21 @@ module gt02_flashlight_battery_caddy_beacon() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([bezel_cx + bezel_r + 1.5, 0], [rotor_cx - bezel_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 176.0,
+            d = 58.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[1.0, 0.0, 56.0, 54.0], [0.0, -16.5, 112.0, 19.0], [0.0, 16.5, 112.0, 19.0], [-51.0, 0.0, 20.0, 36.0], [52.0, 0.0, 18.0, 36.0], [0.0, -17.0, 104.0, 20.0], [0.0, 17.0, 104.0, 20.0], [0.0, -14.5, 120.0, 15.0], [0.0, 14.5, 120.0, 15.0], [1.0, -15.5, 60.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt02_flashlight_battery_caddy_beacon();

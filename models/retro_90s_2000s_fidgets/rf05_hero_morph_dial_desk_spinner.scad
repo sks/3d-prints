@@ -17,12 +17,20 @@ watch_d = 66.0; // [54:2:88]
 // Charging cable diameter capacity in mm
 cable_slot_d = 4.4; // [3.0:0.2:6.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf05_hero_morph_dial_desk_spinner() {
+
     base_h = 6.4;
     r_watch = watch_d * 0.5;
     r_rotor = 21.0;
     rotor_cx = watch_span * 0.5 + r_rotor + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Cosmic Wrist-Watch Chassis, Dual USB-C Cable Jaws & 12-Tooth Transformation Ratchet
         difference() {
@@ -135,6 +143,21 @@ module rf05_hero_morph_dial_desk_spinner() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([watch_span * 0.5 - 1.5, 0], [rotor_cx - 10.2, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 147.2,
+            d = 66.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 26.0, 54.0], [0.0, 14.0, 70.0, 14.0], [0.0, -14.0, 66.0, 14.0], [-30.0, 0.0, 6.0, 42.0], [30.0, 0.0, 6.0, 42.0], [0.0, 0.0, 20.0, 58.0], [-47.0, 8.5, 4.0, 11.0], [47.0, 8.5, 4.0, 11.0], [0.0, -15.5, 32.0, 21.0], [0.0, 15.5, 32.0, 21.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf05_hero_morph_dial_desk_spinner();

@@ -21,10 +21,18 @@ pry_h = 10.0; // [7.5:0.5:15.0]
 // Non-marring 3D-print bed scraper leading edge thickness in mm
 scraper_lip_h = 0.8; // [0.6:0.1:1.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt05_pry_bar_scraper_bottle_opener() {
+
     dial_pos = [16.0, 0.0];
     rotor_pos = [16.0, pry_width * 0.5 + 20.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Forged Gooseneck Heist Crowbar Body, PEI Scraper Blade, Bottle Opener & 12-Tooth Ratchet
         difference() {
@@ -138,6 +146,21 @@ module gt05_pry_bar_scraper_bottle_opener() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([dial_pos[0], 16.0], [rotor_pos[0], rotor_pos[1] - 6.8], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 136.0,
+            d = 80.6,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_CMD_RED,
+            offset_xy = [0.0, 0.0],
+            zones = [[-2.5, 0.0, 15.0, 48.0], [56.5, 0.0, 19.0, 28.0], [26.0, 0.0, 14.0, 30.0], [-18.0, -20.5, 58.0, 5.0], [-18.0, 20.5, 58.0, 5.0], [20.5, -11.0, 63.0, 8.0], [20.5, 11.0, 63.0, 8.0], [-49.0, -11.5, 8.0, 11.0], [-49.0, 11.5, 8.0, 11.0], [-1.5, -17.5, 33.0, 5.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt05_pry_bar_scraper_bottle_opener();

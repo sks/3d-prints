@@ -22,7 +22,13 @@ aaa_bore_d = 11.0; // [10.7:0.1:11.4]
 // Standard Cherry MX 1u keyswitch center-to-center pitch in mm
 key_pitch = 19.05; // [18.8:0.05:19.3]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf12_kurojishi_black_lion_mane_clicker_caddy() {
+
     base_h = 6.2;
     silo_h = 20.0;
     switch_h = 16.6;
@@ -34,6 +40,8 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
     aa_xs = [-35.0, 35.0];
     aaa_xs = [-24.0, 24.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Obsidian Black Lion Chassis, AA/AAA Shoulder Silos, Cherry MX Merge Tower & 12-Tooth Mane Ratchet
         difference() {
@@ -153,6 +161,21 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
             st_breakaway_sprue([lion_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 127.2,
+            d = 86.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 19.0, 82.0, 40.0], [0.0, -27.0, 82.0, 24.0], [-36.5, 0.0, 19.0, 60.0], [36.5, 0.0, 19.0, 60.0], [0.0, 0.0, 26.0, 82.0], [0.0, 20.0, 70.0, 42.0], [0.0, -28.0, 70.0, 26.0], [0.0, 17.5, 88.0, 37.0], [0.0, -25.5, 88.0, 21.0], [0.0, 19.0, 32.0, 44.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf12_kurojishi_black_lion_mane_clicker_caddy();

@@ -20,11 +20,22 @@ magnet_d = 8.28; // [5.0:0.02:12.5]
 // Underside neodymium magnet depth
 magnet_h = 3.2; // [1.5:0.1:5.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module st01_combadge_mag_cable_dock() {
+
+
     base_h = 5.8;
     oval_h = 3.0;
     delta_h = 3.2;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Matte Hull Slate Base with LCARS bevel
@@ -72,6 +83,21 @@ module st01_combadge_mag_cable_dock() {
             translate([mx, -2.0, 0])
                 st_mag_pocket_bottom(magnet_d, magnet_h);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 76.0,
+            d = 52.0,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 38.0, 48.0], [0.0, 12.0, 70.0, 16.0], [0.0, -15.0, 66.0, 14.0], [-33.5, 0.0, 5.0, 36.0], [33.5, 0.0, 5.0, 36.0], [0.0, 14.0, 60.0, 20.0], [0.0, -16.0, 60.0, 16.0], [0.0, 13.5, 64.0, 19.0], [0.0, -14.0, 70.0, 12.0], [0.0, 13.5, 44.0, 21.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st01_combadge_mag_cable_dock();

@@ -16,9 +16,20 @@ alcove_d = 148.0; // [110:4:200]
 // Total depth (mm)
 alcove_h = 11.0;  // [8:0.5:16]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er06_borg_alcove_hex_conduit_grille() {
+
+
     r_out = alcove_d / 2;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Biomechanical Open-Sector Chassis Ring & 12 Radial Conduit Ribs
@@ -109,6 +120,21 @@ module er06_borg_alcove_hex_conduit_grille() {
             translate([sx, r_out * 0.78, 0])
                 er_keyhole_thru(total_h = 4.8, head_d = 8.0, shaft_d = 4.2, slot_len = 5.5);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 180.0,
+            d = 195.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-26.0, -59.5],
+            zones = [[0.0, 0.0, 20.0, 5.0], [52.0, 0.0, 20.0, 5.0], [-33.0, 30.5, 6.0, 14.0], [85.0, 30.5, 6.0, 14.0], [-33.0, 88.5, 6.0, 14.0], [85.0, 88.5, 6.0, 14.0], [-9.5, 6.0, 13.0, 5.0], [61.5, 6.0, 13.0, 5.0], [11.0, -3.0, 12.0, 7.0], [41.0, -3.0, 12.0, 7.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er06_borg_alcove_hex_conduit_grille();

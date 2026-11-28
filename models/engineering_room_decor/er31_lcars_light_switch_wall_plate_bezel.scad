@@ -24,7 +24,14 @@ decora_h = 67.0; // [46:2:94]
 // Standard Decora outer screw pitch (3.8125 in = 96.8 mm)
 screw_pitch_y = 96.8; // [68:2:136]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er31_lcars_light_switch_wall_plate_bezel() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Wall Plate Base
@@ -113,6 +120,21 @@ module er31_lcars_light_switch_wall_plate_bezel() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 104.0,
+            d = 136.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -62.5, 86.0, 7.0], [0.0, 62.5, 86.0, 7.0], [-44.5, 0.0, 11.0, 46.0], [44.5, 0.0, 11.0, 46.0], [-44.5, -48.0, 11.0, 22.0], [44.5, -48.0, 11.0, 22.0], [-44.5, 48.0, 11.0, 22.0], [44.5, 48.0, 11.0, 22.0], [0.0, -61.5, 96.0, 5.0], [0.0, 61.5, 96.0, 5.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er31_lcars_light_switch_wall_plate_bezel();

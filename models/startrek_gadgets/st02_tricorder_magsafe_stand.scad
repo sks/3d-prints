@@ -18,11 +18,19 @@ magsafe_puck_d = 56.4; // [40:2:78]
 // Phone lip channel depth in mm
 phone_shelf_depth = 14.0; // [8.4:0.5:22.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st02_tricorder_magsafe_stand() {
+
     base_h = 5.8;
     dial_pos = [0, -stand_depth * 0.5 + 21.0];
     dial_rotor_pos = [stand_width * 0.5 + 16.0, -stand_depth * 0.5 + 21.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Tricorder Chassis Base, Angled MagSafe Cradle & 12-Tooth Ratchet Bezel
         difference() {
@@ -130,6 +138,21 @@ module st02_tricorder_magsafe_stand() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([stand_width * 0.5 - 1.5, dial_pos[1]], [dial_rotor_pos[0] - 7.0, dial_rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 104.6,
+            d = 92.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -6.5, 74.0, 27.0], [0.0, 31.5, 70.0, 21.0], [0.0, -39.0, 60.0, 10.0], [0.0, 12.0, 30.0, 64.0], [-21.0, -16.5, 30.0, 47.0], [21.0, -16.5, 30.0, 47.0], [-33.0, 0.0, 8.0, 74.0], [33.0, 0.0, 8.0, 74.0], [0.0, 32.5, 60.0, 23.0], [0.0, -38.0, 70.0, 8.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st02_tricorder_magsafe_stand();

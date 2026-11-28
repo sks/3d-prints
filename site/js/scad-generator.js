@@ -26,6 +26,7 @@ export function generateCustomScadSource(baseScadCode, opts = {}) {
     ["text_1", `"${escapeScadString(opts.text1 || "AMBIGRAM")}"`],
     ["text_2", `"${escapeScadString(opts.text2 || "")}"`],
     ["ambigram_mode", `"${escapeScadString(opts.ambigramMode || "calligraphic_180")}"`],
+    ["core_pattern", `"${escapeScadString(opts.corePattern || "isogrid")}"`],
     ["calligraphic_style", `"${escapeScadString(opts.calligraphicStyle || "gothic")}"`],
     ["calligraphic_form", `"${escapeScadString(opts.calligraphicForm || "plaque")}"`],
     ["calligraphic_relief", Number(opts.calligraphicRelief ?? 2.8).toFixed(1)],

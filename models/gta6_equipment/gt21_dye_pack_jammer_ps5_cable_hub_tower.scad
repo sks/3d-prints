@@ -25,13 +25,21 @@ usb_cord_d = 4.4; // [3.2:0.2:6.0]
 // PS5 Ultra High Speed HDMI 2.1 cable diameter capacity in mm
 hdmi_cord_d = 7.2; // [6.0:0.2:9.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
+
     base_h = 6.2;
     dial_r = 18.0;
     rotor_cx = hub_width * 0.5 + dial_r + 8.0;
     bit_xs = [-16.0, 16.0];
     bit_ys = [-16.0, 16.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Fleeca ECM PS5 Cable Bungee Block, 2x HDMI 2.1 Jaws, 2x USB-C Jaws, 4x Hex Bit Sockets & 16T Hub
         difference() {
@@ -122,6 +130,21 @@ module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([hub_width * 0.5 - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 156.0,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -19.5, 94.0, 25.0], [0.0, 19.5, 94.0, 25.0], [-38.5, 0.0, 31.0, 50.0], [38.5, 0.0, 31.0, 50.0], [0.0, 0.0, 18.0, 64.0], [0.0, -18.0, 100.0, 22.0], [0.0, 18.0, 100.0, 22.0], [0.0, -18.5, 24.0, 27.0], [0.0, 18.5, 24.0, 27.0], [-36.5, -15.5, 31.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt21_dye_pack_jammer_ps5_cable_hub_tower();

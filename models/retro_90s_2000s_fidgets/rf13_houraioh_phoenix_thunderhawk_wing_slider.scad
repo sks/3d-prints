@@ -20,7 +20,13 @@ cannon_h = 44.0; // [32:2:64]
 // Standard pen, marker & tool silo bore diameter in mm
 pen_bore_d = 13.5; // [11.0:0.5:15.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
+
     base_h = 6.4;
     cannon_dx = 38.0;
     cannon_y = 8.0;
@@ -32,6 +38,8 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
     rotor_pos = [22.0, chassis_d * 0.5 + 17.0];
     flame_xs = [-16.0, -8.0, 0.0, 8.0, 16.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Swept Crimson Phoenix Wing Chassis, Twin Pen Cannons, Eyeglass Beak Saddle & Dual Fidget Tracks
         difference() {
@@ -190,6 +198,21 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
             st_breakaway_sprue([rotor_pos[0], chassis_d * 0.5 - 1.5], [rotor_pos[0], rotor_pos[1] - 6.6], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 122.0,
+            d = 97.6,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_CMD_RED,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 62.0, 68.0], [0.0, -13.5, 114.0, 29.0], [0.0, 23.5, 106.0, 17.0], [-52.0, 0.0, 14.0, 42.0], [52.0, 0.0, 14.0, 42.0], [0.0, -16.0, 100.0, 34.0], [0.0, 24.5, 92.0, 19.0], [0.0, 21.5, 114.0, 13.0], [0.0, -16.5, 92.0, 35.0], [0.0, -15.5, 106.0, 33.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf13_houraioh_phoenix_thunderhawk_wing_slider();

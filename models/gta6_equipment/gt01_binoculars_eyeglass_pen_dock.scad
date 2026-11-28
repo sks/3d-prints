@@ -20,7 +20,16 @@ barrel_h = 46.0; // [32:2:68]
 // Standard pen, marker & tool silo bore diameter in mm
 pen_bore_d = 13.5; // [11.0:0.5:15.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module gt01_binoculars_eyeglass_pen_dock() {
+
+
     base_h = 6.2;
     barrel_r = 21.0;
     barrel_dx = 31.0;
@@ -28,6 +37,8 @@ module gt01_binoculars_eyeglass_pen_dock() {
     focus_pos = [0.0, 12.0];
     rotor_pos = [dock_width * 0.5 + 18.0, 12.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Twin-Barrel Binocular Chassis, Eyeglass Nose-Bridge Saddle & 12-Tooth Focus Ratchet
         difference() {
@@ -153,6 +164,21 @@ module gt01_binoculars_eyeglass_pen_dock() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([dock_width * 0.5 - 1.5, focus_pos[1]], [rotor_pos[0] - 7.0, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 140.2,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 48.0, 64.0], [0.0, -14.5, 102.0, 27.0], [0.0, 21.5, 98.0, 17.0], [-46.0, 0.0, 16.0, 42.0], [46.0, 0.0, 16.0, 42.0], [0.0, -16.5, 86.0, 31.0], [0.0, 22.5, 86.0, 19.0], [0.0, 20.0, 104.0, 14.0], [0.0, -15.5, 98.0, 29.0], [0.0, -13.0, 106.0, 24.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt01_binoculars_eyeglass_pen_dock();

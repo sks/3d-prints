@@ -45,7 +45,7 @@ DEFINE_ARGS := $(foreach d,$(DEFINES),-D '$(d)')
 
 .DEFAULT_GOAL := png
 
-.PHONY: help libs lint audit fix png png-compact png-container models all site site-fast serve validate validate-container ci test clean
+.PHONY: help libs lint audit fix lightweight lightweight-apply png png-compact png-container models all site site-fast site-section site-section-fast serve validate validate-container ci test clean
 
 help: ## Show available Make targets and configurable variables
 	@echo "Usage: make [target] [VARIABLE=value ...]"
@@ -77,6 +77,12 @@ audit: ## Run deep mechanical assembly, hardware-fit, keyhole-lip, magnet-septum
 
 fix: ## Auto-repair shared-library mechanical regressions & out-of-spec hardware dimensions, then audit
 	$(PYTHON) scripts/audit_and_fix_mechanisms.py --fix $(SCAD_FILES)
+
+lightweight: ## Audit multi-mode structural core lightweighting & filament volume reduction across models
+	$(PYTHON) scripts/audit_and_apply_lightweighting.py --verify $(SCAD_FILES)
+
+lightweight-apply: ## Compute 3D-safe structural core zones and inject fdm_structural_core_cutter across models
+	$(PYTHON) scripts/audit_and_apply_lightweighting.py --apply $(SCAD_FILES)
 
 png: ## Render PNGs in all angles for all .scad files into $(OUTPUT_DIR)/png/<model>/<variant>/
 	$(PYTHON) scripts/render_scad.py \
@@ -134,6 +140,14 @@ site: all ## Render all models + PNGs and build the interactive 3D GitHub Pages 
 
 site-fast: ## Quick local showcase build using compact 3-angle PNG previews into $(SITE_DIR)/
 	$(MAKE) site ANGLES=compact
+
+site-section: ## Render a single section/subset (SCAD_FILES=models/<dir>) and incrementally merge into $(SITE_DIR)/
+	@if [ -z "$(SCAD_FILES)" ]; then echo "Usage: make site-section SCAD_FILES=models/<section_dir>"; exit 2; fi
+	$(MAKE) site SCAD_FILES="$(SCAD_FILES)"
+
+site-section-fast: ## Fast 3-angle render of a single section (SCAD_FILES=models/<dir>) merged into $(SITE_DIR)/
+	@if [ -z "$(SCAD_FILES)" ]; then echo "Usage: make site-section-fast SCAD_FILES=models/<section_dir>"; exit 2; fi
+	$(MAKE) site ANGLES=compact SCAD_FILES="$(SCAD_FILES)"
 
 serve: ## Serve the built GitHub Pages 3D showcase locally at http://localhost:$(PORT)
 	@if [ ! -f "$(SITE_DIR)/index.html" ]; then $(MAKE) site-fast; fi

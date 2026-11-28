@@ -20,12 +20,20 @@ hex_bit_af = 6.60; // [6.45:0.05:6.80]
 // Charging cable diameter capacity in mm
 cable_slot_d = 4.4; // [3.0:0.2:6.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt16_stick_bomb_cable_hex_bit_pod() {
+
     base_h = 6.2;
     pod_r = pod_d * 0.5;
     dial_r = 18.0;
     rotor_cx = pod_r + dial_r + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Tactical Heist Bundle Pod, 4 Radial Compliant Cable Jaws, 6 Hex Bit Sockets & 16T Timer Hub
         difference() {
@@ -127,6 +135,21 @@ module gt16_stick_bomb_cable_hex_bit_pod() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([pod_r - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 133.0,
+            d = 90.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -6.5, 74.0, 25.0], [0.0, 9.5, 32.0, 57.0], [0.0, 25.5, 56.0, 11.0], [-15.5, -14.0, 17.0, 40.0], [15.5, -14.0, 17.0, 40.0], [0.0, -36.5, 24.0, 7.0], [-31.5, 0.0, 5.0, 48.0], [31.5, 0.0, 5.0, 48.0], [0.0, -1.0, 82.0, 14.0], [-27.5, -11.0, 5.0, 36.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt16_stick_bomb_cable_hex_bit_pod();

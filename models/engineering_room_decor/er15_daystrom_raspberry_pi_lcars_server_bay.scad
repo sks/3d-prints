@@ -19,7 +19,13 @@ sled_w = 88.0;  // [75:2:115]
 // Base deck thickness (mm)
 base_h = 5.8;   // [4.5:0.2:7.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er15_daystrom_raspberry_pi_lcars_server_bay() {
+
     // Standard Raspberry Pi B+ / 4 / 5 mounting pattern: 58.0 x 49.0 mm
     // Centered at x = -8.0 mm so the right (+X) Ethernet/USB port edge sits at x = +44.5 mm
     // with a 100% unobstructed right-hand I/O port bay, and the front (-Y) armor wall has
@@ -28,6 +34,8 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
     pi_dx = 58.0;
     pi_dy = 49.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Structural Server Sled Deck, Sloped Side Guards & Pi M2.5 Standoffs
@@ -134,6 +142,21 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
             translate([sx, 0, 0])
                 er_keyhole_thru(total_h = base_h);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 122.0,
+            d = 88.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -35.0, 70.0, 14.0], [0.0, 35.0, 70.0, 14.0], [-49.5, 0.0, 19.0, 44.0], [49.5, 0.0, 19.0, 44.0], [-17.5, 0.0, 11.0, 84.0], [17.5, 0.0, 11.0, 42.0], [-53.5, 0.0, 11.0, 70.0], [53.5, 0.0, 11.0, 70.0], [0.0, -38.5, 104.0, 7.0], [0.0, 38.5, 104.0, 7.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er15_daystrom_raspberry_pi_lcars_server_bay();

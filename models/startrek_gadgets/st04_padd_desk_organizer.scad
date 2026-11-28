@@ -18,7 +18,13 @@ tablet_slot_t = 13.5; // [8.1:0.5:21.6]
 // Stylus / Apple Pencil diameter in mm
 stylus_d = 9.6; // [5.8:0.5:15.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st04_padd_desk_organizer() {
+
     base_h = 6.2;
     bumper_y = -13.0;
     bumper_d = 7.0;
@@ -26,6 +32,8 @@ module st04_padd_desk_organizer() {
     backrest_d = 24.0;
     backrest_y = (bumper_y + bumper_d * 0.5) + tablet_slot_t + backrest_d * 0.5;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Starfleet Grey Asymmetric PADD Chassis
@@ -83,6 +91,21 @@ module st04_padd_desk_organizer() {
             translate([mx, -20.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 116.0,
+            d = 84.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 12.5, 104.0, 51.0], [0.0, -33.0, 102.0, 12.0], [-44.5, 0.0, 23.0, 62.0], [50.5, 0.0, 11.0, 62.0], [-10.0, 0.0, 18.0, 80.0], [22.0, 0.0, 18.0, 80.0], [0.0, 13.5, 94.0, 53.0], [0.0, -33.5, 94.0, 13.0], [0.0, -31.0, 110.0, 8.0], [0.0, 11.0, 110.0, 48.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st04_padd_desk_organizer();

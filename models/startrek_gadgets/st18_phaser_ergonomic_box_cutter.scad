@@ -16,10 +16,18 @@ blade_width = 36.0; // [23.4:1.0:54.0]
 // Body height in mm
 body_h = 12.0; // [7.2:0.5:19.2]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st18_phaser_ergonomic_box_cutter() {
+
     wheel_pos = [14.0, 0];
     wheel_print_pos = [14.0, blade_width * 0.5 + 14.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Type-I Phaser Body, 35-Deg Scraper Wedge, Snap Axle & Free-Flexing Clicker Pawl
         difference() {
@@ -95,6 +103,21 @@ module st18_phaser_ergonomic_box_cutter() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([wheel_pos[0], blade_width * 0.5 - 2.0], [wheel_print_pos[0], wheel_print_pos[1] - 7.5], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 104.0,
+            d = 58.5,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_GREY,
+            offset_xy = [0.0, 0.0],
+            zones = [[26.5, 0.0, 31.0, 28.0], [-11.0, 0.0, 16.0, 32.0], [-5.0, -11.0, 76.0, 8.0], [-5.0, 11.0, 76.0, 8.0], [-38.5, -8.0, 17.0, 6.0], [-38.5, 8.0, 17.0, 6.0], [-12.0, -11.5, 54.0, 9.0], [-12.0, 11.5, 54.0, 9.0], [27.0, 0.0, 32.0, 24.0], [-11.0, -10.5, 22.0, 11.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st18_phaser_ergonomic_box_cutter();

@@ -16,7 +16,13 @@ cradle_length = 48.0; // [30.0:1.0:80.0]
 // Extruded structural width of hanger (printed flat on Z=0 for max layer strength!)
 hanger_thickness = 22.0; // [14.0:1.0:36.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st10_starfleet_headphone_hanger() {
+
     assert(desk_thickness >= 10 && desk_thickness <= 60, "desk_thickness must be between 10 and 60 mm");
     assert(cradle_length >= 25, "cradle_length must be >= 25 mm");
     fdm_assert_wall(hanger_thickness, FDM_MIN_WALL_STRUCTURAL, "hanger_thickness");
@@ -25,6 +31,8 @@ module st10_starfleet_headphone_hanger() {
     top_arm = 44.0;
     bot_arm = 38.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Starfleet Hull Grey Swept Nacelle Pylon & Desk Clamp C-Frame
@@ -81,6 +89,21 @@ module st10_starfleet_headphone_hanger() {
         translate([cradle_length * 0.45, -desk_thickness * 0.25, 0])
             st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 98.0,
+            d = 43.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -2.5, 6.0, 29.0], [36.0, -7.0, 16.0, 4.0], [-5.5, 17.0, 15.0, 4.0], [6.0, -6.5, 18.0, 5.0], [-32.5, 17.0, 13.0, 4.0], [-1.5, -17.0, 7.0, 4.0], [0.5, 0.0, 5.0, 34.0], [34.5, -6.5, 13.0, 5.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st10_starfleet_headphone_hanger();

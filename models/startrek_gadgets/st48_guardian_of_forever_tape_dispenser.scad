@@ -16,9 +16,17 @@ max_roll_d = 62.0; // [44:2:86]
 // Tape width capacity in mm (fits 19 mm / 3/4" tape)
 tape_w = 21.0; // [13.7:1.0:31.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st48_guardian_of_forever_tape_dispenser() {
+
     portal_r = 42.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Ancient Stone Grey Sculpted Guardian Portal Ring & Cutter Fore-Pylon
@@ -84,6 +92,21 @@ module st48_guardian_of_forever_tape_dispenser() {
             translate([mx, -portal_r + 4.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 122.0,
+            d = 88.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_GREY,
+            offset_xy = [0.0, 0.0],
+            zones = [[50.0, -29.5, 16.0, 19.0], [3.0, -38.0, 28.0, 8.0], [37.0, -38.5, 12.0, 7.0], [-29.0, -38.0, 8.0, 6.0], [-37.0, 0.0, 4.0, 6.0], [55.5, -28.0, 7.0, 18.0], [48.5, -36.5, 15.0, 7.0], [-28.0, -38.0, 6.0, 8.0], [50.0, -25.5, 18.0, 11.0], [56.0, -28.0, 4.0, 22.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st48_guardian_of_forever_tape_dispenser();

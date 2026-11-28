@@ -16,11 +16,19 @@ center_cup_d = 29.5; // [19.2:1.0:44.2]
 // Hex tool / nozzle socket diameter in mm
 pad_socket_d = 7.4; // [4.4:0.5:11.8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st19_transporter_pad_nozzle_dock() {
+
     base_h = 10.0;
     pad_r = 32.0;
     allen_diams = [2.2, 2.7, 3.2, 3.7, 4.2, 5.2];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Dark Slate Transporter Chamber Deck with Stepped Rim
@@ -78,6 +86,21 @@ module st19_transporter_pad_nozzle_dock() {
                 translate([pad_r, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 106.0,
+            d = 106.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -39.5, 46.0, 11.0], [0.0, 39.5, 46.0, 11.0], [32.0, 19.0, 16.0, 24.0], [-32.5, -19.0, 15.0, 24.0], [-32.5, 19.0, 15.0, 24.0], [33.0, -19.0, 14.0, 24.0], [-43.0, 0.0, 8.0, 38.0], [43.0, 0.0, 8.0, 38.0], [0.0, -39.0, 18.0, 22.0], [0.0, 39.0, 18.0, 22.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st19_transporter_pad_nozzle_dock();

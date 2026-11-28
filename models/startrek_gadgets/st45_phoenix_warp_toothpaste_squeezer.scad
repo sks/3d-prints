@@ -16,11 +16,19 @@ cradle_len = 86.0; // [60:2:120]
 // Cradle width in mm
 cradle_w = 38.0; // [24.7:1.0:57.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st45_phoenix_warp_toothpaste_squeezer() {
+
     base_h = 15.0;
     top_h = 7.0;
     key_y = cradle_w * 0.5 + 22.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Phoenix Titanium-Bronze Twin-Nacelle Cradle with 45-Deg Converging Squeezing Jaws & Ratchet Pawl
         difference() {
@@ -128,6 +136,21 @@ module st45_phoenix_warp_toothpaste_squeezer() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([-20.0, cradle_w * 0.5 - 1.5], [-20.0, key_y - 5.3 + 1.0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 108.0,
+            d = 70.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_BAJOR_COPPER,
+            offset_xy = [0.0, 0.0],
+            zones = [[-9.5, 0.0, 37.0, 34.0], [30.0, 0.0, 14.0, 30.0], [2.0, -12.0, 60.0, 10.0], [2.0, 12.0, 60.0, 10.0], [31.5, 0.0, 17.0, 24.0], [32.0, 0.0, 18.0, 16.0], [0.5, -15.0, 63.0, 4.0], [0.5, 15.0, 63.0, 4.0], [28.5, -10.0, 15.0, 12.0], [28.5, 10.0, 15.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st45_phoenix_warp_toothpaste_squeezer();

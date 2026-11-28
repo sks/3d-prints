@@ -18,7 +18,13 @@ shuriken_d = 60.0; // [48:2:82]
 // Calibrated 1/4-inch (6.35 mm) hex screwdriver bit socket across-flats in mm
 hex_bit_af = 6.60; // [6.45:0.05:6.80]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
+
     base_h = 6.2;
     r_dock = dock_d * 0.5;
     r_star = shuriken_d * 0.5;
@@ -26,6 +32,8 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
     bit_r = r_dock - 10.5;
     btn_pos = [0.0, -r_dock + 11.5];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Tobikage Shinobi Gauntlet Base, 6x 1/4" Hex Bit Arsenal, S-Spring Summon Key & 16-Tooth Ratchet
         difference() {
@@ -146,6 +154,21 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_dock - 1.5, 0], [rotor_cx - r_star + 2.0, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 151.2,
+            d = 84.4,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 18.0, 74.0], [0.0, -16.5, 56.0, 19.0], [0.0, 16.5, 56.0, 19.0], [-29.5, 0.0, 13.0, 28.0], [29.5, 0.0, 13.0, 28.0], [0.0, -20.0, 40.0, 26.0], [0.0, 20.0, 40.0, 26.0], [0.0, -13.5, 66.0, 13.0], [0.0, 13.5, 66.0, 13.0], [0.0, -18.5, 48.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf11_tobikage_cybertron_shuriken_gyro_bit_dock();

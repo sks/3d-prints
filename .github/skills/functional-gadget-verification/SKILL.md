@@ -134,20 +134,37 @@ Always verify functional cavities against these sourced real-world dimensions (e
 
 ---
 
-## 8. Mandatory Verification & Auto-Fix Workflow
+## 8. Multi-Mode Structural Lightweighting & Slicer Visibility (`fdm_structural_core_cutter`)
 
-Run the automated mechanical auto-fixer and usability auditor on every modified or newly created gadget or room-decor model:
+- **Anti-Pattern (Solid Plastic Brick Base)**: Extruding a `5–8 mm` thick base plate or pedestal as a `100%` solid block wastes filament, increases first-layer thermal warping, and hides internal structure until generic slicer infill is generated.
+- **Anti-Pattern (One-Size-Fits-All Flat Honeycomb)**: Cutting flat-roofed pockets (`nz = -1.0`, which adds steep overhangs) or blindly punching honeycomb cells through magnet pockets, keyholes, Command strips, or WLED channels.
+- **Required Pattern**:
+  - Expose `core_pattern = "<mode>"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]` in Customizer, selecting the domain-matched default mode for the gadget's mechanical load path (`"honeycomb"` for planar trays/organizers/tiles, `"isogrid"` for brackets/hangers/openers/plaques, `"ortho_rib"` for linear sliders/calipers/consoles, `"diamond_truss"` for angled stands/macro pads/handhelds/towers, `"radial_web"` for coasters/carousels/domes/pods/gyros).
+  - Subtract `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `51°` pyramidal cell vaults (`r2 = 0.0`, `0.0 mm²` added steep overhang) and verified safe `zones` / `keepouts` so all hardware mounts remain `100%` solid while filament volume (`volume_cm3`) is reduced and the lattice is directly visible in Bambu Studio slicing (`z = 0.2..3.6 mm`).
+
+---
+
+## 9. Mandatory Verification & Auto-Fix Workflow
+
+Run the automated mechanical auto-fixer, lightweighting auditor, and usability auditor on every modified or newly created gadget or room-decor model:
 
 ```bash
 # 1. Run mechanical assembly, shared-library & 1-color-per-3MF audit (with --fix to auto-repair regressions)
 python3 scripts/audit_and_fix_mechanisms.py --fix
 
-# 2. Run deep mechanical usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
+# 2. Verify multi-mode structural lightweighting & filament volume reduction
+python3 scripts/audit_and_apply_lightweighting.py --verify
+
+# 3. Run deep mechanical usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
 python3 scripts/audit_gadget_usability.py
 
-# 3. Run static SCAD code & mechanism linter + unit test suite
+# 4. Run static SCAD code & mechanism linter + unit test suite
 python3 scripts/validate_scad.py --lint-only
 python3 scripts/test_validators.py
 
-# 4. Visually inspect multi-angle orthographic renders via openscad-mcp render tool
+# 5. Visually inspect multi-angle orthographic & Z-slice section renders via openscad-mcp render tool
+
+# 5. When adding a new model section (models/<section_dir>/) or new models, render and
+#    incrementally merge them into build/site/data/catalog.json so category chips never return 0:
+make site-section SCAD_FILES=models/<section_dir>
 ```

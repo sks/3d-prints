@@ -86,6 +86,10 @@ base_chamfer = 1.0; // [0.4:0.2:2.4]
 // Ridge pitch for lenticular_180 mode (mm)
 ridge_pitch = 2.0; // [1.2:0.2:4.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
 /* [Hidden] */
 AMB_BASE_COLOR = "#1e293b";
 AMB_TEXT_COLOR = "#f59e0b";
@@ -218,6 +222,22 @@ module ambigram_dual_view_3d(word_a, word_b) {
             [s * (u1 + u2), s * (u2 - u1), entries_a[ia][0], entries_b[ib][0]]
         ];
 
+        pad = letter_width * s + base_margin;
+        r_safe_zone = max(3.5, pad - 3.3);
+        dual_zones = (n_blocks == 1)
+            ? [[block_centers[0][0], block_centers[0][1], r_safe_zone]]
+            : [
+                for (k = [0 : n_blocks - 2])
+                    for (t = [0.0, 0.25, 0.5, 0.75, 1.0])
+                        [
+                            block_centers[k][0] * (1 - t) + block_centers[k + 1][0] * t,
+                            block_centers[k][1] * (1 - t) + block_centers[k + 1][1] * t,
+                            r_safe_zone
+                        ]
+            ];
+        span_x_dual = abs(block_centers[n_blocks - 1][0] - block_centers[0][0]) + 2 * pad + 8.0;
+        span_y_dual = abs(block_centers[n_blocks - 1][1] - block_centers[0][1]) + 2 * pad + 8.0;
+
         union() {
             // Intersected 3D character pairs sitting at z = base_top
             z0 = include_base ? base_height : 0;
@@ -248,29 +268,41 @@ module ambigram_dual_view_3d(word_a, word_b) {
                         }
                 }
 
-            // Unified printable base plate connecting all letter blocks
+            // Unified printable base plate connecting all letter blocks with whole-cell 45-deg vaulted core
             if (include_base) {
-                pad = letter_width * s + base_margin;
-                st_color(AMB_BASE_COLOR)
-                    chamfered_extrude(base_height, base_chamfer)
-                        offset(r = base_corner_radius)
-                            offset(delta = max(0.1, pad - base_corner_radius)) {
-                                // Chain hulls between consecutive character footprints so even staggered words stay sleek
-                                if (n_blocks == 1) {
-                                    translate([block_centers[0][0], block_centers[0][1]])
-                                        rotate([0, 0, 45])
-                                            square([letter_width * 0.7, letter_width * 0.7], center = true);
-                                } else {
-                                    for (k = [0 : n_blocks - 2]) {
-                                        hull() {
-                                            translate([block_centers[k][0], block_centers[k][1]])
-                                                circle(d = letter_width * 0.5, $fn = 24);
-                                            translate([block_centers[k + 1][0], block_centers[k + 1][1]])
-                                                circle(d = letter_width * 0.5, $fn = 24);
+                difference() {
+                    st_color(AMB_BASE_COLOR)
+                        chamfered_extrude(base_height, base_chamfer)
+                            offset(r = base_corner_radius)
+                                offset(delta = max(0.1, pad - base_corner_radius)) {
+                                    // Chain hulls between consecutive character footprints so even staggered words stay sleek
+                                    if (n_blocks == 1) {
+                                        translate([block_centers[0][0], block_centers[0][1]])
+                                            rotate([0, 0, 45])
+                                                square([letter_width * 0.7, letter_width * 0.7], center = true);
+                                    } else {
+                                        for (k = [0 : n_blocks - 2]) {
+                                            hull() {
+                                                translate([block_centers[k][0], block_centers[k][1]])
+                                                    circle(d = letter_width * 0.5, $fn = 24);
+                                                translate([block_centers[k + 1][0], block_centers[k + 1][1]])
+                                                    circle(d = letter_width * 0.5, $fn = 24);
+                                            }
                                         }
                                     }
                                 }
-                            }
+
+                    fdm_structural_core_cutter(
+                        w = span_x_dual,
+                        d = span_y_dual,
+                        h = min(2.4, base_height - 1.0),
+                        mode = core_pattern,
+                        cell_size = (base_height >= 3.0) ? 5.0 : 3.8,
+                        rib_t = 1.6,
+                        target_color = AMB_BASE_COLOR,
+                        zones = dual_zones
+                    );
+                }
             }
         }
     }
@@ -298,55 +330,78 @@ module ambigram_rotational_180(word_a, word_b) {
         // Ensure the V-underline never protrudes below z = 0 even if base_height is thin or disabled
         z0 = include_base ? max(base_height, v_drop + 0.6) : v_drop;
         actual_base_h = z0;
+        plate_len = total_w + letter_width + 2 * base_margin;
+        plate_dep = letter_height * s * 1.35 + 2 * base_margin;
 
         union() {
             st_color(AMB_TEXT_COLOR)
-                for (k = [0 : n_slots - 1]) {
-                    ia = min(na - 1, floor(k * na / n_slots));
-                    // After 180-deg Z-spin, slot k moves to -x (right-to-left -> left-to-right reverses index)
-                    kb_rev = n_slots - 1 - k;
-                    ib = min(nb - 1, floor(kb_rev * nb / n_slots));
+                intersection() {
+                    union() {
+                        for (k = [0 : n_slots - 1]) {
+                            ia = min(na - 1, floor(k * na / n_slots));
+                            // After 180-deg Z-spin, slot k moves to -x (right-to-left -> left-to-right reverses index)
+                            kb_rev = n_slots - 1 - k;
+                            ib = min(nb - 1, floor(kb_rev * nb / n_slots));
 
-                    ca = entries_a[ia][0];
-                    cb = entries_b[ib][0];
-                    cx = k * step_x - total_w / 2;
+                            ca = entries_a[ia][0];
+                            cb = entries_b[ib][0];
+                            cx = k * step_x - total_w / 2;
 
-                    translate([cx, 0, z0])
-                        intersection() {
-                            // Glyph A: faces Front-Above (0, -s, +s)
-                            rotate([45, 0, 0])
-                                translate([0, 0, -u_bar])
-                                    linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
-                                        union() {
-                                            normalized_glyph_2d(ca, letter_width, letter_height, font_name, require_full_x = true);
-                                            translate([-letter_width / 2, -u_bar])
-                                                square([letter_width, u_bar + 0.15]);
-                                        }
+                            translate([cx, 0, z0])
+                                intersection() {
+                                    // Glyph A: faces Front-Above (0, -s, +s)
+                                    rotate([45, 0, 0])
+                                        translate([0, 0, -u_bar])
+                                            linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
+                                                union() {
+                                                    normalized_glyph_2d(ca, letter_width, letter_height, font_name, require_full_x = true);
+                                                    translate([-letter_width / 2, -u_bar])
+                                                        square([letter_width, u_bar + 0.15]);
+                                                }
 
-                            // Glyph B: rotated 180 deg around Z so spinning the print 180 deg brings it to Front-Above!
-                            rotate([0, 0, 180])
-                                rotate([45, 0, 0])
-                                    translate([0, 0, -u_bar])
-                                        linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
-                                            union() {
-                                                normalized_glyph_2d(cb, letter_width, letter_height, font_name, require_full_x = true);
-                                                translate([-letter_width / 2, -u_bar])
-                                                    square([letter_width, u_bar + 0.15]);
-                                            }
+                                    // Glyph B: rotated 180 deg around Z so spinning the print 180 deg brings it to Front-Above!
+                                    rotate([0, 0, 180])
+                                        rotate([45, 0, 0])
+                                            translate([0, 0, -u_bar])
+                                                linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
+                                                    union() {
+                                                        normalized_glyph_2d(cb, letter_width, letter_height, font_name, require_full_x = true);
+                                                        translate([-letter_width / 2, -u_bar])
+                                                            square([letter_width, u_bar + 0.15]);
+                                                    }
+                                }
                         }
+                    }
+                    // When include_base is enabled, clip the hidden lower V-keel at z = z0 - 0.35 mm
+                    // so the text color layer never dips into the base's 45-deg vaulted structural core!
+                    translate([0, 0, include_base ? (z0 - 0.35) : -0.5])
+                        linear_extrude(height = letter_height * 2 + 10.0)
+                            square([plate_len + 20.0, plate_dep + 20.0], center = true);
                 }
 
-            // Printable base plate supporting the V-spine and providing stable desk footing
+            // Printable base plate supporting the V-spine with whole-cell 45-deg vaulted structural core
             if (include_base) {
-                plate_len = total_w + letter_width + 2 * base_margin;
-                plate_dep = letter_height * s * 1.35 + 2 * base_margin;
-                st_color(AMB_BASE_COLOR)
-                    chamfered_extrude(actual_base_h, base_chamfer)
-                        offset(r = base_corner_radius)
-                            square([
-                                max(1, plate_len - 2 * base_corner_radius),
-                                max(1, plate_dep - 2 * base_corner_radius)
-                            ], center = true);
+                difference() {
+                    st_color(AMB_BASE_COLOR)
+                        chamfered_extrude(actual_base_h, base_chamfer)
+                            offset(r = base_corner_radius)
+                                square([
+                                    max(1, plate_len - 2 * base_corner_radius),
+                                    max(1, plate_dep - 2 * base_corner_radius)
+                                ], center = true);
+
+                    fdm_structural_core_cutter(
+                        w = plate_len,
+                        d = plate_dep,
+                        h = min(2.4, actual_base_h - 1.0),
+                        mode = core_pattern,
+                        cell_size = (actual_base_h >= 3.0) ? 4.8 : 3.6,
+                        rib_t = 1.6,
+                        rim_w = 3.2,
+                        corner_r = base_corner_radius,
+                        target_color = AMB_BASE_COLOR
+                    );
+                }
             }
         }
     }
@@ -371,7 +426,7 @@ module ambigram_lenticular_180(word_a, word_b) {
         inner_d = plaque_d - 5.0;
         n_ridges = floor(inner_d / p);
         ridges_span = n_ridges * p;
-        z_base = include_base ? max(1.6, base_height * 0.55) : 1.4;
+        z_base = include_base ? max(2.4, base_height * 0.72) : 1.8;
 
         difference() {
             union() {
@@ -420,6 +475,21 @@ module ambigram_lenticular_180(word_a, word_b) {
 
             // Carve word_b strictly into the BACK slopes (180-deg rotated!)
             lenticular_slope_cutout(word_b, text_span_w, letter_height * 1.22, inner_w, n_ridges, ridges_span, p, h_ridge, z_base, rot_z = 180);
+
+            // 45-deg vaulted structural lightweighting core under the lenticular plaque base
+            if (include_base) {
+                fdm_structural_core_cutter(
+                    w = plaque_w,
+                    d = plaque_d,
+                    h = min(2.0, z_base - 0.90),
+                    mode = core_pattern,
+                    cell_size = 4.0,
+                    rib_t = 1.5,
+                    rim_w = 3.4,
+                    corner_r = base_corner_radius,
+                    target_color = AMB_BASE_COLOR
+                );
+            }
         }
     }
 }
@@ -690,34 +760,49 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         outer_h = span_y + 2 * rail_t + 2.0;
         top_rail_y = span_y / 2 + rail_t * 0.45;
 
-        up(outer_h / 2)
-            rotate([90, 0, 0])
-                union() {
-                    // Full-depth 180-deg symmetric stadium frame + calligraphic letterforms
-                    linear_extrude(height = depth_y, center = true, convexity = 10)
-                        union() {
-                            inner_r = max(1.0, base_corner_radius - rail_t * 0.5);
-                            difference() {
-                                offset(r = base_corner_radius)
-                                    square([
-                                        max(1, outer_w - 2 * base_corner_radius),
-                                        max(1, outer_h - 2 * base_corner_radius)
-                                    ], center = true);
-                                offset(r = inner_r)
-                                    square([
-                                        max(1, outer_w - 2 * rail_t - 2 * inner_r),
-                                        max(1, (outer_h - 2 * rail_t) - 2 * inner_r)
-                                    ], center = true);
+        difference() {
+            up(outer_h / 2)
+                rotate([90, 0, 0])
+                    union() {
+                        // Full-depth 180-deg symmetric stadium frame + calligraphic letterforms
+                        linear_extrude(height = depth_y, center = true, convexity = 10)
+                            union() {
+                                inner_r = max(1.0, base_corner_radius - rail_t * 0.5);
+                                difference() {
+                                    offset(r = base_corner_radius)
+                                        square([
+                                            max(1, outer_w - 2 * base_corner_radius),
+                                            max(1, outer_h - 2 * base_corner_radius)
+                                        ], center = true);
+                                    offset(r = inner_r)
+                                        square([
+                                            max(1, outer_w - 2 * rail_t - 2 * inner_r),
+                                            max(1, (outer_h - 2 * rail_t) - 2 * inner_r)
+                                        ], center = true);
+                                }
+                                cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
+                                rotate([0, 0, 180])
+                                    cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
                             }
-                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
-                            rotate([0, 0, 180])
-                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, connect_top_rail_y = top_rail_y);
-                        }
 
-                    // Subtle recessed midline tie-bar welding all stems into 1 solid shell
-                    linear_extrude(height = depth_y * 0.36, center = true)
-                        square([outer_w - rail_t, max(1.4, sw * 0.48)], center = true);
-                }
+                        // Subtle recessed midline tie-bar welding all stems into 1 solid shell
+                        linear_extrude(height = depth_y * 0.36, center = true)
+                            square([outer_w - rail_t, max(1.4, sw * 0.48)], center = true);
+                    }
+
+            // 45-deg vaulted structural lightweighting core along the bottom Z=0 stadium frame rail
+            fdm_structural_core_cutter(
+                w = max(12.0, outer_w - 2 * base_corner_radius),
+                d = depth_y,
+                h = min(2.0, rail_t - 0.90),
+                mode = core_pattern,
+                cell_size = 3.6,
+                rib_t = 1.5,
+                rim_w = 2.2,
+                corner_r = 1.5,
+                target_color = AMB_BASE_COLOR
+            );
+        }
     } else {
         // Flat Relief Plaque / Coaster / Keychain (zero overhangs, 2-color swap ready at z = base_height!)
         is_keychain = (calligraphic_form == "keychain");
@@ -760,6 +845,21 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
             if (include_base && is_keychain) {
                 translate([-plaque_w / 2 - tab_r * 0.52, 0, -0.5])
                     cylinder(h = z_plate + relief_h + 2, r = hole_r, $fn = 28);
+            }
+
+            // Whole-cell 45-deg vaulted structural lightweighting core under the calligraphic plaque base
+            if (include_base) {
+                fdm_structural_core_cutter(
+                    w = plaque_w,
+                    d = plaque_d,
+                    h = min(2.4, z_plate - 1.0),
+                    mode = core_pattern,
+                    cell_size = (z_plate >= 3.0) ? 5.0 : 3.6,
+                    rib_t = 1.6,
+                    rim_w = 3.4,
+                    corner_r = base_corner_radius,
+                    target_color = AMB_BASE_COLOR
+                );
             }
         }
     }

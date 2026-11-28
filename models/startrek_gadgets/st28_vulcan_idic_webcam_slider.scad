@@ -16,11 +16,19 @@ frame_width = 28.0; // [18.2:1.0:42.0]
 // Camera lens aperture diameter in mm
 lens_aperture_d = 12.0; // [7.2:0.5:19.2]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st28_vulcan_idic_webcam_slider() {
+
     base_h = 4.6;
     rail_h = 2.4;
     shutter_y = frame_width * 0.5 + 18.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Vulcan IDIC Circle Frame with Captive 45-Deg Dovetail Track & Monitor-Top Hook
         difference() {
@@ -98,6 +106,21 @@ module st28_vulcan_idic_webcam_slider() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([4.0, frame_width * 0.5 - 1.0], [4.0, shutter_y - (frame_width - 10.8) * 0.5 + 1.0], 2.2, 0.9);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 64.0,
+            d = 54.6,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[4.0, 0.0, 12.0, 24.0], [-23.0, 0.0, 10.0, 22.0], [25.5, 0.0, 7.0, 20.0], [0.0, -10.0, 50.0, 4.0], [0.0, 10.0, 50.0, 4.0], [-24.0, 0.0, 12.0, 14.0], [12.0, -8.5, 32.0, 5.0], [12.0, 8.5, 32.0, 5.0], [26.0, 0.0, 8.0, 14.0], [-22.5, -8.0, 13.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st28_vulcan_idic_webcam_slider();

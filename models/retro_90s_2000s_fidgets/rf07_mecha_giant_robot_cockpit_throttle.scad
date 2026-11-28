@@ -16,7 +16,13 @@ console_width = 74.0; // [58:2:98]
 // Calibrated M.2 SSD / Smartphone with Case HUD cradle bay width in mm
 slot_w = 14.5; // [13.0:0.5:17.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf07_mecha_giant_robot_cockpit_throttle() {
+
     base_h = 6.4;
     switch_h = 16.6;
     track_y = -12.0;
@@ -27,6 +33,8 @@ module rf07_mecha_giant_robot_cockpit_throttle() {
     sw_pos = [38.0, 12.0];
     cap_pos = [38.0, knob_y];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Mecha Cockpit Quadrant Base, 7-Stop Captive T-Slot Boost Track, Cherry MX Socket & HUD Cradle
         difference() {
@@ -137,6 +145,21 @@ module rf07_mecha_giant_robot_cockpit_throttle() {
             st_breakaway_sprue([cap_pos[0], console_width * 0.5 - 1.5], [cap_pos[0], cap_pos[1] - 7.9], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 118.0,
+            d = 103.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -27.0, 104.0, 14.0], [0.0, 28.0, 104.0, 12.0], [-14.5, 1.5, 85.0, 11.0], [42.5, -12.0, 29.0, 28.0], [-14.0, 15.5, 26.0, 39.0], [-49.0, 11.0, 16.0, 30.0], [20.5, 15.5, 15.0, 39.0], [52.0, 0.0, 8.0, 60.0], [-54.0, 0.0, 4.0, 60.0], [0.0, -27.5, 96.0, 15.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf07_mecha_giant_robot_cockpit_throttle();

@@ -154,6 +154,121 @@ function sdRoundedRect(x, y, w, d, r) {
 }
 
 /**
+ * Evaluate whether point (px, py, z) lies inside a whole, unclipped 45-deg vaulted
+ * structural core cell for the chosen mode ("honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web").
+ * insetFn(x, y) returns the inward distance (>0 inside) from the base perimeter at (x, y).
+ */
+function isPointInVaultedCoreCell(
+  px,
+  py,
+  z,
+  hCore,
+  mode,
+  cellSize,
+  ribT,
+  rimW,
+  insetFn
+) {
+  if (!mode || mode === "solid" || hCore < 1.2 || z >= hCore || z < 0) return false;
+  const hWall = Math.min(0.85, Math.max(0.4, hCore * 0.22));
+  const hConeMax = Math.max(0.75, hCore - hWall);
+  const rInLimit = hConeMax / 1.23;
+  const rInBase = Math.min(cellSize * 0.48, rInLimit);
+  if (rInBase <= 0.6) return false;
+
+  const taper = z <= hWall ? 0 : (z - hWall) / 1.23;
+  const rInZ = rInBase - taper;
+  if (rInZ <= 0.35) return false;
+
+  if (mode === "honeycomb") {
+    const rCell = rInBase / 0.8660254;
+    const pitchX = 2.0 * rInBase + ribT;
+    const pitchY = pitchX * 0.8660254;
+    const r = Math.round(py / pitchY);
+    const shiftX = Math.abs(r) % 2 === 1 ? 0.5 * pitchX : 0.0;
+    const c = Math.round((px - shiftX) / pitchX);
+    const cx = c * pitchX + shiftX;
+    const cy = r * pitchY;
+    if (insetFn(cx, cy) < rimW + rCell) return false;
+    const dx = Math.abs(px - cx);
+    const dy = Math.abs(py - cy);
+    const dHex = Math.max(dx, dx * 0.5 + dy * 0.8660254);
+    return dHex <= rInZ;
+  }
+
+  if (mode === "isogrid") {
+    const rTriIn = Math.min(cellSize * 0.45, rInLimit);
+    const rTriZ = rTriIn - taper;
+    if (rTriZ <= 0.35) return false;
+    const rCellBound = rTriIn * 1.75;
+    const dxStep = 1.7320508 * rTriIn + ribT * 1.1547005;
+    const dyStep = 3.0 * rTriIn + ribT;
+    const r = Math.round(py / dyStep);
+    const cBase = Math.round(px / dxStep);
+    for (let dc = -1; dc <= 1; dc++) {
+      const c = cBase + dc;
+      const upTri = Math.abs(c) % 2 === 0;
+      const cx = c * dxStep;
+      const cy = r * dyStep + (upTri ? -0.5 * rTriIn : 0.5 * rTriIn);
+      if (insetFn(cx, cy) < rimW + rCellBound) continue;
+      const lx = px - cx;
+      const ly = (py - cy) * (upTri ? 1 : -1);
+      const dTri = Math.max(-ly, 0.8660254 * Math.abs(lx) + 0.5 * ly);
+      if (dTri <= rTriZ) return true;
+    }
+    return false;
+  }
+
+  if (mode === "ortho_rib") {
+    const rCell = rInBase / 0.7071068;
+    const pitch = 2.0 * rInBase + ribT;
+    const c = Math.round(px / pitch);
+    const r = Math.round(py / pitch);
+    const cx = c * pitch;
+    const cy = r * pitch;
+    if (insetFn(cx, cy) < rimW + rCell) return false;
+    return Math.max(Math.abs(px - cx), Math.abs(py - cy)) <= rInZ;
+  }
+
+  if (mode === "diamond_truss") {
+    const rCell = rInBase / 0.7071068;
+    const pitch = 2.0 * rInBase + ribT;
+    const ux = (px + py) * Math.SQRT1_2;
+    const uy = (py - px) * Math.SQRT1_2;
+    const cu = Math.round(ux / pitch) * pitch;
+    const cv = Math.round(uy / pitch) * pitch;
+    const cx = (cu - cv) * Math.SQRT1_2;
+    const cy = (cu + cv) * Math.SQRT1_2;
+    if (insetFn(cx, cy) < rimW + rCell) return false;
+    return Math.max(Math.abs(ux - cu), Math.abs(uy - cv)) <= rInZ;
+  }
+
+  if (mode === "radial_web") {
+    const rCell = rInBase / 0.8660254;
+    const rStep = 2.0 * rInBase + ribT;
+    const rad = Math.hypot(px, py);
+    let cx = 0;
+    let cy = 0;
+    if (rad > rInBase + ribT * 0.5) {
+      const ringIdx = Math.max(1, Math.round(rad / rStep));
+      const rRing = ringIdx * rStep;
+      const spokes = Math.max(6, Math.floor((2.0 * Math.PI * rRing) / rStep));
+      const angStep = (2.0 * Math.PI) / spokes;
+      const phase = ringIdx % 2 === 1 ? angStep * 0.5 : 0.0;
+      const ang = Math.atan2(py, px);
+      const sIdx = Math.round((ang - phase) / angStep);
+      const cAng = sIdx * angStep + phase;
+      cx = rRing * Math.cos(cAng);
+      cy = rRing * Math.sin(cAng);
+    }
+    if (insetFn(cx, cy) < rimW + rCell) return false;
+    return Math.hypot(px - cx, py - cy) <= rInZ;
+  }
+
+  return false;
+}
+
+/**
  * Distance from (px, py) to segment (x1, y1)-(x2, y2) under selectable nib metric.
  */
 function pointInSegmentStroke(px, py, seg, style = "gothic") {
@@ -555,6 +670,7 @@ export function extractManifoldMesh(grid, nx, ny, nz, originX, originY, dx, dy, 
  */
 export function generateAmbigramMesh(opts = {}) {
   const mode = opts.ambigramMode || "calligraphic_180";
+  const corePattern = opts.corePattern || "isogrid";
   const raw1 = (opts.text1 || "AMBIGRAM").trim() || "AMBIGRAM";
   const raw2 = (opts.text2 || "").trim() || raw1;
   const letterW = Number(opts.letterWidth ?? 16);
@@ -574,6 +690,7 @@ export function generateAmbigramMesh(opts = {}) {
       style: opts.calligraphicStyle || "gothic",
       form: opts.calligraphicForm || "plaque",
       reliefH: Number(opts.calligraphicRelief ?? 2.8),
+      corePattern,
       letterH,
       letterW,
       baseH,
@@ -588,6 +705,7 @@ export function generateAmbigramMesh(opts = {}) {
       wordA: raw1.toUpperCase(),
       wordB: raw2.toUpperCase(),
       fontFamily: opts.fontFamily || "Arial",
+      corePattern,
       letterW,
       letterH,
       letterGap,
@@ -603,6 +721,7 @@ export function generateAmbigramMesh(opts = {}) {
       wordA: raw1.toUpperCase(),
       wordB: raw2.toUpperCase(),
       fontFamily: opts.fontFamily || "Arial",
+      corePattern,
       letterW,
       letterH,
       letterGap,
@@ -617,6 +736,7 @@ export function generateAmbigramMesh(opts = {}) {
     wordA: raw1.toUpperCase(),
     wordB: raw2.toUpperCase(),
     fontFamily: opts.fontFamily || "Arial",
+    corePattern,
     letterW,
     letterH,
     letterGap,
@@ -753,9 +873,18 @@ function buildCalligraphic3D(cfg) {
       const edgeInset = -dBase;
       const baseTopZ = edgeInset >= cham ? zPlate : zPlate - (cham - edgeInset);
       const colTopZ = inStroke ? zTotal : Math.max(0.4, baseTopZ);
+      const hCore = Math.min(2.2, zPlate - 1.15);
+      const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
 
       const maxIz = Math.min(nz - 1, Math.floor(colTopZ / stepZ));
       for (let iz = 0; iz <= maxIz; iz++) {
+        const zCur = (iz + 0.5) * stepZ;
+        if (
+          zCur < hCore &&
+          isPointInVaultedCoreCell(px, py, zCur, hCore, cfg.corePattern, 4.8, 1.6, 3.4, insetPlaqueFn)
+        ) {
+          continue;
+        }
         grid[iz * nx * ny + iy * nx + ix] = 1;
       }
     }
@@ -848,6 +977,9 @@ function buildDualView3D(cfg) {
     return best;
   };
 
+  const hCoreDual = Math.min(2.2, z0 - 1.15);
+  const insetDualFn = (qx, qy) => -distToChain(qx, qy);
+
   for (let iy = 0; iy < ny; iy++) {
     const py = oy + (iy + 0.5) * step;
     for (let ix = 0; ix < nx; ix++) {
@@ -858,6 +990,13 @@ function buildDualView3D(cfg) {
         const bTop = inset >= cham ? z0 : Math.max(0.4, z0 - (cham - inset));
         const maxBaseIz = Math.min(nz - 1, Math.floor(bTop / step));
         for (let iz = 0; iz <= maxBaseIz; iz++) {
+          const zCur = (iz + 0.5) * step;
+          if (
+            zCur < hCoreDual &&
+            isPointInVaultedCoreCell(px, py, zCur, hCoreDual, cfg.corePattern, 4.8, 1.6, 3.4, insetDualFn)
+          ) {
+            continue;
+          }
           grid[iz * nx * ny + iy * nx + ix] = 1;
         }
       }
@@ -924,6 +1063,9 @@ function buildRotational180_3D(cfg) {
   const grid = new Uint8Array(nx * ny * nz);
   const cham = Math.min(cfg.chamfer, z0 * 0.4);
 
+  const hCoreRot = Math.min(2.2, z0 - 1.15);
+  const insetRotFn = (qx, qy) => -sdRoundedRect(qx, qy, plateLen, plateDep, cfg.cornerR);
+
   for (let iy = 0; iy < ny; iy++) {
     const py = oy + (iy + 0.5) * step;
     for (let ix = 0; ix < nx; ix++) {
@@ -934,6 +1076,13 @@ function buildRotational180_3D(cfg) {
         const bTop = inset >= cham ? z0 : Math.max(0.4, z0 - (cham - inset));
         const maxIz = Math.min(nz - 1, Math.floor(bTop / step));
         for (let iz = 0; iz <= maxIz; iz++) {
+          const zCur = (iz + 0.5) * step;
+          if (
+            zCur < hCoreRot &&
+            isPointInVaultedCoreCell(px, py, zCur, hCoreRot, cfg.corePattern, 4.8, 1.6, 3.4, insetRotFn)
+          ) {
+            continue;
+          }
           grid[iz * nx * ny + iy * nx + ix] = 1;
         }
       }
@@ -1001,7 +1150,9 @@ function buildLenticular180_3D(cfg) {
   const innerW = plaqueW - 5.0;
   const nRidges = Math.floor((plaqueD - 5.0) / p);
   const ridgesSpan = nRidges * p;
-  const zBase = Math.max(1.6, cfg.baseH * 0.55);
+  const zBase = Math.max(2.4, cfg.baseH * 0.72);
+  const hCoreLent = Math.min(1.8, zBase - 0.95);
+  const insetLentFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
 
   const maskW = 256;
   const maskH = 96;
@@ -1048,6 +1199,13 @@ function buildLenticular180_3D(cfg) {
 
       const maxIz = Math.min(nz - 1, Math.floor(topZ / stepZ));
       for (let iz = 0; iz <= maxIz; iz++) {
+        const zCur = (iz + 0.5) * stepZ;
+        if (
+          zCur < hCoreLent &&
+          isPointInVaultedCoreCell(px, py, zCur, hCoreLent, cfg.corePattern, 4.0, 1.5, 3.4, insetLentFn)
+        ) {
+          continue;
+        }
         grid[iz * nx * ny + iy * nx + ix] = 1;
       }
     }

@@ -20,12 +20,20 @@ cradle_h = 34.0; // [24:2:48]
 // Charging cable diameter capacity in mm
 cable_slot_d = 4.4; // [3.0:0.2:6.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt04_vice_headphones_stand_cord_clip() {
+
     base_h = 7.6;
     dial_pos = [0.0, 12.0];
     dial_r = 21.0;
     rotor_pos = [hanger_width * 0.5 + dial_r + 8.0, 12.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Headphone Backplate, Contoured Headband Cradle, 3 Cord Jaws & 16-Tooth DJ Ratchet Ring
         difference() {
@@ -143,6 +151,21 @@ module gt04_vice_headphones_stand_cord_clip() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([hanger_width * 0.5 - 1.5, dial_pos[1]], [rotor_pos[0] - 9.5, rotor_pos[1]], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 146.0,
+            d = 90.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 29.0, 38.0, 22.0], [-21.0, -1.0, 20.0, 32.0], [21.0, -1.0, 20.0, 32.0], [0.0, -35.5, 58.0, 9.0], [-43.5, 5.0, 5.0, 44.0], [43.5, 5.0, 5.0, 44.0], [0.0, -31.0, 26.0, 18.0], [-40.5, 18.0, 7.0, 32.0], [40.5, 18.0, 7.0, 32.0], [0.0, 38.0, 66.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt04_vice_headphones_stand_cord_clip();

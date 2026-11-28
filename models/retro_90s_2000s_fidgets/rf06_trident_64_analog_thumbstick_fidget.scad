@@ -17,7 +17,13 @@ grip_length = 98.0; // [82:2:128]
 // Standard Cherry MX 1u keyswitch center-to-center pitch in mm
 key_pitch = 19.05; // [18.8:0.05:19.3]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf06_trident_64_analog_thumbstick_fidget() {
+
     base_h = 6.2;
     switch_h = 16.6;
     stick_pos = [0.0, -14.0];
@@ -27,6 +33,8 @@ module rf06_trident_64_analog_thumbstick_fidget() {
     rotor_pos = [rotor_x, -12.0];
     cap_pos = [rotor_x, 16.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 64-Bit Trident Center Grip, Octagonal Analog Gate, Cherry MX Z-Trigger & USB Vault
         difference() {
@@ -155,6 +163,21 @@ module rf06_trident_64_analog_thumbstick_fidget() {
             st_breakaway_sprue([grip_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
         }
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 120.3,
+            d = 98.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -15.5, 30.0, 59.0], [-24.5, 19.5, 29.0, 29.0], [24.5, 19.5, 29.0, 29.0], [0.0, 39.5, 30.0, 11.0], [0.0, -23.5, 40.0, 29.0], [-35.5, 12.0, 13.0, 38.0], [35.5, 12.0, 13.0, 38.0], [0.0, 37.5, 38.0, 7.0], [-32.0, -9.0, 12.0, 4.0], [32.0, -9.0, 12.0, 4.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf06_trident_64_analog_thumbstick_fidget();

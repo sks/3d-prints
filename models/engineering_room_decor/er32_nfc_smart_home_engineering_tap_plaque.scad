@@ -19,7 +19,14 @@ nfc_h = 86.0;  // [68:2:115]
 // Base thickness (mm)
 base_h = 5.6;  // [4.5:0.2:7.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er32_nfc_smart_home_engineering_tap_plaque() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Octagonal Smart-Pad Chassis
@@ -92,6 +99,21 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
         translate([-16.0, 20.0, 0])
             er_keyhole_thru(total_h = base_h, head_d = 7.8, shaft_d = 4.0, slot_len = 6.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 106.0,
+            d = 86.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-18.0, -13.5, 20.0, 55.0], [10.0, 26.5, 36.0, 29.0], [0.0, -34.5, 94.0, 11.0], [0.0, 36.0, 94.0, 8.0], [26.0, 0.0, 4.0, 82.0], [-37.0, 31.5, 26.0, 11.0], [21.0, 31.5, 58.0, 11.0], [-24.5, -31.5, 51.0, 11.0], [32.5, -31.5, 35.0, 11.0], [-14.0, -29.5, 28.0, 23.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er32_nfc_smart_home_engineering_tap_plaque();

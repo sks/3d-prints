@@ -21,10 +21,18 @@ saddle_h = 38.0; // [28:2:52]
 // Backplate thickness in mm
 base_h = 8.0; // [6.8:0.4:12.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt19_pulse3d_vice_headset_wall_hanger() {
+
     dial_pos = [0.0, 14.0];
     rotor_pos = [hanger_width * 0.5 + 18.0, 14.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: PS5 Pulse 3D Headset Wall Plaque, Contoured Saddle, Pry-Bar Hooks, USB Dongle Vault & 12T Ratchet
         difference() {
@@ -145,6 +153,21 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([hanger_width * 0.5 - 1.5, dial_pos[1]], [rotor_pos[0] - 7.0, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 132.2,
+            d = 92.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 19.5, 50.0, 49.0], [-37.5, -16.5, 21.0, 43.0], [37.5, -16.5, 21.0, 43.0], [0.0, 34.0, 88.0, 16.0], [-24.0, -31.5, 26.0, 25.0], [24.0, -31.5, 26.0, 25.0], [-46.5, 0.0, 7.0, 62.0], [46.5, 0.0, 7.0, 62.0], [0.0, 16.0, 26.0, 56.0], [0.0, 32.0, 96.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt19_pulse3d_vice_headset_wall_hanger();

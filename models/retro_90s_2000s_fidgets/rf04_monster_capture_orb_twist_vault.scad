@@ -15,12 +15,20 @@ orb_d = 74.0; // [60:2:98]
 // Lower storage bowl height in mm
 bowl_h = 24.0; // [18:2:36]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf04_monster_capture_orb_twist_vault() {
+
     base_h = 6.4;
     r_orb = orb_d * 0.5;
     r_lid = r_orb - 2.5;
     rotor_cx = r_orb + r_lid + 8.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Lower Pearl/Silver Capture-Sphere Pedestal Bowl, Equatorial Seam & 16-Tooth Ratchet Pedestal
         difference() {
@@ -127,6 +135,21 @@ module rf04_monster_capture_orb_twist_vault() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_orb - 7.0, 0], [rotor_cx - r_lid + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 151.6,
+            d = 75.2,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 22.0, 54.0], [0.0, -12.5, 46.0, 11.0], [0.0, 12.5, 46.0, 11.0], [0.0, -15.0, 36.0, 16.0], [0.0, 15.0, 36.0, 16.0], [-27.0, 0.0, 4.0, 8.0], [27.0, 0.0, 4.0, 8.0], [0.0, -10.0, 52.0, 6.0], [0.0, 10.0, 52.0, 6.0], [0.0, 0.0, 8.0, 58.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf04_monster_capture_orb_twist_vault();

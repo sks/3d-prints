@@ -16,10 +16,18 @@ aaa_bore_d = 11.0; // [6.6:0.5:17.6]
 // Base height in mm
 caddy_h = 18.0; // [11.7:1.0:27.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st17_dilithium_chamber_battery_caddy() {
+
     w = 114.0;
     d = 58.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Dilithium Chamber Frame
@@ -86,6 +94,21 @@ module st17_dilithium_chamber_battery_caddy() {
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 114.0,
+            d = 58.0,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 56.0, 54.0], [0.0, -16.0, 106.0, 20.0], [0.0, 16.0, 106.0, 20.0], [-47.5, 0.0, 15.0, 46.0], [47.5, 0.0, 15.0, 46.0], [0.0, -16.5, 102.0, 21.0], [0.0, 16.5, 102.0, 21.0], [0.0, -15.0, 58.0, 24.0], [0.0, 15.0, 58.0, 24.0], [0.0, -15.5, 108.0, 19.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st17_dilithium_chamber_battery_caddy();

@@ -18,9 +18,17 @@ nacelle_h = 56.0; // [40:2:78]
 // Toothbrush / electric handle bore diameter in mm
 brush_bore_d = 18.0; // [11.7:1.0:27.0]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st36_warp_nacelle_toothbrush_dock() {
+
     base_h = 6.2;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Engineering Drip Tray Base & Swept Nacelle Pylons
@@ -78,6 +86,21 @@ module st36_warp_nacelle_toothbrush_dock() {
             translate([mx, 18.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 96.0,
+            d = 54.0,
+            h = 2.2,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -6.5, 84.0, 35.0], [0.0, 0.0, 42.0, 50.0], [0.0, -3.0, 92.0, 28.0], [-40.0, 0.0, 10.0, 42.0], [40.0, 0.0, 10.0, 42.0], [0.0, -7.0, 76.0, 36.0], [-38.0, 22.0, 8.0, 4.0], [38.0, 22.0, 8.0, 4.0], [0.0, 23.0, 46.0, 4.0], [0.0, -6.0, 50.0, 38.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st36_warp_nacelle_toothbrush_dock();

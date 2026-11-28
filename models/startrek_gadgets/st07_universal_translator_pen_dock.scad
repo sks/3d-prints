@@ -24,6 +24,11 @@ pop_up_lift = 15.0; // [8.0:1.0:20.0]
 
 // Smooth cosine cam-lift profile centered at 270 deg (-Y front presentation spot)
 // Pens at 30, 90, 150, 210, 330 deg sit low; the pen rotated to 270 deg pops up by lift_h!
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
 function st07_cam_z(a, lift_h) =
     let(d = abs(a - 270.0))
     (d <= 12.0) ? lift_h :
@@ -58,12 +63,15 @@ module st07_helical_cam_track(r_in = 9.4, r_out = 20.2, base_z = 5.6, low_h = 1.
 }
 
 module st07_universal_translator_pen_dock() {
+
     r_base = base_diameter * 0.5;
     turret_cx = base_diameter + 10.0;
     base_h = 5.8;
     r_pen = 15.0;
     cam_clear_h = pop_up_lift + 2.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Stationary LCARS Ratchet Base Dock, Helical Pop-Up Cam Ramp & Tall Central Axle
         difference() {
@@ -154,6 +162,21 @@ module st07_universal_translator_pen_dock() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_base - 1.5, 0], [turret_cx - (r_base - 14.5) + 1.0, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 155.7,
+            d = 84.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[4.5, 0.5, 13.0, 69.0], [-23.0, 0.0, 14.0, 42.0], [-12.0, 0.0, 46.0, 18.0], [12.5, -16.0, 29.0, 18.0], [12.5, 16.0, 29.0, 18.0], [29.0, 0.0, 8.0, 32.0], [0.0, -27.0, 36.0, 10.0], [0.0, 27.0, 36.0, 10.0], [0.0, -31.0, 16.0, 18.0], [-20.5, 0.0, 9.0, 54.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st07_universal_translator_pen_dock();

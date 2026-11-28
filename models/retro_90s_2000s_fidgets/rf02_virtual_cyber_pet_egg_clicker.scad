@@ -17,7 +17,13 @@ egg_length = 88.0; // [74:2:116]
 // Calibrated Apple AirTag snap cavity diameter in mm (31.9 mm nominal + clearance)
 airtag_d = 32.35; // [32.0:0.05:32.8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf02_virtual_cyber_pet_egg_clicker() {
+
     base_h = 6.2;
     dial_pos = [0.0, 14.0];
     dial_r = 16.5;
@@ -25,6 +31,8 @@ module rf02_virtual_cyber_pet_egg_clicker() {
     tag_pos = [0.0, -19.0];
     btn_xs = [-16.0, 0.0, 16.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Virtual-Pet Egg Shell, 12-Tooth Pixel Mood Ratchet, 3 S-Spring Buttons & AirTag Claw Bay
         difference() {
@@ -161,6 +169,21 @@ module rf02_virtual_cyber_pet_egg_clicker() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([egg_width * 0.36, dial_pos[1]], [rotor_pos[0] - 8.4, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 104.5,
+            d = 95.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_SCI_BLUE,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 8.0, 42.0, 40.0], [-16.5, -7.5, 19.0, 41.0], [16.5, -7.5, 19.0, 41.0], [0.0, -31.5, 32.0, 11.0], [0.0, 12.0, 30.0, 48.0], [0.0, -6.0, 60.0, 12.0], [0.0, -33.0, 20.0, 14.0], [0.0, -29.5, 42.0, 7.0], [0.0, 4.0, 48.0, 32.0], [-18.0, -9.5, 22.0, 25.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf02_virtual_cyber_pet_egg_clicker();

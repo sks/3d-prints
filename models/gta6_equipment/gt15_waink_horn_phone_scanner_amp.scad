@@ -22,11 +22,19 @@ phone_slot_w = 85.0; // [84.0:0.5:94.0]
 // Smartphone cradle slot thickness in mm
 phone_slot_t = 13.5; // [12.5:0.5:15.5]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module gt15_waink_horn_phone_scanner_amp() {
+
     base_h = 6.2;
     dial_pos = [0.0, 2.0];
     rotor_pos = [amp_width * 0.5 + 18.0, 2.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: WAiNK Acoustic Waveguide Block, Stereo Horn Chambers & 12-Tooth Tracker-Scan Ratchet
         difference() {
@@ -135,6 +143,21 @@ module gt15_waink_horn_phone_scanner_amp() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([amp_width * 0.5 - 1.5, dial_pos[1]], [rotor_pos[0] - 6.8, rotor_pos[1]], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 143.8,
+            d = 74.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -14.5, 102.0, 37.0], [0.0, 0.0, 50.0, 70.0], [0.0, 25.5, 102.0, 15.0], [-47.5, 0.0, 17.0, 48.0], [47.5, 0.0, 17.0, 48.0], [0.0, -15.5, 90.0, 39.0], [0.0, 26.5, 90.0, 17.0], [0.0, -13.0, 108.0, 34.0], [0.0, 24.0, 108.0, 12.0], [0.0, -14.5, 56.0, 41.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 gt15_waink_horn_phone_scanner_amp();

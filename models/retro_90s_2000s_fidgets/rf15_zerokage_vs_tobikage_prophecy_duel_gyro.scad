@@ -18,13 +18,21 @@ altar_depth = 76.0; // [62:2:104]
 // Calibrated Apple AirTag snap cavity diameter in mm (31.9 mm nominal + clearance)
 airtag_d = 32.35; // [32.0:0.05:32.8]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module rf15_zerokage_vs_tobikage_prophecy_duel_gyro() {
+
     base_h = 6.2;
     dial_xs = [-33.0, 33.0];
     dial_y = 4.0;
     tag_pos = [0.0, -10.0];
     rotor_y = altar_depth * 0.5 + 17.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Xenos-5 Forbidden Prophecy Chamber Base, Twin Tobikage/Zerokage Ratchets & AirTag Claw Cradle
         difference() {
@@ -130,6 +138,21 @@ module rf15_zerokage_vs_tobikage_prophecy_duel_gyro() {
             for (dx = dial_xs)
                 st_breakaway_sprue([dx, altar_depth * 0.5 - 1.5], [dx, rotor_y - 7.8], 2.2, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 108.0,
+            d = 103.1,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 15.5, 92.0, 37.0], [0.0, -25.5, 92.0, 17.0], [0.0, 0.0, 30.0, 72.0], [-40.5, 0.0, 23.0, 46.0], [40.5, 0.0, 23.0, 46.0], [0.0, 16.5, 78.0, 39.0], [0.0, -26.5, 78.0, 19.0], [0.0, 13.5, 100.0, 33.0], [0.0, -23.5, 100.0, 13.0], [0.0, 15.5, 36.0, 41.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 rf15_zerokage_vs_tobikage_prophecy_duel_gyro();

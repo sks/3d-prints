@@ -14,13 +14,24 @@ sign_length = 132.0; // [92:2:184]
 // Sign plaque height/width in mm
 sign_width = 46.0; // [32:2:66]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module st25_bridge_status_door_slider() {
+
+
     base_h = 5.8;
     rail_h = 3.2;
     shutter_y = sign_width * 0.5 + 24.0;
     zone_colors = [ST_BORG_GREEN, ST_LCARS_AMBER, ST_CMD_RED];
     zone_xs = [-36.0, 0.0, 36.0];
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 3-Zone LCARS Status Plaque with Captive 45-Deg Dovetail Guide Rails & 3 Click Detents
         difference() {
@@ -96,6 +107,21 @@ module st25_bridge_status_door_slider() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, sign_width * 0.5 - 1.5], [0, shutter_y - (sign_width - 16.8) * 0.5 + 1.0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 132.0,
+            d = 85.3,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -14.0, 114.0, 14.0], [0.0, 14.0, 114.0, 14.0], [-21.0, 0.0, 28.0, 42.0], [21.0, 0.0, 28.0, 42.0], [-56.0, 0.0, 14.0, 34.0], [56.0, 0.0, 14.0, 34.0], [-56.5, 0.0, 15.0, 28.0], [56.5, 0.0, 15.0, 28.0], [0.0, -13.0, 124.0, 12.0], [0.0, 13.0, 124.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st25_bridge_status_door_slider();

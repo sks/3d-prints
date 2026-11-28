@@ -17,10 +17,18 @@ ped_d = 156.0; // [120:4:210]
 // Pedestal height (mm)
 ped_h = 24.0;  // [18:1:36]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module er17_computer_core_mac_mini_pedestal() {
+
     r_out  = ped_d / 2;
     deck_z = ped_h - 4.2; // Flat 360-deg ventilated mini-PC seating deck height (19.8 mm)
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // Color 1: Dark Hull Octagonal Base Ring & 8 Radial Computer Core Buttresses
@@ -103,6 +111,21 @@ module er17_computer_core_mac_mini_pedestal() {
                 translate([r_out * 0.72, 0, 0])
                     st_mag_pocket_bottom();
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 176.0,
+            d = 235.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-21.0, -50.5],
+            zones = [[0.0, 0.0, 24.0, 29.0], [42.0, 0.0, 24.0, 29.0], [-29.5, 29.5, 29.0, 24.0], [71.5, 29.5, 29.0, 24.0], [-29.5, 71.5, 29.0, 24.0], [71.5, 71.5, 29.0, 24.0], [0.0, 101.0, 24.0, 29.0], [42.0, 101.0, 24.0, 29.0], [-8.0, 21.5, 12.0, 12.0], [50.0, 21.5, 12.0, 12.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er17_computer_core_mac_mini_pedestal();

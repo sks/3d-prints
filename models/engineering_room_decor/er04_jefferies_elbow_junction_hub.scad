@@ -18,10 +18,21 @@ hub_h = 22.0;    // [18:1:30]
 // Inspection dial diameter (mm)
 dial_d = 58.0;   // [48:2:70]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 module er04_jefferies_elbow_junction_hub() {
+
+
     dial_x   = hub_span * 0.5 + dial_d * 0.5 + 10.0;
     bridge_z = 14.0; // Elevated crossover deck height leaving 10.2 mm clear cable tunnel below!
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // ====================================================================
         // PART A: 4-WAY CROSSOVER JUNCTION HUB WITH ELEVATED AXLE BRIDGE
@@ -183,6 +194,21 @@ module er04_jefferies_elbow_junction_hub() {
                 h = 0.6
             );
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 170.6,
+            d = 102.2,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 4.4,
+            rib_t = 1.5,
+            target_color = ST_HULL_DARK,
+            offset_xy = [-29.5, 0.0],
+            zones = [[0.0, 0.0, 35.0, 44.0], [59.0, 0.0, 35.0, 44.0], [12.5, 0.0, 10.0, 94.0], [46.5, 0.0, 10.0, 94.0], [8.0, 0.0, 19.0, 60.0], [51.0, 0.0, 19.0, 60.0], [-1.0, 0.0, 37.0, 40.0], [60.0, 0.0, 37.0, 40.0], [10.0, 0.0, 15.0, 68.0], [49.0, 0.0, 15.0, 68.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 er04_jefferies_elbow_junction_hub();

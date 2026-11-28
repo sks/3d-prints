@@ -16,11 +16,19 @@ tag_width = 58.0; // [40:2:82]
 // Luggage strap slot width in mm
 strap_slot_w = 14.0; // [8.4:0.5:22.4]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st44_shuttlecraft_luggage_tag() {
+
     base_h = 4.8;
     rail_h = 2.4;
     shutter_y = tag_width * 0.5 + 22.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: Type-6 Shuttlecraft Hull & Twin Warp Nacelles with Captive 45-Deg Dovetail Privacy Track
         difference() {
@@ -107,6 +115,21 @@ module st44_shuttlecraft_luggage_tag() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([-4.0, tag_width * 0.5 - 1.5], [-4.0, shutter_y - 13.0 + 1.0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 90.0,
+            d = 93.0,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[-10.5, 0.0, 65.0, 28.0], [-20.5, 0.0, 31.0, 54.0], [-12.0, -24.0, 48.0, 6.0], [-12.0, 24.0, 48.0, 6.0], [-17.5, 0.0, 51.0, 32.0], [-5.5, -8.5, 75.0, 7.0], [-5.5, 8.5, 75.0, 7.0], [-23.0, 0.0, 36.0, 42.0], [-21.5, 0.0, 33.0, 50.0], [-21.0, 0.0, 44.0, 34.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st44_shuttlecraft_luggage_tag();

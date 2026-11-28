@@ -16,9 +16,17 @@ stand_d = 68.0; // [48:2:96]
 // Nose-bridge delta spire height in mm
 spire_h = 54.0; // [38:2:76]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st30_Ready_Room_eyeglass_stand() {
+
     base_h = 8.8;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     difference() {
         union() {
             // 1. Hull Slate Valet Tray Base
@@ -65,6 +73,21 @@ module st30_Ready_Room_eyeglass_stand() {
             translate([mx, -4.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 84.0,
+            d = 68.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 34.0, 64.0], [0.0, 15.0, 76.0, 24.0], [0.0, -20.0, 72.0, 18.0], [-35.5, 0.0, 9.0, 42.0], [35.5, 0.0, 9.0, 42.0], [0.0, 17.0, 66.0, 28.0], [0.0, -21.5, 58.0, 21.0], [0.0, 17.5, 58.0, 29.0], [0.0, -19.0, 76.0, 16.0], [0.0, -21.0, 66.0, 20.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st30_Ready_Room_eyeglass_stand();

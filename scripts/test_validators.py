@@ -400,19 +400,24 @@ class MeshValidatorTests(unittest.TestCase):
         repo_root = Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory() as tmp:
             stl_out = Path(tmp) / "browser_dream_magic.stl"
+            stl_solid = Path(tmp) / "browser_dream_magic_solid.stl"
             script = (
                 f'import fs from "node:fs"; '
                 f'import {{ generateAmbigramMesh }} from "{(repo_root / "site/js/mesh-builder.js").as_posix()}"; '
-                f'const m = generateAmbigramMesh({{ ambigramMode: "calligraphic_180", text1: "DREAM", text2: "MAGIC" }}); '
-                f'fs.writeFileSync("{stl_out.as_posix()}", Buffer.from(m.stlBuffer));'
+                f'const m = generateAmbigramMesh({{ ambigramMode: "calligraphic_180", text1: "DREAM", text2: "MAGIC", corePattern: "isogrid" }}); '
+                f'fs.writeFileSync("{stl_out.as_posix()}", Buffer.from(m.stlBuffer)); '
+                f'const ms = generateAmbigramMesh({{ ambigramMode: "calligraphic_180", text1: "DREAM", text2: "MAGIC", corePattern: "solid" }}); '
+                f'fs.writeFileSync("{stl_solid.as_posix()}", Buffer.from(ms.stlBuffer));'
             )
             res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, msg=res.stderr)
             metrics = analyze_mesh(parse_stl(stl_out))
+            metrics_solid = analyze_mesh(parse_stl(stl_solid))
             ok, issues, _ = evaluate_dfm(metrics, bed_xyz=(256.0, 256.0, 256.0))
             self.assertTrue(ok, msg=f"Browser STL DFM issues: {issues}")
             self.assertTrue(metrics.is_watertight)
             self.assertEqual(metrics.shells, 1)
+            self.assertLess(metrics.volume_cm3, metrics_solid.volume_cm3)
 
     def test_resolve_bed_size_presets_and_custom(self) -> None:
         self.assertEqual(resolve_bed_size(None, "bambu-a1-mini"), (180.0, 180.0, 180.0))
@@ -1366,6 +1371,106 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             self.assertIn("custom_airtag_d = 32.35;", fixed_text)
             self.assertIn("flange_h = 0", fixed_text)
             self.assertIn("r1 = 10.9", fixed_text)
+
+    def test_multi_mode_structural_lightweighting_and_slicer_visibility(self) -> None:
+        import shutil
+        from audit_and_apply_lightweighting import (
+            VALID_CORE_MODES,
+            compute_safe_grid_for_mesh,
+            count_emitted_cells,
+            extract_safe_zones,
+            select_optimal_core_mode,
+        )
+
+        repo_root = Path(__file__).resolve().parent.parent
+        scad_files = discover_scad_files([], repo_root)
+        self.assertGreaterEqual(len(scad_files), 128)
+
+        mode_distribution: dict[str, int] = {}
+        for p in scad_files:
+            text = p.read_text(encoding="utf-8")
+            self.assertIn(
+                "fdm_structural_core_cutter(",
+                text,
+                msg=f"{p.name} is missing fdm_structural_core_cutter(...) call",
+            )
+            enums = discover_customizer_enums(p)
+            self.assertIn(
+                "core_pattern",
+                enums,
+                msg=f"{p.name} is missing core_pattern Customizer enum",
+            )
+            default_mode, opts = enums["core_pattern"]
+            self.assertEqual(tuple(opts), VALID_CORE_MODES, msg=f"Unexpected core_pattern options in {p.name}: {opts}")
+            self.assertNotEqual(default_mode, "solid", msg=f"{p.name} should default to an active structural mode")
+            self.assertEqual(default_mode, select_optimal_core_mode(p))
+            mode_distribution[default_mode] = mode_distribution.get(default_mode, 0) + 1
+
+        # Verify all 5 structural lightweighting modes are represented across the model catalog
+        for active_mode in ("honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web"):
+            self.assertGreaterEqual(
+                mode_distribution.get(active_mode, 0),
+                10,
+                msg=f"Expected >= 10 models using '{active_mode}', found {mode_distribution}",
+            )
+
+        # Verify 2D safe grid + rectangle zone extractor on a synthetic box mesh
+        box_tris = make_box_tris(-30.0, -20.0, 0.0, 30.0, 20.0, 6.0)
+        safe, gx_vals, gy_vals, w_span, d_span = compute_safe_grid_for_mesh(
+            full_tris=box_tris,
+            primary_tris=box_tris,
+            h_core=3.2,
+        )
+        zones = extract_safe_zones(safe, gx_vals, gy_vals)
+        self.assertGreaterEqual(len(zones), 1)
+        for active_mode in ("honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web"):
+            n_cells = count_emitted_cells(w_span, d_span, 3.2, active_mode, 5.2, 1.6, zones)
+            self.assertGreater(n_cells, 5, msg=f"Expected > 5 cells in mode {active_mode}, got {n_cells}")
+
+        # Compile all 6 modes via OpenSCAD and verify 0 steep overhang + strict material volume reduction
+        runner = OpenSCADRunner(workspace_root=repo_root)
+        if not shutil.which(runner.openscad_bin):
+            return
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            test_scad = tmp_dir / "core_modes_plate.scad"
+            test_scad.write_text(
+                'include <fdm_std.scad>\n'
+                'core_pattern = "honeycomb";\n'
+                'difference() {\n'
+                '    linear_extrude(height = 6.0) rect([64, 48], rounding = 6);\n'
+                '    fdm_structural_core_cutter(\n'
+                '        w = 64, d = 48, h = 3.6, mode = core_pattern,\n'
+                '        cell_size = 5.4, rib_t = 1.6, rim_w = 3.2, corner_r = 6.0\n'
+                '    );\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            solid_stl = tmp_dir / "plate_solid.stl"
+            res_s = runner.run(["-D", 'core_pattern="solid"', "-o", str(solid_stl), str(test_scad)])
+            self.assertEqual(res_s.returncode, 0, msg=res_s.stderr)
+            m_solid = analyze_mesh(parse_stl(solid_stl))
+            self.assertTrue(m_solid.is_watertight)
+            self.assertEqual(m_solid.shells, 1)
+
+            for active_mode in ("honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web"):
+                mode_stl = tmp_dir / f"plate_{active_mode}.stl"
+                res_m = runner.run(["-D", f'core_pattern="{active_mode}"', "-o", str(mode_stl), str(test_scad)])
+                self.assertEqual(res_m.returncode, 0, msg=res_m.stderr)
+                m_mode = analyze_mesh(parse_stl(mode_stl))
+                self.assertTrue(m_mode.is_watertight, msg=f"{active_mode} non-watertight")
+                self.assertEqual(m_mode.shells, 1, msg=f"{active_mode} shells != 1")
+                self.assertEqual(
+                    m_mode.steep_overhang_mm2,
+                    0.0,
+                    msg=f"{active_mode} added steep overhang ({m_mode.steep_overhang_mm2} mm^2)",
+                )
+                self.assertLess(
+                    m_mode.volume_cm3,
+                    m_solid.volume_cm3 * 0.94,
+                    msg=f"{active_mode} did not reduce material volume ({m_mode.volume_cm3} vs {m_solid.volume_cm3} cm^3)",
+                )
 
 
 if __name__ == "__main__":

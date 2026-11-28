@@ -16,10 +16,18 @@ carousel_h = 16.0; // [10.4:1.0:24.0]
 // Days of the week chambers
 days_count = 7; // [4:1:14]
 
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 module st41_sickbay_7day_pill_carousel() {
+
     r_out = carousel_d * 0.5;
     lid_cx = carousel_d + 10.0;
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     union() {
         // PART A: 7-Chamber Sickbay Carousel Body with 7-Stop Clicky Ratchet Hub & Snap Axle
         difference() {
@@ -95,6 +103,21 @@ module st41_sickbay_7day_pill_carousel() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out - 1.5, 0], [lid_cx - r_out + 1.5, 0], 2.4, 1.0);
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 162.0,
+            d = 76.0,
+            h = 1.7,
+            mode = core_pattern,
+            cell_size = 2.6,
+            rib_t = 1.25,
+            target_color = ST_STAR_SILVER,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -17.0, 46.0, 22.0], [0.0, 17.0, 46.0, 22.0], [-19.0, 0.0, 26.0, 34.0], [19.0, 0.0, 26.0, 34.0], [0.0, -20.0, 26.0, 28.0], [0.0, 20.0, 26.0, 28.0], [-20.5, 0.0, 29.0, 20.0], [20.5, 0.0, 29.0, 20.0], [-17.0, 0.0, 22.0, 46.0], [17.0, 0.0, 22.0, 46.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 st41_sickbay_7day_pill_carousel();
