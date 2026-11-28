@@ -23,14 +23,14 @@ module st19_transporter_pad_nozzle_dock() {
     difference() {
         union() {
             // 1. Dark Slate Transporter Chamber Deck with Stepped Rim
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 cylinder(h = base_h, d = platform_d, $fn = 72);
                 translate([0, 0, base_h - 0.2])
                     cylinder(h = 10.0, d = center_cup_d + 7.0, $fn = 48);
             }
 
             // 2. Warp Plasma Cyan 6-Pad Concentric Hexagonal Transporter Pads
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 for (a = [0 : 60 : 300])
                     rotate([0, 0, a])
                         translate([pad_r, 0, base_h - 0.2])
@@ -38,7 +38,7 @@ module st19_transporter_pad_nozzle_dock() {
                                 st_hex_2d(22.0);
 
             // 3. LCARS Gold Transporter Console Rim & Pad Rings
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = 1.8)
                         difference() {

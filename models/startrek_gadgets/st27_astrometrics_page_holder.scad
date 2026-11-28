@@ -20,7 +20,7 @@ module st27_astrometrics_page_holder() {
     difference() {
         union() {
             // 1. Sciences Blue Astrometrics Gull-Wing Page Spreader Body
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 linear_extrude(height = holder_h, convexity = 8)
                     hull() {
                         translate([0, -2.0]) circle(d = 38.0, $fn = 56);
@@ -29,7 +29,7 @@ module st27_astrometrics_page_holder() {
                     }
 
             // 2. LCARS Gold Ergonomic Thumb Ring Collar
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, -2.0, holder_h - 0.2])
                     linear_extrude(height = 2.0, convexity = 6)
                         difference() {
@@ -38,7 +38,7 @@ module st27_astrometrics_page_holder() {
                         }
 
             // 3. Starfleet Silver Delta Page-Clip Insignia on left & right wings
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 for (sx = [-1, 1])
                     translate([sx * 28.0, 4.0, holder_h - 0.2])
                         rotate([0, 0, sx * -65])

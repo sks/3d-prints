@@ -24,19 +24,19 @@ module st40_replicator_measurement_scoop() {
         difference() {
             union() {
                 // White/Silver Scoop Bowl
-                color(ST_STAR_SILVER)
+                st_color(ST_STAR_SILVER)
                     translate([-20.0, 0, 0])
                         linear_extrude(height = bowl_height, convexity = 8)
                             st_rounded_rect_2d(68.0, bowl_width, 10.0);
 
                 // Hull Charcoal Ergonomic LCARS Handle
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     translate([34.0, 0, 0])
                         linear_extrude(height = 10.0, convexity = 6)
                             st_rounded_rect_2d(52.0, 22.0, 6.0);
 
                 // LCARS Amber Volume Scale Bars on Handle (5 mL / 15 mL / 30 mL)
-                color(ST_LCARS_AMBER)
+                st_color(ST_LCARS_AMBER)
                     for (ix = [18.0, 30.0, 42.0])
                         translate([ix, 0, 9.8])
                             linear_extrude(height = 1.6)
@@ -65,7 +65,7 @@ module st40_replicator_measurement_scoop() {
 
         // PART B: Click-In Volume Divider Dam Plate with Compliant Side Detent Ribs
         translate([-20.0, dam_y, 0]) {
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 linear_extrude(height = 4.0, convexity = 8)
                     union() {
                         st_rounded_rect_2d(bowl_height - 3.2, bowl_width - 7.4, 4.0);
@@ -75,14 +75,14 @@ module st40_replicator_measurement_scoop() {
                                 circle(r = 1.4, $fn = 16);
                     }
 
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, 3.8])
                     linear_extrude(height = 1.6)
                         st_delta_2d(12.0, 16.0, 0.8);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([-20.0, bowl_width * 0.5 - 1.5], [-20.0, dam_y - (bowl_width - 7.4) * 0.5 + 1.5], 2.4, 1.0);
     }
 }

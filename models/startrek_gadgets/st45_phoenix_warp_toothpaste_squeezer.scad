@@ -24,18 +24,18 @@ module st45_phoenix_warp_toothpaste_squeezer() {
         // PART A: Phoenix Titanium-Bronze Twin-Nacelle Cradle with Compliant Ratchet Pawl
         difference() {
             union() {
-                color(ST_BAJOR_COPPER)
+                st_color(ST_BAJOR_COPPER)
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(cradle_len, cradle_w, 10.0);
 
                 // LCARS Gold Cockpit Nose Cone & Aft Thruster Collar
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     translate([0, 0, base_h - 0.2])
                         linear_extrude(height = 2.2, convexity = 8)
                             st_rounded_rect_2d(cradle_len - 4.0, cradle_w - 4.0, 8.0);
 
                 // Built-in Compliant Clicker Pawl at left end (-X) engaging the winding key gear!
-                color(ST_CMD_RED)
+                st_color(ST_CMD_RED)
                     translate([-cradle_len * 0.5 + 9.0, -9.5, 3.0])
                         linear_extrude(height = base_h - 3.0)
                             rotate([0, 0, 90])
@@ -67,12 +67,12 @@ module st45_phoenix_warp_toothpaste_squeezer() {
             difference() {
                 union() {
                     // Horizontal slotted winding bar (printed flat on Z=0 for max torsional strength!)
-                    color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER)
                         linear_extrude(height = 10.6, convexity = 8)
                             st_rounded_rect_2d(cradle_len + 16.0, 10.6, 3.5);
 
                     // 12-Tooth Ratchet Gear & Finger-Turn Thruster Bell at Left End
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         translate([-cradle_len * 0.5 + 9.0, 0, 0])
                             linear_extrude(height = 12.8, convexity = 8)
                                 st_ratchet_wheel_2d(9.0, 12, 1.1);
@@ -86,7 +86,7 @@ module st45_phoenix_warp_toothpaste_squeezer() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([-22.0, cradle_w * 0.5 - 1.5], [-22.0, key_y - 5.3 + 1.0], 2.4, 1.0);
     }
 }

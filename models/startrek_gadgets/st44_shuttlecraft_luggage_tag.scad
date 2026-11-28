@@ -25,7 +25,7 @@ module st44_shuttlecraft_luggage_tag() {
         difference() {
             union() {
                 // Shuttle White Tapered Planform & Twin Side Nacelles
-                color(ST_STAR_SILVER)
+                st_color(ST_STAR_SILVER)
                     linear_extrude(height = base_h, convexity = 8)
                         union() {
                             hull() {
@@ -41,7 +41,7 @@ module st44_shuttlecraft_luggage_tag() {
                         }
 
                 // Command Red Shuttle Pennant Stripes & Guide Rails with Click Detents
-                color(ST_CMD_RED)
+                st_color(ST_CMD_RED)
                     for (sy = [-1, 1])
                         translate([-4.0, sy * 15.5, base_h - 0.2])
                             linear_extrude(height = 2.4)
@@ -70,7 +70,7 @@ module st44_shuttlecraft_luggage_tag() {
 
         // PART B: Sliding Shuttle Cockpit Privacy Cover with Compliant Detent Slots
         translate([-4.0, shutter_y, 0]) {
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = 2.4, convexity = 8)
                     difference() {
                         st_rounded_rect_2d(46.0, 25.4, 3.5);
@@ -80,12 +80,12 @@ module st44_shuttlecraft_luggage_tag() {
                     }
 
             // Sciences Blue Shuttle Cockpit Wrap-Around Viewport & Delta Crest
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 translate([10.0, 0, 2.2])
                     linear_extrude(height = 1.6)
                         st_rounded_rect_2d(14.0, 18.0, 4.0);
 
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([-8.0, 0, 2.2])
                     rotate([0, 0, -90])
                         linear_extrude(height = 1.6)
@@ -93,7 +93,7 @@ module st44_shuttlecraft_luggage_tag() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([-4.0, tag_width * 0.5 - 1.5], [-4.0, shutter_y - 12.7 + 1.0], 2.4, 1.0);
     }
 }

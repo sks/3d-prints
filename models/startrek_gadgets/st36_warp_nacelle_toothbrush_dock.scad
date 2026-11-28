@@ -24,7 +24,7 @@ module st36_warp_nacelle_toothbrush_dock() {
     difference() {
         union() {
             // 1. Hull Slate Engineering Drip Tray Base & Swept Nacelle Pylons
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(stand_w, stand_d, 10.0);
 
@@ -35,19 +35,19 @@ module st36_warp_nacelle_toothbrush_dock() {
             }
 
             // 2. Starfleet Grey Twin Upright Warp Nacelle Towers
-            color(ST_HULL_GREY)
+            st_color(ST_HULL_GREY)
                 for (nx = [-28.0, 28.0])
                     translate([nx, 0, base_h - 0.2])
                         cylinder(h = nacelle_h, d = brush_bore_d + 8.0, $fn = 48);
 
             // 3. Command Red Bussard Collector Top Crowns
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 for (nx = [-28.0, 28.0])
                     translate([nx, 0, base_h + nacelle_h - 0.4])
                         cylinder(h = 4.5, d1 = brush_bore_d + 8.0, d2 = brush_bore_d + 5.0, $fn = 48);
 
             // 4. Warp Plasma Cyan Vertical Field Grille Fins on Both Nacelles
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 for (nx = [-28.0, 28.0])
                     for (a = [0, 90, 180, 270])
                         translate([nx, 0, base_h + 6.0])

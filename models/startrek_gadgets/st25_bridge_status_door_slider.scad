@@ -25,19 +25,19 @@ module st25_bridge_status_door_slider() {
         // PART A: 3-Zone LCARS Status Plaque with 3 Click-Detent Notches
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(sign_length, sign_width, 8.0);
 
                 // 3 Raised Multi-Color Status Indicator Pads (Green / Amber / Red)
                 for (i = [0 : 2])
-                    color(zone_colors[i])
+                    st_color(zone_colors[i])
                         translate([zone_xs[i], 0, base_h - 0.2])
                             linear_extrude(height = 1.4)
                                 st_rounded_rect_2d(30.0, 22.0, 4.0);
 
                 // Upper & Lower LCARS Guide Rails with 3 Click-Detent Dimples
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     for (sy = [-1, 1])
                         translate([0, sy * (sign_width * 0.5 - 5.0), base_h - 0.2])
                             linear_extrude(height = rail_h, convexity = 6)
@@ -58,7 +58,7 @@ module st25_bridge_status_door_slider() {
 
         // PART B: Sliding Starfleet Delta Shutter Window with Compliant Detent Springs
         translate([0, shutter_y, 0]) {
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 linear_extrude(height = 2.8, convexity = 8)
                     union() {
                         st_rounded_rect_2d(38.0, sign_width - 17.6, 4.0);
@@ -68,14 +68,14 @@ module st25_bridge_status_door_slider() {
                                 circle(r = 1.2, $fn = 16);
                     }
 
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 translate([0, 0, 2.6])
                     linear_extrude(height = 2.0)
                         st_delta_2d(16.0, 20.0, 0.8);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, sign_width * 0.5 - 1.5], [0, shutter_y - (sign_width - 17.6) * 0.5 + 1.0], 2.4, 1.0);
     }
 }

@@ -26,7 +26,7 @@ module st24_warp_factor_fidget_throttle() {
         // PART A: Obsidian Helm Console with 9 Clicky Detent Notches & Graduated Warp Bars
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(throttle_l, throttle_w, 8.0);
 
@@ -34,14 +34,14 @@ module st24_warp_factor_fidget_throttle() {
                 for (i = [0 : warp_stops - 1]) {
                     bx = x0 + i * pitch;
                     bar_len = 12.0 + i * 1.4;
-                    color((i >= 7) ? ST_CMD_RED : (i >= 4) ? ST_LCARS_AMBER : ST_LCARS_GOLD)
+                    st_color((i >= 7) ? ST_CMD_RED : (i >= 4) ? ST_LCARS_AMBER : ST_LCARS_GOLD)
                         translate([bx, 11.0, base_h - 0.2])
                             linear_extrude(height = 2.0)
                                 st_lcars_pill_2d(5.2, bar_len);
                 }
 
                 // 9 Precision Opposing Clicky Detent Teeth along the throttle slot
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     for (i = [0 : warp_stops - 1])
                         for (sy = [-1, 1])
                             translate([x0 + i * pitch, -9.0 + sy * 4.4, 0])
@@ -61,7 +61,7 @@ module st24_warp_factor_fidget_throttle() {
 
         // PART B: Compliant Click-Detent Warp Throttle Slider Knob
         translate([0, knob_y, 0]) {
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 linear_extrude(height = base_h + 2.0, convexity = 8)
                     difference() {
                         union() {
@@ -76,14 +76,14 @@ module st24_warp_factor_fidget_throttle() {
                     }
 
             // Upper Ergonomic Helm Finger Grip Cap
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([0, 0, base_h + 1.8])
                     linear_extrude(height = 3.2, convexity = 6)
                         st_rounded_rect_2d(18.0, 18.0, 4.0);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([0, throttle_w * 0.5 - 1.5], [0, knob_y - 3.5], 2.4, 1.0);
     }
 }

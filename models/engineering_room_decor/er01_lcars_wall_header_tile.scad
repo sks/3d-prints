@@ -1,0 +1,108 @@
+// ============================================================================
+// ER01: LCARS Main Engineering Modular Wall Header Tile
+// ============================================================================
+// Purpose: Modular wall-mounted LCARS header tile with swept elbow frame,
+//   tactile telemetry pills, interlocking side dovetail joints, rear 12 mm
+//   LED strip cove channel, and dual 3M Command-strip / keyhole wall mounts.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
+//   LCARS Gold (#f59e0b), and Sciences Blue (#0284c7).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Tile Dimensions] */
+// Tile width (mm)
+tile_w = 170.0; // [130:5:220]
+// Tile height (mm)
+tile_h = 85.0;  // [65:5:130]
+// Base bulkhead thickness (mm)
+base_h = 6.4;   // [5.0:0.2:9.0]
+// LCARS frame relief height (mm)
+lcars_h = 1.8;  // [1.2:0.2:3.0]
+// Telemetry accent relief height (mm)
+accent_h = 2.8; // [2.0:0.2:4.0]
+
+module er01_lcars_wall_header_tile() {
+    difference() {
+        union() {
+            // Color 1: Dark Hull Bulkhead Backing Plate + Interlocking Side Dovetail
+            st_color(ST_HULL_DARK)
+                linear_extrude(height = base_h, convexity = 6)
+                    difference() {
+                        union() {
+                            st_rounded_rect_2d(tile_w, tile_h, 6);
+                            // Right-edge male dovetail interlock tab
+                            translate([tile_w / 2 - 0.5, 0])
+                                er_dovetail_tab_2d(neck_w = 11.0, head_w = 15.0, len = 6.5, clearance = 0.2);
+                        }
+                        // Left-edge female dovetail interlock socket
+                        translate([-tile_w / 2 - 0.1, 0])
+                            er_dovetail_tab_2d(neck_w = 11.0, head_w = 15.0, len = 6.2, clearance = -0.2);
+                    }
+
+            // Color 2: Operations Amber Swept LCARS Elbow Frame
+            st_color(ST_LCARS_AMBER)
+                translate([0, 0, base_h - 0.4])
+                    linear_extrude(height = lcars_h + 0.4, convexity = 8)
+                        union() {
+                            translate([-tile_w * 0.16, 0])
+                                st_lcars_elbow_2d(
+                                    w = tile_w * 0.62,
+                                    h = tile_h - 12,
+                                    col_w = 24,
+                                    bar_h = 15,
+                                    r_out = 18,
+                                    r_in = 8
+                                );
+                            // Lower perimeter status bar
+                            translate([16, -tile_h / 2 + 10.5])
+                                st_pill_2d(tile_w * 0.52, 9);
+                        }
+
+            // Color 3: LCARS Gold Sub-Header Pills & Sector Dividers
+            st_color(ST_LCARS_GOLD)
+                translate([0, 0, base_h - 0.4])
+                    linear_extrude(height = accent_h + 0.4, convexity = 8)
+                        union() {
+                            translate([tile_w * 0.20, tile_h / 2 - 13.5])
+                                st_pill_2d(34, 15);
+                            translate([tile_w * 0.40, tile_h / 2 - 13.5])
+                                st_pill_2d(22, 15);
+                            // Starfleet Corps of Engineers badge on lower-left elbow column
+                            translate([-tile_w / 2 + 18, -10])
+                                st_delta_2d(w = 13, h = 19);
+                        }
+
+            // Color 4: Sciences Blue Diagnostic Telemetry Matrix Bars
+            st_color(ST_SCI_BLUE)
+                translate([0, 0, base_h - 0.4])
+                    linear_extrude(height = lcars_h + 0.4, convexity = 8)
+                        union() {
+                            for (r = [0 : 2])
+                                for (c = [0 : 3]) {
+                                    bw = (c == 0) ? 24 : (c == 1) ? 16 : (c == 2) ? 20 : 12;
+                                    bx = -tile_w / 2 + 46 + c * 26;
+                                    by = -10 + r * 11;
+                                    translate([bx, by])
+                                        st_pill_2d(bw, 6.5);
+                                }
+                        }
+        }
+
+        // Rear 3M Command-Strip Recesses (Left & Right)
+        for (sx = [-tile_w * 0.34, tile_w * 0.34])
+            translate([sx, 0, 0])
+                er_command_strip_recess(w = 19.5, l = 48.0, depth = 1.4);
+
+        // Rear 12mm WLED / WS2812B Cove Lighting Channel across upper bulkhead
+        translate([0, tile_h * 0.26, 0])
+            er_led_strip_channel(len = tile_w + 2, strip_w = 12.4, depth = 3.2);
+
+        // Countersunk Keyhole Wall Mounts
+        for (sx = [-tile_w * 0.22, tile_w * 0.22])
+            translate([sx, -tile_h * 0.22, 0])
+                er_keyhole_thru(total_h = base_h + accent_h + 1);
+    }
+}
+
+er01_lcars_wall_header_tile();

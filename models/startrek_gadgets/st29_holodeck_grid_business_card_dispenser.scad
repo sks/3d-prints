@@ -24,7 +24,7 @@ module st29_holodeck_grid_business_card_dispenser() {
     difference() {
         union() {
             // 1. Matte Obsidian Holodeck Chamber Base & Rear Arch Wall
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(outer_w, outer_d, 7.0);
 
@@ -45,7 +45,7 @@ module st29_holodeck_grid_business_card_dispenser() {
             }
 
             // 2. Holodeck Yellow Orthogonal Grid Lines on floor & top arch rim
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 for (gx = [-36 : 18 : 36])
                     translate([gx, -2.0, base_h - 0.2])
                         linear_extrude(height = 1.6)
@@ -57,7 +57,7 @@ module st29_holodeck_grid_business_card_dispenser() {
             }
 
             // 3. Starfleet Silver Holodeck Control Arch Keystone
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, outer_d * 0.5 - 5.5, base_h + arch_height + 1.4])
                     linear_extrude(height = 2.4)
                         st_lcars_pill_2d(34.0, 9.0);

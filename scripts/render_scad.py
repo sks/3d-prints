@@ -16,6 +16,7 @@ from scad_utils import (  # noqa: E402
     analyze_mesh,
     discover_customizer_enums,
     discover_printable_variants,
+    discover_scad_colors,
     discover_scad_files,
     parse_stl,
 )
@@ -190,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     for scad_path in scad_files:
         enums = discover_customizer_enums(scad_path)
         variants = discover_printable_variants(scad_path, discover_modes=args.discover_modes)
+        model_colors = discover_scad_colors(scad_path)
         model_name = scad_path.stem
         try:
             rel_source = scad_path.relative_to(repo_root).as_posix()
@@ -208,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
                 "defines": defs,
                 "stl": None,
                 "threemf": None,
+                "color_threemfs": [],
                 "previews": [],
                 "metrics": None,
                 "ok": True,
@@ -263,6 +266,44 @@ def main(argv: list[str] | None = None) -> int:
                     entry["threemf"] = str(tmf_out.relative_to(out_root))
                     print(f"  [3MF] {entry['threemf']:<42} | {dt:>5.2f}s | {tmf_out.stat().st_size / 1024:>6.1f} KB")
 
+                    # Per-color 3MF exports -> output/3mf/<model>/<stem>_<color_slug>.3mf
+                    if len(model_colors) >= 2:
+                        produced_colors: list[tuple[dict, Path, float]] = []
+                        for c_info in model_colors:
+                            c_slug = c_info["slug"]
+                            c_hex = c_info["hex"]
+                            c_tmf_out = model_tmf_dir / f"{stem}_{c_slug}.3mf"
+                            c_cmd = []
+                            for d in defs:
+                                c_cmd.extend(["-D", d])
+                            c_cmd.extend(["-D", f'render_color="{c_hex}"', "-o", str(c_tmf_out), str(scad_path)])
+                            t_c0 = time.perf_counter()
+                            c_res = runner.run(c_cmd, extra_mounts=[scad_path.parent, out_root])
+                            dt_c = time.perf_counter() - t_c0
+                            if c_res.returncode == 0 and c_tmf_out.exists() and c_tmf_out.stat().st_size > 0:
+                                produced_colors.append((c_info, c_tmf_out, dt_c))
+                            elif c_tmf_out.exists():
+                                c_tmf_out.unlink(missing_ok=True)
+                        if len(produced_colors) >= 2:
+                            for c_info, c_tmf_out, dt_c in produced_colors:
+                                c_slug = c_info["slug"]
+                                rel_c_tmf = str(c_tmf_out.relative_to(out_root))
+                                entry["color_threemfs"].append(
+                                    {
+                                        "slug": c_slug,
+                                        "label": c_info["label"],
+                                        "hex": c_info["hex"],
+                                        "threemf": rel_c_tmf,
+                                    }
+                                )
+                                print(
+                                    f"  [3MF:{c_slug:<14}] {rel_c_tmf:<37} | {dt_c:>5.2f}s | "
+                                    f"{c_tmf_out.stat().st_size / 1024:>6.1f} KB"
+                                )
+                        else:
+                            for _, c_tmf_out, _ in produced_colors:
+                                c_tmf_out.unlink(missing_ok=True)
+
             # 3. Multi-angle PNG previews -> output/png/<model>/<variant>/<angle>.png
             if "png" in formats and entry["ok"]:
                 variant_png_dir = (png_root / model_name / variant_name) if variant_name != "default" else (png_root / model_name)
@@ -296,8 +337,8 @@ def main(argv: list[str] | None = None) -> int:
 
             manifest_items.append(entry)
 
-        # Also render posed assembly STL + previews for visual 3D inspection & gallery
-        if ("png" in formats or "stl" in formats) and "part" in enums and "assembly" in enums["part"][1]:
+        # Also render posed assembly STL + 3MF + previews for visual 3D inspection & gallery
+        if ("png" in formats or "stl" in formats or "3mf" in formats) and "part" in enums and "assembly" in enums["part"][1]:
             asm_entry: dict = {
                 "source": scad_path.name,
                 "source_path": rel_source,
@@ -307,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
                 "defines": ['part="assembly"', *args.define],
                 "stl": None,
                 "threemf": None,
+                "color_threemfs": [],
                 "previews": [],
                 "metrics": None,
                 "ok": True,
@@ -341,6 +383,52 @@ def main(argv: list[str] | None = None) -> int:
                         f"Assembly STL failed (rc={res.returncode}): {res.stderr.strip()[:240]}"
                     )
                     failures += 1
+
+            if "3mf" in formats and asm_entry["ok"]:
+                model_tmf_dir = threemf_dir / model_name
+                model_tmf_dir.mkdir(parents=True, exist_ok=True)
+                asm_tmf_out = model_tmf_dir / f"{model_name}_assembly.3mf"
+                asm_tmf_cmd = ["-D", 'part="assembly"']
+                for d in args.define:
+                    asm_tmf_cmd.extend(["-D", d])
+                asm_tmf_cmd.extend(["-o", str(asm_tmf_out), str(scad_path)])
+                t0 = time.perf_counter()
+                res = runner.run(asm_tmf_cmd, extra_mounts=[scad_path.parent, out_root])
+                dt = time.perf_counter() - t0
+                if res.returncode == 0 and asm_tmf_out.exists():
+                    asm_entry["threemf"] = str(asm_tmf_out.relative_to(out_root))
+                    print(
+                        f"  [3MF] {asm_entry['threemf']:<42} | {dt:>5.2f}s | "
+                        f"{asm_tmf_out.stat().st_size / 1024:>6.1f} KB"
+                    )
+                    if len(model_colors) >= 2:
+                        for c_info in model_colors:
+                            c_slug = c_info["slug"]
+                            c_hex = c_info["hex"]
+                            c_tmf_out = model_tmf_dir / f"{model_name}_assembly_{c_slug}.3mf"
+                            c_cmd = ["-D", 'part="assembly"']
+                            for d in args.define:
+                                c_cmd.extend(["-D", d])
+                            c_cmd.extend(["-D", f'render_color="{c_hex}"', "-o", str(c_tmf_out), str(scad_path)])
+                            t_c0 = time.perf_counter()
+                            c_res = runner.run(c_cmd, extra_mounts=[scad_path.parent, out_root])
+                            dt_c = time.perf_counter() - t_c0
+                            if c_res.returncode == 0 and c_tmf_out.exists() and c_tmf_out.stat().st_size > 0:
+                                rel_c_tmf = str(c_tmf_out.relative_to(out_root))
+                                asm_entry["color_threemfs"].append(
+                                    {
+                                        "slug": c_slug,
+                                        "label": c_info["label"],
+                                        "hex": c_hex,
+                                        "threemf": rel_c_tmf,
+                                    }
+                                )
+                                print(
+                                    f"  [3MF:{c_slug:<14}] {rel_c_tmf:<37} | {dt_c:>5.2f}s | "
+                                    f"{c_tmf_out.stat().st_size / 1024:>6.1f} KB"
+                                )
+                            elif c_tmf_out.exists():
+                                c_tmf_out.unlink(missing_ok=True)
 
             if "png" in formats and asm_entry["ok"]:
                 asm_png_dir = png_root / model_name / "assembly"

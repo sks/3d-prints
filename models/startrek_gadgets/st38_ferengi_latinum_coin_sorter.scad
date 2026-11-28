@@ -25,12 +25,12 @@ module st38_ferengi_latinum_coin_sorter() {
     difference() {
         union() {
             // 1. Ferengi Bronze Stepped Vault Plinth
-            color(ST_BAJOR_COPPER)
+            st_color(ST_BAJOR_COPPER)
                 linear_extrude(height = base_h, convexity = 8)
                     st_rounded_rect_2d(vault_length, vault_depth, 8.0);
 
             // 2. Gold-Pressed Latinum Coin Tubes & Inclined Gravity Sorting Ramp
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = tube_h, convexity = 8)
                         st_rounded_rect_2d(vault_length - 4.0, vault_depth - 4.0, 7.0);
@@ -47,7 +47,7 @@ module st38_ferengi_latinum_coin_sorter() {
             }
 
             // 3. Ferengi Commerce Emerald Crest Bars along front edge
-            color(ST_BORG_GREEN)
+            st_color(ST_BORG_GREEN)
                 for (bx = bay_xs)
                     translate([bx, -vault_depth * 0.5 + 4.5, base_h + tube_h - 0.2])
                         linear_extrude(height = 1.8)

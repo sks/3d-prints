@@ -84,13 +84,71 @@ def _file_git_or_mtime_meta(scad_path: Path, repo_root: Path) -> dict:
 def _suggested_material(model_name: str, variant_name: str) -> str:
     m = model_name.lower()
     v = variant_name.lower()
-    if any(k in m for k in ("combadge", "communicator", "scotty", "stardate", "latinum", "bajoran", "kobayashi")):
+    if any(
+        k in m
+        for k in (
+            "combadge",
+            "communicator",
+            "scotty",
+            "stardate",
+            "latinum",
+            "bajoran",
+            "kobayashi",
+            "msd",
+            "sce_",
+            "macro_console",
+            "doorframe_header",
+            "light_switch",
+            "nfc_",
+            "cochrane",
+        )
+    ):
         return "gold"
-    if any(k in m for k in ("saucer", "shuttle", "hypospray", "bathleth", "delta_magnetic", "delta_flyer")):
+    if any(
+        k in m
+        for k in (
+            "saucer",
+            "shuttle",
+            "hypospray",
+            "bathleth",
+            "delta_magnetic",
+            "delta_flyer",
+            "fan_deflector",
+            "mass_effect",
+        )
+    ):
         return "silver"
-    if any(k in m for k in ("red_alert", "uhura", "trefoil", "ds9", "deflector", "phoenix", "earl_grey")):
+    if any(
+        k in m
+        for k in (
+            "red_alert",
+            "uhura",
+            "trefoil",
+            "ds9",
+            "deflector",
+            "phoenix",
+            "earl_grey",
+            "bussard",
+            "ejection",
+            "eps_plasma",
+        )
+    ):
         return "terracotta"
-    if any(k in m for k in ("borg", "holodeck", "phaser", "starbase", "padd", "captains_log")):
+    if any(
+        k in m
+        for k in (
+            "borg",
+            "holodeck",
+            "phaser",
+            "starbase",
+            "padd",
+            "captains_log",
+            "nostromo",
+            "expanse",
+            "jefferies",
+            "secret_hatch",
+        )
+    ):
         return "charcoal"
     if "wing" in v or "silver" in m or v.startswith("letter_") or v.startswith("tile_"):
         return "silver"
@@ -285,6 +343,18 @@ def build_site_catalog(
             is_asm = bool(entry.get("is_assembly") or v_name == "assembly")
             stl_url = _copy_artifact(render_dir, entry.get("stl"), assets_dir)
             tmf_url = _copy_artifact(render_dir, entry.get("threemf"), assets_dir)
+            copied_color_tmfs: list[dict] = []
+            for c_item in entry.get("color_threemfs", []):
+                c_url = _copy_artifact(render_dir, c_item.get("threemf"), assets_dir)
+                if c_url:
+                    copied_color_tmfs.append(
+                        {
+                            "slug": c_item.get("slug", ""),
+                            "label": c_item.get("label", ""),
+                            "hex": c_item.get("hex", "#94a3b8"),
+                            "url": c_url,
+                        }
+                    )
 
             copied_previews: list[dict] = []
             for rel_png in entry.get("previews", []):
@@ -328,6 +398,7 @@ def build_site_catalog(
                     "stl_url": stl_url,
                     "stl_size_kb": stl_size_kb,
                     "threemf_url": tmf_url,
+                    "color_threemfs": copied_color_tmfs,
                     "hero_png": hero_url,
                     "previews": copied_previews,
                     "metrics": metrics,

@@ -24,7 +24,7 @@ module st04_padd_desk_organizer() {
     difference() {
         union() {
             // 1. Starfleet Grey Asymmetric PADD Chassis
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(padd_width, padd_depth, 10.0);
 
@@ -45,13 +45,13 @@ module st04_padd_desk_organizer() {
             }
 
             // 2. LCARS Amber Swept Corner Elbow Frame
-            color(ST_LCARS_AMBER)
+            st_color(ST_LCARS_AMBER)
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = 2.4, convexity = 8)
                         st_lcars_elbow_2d(padd_width - 4.0, padd_depth - 4.0, 18.0, 12.0, 8.0, 4.0);
 
             // 3. Sciences Blue LCARS Telemetry Status Buttons
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 for (iy = [-12.0, 0.0, 12.0, 24.0])
                     translate([-padd_width * 0.5 + 11.0, iy, base_h + 2.0])
                         linear_extrude(height = 1.6)

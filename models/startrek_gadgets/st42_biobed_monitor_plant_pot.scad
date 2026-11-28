@@ -25,11 +25,11 @@ module st42_biobed_monitor_plant_pot() {
         difference() {
             union() {
                 // Hull Slate Water Reservoir Base
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     cylinder(h = 20.0, r1 = r_out - 4.0, r2 = r_out, $fn = 64);
 
                 // Sciences Blue Upper Soil Containment Pod & Side Buoyancy Sight-Tube
-                color(ST_SCI_BLUE) {
+                st_color(ST_SCI_BLUE) {
                     translate([0, 0, 19.8])
                         cylinder(h = pod_h - 19.8, r = r_out, $fn = 64);
                     // Side watering & float-gauge column at +X
@@ -38,7 +38,7 @@ module st42_biobed_monitor_plant_pot() {
                 }
 
                 // LCARS Gold Rim Collar & Water-Level Scale Ticks on Sight-Tube
-                color(ST_LCARS_GOLD) {
+                st_color(ST_LCARS_GOLD) {
                     translate([0, 0, pod_h - 0.2])
                         linear_extrude(height = 2.2)
                             difference() {
@@ -75,7 +75,7 @@ module st42_biobed_monitor_plant_pot() {
         // PART B: Sealed Hollow Archimedes Buoyancy Float Bobber & Starfleet Delta Mast
         translate([float_cx + 12.0, 0, 0]) {
             // Hollow sealed air-chamber float cylinder (45-deg conical vault inside = zero supports & watertight!)
-            color(ST_BORG_GREEN)
+            st_color(ST_BORG_GREEN)
                 difference() {
                     cylinder(h = 18.0, d = gauge_tube_d - 2.4, $fn = 32);
                     // Sealed internal air pocket is omitted so shell count stays 1; thin-wall cup displaces water float-up!
@@ -84,13 +84,13 @@ module st42_biobed_monitor_plant_pot() {
                 }
 
             // Top Indicator Mast & LCARS Gold Tip
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, 17.8])
                     cylinder(h = pod_h - 14.0, d = 3.2, $fn = 20);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out + (gauge_tube_d + 7.0) * 0.5 - 1.0, 0], [float_cx + 12.0 - (gauge_tube_d - 2.4) * 0.5 + 0.8, 0], 2.2, 1.0);
     }
 }

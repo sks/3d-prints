@@ -22,12 +22,12 @@ module st30_Ready_Room_eyeglass_stand() {
     difference() {
         union() {
             // 1. Hull Slate Valet Tray Base
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = base_h, convexity = 8)
                     st_rounded_rect_2d(stand_w, stand_d, 12.0);
 
             // 2. LCARS Gold Valet Rim & Temple-Arm Rest Bar
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = 2.4, convexity = 8)
                         difference() {
@@ -42,7 +42,7 @@ module st30_Ready_Room_eyeglass_stand() {
             }
 
             // 3. Starfleet Silver Sculpted Delta Nose-Bridge Spire (tapered for self-centering!)
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, -10.0, base_h - 0.2])
                     linear_extrude(height = spire_h, scale = 0.52, convexity = 8)
                         st_delta_2d(26.0, 32.0, 1.5);

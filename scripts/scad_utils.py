@@ -276,6 +276,74 @@ def discover_printable_variants(
     return [("default", [])]
 
 
+KNOWN_SCAD_COLORS: dict[str, tuple[str, str, str]] = {
+    "ST_HULL_DARK": ("hull_dark", "Hull Charcoal", "#1e293b"),
+    "ST_HULL_GREY": ("hull_grey", "Starfleet Grey", "#64748b"),
+    "ST_STAR_SILVER": ("star_silver", "Starfleet Silver", "#e2e8f0"),
+    "ST_LCARS_GOLD": ("lcars_gold", "LCARS Gold", "#f59e0b"),
+    "ST_LCARS_AMBER": ("lcars_amber", "Operations Amber", "#f97316"),
+    "ST_CMD_RED": ("cmd_red", "Command Red", "#ef4444"),
+    "ST_SCI_BLUE": ("sci_blue", "Sciences Blue", "#0284c7"),
+    "ST_WARP_CYAN": ("warp_cyan", "Warp Cyan", "#22d3ee"),
+    "ST_LCARS_VIOLET": ("lcars_violet", "Dilithium Violet", "#a855f7"),
+    "ST_BORG_GREEN": ("borg_green", "Borg Emerald", "#10b981"),
+    "ST_BAJOR_COPPER": ("bajor_copper", "Bajoran Copper", "#d97706"),
+    "ER_EXPANSE_SLATE": ("expanse_slate", "Rocinante Slate", "#334155"),
+    "ER_NOSTROMO_OLIVE": ("nostromo_olive", "Nostromo Olive", "#4d7c0f"),
+    "ER_TRON_CYAN": ("tron_cyan", "Tron Legacy Cyan", "#06b6d4"),
+    "ER_N7_CRIMSON": ("n7_crimson", "Alliance N7 Crimson", "#dc2626"),
+    "ER_DIFFUSER_WHITE": ("diffuser_white", "Opal Diffuser White", "#f8fafc"),
+    "AMB_BASE_COLOR": ("hull_dark", "Hull Charcoal", "#1e293b"),
+    "AMB_TEXT_COLOR": ("lcars_gold", "LCARS Gold", "#f59e0b"),
+    "#1e293b": ("hull_dark", "Hull Charcoal", "#1e293b"),
+    "#334155": ("slate_frame", "Slate Frame", "#334155"),
+    "#64748b": ("hull_grey", "Starfleet Grey", "#64748b"),
+    "#e2e8f0": ("star_silver", "Starfleet Silver", "#e2e8f0"),
+    "#e3e6ea": ("silver_wings", "Filigree Silver", "#E3E6EA"),
+    "#f8fafc": ("ivory_white", "Ivory White", "#f8fafc"),
+    "#f59e0b": ("lcars_gold", "LCARS Gold", "#f59e0b"),
+    "#eab308": ("sun_gold", "Sun Gold", "#eab308"),
+    "#d4af37": ("metallic_gold", "Metallic Gold", "#D4AF37"),
+    "#daa520": ("antique_gold", "Antique Gold", "#DAA520"),
+    "#f97316": ("lcars_amber", "Operations Amber", "#f97316"),
+    "#d97706": ("bajor_copper", "Bajoran Copper", "#d97706"),
+    "#ef4444": ("cmd_red", "Command Red", "#ef4444"),
+    "#dc2626": ("n7_crimson", "Alliance N7 Crimson", "#dc2626"),
+    "#f43f5e": ("planet_crimson", "Planet Crimson", "#f43f5e"),
+    "#0284c7": ("sci_blue", "Sciences Blue", "#0284c7"),
+    "#0d9488": ("carrier_teal", "Carrier Teal", "#0d9488"),
+    "#06b6d4": ("tron_cyan", "Tron Legacy Cyan", "#06b6d4"),
+    "#22d3ee": ("warp_cyan", "Warp Cyan", "#22d3ee"),
+    "#a855f7": ("lcars_violet", "Dilithium Violet", "#a855f7"),
+    "#10b981": ("borg_green", "Borg Emerald", "#10b981"),
+    "#4d7c0f": ("nostromo_olive", "Nostromo Olive", "#4d7c0f"),
+}
+
+
+def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
+    """Return ordered list of [{'slug': ..., 'label': ..., 'hex': ...}] for multi-color .scad models."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    if "st_color(" not in text and "color(" not in text:
+        return []
+    token_re = re.compile(r'\b(?:ST|ER|AMB)_[A-Z0-9_]+\b|"#[0-9a-fA-F]{6}"')
+    seen_slugs: set[str] = set()
+    colors: list[dict[str, str]] = []
+    for m in token_re.finditer(text):
+        tok = m.group(0).strip('"')
+        key = tok.lower() if tok.startswith("#") else tok
+        info = KNOWN_SCAD_COLORS.get(key)
+        if not info and tok.startswith("#"):
+            slug = f"color_{tok[1:].lower()}"
+            info = (slug, tok.upper(), tok)
+        if info:
+            slug, label, hex_val = info
+            if slug not in seen_slugs:
+                seen_slugs.add(slug)
+                colors.append({"slug": slug, "label": label, "hex": hex_val})
+    return colors
+
+
+
 class OpenSCADRunner:
     """Executes OpenSCAD CLI either directly on the host or inside an OCI container."""
 

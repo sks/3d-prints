@@ -20,12 +20,12 @@ module st49_Borg_cube_modular_drawer_box() {
     difference() {
         union() {
             // 1. Matte Obsidian Greebled Borg Cube Outer Hull
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = cube_h, convexity = 8)
                     st_rounded_rect_2d(cube_span, cube_span, 4.0);
 
             // 2. Borg Cyber-Green Internal 4-Quadrant Conduit Liner & Top Greeble Frame
-            color(ST_BORG_GREEN) {
+            st_color(ST_BORG_GREEN) {
                 translate([0, 0, cube_h - 0.2])
                     linear_extrude(height = 2.0, convexity = 8)
                         difference() {
@@ -44,7 +44,7 @@ module st49_Borg_cube_modular_drawer_box() {
             }
 
             // 3. Gunmetal Borg Hull Greeble Piping Ribs on Top Rim
-            color(ST_HULL_GREY)
+            st_color(ST_HULL_GREY)
                 for (a = [0, 90, 180, 270])
                     rotate([0, 0, a])
                         for (gx = [-18.0, 0.0, 18.0])

@@ -28,12 +28,12 @@ module st06_communicator_flip_wallet() {
         // PART A: Matte Obsidian Communicator Card Tray with Compliant S-Spring Grip
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = total_h, convexity = 8)
                         st_rounded_rect_2d(w, l, 7.0);
 
                 // Sciences Blue Moire Transceiver Dial Accent at bottom
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     translate([-12.0, -l * 0.5 + 14.0, total_h - 0.2])
                         linear_extrude(height = 1.6)
                             difference() {
@@ -63,14 +63,14 @@ module st06_communicator_flip_wallet() {
         }
 
         // Built-in compliant detent nub protruding into card bay
-        color(ST_LCARS_GOLD)
+        st_color(ST_LCARS_GOLD)
             translate([-card_inner_w * 0.5 + 0.5, 8.0, base_t])
                 cylinder(h = card_stack_h, r = 1.3, $fn = 20);
 
         // PART B: Classic Gold Perforated Antenna Flip Grille Cover + Living Hinge Strap
         translate([grille_cx, 0, 0]) {
             difference() {
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     linear_extrude(height = 2.4, convexity = 10)
                         st_rounded_rect_2d(w - 2.0, l - 4.0, 7.0);
 
@@ -86,7 +86,7 @@ module st06_communicator_flip_wallet() {
         }
 
         // Compliant Living-Hinge / Sprue Bridge on Z=0..1.0 mm
-        color(ST_LCARS_AMBER)
+        st_color(ST_LCARS_AMBER)
             translate([w * 0.5 + 2.5, 0, 0])
                 linear_extrude(height = 1.0)
                     square([12.0, 36.0], center = true);

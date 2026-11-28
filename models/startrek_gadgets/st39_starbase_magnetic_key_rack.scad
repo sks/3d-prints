@@ -23,7 +23,7 @@ module st39_starbase_magnetic_key_rack() {
     difference() {
         union() {
             // 1. Hull Slate Spacedock Bulkhead Backplate + Mail/Sunglass Pocket Wall
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 8)
                     st_rounded_rect_2d(rack_length, rack_height, 9.0);
 
@@ -38,7 +38,7 @@ module st39_starbase_magnetic_key_rack() {
             }
 
             // 2. Starfleet Silver Spacedock Mushroom Dome Medallion on Front Pocket Wall
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, -1.0, base_h + 19.6])
                     linear_extrude(height = 2.4, convexity = 8)
                         union() {
@@ -47,7 +47,7 @@ module st39_starbase_magnetic_key_rack() {
                         }
 
             // 3. LCARS Gold 4x Compliant Click-Detent Keyring Hooks (BAY 01 - BAY 04)
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 for (hx = hook_xs)
                     translate([hx, -20.0, base_h - 0.2]) {
                         // Hook stem + upward retention lip + compliant spring bump

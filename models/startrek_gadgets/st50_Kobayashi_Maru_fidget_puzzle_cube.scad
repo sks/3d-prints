@@ -22,17 +22,17 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
     difference() {
         union() {
             // 1. Hull Charcoal Tactical Simulation Base Disc
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 cylinder(h = 2.6, r = r_out, $fn = 64);
 
             // 2. Command Red Outer 16-Tooth Internal Ratchet Ring
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([0, 0, 2.4])
                     linear_extrude(height = fidget_h - 2.4, convexity = 8)
                         st_internal_ratchet_2d(r_out, r_out - 6.5, ratchet_teeth, 1.2);
 
             // 3. Operations Gold Middle Click-Pawl Rotor & S-Spring Gyro Ring
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, 0])
                     linear_extrude(height = fidget_h - 0.8, convexity = 10)
                         union() {
@@ -53,7 +53,7 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
                         }
 
             // 4. Starfleet Silver Central Academy Delta Button
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, 1.0, 0])
                     linear_extrude(height = fidget_h + 1.4, convexity = 8)
                         st_delta_2d(20.0, 26.0, 1.0);

@@ -20,7 +20,7 @@ module st46_delta_flyer_cord_organizer_clip() {
     difference() {
         union() {
             // 1. Starfleet Silver Aerodynamic Delta Flyer Hull & Compliant Pinch Jaws
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 linear_extrude(height = clip_h, convexity = 8)
                     union() {
                         st_delta_2d(flyer_wingspan, flyer_length, 2.0);
@@ -30,7 +30,7 @@ module st46_delta_flyer_cord_organizer_clip() {
                     }
 
             // 2. Command Red Dorsal Pennant Stripes on Left & Right Wings
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 for (sx = [-1, 1])
                     translate([sx * 10.5, -2.0, clip_h - 0.2])
                         rotate([0, 0, sx * -18])
@@ -38,7 +38,7 @@ module st46_delta_flyer_cord_organizer_clip() {
                                 st_lcars_pill_2d(4.5, 36.0);
 
             // 3. Sciences Blue Borg-Enhanced Cockpit Canopy
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 translate([0, -14.0, clip_h - 0.2])
                     linear_extrude(height = 1.8)
                         st_rounded_rect_2d(10.0, 12.0, 3.0);

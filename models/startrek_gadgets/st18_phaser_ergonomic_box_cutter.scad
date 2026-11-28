@@ -20,7 +20,7 @@ module st18_phaser_ergonomic_box_cutter() {
     difference() {
         union() {
             // 1. Starfleet Grey Swept Type-I Phaser Body + Chamfered 35-deg Scraper Wedge
-            color(ST_HULL_GREY)
+            st_color(ST_HULL_GREY)
                 hull() {
                     translate([-12.0, 0, 0])
                         linear_extrude(height = body_h)
@@ -32,13 +32,13 @@ module st18_phaser_ergonomic_box_cutter() {
                 }
 
             // 2. Matte Black Ribbed Grip Cowling
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 translate([-18.0, 0, body_h - 0.2])
                     linear_extrude(height = 2.6, convexity = 8)
                         st_rounded_rect_2d(54.0, blade_width - 8.0, 7.0);
 
             // 3. Operations Amber Emitter Nozzle & Clicky Power-Level Thumb Wheel
-            color(ST_LCARS_AMBER) {
+            st_color(ST_LCARS_AMBER) {
                 translate([14.0, 0, body_h - 0.2])
                     linear_extrude(height = 2.4, convexity = 8)
                         st_ratchet_wheel_2d(8.0, 12, 0.9);
@@ -50,7 +50,7 @@ module st18_phaser_ergonomic_box_cutter() {
             }
 
             // 4. LCARS Gold Power Bar Sight
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 for (bx = [-34 : 7 : -6])
                     translate([bx, 0, body_h + 2.2])
                         linear_extrude(height = 1.2)

@@ -26,17 +26,17 @@ module st07_universal_translator_pen_dock() {
         // PART A: Stationary LCARS Ratchet Base Dock with Center Axle Post
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     cylinder(h = 5.0, r = r_base, $fn = 64);
 
                 // Sciences Blue 12-Tooth Internal Clicky Ratchet Ring
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     translate([0, 0, 4.8])
                         linear_extrude(height = 4.2, convexity = 8)
                             st_internal_ratchet_2d(r_base - 4.0, r_base - 10.5, click_teeth, 1.3);
 
                 // Central Rotary Snap-Axle Post
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     st_rotary_axle_post(4.8, 6.0, 12.0, 9.5, 2.2);
             }
 
@@ -52,7 +52,7 @@ module st07_universal_translator_pen_dock() {
             difference() {
                 union() {
                     // Lower compliant pawl carrier plate
-                    color(ST_LCARS_AMBER)
+                    st_color(ST_LCARS_AMBER)
                         linear_extrude(height = 3.8, convexity = 8)
                             union() {
                                 circle(r = r_base - 13.5, $fn = 56);
@@ -63,12 +63,12 @@ module st07_universal_translator_pen_dock() {
                             }
 
                     // Starfleet Silver Fluted Translator Spire Body
-                    color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER)
                         translate([0, 0, 3.6])
                             cylinder(h = 44.0, r1 = r_base - 11.5, r2 = r_base - 16.0, $fn = 48);
 
                     // Top LCARS Gold Translator Emitter Crown
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         translate([0, 0, 47.4])
                             cylinder(h = 6.0, r1 = 10.0, r2 = 6.5, $fn = 36);
                 }
@@ -88,7 +88,7 @@ module st07_universal_translator_pen_dock() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_base - 1.5, 0], [turret_cx - (r_base - 13.5) + 1.0, 0], 2.4, 1.0);
     }
 }

@@ -24,6 +24,17 @@ ST_LCARS_VIOLET = "#a855f7";
 ST_BORG_GREEN   = "#10b981";
 ST_BAJOR_COPPER = "#d97706";
 
+// --- Per-Color 3MF Export Filter ---
+// Set render_color = "all" for full multi-color model, or pass a specific hex code
+// (e.g. -D 'render_color="#f59e0b"') to isolate that color's geometry into its own .3MF file!
+render_color = "all";
+
+module st_color(c) {
+    if (render_color == "all" || render_color == c) {
+        color(c) children();
+    }
+}
+
 // --- Polyhole compensation for accurate FDM bores ---
 function st_poly_r(r, n = 32) = r / cos(180 / n);
 

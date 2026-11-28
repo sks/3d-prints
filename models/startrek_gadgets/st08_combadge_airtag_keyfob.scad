@@ -23,13 +23,13 @@ module st08_combadge_airtag_keyfob() {
     difference() {
         union() {
             // 1. LCARS Gold Oval Combadge Backing Medallion
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 linear_extrude(height = base_h, convexity = 6)
                     scale([1.15, 1.0])
                         circle(d = 46.0, $fn = 64);
 
             // 2. Starfleet Silver Delta Frame, AirTag Bezel Ring & Keyring Apex Lug
-            color(ST_STAR_SILVER) {
+            st_color(ST_STAR_SILVER) {
                 translate([0, 2.0, 0])
                     linear_extrude(height = base_h + wall_h, convexity = 8)
                         st_delta_2d(48.0, 62.0, 1.5);
@@ -60,7 +60,7 @@ module st08_combadge_airtag_keyfob() {
     }
 
     // 3 Compliant Snap-Detent Retaining Lips fused into the inner AirTag bezel wall
-    color(ST_HULL_DARK)
+    st_color(ST_HULL_DARK)
         translate([0, -1.0, 0])
             for (a = [30, 150, 270])
                 rotate([0, 0, a])

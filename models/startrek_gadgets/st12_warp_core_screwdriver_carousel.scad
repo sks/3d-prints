@@ -24,22 +24,22 @@ module st12_warp_core_screwdriver_carousel() {
         // PART A: Warp Core Reaction Chamber Base with 8-Tooth Clicky Ratchet & Axle
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     cylinder(h = 5.0, r = r_base, $fn = 64);
 
                 // Warp Plasma Cyan Ribbed Intercooler Column
-                color(ST_WARP_CYAN)
+                st_color(ST_WARP_CYAN)
                     for (iz = [0 : 2])
                         translate([0, 0, 4.8 + iz * 5.0])
                             cylinder(h = 3.6, r1 = 17.5, r2 = 16.0, $fn = 48);
 
                 // Gunmetal Constriction Collars
-                color(ST_HULL_GREY)
+                st_color(ST_HULL_GREY)
                     translate([0, 0, 4.8])
                         cylinder(h = 15.0, r = 14.5, $fn = 48);
 
                 // LCARS Gold Dilithium Articulation Crown & Rotary Axle
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     st_rotary_axle_post(19.6, 5.6, 9.0, 12.0, 2.2);
             }
 
@@ -59,11 +59,11 @@ module st12_warp_core_screwdriver_carousel() {
         translate([rotor_cx, 0, 0]) {
             difference() {
                 union() {
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         cylinder(h = 12.0, r = r_base - 2.0, $fn = 64);
 
                     // Top Command Red Warp Field Index Ring
-                    color(ST_CMD_RED)
+                    st_color(ST_CMD_RED)
                         translate([0, 0, 11.8])
                             linear_extrude(height = 1.8, convexity = 6)
                                 difference() {
@@ -86,7 +86,7 @@ module st12_warp_core_screwdriver_carousel() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_base - 1.5, 0], [rotor_cx - (r_base - 2.0) + 1.5, 0], 2.4, 1.0);
     }
 }

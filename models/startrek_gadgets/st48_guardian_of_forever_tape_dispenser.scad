@@ -23,7 +23,7 @@ module st48_guardian_of_forever_tape_dispenser() {
         union() {
             // 1. Ancient Stone Grey Sculpted Guardian Portal Ring & Cutter Fore-Pylon
             // Printed flat on its side on Z=0 for zero overhangs and maximum tear-blade strength!
-            color(ST_HULL_GREY)
+            st_color(ST_HULL_GREY)
                 linear_extrude(height = tape_w + 4.0, convexity = 10)
                     union() {
                         difference() {
@@ -40,7 +40,7 @@ module st48_guardian_of_forever_tape_dispenser() {
                     }
 
             // 2. Hull Slate Base Backplate & 3-Lobe Compliant Spring Tape-Core Hub
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = 3.6, convexity = 8)
                     circle(r = max_roll_d * 0.5 + 4.0, $fn = 56);
 
@@ -58,7 +58,7 @@ module st48_guardian_of_forever_tape_dispenser() {
             }
 
             // 3. Warp Plasma Cyan Time-Vortex Inner Portal Rim
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([0, 0, tape_w + 3.8])
                     linear_extrude(height = 1.6, convexity = 8)
                         difference() {
@@ -67,7 +67,7 @@ module st48_guardian_of_forever_tape_dispenser() {
                         }
 
             // 4. LCARS Gold Serrated 45-Deg Tape Cutter Teeth on Forward Anvil
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 for (tz = [4.0 : 3.2 : tape_w + 1.0])
                     translate([portal_r + 18.5, -portal_r + 25.0, tz])
                         cylinder(h = 2.8, r = 2.0, $fn = 3);

@@ -20,18 +20,18 @@ module st11_isolinear_sd_usb_vault() {
     difference() {
         union() {
             // 1. Hull Slate Isolinear Circuit Bay Chassis
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = matrix_height, convexity = 8)
                     st_rounded_rect_2d(matrix_width, matrix_depth, 8.0);
 
             // 2. LCARS Amber Header Rail & Slot Dividers
-            color(ST_LCARS_AMBER)
+            st_color(ST_LCARS_AMBER)
                 translate([0, matrix_depth * 0.5 - 7.0, matrix_height - 0.2])
                     linear_extrude(height = 2.2)
                         st_lcars_pill_2d(matrix_width - 12.0, 9.0);
 
             // 3. Warp Cyan Isolinear Optical Guide Rails
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 for (rx = [-34.0, -17.0, 0.0, 17.0, 34.0])
                     translate([rx, -4.0, matrix_height - 0.2])
                         linear_extrude(height = 2.0)

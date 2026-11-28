@@ -23,18 +23,18 @@ module st17_dilithium_chamber_battery_caddy() {
     difference() {
         union() {
             // 1. Hull Slate Dilithium Chamber Frame
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = caddy_h, convexity = 8)
                     st_rounded_rect_2d(w, d, 8.0);
 
             // 2. LCARS Gold Top Articulation Bezel
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, caddy_h - 0.2])
                     linear_extrude(height = 2.0, convexity = 8)
                         st_rounded_rect_2d(w - 3.0, d - 3.0, 7.0);
 
             // 3. Dilithium Violet/Magenta Central Crystal Matrix & Clicky Status Dial
-            color(ST_LCARS_VIOLET)
+            st_color(ST_LCARS_VIOLET)
                 translate([0, 0, caddy_h + 1.6])
                     linear_extrude(height = 2.2, convexity = 8)
                         union() {

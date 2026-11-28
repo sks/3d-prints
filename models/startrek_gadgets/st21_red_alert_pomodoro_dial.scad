@@ -25,12 +25,12 @@ module st21_red_alert_pomodoro_dial() {
         // PART A: Bridge Alert Wall/Desk Plaque with 12-Tooth Clicky Ratchet Core
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(beacon_w, beacon_d, 10.0);
 
                 // Command Red Alert Chevron Diffuser Bars (Left & Right)
-                color(ST_CMD_RED)
+                st_color(ST_CMD_RED)
                     for (sx = [-1, 1])
                         for (iy = [-18.0, -6.0, 6.0, 18.0])
                             translate([sx * (beacon_w * 0.5 - 11.0), iy, base_h - 0.2])
@@ -38,7 +38,7 @@ module st21_red_alert_pomodoro_dial() {
                                     st_lcars_pill_2d(12.0, 6.5);
 
                 // Yellow Alert Inner Ring & 12-Tooth Ratchet Hub
-                color(ST_LCARS_GOLD) {
+                st_color(ST_LCARS_GOLD) {
                     translate([0, 0, base_h - 0.2])
                         linear_extrude(height = 3.8, convexity = 8)
                             st_ratchet_wheel_2d(13.5, click_stops, 1.1);
@@ -57,24 +57,24 @@ module st21_red_alert_pomodoro_dial() {
         translate([bezel_cx, 0, 0]) {
             difference() {
                 union() {
-                    color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER)
                         cylinder(h = 5.4, r = dial_r, $fn = 64);
 
                     // Command Red Delta Pointer at 12-o'clock (+Y)
-                    color(ST_CMD_RED)
+                    st_color(ST_CMD_RED)
                         translate([0, dial_r - 6.5, 5.2])
                             linear_extrude(height = 1.8)
                                 st_delta_2d(10.0, 13.0, 0.6);
 
                     // 12 Five-Minute Index Pips around bezel
-                    color(ST_HULL_DARK)
+                    st_color(ST_HULL_DARK)
                         for (i = [1 : 11])
                             rotate([0, 0, i * 30])
                                 translate([0, dial_r - 4.5, 5.2])
                                     cylinder(h = 1.4, d = (i % 3 == 0) ? 3.6 : 2.2, $fn = 16);
 
                     // 3 Internal Compliant Detent Nubs engaging the 12-tooth ratchet
-                    color(ST_LCARS_AMBER)
+                    st_color(ST_LCARS_AMBER)
                         for (a = [0, 120, 240])
                             rotate([0, 0, a])
                                 translate([14.6, 0, 0])
@@ -94,7 +94,7 @@ module st21_red_alert_pomodoro_dial() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([beacon_w * 0.5 - 1.5, 0], [bezel_cx - dial_r + 1.5, 0], 2.4, 1.0);
     }
 }

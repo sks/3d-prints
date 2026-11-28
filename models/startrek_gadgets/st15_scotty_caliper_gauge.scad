@@ -23,7 +23,7 @@ module st15_scotty_caliper_gauge() {
         // PART A: LCARS Operations Gold Caliper Beam with Metric Screw & Fillet Gauges
         difference() {
             union() {
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     linear_extrude(height = gauge_h, convexity = 8)
                         union() {
                             st_rounded_rect_2d(gauge_length, gauge_width, 5.0);
@@ -33,14 +33,14 @@ module st15_scotty_caliper_gauge() {
                         }
 
                 // High-contrast Charcoal 5 mm & 10 mm Raised Ruler Tick Bars
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     for (mm = [0 : 5 : 70])
                         translate([-28.0 + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
                             linear_extrude(height = 1.4)
                                 square([1.2, (mm % 10 == 0) ? 8.5 : 5.0], center = true);
 
                 // 2.5 mm Pitch Clicky Detent Teeth along the central slider slot
-                color(ST_CMD_RED)
+                st_color(ST_CMD_RED)
                     for (tx = [-25 : 5 : 40])
                         translate([tx, 3.8, 0])
                             cylinder(h = gauge_h, r = 0.85, $fn = 16);
@@ -66,7 +66,7 @@ module st15_scotty_caliper_gauge() {
 
         // PART B: Sliding Starfleet Delta Vernier Cursor with Compliant Clicker Spring
         translate([20.0, slider_y, 0]) {
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 linear_extrude(height = gauge_h, convexity = 8)
                     union() {
                         // Moving caliper jaw + delta pointer
@@ -82,14 +82,14 @@ module st15_scotty_caliper_gauge() {
                             circle(r = 0.8, $fn = 16);
                     }
 
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, 1.0, gauge_h - 0.2])
                     linear_extrude(height = 1.6)
                         st_delta_2d(13.0, 16.0, 0.8);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([20.0, gauge_width * 0.5 - 1.5], [20.0, slider_y - 16.5], 2.4, 1.0);
     }
 }

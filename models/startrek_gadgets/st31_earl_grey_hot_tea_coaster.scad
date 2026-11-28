@@ -23,7 +23,7 @@ module st31_earl_grey_hot_tea_coaster() {
     difference() {
         union() {
             // 1. Hull Slate Replicator Pad Base with 8-Stop Internal Ratchet Rim
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 cylinder(h = 2.8, r = r_out, $fn = 64);
                 translate([0, 0, 2.6])
                     linear_extrude(height = 3.2, convexity = 8)
@@ -31,7 +31,7 @@ module st31_earl_grey_hot_tea_coaster() {
             }
 
             // 2. LCARS Amber Captive Click-Pawl Counter Dial Ring & Pointer
-            color(ST_LCARS_AMBER)
+            st_color(ST_LCARS_AMBER)
                 translate([0, 0, 0])
                     linear_extrude(height = 5.4, convexity = 8)
                         union() {
@@ -46,7 +46,7 @@ module st31_earl_grey_hot_tea_coaster() {
                         }
 
             // 3. Warp Plasma Cyan Hexagonal Anti-Vacuum Mug Drainage Pad
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([0, 0, 2.6])
                     linear_extrude(height = 2.4, convexity = 8)
                         union() {
@@ -58,7 +58,7 @@ module st31_earl_grey_hot_tea_coaster() {
                         }
 
             // 4. LCARS Gold 8-Cup Hydration Index Pips on Outer Rim
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 for (i = [0 : cup_stops - 1])
                     rotate([0, 0, i * 360 / cup_stops])
                         translate([r_out - 2.6, 0, 5.6])

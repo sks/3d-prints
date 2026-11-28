@@ -20,7 +20,7 @@ module st34_romulan_warbird_bottle_opener() {
     difference() {
         union() {
             // 1. Romulan Emerald Swept Double-Wing Warbird Fuselage
-            color(ST_BORG_GREEN)
+            st_color(ST_BORG_GREEN)
                 linear_extrude(height = hull_h, convexity = 8)
                     union() {
                         // Swept forward crescent wings
@@ -49,13 +49,13 @@ module st34_romulan_warbird_bottle_opener() {
                     }
 
             // 2. Bronze Warbird Raptor Beak & Feather Wing Ribs
-            color(ST_BAJOR_COPPER)
+            st_color(ST_BAJOR_COPPER)
                 translate([0, hull_length * 0.5 - 12.0, hull_h - 0.2])
                     linear_extrude(height = 2.2)
                         st_delta_2d(20.0, 26.0, 1.0);
 
             // 3. Artificial Quantum Singularity Core Ring at Aft Tail
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([0, -hull_length * 0.5 + 10.0, hull_h - 0.2])
                     linear_extrude(height = 2.0)
                         difference() {

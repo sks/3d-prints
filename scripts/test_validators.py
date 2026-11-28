@@ -16,6 +16,7 @@ from scad_utils import (  # noqa: E402
     discover_customizer_enums,
     discover_customizer_params,
     discover_printable_variants,
+    discover_scad_colors,
     discover_scad_files,
     evaluate_dfm,
     parse_scad_header,
@@ -117,8 +118,18 @@ class MeshValidatorTests(unittest.TestCase):
         scad_files = discover_scad_files([], repo_root)
         names = {p.name for p in scad_files}
         self.assertTrue({"ambigram.scad", "golden_snitch.scad", "kinetic_sign.scad"}.issubset(names))
-        st_files = [p.name for p in scad_files if p.parent.name == "startrek_gadgets"]
+        st_files = [p for p in scad_files if p.parent.name == "startrek_gadgets"]
         self.assertEqual(len(st_files), 50)
+        er_files = [p for p in scad_files if p.parent.name == "engineering_room_decor"]
+        self.assertEqual(len(er_files), 35)
+
+        for p in [*st_files, *er_files]:
+            colors = discover_scad_colors(p)
+            self.assertGreaterEqual(
+                len(colors),
+                3,
+                msg=f"Expected >= 3 multi-color 3MF layers in {p.name}, found {colors}",
+            )
 
         kinetic = repo_root / "models" / "kinetic_sign" / "kinetic_sign.scad"
         kinetic_variants = discover_printable_variants(kinetic, discover_modes=True)

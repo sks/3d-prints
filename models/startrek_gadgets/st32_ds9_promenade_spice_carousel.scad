@@ -23,7 +23,7 @@ module st32_ds9_promenade_spice_carousel() {
     difference() {
         union() {
             // 1. Cardassian Bronze Outer Habitat Ring, 3 Radial Bridges & Ops Core
-            color(ST_BAJOR_COPPER) {
+            st_color(ST_BAJOR_COPPER) {
                 // Solid first-layer base disc + 3 radial bridges + outer ring
                 linear_extrude(height = base_h, convexity = 8)
                     union() {
@@ -59,12 +59,12 @@ module st32_ds9_promenade_spice_carousel() {
             }
 
             // 2. Hull Slate Central Ops Tower & Clicky Inner Ratchet Ring
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 translate([0, 0, base_h - 0.2])
                     cylinder(h = 24.0, d = ops_cup_d + 8.0, $fn = 56);
 
             // 3. LCARS Amber Promenade Window Ring & Ops Crown
-            color(ST_LCARS_AMBER) {
+            st_color(ST_LCARS_AMBER) {
                 translate([0, 0, base_h + 13.6])
                     linear_extrude(height = 1.8)
                         difference() {

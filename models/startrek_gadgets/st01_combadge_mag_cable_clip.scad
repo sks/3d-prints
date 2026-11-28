@@ -28,19 +28,19 @@ module st01_combadge_mag_cable_dock() {
     difference() {
         union() {
             // 1. Matte Hull Slate Base with LCARS bevel
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(dock_width, dock_depth, 10.0);
 
             // 2. LCARS Gold Combadge OvalBacking Plate
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, -2.0, base_h - 0.2])
                     linear_extrude(height = oval_h + 0.2, convexity = 6)
                         scale([1.45, 0.92])
                             circle(d = 38.0, $fn = 64);
 
             // 3. Starfleet Silver Delta Shield with Compliant Cable Jaws
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, 2.0, base_h + oval_h - 0.2])
                     linear_extrude(height = delta_h + 0.2, convexity = 8)
                         st_delta_2d(40.0, 46.0, 1.2);

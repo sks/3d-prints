@@ -22,12 +22,12 @@ module st09_hailing_frequency_mute_button() {
     difference() {
         union() {
             // 1. Hull Charcoal Bridge Console Housing
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = base_h, convexity = 8)
                     st_rounded_rect_2d(console_w, console_d, 9.0);
 
             // 2. LCARS Gold Swept Frame Border
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = 2.0, convexity = 8)
                         difference() {
@@ -36,7 +36,7 @@ module st09_hailing_frequency_mute_button() {
                         }
 
             // 3. Command Red Compliant Click-Button (Left) with S-Flexure Suspension
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([-13.0, 0, 0])
                     linear_extrude(height = base_h + 3.2, convexity = 8)
                         union() {
@@ -51,7 +51,7 @@ module st09_hailing_frequency_mute_button() {
                         }
 
             // 4. Operations Amber Status / MX Switch Pod (Right)
-            color(ST_LCARS_AMBER)
+            st_color(ST_LCARS_AMBER)
                 translate([17.0, 0, base_h - 0.2])
                     linear_extrude(height = 3.0, convexity = 6)
                         st_rounded_rect_2d(22.0, 24.0, 4.0);

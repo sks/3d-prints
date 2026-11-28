@@ -24,12 +24,12 @@ module st03_subspace_acoustic_amp() {
     difference() {
         union() {
             // 1. Hull Slate Acoustic Chamber Block with swept sides
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = body_h, convexity = 8)
                     st_rounded_rect_2d(amp_width, amp_depth, 12.0);
 
             // 2. Copper/Amber Deflector Dish Concentric Acoustic Emitter Rings
-            color(ST_BAJOR_COPPER)
+            st_color(ST_BAJOR_COPPER)
                 translate([0, -2.0, body_h - 0.2])
                     linear_extrude(height = 2.8, convexity = 8)
                         difference() {
@@ -38,7 +38,7 @@ module st03_subspace_acoustic_amp() {
                         }
 
             // 3. Warp Plasma Cyan Deflector Core & Radial Phase Ribs
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([0, -2.0, body_h + 2.4])
                     linear_extrude(height = 2.2, convexity = 8)
                         union() {
@@ -52,7 +52,7 @@ module st03_subspace_acoustic_amp() {
                         }
 
             // 4. LCARS Gold Rear Phone Cradle Backstop Arch
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, amp_depth * 0.5 - 11.0, body_h - 0.2])
                     linear_extrude(height = 8.0, convexity = 6)
                         st_rounded_rect_2d(phone_slot_w + 8.0, 16.0, 4.0);

@@ -25,12 +25,12 @@ module st13_jefferies_tube_cable_winder() {
         // PART A: Octagonal Jefferies Tube Bulkhead Housing with Internal Ratchet
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h + wall_h, convexity = 8)
                         st_oct_2d(winder_span);
 
                 // Operations Amber Conduit Bulkhead Rim
-                color(ST_LCARS_AMBER)
+                st_color(ST_LCARS_AMBER)
                     translate([0, 0, base_h + wall_h - 0.2])
                         linear_extrude(height = 1.8, convexity = 8)
                             difference() {
@@ -39,12 +39,12 @@ module st13_jefferies_tube_cable_winder() {
                             }
 
                 // Center Snap-Fit Rotary Axle & 12-Tooth Ratchet Ring
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     translate([0, 0, base_h - 0.2])
                         linear_extrude(height = 3.6, convexity = 8)
                             st_ratchet_wheel_2d(12.5, ratchet_teeth, 1.1);
 
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     st_rotary_axle_post(base_h, 5.2, 12.5, 8.0, 3.4);
             }
 
@@ -70,11 +70,11 @@ module st13_jefferies_tube_cable_winder() {
             difference() {
                 union() {
                     // Spool top flange
-                    color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER)
                         cylinder(h = 2.8, d = winder_span - 11.0, $fn = 56);
 
                     // Spool winding drum + center cable-catch fork
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         translate([0, 0, 2.6])
                             cylinder(h = 10.5, r = 17.5, $fn = 48);
                 }
@@ -98,7 +98,7 @@ module st13_jefferies_tube_cable_winder() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([winder_span * 0.5 - 1.5, 0], [spool_cx - (winder_span - 11.0) * 0.5 + 1.5, 0], 2.4, 1.0);
     }
 }

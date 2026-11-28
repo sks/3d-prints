@@ -24,12 +24,12 @@ module st28_vulcan_idic_webcam_slider() {
         // PART A: Vulcan IDIC Circle Frame with Bistable Click-Detent Track
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(frame_length, frame_width, 6.0);
 
                 // LCARS Gold Vulcan IDIC Circle Medallion around Camera Aperture
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     translate([-10.0, 0, base_h - 0.2])
                         linear_extrude(height = 2.0, convexity = 6)
                             difference() {
@@ -38,7 +38,7 @@ module st28_vulcan_idic_webcam_slider() {
                             }
 
                 // Upper & Lower Guide Rails with Open/Closed Click Detent Nubs
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     for (sy = [-1, 1])
                         translate([4.0, sy * (frame_width * 0.5 - 3.2), base_h - 0.2])
                             linear_extrude(height = 2.2)
@@ -61,7 +61,7 @@ module st28_vulcan_idic_webcam_slider() {
 
         // PART B: Sliding Vulcan IDIC Triangle Shutter with Compliant Flexure Slots
         translate([4.0, shutter_y, 0]) {
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 linear_extrude(height = 2.2, convexity = 8)
                     difference() {
                         st_rounded_rect_2d(22.0, frame_width - 11.4, 3.0);
@@ -71,14 +71,14 @@ module st28_vulcan_idic_webcam_slider() {
                     }
 
             // Sculpted Vulcan IDIC Triangle & Gem on Shutter Face
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, 2.0])
                     linear_extrude(height = 1.6)
                         st_vulcan_idic_2d(8.0);
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([4.0, frame_width * 0.5 - 1.0], [4.0, shutter_y - (frame_width - 11.4) * 0.5 + 1.0], 2.2, 0.9);
     }
 }

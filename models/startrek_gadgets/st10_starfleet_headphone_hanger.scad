@@ -25,7 +25,7 @@ module st10_starfleet_headphone_hanger() {
         union() {
             // 1. Starfleet Hull Grey Swept Nacelle Pylon & Desk Clamp C-Frame
             // Printed flat on its side on Z=0 so perimeter loops run continuously along the load path!
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = hanger_thickness, convexity = 8)
                     union() {
                         // Upper desk jaw
@@ -47,19 +47,19 @@ module st10_starfleet_headphone_hanger() {
                     }
 
             // 2. Command Red Bussard Collector Dome End-Stop (prevents headphones sliding off)
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([cradle_length, -desk_thickness * 0.25 + 6.0, 0])
                     linear_extrude(height = hanger_thickness, convexity = 6)
                         st_lcars_pill_2d(12.0, 22.0);
 
             // 3. Warp Plasma Cyan Nacelle Field Grille Ribs on top surface
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([cradle_length * 0.48, -desk_thickness * 0.25, hanger_thickness - 0.2])
                     linear_extrude(height = 2.0)
                         st_lcars_pill_2d(cradle_length - 12.0, 5.0);
 
             // 4. LCARS Gold Compliant Cable-Plug Catch on spine
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([6.0, desk_thickness * 0.42, 0])
                     linear_extrude(height = hanger_thickness * 0.65, convexity = 6)
                         difference() {

@@ -693,8 +693,15 @@ function selectVariant(variant) {
   }
   if (variant.threemf_url) {
     dl.push(
-      `<a class="btn btn-secondary" href="${escapeHtml(variant.threemf_url)}" download>↓ .3MF</a>`
+      `<a class="btn btn-secondary" href="${escapeHtml(variant.threemf_url)}" download>↓ .3MF (All)</a>`
     );
+  }
+  if (Array.isArray(variant.color_threemfs) && variant.color_threemfs.length > 0) {
+    for (const c of variant.color_threemfs) {
+      dl.push(
+        `<a class="btn btn-secondary" href="${escapeHtml(c.url)}" download title="Download ${escapeHtml(c.label)} color layer (.3MF)"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${escapeHtml(c.hex)};margin-right:5px;vertical-align:middle;border:1px solid rgba(255,255,255,0.35)"></span>↓ .3MF (${escapeHtml(c.label)})</a>`
+      );
+    }
   }
   dom.downloadActions.innerHTML = dl.join("");
 

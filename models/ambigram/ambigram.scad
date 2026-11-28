@@ -68,6 +68,18 @@ bridge_floating_dots = true;
 // Include unified printable base plate
 include_base = true;
 
+// Active color filter for multi-color 3MF export ("all" renders all colors)
+render_color = "all";
+
+AMB_BASE_COLOR = "#1e293b";
+AMB_TEXT_COLOR = "#f59e0b";
+
+module st_color(c) {
+    if (render_color == "all" || render_color == c) {
+        color(c) children();
+    }
+}
+
 // Base plate height/thickness (mm)
 base_height = 3.6;
 
@@ -219,54 +231,56 @@ module ambigram_dual_view_3d(word_a, word_b) {
         union() {
             // Intersected 3D character pairs sitting at z = base_top
             z0 = include_base ? base_height : 0;
-            for (k = [0 : n_blocks - 1]) {
-                bx = block_centers[k][0];
-                by = block_centers[k][1];
-                ca = block_centers[k][2];
-                cb = block_centers[k][3];
+            st_color(AMB_TEXT_COLOR)
+                for (k = [0 : n_blocks - 1]) {
+                    bx = block_centers[k][0];
+                    by = block_centers[k][1];
+                    ca = block_centers[k][2];
+                    cb = block_centers[k][3];
 
-                translate([bx, by, z0 - embed])
-                    intersection() {
-                        // Extrusion A: faces Front-Left (-45 deg)
-                        rotate([0, 0, -45])
-                            rotate([90, 0, 0])
-                                linear_extrude(height = ext_len, center = true, convexity = 10)
-                                    union() {
-                                        normalized_glyph_2d(ca, letter_width, letter_height + embed, font_name);
-                                    }
+                    translate([bx, by, z0 - embed])
+                        intersection() {
+                            // Extrusion A: faces Front-Left (-45 deg)
+                            rotate([0, 0, -45])
+                                rotate([90, 0, 0])
+                                    linear_extrude(height = ext_len, center = true, convexity = 10)
+                                        union() {
+                                            normalized_glyph_2d(ca, letter_width, letter_height + embed, font_name);
+                                        }
 
-                        // Extrusion B: faces Front-Right (+45 deg)
-                        rotate([0, 0, 45])
-                            rotate([90, 0, 0])
-                                linear_extrude(height = ext_len, center = true, convexity = 10)
-                                    union() {
-                                        normalized_glyph_2d(cb, letter_width, letter_height + embed, font_name);
-                                    }
-                    }
-            }
+                            // Extrusion B: faces Front-Right (+45 deg)
+                            rotate([0, 0, 45])
+                                rotate([90, 0, 0])
+                                    linear_extrude(height = ext_len, center = true, convexity = 10)
+                                        union() {
+                                            normalized_glyph_2d(cb, letter_width, letter_height + embed, font_name);
+                                        }
+                        }
+                }
 
             // Unified printable base plate connecting all letter blocks
             if (include_base) {
                 pad = letter_width * s + base_margin;
-                chamfered_extrude(base_height, base_chamfer)
-                    offset(r = base_corner_radius)
-                        offset(delta = max(0.1, pad - base_corner_radius)) {
-                            // Chain hulls between consecutive character footprints so even staggered words stay sleek
-                            if (n_blocks == 1) {
-                                translate([block_centers[0][0], block_centers[0][1]])
-                                    rotate([0, 0, 45])
-                                        square([letter_width * 0.7, letter_width * 0.7], center = true);
-                            } else {
-                                for (k = [0 : n_blocks - 2]) {
-                                    hull() {
-                                        translate([block_centers[k][0], block_centers[k][1]])
-                                            circle(d = letter_width * 0.5, $fn = 24);
-                                        translate([block_centers[k + 1][0], block_centers[k + 1][1]])
-                                            circle(d = letter_width * 0.5, $fn = 24);
+                st_color(AMB_BASE_COLOR)
+                    chamfered_extrude(base_height, base_chamfer)
+                        offset(r = base_corner_radius)
+                            offset(delta = max(0.1, pad - base_corner_radius)) {
+                                // Chain hulls between consecutive character footprints so even staggered words stay sleek
+                                if (n_blocks == 1) {
+                                    translate([block_centers[0][0], block_centers[0][1]])
+                                        rotate([0, 0, 45])
+                                            square([letter_width * 0.7, letter_width * 0.7], center = true);
+                                } else {
+                                    for (k = [0 : n_blocks - 2]) {
+                                        hull() {
+                                            translate([block_centers[k][0], block_centers[k][1]])
+                                                circle(d = letter_width * 0.5, $fn = 24);
+                                            translate([block_centers[k + 1][0], block_centers[k + 1][1]])
+                                                circle(d = letter_width * 0.5, $fn = 24);
+                                        }
                                     }
                                 }
                             }
-                        }
             }
         }
     }
@@ -296,51 +310,53 @@ module ambigram_rotational_180(word_a, word_b) {
         actual_base_h = z0;
 
         union() {
-            for (k = [0 : n_slots - 1]) {
-                ia = min(na - 1, floor(k * na / n_slots));
-                // After 180-deg Z-spin, slot k moves to -x (right-to-left -> left-to-right reverses index)
-                kb_rev = n_slots - 1 - k;
-                ib = min(nb - 1, floor(kb_rev * nb / n_slots));
+            st_color(AMB_TEXT_COLOR)
+                for (k = [0 : n_slots - 1]) {
+                    ia = min(na - 1, floor(k * na / n_slots));
+                    // After 180-deg Z-spin, slot k moves to -x (right-to-left -> left-to-right reverses index)
+                    kb_rev = n_slots - 1 - k;
+                    ib = min(nb - 1, floor(kb_rev * nb / n_slots));
 
-                ca = entries_a[ia][0];
-                cb = entries_b[ib][0];
-                cx = k * step_x - total_w / 2;
+                    ca = entries_a[ia][0];
+                    cb = entries_b[ib][0];
+                    cx = k * step_x - total_w / 2;
 
-                translate([cx, 0, z0])
-                    intersection() {
-                        // Glyph A: faces Front-Above (0, -s, +s)
-                        rotate([45, 0, 0])
-                            translate([0, 0, -u_bar])
-                                linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
-                                    union() {
-                                        normalized_glyph_2d(ca, letter_width, letter_height, font_name, require_full_x = true);
-                                        translate([-letter_width / 2, -u_bar])
-                                            square([letter_width, u_bar + 0.15]);
-                                    }
-
-                        // Glyph B: rotated 180 deg around Z so spinning the print 180 deg brings it to Front-Above!
-                        rotate([0, 0, 180])
+                    translate([cx, 0, z0])
+                        intersection() {
+                            // Glyph A: faces Front-Above (0, -s, +s)
                             rotate([45, 0, 0])
                                 translate([0, 0, -u_bar])
                                     linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
                                         union() {
-                                            normalized_glyph_2d(cb, letter_width, letter_height, font_name, require_full_x = true);
+                                            normalized_glyph_2d(ca, letter_width, letter_height, font_name, require_full_x = true);
                                             translate([-letter_width / 2, -u_bar])
                                                 square([letter_width, u_bar + 0.15]);
                                         }
-                    }
-            }
+
+                            // Glyph B: rotated 180 deg around Z so spinning the print 180 deg brings it to Front-Above!
+                            rotate([0, 0, 180])
+                                rotate([45, 0, 0])
+                                    translate([0, 0, -u_bar])
+                                        linear_extrude(height = letter_height + u_bar + 0.2, convexity = 10)
+                                            union() {
+                                                normalized_glyph_2d(cb, letter_width, letter_height, font_name, require_full_x = true);
+                                                translate([-letter_width / 2, -u_bar])
+                                                    square([letter_width, u_bar + 0.15]);
+                                            }
+                        }
+                }
 
             // Printable base plate supporting the V-spine and providing stable desk footing
             if (include_base) {
                 plate_len = total_w + letter_width + 2 * base_margin;
                 plate_dep = letter_height * s * 1.35 + 2 * base_margin;
-                chamfered_extrude(actual_base_h, base_chamfer)
-                    offset(r = base_corner_radius)
-                        square([
-                            max(1, plate_len - 2 * base_corner_radius),
-                            max(1, plate_dep - 2 * base_corner_radius)
-                        ], center = true);
+                st_color(AMB_BASE_COLOR)
+                    chamfered_extrude(actual_base_h, base_chamfer)
+                        offset(r = base_corner_radius)
+                            square([
+                                max(1, plate_len - 2 * base_corner_radius),
+                                max(1, plate_dep - 2 * base_corner_radius)
+                            ], center = true);
             }
         }
     }
@@ -370,40 +386,43 @@ module ambigram_lenticular_180(word_a, word_b) {
         difference() {
             union() {
                 // Solid flat plaque base
-                chamfered_extrude(z_base, min(0.6, base_chamfer))
-                    offset(r = base_corner_radius)
-                        square([
-                            max(1, plaque_w - 2 * base_corner_radius),
-                            max(1, plaque_d - 2 * base_corner_radius)
-                        ], center = true);
+                st_color(AMB_BASE_COLOR) {
+                    chamfered_extrude(z_base, min(0.6, base_chamfer))
+                        offset(r = base_corner_radius)
+                            square([
+                                max(1, plaque_w - 2 * base_corner_radius),
+                                max(1, plaque_d - 2 * base_corner_radius)
+                            ], center = true);
 
-                // Outer perimeter frame flush with ridge crests
-                translate([0, 0, z_base - 0.1])
-                    linear_extrude(height = h_ridge + 0.1)
-                        difference() {
-                            offset(r = base_corner_radius)
-                                square([
-                                    max(1, plaque_w - 2 * base_corner_radius),
-                                    max(1, plaque_d - 2 * base_corner_radius)
-                                ], center = true);
-                            square([inner_w, ridges_span], center = true);
-                        }
+                    // Outer perimeter frame flush with ridge crests
+                    translate([0, 0, z_base - 0.1])
+                        linear_extrude(height = h_ridge + 0.1)
+                            difference() {
+                                offset(r = base_corner_radius)
+                                    square([
+                                        max(1, plaque_w - 2 * base_corner_radius),
+                                        max(1, plaque_d - 2 * base_corner_radius)
+                                    ], center = true);
+                                square([inner_w, ridges_span], center = true);
+                            }
+                }
 
                 // Continuous 45-degree triangular baffle ridges spanning the interior (combined in 2D before extruding)
-                translate([0, 0, z_base])
-                    rotate([90, 0, 90])
-                        linear_extrude(height = inner_w, center = true, convexity = 6)
-                            union() {
-                                for (i = [0 : n_ridges - 1]) {
-                                    yc = -ridges_span / 2 + (i + 0.5) * p;
-                                    translate([yc, 0])
-                                        polygon([
-                                            [-p / 2, -0.1],
-                                            [ p / 2, -0.1],
-                                            [ 0,      h_ridge]
-                                        ]);
+                st_color(AMB_TEXT_COLOR)
+                    translate([0, 0, z_base])
+                        rotate([90, 0, 90])
+                            linear_extrude(height = inner_w, center = true, convexity = 6)
+                                union() {
+                                    for (i = [0 : n_ridges - 1]) {
+                                        yc = -ridges_span / 2 + (i + 0.5) * p;
+                                        translate([yc, 0])
+                                            polygon([
+                                                [-p / 2, -0.1],
+                                                [ p / 2, -0.1],
+                                                [ 0,      h_ridge]
+                                            ]);
+                                    }
                                 }
-                            }
             }
 
             // Carve word_a strictly into the FRONT slopes (y in [yc - p/2, yc - crest_guard])
@@ -722,28 +741,30 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         difference() {
             union() {
                 if (include_base) {
-                    chamfered_extrude(z_plate, min(base_chamfer, z_plate * 0.35))
-                        union() {
-                            offset(r = base_corner_radius)
-                                square([
-                                    max(1, plaque_w - 2 * base_corner_radius),
-                                    max(1, plaque_d - 2 * base_corner_radius)
-                                ], center = true);
-                            if (is_keychain) {
-                                // 180-deg symmetric dual tabs or left lanyard lug
-                                translate([-plaque_w / 2 - tab_r * 0.45, 0])
-                                    circle(r = tab_r, $fn = 32);
+                    st_color(AMB_BASE_COLOR)
+                        chamfered_extrude(z_plate, min(base_chamfer, z_plate * 0.35))
+                            union() {
+                                offset(r = base_corner_radius)
+                                    square([
+                                        max(1, plaque_w - 2 * base_corner_radius),
+                                        max(1, plaque_d - 2 * base_corner_radius)
+                                    ], center = true);
+                                if (is_keychain) {
+                                    // 180-deg symmetric dual tabs or left lanyard lug
+                                    translate([-plaque_w / 2 - tab_r * 0.45, 0])
+                                        circle(r = tab_r, $fn = 32);
+                                }
                             }
-                        }
                 }
 
-                translate([0, 0, z_plate - embed])
-                    linear_extrude(height = relief_h + embed, convexity = 10)
-                        union() {
-                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
-                            rotate([0, 0, 180])
-                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
-                        }
+                st_color(AMB_TEXT_COLOR)
+                    translate([0, 0, z_plate - embed])
+                        linear_extrude(height = relief_h + embed, convexity = 10)
+                            union() {
+                                cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
+                                rotate([0, 0, 180])
+                                    cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
+                            }
             }
 
             if (include_base && is_keychain) {

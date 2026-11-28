@@ -22,7 +22,7 @@ module st26_delta_magnetic_bookends() {
     difference() {
         union() {
             // 1. Hull Charcoal L-Cantilever Plinth (printed flat on its back on Z=0 -> zero supports!)
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 // Vertical book-stop backplate resting flat on Z=0
                 linear_extrude(height = wall_t, convexity = 8)
                     st_rounded_rect_2d(bookend_width, bookend_height, 8.0);
@@ -41,7 +41,7 @@ module st26_delta_magnetic_bookends() {
             }
 
             // 2. LCARS Gold Orbital Swoosh Ring
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 4.0, wall_t - 0.2])
                     linear_extrude(height = 2.6, convexity = 8)
                         difference() {
@@ -50,7 +50,7 @@ module st26_delta_magnetic_bookends() {
                         }
 
             // 3. Starfleet Silver Monumental Delta Insignia
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, 8.0, wall_t + 2.2])
                     linear_extrude(height = 3.6, convexity = 8)
                         st_delta_2d(48.0, 68.0, 1.6);

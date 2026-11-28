@@ -1,0 +1,105 @@
+// ============================================================================
+// ER08: TNG Matter/Antimatter Warp Core Vertical WLED Desk & Wall Tower
+// ============================================================================
+// Purpose: Vertical Enterprise-D Main Engineering Warp Core LED tower with
+//   self-supporting 45-degree magnetic constriction segments, central Dilithium
+//   articulation chamber collar, internal vertical 12.4 mm WLED strip channel,
+//   and rear USB-C power cord entry arch.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
+//   LCARS Gold (#f59e0b), and Command Red (#ef4444).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Warp Core Parameters] */
+// Base octagonal span (mm)
+base_span = 88.0; // [70:2:120]
+// Total tower height (mm)
+tower_h = 124.0;  // [90:4:180]
+// Core column outer diameter (mm)
+core_d = 46.0;    // [36:2:64]
+
+module er08_warp_core_led_column_tower() {
+    chamber_z = tower_h * 0.48;
+
+    difference() {
+        union() {
+            // Color 1: Dark Hull Engineering Floor Pedestal & Vertical Structural Trusses
+            st_color(ST_HULL_DARK) {
+                // Octagonal engineering deck pedestal
+                cylinder(h = 8.0, d1 = base_span, d2 = base_span - 8.0, $fn = 8);
+
+                // 4 Vertical warp core containment pylons spanning full height
+                for (a = [45, 135, 225, 315])
+                    rotate([0, 0, a])
+                        translate([core_d * 0.48, 0, 6.0])
+                            cylinder(h = tower_h - 8.0, d = 8.5, $fn = 24);
+
+                // Top engineering ceiling manifold cap
+                translate([0, 0, tower_h - 8.0])
+                    cylinder(h = 8.0, d1 = core_d + 10.0, d2 = core_d + 16.0, $fn = 8);
+            }
+
+            // Color 2: Warp Cyan Cherenkov Plasma Reaction Column & ConstrictionSegments
+            st_color(ST_WARP_CYAN) {
+                translate([0, 0, 6.0])
+                    cylinder(h = tower_h - 12.0, d = core_d - 4.0, $fn = 48);
+
+                // 45-deg self-supporting magnetic constriction segments (lower & upper stacks)
+                for (z_seg = [16, 28, 40, 78, 90, 102])
+                    if (z_seg < tower_h - 16)
+                        translate([0, 0, z_seg]) {
+                            cylinder(h = 3.5, d1 = core_d - 4.0, d2 = core_d + 3.0, $fn = 48);
+                            translate([0, 0, 3.5])
+                                cylinder(h = 3.5, d1 = core_d + 3.0, d2 = core_d - 4.0, $fn = 48);
+                        }
+            }
+
+            // Color 3: LCARS Gold Dilithium Articulation Chamber Housing & Base Trim
+            st_color(ST_LCARS_GOLD) {
+                // Base telemetry collar
+                translate([0, 0, 7.6])
+                    cylinder(h = 4.0, d1 = core_d + 14.0, d2 = core_d + 6.0, $fn = 8);
+
+                // Central Dilithium Articulation Drum (45-deg self-supporting tapers!)
+                translate([0, 0, chamber_z - 10.0]) {
+                    cylinder(h = 6.0, d1 = core_d - 2.0, d2 = core_d + 12.0, $fn = 48);
+                    translate([0, 0, 6.0])
+                        cylinder(h = 8.0, d = core_d + 12.0, $fn = 48);
+                    translate([0, 0, 14.0])
+                        cylinder(h = 6.0, d1 = core_d + 12.0, d2 = core_d - 2.0, $fn = 48);
+                }
+            }
+
+            // Color 4: Command Red Antimatter Injector Coupling Bands
+            st_color(ST_CMD_RED)
+                for (dz = [-3.2, 3.2])
+                    translate([0, 0, chamber_z + dz - 1.2])
+                        cylinder(h = 2.4, d = core_d + 14.4, $fn = 48);
+        }
+
+        // Full-Height Vertical Central Bore for Dual Back-to-Back 12mm WLED Strips (open at top!)
+        translate([0, 0, 4.0])
+            cylinder(h = tower_h + 2.0, d = core_d - 14.0, $fn = 48);
+
+        // Rear 45-Deg Self-Supporting USB-C / WLED Power Cable Entry Arch on Z = 0
+        translate([0, base_span * 0.25, -0.1])
+            rotate([90, 0, 0])
+                linear_extrude(height = base_span * 0.6, center = true, convexity = 4)
+                    polygon([
+                        [-6.0, 0],
+                        [-6.0, 5.0],
+                        [ 0.0, 11.0],
+                        [ 6.0, 5.0],
+                        [ 6.0, 0]
+                    ]);
+
+        // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
+        for (a = [0, 90, 180, 270])
+            rotate([0, 0, a])
+                translate([base_span * 0.34, 0, 0])
+                    st_mag_pocket_bottom();
+    }
+}
+
+er08_warp_core_led_column_tower();

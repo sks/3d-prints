@@ -22,20 +22,20 @@ module st16_tractor_beam_cord_anchor() {
     difference() {
         union() {
             // 1. Hull Slate Turret Plinth
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 cylinder(h = 5.0, r1 = r_base, r2 = r_base - 2.0, $fn = 64);
 
             // 2. Sciences Blue Tractor Phase Rings
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 translate([0, 0, 4.8])
                     cylinder(h = 6.2, r1 = r_base - 3.0, r2 = r_base - 6.0, $fn = 64);
 
             // 3. Starfleet Silver Emitter Crown & Warp Cyan Core
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 translate([0, 0, 10.8])
                     cylinder(h = 5.2, r1 = r_base - 7.5, r2 = r_base - 11.5, $fn = 64);
 
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 translate([0, 0, 15.8])
                     cylinder(h = 1.6, r = 11.0, $fn = 48);
         }

@@ -22,7 +22,7 @@ module st43_hypospray_hand_sanitizer_clip() {
     difference() {
         union() {
             // 1. Brushed Silver Hypospray Cylindrical Chassis + Carabiner Fin
-            color(ST_STAR_SILVER) {
+            st_color(ST_STAR_SILVER) {
                 cylinder(h = holster_h, d = outer_d, $fn = 48);
                 // Side Carabiner Lanyard Lug on Z=0..8 mm
                 translate([-outer_d * 0.5 - 4.0, 0, 0])
@@ -31,13 +31,13 @@ module st43_hypospray_hand_sanitizer_clip() {
             }
 
             // 2. Sciences Medical Blue Ribbed Vial Collar Rings
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 for (rz = [10.0, 22.0, 34.0])
                     translate([0, 0, rz])
                         cylinder(h = 4.5, d = outer_d + 2.4, $fn = 48);
 
             // 3. Command Red Top Actuator Crown Bezel
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([0, 0, holster_h - 4.0])
                     cylinder(h = 4.2, d1 = outer_d + 2.0, d2 = outer_d, $fn = 48);
         }

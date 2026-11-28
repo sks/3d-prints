@@ -24,11 +24,11 @@ module st41_sickbay_7day_pill_carousel() {
         // PART A: 7-Chamber Sickbay Carousel Body with 7-Stop Clicky Ratchet Hub
         difference() {
             union() {
-                color(ST_STAR_SILVER)
+                st_color(ST_STAR_SILVER)
                     cylinder(h = carousel_h, r = r_out, $fn = 63);
 
                 // Sciences/Medical Teal Central 7-Tooth Ratchet Hub & Snap Axle
-                color(ST_SCI_BLUE) {
+                st_color(ST_SCI_BLUE) {
                     translate([0, 0, carousel_h - 0.2])
                         linear_extrude(height = 3.0, convexity = 8)
                             st_ratchet_wheel_2d(9.5, days_count, 1.0);
@@ -51,11 +51,11 @@ module st41_sickbay_7day_pill_carousel() {
         translate([lid_cx, 0, 0]) {
             difference() {
                 union() {
-                    color(ST_SCI_BLUE)
+                    st_color(ST_SCI_BLUE)
                         cylinder(h = 3.2, r = r_out, $fn = 63);
 
                     // Command Red Starfleet Medical Cross + Delta Insignia on Top
-                    color(ST_CMD_RED)
+                    st_color(ST_CMD_RED)
                         translate([-4.0, 0, 3.0])
                             linear_extrude(height = 1.8)
                                 union() {
@@ -64,7 +64,7 @@ module st41_sickbay_7day_pill_carousel() {
                                 }
 
                     // Compliant Click-Detent Ring underneath lid engaging the 7-tooth ratchet
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         translate([0, 0, 3.0])
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
@@ -90,7 +90,7 @@ module st41_sickbay_7day_pill_carousel() {
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
-        color(ST_HULL_GREY)
+        st_color(ST_HULL_GREY)
             st_breakaway_sprue([r_out - 1.5, 0], [lid_cx - r_out + 1.5, 0], 2.4, 1.0);
     }
 }

@@ -21,11 +21,11 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
     difference() {
         union() {
             // 1. Bajoran Terracotta/Copper Filigree Valet Dish
-            color(ST_BAJOR_COPPER)
+            st_color(ST_BAJOR_COPPER)
                 cylinder(h = base_h, r1 = r_out - 4.0, r2 = r_out, $fn = 72);
 
             // 2. Antique LCARS Gold Bajoran Ear-Cuff Rim & Central Ring Spire
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 translate([0, 0, base_h - 0.2])
                     linear_extrude(height = 2.2, convexity = 8)
                         difference() {
@@ -45,7 +45,7 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
             }
 
             // 3. Turquoise / Warp Cyan Bajoran Orb Gem Accents on Rim
-            color(ST_WARP_CYAN)
+            st_color(ST_WARP_CYAN)
                 for (a = [0 : 60 : 300])
                     rotate([0, 0, a])
                         translate([r_out - 3.5, 0, base_h + 1.8])

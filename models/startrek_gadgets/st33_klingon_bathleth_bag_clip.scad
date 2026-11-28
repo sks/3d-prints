@@ -20,7 +20,7 @@ module st33_klingon_bathleth_bag_clip() {
     difference() {
         union() {
             // 1. Brushed Steel Crescent Bat'leth Blade Body
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 linear_extrude(height = clip_h, convexity = 10)
                     difference() {
                         hull() {
@@ -38,14 +38,14 @@ module st33_klingon_bathleth_bag_clip() {
                     }
 
             // 2. Command Crimson Leather-Wrap Grip Accents between handholds
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 for (gx = [-12.0, 12.0])
                     translate([gx, 11.5, clip_h - 0.2])
                         linear_extrude(height = 1.8)
                             st_rounded_rect_2d(8.0, 11.0, 2.0);
 
             // 3. LCARS Gold Klingon Trefoil Crest Medallion at center
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 2.0, clip_h - 0.2])
                     linear_extrude(height = 2.0)
                         st_klingon_trefoil_2d(9.5);

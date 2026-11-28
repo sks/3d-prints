@@ -25,7 +25,7 @@ module st02_tricorder_magsafe_stand() {
     difference() {
         union() {
             // 1. Hull Grey Tricorder Chassis Base + Angled Sensor Backrest
-            color(ST_HULL_DARK) {
+            st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(stand_width, stand_depth, 8.0);
 
@@ -50,7 +50,7 @@ module st02_tricorder_magsafe_stand() {
             }
 
             // 2. Sciences Blue Tricorder Scanner Bezel & Internal Ratchet Ring
-            color(ST_SCI_BLUE) {
+            st_color(ST_SCI_BLUE) {
                 translate([0, -stand_depth * 0.5 + 22.0, base_h - 0.2])
                     linear_extrude(height = 3.6, convexity = 8)
                         st_internal_ratchet_2d(16.0, 11.8, 12, 1.1);
@@ -62,7 +62,7 @@ module st02_tricorder_magsafe_stand() {
             }
 
             // 3. LCARS Gold & Amber Telemetry Pill Buttons + Clicky Rotary Dial
-            color(ST_LCARS_GOLD) {
+            st_color(ST_LCARS_GOLD) {
                 // Captive compliant click-pawl rotor inside the Tricorder dial ring
                 translate([0, -stand_depth * 0.5 + 22.0, 0])
                     linear_extrude(height = base_h + 3.4, convexity = 8)

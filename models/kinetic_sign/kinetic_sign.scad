@@ -27,6 +27,15 @@ turn_angle = 0; // [0:5:180]
 // Select "assembly" for upright desk-standing 3D inspection, or individual Z=0 print-ready parts
 part = "assembly"; // ["assembly", "base_frame", "gear_left", "gear_right", "sun_gear", "planet_1to1", "planet_3to2", "letter_1", "letter_2", "letter_3", "letter_4"]
 
+// Active color filter for multi-color 3MF export ("all" renders all colors)
+render_color = "all";
+
+module st_color(c) {
+    if (render_color == "all" || render_color == c) {
+        color(c) children();
+    }
+}
+
 /* [Mechanism Dimensions] */
 // Main carrier gear pitch radius in mm (center-to-center = 2 * main_pitch_r)
 main_pitch_r = 50.0;
@@ -670,7 +679,7 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
 
     if (split_colors) {
         // Dark recessed rear socket & tie-bar + crisp white free-standing 3D letter in front!
-        color("#334155")
+        st_color("#334155")
             difference() {
                 union() {
                     linear_extrude(height = web_h, convexity = 8)
@@ -684,7 +693,7 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
                     cylinder(h = (sock_af / sqrt(3)) * 0.85, r1 = sock_af / sqrt(3), r2 = 0, $fn = 6);
             }
 
-        color("#f8fafc")
+        st_color("#f8fafc")
             difference() {
                 linear_extrude(height = letter_thickness, convexity = 10)
                     ks_tile_symbol_2d(desc, letter_size);
@@ -698,13 +707,16 @@ module ks_letter_piece(slot_idx, slots, split_colors = false) {
         difference() {
             union() {
                 // Full-thickness bold 3D letter body
-                linear_extrude(height = letter_thickness, convexity = 10)
-                    ks_tile_symbol_2d(desc, letter_size);
+                st_color("#f8fafc")
+                    linear_extrude(height = letter_thickness, convexity = 10)
+                        ks_tile_symbol_2d(desc, letter_size);
 
                 // Recessed rear web + chamfered socket collar on Z = 0..boss_h
-                linear_extrude(height = web_h, convexity = 8)
-                    ks_letter_rear_web_2d(desc, sock_af, letter_size);
-                cylinder(h = boss_h, d1 = sock_af + 5.2, d2 = sock_af + 3.6, $fn = 36);
+                st_color("#334155") {
+                    linear_extrude(height = web_h, convexity = 8)
+                        ks_letter_rear_web_2d(desc, sock_af, letter_size);
+                    cylinder(h = boss_h, d1 = sock_af + 5.2, d2 = sock_af + 3.6, $fn = 36);
+                }
             }
 
             // Underside hex socket with 45-deg self-supporting conical roof (zero supports!)
@@ -733,12 +745,12 @@ module ks_assembly() {
     translate([0, stand_foot_depth * 0.45, stand_leg_drop])
         rotate([90, 0, 0]) {
             // 1. Minimalist Open-Frame Standing Base
-            color("#334155")
+            st_color("#334155")
                 ks_base_frame();
 
             // 2. Stationary Sun Gears on Left & Right axles (installed 20T-down, 24T-up!)
             for (sx = [-main_pitch_r, main_pitch_r]) {
-                color("#eab308")
+                st_color("#eab308")
                     translate([sx, 0, z_sun + 7.6])
                         rotate([180, 0, 0])
                             ks_sun_gear();
@@ -746,7 +758,7 @@ module ks_assembly() {
 
             // 3. Left Open-Spoke Gear + Planets + Free-Standing 3D Letters
             translate([-main_pitch_r, 0, z_carrier]) {
-                color("#0d9488")
+                st_color("#0d9488")
                     rotate([0, 0, ang_L])
                         ks_carrier_gear("L", slots);
 
@@ -760,12 +772,12 @@ module ks_assembly() {
 
                     translate(world_pos) {
                         if (mode == "planet_1to1") {
-                            color("#f43f5e")
+                            st_color("#f43f5e")
                                 translate([0, 0, 4.8])
                                     rotate([0, 0, tile_rot])
                                         ks_planet_1to1_printable();
                         } else if (mode == "planet_3to2") {
-                            color("#a855f7")
+                            st_color("#a855f7")
                                 translate([0, 0, 4.8])
                                     rotate([0, 0, tile_rot])
                                         ks_planet_3to2_printable();
@@ -779,7 +791,7 @@ module ks_assembly() {
 
             // 4. Right Open-Spoke Gear + Planets + Free-Standing 3D Letters
             translate([main_pitch_r, 0, z_carrier]) {
-                color("#0284c7")
+                st_color("#0284c7")
                     rotate([0, 0, ang_R])
                         ks_carrier_gear("R", slots);
 
@@ -793,12 +805,12 @@ module ks_assembly() {
 
                     translate(world_pos) {
                         if (mode == "planet_1to1") {
-                            color("#f43f5e")
+                            st_color("#f43f5e")
                                 translate([0, 0, 4.8])
                                     rotate([0, 0, tile_rot])
                                         ks_planet_1to1_printable();
                         } else if (mode == "planet_3to2") {
-                            color("#a855f7")
+                            st_color("#a855f7")
                                 translate([0, 0, 4.8])
                                     rotate([0, 0, tile_rot])
                                         ks_planet_3to2_printable();
@@ -818,17 +830,23 @@ module ks_assembly() {
 all_slots = ks_build_slots(word_1, word_2);
 
 if (part == "base_frame") {
-    ks_base_frame();
+    st_color("#334155")
+        ks_base_frame();
 } else if (part == "gear_left") {
-    ks_carrier_gear("L", all_slots);
+    st_color("#0d9488")
+        ks_carrier_gear("L", all_slots);
 } else if (part == "gear_right") {
-    ks_carrier_gear("R", all_slots);
+    st_color("#0284c7")
+        ks_carrier_gear("R", all_slots);
 } else if (part == "sun_gear") {
-    ks_sun_gear();
+    st_color("#eab308")
+        ks_sun_gear();
 } else if (part == "planet_1to1") {
-    ks_planet_1to1_printable();
+    st_color("#f43f5e")
+        ks_planet_1to1_printable();
 } else if (part == "planet_3to2") {
-    ks_planet_3to2_printable();
+    st_color("#a855f7")
+        ks_planet_3to2_printable();
 } else if (part == "letter_1" || part == "tile_1") {
     ks_letter_piece(0, all_slots);
 } else if (part == "letter_2" || part == "tile_2") {

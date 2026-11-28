@@ -23,12 +23,12 @@ module st14_borg_alcove_mag_parts_tray() {
     difference() {
         union() {
             // 1. Matte Obsidian Borg Octagonal Hull Plinth
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = alcove_h, convexity = 8)
                     st_oct_2d(alcove_span);
 
             // 2. Borg Cyber-Green Conduit Trace Lattice & Sub-Basin Dividers
-            color(ST_BORG_GREEN)
+            st_color(ST_BORG_GREEN)
                 translate([0, 0, alcove_h - 0.2])
                     linear_extrude(height = 2.0, convexity = 10)
                         difference() {
@@ -44,7 +44,7 @@ module st14_borg_alcove_mag_parts_tray() {
                         }
 
             // 3. Starfleet Silver Alcove Perimeter Data Nodes
-            color(ST_STAR_SILVER)
+            st_color(ST_STAR_SILVER)
                 for (a = [30 : 60 : 330])
                     rotate([0, 0, a])
                         translate([alcove_span * 0.44, 0, alcove_h + 1.6])

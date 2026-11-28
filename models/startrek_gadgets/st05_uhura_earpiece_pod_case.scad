@@ -24,11 +24,11 @@ module st05_uhura_earpiece_pod_case() {
         // PART A: Command Red Storage Pod with Internal Clicky Ratchet & Spool Core
         difference() {
             union() {
-                color(ST_CMD_RED)
+                st_color(ST_CMD_RED)
                     cylinder(h = vault_h, r = r_out, $fn = 64);
 
                 // Central cord-wrap spool hub with 12-tooth clicky ratchet rim
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     translate([0, 0, 2.0])
                         linear_extrude(height = vault_h - 2.0, convexity = 8)
                             st_ratchet_wheel_2d(9.5, 12, 1.0);
@@ -52,11 +52,11 @@ module st05_uhura_earpiece_pod_case() {
         translate([lid_cx, 0, 0]) {
             difference() {
                 union() {
-                    color(ST_STAR_SILVER)
+                    st_color(ST_STAR_SILVER)
                         cylinder(h = 3.2, r = r_out, $fn = 64);
 
                     // 12 Sculpted Uhura Earpiece Radial Turbine Fins
-                    color(ST_HULL_DARK)
+                    st_color(ST_HULL_DARK)
                         translate([0, 0, 3.0])
                             linear_extrude(height = 2.2, convexity = 8)
                                 union() {
@@ -67,7 +67,7 @@ module st05_uhura_earpiece_pod_case() {
                                 }
 
                     // Compliant click-detent collar that snaps over the spool ratchet
-                    color(ST_LCARS_GOLD)
+                    st_color(ST_LCARS_GOLD)
                         translate([0, 0, 3.0])
                             linear_extrude(height = 4.6, convexity = 8)
                                 union() {
@@ -89,7 +89,7 @@ module st05_uhura_earpiece_pod_case() {
 
         // First-Layer Z=0 Breakaway Print Sprue
         if (include_sprue) {
-            color(ST_HULL_GREY)
+            st_color(ST_HULL_GREY)
                 st_breakaway_sprue([r_out - 1.5, 0], [lid_cx - r_out + 1.5, 0], 2.4, 1.0);
         }
     }

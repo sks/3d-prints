@@ -22,7 +22,7 @@ module st35_enterprise_saucer_soap_dish() {
     difference() {
         union() {
             // 1. Starfleet Silver/White Tapered Saucer Rim & Aft Impulse Drainage Spout
-            color(ST_STAR_SILVER) {
+            st_color(ST_STAR_SILVER) {
                 cylinder(h = dish_h, r1 = r_out - 4.0, r2 = r_out, $fn = 72);
                 // Cantilevered sink-edge waterfall drainage spout at -Y
                 translate([0, -r_out - 4.0, 0])
@@ -31,7 +31,7 @@ module st35_enterprise_saucer_soap_dish() {
             }
 
             // 2. Command Red NCC-1701 Pennant Ring & Impulse Engine Grille
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([0, 0, dish_h - 0.2])
                     linear_extrude(height = 1.8)
                         difference() {
@@ -60,7 +60,7 @@ module st35_enterprise_saucer_soap_dish() {
     }
 
     // 3. Sciences Blue Bridge Dome & 8 Radial Capillary-Break Soap Elevation Ribs
-    color(ST_SCI_BLUE) {
+    st_color(ST_SCI_BLUE) {
         translate([0, 4.0, 3.0])
             cylinder(h = 6.5, r1 = 12.0, r2 = 8.0, $fn = 36);
 

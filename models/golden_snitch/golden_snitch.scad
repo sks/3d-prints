@@ -7,6 +7,15 @@
 // Select "assembly" for visual preview, or individual parts oriented flat on Z=0 for STL/3MF export
 part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
 
+// Active color filter for multi-color 3MF export ("all" renders all colors)
+render_color = "all";
+
+module st_color(c) {
+    if (render_color == "all" || render_color == c) {
+        color(c) children();
+    }
+}
+
 /* [Tessellation & Preview Speed] */
 $fa = $preview ? 8 : 3;
 $fs = $preview ? 1.0 : 0.35;
@@ -51,19 +60,21 @@ if (part == "body") {
     snitch_body_and_pedestal();
 } else if (part == "door") {
     // Rotate door so its flat inner face (x = door_x_back), hinge arm, and pull ring rest on Z = 0
-    translate([0, 0, -door_x_back])
-        rotate([0, -90, 0])
-            snitch_door_local();
+    st_color("#DAA520")
+        translate([0, 0, -door_x_back])
+            rotate([0, -90, 0])
+                snitch_door_local();
 } else if (part == "wing_left") {
-    snitch_wing(mirror_wing = true);
+    st_color("#E3E6EA")
+        snitch_wing(mirror_wing = true);
 } else if (part == "wing_right") {
-    snitch_wing(mirror_wing = false);
+    st_color("#E3E6EA")
+        snitch_wing(mirror_wing = false);
 } else {
     // Visual Assembly Preview (with door swung open 108 deg like reference photo)
-    color("#D4AF37")
-        snitch_body_and_pedestal();
+    snitch_body_and_pedestal();
 
-    color("#DAA520")
+    st_color("#DAA520")
         translate([0, 0, sphere_z])
             rotate([0, 0, door_az])
                 translate([hinge_x, hinge_y, 0])
@@ -72,14 +83,14 @@ if (part == "body") {
                             snitch_door_local();
 
     // Right Silver Filigree Wing (sweeping outward +X and upward like reference photo)
-    color("#E3E6EA")
+    st_color("#E3E6EA")
         wing_world_transform(side = 1)
             translate([6.2, socket_h / 2, 0])
                 rotate([90, 0, 0])
                     snitch_wing(mirror_wing = false);
 
     // Left Silver Filigree Wing (sweeping outward -X and upward like reference photo)
-    color("#E3E6EA")
+    st_color("#E3E6EA")
         wing_world_transform(side = -1)
             translate([-6.2, socket_h / 2, 0])
                 rotate([90, 0, 0])
@@ -92,28 +103,31 @@ if (part == "body") {
 module snitch_body_and_pedestal() {
     difference() {
         union() {
-            // A. Main Golden Snitch Sphere
-            translate([0, 0, sphere_z])
-                sphere(r = r_outer, $fn = sphere_fn);
+            st_color("#D4AF37") {
+                // A. Main Golden Snitch Sphere
+                translate([0, 0, sphere_z])
+                    sphere(r = r_outer, $fn = sphere_fn);
+
+                // C. North-Pole Wizarding Crown Medallion
+                crown_medallion();
+
+                // D. Raised Spiral Scrollwork & Alcove Rim Trim
+                translate([0, 0, sphere_z])
+                    snitch_raised_scrollwork();
+
+                // E. Sculpted 45-deg Self-Supporting Wing Shoulder Bosses
+                wing_boss(side = 1);
+                wing_boss(side = -1);
+
+                // F. Coaxial Body Hinge Lugs (upper & lower)
+                translate([0, 0, sphere_z])
+                    rotate([0, 0, door_az])
+                        body_hinge_lugs();
+            }
 
             // B. Ornate Flared Pedestal (meets sphere tangentially at 45 deg -> no lower supports)
-            ornate_pedestal();
-
-            // C. North-Pole Wizarding Crown Medallion
-            crown_medallion();
-
-            // D. Raised Spiral Scrollwork & Alcove Rim Trim
-            translate([0, 0, sphere_z])
-                snitch_raised_scrollwork();
-
-            // E. Sculpted 45-deg Self-Supporting Wing Shoulder Bosses
-            wing_boss(side = 1);
-            wing_boss(side = -1);
-
-            // F. Coaxial Body Hinge Lugs (upper & lower)
-            translate([0, 0, sphere_z])
-                rotate([0, 0, door_az])
-                    body_hinge_lugs();
+            st_color("#DAA520")
+                ornate_pedestal();
         }
 
         // --- CUTOUTS ---

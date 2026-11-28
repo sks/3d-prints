@@ -20,7 +20,7 @@ module st37_klingon_trefoil_pot_trivet() {
     difference() {
         union() {
             // 1. Matte Obsidian Outer Defense Ring & 3 Radial Support Spokes on Z=0
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = 5.0, convexity = 8)
                     union() {
                         difference() {
@@ -35,13 +35,13 @@ module st37_klingon_trefoil_pot_trivet() {
                     }
 
             // 2. Command Crimson Klingon Trefoil Blades (Elevated Convective Air-Gap Ribs)
-            color(ST_CMD_RED)
+            st_color(ST_CMD_RED)
                 translate([0, 0, 0])
                     linear_extrude(height = trivet_h - 1.5, convexity = 8)
                         st_klingon_trefoil_2d(r_out - 2.0);
 
             // 3. LCARS Gold Central House of Martok Medallion & Contact Fins
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 translate([0, 0, trivet_h - 1.7])
                     linear_extrude(height = 1.7, convexity = 8)
                         difference() {

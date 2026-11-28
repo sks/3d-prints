@@ -23,12 +23,12 @@ module st23_captains_log_sticky_stencil() {
         // PART A: Ready Room LCARS Sticky-Note Dispenser Tray
         difference() {
             union() {
-                color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK)
                     linear_extrude(height = base_h + pad_stack_h, convexity = 8)
                         st_rounded_rect_2d(tray_span, tray_span, 8.0);
 
                 // LCARS Gold Corner Elbow Trim
-                color(ST_LCARS_GOLD)
+                st_color(ST_LCARS_GOLD)
                     translate([0, 0, base_h + pad_stack_h - 0.2])
                         linear_extrude(height = 1.8, convexity = 8)
                             difference() {
@@ -56,7 +56,7 @@ module st23_captains_log_sticky_stencil() {
         // PART B: Fold-Over LCARS Checklist Stencil Template (Checkboxes + Priority Bars + Delta)
         translate([stencil_cx, 0, 0]) {
             difference() {
-                color(ST_SCI_BLUE)
+                st_color(ST_SCI_BLUE)
                     linear_extrude(height = 2.2, convexity = 10)
                         st_rounded_rect_2d(pad_inner_span - 2.0, pad_inner_span - 2.0, 4.0);
 
@@ -73,7 +73,7 @@ module st23_captains_log_sticky_stencil() {
         }
 
         // Compliant Living-Hinge / Sprue Bridge on Z=0..0.9 mm
-        color(ST_LCARS_AMBER)
+        st_color(ST_LCARS_AMBER)
             translate([tray_span * 0.5 + 6.0, 0, 0])
                 linear_extrude(height = 0.9)
                     square([24.0, 32.0], center = true);

@@ -22,12 +22,12 @@ module st20_deflector_solder_sponge_station() {
     difference() {
         union() {
             // 1. Hull Navy/Charcoal Workbench Plinth
-            color(ST_HULL_DARK)
+            st_color(ST_HULL_DARK)
                 linear_extrude(height = base_h, convexity = 8)
                     st_rounded_rect_2d(station_w, station_d, 12.0);
 
             // 2. Copper-Gold Deflector Dish Rim & 16-Tooth Clicky Azimuth Ring
-            color(ST_BAJOR_COPPER)
+            st_color(ST_BAJOR_COPPER)
                 translate([0, -2.0, base_h - 0.2])
                     linear_extrude(height = 4.2, convexity = 8)
                         difference() {
@@ -36,13 +36,13 @@ module st20_deflector_solder_sponge_station() {
                         }
 
             // 3. Sciences Blue Solder-Wire Guide Arch at rear (+Y)
-            color(ST_SCI_BLUE)
+            st_color(ST_SCI_BLUE)
                 translate([0, station_d * 0.5 - 7.0, base_h - 0.2])
                     linear_extrude(height = 8.0, convexity = 6)
                         st_rounded_rect_2d(station_w - 20.0, 10.0, 3.5);
 
             // 4. LCARS Gold Compliant Wire-Pinch Fingers on top of guide arch
-            color(ST_LCARS_GOLD)
+            st_color(ST_LCARS_GOLD)
                 for (wx = [-24.0, -8.0, 8.0, 24.0])
                     translate([wx, station_d * 0.5 - 7.0, base_h + 7.6])
                         linear_extrude(height = 2.0)
