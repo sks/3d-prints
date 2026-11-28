@@ -115,15 +115,34 @@ Always verify functional cavities against these sourced real-world dimensions (e
 
 ---
 
-## 7. Mandatory Verification & Auto-Fix Workflow
+## 7. Strict 1-Color-Per-`.3MF` File, Non-Grazing Cutters & All-`.3MF` `.ZIP` Bundles
+
+- **Anti-Pattern (2 Colors in 1 `.3MF` File / Bogus Prime Tower in Bambu Studio)**:
+  - In OpenSCAD, whenever an uncolored negative cutter inside `difference()` intersects or grazes a colored `st_color(...)` solid (e.g., vertical pen-silo bores at `r_inner = 8.9 mm` grazing a top gold emitter crown with `r1 = 9.0 mm`), OpenSCAD's 3MF exporter writes OpenSCAD's default negative-CSG green (`#9DCB51`) or default positive yellow (`#F9D72C`) as a second `<base>` material in `<basematerials id="1">` and attaches `p1="1"`, `p1="2"` per-triangle attributes.
+  - When imported into Bambu Studio, the single-color `.3mf` file shows up with **2 filament colors** and spawns an unwanted multi-color **Prime Tower**.
+- **Anti-Pattern (Importing a Single Elevated Color Layer Alone)**:
+  - If a user downloads only one elevated color layer (e.g., `_lcars_gold.3mf` whose lowest geometry starts at `z = 5.6 mm` on top of the base plinth and `z = 47.4 mm` at the top crown) instead of importing all color `.3mf` files together, Bambu Studio drops the `z = 5.6 mm` part to `Z = 0` and leaves the `z = 47.4 mm` crown floating in mid-air.
+- **Required Pattern**:
+  1. **Keep Negative Cutters Clear of Adjacent Color Caps**: On rotary pop-up turrets (`st07_universal_translator_pen_dock.scad`), keep the top emitter crown outer radius (`r1 = 8.6 mm`) strictly smaller than the inner edge of the vertical through-bore pen silos (`r_pen - pen_bore_d/2 = 8.9 mm`) so through-bore cutters never graze the crown color layer.
+  2. **Normalize Every `.3MF` File to Strictly 1 Color (`normalize_single_color_3mf`)**:
+     - Run `normalize_single_color_3mf(threemf_path, color_name, color_hex, object_name)` (in `scripts/scad_utils.py`, wired automatically into `scripts/render_scad.py`, `scripts/build_pages.py`, and `scripts/audit_and_fix_mechanisms.py --fix`).
+     - Every `.3mf` file must pass `inspect_3mf_colors(p)` with **`len(bases) == 1`** in `<basematerials id="1">`, zero per-triangle `p1`/`p2`/`p3`/`pid` overrides, and a descriptive `<object name="...">` (`<stem> - <Color Label> (<#HEX>)`).
+  3. **Bundle All `.3MF` Files + Tailored `README.md` Instructions into One `.ZIP` (`build_3mf_zip_bundle`)**:
+     - Provide a 1-click `<stem>_all_3mf.zip` download containing:
+       - **Root folder**: `README.md` (with color-to-`.3mf` & AMS slot table, 4-slot single-AMS consolidation mapping, Bambu Studio *"Load these files as a single object with multiple parts?" → Yes* instructions, DFM specs, and post-print assembly steps) + all per-color `.3mf` files (`<stem>_<color_slug>.3mf`).
+       - **`single_color/<stem>.3mf`**: Full monolithic 1-color `.3mf` file isolated in a subfolder so selecting all `.3mf` files in the root folder for multi-color AMS import never includes duplicate overlapping geometry.
+
+---
+
+## 8. Mandatory Verification & Auto-Fix Workflow
 
 Run the automated mechanical auto-fixer and usability auditor on every modified or newly created gadget or room-decor model:
 
 ```bash
-# 1. Run mechanical assembly & shared-library audit (with --fix to auto-repair regressions)
+# 1. Run mechanical assembly, shared-library & 1-color-per-3MF audit (with --fix to auto-repair regressions)
 python3 scripts/audit_and_fix_mechanisms.py --fix
 
-# 2. Run deep mechanical usability, per-part sprue-snip, keyhole-lip & magnet-septum audit
+# 2. Run deep mechanical usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
 python3 scripts/audit_gadget_usability.py
 
 # 3. Run static SCAD code & mechanism linter + unit test suite

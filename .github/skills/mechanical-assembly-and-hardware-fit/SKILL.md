@@ -91,15 +91,26 @@ Always follow the **8 Mechanical Engineering Laws** below and run the bundled **
 
 ---
 
-## 8. Mandatory Automated Audit & Auto-Fix Workflow
+## 8. Single-Color `.3MF` Purity, Helical Pop-Up Cam Turrets & All-`.3MF` `.ZIP` Bundles
+
+- **Failure Mode (2 Colors Inside 1 `.3MF` File / Unwanted Prime Tower)**:
+  - OpenSCAD's 3MF exporter writes OpenSCAD's default negative-CSG green (`#9DCB51`) and positive yellow (`#F9D72C`) into `<basematerials id="1">` whenever an uncolored cutter inside `difference()` intersects a colored `st_color(...)` solid. In Bambu Studio, this makes a single-color `.3mf` file import as a 2-color print and spawns a Prime Tower.
+- **Required Pattern**:
+  1. **Non-Grazing Through-Bores on Pop-Up Cam Turrets (`st07`)**: Keep any top emitter crown outer base radius (`r1 = 8.6 mm`) smaller than the inner edge of the vertical through-bore pen silos (`r_pen - pen_bore_d/2 = 8.9 mm`) so silo cutters never nick the crown color layer, and pair Part A's stationary helical cam ramp (`st07_helical_cam_track`) with Part B's `45°`-vaulted underside cam-clearance chamber (`cam_clear_h = pop_up_lift + 2.0`).
+  2. **Strict 1-Color-Per-`.3MF` Normalization (`normalize_single_color_3mf` & `inspect_3mf_colors`)**: Every `.3mf` file exported by `render_scad.py` or packaged by `build_pages.py` (and audited/repaired by `audit_and_fix_mechanisms.py --fix`) must contain **strictly 1 `<base>` color** in `<basematerials id="1">` with zero per-triangle `p1`/`p2`/`p3`/`pid` attributes and a descriptive `<object name="...">`.
+  3. **One-Click All-`.3MF` + Markdown Guide `.ZIP` Bundle (`build_3mf_zip_bundle`)**: Package all single-color `.3mf` layer files in the root of `<stem>_all_3mf.zip`, place the monolithic 1-color `.3mf` inside `single_color/<stem>.3mf` (so selecting all root `.3mf` files never creates overlapping duplicate meshes), and include `README.md` with the AMS filament slot table and Bambu Studio *"Load these files as a single object with multiple parts?" → Yes* instructions.
+
+---
+
+## 9. Mandatory Automated Audit & Auto-Fix Workflow
 
 Run the bundled mechanical audit and auto-fix script whenever creating, modifying, or reviewing `.scad` libraries, gadgets, or engineering room decor models:
 
 ```bash
-# 1. Audit shared libraries + all 85 functional & room-decor models (add --fix to auto-repair regressions)
+# 1. Audit shared libraries, models & .3MF single-color purity (add --fix to auto-repair regressions)
 python3 scripts/audit_and_fix_mechanisms.py --fix
 
-# 2. Run the full usability, per-part sprue-snip, keyhole-lip & magnet-septum audit
+# 2. Run the full usability, per-part sprue-snip, keyhole-lip, magnet-septum & 3MF color audit
 python3 scripts/audit_gadget_usability.py
 
 # 3. Run the unit test suite & full DFM validator

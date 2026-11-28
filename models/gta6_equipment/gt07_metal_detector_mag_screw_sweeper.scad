@@ -1,0 +1,147 @@
+// ============================================================================
+// GT07: "Island Dreams" Metal Detector Magnetic Screw Sweeper & Signal Tray
+// ============================================================================
+// GTA 6 Equipment #7 (Chapter 1: Island Dreams / Work for Kenton — yellow/black
+// underwater search wand whose indicator light turns from Red to Green over
+// shipwreck treasure). Packed with 7x underside 8x3 mm neodymium magnet pockets
+// so you can sweep your workbench or floor to pick up dropped M2/M3 screws and
+// hex bits, plus 6 top sorting basins and an 18-tooth rotary Red->Green
+// signal-lock shutter bezel.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Metal Detector Sweeper Parameters] */
+// Search-coil disc outer diameter in mm
+coil_d = 104.0; // [82:2:142]
+// Search-coil tray height in mm
+coil_h = 13.0; // [10:1:20]
+// Number of rotary signal-bezel click detents
+click_stops = 18; // [12:2:24]
+
+module gt07_metal_detector_mag_screw_sweeper() {
+    base_h = 6.2;
+    coil_r = coil_d * 0.5;
+    dial_r = 21.0;
+    rotor_cx = coil_r + dial_r + 12.0;
+
+    union() {
+        // PART A: 7-Magnet Search-Coil Screw Sweeper Base, 6 Hex Hardware Basins & 18-Tooth Signal Hub
+        difference() {
+            union() {
+                // 1. Matte Charcoal Submersible Search-Coil Chassis & Angled Wand-Handle Grip Stub
+                st_color(ST_HULL_DARK) {
+                    cylinder(h = base_h, r = coil_r, $fn = 72);
+                    // Upper search-coil outer rim & 6 radial hardware-sorting divider spokes
+                    up(base_h - 0.2)
+                        linear_extrude(height = coil_h - base_h + 0.2, convexity = 8)
+                            union() {
+                                difference() {
+                                    circle(r = coil_r, $fn = 72);
+                                    circle(r = coil_r - 5.0, $fn = 64);
+                                }
+                                circle(r = 23.0, $fn = 56);
+                                zrot_copies(n = 6)
+                                    translate([33.0, 0])
+                                        st_rounded_rect_2d(24.0, 4.5, 1.5);
+                            }
+
+                    // Ergonomic Rear Wand-Shaft Grip Handle Lug at -X (lets you hold & sweep the disc!)
+                    translate([-coil_r - 8.0, 0, 0])
+                        linear_extrude(height = coil_h, convexity = 6)
+                            st_rounded_rect_2d(24.0, 22.0, 6.0);
+                }
+
+                // 2. Alternating Red (Scanning) & Green (Treasure Locked!) Signal Indicator Sectors
+                for (i = [0 : 5])
+                    st_color((i % 2 == 0) ? ST_BORG_GREEN : ST_CMD_RED)
+                        rotate([0, 0, i * 60])
+                            translate([15.5, 0, coil_h - 0.2])
+                                linear_extrude(height = 1.0)
+                                    st_rounded_rect_2d(7.5, 7.5, 2.0);
+
+                // 3. Kenton "Island Dreams" Yellow-Gold Search-Coil Ring, 18-Tooth Ratchet & Split-Fork Axle
+                st_color(ST_LCARS_GOLD) {
+                    up(coil_h - 0.2)
+                        linear_extrude(height = 1.8, convexity = 8)
+                            difference() {
+                                circle(r = coil_r - 0.8, $fn = 72);
+                                circle(r = coil_r - 4.5, $fn = 64);
+                            }
+
+                    up(coil_h - 0.2)
+                        linear_extrude(height = 3.0, convexity = 8)
+                            st_ratchet_wheel_2d(9.5, click_stops, 0.85);
+
+                    st_rotary_axle_post(coil_h, 4.8, 7.2, 6.0, flange_h = 0.0);
+                }
+            }
+
+            // 7x Underside 8x3 mm Neodymium Magnet Pockets (1 Center + 6 Radial -> z = 0..5.08 mm under z >= 6.2 mm solid floor!)
+            st_mag_pocket_bottom(8.28, 3.2);
+            for (a = [30 : 60 : 330])
+                rotate([0, 0, a])
+                    translate([34.0, 0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 18-Tooth Signal-Lock Shutter Wheel (rotates 3 aperture windows over Red/Green sectors!)
+        translate([rotor_cx, 0, 0]) {
+            difference() {
+                union() {
+                    st_color(ST_HULL_DARK) {
+                        cylinder(h = 5.2, r = dial_r, $fn = 64);
+                        up(5.0)
+                            cylinder(h = 2.6, r1 = 12.0, r2 = 8.5, $fn = 48);
+                    }
+
+                    // Gold Shipwreck Treasure Compass Ring & Knurled Grip Lugs
+                    st_color(ST_LCARS_GOLD)
+                        up(5.0)
+                            linear_extrude(height = 1.8, convexity = 8)
+                                union() {
+                                    difference() {
+                                        circle(r = dial_r - 1.0, $fn = 64);
+                                        circle(r = dial_r - 3.6, $fn = 56);
+                                    }
+                                    for (a = [0 : 60 : 300])
+                                        rotate([0, 0, a])
+                                            translate([dial_r - 2.2, 0])
+                                                circle(d = 3.6, $fn = 16);
+                                }
+                }
+
+                // 3 Signal-View Aperture Windows at r = 15.5 mm (reveals either All-Red or All-Green as you click!)
+                for (a = [0, 120, 240])
+                    rotate([0, 0, a])
+                        translate([15.5, 0, -0.5])
+                            cylinder(h = 9.0, d = 6.8, $fn = 24);
+
+                // Underside 45-deg ratchet socket + 3 compliant flexure relief slits
+                st_rotary_ratchet_socket(
+                    r_pitch = 9.5,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.9,
+                    axle_r = 4.8,
+                    axle_clear = 0.25,
+                    total_h = 7.6
+                );
+            }
+
+            // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
+            st_color(ST_BORG_GREEN)
+                st_rotary_ratchet_nubs(
+                    r_pitch = 9.5,
+                    tooth_h = 0.85,
+                    h_nub = 2.8,
+                    nub_r = 0.85
+                );
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([coil_r - 1.5, 0], [rotor_cx - dial_r + 1.5, 0], 2.4, 1.0);
+    }
+}
+
+gt07_metal_detector_mag_screw_sweeper();

@@ -1,0 +1,156 @@
+// ============================================================================
+// GT08: Moses Garage "Slim Jim" 0-70 mm Vernier Caliper, Cable Hook & Lock Slider
+// ============================================================================
+// GTA 6 Equipment #8 (Chapter 2: Moses / Take A Vehicle to Moses — spring-steel
+// car lockout strip used with the right-stick pink sweet-spot bar to pop locked
+// vehicles silently). Combines a 0-70 mm Vernier caliper, M2-M6 screw gauge,
+// 2-8 mm corner fillet gauge, and a notched Slim Jim under-desk cable hook
+// with a captive clicky slider that snaps into the "Sweet-Spot Unlock Zone."
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Slim Jim Caliper Parameters] */
+// Overall Slim Jim beam length in mm
+gauge_length = 132.0; // [104:2:176]
+// Main caliper beam width in mm
+gauge_width = 42.0; // [32:2:60]
+// Base beam thickness in mm
+gauge_h = 5.2; // [4.6:0.2:8.0]
+
+module gt08_fillet_beam_2d(w, h) {
+    hull() {
+        translate([-w * 0.5 + 2.0, -h * 0.5 + 2.0]) circle(r = 2.0, $fn = 24);
+        translate([ w * 0.5 - 4.0, -h * 0.5 + 4.0]) circle(r = 4.0, $fn = 28);
+        translate([ w * 0.5 - 6.0,  h * 0.5 - 6.0]) circle(r = 6.0, $fn = 32);
+        translate([-w * 0.5 + 8.0,  h * 0.5 - 8.0]) circle(r = 8.0, $fn = 36);
+    }
+}
+
+module gt08_slim_jim_caliper_cable_slider() {
+    slider_y = gauge_width * 0.5 + 26.0;
+    x_zero = -34.0;
+
+    union() {
+        // PART A: Slim Jim Spring-Steel Beam, Notched Cable-Pulling Hook, M2-M6 Gauge & Sweet-Spot Bar
+        difference() {
+            union() {
+                // 1. Brushed Silver Slim Jim Lockout Blade, 2/4/6/8 mm Fillet Corners & Fixed Caliper Jaw
+                st_color(ST_STAR_SILVER)
+                    linear_extrude(height = gauge_h, convexity = 8)
+                        union() {
+                            gt08_fillet_beam_2d(gauge_length, gauge_width);
+                            // Fixed left caliper jaw at x = -50.0 (right measuring face at x = -42.0)
+                            translate([-50.0, gauge_width * 0.5 + 6.0])
+                                st_rounded_rect_2d(16.0, 16.0, 2.5);
+                        }
+
+                // 2. Matte Charcoal 5 mm & 10 mm Ruler Scale Ticks (0..70 mm aligned to x_zero = -34.0)
+                st_color(ST_HULL_DARK)
+                    for (mm = [0 : 5 : 70])
+                        translate([x_zero + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
+                            linear_extrude(height = 1.2)
+                                square([1.2, (mm % 10 == 0) ? 7.5 : 4.5], center = true);
+
+                // 3. Highlighted "Pink/Crimson Unlock Sweet-Spot Zone" (45..65 mm) + 5 mm Clicky Ratchet Teeth
+                st_color(ST_CMD_RED) {
+                    for (mm = [0 : 5 : 70])
+                        translate([x_zero + mm, 3.8, 0])
+                            cylinder(h = gauge_h, r = 0.85, $fn = 16);
+
+                    // Raised Sweet-Spot Unlock Target Bar (recreating the GTA 6 Slim Jim lock-bar minigame!)
+                    translate([x_zero + 55.0, -4.8, gauge_h - 0.2])
+                        linear_extrude(height = 1.2)
+                            st_rounded_rect_2d(22.0, 3.2, 1.2);
+                }
+            }
+
+            // Central Captive T-Slot Guide Track for the Sliding Lock-Pull Cursor (with 45-deg vaulted undercut!)
+            translate([1.0, 0, -0.5])
+                linear_extrude(height = gauge_h + 2.0)
+                    st_lcars_pill_2d(89.0, 7.6);
+            hull() {
+                translate([1.0, 0, -0.2])
+                    linear_extrude(height = 1.4)
+                        st_lcars_pill_2d(89.0, 9.8);
+                translate([1.0, 0, 2.3])
+                    linear_extrude(height = 0.1)
+                        st_lcars_pill_2d(89.0, 7.6);
+            }
+
+            // Iconic Slim Jim Car-Door Lockout Hook & Under-Desk Cable Catch Notch at +X Tip
+            translate([gauge_length * 0.5 - 11.0, -gauge_width * 0.5 + 6.0, -0.5])
+                linear_extrude(height = gauge_h + 2.0)
+                    polygon([
+                        [-6.0, -8.0],
+                        [ 6.0, -8.0],
+                        [ 2.0,  6.5],
+                        [-7.5,  6.5]
+                    ]);
+
+            // Precision Metric Screw Sizing Bores (M2, M2.5, M3, M4, M5, M6)
+            for (idx = [0 : 5]) {
+                diams = [2.2, 2.7, 3.2, 4.2, 5.2, 6.2];
+                xs = [-46.0, -32.0, -18.0, -2.0, 16.0, 34.0];
+                translate([xs[idx], -12.0, -0.5])
+                    cylinder(h = gauge_h + 2.0, r = st_poly_r(diams[idx] * 0.5, 28), $fn = 28);
+            }
+
+            // 2x Underside 6x2 mm Magnet Pockets (z = 0..3.63 mm under z = 5.2 mm solid beam -> >= 1.5 mm septum!)
+            for (mx = [-50.0, 48.0])
+                translate([mx, 9.0, 0])
+                    st_mag_pocket_bottom(6.28, 2.2);
+        }
+
+        // PART B: Straddle-Bridge Captive "Lock-Bar" Sliding Vernier Cursor with Compliant Snap Tenon
+        translate([16.0, slider_y, 0]) {
+            st_color(ST_CMD_RED) {
+                linear_extrude(height = 2.2, convexity = 8)
+                    st_rounded_rect_2d(16.0, 38.0, 3.0);
+
+                up(2.0) {
+                    linear_extrude(height = gauge_h, convexity = 8)
+                        union() {
+                            translate([0, 14.5])
+                                st_rounded_rect_2d(16.0, 10.6, 2.0);
+                            translate([0, -12.6])
+                                difference() {
+                                    st_rounded_rect_2d(15.6, 7.0, 2.0);
+                                    st_lcars_pill_2d(10.0, 2.8);
+                                }
+                            translate([0, -9.0])
+                                circle(r = 0.8, $fn = 16);
+                        }
+                    // Upper 45-deg snap-retention barbs on split runner tenon
+                    translate([0, -12.6, gauge_h - 1.4])
+                        difference() {
+                            hull() {
+                                linear_extrude(height = 0.1)
+                                    st_rounded_rect_2d(12.0, 7.0, 1.8);
+                                up(0.7)
+                                    linear_extrude(height = 0.3)
+                                        st_rounded_rect_2d(12.0, 8.6, 1.8);
+                                up(1.4)
+                                    linear_extrude(height = 0.1)
+                                        st_rounded_rect_2d(12.0, 6.8, 1.8);
+                            }
+                            translate([0, 0, -0.5])
+                                linear_extrude(height = 3.0)
+                                    st_lcars_pill_2d(10.2, 2.8);
+                        }
+                }
+            }
+
+            st_color(ST_LCARS_GOLD)
+                translate([0, 2.0, 2.0])
+                    linear_extrude(height = 1.6)
+                        st_delta_2d(10.0, 12.0, 0.5);
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([16.0, gauge_width * 0.5 - 1.5], [16.0, slider_y - 18.0], 2.2, 1.0);
+    }
+}
+
+gt08_slim_jim_caliper_cable_slider();

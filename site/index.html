@@ -7,11 +7,11 @@
     <meta
       name="description"
       id="metaDescription"
-      content="Explore 88+ free parametric OpenSCAD (.scad) 3D models optimized for Bambu Lab FDM 3D printers: interactive 3D ambigram &amp; planetary kinetic sign generators, Star Trek LCARS everyday gadgets, and WLED room decor with print-ready .STL and multi-color .3MF downloads."
+      content="Explore 104+ free parametric OpenSCAD (.scad) 3D models optimized for Bambu Lab FDM 3D printers: interactive 3D ambigram &amp; planetary kinetic sign generators, GTA 6 equipment &amp; heist household gadgets, Star Trek LCARS everyday gadgets, and WLED room decor with print-ready .STL and multi-color .3MF downloads."
     />
     <meta
       name="keywords"
-      content="OpenSCAD, 3D printing, Bambu Lab, parametric 3D models, free STL download, multi-color 3MF, BOSL2, 3D ambigram generator, planetary kinetic sign, Star Trek 3D prints, LCARS, WLED room decor, Raspberry Pi server rack, Cherry MX macro pad"
+      content="OpenSCAD, 3D printing, Bambu Lab, parametric 3D models, free STL download, multi-color 3MF, BOSL2, 3D ambigram generator, planetary kinetic sign, GTA 6 3D prints, GTA 6 equipment gadgets, Star Trek 3D prints, LCARS, WLED room decor, Raspberry Pi server rack, Cherry MX macro pad"
     />
     <meta name="author" content="3D Prints Studio" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -37,7 +37,7 @@
     <meta
       property="og:description"
       id="ogDescription"
-      content="Interactive Three.js 3D CAD viewer, custom 3D ambigram &amp; planetary kinetic sign generators, and 88+ print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs for Bambu Lab printers."
+      content="Interactive Three.js 3D CAD viewer, custom 3D ambigram &amp; planetary kinetic sign generators, and 104+ print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs for Bambu Lab printers."
     />
     <meta property="og:url" id="ogUrl" content="https://productionnotes.dev/3d-print-lessons/" />
     <meta
@@ -61,7 +61,7 @@
     <meta
       name="twitter:description"
       id="twitterDescription"
-      content="Interactive 3D CAD viewer, custom 3D ambigram &amp; planetary kinetic sign generators, and 88+ print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs."
+      content="Interactive 3D CAD viewer, custom 3D ambigram &amp; planetary kinetic sign generators, and 104+ print-ready OpenSCAD (.scad), .STL, and multi-color .3MF designs."
     />
     <meta
       name="twitter:image"
@@ -148,12 +148,13 @@
             type="search"
             id="modelSearch"
             class="search-input"
-            placeholder="Search 88 .scad models or parts…"
+            placeholder="Search 104 .scad models or parts…"
             autocomplete="off"
           />
           <div class="category-filter-bar" id="categoryFilterBar" role="tablist" aria-label="Filter models by collection">
             <button class="cat-chip active" data-cat="all" type="button">All</button>
             <button class="cat-chip" data-cat="featured" type="button">Featured</button>
+            <button class="cat-chip" data-cat="gta6" type="button">GTA 6</button>
             <button class="cat-chip" data-cat="decor" type="button">Room Decor</button>
             <button class="cat-chip" data-cat="gadgets" type="button">Gadgets</button>
           </div>
@@ -506,6 +507,20 @@
               <h3>OpenSCAD Customizer Parameters</h3>
               <div id="customizerPanel" class="customizer-panel"></div>
             </div>
+          </div>
+
+          <div class="card code-card" id="printGuideCard">
+            <div class="code-card-header">
+              <div>
+                <h3>Bambu Studio .3MF Print Pack &amp; Markdown Assembly Guide (<code>README.md</code>)</h3>
+                <span class="muted-small">Bundled inside the All-.3MF ZIP archive · Every .3MF file contains strictly 1 filament color</span>
+              </div>
+              <div class="code-actions">
+                <a id="downloadZipGuideBtn" class="btn btn-primary hidden" download>📦 Download All .3MF + Guide (.ZIP)</a>
+                <button id="copyGuideBtn" class="btn btn-secondary" type="button">Copy Guide .MD</button>
+              </div>
+            </div>
+            <pre class="scad-pre"><code id="printGuideBlock"></code></pre>
           </div>
 
           <div class="card code-card">

@@ -57,6 +57,10 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
 
 - **Silk PLA (Gold / Silver)**: Slow outer wall speed to `50-60 mm/s` for consistent metallic gloss; enable **Arachne** wall generator and **Variable Layer Height** near curved sphere poles.
 - **Supports**: Prefer `Tree (auto)` with **On build plate only** enabled whenever internal cavities use self-supporting `45 deg` vaults.
+- **Strict 1-Color-Per-`.3MF` Rule & All-`.3MF` `.ZIP` Bundles (`normalize_single_color_3mf` & `build_3mf_zip_bundle`)**:
+  - OpenSCAD's raw `.3mf` exporter leaks `#9DCB51` (negative CSG cutter green) and `#F9D72C` (default yellow) into `<basematerials>` whenever an uncolored cutter inside `difference()` intersects a colored body, causing Bambu Studio to see 2 colors and add an unwanted Prime Tower.
+  - Always normalize every `.3mf` file with `normalize_single_color_3mf()` (`scripts/scad_utils.py`) and verify with `inspect_3mf_colors()` that **`len(basematerials) == 1`** with zero per-triangle `p1` overrides and a descriptive `<object name="...">`.
+  - Package all per-color `.3mf` files in the root of `<stem>_all_3mf.zip` (with the full monolithic 1-color `.3mf` in `single_color/<stem>.3mf`) alongside a tailored `README.md` (`generate_3mf_guide_markdown()`) explaining how to drag all root `.3mf` files into Bambu Studio and click **"Yes"** on *"Load these files as a single object with multiple parts?"*.
 
 ## 5. Functional Mechanism, Magnet-Septum & Usability Rules
 

@@ -1,0 +1,156 @@
+// ============================================================================
+// GT03: Heist Duffel Bag EDC Dump Tray, Card Vault & Zipper-Track Clicker
+// ============================================================================
+// GTA 6 Equipment #3 (Chapter 1: Lab Fees / Collect Brian's Rent — automatically
+// equipped whenever picking up stolen cash, gold, or contraband). Sculpted
+// open-top heist duffel valet tray for keys, AirPods, rings, and coins with an
+// ISO credit/ID card bay and a captive 45-deg dovetail "Zipper-Pull" ASMR
+// slider that clicks across 7 serrated zipper-tooth detents.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Heist Duffel Tray Parameters] */
+// Overall duffel bag tray length in mm
+bag_length = 128.0; // [104:2:168]
+// Overall duffel bag tray depth in mm
+bag_depth = 78.0; // [62:2:106]
+// Tray rim height in mm
+bag_h = 22.0; // [16:2:34]
+// ISO 7810 ID-1 credit/keycard slot width in mm (55.2 mm standard)
+card_inner_w = 55.2; // [54.5:0.2:56.5]
+// ISO 7810 ID-1 credit/keycard slot length in mm (86.8 mm standard)
+card_inner_l = 86.8; // [86.0:0.2:88.5]
+
+module gt03_duffel_bag_loot_valet_bank() {
+    base_h = 6.2;
+    rail_y = bag_depth * 0.5 - 9.0;
+    rail_h = 3.0;
+    shutter_y = bag_depth * 0.5 + 22.0;
+    zip_xs = [-36.0, -24.0, -12.0, 0.0, 12.0, 24.0, 36.0];
+
+    union() {
+        // PART A: Sculpted Canvas Heist Duffel Valet Tray, Marked-Cash Relief Bricks & Captive Zipper Track
+        difference() {
+            union() {
+                // 1. Matte Charcoal Sculpted Canvas Duffel Bag Body & Twin Carry Handles
+                st_color(ST_HULL_DARK) {
+                    hull() {
+                        linear_extrude(height = base_h)
+                            st_rounded_rect_2d(bag_length - 6.0, bag_depth - 6.0, 14.0);
+                        up(bag_h - 4.0)
+                            linear_extrude(height = 4.0)
+                                st_rounded_rect_2d(bag_length, bag_depth, 16.0);
+                    }
+
+                    // Sculpted Front & Rear Canvas Carry-Handle Loops & End D-Ring Tabs
+                    for (sy = [-1, 1])
+                        translate([0, sy * (bag_depth * 0.5 + 2.2), 0])
+                            linear_extrude(height = 11.0, convexity = 6)
+                                difference() {
+                                    st_rounded_rect_2d(46.0, 8.0, 3.5);
+                                    st_rounded_rect_2d(32.0, 3.6, 1.5);
+                                }
+                    for (sx = [-1, 1])
+                        translate([sx * (bag_length * 0.5 + 2.5), 0, 0])
+                            linear_extrude(height = 8.5, convexity = 6)
+                                st_rounded_rect_2d(9.0, 24.0, 3.5);
+                }
+
+                // 2. Fleeca Emerald "Marked Cash Bricks" Relief Stack on Tray Floor (z = base_h..base_h+1.6)
+                st_color(ST_BORG_GREEN)
+                    for (bx = [-26.0, 0.0, 26.0])
+                        translate([bx, -8.0, base_h - 0.2])
+                            linear_extrude(height = 1.6, convexity = 6)
+                                st_rounded_rect_2d(22.0, 32.0, 2.5);
+
+                // 3. Leonida Gold Currency Wrapper Bands & Captive 45-Deg Dovetail Zipper Track Rails
+                st_color(ST_LCARS_GOLD) {
+                    for (bx = [-26.0, 0.0, 26.0])
+                        translate([bx, -8.0, base_h + 1.2])
+                            linear_extrude(height = 0.8)
+                                st_rounded_rect_2d(22.4, 7.0, 1.2);
+
+                    // Upper & Lower 45-Deg Overhanging Captive Zipper Guide Rails along +Y Rim Deck
+                    for (sy = [-1, 1])
+                        translate([0, rail_y + sy * 6.8, bag_h - 0.2])
+                            hull() {
+                                linear_extrude(height = 0.4)
+                                    st_lcars_pill_2d(96.0, 4.4);
+                                translate([0, -sy * 0.85, rail_h])
+                                    linear_extrude(height = 0.3)
+                                        st_lcars_pill_2d(96.0, 6.1);
+                            }
+                }
+            }
+
+            // Main EDC Valet Basin & ISO Credit/Keycard Well (floor at z = base_h = 6.2 mm -> >= 1.1 mm magnet septum!)
+            translate([0, -9.0, base_h])
+                hull() {
+                    linear_extrude(height = 0.5)
+                        st_rounded_rect_2d(max(card_inner_l, bag_length - 26.0), max(card_inner_w - 14.0, 38.0), 8.0);
+                    up(bag_h - base_h + 1.0)
+                        linear_extrude(height = 0.5)
+                            st_rounded_rect_2d(max(card_inner_l + 6.0, bag_length - 18.0), 44.0, 10.0);
+                }
+
+            // Upright Rear ISO Credit Card / Hotel Keycard Stand Slot (86.8 x 4.5 mm at y = +15.5, z >= base_h)
+            translate([0, 15.5, base_h])
+                linear_extrude(height = bag_h + 4.0)
+                    st_rounded_rect_2d(card_inner_l, 4.2, 1.5);
+
+            // 7 Tactile Zipper-Tooth Detent Notches along the Captive Dovetail Zipper Track
+            for (zx = zip_xs)
+                for (sy = [-1, 1])
+                    translate([zx, rail_y + sy * 4.5, bag_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.25, $fn = 16);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm tray floor!)
+            for (mx = [-34.0, 34.0])
+                translate([mx, -8.0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Captive 45-Deg Dovetail "Zipper-Pull" ASMR Slider with Compliant Leaf-Spring Relief Slots
+        translate([0, shutter_y, 0]) {
+            st_color(ST_STAR_SILVER)
+                difference() {
+                    union() {
+                        // 45-deg beveled dovetail slider body
+                        hull() {
+                            linear_extrude(height = 0.4)
+                                st_rounded_rect_2d(22.0, 10.6, 3.0);
+                            up(2.4)
+                                linear_extrude(height = 0.4)
+                                    st_rounded_rect_2d(22.0, 8.6, 3.0);
+                        }
+                        // Compliant zipper-click bumps on top & bottom edges
+                        for (sy = [-1, 1])
+                            translate([0, sy * 4.8, 0])
+                                cylinder(h = 2.6, r = 1.15, $fn = 16);
+                    }
+                    // Flexure relief slots behind detent bumps so the zipper slider clicks briskly!
+                    for (sy = [-1, 1])
+                        translate([0, sy * 2.5, -0.5])
+                            linear_extrude(height = 4.0)
+                                st_lcars_pill_2d(13.0, 1.3);
+                }
+
+            // Sculpted Heist Zipper-Pull Finger Tab on Top
+            st_color(ST_LCARS_GOLD)
+                up(2.6)
+                    linear_extrude(height = 2.4, convexity = 6)
+                        difference() {
+                            st_rounded_rect_2d(16.0, 7.6, 2.5);
+                            translate([3.5, 0])
+                                circle(d = 3.6, $fn = 20);
+                        }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([20.0, bag_depth * 0.5 - 1.5], [0, shutter_y - 4.8], 2.2, 1.0);
+    }
+}
+
+gt03_duffel_bag_loot_valet_bank();

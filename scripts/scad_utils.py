@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import ast
 import atexit
 import collections
+import html
 import math
 import os
 import platform
@@ -15,9 +17,11 @@ import struct
 import subprocess
 import tempfile
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 DEFAULT_CONTAINER_IMAGE = os.environ.get("OPENSCAD_IMAGE", "openscad/openscad:dev")
 
@@ -351,6 +355,188 @@ def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
     return colors
 
 
+# Canonical sourced real-world everyday item & hardware specifications:
+# param_name -> (min_mm, max_mm, nominal_mm, description)
+SOURCED_HARDWARE_SPECS: dict[str, tuple[float, float, float, str]] = {
+    "magsafe_puck_d": (56.0, 57.5, 56.4, "Apple MagSafe charger puck (56.0 mm nominal OD)"),
+    "card_inner_w": (54.5, 56.5, 55.2, "ISO/IEC 7810 ID-1 credit card width (53.98 mm + clearance)"),
+    "card_inner_l": (86.0, 88.5, 86.8, "ISO/IEC 7810 ID-1 credit card length (85.60 mm + clearance)"),
+    "airtag_d": (32.0, 32.8, 32.35, "Apple AirTag diameter (31.9 mm nominal + snap clearance)"),
+    "hex_bit_af": (6.45, 6.80, 6.60, "1/4-inch (6.35 mm) hex screwdriver bit socket across-flats"),
+    "aa_bore_d": (14.5, 15.3, 14.8, "AA battery diameter (14.2-14.5 mm nominal + clearance)"),
+    "aaa_bore_d": (10.7, 11.4, 11.0, "AAA battery diameter (10.5 mm nominal + clearance)"),
+    "pad_inner_span": (77.0, 80.5, 78.0, "3x3-inch (76.2 x 76.2 mm) Post-it sticky note pad"),
+    "card_bay_w": (92.0, 96.5, 94.0, "3.5x2-inch (88.9 x 50.8 mm) business/playing card width"),
+    "tape_core_d": (24.8, 25.6, 25.2, "Standard 1-inch (25.4 mm) Scotch/Washi tape core ID"),
+    "vial_bore_d": (16.2, 17.2, 16.5, "Standard 16.0 mm lip-balm / pocket mist tube"),
+    "gauge_tube_d": (18.0, 26.0, 20.0, "Archimedes buoyancy float sight-tube bore (>=18 mm for PLA float)"),
+    "pen_bore_d": (11.0, 15.0, 12.6, "Standard pen / marker / hobby-knife silo bore"),
+    "stylus_d": (9.2, 11.0, 9.8, "Apple Pencil / tablet stylus cradle diameter (8.9 mm nominal)"),
+    "thumb_bore_d": (21.0, 25.0, 22.5, "Ergonomic adult thumb ring bore"),
+    "key_pitch": (18.8, 19.3, 19.05, "Standard Cherry MX 1u keyswitch center-to-center pitch (19.05 mm / 0.75 in)"),
+    "hole_pitch": (104.5, 105.5, 105.0, "Standard 120 mm PC/server fan M4 screw hole spacing (105.0 mm)"),
+    "decora_w": (33.1, 34.4, 33.6, "NEMA Decora rocker switch aperture width (33.3 mm + clearance)"),
+    "decora_h": (66.4, 67.8, 67.0, "NEMA Decora rocker switch aperture height (66.7 mm + clearance)"),
+    "screw_pitch_y": (96.3, 97.3, 96.8, "NEMA Decora wall-plate 6-32 screw spacing (3.812 in = 96.82 mm)"),
+    "slot_w": (13.0, 17.5, 15.0, "M.2 2280 NVMe external SSD enclosure thickness bay (13-17 mm)"),
+}
+
+# Forward-looking regex pattern fallback for descriptive parameter names in new collections
+SOURCED_HARDWARE_PATTERNS: list[tuple[re.Pattern[str], tuple[float, float, float, str]]] = [
+    (re.compile(r"(?:^|_)magsafe(?:_puck)?_d$"), SOURCED_HARDWARE_SPECS["magsafe_puck_d"]),
+    (re.compile(r"(?:^|_)airtag_d$"), SOURCED_HARDWARE_SPECS["airtag_d"]),
+    (re.compile(r"(?:^|_)hex_bit_af$"), SOURCED_HARDWARE_SPECS["hex_bit_af"]),
+    (re.compile(r"(?:^|_)aa_bore_d$"), SOURCED_HARDWARE_SPECS["aa_bore_d"]),
+    (re.compile(r"(?:^|_)aaa_bore_d$"), SOURCED_HARDWARE_SPECS["aaa_bore_d"]),
+    (re.compile(r"(?:^|_)tape_core_d$"), SOURCED_HARDWARE_SPECS["tape_core_d"]),
+    (re.compile(r"(?:^|_)pen_bore_d$"), SOURCED_HARDWARE_SPECS["pen_bore_d"]),
+    (re.compile(r"(?:^|_)key_pitch$"), SOURCED_HARDWARE_SPECS["key_pitch"]),
+    (re.compile(r"(?:^|_)decora_w$"), SOURCED_HARDWARE_SPECS["decora_w"]),
+    (re.compile(r"(?:^|_)decora_h$"), SOURCED_HARDWARE_SPECS["decora_h"]),
+]
+
+
+def match_sourced_hardware_spec(param_name: str) -> tuple[float, float, float, str] | None:
+    """Return (min_mm, max_mm, nominal_mm, description) if param_name matches a sourced hardware spec."""
+    exact = SOURCED_HARDWARE_SPECS.get(param_name)
+    if exact is not None:
+        return exact
+    low = param_name.lower()
+    for pat, spec in SOURCED_HARDWARE_PATTERNS:
+        if pat.search(low):
+            return spec
+    return None
+
+
+def parse_scad_call_args(args_str: str) -> tuple[list[str], dict[str, str]]:
+    """Parse an OpenSCAD argument string into (positional_args, keyword_args) respecting nested brackets."""
+    tokens: list[str] = []
+    cur: list[str] = []
+    depth = 0
+    in_str = False
+    for ch in args_str:
+        if ch == '"':
+            in_str = not in_str
+            cur.append(ch)
+        elif not in_str and ch in "([":
+            depth += 1
+            cur.append(ch)
+        elif not in_str and ch in ")]":
+            depth = max(0, depth - 1)
+            cur.append(ch)
+        elif not in_str and depth == 0 and ch == ",":
+            tok = "".join(cur).strip()
+            if tok:
+                tokens.append(tok)
+            cur.clear()
+        else:
+            cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        tokens.append(tail)
+
+    pos_args: list[str] = []
+    kw_args: dict[str, str] = {}
+    kw_re = re.compile(r"^([A-Za-z_$][A-Za-z0-9_]*)\s*=\s*(.+)$", re.DOTALL)
+    for tok in tokens:
+        m = kw_re.match(tok)
+        if m:
+            kw_args[m.group(1)] = m.group(2).strip()
+        else:
+            pos_args.append(tok)
+    return pos_args, kw_args
+
+
+def eval_scad_numeric_expr(expr: str, scope: Mapping[str, float] | None = None) -> float | None:
+    """Safely evaluate an OpenSCAD numeric expression (numbers, variables, arithmetic, min/max/trig) via AST."""
+    s = expr.strip()
+    if not s or '"' in s or "[" in s or "?" in s:
+        return None
+    env = dict(scope or {})
+    env.setdefault("PI", math.pi)
+    env.setdefault("eps", 0.02)
+
+    safe_funcs = {
+        "min": min,
+        "max": max,
+        "abs": abs,
+        "round": round,
+        "floor": math.floor,
+        "ceil": math.ceil,
+        "sqrt": math.sqrt,
+        "sin": lambda d: math.sin(math.radians(d)),
+        "cos": lambda d: math.cos(math.radians(d)),
+        "tan": lambda d: math.tan(math.radians(d)),
+    }
+
+    def _eval_node(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _eval_node(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.Name):
+            if node.id in env:
+                return float(env[node.id])
+            raise ValueError(f"Unknown variable: {node.id}")
+        if isinstance(node, ast.UnaryOp):
+            v = _eval_node(node.operand)
+            if isinstance(node.op, ast.USub):
+                return -v
+            if isinstance(node.op, ast.UAdd):
+                return v
+            raise ValueError("Unsupported unary op")
+        if isinstance(node, ast.BinOp):
+            left = _eval_node(node.left)
+            right = _eval_node(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+            if isinstance(node.op, ast.Mod):
+                return left % right
+            if isinstance(node.op, ast.Pow):
+                return left**right
+            raise ValueError("Unsupported binary op")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in safe_funcs:
+            args = [_eval_node(a) for a in node.args]
+            return float(safe_funcs[node.func.id](*args))
+        raise ValueError("Unsupported AST node")
+
+    try:
+        tree = ast.parse(s, mode="eval")
+        return float(_eval_node(tree))
+    except Exception:
+        return None
+
+
+def build_scad_numeric_scope(text: str) -> dict[str, float]:
+    """Resolve file- and module-level numeric variable assignments in dependency order."""
+    assign_re = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);", re.MULTILINE)
+    raw_assigns: list[tuple[str, str]] = []
+    for m in assign_re.finditer(text):
+        var_name = m.group(1)
+        rhs = m.group(2).split("//", 1)[0].strip()
+        raw_assigns.append((var_name, rhs))
+
+    scope: dict[str, float] = {"PI": math.pi, "eps": 0.02}
+    for _ in range(4):
+        progressed = False
+        for name, rhs in raw_assigns:
+            if name in scope:
+                continue
+            val = eval_scad_numeric_expr(rhs, scope)
+            if val is not None:
+                scope[name] = val
+                progressed = True
+        if not progressed:
+            break
+    return scope
+
+
 _STD_TESSELLATION_INCLUDES = (
     "fdm_std.scad",
     "startrek_lcars.scad",
@@ -517,15 +703,14 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                 "add detent nubs outside difference() after subtracting the socket so they are not erased"
             )
 
-    # 5. Elevated shelf pivot posts (base_z >= 3.0 mm) must set flange_h = 0 so mating doors/lids seat flush
+    # 5. Elevated shelf pivot posts (base_z >= 3.0 mm) must set flange_h (5th positional arg or flange_h = ...) so mating parts seat flush
+    numeric_scope = build_scad_numeric_scope(text)
     for m_post in re.finditer(r"\bst_rotary_axle_post\s*\(\s*([^)]+)\)", active_code):
         args_str = m_post.group(1)
-        first_arg = args_str.split(",")[0].strip()
-        try:
-            base_z_val = float(first_arg)
-        except ValueError:
-            base_z_val = 0.0
-        if base_z_val >= 3.0 and "flange_h" not in args_str:
+        pos_args, kw_args = parse_scad_call_args(args_str)
+        has_explicit_flange = len(pos_args) >= 5 or "flange_h" in kw_args
+        base_z_val = eval_scad_numeric_expr(pos_args[0], numeric_scope) if pos_args else 0.0
+        if base_z_val is not None and base_z_val >= 3.0 and not has_explicit_flange:
             issues.append(
                 f"st_rotary_axle_post(base_z={base_z_val}, ...) on elevated shelf is missing 'flange_h = 0', "
                 "which adds a raised bottom flange that prevents the mating part from seating flush"
@@ -1195,3 +1380,470 @@ def export_and_validate_scad(
         supports_hint=supports_hint,
         metrics=metrics,
     )
+
+
+BAMBU_FILAMENT_SUGGESTIONS: dict[str, str] = {
+    "hull_dark": "Bambu Matte Charcoal PLA (11101)",
+    "slate_frame": "Bambu Matte Ash Grey PLA (11102)",
+    "expanse_slate": "Bambu Matte Ash Grey PLA (11102)",
+    "hull_grey": "Bambu Basic Blue Grey PLA (10602)",
+    "star_silver": "Bambu Silk Silver PLA (13109)",
+    "silver_wings": "Bambu Silk Silver PLA (13109)",
+    "ivory_white": "Bambu Matte Ivory White PLA (11100)",
+    "diffuser_white": "Bambu Basic Jade White PLA (10100)",
+    "lcars_gold": "Bambu Silk Gold PLA (13401)",
+    "sun_gold": "Bambu Silk Gold PLA (13401)",
+    "metallic_gold": "Bambu Silk Gold PLA (13401)",
+    "antique_gold": "Bambu Bronze / Gold Silk PLA (13401)",
+    "lcars_amber": "Bambu Basic Orange PLA (10300)",
+    "bajor_copper": "Bambu Silk Copper PLA (13801)",
+    "cmd_red": "Bambu Matte Scarlet Red PLA (11200)",
+    "n7_crimson": "Bambu Matte Crimson Red PLA (11200)",
+    "planet_crimson": "Bambu Matte Scarlet Red PLA (11200)",
+    "sci_blue": "Bambu Basic Marine Blue PLA (10601)",
+    "carrier_teal": "Bambu Basic Turquoise / Cyan PLA (10603)",
+    "tron_cyan": "Bambu Basic Cyan PLA (10603)",
+    "warp_cyan": "Bambu Translucent / Basic Cyan PLA (10603)",
+    "lcars_violet": "Bambu Basic Purple PLA (10700)",
+    "borg_green": "Bambu Basic Bambu Green PLA (10501)",
+    "nostromo_olive": "Bambu Matte Dark Green PLA (11501)",
+}
+
+
+def _normalize_rgba_hex(color_hex: str) -> str:
+    h = color_hex.strip().lstrip("#").upper()
+    if len(h) == 6:
+        return f"#{h}FF"
+    if len(h) == 8:
+        return f"#{h[:6]}FF"
+    return "#1E293BFF"
+
+
+def normalize_single_color_3mf(
+    threemf_path: Path,
+    color_name: str = "Primary Filament",
+    color_hex: str = "#1E293B",
+    object_name: str | None = None,
+) -> bool:
+    """Ensure a .3mf archive contains strictly 1 color in <basematerials> and 0 per-triangle overrides.
+
+    OpenSCAD's 3MF exporter writes extra <base> materials (such as #9DCB51 for negative CSG
+    cutters inside difference() or #F9D72C for default positive faces) and attaches per-triangle
+    p1="..." attributes. In Bambu Studio, those extra materials cause a single-color .3mf file
+    to import as a 2- or 3-color print with an unwanted Prime Tower. This normalizer strips all
+    per-triangle material overrides and sets a single <base> material on the object.
+    """
+    if not threemf_path.exists() or threemf_path.stat().st_size == 0:
+        return False
+
+    rgba_hex = _normalize_rgba_hex(color_hex)
+    esc_color_name = html.escape(color_name, quote=True)
+    eff_obj_name = object_name or f"{threemf_path.stem} ({color_name} {color_hex.upper()})"
+    esc_obj_name = html.escape(eff_obj_name, quote=True)
+
+    try:
+        entries: list[tuple[str, bytes]] = []
+        with zipfile.ZipFile(threemf_path, "r") as zin:
+            for info in zin.infolist():
+                entries.append((info.filename, zin.read(info.filename)))
+    except Exception:
+        return False
+
+    modified = False
+    new_entries: list[tuple[str, bytes]] = []
+    single_basematerials = (
+        '<basematerials id="1">\n'
+        f'\t\t\t<base name="{esc_color_name}" displaycolor="{rgba_hex}"/>\n'
+        "\t\t</basematerials>"
+    )
+
+    for fname, raw_bytes in entries:
+        if fname == "3D/3dmodel.model":
+            xml_text = raw_bytes.decode("utf-8", errors="replace")
+            if "<basematerials" in xml_text:
+                xml_text = re.sub(
+                    r"<basematerials\b[^>]*>.*?</basematerials>",
+                    lambda _: single_basematerials,
+                    xml_text,
+                    flags=re.DOTALL,
+                )
+            else:
+                xml_text = xml_text.replace("<resources>", f"<resources>\n\t\t{single_basematerials}", 1)
+
+            def _fix_object_tag(m: re.Match[str]) -> str:
+                tag = m.group(0)
+                if 'name="' in tag:
+                    tag = re.sub(r'name="[^"]*"', f'name="{esc_obj_name}"', tag, count=1)
+                else:
+                    tag = tag.replace("<object ", f'<object name="{esc_obj_name}" ', 1)
+                if 'pid="' in tag:
+                    tag = re.sub(r'pid="[^"]*"', 'pid="1"', tag, count=1)
+                else:
+                    tag = tag[:-1] + ' pid="1">'
+                if 'pindex="' in tag:
+                    tag = re.sub(r'pindex="[^"]*"', 'pindex="0"', tag, count=1)
+                else:
+                    tag = tag[:-1] + ' pindex="0">'
+                return tag
+
+            xml_text = re.sub(r'<object\b[^>]*type="model"[^>]*>', _fix_object_tag, xml_text)
+            xml_text = re.sub(r'(\s+(?:pid|p1|p2|p3)="[^"]*")+(\s*/?>)', r"\2", xml_text)
+            new_entries.append((fname, xml_text.encode("utf-8")))
+            modified = True
+        else:
+            new_entries.append((fname, raw_bytes))
+
+    if not modified:
+        return False
+
+    tmp_path = threemf_path.with_suffix(".3mf.tmp")
+    with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+        for fname, data in new_entries:
+            zout.writestr(fname, data)
+    tmp_path.replace(threemf_path)
+    return True
+
+
+def inspect_3mf_colors(threemf_path: Path) -> list[tuple[str, str]]:
+    """Return [(base_name, displaycolor)] from a .3mf file and raise ValueError if multi-color overrides exist."""
+    with zipfile.ZipFile(threemf_path, "r") as zin:
+        root = ET.fromstring(zin.read("3D/3dmodel.model"))
+    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+    bases: list[tuple[str, str]] = []
+    for bm in root.findall(".//m:basematerials", ns):
+        for b in bm:
+            bases.append((b.attrib.get("name", ""), b.attrib.get("displaycolor", "")))
+    extra_p1 = {
+        t.attrib.get("p1")
+        for t in root.findall(".//m:triangle", ns)
+        if t.attrib.get("p1") not in (None, "0")
+    }
+    if extra_p1:
+        raise ValueError(f"{threemf_path.name} still contains per-triangle material indices: {sorted(extra_p1)}")
+    return bases
+
+
+def generate_3mf_guide_markdown(
+    scad_path: Path | None,
+    model_id: str,
+    title: str,
+    description: str,
+    variant_id: str,
+    variant_label: str,
+    single_threemf_name: str | None,
+    single_threemf_kb: float | None,
+    color_files: Sequence[dict],
+    extra_part_files: Sequence[dict] = (),
+    metrics: dict | None = None,
+    validation: dict | None = None,
+    customizer_params: Sequence[dict] = (),
+) -> str:
+    """Generate a tailored Markdown Bambu Studio printing, AMS color mapping, and assembly guide."""
+    scad_text = scad_path.read_text(encoding="utf-8", errors="replace") if (scad_path and scad_path.exists()) else ""
+    rel_scad = scad_path.name if scad_path else f"{model_id}.scad"
+
+    m = metrics or {}
+    sx, sy, sz = m.get("size_mm") or [0.0, 0.0, 0.0]
+    min_z = (m.get("bbox_min") or [0.0, 0.0, 0.0])[2]
+    vol_cm3 = m.get("volume_cm3") or 0.0
+    est_grams = round(vol_cm3 * 1.24, 1)
+    bed_area = m.get("bed_area_mm2") or 0.0
+    tris = m.get("tris") or 0
+    shells = m.get("shells") or 1
+    watertight = "Yes (0 open edges)" if m.get("is_watertight", True) else "Check mesh"
+    supports_hint = (validation or {}).get("supports_hint") or "None needed (self-supporting <= 45° FDM geometry)"
+    fits_a1_mini = sx <= 180.0 and sy <= 180.0 and sz <= 180.0
+
+    lines: list[str] = [
+        f"# {title} — Bambu Studio `.3MF` Print Pack & Assembly Guide",
+        "",
+        f"> **Model ID**: `{model_id}` | **Target Variant**: `{variant_label}` (`{variant_id}`) | **OpenSCAD Source**: `{rel_scad}`",
+        "",
+    ]
+    if description:
+        lines.extend([description, ""])
+
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 1. Included `.3MF` Files (Strict 1-Color-Per-File Guarantee)",
+            "",
+            "Every `.3mf` file in this archive is normalized so that **`3D/3dmodel.model` contains strictly ONE `<base>` filament color** and zero per-triangle multi-material overrides. Importing any single `.3mf` file on its own will never create phantom filament slots or an unwanted Prime Tower.",
+            "",
+        ]
+    )
+
+    if color_files:
+        lines.extend(
+            [
+                "### Multi-Color AMS Layer Files (Root Folder of this `.ZIP`)",
+                "",
+                "All per-color `.3mf` files in the root folder share the exact same `Z = 0` assembly coordinate system. Dragging them together into Bambu Studio reconstructs the full multi-color model with zero manual alignment:",
+                "",
+                "| `.3MF` File Name | Color Layer | Hex Code | Suggested Bambu Lab Filament | AMS Slot | Size |",
+                "| :--- | :--- | :---: | :--- | :---: | :---: |",
+            ]
+        )
+        for idx, cf in enumerate(color_files, start=1):
+            slug = cf.get("slug", "")
+            c_label = cf.get("label", slug)
+            c_hex = (cf.get("hex") or "#1E293B").upper()
+            fname = cf.get("filename") or Path(cf.get("threemf") or cf.get("url") or f"{model_id}_{slug}.3mf").name
+            kb = cf.get("size_kb")
+            kb_str = f"{kb:.1f} KB" if kb else "—"
+            fil = BAMBU_FILAMENT_SUGGESTIONS.get(slug, f"{c_label} PLA")
+            slot_str = f"Slot {idx}" if idx <= 4 else f"Slot {((idx - 1) % 4) + 1} (or AMS 2 Slot {idx})"
+            lines.append(f"| `{fname}` | **{c_label}** | `{c_hex}` | {fil} | {slot_str} | {kb_str} |")
+        lines.append("")
+
+        if len(color_files) > 4:
+            lines.extend(
+                [
+                    "#### 4-Slot Single-AMS Consolidation Tip",
+                    "",
+                    f"This design defines **{len(color_files)} color accents**, which can all be printed simultaneously if you have a dual-AMS setup (up to 8 colors). For a **single 4-slot AMS**, assign the 4 main structural/accent colors to Slots 1–4 and merge the secondary utility layers in **Bambu Studio → Process → Objects** as follows:",
+                    "",
+                ]
+            )
+            for idx, cf in enumerate(color_files):
+                if idx >= 4:
+                    target_cf = color_files[0] if "grey" in cf.get("slug", "") else color_files[min(3, idx % 4)]
+                    lines.append(
+                        f"- Map **`{cf.get('filename', cf.get('label'))}`** (`{cf.get('label')}`) to the same AMS slot as **{target_cf.get('label')}** (`{target_cf.get('hex', '').upper()}`)."
+                    )
+            lines.append("")
+
+        if single_threemf_name:
+            kb_s = f" ({single_threemf_kb:.1f} KB)" if single_threemf_kb else ""
+            lines.extend(
+                [
+                    "### Single-Color Full Print File (`single_color/` Subfolder)",
+                    "",
+                    f"- **`single_color/{single_threemf_name}`**{kb_s}: Complete monolithic 1-color `.3mf` mesh for printing the entire gadget in a single filament (no AMS or Prime Tower required). Stored in `single_color/` so you can safely select all `.3mf` files in the root folder for multi-color AMS import without duplicate overlapping geometry.",
+                    "",
+                ]
+            )
+    elif single_threemf_name:
+        kb_s = f"{single_threemf_kb:.1f} KB" if single_threemf_kb else "—"
+        lines.extend(
+            [
+                "| `.3MF` File Name | Variant / Part | Color Count | Size |",
+                "| :--- | :--- | :---: | :---: |",
+                f"| `{single_threemf_name}` | **{variant_label}** | 1 Color (Single-Filament Ready) | {kb_s} |",
+            ]
+        )
+        for ep in extra_part_files:
+            lines.append(
+                f"| `{ep['filename']}` | **{ep['label']}** | 1 Color (Single-Filament Ready) | {ep.get('size_kb', 0.0):.1f} KB |"
+            )
+        lines.append("")
+
+    if color_files and extra_part_files:
+        lines.extend(
+            [
+                "### Additional Printable Part `.3MF` Files Included (`parts/` Subfolder)",
+                "",
+                "| `.3MF` File Path | Part / Variant | Color | Size |",
+                "| :--- | :--- | :--- | :---: |",
+            ]
+        )
+        for ep in extra_part_files:
+            lines.append(
+                f"| `{ep['arcname']}` | **{ep['label']}** | {ep.get('color_label', '1 Color')} | {ep.get('size_kb', 0.0):.1f} KB |"
+            )
+        lines.append("")
+
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 2. Step-by-Step Bambu Studio / OrcaSlicer Import Instructions",
+            "",
+        ]
+    )
+
+    if color_files:
+        lines.extend(
+            [
+                "### Option A: Multi-Color AMS Printing (Recommended)",
+                "",
+                "1. **Unzip Archive**: Extract this `.zip` file to a local folder.",
+                "2. **Create Project**: Open **Bambu Studio** and select your printer (Bambu Lab P1S / P1P / X1C / A1 / A1 Mini), **0.4 mm Nozzle**, **Textured PEI Plate**, and **0.20 mm Standard** profile.",
+                "3. **Drag All Root `.3MF` Files Together**: In Finder / File Explorer, select **all `.3mf` files in the root folder** (do **not** include the `single_color/` folder) and drag-and-drop them onto the Bambu Studio build plate in one go.",
+                "4. **Keep Shared Assembly Coordinates**: Bambu Studio will prompt:",
+                '   > *"These files appear to be a multi-part object. Load these files as a single object with multiple parts?"*',
+                "   Click **Yes**. This locks every color layer to its shared `Z = 0` coordinate frame so elevated accents stay attached to their parent body instead of dropping to the build plate.",
+                "5. **Assign AMS Filament Slots**: In the left sidebar, switch from *Global* to **Process → Objects**. Each sub-part is named with its color label and hex code (e.g., `Hull Charcoal (#1E293B)`, `LCARS Gold (#F59E0B)`). Click each part's filament number (`1`–`4`) to match your AMS slots.",
+                "6. **Recommended Slicer Settings**:",
+                "   - **Wall Generator**: `Arachne` (preserves crisp LCARS details, compliant pawls, and Starfleet Delta tips)",
+                "   - **Wall Loops**: `3` (`1.2 mm` perimeter wall thickness)",
+                "   - **Top / Bottom Shell Layers**: `4` (`0.8 mm`)",
+                "   - **Sparse Infill**: `15% Gyroid` (`20%` for load-bearing wall hooks or tool racks)",
+                f"   - **Supports**: `{supports_hint}`",
+                "7. Click **Slice Plate** and verify the layer preview before printing.",
+                "",
+                "### Option B: Single-Color Printing (No AMS Required)",
+                "",
+                f"1. Open **`single_color/{single_threemf_name or (model_id + '.3mf')}`** in Bambu Studio.",
+                "2. Because the file contains strictly 1 material color, Bambu Studio imports it as a single-extruder print with **no Prime Tower**.",
+                "3. Slice using `0.20 mm Standard`, `Arachne` wall generator, `3` wall loops, and `15% Gyroid` infill.",
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "1. **Unzip Archive**: Extract this `.zip` file to a local folder.",
+                f"2. **Import into Bambu Studio**: Drag **`{single_threemf_name or (model_id + '.3mf')}`** (or the individual part `.3mf` files) onto the Bambu Studio build plate. Because every `.3mf` file contains strictly 1 filament color, no unwanted Prime Tower will be added.",
+                '3. **Multi-Part Prompt Note**: If you drag multiple separate physical part `.3mf` files onto the build plate together and Bambu Studio asks *"Load these files as a single object with multiple parts?"*, click **No** and press **Arrange (`A`)** so each physical part sits side-by-side on `Z = 0` without overlapping at the origin.',
+                "4. **Recommended Slicer Settings (`0.4 mm` Nozzle, Textured PEI Plate)**:",
+                "   - **Layer Height**: `0.20 mm Standard` (`0.16 mm Optimal` for curved spheres or fine gears)",
+                "   - **Wall Generator**: `Arachne`",
+                "   - **Wall Loops**: `3` (`1.2 mm`)",
+                "   - **Sparse Infill**: `15% Gyroid`",
+                f"   - **Supports**: `{supports_hint}`",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 3. Verified Mesh & DFM Printability Specifications",
+            "",
+            "| Specification | Verified Value |",
+            "| :--- | :--- |",
+            f"| **Overall Bounding Box (`X × Y × Z`)** | `{sx:.1f} × {sy:.1f} × {sz:.1f} mm` |",
+            f"| **Build Plate Contact (`min_z`)** | `{min_z:+.2f} mm` (`1st-layer area: {bed_area:.0f} mm²`) |",
+            f"| **Mesh Volume & Est. PLA Filament** | `{vol_cm3:.2f} cm³` (`~{est_grams:.1f} g` at `1.24 g/cm³` PLA) |",
+            f"| **Mesh Topology** | `{watertight}` (`{shells}` connected shell{'s' if shells != 1 else ''}, `{tris:,}` triangles) |",
+            f"| **Supports Guidance** | `{supports_hint}` |",
+            f"| **Printer Bed Compatibility** | Bambu Lab P1S / P1P / X1C / A1 (`256×256×256 mm`){' · Also fits A1 Mini (`180×180×180 mm`)' if fits_a1_mini else ''} |",
+            "",
+            "---",
+            "",
+            "## 4. Post-Print Mechanical Assembly, Hardware & Operation Guide",
+            "",
+        ]
+    )
+
+    asm_steps: list[str] = []
+    if "st_breakaway_sprue(" in scad_text:
+        asm_steps.append(
+            "**Separate the First-Layer Breakaway Print Sprue**: Part A (stationary base/frame) and Part B (moving rotor/lid/shutter) are joined on `Z = 0` by a `1.0 mm`-thin necked breakaway sprue (`Starfleet Grey`) so both parts print in a single job. Use flush cutters (or flex gently back and forth) to snip the sprue and trim the tiny witness nub flush with the outer perimeter."
+        )
+
+    mag_8x3 = len(re.findall(r"st_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?8\.28", scad_text))
+    mag_6x2 = len(re.findall(r"st_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?6\.28", scad_text))
+    if "st_mag_pocket_bottom()" in scad_text:
+        mag_8x3 += 1
+    if mag_8x3 or mag_6x2:
+        mag_desc = []
+        if mag_8x3:
+            mag_desc.append("**`8 × 3 mm` disc magnets** (`8.28 mm` polyhole press-fit pockets)")
+        if mag_6x2:
+            mag_desc.append("**`6 × 2 mm` disc magnets** (`6.28 mm` polyhole press-fit pockets)")
+        asm_steps.append(
+            f"**Press-Fit Neodymium Magnets**: This model includes self-supporting 45°-vaulted pockets for {' and '.join(mag_desc)}. Press each neodymium magnet firmly flush into its pocket (add a tiny drop of CA superglue if your filament shrinks slightly). Verify N/S polarity alignment before seating mating magnetic parts."
+        )
+
+    if "st07_helical_cam_track(" in scad_text:
+        asm_steps.append(
+            "**Snap-Fit the Helical Pop-Up Pen Turret**: Align Part B (the 6-silo fluted translator spire) coaxially over Part A's tall central `36 mm` split-fork snap-axle post and press straight down until the retaining barb clicks into the upper bearing bore. Load up to 6 pens, styluses, or hobby knives (`<= 12 mm` OD) into the vertical through-bores. Their bottom tips rest directly on Part A's stationary helical cam track: as you click-rotate the turret, the pen entering the front **Starfleet Delta (`-Y`) selector tab** automatically rides up the cosine cam ramp and **pops up `+15 mm`** for effortless one-handed grabbing!"
+        )
+    elif "st_rotary_ratchet_socket(" in scad_text or "st_rotary_ratchet_nubs(" in scad_text:
+        asm_steps.append(
+            "**Snap-Fit Flush Rotary Lid / Bezel Assembly**: Align Part B's underside 45°-tapered ratchet socket over Part A's central ratchet wheel and split-fork snap-axle post. Press firmly until the split axle prongs flex inward and click into the top retaining bevel. Rotate the dial/lid 2–3 full turns to seat the 3 compliant inward detent nubs against the ratchet teeth."
+        )
+    elif "st_rotary_axle_post(" in scad_text:
+        asm_steps.append(
+            "**Snap-Fit Rotary Axle & Click-Pawl Assembly**: Place Part B (the rotating dial, spire, or wheel) over Part A's central split-fork snap-axle post (`st_rotary_axle_post`) and press down until the top barb snaps through the bore. Rotate through several detents to engage the tangential cantilever click-pawls (`st_click_pawl_2d`) against the ratchet ring."
+        )
+
+    if "st_dovetail_rail_pair(" in scad_text or "st_dovetail_shutter_plate(" in scad_text:
+        asm_steps.append(
+            "**Insert Captive 45° Dovetail Slider Shutter**: After snipping the breakaway sprue, align the 45°-beveled edges of the sliding shutter plate with the open end of the captive dovetail guide rails on the main frame. Slide the shutter inward until the leaf-spring detent bump (backed by its compliant relief slot) clicks into the first position."
+        )
+
+    if "er_keyhole_mount" in scad_text or "keyhole" in scad_text.lower():
+        asm_steps.append(
+            "**Keyhole Wall Mounting**: The rear face integrates support-free 45° T-slot keyhole hangers with an intact `Z = 0` retaining lip. Drive `#6` or `M3.5 / M4` pan-head wall screws leaving the screw head `~3.2 mm` proud of the drywall, drop the entry circular bore over the screw head, and slide downward into the captive narrow slot."
+        )
+
+    if "14.1" in scad_text and ("cherry" in scad_text.lower() or "switch" in scad_text.lower()):
+        asm_steps.append(
+            "**Cherry MX Mechanical Switch Installation**: Press standard `14 × 14 mm` Cherry MX-compatible mechanical switches straight down into the `14.1 × 14.1 mm` plate sockets until the top/bottom housing latches click. Press the printed sculpted keycaps onto the `+` stems."
+        )
+
+    if not asm_steps:
+        asm_steps.append(
+            "**Ready to Use Off the Build Plate**: Allow the Textured PEI build plate to cool below `35 °C` so the print releases cleanly without warping. No post-print supports or fasteners are required."
+        )
+
+    for idx, step_text in enumerate(asm_steps, start=1):
+        lines.append(f"{idx}. {step_text}")
+    lines.append("")
+
+    if customizer_params:
+        lines.extend(
+            [
+                "---",
+                "",
+                "## 5. OpenSCAD Customizer Parameters",
+                "",
+                f"To customize dimensions in OpenSCAD, open `{rel_scad}` and adjust any parameter below in the Customizer panel (or pass `-D 'param=value'` on the command line):",
+                "",
+                "| Parameter | Default | Range / Options | Description |",
+                "| :--- | :---: | :---: | :--- |",
+            ]
+        )
+        for p in customizer_params:
+            p_name = p.get("name", "")
+            p_def = p.get("default", "")
+            p_opt = p.get("options") or "—"
+            p_desc = p.get("description") or ""
+            lines.append(f"| `{p_name}` | `{p_def}` | `{p_opt}` | {p_desc} |")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def build_3mf_zip_bundle(
+    zip_out_path: Path,
+    guide_md_text: str,
+    single_threemf_path: Path | None,
+    color_threemf_entries: Sequence[dict],
+    extra_part_entries: Sequence[dict] = (),
+    guide_out_path: Path | None = None,
+) -> Path:
+    """Create a .zip archive containing README.md + all single-color .3mf files for 1-click download."""
+    zip_out_path.parent.mkdir(parents=True, exist_ok=True)
+    if guide_out_path:
+        guide_out_path.parent.mkdir(parents=True, exist_ok=True)
+        guide_out_path.write_text(guide_md_text, encoding="utf-8")
+
+    with zipfile.ZipFile(zip_out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("README.md", guide_md_text.encode("utf-8"))
+        if color_threemf_entries:
+            for c_entry in color_threemf_entries:
+                c_path = Path(c_entry["path"])
+                if c_path.exists():
+                    zf.write(c_path, arcname=c_path.name)
+            if single_threemf_path and single_threemf_path.exists():
+                zf.write(single_threemf_path, arcname=f"single_color/{single_threemf_path.name}")
+            for ep in extra_part_entries:
+                ep_path = Path(ep["path"])
+                if ep_path.exists():
+                    zf.write(ep_path, arcname=ep.get("arcname") or f"parts/{ep_path.name}")
+        else:
+            if single_threemf_path and single_threemf_path.exists():
+                zf.write(single_threemf_path, arcname=single_threemf_path.name)
+            for ep in extra_part_entries:
+                ep_path = Path(ep["path"])
+                if ep_path.exists():
+                    zf.write(ep_path, arcname=ep.get("arcname") or ep_path.name)
+
+    return zip_out_path
+

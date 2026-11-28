@@ -123,7 +123,7 @@ module st07_universal_translator_pen_dock() {
                     // Top LCARS Gold Translator Emitter Crown
                     st_color(ST_LCARS_GOLD)
                         up(47.4)
-                            cylinder(h = 6.0, r1 = 9.0, r2 = 6.2, $fn = 36);
+                            cylinder(h = 6.0, r1 = 8.6, r2 = 6.0, $fn = 36);
                 }
 
                 // Lower Annular Cam-Clearance Chamber (z = 0..cam_clear_h, r = 20.6 mm)

@@ -18,6 +18,7 @@ from scad_utils import (  # noqa: E402
     discover_printable_variants,
     discover_scad_colors,
     discover_scad_files,
+    normalize_single_color_3mf,
     parse_stl,
 )
 
@@ -263,6 +264,13 @@ def main(argv: list[str] | None = None) -> int:
                     entry["errors"].append(f"3MF export failed (rc={res.returncode}): {res.stderr.strip()[:240]}")
                     failures += 1
                 else:
+                    primary_c = model_colors[0] if model_colors else {"label": "Primary Filament", "hex": "#1e293b"}
+                    normalize_single_color_3mf(
+                        tmf_out,
+                        color_name=primary_c["label"],
+                        color_hex=primary_c["hex"],
+                        object_name=f"{stem} ({primary_c['label']})",
+                    )
                     entry["threemf"] = str(tmf_out.relative_to(out_root))
                     print(f"  [3MF] {entry['threemf']:<42} | {dt:>5.2f}s | {tmf_out.stat().st_size / 1024:>6.1f} KB")
 
@@ -281,6 +289,12 @@ def main(argv: list[str] | None = None) -> int:
                             c_res = runner.run(c_cmd, extra_mounts=[scad_path.parent, out_root])
                             dt_c = time.perf_counter() - t_c0
                             if c_res.returncode == 0 and c_tmf_out.exists() and c_tmf_out.stat().st_size > 0:
+                                normalize_single_color_3mf(
+                                    c_tmf_out,
+                                    color_name=c_info["label"],
+                                    color_hex=c_hex,
+                                    object_name=f"{stem} - {c_info['label']} ({c_hex.upper()})",
+                                )
                                 produced_colors.append((c_info, c_tmf_out, dt_c))
                             elif c_tmf_out.exists():
                                 c_tmf_out.unlink(missing_ok=True)
@@ -396,6 +410,13 @@ def main(argv: list[str] | None = None) -> int:
                 res = runner.run(asm_tmf_cmd, extra_mounts=[scad_path.parent, out_root])
                 dt = time.perf_counter() - t0
                 if res.returncode == 0 and asm_tmf_out.exists():
+                    primary_c = model_colors[0] if model_colors else {"label": "Primary Filament", "hex": "#1e293b"}
+                    normalize_single_color_3mf(
+                        asm_tmf_out,
+                        color_name=primary_c["label"],
+                        color_hex=primary_c["hex"],
+                        object_name=f"{model_name}_assembly ({primary_c['label']})",
+                    )
                     asm_entry["threemf"] = str(asm_tmf_out.relative_to(out_root))
                     print(
                         f"  [3MF] {asm_entry['threemf']:<42} | {dt:>5.2f}s | "
@@ -414,6 +435,12 @@ def main(argv: list[str] | None = None) -> int:
                             c_res = runner.run(c_cmd, extra_mounts=[scad_path.parent, out_root])
                             dt_c = time.perf_counter() - t_c0
                             if c_res.returncode == 0 and c_tmf_out.exists() and c_tmf_out.stat().st_size > 0:
+                                normalize_single_color_3mf(
+                                    c_tmf_out,
+                                    color_name=c_info["label"],
+                                    color_hex=c_hex,
+                                    object_name=f"{model_name}_assembly - {c_info['label']} ({c_hex.upper()})",
+                                )
                                 rel_c_tmf = str(c_tmf_out.relative_to(out_root))
                                 asm_entry["color_threemfs"].append(
                                     {
@@ -507,14 +534,27 @@ def main(argv: list[str] | None = None) -> int:
             manifest_items.append(asm_entry)
 
     manifest_path = report_dir / "render_manifest.json"
+    final_items = manifest_items
+    if args.paths and manifest_path.exists():
+        try:
+            existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            updated_models = {it["model"] for it in manifest_items}
+            preserved = [
+                it for it in existing_manifest.get("items", []) if it.get("model") not in updated_models
+            ]
+            if preserved:
+                final_items = [*preserved, *manifest_items]
+        except Exception:
+            final_items = manifest_items
+
     manifest_payload = {
         "openscad_version": runner.version_str,
         "used_container": args.use_container,
         "container_image": args.container_image if args.use_container else None,
         "angles": args.angles,
-        "total_targets": len(manifest_items),
-        "failures": failures,
-        "items": manifest_items,
+        "total_targets": len(final_items),
+        "failures": sum(1 for it in final_items if not it.get("ok", True)),
+        "items": final_items,
     }
     manifest_path.write_text(json.dumps(manifest_payload, indent=2) + "\n", encoding="utf-8")
 

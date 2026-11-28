@@ -19,12 +19,20 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 │   │   └── golden_snitch.scad          # Golden Snitch Keepsake Box (assembly, body, door, wing_left, wing_right)
 │   ├── kinetic_sign/
 │   │   └── kinetic_sign.scad           # Planetary Kinetic Two-Word Sign (turn gears 180° to transform word_1 into word_2)
+│   ├── gta6_equipment/
+│   │   ├── gt01..gt16_*.scad           # 16 GTA 6 Equipment & Heist Collectible Household Gadgets (decorative, ASMR & functional)
+│   │   └── README.md                   # Complete 16-gadget GTA 6 catalog, mechanisms & multi-color filament guide
 │   ├── startrek_gadgets/
 │   │   ├── st01..st50_*.scad           # 50 Star Trek-Inspired Functional Everyday Gadgets (rotary, clicky, magnetic & physical)
 │   │   └── README.md                   # Complete 50-gadget master catalog, mechanisms & multi-color filament guide
 │   ├── engineering_room_decor/
 │   │   ├── er01..er35_*.scad           # 35 Star Trek Main Engineering & Sci-Fi Room Decor Designs (WLED, homelab, battlestation)
 │   │   └── README.md                   # Complete 35-design room-zone catalog & per-color .3MF export guide
+│   ├── gta6_equipment/
+│   │   └── gt01..gt06_*.scad           # 6 GTA 6 Equipment & Heist Household Fidgets (binoculars, flashlight, duffel, headphones, pry bar, mask)
+│   ├── retro_90s_2000s_fidgets/
+│   │   ├── rf01..rf10_*.scad           # 10 Retro 90s & 2000s Video Game & Cartoon Toys / Fidgets (handheld, cyber-pet, battle top, raygun, duel deck)
+│   │   └── README.md                   # Complete 10-design retro toy & fidget catalog, ASMR mechanisms & DFM specs
 │   └── README.md                       # Conventions for adding new .scad projects
 ├── lib/
 │   ├── fdm_std.scad                    # Foundational Bambu Lab FDM constants ($slop, r_poly, ISO screws, heat-set inserts, bearings)
@@ -70,6 +78,7 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 
 | Project | File | Printable Parts / Modes | Highlights |
 | :--- | :--- | :--- | :--- |
+| **16 GTA 6 Equipment & Heist Collectible Household Gadgets** | [`models/gta6_equipment/gt01..gt16_*.scad`](./models/gta6_equipment/README.md) | 16 print-ready `.scad` models (`gt01`–`gt16`: all 12 GTA 6 Equipment items + 4 Progress Database Collectibles) + automatic per-color `.3MF` files | Kingfisher Binoculars eyeglass rest & dual pen silo with 12T focus wheel, Tactical Flashlight AA/AAA dispenser & WLED beacon, Heist Duffel EDC valet tray with captive 45° dovetail zipper-pull clicker, Vice Beats headphone hanger & 16T DJ jog dial, Heist Pry Bar PEI bed scraper & bottle opener, Ammu-Nation Heist Mask controller stand & 3-stop visor slider, "Island Dreams" 7-magnet screw sweeper with Red→Green signal bezel, Moses "Slim Jim" 0–70 mm Vernier caliper & Pink Sweet-Spot slider, Yasmani "Snap Gun" 1/4" hex driver & Cherry MX clicker, Port VC "Cut-Off Saw" 1" tape dispenser & 24T saw fidget, Randy's `key_cloner_v1.6.9` MagSafe/RFID/AirTag dock, Karim's Fleeca "Dye Pack Jammer" SD/USB/MX console, Vice Flamingo buoyancy planter, Collectible Card gravity dispenser, WAiNK +8 dB phone horn amp, and Stick Bomb cable/bit pod. |
 | **35 Star Trek Main Engineering & Sci-Fi Room Decor Designs** | [`models/engineering_room_decor/er01..er35_*.scad`](./models/engineering_room_decor/README.md) | 35 print-ready `.scad` models across 5 room zones (`er01`–`er35`) + automatic per-color `.3MF` files | Modular LCARS wall tiles, Starship MSD cutaway plaque, Jefferies Tube cable raceways & clicky junction hub, Warp Core & Borg Transwarp WLED towers, Dilithium rotary dimmer dome, EPS & Red Alert 0.8mm-diffuser LED sconces, Raspberry Pi 4/5 Daystrom server bay, 4-bay NVMe SSD cooler, Mac Mini computer-core pedestal, 6-key Cherry MX macro console, Prod Deploy safety flip-cover, Transporter 3-fader console, Normandy CIC phone HUD dock, Decora light-switch bezel, NFC smart-home tap pad, secret inspection vault, and Cochrane code-review trophy. |
 | **50 Star Trek Everyday Gadgets** | [`models/startrek_gadgets/st01..st50_*.scad`](./models/startrek_gadgets/README.md) | 50 print-ready `.scad` models across 5 Starfleet divisions (`st01`–`st50`) + automatic per-color `.3MF` files | Functional everyday life helpers (Combadge magnetic cable dock, Tricorder MagSafe stand, Subspace passive phone amp, PADD tablet dock, Isolinear SD/USB rack, Warp Core rotary bit tower, Borg magnetic screw tray, Red Alert Pomodoro dial, Stardate perpetual calendar, Helm Warp 1–9 clicky throttle, Earl Grey replicator coaster, DS9 spice carousel, Klingon Bat'leth bag clip, Romulan Warbird bottle opener, Enterprise saucer soap dish, Ferengi gravity coin sorter, Sickbay 7-day pill carousel, Exobiology buoyancy-gauge planter, Phoenix toothpaste ratchet, Kobayashi Maru gyro fidget, etc.). |
 | **Planetary Kinetic Two-Word Sign** | [`models/kinetic_sign/kinetic_sign.scad`](./models/kinetic_sign/kinetic_sign.scad) | `base_frame`, `gear_left`, `gear_right`, `sun_gear`, `planet_1to1`, `planet_3to2`, `letter_1`..`letter_4` (+ upright `assembly`) | Upright desk-standing open-frame A-stand + twin open 6-spoke 50T meshing gears + stepped 20T/24T planetary gear train that physically orbits and rotates free-standing 3D sculpted letters (no background discs!) by `0°`, `±90°`, or `180°` to transform any `word_1` (e.g. `OPEN`) into `word_2` (`CLOSED`). |

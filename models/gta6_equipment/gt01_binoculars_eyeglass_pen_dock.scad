@@ -1,0 +1,158 @@
+// ============================================================================
+// GT01: Kingfisher Binoculars Eyeglass Rest, Dual Pen Silo & Focus-Dial Clicker
+// ============================================================================
+// GTA 6 Equipment #1 (Chapter 1: Gone Fishing — scouting the Kingfishers camp
+// in Pelican Valley & studying 100/255 Leonida animals). Twin objective barrels
+// form dual desktop pen/marker/tool cups while the contoured central bridge
+// cradles everyday eyeglasses or sunglasses. Features a 12-tooth rotary clicky
+// center focus wheel connected via a first-layer breakaway print sprue.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Binocular Dock Parameters] */
+// Overall binocular dock width in mm
+dock_width = 112.0; // [84:2:150]
+// Overall binocular dock depth in mm
+dock_depth = 68.0; // [50:2:96]
+// Twin objective barrel height in mm
+barrel_h = 46.0; // [32:2:68]
+// Standard pen, marker & tool silo bore diameter in mm
+pen_bore_d = 13.5; // [11.0:0.5:15.0]
+
+module gt01_binoculars_eyeglass_pen_dock() {
+    base_h = 6.2;
+    barrel_r = 21.0;
+    barrel_dx = 31.0;
+    barrel_y = 6.0;
+    focus_pos = [0.0, 12.0];
+    rotor_pos = [dock_width * 0.5 + 18.0, 12.0];
+
+    union() {
+        // PART A: Twin-Barrel Binocular Chassis, Eyeglass Nose-Bridge Saddle & 12-Tooth Focus Ratchet
+        difference() {
+            union() {
+                // 1. Matte Charcoal Armored Binocular Base & Twin Objective Barrels
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        union() {
+                            st_rounded_rect_2d(dock_width, dock_depth, 12.0);
+                            for (sx = [-1, 1])
+                                translate([sx * barrel_dx, barrel_y])
+                                    circle(r = barrel_r + 2.5, $fn = 56);
+                        }
+
+                    // Left & Right Armored Objective Barrels with Side Grip Ribs
+                    for (sx = [-1, 1])
+                        translate([sx * barrel_dx, barrel_y, base_h - 0.2])
+                            linear_extrude(height = barrel_h - base_h + 0.2, convexity = 8)
+                                union() {
+                                    circle(r = barrel_r, $fn = 56);
+                                    for (a = [-40, 0, 40])
+                                        rotate([0, 0, sx > 0 ? a : 180 + a])
+                                            translate([barrel_r - 0.8, 0])
+                                                st_rounded_rect_2d(3.4, 5.2, 1.2);
+                                }
+
+                    // Central Hinged Binocular Bridge & Contoured Eyeglass Nose-Pad Cradle at Front (-Y)
+                    translate([0, -14.0, base_h - 0.2])
+                        linear_extrude(height = 14.0, convexity = 6)
+                            st_rounded_rect_2d(34.0, 16.0, 5.0);
+
+                    // Forward Eyeglass Temple Retaining Lip at y = -dock_depth*0.5 + 6.5
+                    translate([0, -dock_depth * 0.5 + 6.5, base_h - 0.2])
+                        linear_extrude(height = 8.5, convexity = 6)
+                            st_rounded_rect_2d(dock_width - 24.0, 7.0, 3.0);
+                }
+
+                // 2. Ocean Beach Cyan Objective Lens Bezels & Rangefinder Scale Bars
+                st_color(ST_WARP_CYAN) {
+                    for (sx = [-1, 1])
+                        translate([sx * barrel_dx, barrel_y, barrel_h - 0.2])
+                            linear_extrude(height = 2.4, convexity = 8)
+                                difference() {
+                                    circle(r = barrel_r, $fn = 56);
+                                    circle(r = barrel_r - 4.2, $fn = 48);
+                                }
+
+                    // Central 12-Tooth Internal Ratchet Focus Housing
+                    translate([focus_pos[0], focus_pos[1], base_h - 0.2])
+                        linear_extrude(height = 3.8, convexity = 8)
+                            st_internal_ratchet_2d(14.5, 10.8, 12, 1.0);
+                }
+
+                // 3. Leonida Gold Focus Axle Post & Mariana County Compass Telemetry Badges
+                st_color(ST_LCARS_GOLD) {
+                    translate([focus_pos[0], focus_pos[1], 0])
+                        st_rotary_axle_post(base_h, 4.4, 6.6, 6.2, flange_h = 1.4);
+
+                    for (sx = [-1, 1])
+                        translate([sx * 24.0, -dock_depth * 0.5 + 6.5, base_h + 8.1])
+                            linear_extrude(height = 1.4)
+                                st_lcars_pill_2d(14.0, 4.2);
+                }
+            }
+
+            // Dual Pen / Marker / Hobby-Knife Silos + Secondary Stylus Wells inside Each Barrel (z >= 6.2 mm solid floor!)
+            for (sx = [-1, 1]) {
+                translate([sx * barrel_dx - sx * 4.2, barrel_y + 2.5, base_h])
+                    cylinder(h = barrel_h + 6.0, d = pen_bore_d, $fn = 36);
+                translate([sx * barrel_dx + sx * 6.5, barrel_y - 4.5, base_h])
+                    cylinder(h = barrel_h + 6.0, d = pen_bore_d - 1.5, $fn = 32);
+            }
+
+            // Smooth U-Shaped Eyeglass Nose-Bridge Cradle Saddle at Front Center
+            translate([0, -14.0, base_h + 13.5])
+                rotate([90, 0, 0])
+                    cylinder(h = 20.0, d = 14.0, center = true, $fn = 36);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z >= 6.2 mm solid floor!)
+            for (mx = [-barrel_dx, barrel_dx])
+                translate([mx, barrel_y, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 12-Tooth Binocular Center Focus Wheel (printed on Z=0, snaps onto focus axle!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 7.4, $fn = 36);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(9.2, 1.5, 1.0, 1.0);
+                            }
+
+                    // Knurled Upper Focus Drum & Animal-Study Rangefinder Pointer
+                    st_color(ST_STAR_SILVER)
+                        up(3.0)
+                            linear_extrude(height = 3.6, convexity = 8)
+                                union() {
+                                    circle(r = 7.2, $fn = 36);
+                                    zrot_copies(n = 12)
+                                        translate([7.0, 0])
+                                            circle(d = 1.8, $fn = 12);
+                                }
+
+                    st_color(ST_CMD_RED)
+                        translate([0, 0, 6.4])
+                            linear_extrude(height = 1.4)
+                                st_delta_2d(7.5, 9.5, 0.5);
+                }
+
+                // Snap-fit axle bore with 45-deg flange counterbore
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.6, r1 = 6.5, r2 = 4.65, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 10.0, r = 4.65, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([dock_width * 0.5 - 1.5, focus_pos[1]], [rotor_pos[0] - 7.0, rotor_pos[1]], 2.2, 1.0);
+    }
+}
+
+gt01_binoculars_eyeglass_pen_dock();

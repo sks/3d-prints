@@ -14,13 +14,20 @@ from scad_utils import (  # noqa: E402
     OpenSCADRunner,
     Triangle,
     analyze_mesh,
+    build_3mf_zip_bundle,
+    build_scad_numeric_scope,
     discover_customizer_enums,
     discover_customizer_params,
     discover_printable_variants,
     discover_scad_colors,
     discover_scad_files,
+    eval_scad_numeric_expr,
     evaluate_dfm,
+    generate_3mf_guide_markdown,
+    inspect_3mf_colors,
     lint_scad_source,
+    match_sourced_hardware_spec,
+    normalize_single_color_3mf,
     parse_scad_header,
     parse_stl,
     resolve_bed_size,
@@ -33,6 +40,7 @@ from audit_gadget_usability import (  # noqa: E402
     audit_sourced_dimensions,
 )
 from audit_and_fix_mechanisms import (  # noqa: E402
+    audit_and_fix_3mf_artifacts,
     audit_and_fix_model_source,
     audit_and_fix_shared_libraries,
     verify_virtual_sprue_snip_per_part,
@@ -135,8 +143,10 @@ class MeshValidatorTests(unittest.TestCase):
         self.assertEqual(len(st_files), 50)
         er_files = [p for p in scad_files if p.parent.name == "engineering_room_decor"]
         self.assertEqual(len(er_files), 35)
+        gt_files = [p for p in scad_files if p.parent.name == "gta6_equipment"]
+        self.assertEqual(len(gt_files), 16)
 
-        for p in [*st_files, *er_files]:
+        for p in [*st_files, *er_files, *gt_files]:
             colors = discover_scad_colors(p)
             self.assertGreaterEqual(
                 len(colors),
@@ -377,9 +387,11 @@ class MeshValidatorTests(unittest.TestCase):
         repo_root = Path(__file__).resolve().parent.parent
         st_files = sorted((repo_root / "models" / "startrek_gadgets").glob("st*.scad"))
         er_files = sorted((repo_root / "models" / "engineering_room_decor").glob("er*.scad"))
+        gt_files = sorted((repo_root / "models" / "gta6_equipment").glob("gt*.scad"))
         self.assertEqual(len(st_files), 50)
         self.assertEqual(len(er_files), 35)
-        for p in [*st_files, *er_files]:
+        self.assertEqual(len(gt_files), 16)
+        for p in [*st_files, *er_files, *gt_files]:
             self.assertEqual(audit_sourced_dimensions(p), [], msg=f"Dimension issue in {p.name}")
             self.assertEqual(audit_mechanism_patterns(p), [], msg=f"Mechanism issue in {p.name}")
 
@@ -532,6 +544,555 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertFalse(kh_ok)
             self.assertGreater(kh_eroded, 1.0)
             self.assertIn("undercut at Z=0", kh_msg)
+
+    def test_single_color_3mf_normalization_and_zip_bundle_with_markdown_guide(self) -> None:
+        import zipfile
+
+        repo_root = Path(__file__).resolve().parent.parent
+        scad_path = repo_root / "models" / "startrek_gadgets" / "st07_universal_translator_pen_dock.scad"
+
+        raw_3mf_xml = """<?xml version="1.0" encoding="utf-8"?>
+<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" unit="millimeter" xml:lang="en-US" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06">
+\t<resources>
+\t\t<basematerials id="1">
+\t\t\t<base name="Default" displaycolor="#F9D72C00" />
+\t\t\t<base name="Color 1" displaycolor="#F59E0B00" />
+\t\t\t<base name="Color 2" displaycolor="#9DCB5100" />
+\t\t</basematerials>
+\t\t<object id="2" name="OpenSCAD Model" type="model" pid="1" pindex="0">
+\t\t\t<mesh>
+\t\t\t\t<vertices>
+\t\t\t\t\t<vertex x="0" y="0" z="0" />
+\t\t\t\t\t<vertex x="10" y="0" z="0" />
+\t\t\t\t\t<vertex x="0" y="10" z="0" />
+\t\t\t\t</vertices>
+\t\t\t\t<triangles>
+\t\t\t\t\t<triangle v1="0" v2="1" v3="2" pid="1" p1="1" />
+\t\t\t\t\t<triangle v1="0" v2="2" v3="1" pid="1" p1="2" />
+\t\t\t\t</triangles>
+\t\t\t</mesh>
+\t\t</object>
+\t</resources>
+\t<build>
+\t\t<item objectid="2" />
+\t</build>
+</model>"""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            gold_3mf = tmp_dir / "st07_universal_translator_pen_dock_lcars_gold.3mf"
+            hull_3mf = tmp_dir / "st07_universal_translator_pen_dock_hull_dark.3mf"
+            full_3mf = tmp_dir / "st07_universal_translator_pen_dock.3mf"
+
+            for p in (gold_3mf, hull_3mf, full_3mf):
+                with zipfile.ZipFile(p, "w") as zf:
+                    zf.writestr("3D/3dmodel.model", raw_3mf_xml)
+
+            with self.assertRaises(ValueError):
+                inspect_3mf_colors(gold_3mf)
+
+            self.assertTrue(
+                normalize_single_color_3mf(
+                    gold_3mf,
+                    color_name="LCARS Gold",
+                    color_hex="#f59e0b",
+                    object_name="st07_universal_translator_pen_dock - LCARS Gold (#F59E0B)",
+                )
+            )
+            self.assertTrue(
+                normalize_single_color_3mf(
+                    hull_3mf,
+                    color_name="Hull Charcoal",
+                    color_hex="#1e293b",
+                    object_name="st07_universal_translator_pen_dock - Hull Charcoal (#1E293B)",
+                )
+            )
+            self.assertTrue(
+                normalize_single_color_3mf(
+                    full_3mf,
+                    color_name="Hull Charcoal",
+                    color_hex="#1e293b",
+                    object_name="st07_universal_translator_pen_dock (Hull Charcoal)",
+                )
+            )
+
+            self.assertEqual(inspect_3mf_colors(gold_3mf), [("LCARS Gold", "#F59E0BFF")])
+            self.assertEqual(inspect_3mf_colors(hull_3mf), [("Hull Charcoal", "#1E293BFF")])
+            self.assertEqual(inspect_3mf_colors(full_3mf), [("Hull Charcoal", "#1E293BFF")])
+
+            title, desc = parse_scad_header(scad_path)
+            params = discover_customizer_params(scad_path)
+            color_entries = [
+                {
+                    "slug": "hull_dark",
+                    "label": "Hull Charcoal",
+                    "hex": "#1e293b",
+                    "filename": hull_3mf.name,
+                    "size_kb": 12.2,
+                    "path": hull_3mf,
+                },
+                {
+                    "slug": "lcars_gold",
+                    "label": "LCARS Gold",
+                    "hex": "#f59e0b",
+                    "filename": gold_3mf.name,
+                    "size_kb": 8.6,
+                    "path": gold_3mf,
+                },
+            ]
+            md_guide = generate_3mf_guide_markdown(
+                scad_path=scad_path,
+                model_id="st07_universal_translator_pen_dock",
+                title=title,
+                description=desc,
+                variant_id="default",
+                variant_label="Default",
+                single_threemf_name=full_3mf.name,
+                single_threemf_kb=63.7,
+                color_files=color_entries,
+                customizer_params=params,
+            )
+            self.assertIn("Strict 1-Color-Per-File Guarantee", md_guide)
+            self.assertIn("Load these files as a single object with multiple parts?", md_guide)
+            self.assertIn("Snap-Fit the Helical Pop-Up Pen Turret", md_guide)
+
+            zip_out = tmp_dir / "st07_universal_translator_pen_dock_all_3mf.zip"
+            guide_out = tmp_dir / "st07_universal_translator_pen_dock_3mf_guide.md"
+            build_3mf_zip_bundle(
+                zip_out_path=zip_out,
+                guide_md_text=md_guide,
+                single_threemf_path=full_3mf,
+                color_threemf_entries=color_entries,
+                guide_out_path=guide_out,
+            )
+            self.assertTrue(zip_out.exists())
+            self.assertTrue(guide_out.exists())
+            with zipfile.ZipFile(zip_out, "r") as zf:
+                names = set(zf.namelist())
+                self.assertIn("README.md", names)
+                self.assertIn(hull_3mf.name, names)
+                self.assertIn(gold_3mf.name, names)
+                self.assertIn(f"single_color/{full_3mf.name}", names)
+
+            # Verify audit_and_fix_3mf_artifacts catches and auto-fixes multi-color .3mf regressions
+            mock_repo = tmp_dir / "mock_repo"
+            mock_3mf_dir = mock_repo / "output" / "3mf" / "st07_universal_translator_pen_dock"
+            mock_3mf_dir.mkdir(parents=True)
+            bad_gold = mock_3mf_dir / "st07_universal_translator_pen_dock_lcars_gold.3mf"
+            with zipfile.ZipFile(bad_gold, "w") as zf:
+                zf.writestr("3D/3dmodel.model", raw_3mf_xml)
+
+            tmf_issues_before, _ = audit_and_fix_3mf_artifacts(mock_repo, apply_fix=False)
+            self.assertEqual(len(tmf_issues_before), 1)
+            self.assertIn("multiple colors", tmf_issues_before[0])
+
+            _, tmf_fixes = audit_and_fix_3mf_artifacts(mock_repo, apply_fix=True)
+            self.assertEqual(len(tmf_fixes), 1)
+            self.assertEqual(inspect_3mf_colors(bad_gold), [("LCARS Gold", "#F59E0BFF")])
+            tmf_issues_after, _ = audit_and_fix_3mf_artifacts(mock_repo, apply_fix=False)
+            self.assertEqual(tmf_issues_after, [])
+
+    def test_frontend_ddd_domains_are_composable_and_pure(self) -> None:
+        import shutil
+        import subprocess
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node not installed")
+
+        repo_root = Path(__file__).resolve().parent.parent
+        js_root = (repo_root / "site" / "js").as_posix()
+        script = f"""
+import assert from "node:assert/strict";
+import {{ createStore }} from "{js_root}/core/store.js";
+import {{
+  getModelCategory,
+  filterCatalogModels,
+  findAdjacentModel,
+  buildVariantDownloadSpecs,
+  buildDfmMetricBoxes,
+  extractOpticalShowcasePair,
+}} from "{js_root}/domains/catalog/catalog-domain.js";
+import {{
+  parseInitialHash,
+  buildRouteHash,
+  buildSeoMetadata,
+}} from "{js_root}/domains/catalog/url-seo-service.js";
+import {{
+  resolveMaterialKey,
+  computeClippingCutY,
+  computeCameraPose,
+}} from "{js_root}/domains/viewport/viewport-domain.js";
+import {{
+  normalizeAmbigramOptions,
+  opticalPresetsForCustomMode,
+}} from "{js_root}/domains/ambigram/ambigram-domain.js";
+import {{
+  normalizeKineticOptions,
+  evaluateKineticSweepCycle,
+}} from "{js_root}/domains/kinetic/kinetic-domain.js";
+
+// 1. Reactive Store & Event Bus
+const store = createStore({{ count: 1, activeTab: "viewer" }});
+let observed = 0;
+const unsub = store.subscribe((next) => {{ observed = next.count; }});
+store.setState({{ count: 2 }});
+assert.equal(observed, 2);
+unsub();
+
+// 2. Catalog Domain
+const models = [
+  {{ id: "ambigram", title: "3D Ambigram", source_path: "models/ambigram/ambigram.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "er01", title: "LCARS Wall Frame", source_path: "models/engineering_room_decor/er01.scad", variants: [{{ id: "default", label: "Default" }}] }},
+  {{ id: "st01", title: "Combadge Dock", source_path: "models/startrek_gadgets/st01.scad", variants: [{{ id: "default", label: "Default" }}] }},
+];
+assert.equal(getModelCategory(models[0]), "featured");
+assert.equal(getModelCategory(models[1]), "decor");
+assert.equal(getModelCategory(models[2]), "gadgets");
+assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 1);
+assert.equal(filterCatalogModels(models, {{ query: "combadge" }})[0].id, "st01");
+assert.equal(findAdjacentModel(models, "ambigram", -1).id, "st01");
+
+const dlSpecs = buildVariantDownloadSpecs(
+  {{ page_url: "models/st01.html", scad_url: "assets/scad/st01.scad" }},
+  {{
+    threemf_zip_url: "assets/3mf/st01.zip",
+    threemf_zip_size_kb: 42.5,
+    stl_url: "assets/stl/st01.stl",
+    color_threemfs: [{{ label: "LCARS Gold", hex: "#f59e0b", url: "assets/3mf/gold.3mf" }}],
+  }}
+);
+assert.equal(dlSpecs[0].kind, "page");
+assert.equal(dlSpecs[1].kind, "threemf_zip");
+assert.equal(dlSpecs.at(-1).kind, "threemf_color");
+
+const dfmBoxes = buildDfmMetricBoxes({{
+  metrics: {{ is_watertight: true, shells: 1, size_mm: [40, 50, 20], bbox_min: [0, 0, 0], bed_area_mm2: 800, volume_cm3: 12.3, tris: 240 }},
+}});
+assert.equal(dfmBoxes.length, 8);
+assert.equal(
+  extractOpticalShowcasePair([
+    {{ angle: "kinetic_state_0", label: "0 deg", url: "a.png" }},
+    {{ angle: "kinetic_state_180", label: "180 deg", url: "b.png" }},
+  ]).items.length,
+  2
+);
+
+// 3. URL & SEO Service
+const parsed = parseInitialHash("#model=kinetic_sign&variant=assembly&tab=source");
+assert.equal(parsed.model, "kinetic_sign");
+assert.equal(buildRouteHash({{ modelId: "ambigram", variantId: "default", tabId: "viewer" }}), "#model=ambigram&variant=default&tab=viewer");
+assert.ok(buildSeoMetadata(models[0], {{ id: "default", label: "Default" }}).title.includes("3D Ambigram"));
+
+// 4. Viewport Domain
+assert.equal(resolveMaterialKey("unknown"), "teal");
+assert.equal(resolveMaterialKey("gold"), "gold");
+assert.ok(computeClippingCutY(50, 100) > 50);
+const camPose = computeCameraPose({{ azimuth_deg: 0, elevation_deg: 88, orthographic: true }}, {{ sizeY: 40, maxDim: 100 }});
+assert.equal(camPose.orthographic, true);
+
+// 5. Ambigram & Kinetic Domains
+const ambOpts = normalizeAmbigramOptions({{ text1: "dream", text2: "magic", ambigramMode: "dual_view_3d" }});
+assert.equal(opticalPresetsForCustomMode(ambOpts).length, 2);
+const kinOpts = normalizeKineticOptions({{ word1: "open", word2: "closed", turnAngle: 250 }});
+assert.equal(kinOpts.turnAngle, 180);
+assert.equal(evaluateKineticSweepCycle(0.3), 0);
+assert.equal(evaluateKineticSweepCycle(2.9), 180);
+
+// 6. Runtime UI Controller Execution Test (prevents ReferenceError in selectModel/selectVariant)
+import {{ createCatalogController }} from "{js_root}/domains/catalog/catalog-ui.js";
+globalThis.document = {{
+  body: {{ classList: {{ toggle() {{}} }} }},
+  querySelectorAll() {{ return []; }},
+  addEventListener() {{}},
+}};
+const makeEl = () => ({{
+  innerHTML: "",
+  textContent: "",
+  value: "",
+  href: "",
+  src: "",
+  dataset: {{}},
+  classList: {{ toggle() {{}}, add() {{}}, remove() {{}} }},
+  setAttribute() {{}},
+  addEventListener() {{}},
+  querySelectorAll() {{ return []; }},
+  showModal() {{}},
+  close() {{}},
+}});
+const mockDom = new Proxy({{}}, {{ get: (t, k) => (t[k] ||= makeEl()) }});
+const uiStore = createStore({{
+  catalog: {{
+    total_models: 3,
+    total_variants: 3,
+    openscad_version: "2026.10",
+    repo_url: "https://github.com/sks/3d-print-lessons",
+    models: [
+      {{
+        id: "st01",
+        title: "Combadge Dock",
+        description: "Test description",
+        source_path: "models/startrek_gadgets/st01.scad",
+        scad_code: "cube(10);",
+        customizer_params: [{{ group: "Dimensions", name: "width", default: "50", description: "Width mm" }}],
+        variants: [{{
+          id: "default",
+          label: "Default",
+          stl_url: "assets/stl/st01.stl",
+          threemf_zip_url: "assets/3mf/st01.zip",
+          threemf_guide_md: "# Guide",
+          previews: [{{ angle: "iso", label: "Iso", url: "assets/png/iso.png" }}],
+          metrics: {{ is_watertight: true, shells: 1, size_mm: [40, 50, 20], bbox_min: [0, 0, 0], bed_area_mm2: 800, volume_cm3: 12.3, tris: 240 }},
+          validation: {{ dfm_ok: true, supports_hint: "None" }},
+        }}],
+      }},
+    ],
+  }},
+  activeModel: null,
+  activeVariant: null,
+  activeCategory: "all",
+  activeTab: "viewer",
+  sidebarOpen: false,
+}});
+const controller = createCatalogController({{
+  dom: mockDom,
+  store: uiStore,
+  onSelectModel: () => {{}},
+  onSelectVariant: () => {{}},
+  onSelectOpticalPreset: () => {{}},
+  onSelectTab: () => {{}},
+}});
+const testModel = uiStore.getState().catalog.models[0];
+const testVariant = testModel.variants[0];
+uiStore.setState({{ activeModel: testModel, activeVariant: testVariant }});
+controller.renderHeaderStats(uiStore.getState().catalog);
+controller.populateMobileModelSelect();
+controller.renderSidebar("");
+controller.renderModelOverview(testModel);
+controller.renderVariantBar(testModel, testVariant);
+controller.renderDownloadActions(testModel, testVariant);
+controller.renderOpticalPresetBar([{{ label: "0 deg", azimuth_deg: 0, elevation_deg: 45 }}]);
+controller.renderPngViews(testVariant);
+controller.renderDfmSpecs(testVariant);
+controller.renderHudSpecs(testVariant.metrics, testVariant.validation, false);
+controller.setMobileSidebarOpen(true);
+controller.applyActiveTabUi("source");
+assert.ok(mockDom.customizerPanel.innerHTML.includes("Dimensions"));
+assert.ok(mockDom.dfmMetricsPanel.innerHTML.includes("Watertight"));
+assert.ok(mockDom.downloadActions.innerHTML.includes(".ZIP"));
+"""
+        res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+        # Also boot site/app.js end-to-end with stubbed Three.js and DOM globals
+        app_js_url = (repo_root / "site" / "app.js").as_uri()
+        boot_script = f"""
+import assert from "node:assert/strict";
+import {{ register }} from "node:module";
+
+const loaderCode = `
+export async function resolve(specifier, context, nextResolve) {{
+  if (specifier === "three" || specifier.startsWith("three/addons/")) {{
+    return {{ url: "data:text/javascript," + encodeURIComponent(\\`
+      class Vec3 {{
+        constructor(x=0,y=0,z=0){{this.x=x;this.y=y;this.z=z;}}
+        set(x,y,z){{this.x=x;this.y=y;this.z=z;return this;}}
+        copy(v){{this.x=v.x;this.y=v.y;this.z=v.z;return this;}}
+        clone(){{return new Vec3(this.x,this.y,this.z);}}
+        add(v){{this.x+=v.x;this.y+=v.y;this.z+=v.z;return this;}}
+        lerpVectors(){{return this;}}
+      }}
+      class Obj3D {{
+        constructor(){{this.position=new Vec3();this.rotation=new Vec3();this.up=new Vec3(0,1,0);this.children=[];}}
+        add(c){{this.children.push(c);}}
+        remove(){{}}
+        traverse(fn){{fn(this);this.children.forEach(c=>c.traverse?.(fn));}}
+        updateProjectionMatrix(){{}}
+        dispose(){{}}
+      }}
+      export const Vector3 = Vec3;
+      export const Scene = Obj3D;
+      export const Group = Obj3D;
+      export const Mesh = class extends Obj3D {{ constructor(g,m){{super();this.isMesh=true;this.geometry=g;this.material=m;}} }};
+      export const BoxGeometry = Obj3D;
+      export const BufferGeometry = class extends Obj3D {{
+        constructor(){{super();this.attributes={{position:{{count:36}}}};this.boundingBox={{min:new Vec3(-10,0,-10),max:new Vec3(10,20,10),getCenter:(v)=>v.set(0,10,0),getSize:(v)=>v.set(20,20,20)}};}}
+        setAttribute(k,v){{this.attributes[k]=v;}}
+        computeVertexNormals(){{}}
+        computeBoundingBox(){{}}
+        rotateX(){{}}
+        translate(){{}}
+      }};
+      export const BufferAttribute = class {{ constructor(arr,itemSize){{this.array=arr;this.itemSize=itemSize;this.count=arr.length/itemSize;}} }};
+      export const MeshStandardMaterial = class {{ constructor(o){{Object.assign(this,o);}} dispose(){{}} }};
+      export const GridHelper = class extends Obj3D {{ constructor(){{super();this.material={{}};}} }};
+      export const ArrowHelper = Obj3D;
+      export const Box3 = class {{ constructor(min,max){{this.min=min;this.max=max;}} }};
+      export const Box3Helper = Obj3D;
+      export const HemisphereLight = Obj3D;
+      export const DirectionalLight = Obj3D;
+      export const PerspectiveCamera = Obj3D;
+      export const OrthographicCamera = class extends Obj3D {{ constructor(){{super();this.isOrthographicCamera=true;this.zoom=1;}} }};
+      export const Plane = class {{ constructor(){{this.constant=1000;}} }};
+      export const PMREMGenerator = class {{ fromScene(){{return {{texture:{{}}}};}} dispose(){{}} }};
+      export const WebGLRenderer = class {{
+        constructor(){{this.domElement={{}};}}
+        setPixelRatio(){{}}
+        setSize(){{}}
+        setAnimationLoop(){{}}
+        render(){{}}
+      }};
+      export const ACESFilmicToneMapping = 1;
+      export const DoubleSide = 2;
+      export const FrontSide = 0;
+      export const MathUtils = {{ degToRad: (d)=>d*Math.PI/180, lerp: (a,b,t)=>a+(b-a)*t }};
+      export const OrbitControls = class {{ constructor(){{this.target=new Vec3();}} update(){{}} }};
+      export const STLLoader = class {{
+        load(url, onLoad){{ onLoad(new BufferGeometry()); }}
+        parse(){{ return new BufferGeometry(); }}
+      }};
+      export const RoomEnvironment = Obj3D;
+    \\`), shortCircuit: true }};
+  }}
+  return nextResolve(specifier, context);
+}}
+`;
+register("data:text/javascript," + encodeURIComponent(loaderCode));
+
+const elements = new Map();
+const makeEl = (id = "") => ({{
+  id,
+  innerHTML: "",
+  textContent: "",
+  value: "AMBIGRAM",
+  checked: false,
+  clientWidth: 900,
+  clientHeight: 540,
+  dataset: {{}},
+  style: {{}},
+  classList: {{ toggle(){{}}, add(){{}}, remove(){{}} }},
+  setAttribute(){{}},
+  appendChild(){{}},
+  addEventListener(){{}},
+  querySelectorAll(){{ return []; }},
+  scrollIntoView(){{}},
+  focus(){{}},
+  showModal(){{}},
+  close(){{}},
+}});
+
+globalThis.document = {{
+  title: "",
+  body: makeEl("body"),
+  getElementById(id) {{
+    if (!elements.has(id)) elements.set(id, makeEl(id));
+    return elements.get(id);
+  }},
+  querySelectorAll() {{ return []; }},
+  addEventListener() {{}},
+  createElement(tag) {{
+    const el = makeEl(tag);
+    el.getContext = () => ({{
+      clearRect(){{}}, save(){{}}, restore(){{}}, translate(){{}}, scale(){{}},
+      beginPath(){{}}, moveTo(){{}}, lineTo(){{}}, stroke(){{}}, fillText(){{}},
+      getImageData: (x,y,w,h) => ({{ data: new Uint8ClampedArray(w*h*4) }}),
+    }});
+    return el;
+  }},
+}};
+globalThis.window = {{
+  devicePixelRatio: 1,
+  innerWidth: 1280,
+  location: {{ hash: "#model=st01&variant=default&tab=viewer" }},
+  addEventListener() {{}},
+  scrollTo() {{}},
+}};
+globalThis.history = {{ replaceState() {{}} }};
+globalThis.ResizeObserver = class {{ observe() {{}} }};
+globalThis.requestAnimationFrame = (fn) => fn();
+globalThis.fetch = async () => ({{
+  ok: true,
+  json: async () => ({{
+    total_models: 1,
+    total_variants: 1,
+    openscad_version: "2026.10",
+    printer_bed_mm: [256, 256, 256],
+    models: [{{
+      id: "st01",
+      title: "Combadge Dock",
+      description: "Test model",
+      source_path: "models/startrek_gadgets/st01.scad",
+      scad_code: "cube(10);",
+      customizer_params: [{{ group: "Main", name: "w", default: "10", description: "Width" }}],
+      variants: [{{
+        id: "default",
+        label: "Default",
+        stl_url: "assets/stl/st01.stl",
+        previews: [{{ angle: "iso", label: "Iso", url: "assets/png/iso.png" }}],
+        metrics: {{ is_watertight: true, shells: 1, size_mm: [10, 10, 10], bbox_min: [0, 0, 0], bed_area_mm2: 100, volume_cm3: 1, tris: 12 }},
+        validation: {{ dfm_ok: true, supports_hint: "None" }},
+      }}],
+    }}],
+  }}),
+}});
+
+await import("{app_js_url}");
+assert.equal(elements.get("activeModelTitle")?.textContent, "Combadge Dock");
+assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
+"""
+        res_boot = subprocess.run([node_bin, "--input-type=module", "-e", boot_script], capture_output=True, text=True)
+        self.assertEqual(res_boot.returncode, 0, msg=res_boot.stderr)
+
+    def test_general_numeric_scope_and_bore_ring_vs_cap_autofix(self) -> None:
+        # 1. Pattern-based hardware spec matching works on future parameter names
+        self.assertIsNotNone(match_sourced_hardware_spec("custom_airtag_d"))
+        self.assertIsNotNone(match_sourced_hardware_spec("front_magsafe_puck_d"))
+        self.assertIsNotNone(match_sourced_hardware_spec("dual_aa_bore_d"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scad_p = Path(tmp) / "future_cam_carousel.scad"
+            scad_p.write_text(
+                "// ============================================================================\n"
+                "// Future Cam Carousel Test Fixture\n"
+                "// ============================================================================\n"
+                "// Tests generalized scope evaluation, polar bore ring vs cap grazing, and cam lift.\n"
+                "// ============================================================================\n"
+                "include <startrek_lcars.scad>\n"
+                "custom_airtag_d = 29.0; // [25:0.5:35]\n"
+                "pop_up_lift = 14.0; // [8:1:20]\n"
+                "module future_cam_carousel() {\n"
+                "    shelf_z = 8.5;\n"
+                "    r_ring = 17.0;\n"
+                "    tool_d = 11.6;\n"
+                "    cam_clear_h = pop_up_lift + 2.0;\n"
+                "    st_rotary_axle_post(shelf_z, 4.2, 6.0, 5.8);\n"
+                "    difference() {\n"
+                "        union() {\n"
+                "            cylinder(h = 39.2, r = 24.0, $fn = 48);\n"
+                "            up(39.0) cylinder(h = 5.0, r1 = 11.4, r2 = 8.0, $fn = 36);\n"
+                "        }\n"
+                "        zrot_copies(n = 8) translate([r_ring, 0, -0.5]) cylinder(h = 42.0, d = tool_d, $fn = 32);\n"
+                "    }\n"
+                "}\n"
+                "future_cam_carousel();\n",
+                encoding="utf-8",
+            )
+            scope = build_scad_numeric_scope(scad_p.read_text(encoding="utf-8"))
+            self.assertEqual(eval_scad_numeric_expr("cam_clear_h", scope), 16.0)
+
+            issues_before, _ = audit_and_fix_model_source(scad_p, apply_fix=False)
+            self.assertTrue(any("custom_airtag_d" in x for x in issues_before))
+            self.assertTrue(any("flange_h = 0" in x for x in issues_before))
+            self.assertTrue(any("Coaxial cap at z=39.0 mm" in x for x in issues_before))
+            self.assertTrue(any("cam_track" in x for x in issues_before))
+
+            # Auto-fix repairs custom_airtag_d, adds flange_h = 0, and narrows coaxial cap r1 to clear bore ring
+            _, fixes = audit_and_fix_model_source(scad_p, apply_fix=True)
+            self.assertGreaterEqual(len(fixes), 3)
+            fixed_text = scad_p.read_text(encoding="utf-8")
+            self.assertIn("custom_airtag_d = 32.35;", fixed_text)
+            self.assertIn("flange_h = 0", fixed_text)
+            self.assertIn("r1 = 10.9", fixed_text)
 
 
 if __name__ == "__main__":

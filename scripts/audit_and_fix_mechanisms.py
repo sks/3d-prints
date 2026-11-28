@@ -15,46 +15,30 @@ for _cand in (Path(__file__).resolve().parent, Path.cwd().resolve() / "scripts")
         sys.path.insert(0, str(_cand))
         break
 from scad_utils import (  # noqa: E402
+    KNOWN_SCAD_COLORS,
+    SOURCED_HARDWARE_SPECS,
     OpenSCADRunner,
     analyze_mesh,
+    build_3mf_zip_bundle,
+    build_scad_numeric_scope,
     discover_customizer_params,
+    discover_printable_variants,
     discover_scad_files,
+    eval_scad_numeric_expr,
     evaluate_dfm,
     export_and_validate_scad,
+    generate_3mf_guide_markdown,
+    inspect_3mf_colors,
     lint_scad_source,
+    match_sourced_hardware_spec,
+    normalize_single_color_3mf,
+    parse_scad_call_args,
+    parse_scad_header,
     parse_stl,
     resolve_bed_size,
     split_mesh_shells,
     verify_keyhole_lip_mesh,
 )
-
-# Sourced real-world hardware & everyday object dimensions:
-# param_name -> (min_mm, max_mm, nominal_mm, item_description)
-SOURCED_HARDWARE_SPECS: dict[str, tuple[float, float, float, str]] = {
-    # Everyday Gadgets (st01..st50)
-    "magsafe_puck_d": (56.0, 57.5, 56.4, "Apple MagSafe charger puck (56.0 mm nominal OD)"),
-    "card_inner_w": (54.5, 56.5, 55.2, "ISO/IEC 7810 ID-1 credit card width (53.98 mm + clearance)"),
-    "card_inner_l": (86.0, 88.5, 86.8, "ISO/IEC 7810 ID-1 credit card length (85.60 mm + clearance)"),
-    "airtag_d": (32.0, 32.8, 32.35, "Apple AirTag diameter (31.9 mm nominal + snap clearance)"),
-    "hex_bit_af": (6.45, 6.80, 6.60, "1/4-inch (6.35 mm) hex screwdriver bit socket across-flats"),
-    "aa_bore_d": (14.5, 15.3, 14.8, "AA battery diameter (14.2-14.5 mm nominal + clearance)"),
-    "aaa_bore_d": (10.7, 11.4, 11.0, "AAA battery diameter (10.5 mm nominal + clearance)"),
-    "pad_inner_span": (77.0, 80.5, 78.0, "3x3-inch (76.2 x 76.2 mm) Post-it sticky note pad"),
-    "card_bay_w": (92.0, 96.5, 94.0, "3.5x2-inch (88.9 x 50.8 mm) business/playing card width"),
-    "tape_core_d": (24.8, 25.6, 25.2, "Standard 1-inch (25.4 mm) Scotch/Washi tape core ID"),
-    "vial_bore_d": (16.2, 17.2, 16.5, "Standard 16.0 mm lip-balm / pocket mist tube"),
-    "gauge_tube_d": (18.0, 26.0, 20.0, "Archimedes buoyancy float sight-tube bore (>=18 mm for PLA float)"),
-    "pen_bore_d": (11.0, 15.0, 12.6, "Standard pen / marker / hobby-knife silo bore"),
-    "stylus_d": (9.2, 11.0, 9.8, "Apple Pencil / tablet stylus cradle diameter (8.9 mm nominal)"),
-    "thumb_bore_d": (21.0, 25.0, 22.5, "Ergonomic adult thumb ring bore"),
-    # Engineering Room Decor Hardware (er01..er35)
-    "key_pitch": (18.8, 19.3, 19.05, "Standard Cherry MX 1u keyswitch center-to-center pitch (19.05 mm / 0.75 in)"),
-    "hole_pitch": (104.5, 105.5, 105.0, "Standard 120 mm PC/server fan M4 screw hole spacing (105.0 mm)"),
-    "decora_w": (33.1, 34.4, 33.6, "NEMA Decora rocker switch aperture width (33.3 mm + clearance)"),
-    "decora_h": (66.4, 67.8, 67.0, "NEMA Decora rocker switch aperture height (66.7 mm + clearance)"),
-    "screw_pitch_y": (96.3, 97.3, 96.8, "NEMA Decora wall-plate 6-32 screw spacing (3.812 in = 96.82 mm)"),
-    "slot_w": (13.0, 17.5, 15.0, "M.2 2280 NVMe external SSD enclosure thickness bay (13-17 mm)"),
-}
 
 # Canonical compliant library module implementations used by --fix if a shared library regresses
 CANONICAL_ST_CLICK_PAWL_2D = """module st_click_pawl_2d(arm_len = 12, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.8) {
@@ -349,6 +333,118 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
     return issues, fixes
 
 
+def audit_and_fix_ring_bore_vs_center_cap(
+    text: str,
+    scope: dict[str, float],
+    scad_path: Path,
+    apply_fix: bool = False,
+) -> tuple[str, list[str], list[str]]:
+    """General geometric check: ensure polar rings of vertical through-bores do not graze coaxial top caps/crowns.
+
+    When an uncolored ring of vertical bore cutters inside difference() nicks the base radius r1 of a
+    colored coaxial cap/crown cylinder, OpenSCAD exports the grazed cut triangles with its default
+    negative-CSG green color (#9DCB51), polluting the cap's single-color .3MF layer.
+    """
+    issues: list[str] = []
+    fixes: list[str] = []
+
+    ring_bore_re = re.compile(
+        r"zrot_copies\s*\([^)]*\)\s*translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*0(?:\.0)?\s*,\s*([^\]]+)\]\s*\)\s*cylinder\s*\(([^)]+)\)",
+        re.DOTALL,
+    )
+    bore_rings: list[tuple[float, float, float, float]] = []
+    for m_ring in ring_bore_re.finditer(text):
+        r_ring = eval_scad_numeric_expr(m_ring.group(1), scope)
+        z_bore = eval_scad_numeric_expr(m_ring.group(2), scope)
+        pos_a, kw_a = parse_scad_call_args(m_ring.group(3))
+        h_expr = kw_a.get("h") or (pos_a[0] if pos_a else "")
+        h_bore = eval_scad_numeric_expr(h_expr, scope)
+        bore_r: float | None = None
+        if "d" in kw_a:
+            d_val = eval_scad_numeric_expr(kw_a["d"], scope)
+            if d_val is not None:
+                bore_r = d_val * 0.5
+        elif "r" in kw_a:
+            bore_r = eval_scad_numeric_expr(kw_a["r"], scope)
+        if r_ring is not None and z_bore is not None and h_bore is not None and bore_r is not None:
+            r_inner_clear = r_ring - bore_r
+            if r_inner_clear > 1.0:
+                bore_rings.append((r_inner_clear, z_bore, z_bore + h_bore, r_ring))
+
+    if not bore_rings:
+        return text, issues, fixes
+
+    cap_re = re.compile(
+        r"(?:up\s*\(\s*([^)]+)\s*\)|translate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*0(?:\.0)?\s*,\s*([^\]]+)\]\s*\))\s*cylinder\s*\(([^)]+)\)"
+    )
+    for m_cap in list(cap_re.finditer(text)):
+        z_cap_expr = m_cap.group(1) if m_cap.group(1) is not None else m_cap.group(2)
+        z_cap = eval_scad_numeric_expr(z_cap_expr, scope)
+        pos_c, kw_c = parse_scad_call_args(m_cap.group(3))
+        h_cap_expr = kw_c.get("h") or (pos_c[0] if pos_c else "")
+        h_cap = eval_scad_numeric_expr(h_cap_expr, scope)
+        r1_expr = kw_c.get("r1") or kw_c.get("r")
+        r2_expr = kw_c.get("r2")
+        if z_cap is None or h_cap is None or not r1_expr:
+            continue
+        r1_val = eval_scad_numeric_expr(r1_expr, scope)
+        r2_val = eval_scad_numeric_expr(r2_expr, scope) if r2_expr else r1_val
+        if r1_val is None or z_cap <= 10.0:
+            continue
+
+        for r_inner_clear, z_b0, z_b1, r_ring in bore_rings:
+            # Check if the coaxial cap sits near the top of the bore ring and its r1 grazes past r_inner_clear
+            if (z_b1 - 12.0 <= z_cap < z_b1) and (r_inner_clear - 0.05 < r1_val <= r_inner_clear + 2.5):
+                safe_r1 = round(r_inner_clear - 0.3, 1)
+                if apply_fix:
+                    old_seg = m_cap.group(0)
+                    new_seg = re.sub(r"\br1\s*=\s*[0-9.]+", f"r1 = {safe_r1}", old_seg)
+                    if r2_val is not None and r2_val >= safe_r1:
+                        safe_r2 = round(max(1.0, safe_r1 - 2.0), 1)
+                        new_seg = re.sub(r"\br2\s*=\s*[0-9.]+", f"r2 = {safe_r2}", new_seg)
+                    if new_seg != old_seg:
+                        text = text.replace(old_seg, new_seg, 1)
+                        fixes.append(
+                            f"{scad_path.name}: narrowed coaxial top cap r1 from {r1_val} to {safe_r1} mm to clear polar bore ring (r_inner={r_inner_clear:.2f} mm)"
+                        )
+                else:
+                    issues.append(
+                        f"Coaxial cap at z={z_cap} mm has base radius r1={r1_val} mm exceeding polar bore ring inner clearance "
+                        f"r_inner={r_inner_clear:.2f} mm (r_ring={r_ring:.1f} mm) — bore cutters graze cap and leak 2nd color in .3MF"
+                    )
+    return text, issues, fixes
+
+
+def audit_cam_lift_follower_mechanism(
+    code: str,
+    text: str,
+    scope: dict[str, float],
+) -> list[str]:
+    """General mechanical audit for any rotary/linear cam-lift pop-up follower mechanism."""
+    issues: list[str] = []
+    cam_mod_defs = re.findall(r"\bmodule\s+([A-Za-z0-9_]*cam_track[A-Za-z0-9_]*)\s*\(", code)
+    has_lift_param = any(k in scope for k in ("pop_up_lift", "cam_lift", "follower_lift"))
+    if not cam_mod_defs and not has_lift_param:
+        return issues
+
+    has_cam_call = any(
+        len(re.findall(rf"\b{re.escape(m_name)}\s*\(", code)) >= 2 for m_name in cam_mod_defs
+    ) or bool(re.search(r"\b[A-Za-z0-9_]*cam_track[A-Za-z0-9_]*\s*\(", code))
+    if not has_cam_call:
+        issues.append(
+            "Cam-lift mechanism defines a lift parameter or cam_track module without instantiating the cam track in the stationary base"
+        )
+
+    lift_val = scope.get("pop_up_lift") or scope.get("cam_lift") or scope.get("follower_lift")
+    cam_clear_val = scope.get("cam_clear_h")
+    if lift_val is not None and cam_clear_val is not None and cam_clear_val < lift_val + 1.0:
+        issues.append(
+            f"Underside cam-clearance chamber height (cam_clear_h={cam_clear_val:.1f} mm) is insufficient for "
+            f"cam lift height ({lift_val:.1f} mm; require >= {lift_val + 1.0:.1f} mm)"
+        )
+    return issues
+
+
 def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tuple[list[str], list[str]]:
     """Audit and optionally auto-fix mechanical and hardware-fit issues in a single .scad file."""
     issues: list[str] = []
@@ -356,12 +452,13 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
     text = scad_path.read_text(encoding="utf-8", errors="replace")
     orig_text = text
 
-    # 1. Check and auto-fix sourced real-world hardware & everyday object dimensions
+    # 1. Check and auto-fix sourced real-world hardware & everyday object dimensions (exact + pattern match)
     for p in discover_customizer_params(scad_path):
         name = p["name"]
-        if name not in SOURCED_HARDWARE_SPECS:
+        spec = match_sourced_hardware_spec(name)
+        if spec is None:
             continue
-        lo, hi, nominal, desc = SOURCED_HARDWARE_SPECS[name]
+        lo, hi, nominal, desc = spec
         try:
             val = float(p["default"])
         except ValueError:
@@ -383,15 +480,15 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
                 f"Dimensional accuracy: '{name} = {val} mm' outside sourced range [{lo}, {hi}] mm for {desc}"
             )
 
-    # 2. Check and auto-fix elevated st_rotary_axle_post(base_z >= 3.0) missing flange_h = 0
+    scope = build_scad_numeric_scope(text)
+
+    # 2. Check and auto-fix elevated st_rotary_axle_post(base_z >= 3.0) missing explicit flange_h
     for m_post in list(re.finditer(r"\bst_rotary_axle_post\s*\(\s*([^)]+)\)", text)):
         args_str = m_post.group(1)
-        first_arg = args_str.split(",")[0].strip()
-        try:
-            base_z_val = float(first_arg)
-        except ValueError:
-            base_z_val = 0.0
-        if base_z_val >= 3.0 and "flange_h" not in args_str:
+        pos_args, kw_args = parse_scad_call_args(args_str)
+        has_explicit_flange = len(pos_args) >= 5 or "flange_h" in kw_args
+        base_z_val = eval_scad_numeric_expr(pos_args[0], scope) if pos_args else 0.0
+        if base_z_val is not None and base_z_val >= 3.0 and not has_explicit_flange:
             if apply_fix:
                 old_call = m_post.group(0)
                 new_call = f"st_rotary_axle_post({args_str}, flange_h = 0)"
@@ -468,6 +565,16 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
                     fixes.append(f"{scad_path.name}: added Customizer range '// {rng}' to '{var_name}'")
         text = "\n".join(lines) + ("\n" if orig_text.endswith("\n") else "")
 
+    # 5. General polar bore-ring vs. coaxial cap grazing interference check & auto-fix
+    text, ring_issues, ring_fixes = audit_and_fix_ring_bore_vs_center_cap(
+        text=text,
+        scope=scope,
+        scad_path=scad_path,
+        apply_fix=apply_fix,
+    )
+    issues.extend(ring_issues)
+    fixes.extend(ring_fixes)
+
     if apply_fix and text != orig_text:
         scad_path.write_text(text, encoding="utf-8")
 
@@ -481,16 +588,16 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
     ]
     code = "\n".join(active_lines)
 
-    # 5. Linear slider / shutter must have difference() compliant flexure relief slot or T-slot undercut
+    # 6. Linear slider / shutter must have difference() compliant flexure relief slot or T-slot undercut
     has_linear_slider = any(tok in code for tok in ("shutter_y", "slider_y", "dam_y", "knob_y"))
     if has_linear_slider and "difference()" not in code:
         issues.append("Linear slider/shutter detected without difference() compliant flexure relief slot")
 
-    # 6. MagSafe stand recess must be rotated onto the angled phone backrest slope
+    # 7. MagSafe stand recess must be rotated onto the angled phone backrest slope
     if "magsafe_puck_d" in code and "rotate(" not in code:
         issues.append("magsafe_puck_d recess is not rotated onto the angled phone backrest slope")
 
-    # 7. Custom 3-nub/4-nub inward detent loops must have matching compliant flexure relief slits in difference()
+    # 8. Custom 3-nub/4-nub inward detent loops must have matching compliant flexure relief slits in difference()
     has_custom_inward_nubs = (
         re.search(r"for\s*\(\s*a\s*=\s*\[\s*0\s*:\s*(?:90|120)\s*:\s*(?:240|270)\s*\]\s*\)", code) is not None
         and "st_ratchet_wheel_2d(" in code
@@ -500,6 +607,134 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
         issues.append(
             "Inward rotary detent nubs detected without compliant flexure relief slits (1.3 mm arched slits) behind each nub"
         )
+
+    # 9. General cam-lift / pop-up follower mechanism verification
+    issues.extend(audit_cam_lift_follower_mechanism(code=code, text=text, scope=scope))
+
+    return issues, fixes
+
+
+def audit_and_fix_3mf_artifacts(repo_root: Path, apply_fix: bool = False) -> tuple[list[str], list[str]]:
+    """Audit rendered .3mf files to guarantee 1 color per .3mf file and verify _all_3mf.zip bundles."""
+    import zipfile
+
+    issues: list[str] = []
+    fixes: list[str] = []
+
+    slug_to_color: dict[str, tuple[str, str]] = {}
+    for slug, label, hex_val in KNOWN_SCAD_COLORS.values():
+        slug_to_color.setdefault(slug, (label, hex_val))
+
+    for rel_dir in ("output/3mf", "build/site/assets/3mf"):
+        root_3mf = repo_root / rel_dir
+        if not root_3mf.exists():
+            continue
+        for tmf_path in sorted(root_3mf.rglob("*.3mf")):
+            needs_norm = False
+            try:
+                bases = inspect_3mf_colors(tmf_path)
+                if len(bases) != 1:
+                    needs_norm = True
+            except Exception:
+                needs_norm = True
+
+            if needs_norm:
+                matched_label = "Primary Filament"
+                matched_hex = "#1E293B"
+                for slug, (c_lbl, c_hex) in slug_to_color.items():
+                    if tmf_path.stem.endswith(f"_{slug}"):
+                        matched_label = c_lbl
+                        matched_hex = c_hex
+                        break
+                if apply_fix:
+                    if normalize_single_color_3mf(
+                        tmf_path,
+                        color_name=matched_label,
+                        color_hex=matched_hex,
+                        object_name=f"{tmf_path.stem} ({matched_label} {matched_hex.upper()})",
+                    ):
+                        fixes.append(
+                            f"{tmf_path.relative_to(repo_root)}: normalized .3mf to strictly 1 color ({matched_label} {matched_hex.upper()})"
+                        )
+                    else:
+                        issues.append(
+                            f"{tmf_path.relative_to(repo_root)}: failed to normalize multi-color .3mf file"
+                        )
+                else:
+                    issues.append(
+                        f"{tmf_path.relative_to(repo_root)}: .3mf contains multiple colors or per-triangle material overrides (causes unwanted Prime Tower in Bambu Studio)"
+                    )
+
+        if rel_dir == "build/site/assets/3mf":
+            for model_dir in sorted(p for p in root_3mf.iterdir() if p.is_dir()):
+                tmfs = sorted(model_dir.glob("*.3mf"))
+                if not tmfs:
+                    continue
+                zips = sorted(model_dir.glob("*_all_3mf.zip"))
+                needs_bundle_rebuild = not zips
+                for zp in zips:
+                    try:
+                        with zipfile.ZipFile(zp, "r") as zf:
+                            names = set(zf.namelist())
+                            if "README.md" not in names:
+                                needs_bundle_rebuild = True
+                            else:
+                                readme_txt = zf.read("README.md").decode("utf-8", errors="replace")
+                                if "Load these files as a single object with multiple parts?" not in readme_txt and len(tmfs) > 1:
+                                    needs_bundle_rebuild = True
+                    except Exception:
+                        needs_bundle_rebuild = True
+
+                if needs_bundle_rebuild:
+                    if apply_fix:
+                        m_id = model_dir.name
+                        scad_matches = list((repo_root / "models").rglob(f"{m_id}.scad"))
+                        scad_p = scad_matches[0] if scad_matches else None
+                        title, desc = parse_scad_header(scad_p) if scad_p else (m_id.replace("_", " ").title(), "")
+                        params = discover_customizer_params(scad_p) if scad_p else []
+                        full_tmf = model_dir / f"{m_id}.3mf"
+                        single_p = full_tmf if full_tmf.exists() else tmfs[0]
+                        color_entries: list[dict] = []
+                        for tp in tmfs:
+                            for slug, (c_lbl, c_hex) in slug_to_color.items():
+                                if tp.stem == f"{m_id}_{slug}":
+                                    color_entries.append(
+                                        {
+                                            "slug": slug,
+                                            "label": c_lbl,
+                                            "hex": c_hex,
+                                            "filename": tp.name,
+                                            "size_kb": round(tp.stat().st_size / 1024.0, 1),
+                                            "path": tp,
+                                        }
+                                    )
+                                    break
+                        guide_md = generate_3mf_guide_markdown(
+                            scad_path=scad_p,
+                            model_id=m_id,
+                            title=title,
+                            description=desc,
+                            variant_id="default",
+                            variant_label="Default",
+                            single_threemf_name=single_p.name if single_p else None,
+                            single_threemf_kb=round(single_p.stat().st_size / 1024.0, 1) if single_p else None,
+                            color_files=color_entries,
+                            customizer_params=params,
+                        )
+                        zip_out = model_dir / f"{m_id}_all_3mf.zip"
+                        guide_out = model_dir / f"{m_id}_3mf_guide.md"
+                        build_3mf_zip_bundle(
+                            zip_out_path=zip_out,
+                            guide_md_text=guide_md,
+                            single_threemf_path=single_p,
+                            color_threemf_entries=color_entries,
+                            guide_out_path=guide_out,
+                        )
+                        fixes.append(f"{zip_out.relative_to(repo_root)}: rebuilt All-.3MF + README.md .zip bundle")
+                    else:
+                        issues.append(
+                            f"{model_dir.relative_to(repo_root)}: missing or incomplete *_all_3mf.zip bundle with README.md Bambu Studio multi-part import instructions"
+                        )
 
     return issues, fixes
 
@@ -571,13 +806,13 @@ def build_parser() -> argparse.ArgumentParser:
         "paths",
         nargs="*",
         type=Path,
-        default=[Path("models/startrek_gadgets"), Path("models/engineering_room_decor")],
-        help="Paths to .scad files or directories (default: models/startrek_gadgets models/engineering_room_decor)",
+        default=[],
+        help="Paths to .scad files or directories (default: all .scad models across workspace collections)",
     )
     p.add_argument(
         "--fix",
         action="store_true",
-        help="Automatically repair shared-library mechanical regressions and out-of-spec model parameters",
+        help="Automatically repair shared-library mechanical regressions, .3MF single-color purity, and out-of-spec model parameters",
     )
     p.add_argument("--bed", help="Target printer build volume X,Y,Z in mm (default: 256,256,256)")
     p.add_argument("--printer", help="Named printer build-volume preset (default: bambu-p1s)")
@@ -601,6 +836,9 @@ def main(argv: list[str] | None = None) -> int:
     bed_xyz = resolve_bed_size(args.bed, args.printer)
 
     lib_issues, lib_fixes = audit_and_fix_shared_libraries(repo_root, apply_fix=args.fix)
+    tmf_issues, tmf_fixes = audit_and_fix_3mf_artifacts(repo_root, apply_fix=args.fix)
+    lib_issues.extend(tmf_issues)
+    lib_fixes.extend(tmf_fixes)
     for fx in lib_fixes:
         print(f"  [FIXED] {fx}")
     for iss in lib_issues:
@@ -641,13 +879,15 @@ def main(argv: list[str] | None = None) -> int:
                         print(f"         [ISSUE] {issue}")
                 continue
 
-            stl_out = out_dir / f"{scad_path.stem}.stl"
+            variants = discover_printable_variants(scad_path)
+            v_name, v_defs = variants[0]
+            stl_out = out_dir / f"{scad_path.stem}_{v_name}.stl"
             res = export_and_validate_scad(
                 runner=runner,
                 scad_path=scad_path,
                 stl_out=stl_out,
-                variant="default",
-                defines=[],
+                variant=v_name,
+                defines=v_defs,
                 bed_xyz=bed_xyz,
                 allow_multi_shell=False,
             )

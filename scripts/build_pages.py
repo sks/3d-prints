@@ -18,8 +18,12 @@ DEFAULT_SITE_URL = "https://productionnotes.dev/3d-print-lessons/"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
+    build_3mf_zip_bundle,
     discover_customizer_enums,
     discover_customizer_params,
+    discover_scad_colors,
+    generate_3mf_guide_markdown,
+    normalize_single_color_3mf,
     parse_scad_header,
 )
 
@@ -104,6 +108,9 @@ def _suggested_material(model_name: str, variant_name: str) -> str:
             "light_switch",
             "nfc_",
             "cochrane",
+            "metal_detector",
+            "snap_gun",
+            "card_deck",
         )
     ):
         return "gold"
@@ -118,6 +125,8 @@ def _suggested_material(model_name: str, variant_name: str) -> str:
             "delta_flyer",
             "fan_deflector",
             "mass_effect",
+            "slim_jim",
+            "vice_headphones",
         )
     ):
         return "silver"
@@ -134,6 +143,10 @@ def _suggested_material(model_name: str, variant_name: str) -> str:
             "bussard",
             "ejection",
             "eps_plasma",
+            "pry_bar",
+            "cutoff_tool",
+            "vice_flamingo",
+            "stick_bomb",
         )
     ):
         return "terracotta"
@@ -150,6 +163,9 @@ def _suggested_material(model_name: str, variant_name: str) -> str:
             "expanse",
             "jefferies",
             "secret_hatch",
+            "duffel_bag",
+            "heist_mask",
+            "dye_pack_jammer",
         )
     ):
         return "charcoal"
@@ -340,25 +356,71 @@ def build_site_catalog(
 
         # Sort variants so "assembly" leads visually when present, followed by printable parts in order
         ordered_items = sorted(items, key=lambda x: (0 if x.get("variant") == "assembly" else 1))
+        model_colors = discover_scad_colors(scad_path) if scad_path.exists() else []
+        primary_color = model_colors[0] if model_colors else {"label": "Primary Filament", "hex": "#1e293b"}
+
+        # First pass: normalize all .3mf files for this model so every .3mf has strictly 1 color
+        for entry in ordered_items:
+            v_name = entry["variant"]
+            stem = f"{model_id}_{v_name}" if v_name != "default" else model_id
+            if entry.get("threemf"):
+                tmf_src = render_dir / entry["threemf"]
+                if tmf_src.exists():
+                    normalize_single_color_3mf(
+                        tmf_src,
+                        color_name=primary_color["label"],
+                        color_hex=primary_color["hex"],
+                        object_name=f"{stem} ({primary_color['label']})",
+                    )
+            for c_item in entry.get("color_threemfs", []):
+                if c_item.get("threemf"):
+                    c_src = render_dir / c_item["threemf"]
+                    c_lbl = c_item.get("label") or c_item.get("slug") or "Color"
+                    c_hex = c_item.get("hex") or "#1e293b"
+                    if c_src.exists():
+                        normalize_single_color_3mf(
+                            c_src,
+                            color_name=c_lbl,
+                            color_hex=c_hex,
+                            object_name=f"{stem} - {c_lbl} ({c_hex.upper()})",
+                        )
 
         variants_out: list[dict] = []
         for entry in ordered_items:
             v_name = entry["variant"]
             is_asm = bool(entry.get("is_assembly") or v_name == "assembly")
+            v_label = "Posed Assembly" if is_asm else v_name.replace("_", " ").title()
+            stem = f"{model_id}_{v_name}" if v_name != "default" else model_id
             stl_url = _copy_artifact(render_dir, entry.get("stl"), assets_dir)
             tmf_url = _copy_artifact(render_dir, entry.get("threemf"), assets_dir)
             copied_color_tmfs: list[dict] = []
+            color_bundle_entries: list[dict] = []
             for c_item in entry.get("color_threemfs", []):
-                c_url = _copy_artifact(render_dir, c_item.get("threemf"), assets_dir)
-                if c_url:
+                c_rel = c_item.get("threemf")
+                c_url = _copy_artifact(render_dir, c_rel, assets_dir)
+                if c_url and c_rel:
+                    c_src = render_dir / c_rel
+                    c_kb = round(c_src.stat().st_size / 1024.0, 1) if c_src.exists() else 0.0
                     copied_color_tmfs.append(
                         {
                             "slug": c_item.get("slug", ""),
                             "label": c_item.get("label", ""),
                             "hex": c_item.get("hex", "#94a3b8"),
                             "url": c_url,
+                            "size_kb": c_kb,
                         }
                     )
+                    if c_src.exists():
+                        color_bundle_entries.append(
+                            {
+                                "slug": c_item.get("slug", ""),
+                                "label": c_item.get("label", ""),
+                                "hex": c_item.get("hex", "#94a3b8"),
+                                "filename": c_src.name,
+                                "size_kb": c_kb,
+                                "path": c_src,
+                            }
+                        )
 
             copied_previews: list[dict] = []
             for rel_png in entry.get("previews", []):
@@ -393,16 +455,99 @@ def build_site_catalog(
             if entry.get("stl") and (render_dir / entry["stl"]).exists():
                 stl_size_kb = round((render_dir / entry["stl"]).stat().st_size / 1024.0, 1)
 
+            single_tmf_src = (render_dir / entry["threemf"]) if entry.get("threemf") else None
+            if single_tmf_src and not single_tmf_src.exists():
+                single_tmf_src = None
+            single_tmf_kb = round(single_tmf_src.stat().st_size / 1024.0, 1) if single_tmf_src else None
+
+            # Include sibling printable part .3mf files when a multi-part model has multiple part tabs
+            extra_part_entries: list[dict] = []
+            if len(ordered_items) > 1 and "part" in enums:
+                for sib in ordered_items:
+                    if sib is entry or sib.get("is_assembly") or sib.get("variant") == "assembly":
+                        continue
+                    sib_v = sib["variant"]
+                    sib_lbl = sib_v.replace("_", " ").title()
+                    if sib.get("color_threemfs"):
+                        for sc in sib["color_threemfs"]:
+                            sc_src = (render_dir / sc["threemf"]) if sc.get("threemf") else None
+                            if sc_src and sc_src.exists():
+                                extra_part_entries.append(
+                                    {
+                                        "filename": sc_src.name,
+                                        "arcname": f"parts/{sc_src.name}",
+                                        "label": f"{sib_lbl} ({sc.get('label', '')})",
+                                        "color_label": f"{sc.get('label', '')} ({sc.get('hex', '')})",
+                                        "size_kb": round(sc_src.stat().st_size / 1024.0, 1),
+                                        "path": sc_src,
+                                    }
+                                )
+                    elif sib.get("threemf"):
+                        s_src = render_dir / sib["threemf"]
+                        if s_src.exists():
+                            extra_part_entries.append(
+                                {
+                                    "filename": s_src.name,
+                                    "arcname": f"parts/{s_src.name}" if color_bundle_entries else s_src.name,
+                                    "label": sib_lbl,
+                                    "color_label": "1 Color",
+                                    "size_kb": round(s_src.stat().st_size / 1024.0, 1),
+                                    "path": s_src,
+                                }
+                            )
+
+            threemf_zip_url = None
+            threemf_zip_size_kb = None
+            threemf_guide_url = None
+            guide_md_text = ""
+            if single_tmf_src or color_bundle_entries:
+                guide_md_text = generate_3mf_guide_markdown(
+                    scad_path=scad_path if scad_path.exists() else None,
+                    model_id=model_id,
+                    title=title,
+                    description=description,
+                    variant_id=v_name,
+                    variant_label=v_label,
+                    single_threemf_name=single_tmf_src.name if single_tmf_src else None,
+                    single_threemf_kb=single_tmf_kb,
+                    color_files=color_bundle_entries,
+                    extra_part_files=extra_part_entries,
+                    metrics=metrics,
+                    validation=dfm_summary,
+                    customizer_params=params,
+                )
+                rel_zip = f"3mf/{model_id}/{stem}_all_3mf.zip"
+                rel_guide = f"3mf/{model_id}/{stem}_3mf_guide.md"
+                zip_out_src = render_dir / rel_zip
+                guide_out_src = render_dir / rel_guide
+                build_3mf_zip_bundle(
+                    zip_out_path=zip_out_src,
+                    guide_md_text=guide_md_text,
+                    single_threemf_path=single_tmf_src,
+                    color_threemf_entries=color_bundle_entries,
+                    extra_part_entries=extra_part_entries,
+                    guide_out_path=guide_out_src,
+                )
+                threemf_zip_url = _copy_artifact(render_dir, rel_zip, assets_dir)
+                threemf_guide_url = _copy_artifact(render_dir, rel_guide, assets_dir)
+                if zip_out_src.exists():
+                    threemf_zip_size_kb = round(zip_out_src.stat().st_size / 1024.0, 1)
+
             variants_out.append(
                 {
                     "id": v_name,
-                    "label": "Posed Assembly" if is_asm else v_name.replace("_", " ").title(),
+                    "label": v_label,
                     "is_assembly": is_asm,
                     "defines": entry.get("defines", []),
                     "stl_url": stl_url,
                     "stl_size_kb": stl_size_kb,
                     "threemf_url": tmf_url,
+                    "threemf_size_kb": single_tmf_kb,
                     "color_threemfs": copied_color_tmfs,
+                    "threemf_zip_url": threemf_zip_url,
+                    "threemf_zip_size_kb": threemf_zip_size_kb,
+                    "threemf_guide_url": threemf_guide_url,
+                    "threemf_guide_md": guide_md_text,
                     "hero_png": hero_url,
                     "previews": copied_previews,
                     "metrics": metrics,
@@ -723,6 +868,18 @@ def _write_single_model_seo_page(
     dl_buttons = [
         f'<a class="btn btn-primary" href="{viewer_url}">▶ Launch Interactive 3D Viewer</a>'
     ]
+    if primary_var.get("threemf_zip_url"):
+        zkb = f" ({primary_var['threemf_zip_size_kb']} KB)" if primary_var.get("threemf_zip_size_kb") else ""
+        dl_buttons.append(
+            f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download '
+            f'title="Download all single-color .3MF files + README.md Bambu Studio import &amp; assembly instructions in one ZIP">'
+            f'📦 Download All .3MF + Guide (.ZIP){_esc(zkb)}</a>'
+        )
+    if primary_var.get("threemf_guide_url"):
+        dl_buttons.append(
+            f'<a class="btn btn-secondary" href="../{_esc(primary_var["threemf_guide_url"])}" download>'
+            f'📄 Print &amp; Assembly Guide (.MD)</a>'
+        )
     if model.get("scad_url"):
         dl_buttons.append(
             f'<a class="btn btn-secondary" href="../{_esc(model["scad_url"])}" download>↓ Download .SCAD</a>'
@@ -736,7 +893,7 @@ def _write_single_model_seo_page(
             )
         if v.get("threemf_url"):
             dl_buttons.append(
-                f'<a class="btn btn-secondary" href="../{_esc(v["threemf_url"])}" download>↓ .3MF{_esc(v_prefix)}</a>'
+                f'<a class="btn btn-secondary" href="../{_esc(v["threemf_url"])}" download>↓ .3MF (1-Color Full){_esc(v_prefix)}</a>'
             )
         for c in v.get("color_threemfs", []):
             dl_buttons.append(
@@ -797,7 +954,7 @@ def _write_single_model_seo_page(
         prev_next_links.append(
             f'<a class="btn btn-secondary" href="./{_esc(prev_model["id"])}.html">← {_esc(prev_model["title"])}</a>'
         )
-    prev_next_links.append(f'<a class="btn btn-ghost" href="../">All 88 Models</a>')
+    prev_next_links.append(f'<a class="btn btn-ghost" href="../">All Models</a>')
     if next_model:
         prev_next_links.append(
             f'<a class="btn btn-secondary" href="./{_esc(next_model["id"])}.html">{_esc(next_model["title"])} →</a>'
@@ -889,6 +1046,17 @@ def _write_single_model_seo_page(
           <div class="customizer-panel">{params_html}</div>
         </section>
       </div>
+
+      <section class="card code-card">
+        <div class="code-card-header">
+          <div>
+            <h2>Bambu Studio .3MF Print Pack &amp; Markdown Assembly Guide</h2>
+            <span class="muted-small">Included as README.md inside the All-.3MF ZIP bundle (every .3MF has strictly 1 filament color)</span>
+          </div>
+          {f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download>📦 Download All .3MF + README.md (.ZIP)</a>' if primary_var.get("threemf_zip_url") else ''}
+        </div>
+        <pre class="scad-pre"><code>{_esc(primary_var.get("threemf_guide_md", ""))}</code></pre>
+      </section>
 
       <section class="card code-card">
         <div class="code-card-header">

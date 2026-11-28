@@ -15,53 +15,43 @@ for _cand in (Path(__file__).resolve().parent, Path.cwd().resolve() / "scripts")
         sys.path.insert(0, str(_cand))
         break
 from scad_utils import (  # noqa: E402
+    SOURCED_HARDWARE_SPECS,
     OpenSCADRunner,
     analyze_mesh,
+    build_scad_numeric_scope,
     discover_customizer_params,
+    discover_printable_variants,
     discover_scad_files,
     evaluate_dfm,
     export_and_validate_scad,
+    inspect_3mf_colors,
     lint_scad_source,
+    match_sourced_hardware_spec,
     parse_stl,
     resolve_bed_size,
     split_mesh_shells,
     verify_keyhole_lip_mesh,
 )
+from audit_and_fix_mechanisms import (  # noqa: E402
+    audit_and_fix_ring_bore_vs_center_cap,
+    audit_cam_lift_follower_mechanism,
+)
 
-# Sourced real-world everyday item & hardware dimensional bounds: param_name -> (min_mm, max_mm, item_description)
+# Backwards-compatible alias for callers importing SOURCED_DIMENSION_SPECS
 SOURCED_DIMENSION_SPECS: dict[str, tuple[float, float, str]] = {
-    "magsafe_puck_d": (56.0, 57.5, "Apple MagSafe charger puck (56.0 mm nominal OD)"),
-    "card_inner_w": (54.5, 56.5, "ISO/IEC 7810 ID-1 credit card width (53.98 mm + clearance)"),
-    "card_inner_l": (86.0, 88.5, "ISO/IEC 7810 ID-1 credit card length (85.60 mm + clearance)"),
-    "airtag_d": (32.0, 32.8, "Apple AirTag diameter (31.9 mm nominal + snap clearance)"),
-    "hex_bit_af": (6.45, 6.80, "1/4-inch (6.35 mm) hex screwdriver bit socket across-flats"),
-    "aa_bore_d": (14.5, 15.3, "AA battery diameter (14.2-14.5 mm nominal + clearance)"),
-    "aaa_bore_d": (10.7, 11.4, "AAA battery diameter (10.5 mm nominal + clearance)"),
-    "pad_inner_span": (77.0, 80.5, "3x3-inch (76.2 x 76.2 mm) Post-it sticky note pad"),
-    "card_bay_w": (92.0, 96.5, "3.5x2-inch (88.9 x 50.8 mm) business/playing card width"),
-    "tape_core_d": (24.8, 25.6, "Standard 1-inch (25.4 mm) Scotch/Washi tape core ID"),
-    "vial_bore_d": (16.2, 17.2, "Standard 16.0 mm lip-balm / pocket mist tube"),
-    "gauge_tube_d": (18.0, 26.0, "Archimedes buoyancy float sight-tube bore (>=18 mm for PLA float)"),
-    "pen_bore_d": (11.0, 15.0, "Standard pen / marker / hobby-knife silo bore"),
-    "stylus_d": (9.2, 11.0, "Apple Pencil / tablet stylus cradle diameter (8.9 mm nominal)"),
-    "thumb_bore_d": (21.0, 25.0, "Ergonomic adult thumb ring bore"),
-    "key_pitch": (18.8, 19.3, "Standard Cherry MX 1u keyswitch center-to-center pitch (19.05 mm / 0.75 in)"),
-    "hole_pitch": (104.5, 105.5, "Standard 120 mm PC/server fan M4 screw hole spacing (105.0 mm)"),
-    "decora_w": (33.1, 34.4, "NEMA Decora rocker switch aperture width (33.3 mm + clearance)"),
-    "decora_h": (66.4, 67.8, "NEMA Decora rocker switch aperture height (66.7 mm + clearance)"),
-    "screw_pitch_y": (96.3, 97.3, "NEMA Decora wall-plate 6-32 screw spacing (3.812 in = 96.82 mm)"),
-    "slot_w": (13.0, 17.5, "M.2 2280 NVMe external SSD enclosure thickness bay (13-17 mm)"),
+    k: (lo, hi, desc) for k, (lo, hi, _, desc) in SOURCED_HARDWARE_SPECS.items()
 }
 
 
 def audit_sourced_dimensions(scad_path: Path) -> list[str]:
-    """Verify Customizer parameter defaults against sourced real-world everyday item tolerances."""
+    """Verify Customizer parameter defaults against sourced real-world everyday item tolerances (exact + pattern match)."""
     issues: list[str] = []
     for p in discover_customizer_params(scad_path):
         name = p["name"]
-        if name not in SOURCED_DIMENSION_SPECS:
+        spec = match_sourced_hardware_spec(name)
+        if spec is None:
             continue
-        lo, hi, desc = SOURCED_DIMENSION_SPECS[name]
+        lo, hi, _, desc = spec
         try:
             val = float(p["default"])
         except ValueError:
@@ -75,7 +65,7 @@ def audit_sourced_dimensions(scad_path: Path) -> list[str]:
 
 
 def audit_mechanism_patterns(scad_path: Path) -> list[str]:
-    """Static checks for functional mechanism pitfalls (sliders, shutters, MagSafe tilt, closed clips)."""
+    """Static checks for functional mechanism pitfalls (sliders, shutters, MagSafe tilt, cam-lift, polar bore grazing)."""
     issues: list[str] = []
     text = scad_path.read_text(encoding="utf-8", errors="replace")
     active_lines = [
@@ -84,6 +74,7 @@ def audit_mechanism_patterns(scad_path: Path) -> list[str]:
         if ln.strip() and not ln.strip().startswith("//")
     ]
     code = "\n".join(active_lines)
+    scope = build_scad_numeric_scope(text)
 
     # 1. Linear sliding shutter/dam/cursor must have a difference() flexure relief slot
     has_linear_slider = any(tok in code for tok in ("shutter_y", "slider_y", "dam_y", "knob_y"))
@@ -97,6 +88,18 @@ def audit_mechanism_patterns(scad_path: Path) -> list[str]:
         issues.append(
             "magsafe_puck_d recess is not rotated onto the angled phone backrest slope"
         )
+
+    # 3. General polar bore-ring vs. coaxial cap grazing interference check
+    _, ring_issues, _ = audit_and_fix_ring_bore_vs_center_cap(
+        text=text,
+        scope=scope,
+        scad_path=scad_path,
+        apply_fix=False,
+    )
+    issues.extend(ring_issues)
+
+    # 4. General cam-lift / pop-up follower mechanism verification
+    issues.extend(audit_cam_lift_follower_mechanism(code=code, text=text, scope=scope))
 
     return issues
 
@@ -161,8 +164,8 @@ def build_parser() -> argparse.ArgumentParser:
         "paths",
         nargs="*",
         type=Path,
-        default=[Path("models/startrek_gadgets"), Path("models/engineering_room_decor")],
-        help="Paths to .scad files or directories (default: models/startrek_gadgets models/engineering_room_decor)",
+        default=[],
+        help="Paths to .scad files or directories (default: all .scad models across workspace collections)",
     )
     p.add_argument("--bed", help="Target printer build volume X,Y,Z in mm (default: 256,256,256)")
     p.add_argument("--printer", help="Named printer build-volume preset (default: bambu-p1s)")
@@ -208,13 +211,15 @@ def main(argv: list[str] | None = None) -> int:
             issues.extend(audit_sourced_dimensions(scad_path))
             issues.extend(audit_mechanism_patterns(scad_path))
 
-            stl_out = out_dir / f"{scad_path.stem}.stl"
+            variants = discover_printable_variants(scad_path)
+            v_name, v_defs = variants[0]
+            stl_out = out_dir / f"{scad_path.stem}_{v_name}.stl"
             res = export_and_validate_scad(
                 runner=runner,
                 scad_path=scad_path,
                 stl_out=stl_out,
-                variant="default",
-                defines=[],
+                variant=v_name,
+                defines=v_defs,
                 bed_xyz=bed_xyz,
                 allow_multi_shell=False,
             )
@@ -239,6 +244,19 @@ def main(argv: list[str] | None = None) -> int:
                 kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
                 if not kh_ok:
                     issues.append(kh_msg)
+
+            # Verify any pre-rendered .3mf files for this model contain strictly 1 color per .3mf file
+            model_3mf_dir = repo_root / "output" / "3mf" / scad_path.stem
+            if model_3mf_dir.exists():
+                for tmf_file in sorted(model_3mf_dir.glob("*.3mf")):
+                    try:
+                        bases = inspect_3mf_colors(tmf_file)
+                        if len(bases) != 1:
+                            issues.append(
+                                f"{tmf_file.name}: expected 1 color in <basematerials>, found {len(bases)}"
+                            )
+                    except Exception as exc:
+                        issues.append(f"{tmf_file.name}: 3MF single-color check failed ({exc})")
 
             dt = time.perf_counter() - t0
             m = res.metrics

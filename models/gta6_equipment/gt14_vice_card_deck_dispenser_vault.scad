@@ -1,0 +1,119 @@
+// ============================================================================
+// GT14: Vice City Collectible Card & Business Card Gravity Dispenser Vault
+// ============================================================================
+// GTA 6 Progress Database Collectible #14 (18 Collectible Card Sets / 480 Cards:
+// Vice City Flamingos, Vice City Narcos, Vice City Manatees, Liberty City
+// Swingers & Ed Comics Universe). Holds a full deck of collectible trading
+// cards or business cards (94.0 mm bay width) on a backward-tilted gravity
+// ramp with a front thumb-scoop notch and a 12-tooth rotary Star-Badge dial.
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Card Dispenser Parameters] */
+// Collectible / business card bay internal width in mm (94.0 mm standard)
+card_bay_w = 94.0; // [92.0:0.5:96.5]
+// Overall dispenser vault depth in mm
+vault_depth = 68.0; // [54:2:92]
+// Rear backstop wall height in mm
+vault_h = 34.0; // [24:2:48]
+
+module gt14_vice_card_deck_dispenser_vault() {
+    base_h = 6.2;
+    vault_w = card_bay_w + 12.0;
+    dial_pos = [0.0, vault_depth * 0.5 - 12.0];
+    rotor_pos = [vault_w * 0.5 + 18.0, 0.0];
+
+    union() {
+        // PART A: Backward-Tilted Gravity Card Dispenser Bay, Front Thumb Scoop & 12-Tooth Star Ratchet
+        difference() {
+            union() {
+                // 1. Matte Charcoal Card Vault Base, Side Retaining Walls & Rear Backstop Deck
+                st_color(ST_HULL_DARK) {
+                    linear_extrude(height = base_h, convexity = 8)
+                        st_rounded_rect_2d(vault_w, vault_depth, 10.0);
+
+                    // Left, Right & Rear Card-Stack Retaining Walls + Top Medallion Deck
+                    up(base_h - 0.2)
+                        linear_extrude(height = vault_h - base_h + 0.2, convexity = 8)
+                            difference() {
+                                st_rounded_rect_2d(vault_w, vault_depth, 10.0);
+                                translate([0, -10.0])
+                                    st_rounded_rect_2d(card_bay_w, vault_depth - 14.0, 4.0);
+                            }
+
+                    // Backward-Tilted Gravity Ramp Floor inside Card Bay (slopes down from front z=9.5 to rear z=6.2!)
+                    hull() {
+                        translate([0, -vault_depth * 0.5 + 8.0, base_h - 0.2])
+                            linear_extrude(height = 3.2)
+                                st_rounded_rect_2d(card_bay_w - 2.0, 6.0, 2.0);
+                        translate([0, 6.0, base_h - 0.2])
+                            linear_extrude(height = 0.4)
+                                st_rounded_rect_2d(card_bay_w - 2.0, 6.0, 2.0);
+                    }
+                }
+
+                // 2. Ocean Beach Cyan 12-Tooth Internal Ratchet Ring on Rear Crown Deck & Side Neon Strips
+                st_color(ST_WARP_CYAN) {
+                    translate([dial_pos[0], dial_pos[1], vault_h - 0.2])
+                        linear_extrude(height = 3.6, convexity = 8)
+                            st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
+
+                    for (sx = [-1, 1])
+                        translate([sx * (vault_w * 0.5 - 3.0), -6.0, vault_h - 0.2])
+                            linear_extrude(height = 1.8)
+                                st_lcars_pill_2d(3.4, 34.0);
+                }
+
+                // 3. Leonida Gold Split-Fork Axle Post (on elevated z = vault_h deck with flange_h = 0!)
+                st_color(ST_LCARS_GOLD)
+                    translate([dial_pos[0], dial_pos[1], 0])
+                        st_rotary_axle_post(vault_h, 4.2, 6.2, 5.8, flange_h = 0.0);
+            }
+
+            // Front Easy-Grab Thumb Scoop Cutout (z >= 6.2 mm so bottom floor remains solid!)
+            translate([0, -vault_depth * 0.5, 6.2])
+                cylinder(h = vault_h + 6.0, d = 28.0, $fn = 44);
+
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z >= 6.2 mm solid floor!)
+            for (mx = [-28.0, 28.0])
+                translate([mx, 0, 0])
+                    st_mag_pocket_bottom(8.28, 3.2);
+        }
+
+        // PART B: Clicky 12-Tooth Set-Tracker Rotary Dial (18 Collectible Card Sets selector, printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0]) {
+            difference() {
+                union() {
+                    st_color(ST_LCARS_GOLD)
+                        linear_extrude(height = 3.2, convexity = 8)
+                            union() {
+                                circle(r = 7.0, $fn = 36);
+                                zrot_copies(rots = [0, 120, 240])
+                                    st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
+                            }
+
+                    st_color(ST_STAR_SILVER)
+                        up(3.0)
+                            cylinder(h = 3.0, r = 7.0, $fn = 36);
+
+                    st_color(ST_CMD_RED)
+                        translate([0, 0.4, 5.8])
+                            linear_extrude(height = 1.4)
+                                st_delta_2d(7.5, 9.5, 0.5);
+                }
+
+                translate([0, 0, -0.2])
+                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                translate([0, 0, -0.5])
+                    cylinder(h = 9.0, r = 4.45, $fn = 36);
+            }
+        }
+
+        // First-Layer Z=0 Breakaway Print Sprue
+        st_color(ST_HULL_GREY)
+            st_breakaway_sprue([vault_w * 0.5 - 1.5, 0], [rotor_pos[0] - 6.8, rotor_pos[1]], 2.2, 1.0);
+    }
+}
+
+gt14_vice_card_deck_dispenser_vault();
