@@ -945,6 +945,7 @@ import {{ register }} from "node:module";
 register("data:text/javascript," + encodeURIComponent({json.dumps(cdn_loader_js)}));
 
 const {{ createStore }} = await import("{js_root}/core/store.js");
+const {{ applyTheme, toggleTheme }} = await import("{js_root}/core/dom.js");
 const {{ renderMarkdownToHtml }} = await import("{js_root}/core/markdown.js");
 const {{
   getCatalogCollections,
@@ -965,6 +966,7 @@ const {{
   parseInitialHash,
   buildRouteHash,
   buildSeoMetadata,
+  buildGuideSeoMetadata,
 }} = await import("{js_root}/domains/catalog/url-seo-service.js");
 const {{
   resolveMaterialKey,
@@ -979,6 +981,26 @@ const {{
   normalizeKineticOptions,
   evaluateKineticSweepCycle,
 }} = await import("{js_root}/domains/kinetic/kinetic-domain.js");
+const {{
+  BLOG_GUIDES,
+  GLOSSARY_TERMS,
+  UTILITY_FUNCTION_ANNOTATIONS,
+}} = await import("{js_root}/domains/guides/guides-data.js");
+const {{
+  findGuideBySlug,
+  findAdjacentGuide,
+  groupGuidesByTrack,
+  findGlossaryTermById,
+  filterGlossaryTerms,
+  computeReadingProgress,
+  findUtilityFunctionByName,
+  findUtilityFunctionsInMarkdown,
+  annotateUtilityFunctionsInHtml,
+  extractGuideTableOfContents,
+}} = await import("{js_root}/domains/guides/guides-domain.js");
+const {{
+  createGuidesController,
+}} = await import("{js_root}/domains/guides/guides-ui.js");
 
 // 1. Reactive Store & Event Bus
 const store = createStore({{ count: 1, activeTab: "viewer" }});
@@ -1117,7 +1139,43 @@ assert.equal(
 const parsed = parseInitialHash("#model=kinetic_sign&variant=assembly&tab=source");
 assert.equal(parsed.model, "kinetic_sign");
 assert.equal(buildRouteHash({{ modelId: "ambigram", variantId: "default", tabId: "viewer" }}), "#model=ambigram&variant=default&tab=viewer");
+const parsedGuides = parseInitialHash("#model=ambigram&variant=default&tab=guides&guide=02-structural-lightweighting-honeycomb-isogrid-modes&term=isogrid-core");
+assert.equal(parsedGuides.tab, "guides");
+assert.equal(parsedGuides.guide, "02-structural-lightweighting-honeycomb-isogrid-modes");
+assert.equal(parsedGuides.term, "isogrid-core");
+assert.equal(
+  buildRouteHash({{
+    modelId: "ambigram",
+    variantId: "default",
+    tabId: "guides",
+    guideSlug: "02-structural-lightweighting-honeycomb-isogrid-modes",
+    termId: "isogrid-core",
+  }}),
+  "#model=ambigram&variant=default&tab=guides&guide=02-structural-lightweighting-honeycomb-isogrid-modes&term=isogrid-core"
+);
 assert.ok(buildSeoMetadata(models[0], {{ id: "default", label: "Default" }}).title.includes("3D Ambigram"));
+
+// 3b. Guides & Glossary Domain + Utility Function Annotations
+assert.equal(BLOG_GUIDES.length, 7);
+assert.ok(GLOSSARY_TERMS.length >= 25);
+assert.ok(UTILITY_FUNCTION_ANNOTATIONS.length >= 20);
+assert.equal(groupGuidesByTrack(BLOG_GUIDES).length, 3);
+assert.equal(findGuideBySlug("02-structural-lightweighting-honeycomb-isogrid-modes").number, 2);
+assert.equal(findAdjacentGuide("01-3d-printing-101-from-mesh-to-plastic", 1).number, 2);
+assert.equal(findAdjacentGuide("01-3d-printing-101-from-mesh-to-plastic", -1).number, 7);
+assert.equal(findGlossaryTermById("isogrid").category, "structural_mechanics");
+assert.ok(filterGlossaryTerms(GLOSSARY_TERMS, {{ category: "structural_mechanics", query: "honeycomb" }}).some((t) => t.id === "core_mode_honeycomb"));
+assert.equal(computeReadingProgress(["01-3d-printing-101-from-mesh-to-plastic"], BLOG_GUIDES).percent, 14);
+const clickPawlFn = findUtilityFunctionByName("st_click_pawl_2d(11.5, 2.0)");
+assert.equal(clickPawlFn.id, "st_click_pawl_2d");
+assert.ok(clickPawlFn.library.includes("startrek_lcars.scad"));
+assert.ok(clickPawlFn.short_summary.includes("Tangential J-loop"));
+const guide5 = findGuideBySlug("05-compliant-mechanisms-rotary-dials-and-sliders");
+assert.ok(findUtilityFunctionsInMarkdown(guide5.markdown).some((f) => f.id === "st_click_pawl_2d"));
+assert.ok(extractGuideTableOfContents(guide5.markdown).length >= 5);
+const annotatedHtml = annotateUtilityFunctionsInHtml("<p>Use <code>st_click_pawl_2d(12, 2.0)</code> and <pre><code>st_click_pawl_2d()</code></pre></p>");
+assert.ok(annotatedHtml.includes('data-fn-id="st_click_pawl_2d"'));
+assert.ok(buildGuideSeoMetadata(guide5).canonicalUrl.endsWith("guides/05-compliant-mechanisms-rotary-dials-and-sliders.html"));
 
 // 4. Viewport Domain
 assert.equal(resolveMaterialKey("unknown"), "teal");
@@ -1218,6 +1276,45 @@ assert.ok(mockDom.downloadActions.innerHTML.includes(".ZIP"));
 assert.ok(mockDom.shareActions.innerHTML.includes("x.com/intent/tweet"));
 assert.ok(mockDom.shareActions.innerHTML.includes("reddit.com/submit"));
 assert.ok(mockDom.printGuideBlock.innerHTML.includes("<h1>Guide</h1>"));
+
+const guidesCtrl = createGuidesController({{
+  dom: mockDom,
+  store: uiStore,
+  onSelectModelById: () => {{}},
+  onOpenGuidesTab: () => {{}},
+  onSyncUrl: () => {{}},
+}});
+guidesCtrl.init({{
+  initialGuideSlug: "02-structural-lightweighting-honeycomb-isogrid-modes",
+  initialTermId: "isogrid",
+}});
+assert.ok(mockDom.guideActiveTitle.textContent.includes("Structural Lightweighting"));
+assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("Isogrid"));
+guidesCtrl.selectGuide("03-overhangs-bridging-and-support-free-vaults");
+assert.ok(mockDom.guideActiveTitle.textContent.includes("45° Overhang Law"));
+guidesCtrl.selectGlossaryTerm("conical_vault_roof");
+assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("Pyramidal"));
+guidesCtrl.showUtilityPopover("st_click_pawl_2d", mockDom.guideArticleBody);
+assert.equal(guidesCtrl.getActivePopoverFnId(), "st_click_pawl_2d");
+assert.ok(mockDom.fnHelperPopover.innerHTML.includes("st_click_pawl_2d"));
+assert.ok(mockDom.fnHelperPopover.innerHTML.includes("startrek_lcars.scad"));
+guidesCtrl.openUtilityFunctionModal("st_click_pawl_2d");
+assert.ok(mockDom.utilityFnModalTitle.textContent.includes("st_click_pawl_2d"));
+assert.ok(mockDom.utilityFnModalBody.innerHTML.includes("arm_len"));
+
+const mockThemeDoc = {{
+  attrs: {{}},
+  documentElement: {{
+    setAttribute(k, v) {{ mockThemeDoc.attrs[k] = v; }},
+    getAttribute(k) {{ return mockThemeDoc.attrs[k]; }},
+  }},
+  body: {{ setAttribute() {{}}, getAttribute() {{ return mockThemeDoc.attrs["data-theme"]; }} }},
+  getElementById() {{ return mockDom.themeToggleBtn; }},
+}};
+assert.equal(applyTheme("light", mockThemeDoc), "light");
+assert.equal(mockThemeDoc.attrs["data-theme"], "light");
+assert.equal(toggleTheme(mockThemeDoc), "dark");
+assert.equal(mockThemeDoc.attrs["data-theme"], "dark");
 
 const sampleMdHtml = renderMarkdownToHtml(
   "# Guide Title\\n\\n> **Model ID**: `gt01`\\n\\n| File | Hex |\\n| :--- | :---: |\\n| `hull.3mf` | `#1E293B` |\\n\\n- Sub item"
@@ -1471,6 +1568,49 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
                     m_solid.volume_cm3 * 0.94,
                     msg=f"{active_mode} did not reduce material volume ({m_mode.volume_cm3} vs {m_solid.volume_cm3} cm^3)",
                 )
+
+    def test_3d_printing_blog_guides_and_glossary_build(self) -> None:
+        from build_pages import BLOG_GUIDE_SPECS, GLOSSARY_TERM_SPECS, _build_guides_and_glossary_payload
+
+        repo_root = Path(__file__).resolve().parent.parent
+        blogs_dir = repo_root / "docs" / "blogs"
+        self.assertTrue((blogs_dir / "README.md").exists())
+        self.assertEqual(len(BLOG_GUIDE_SPECS), 7)
+        self.assertGreaterEqual(len(GLOSSARY_TERM_SPECS), 25)
+
+        payload = _build_guides_and_glossary_payload(repo_root)
+        self.assertEqual(payload["total_guides"], 7)
+        self.assertEqual(payload["total_glossary_terms"], len(GLOSSARY_TERM_SPECS))
+
+        for g in payload["guides"]:
+            md_path = blogs_dir / f"{g['slug']}.md"
+            self.assertTrue(md_path.exists(), msg=f"Missing blog guide file {md_path}")
+            md_text = md_path.read_text(encoding="utf-8")
+            self.assertGreater(len(md_text), 2500, msg=f"Blog guide {md_path.name} is too short")
+            self.assertIn("## 1.", md_text, msg=f"Blog guide {md_path.name} should include numbered technical sections")
+            self.assertIn("Utility Functions", md_text, msg=f"Blog guide {md_path.name} must document its utility functions")
+            # Verify short forms are expanded on first mention in every blog guide
+            self.assertIn("Three-Dimensional (3D)", md_text, msg=f"{md_path.name} must expand 3D on first mention")
+            self.assertIn("Computer-Aided Design (CAD)", md_text, msg=f"{md_path.name} must expand CAD on first mention")
+            self.assertGreaterEqual(len(g.get("glossaryTerms", [])), 4)
+
+        guide5_md = (blogs_dir / "05-compliant-mechanisms-rotary-dials-and-sliders.md").read_text(encoding="utf-8")
+        self.assertIn("What Is `st_click_pawl_2d`?", guide5_md)
+        self.assertIn("Star Trek LCARS Shared Library", guide5_md)
+
+        built_site = repo_root / "build" / "site"
+        if (built_site / "data" / "guides.json").exists():
+            guides_json = json.loads((built_site / "data" / "guides.json").read_text(encoding="utf-8"))
+            self.assertEqual(guides_json["total_guides"], 7)
+            self.assertTrue((built_site / "guides" / "index.html").exists())
+            for g in BLOG_GUIDE_SPECS:
+                guide_html_path = built_site / "guides" / f"{g['slug']}.html"
+                self.assertTrue(guide_html_path.exists())
+                html_text = guide_html_path.read_text(encoding="utf-8")
+                self.assertIn('id="themeToggleBtn"', html_text)
+                self.assertIn('id="fnHelperPopover"', html_text)
+                self.assertIn('id="utilityFnDialog"', html_text)
+                self.assertIn('"@type": "TechArticle"', html_text)
 
 
 if __name__ == "__main__":

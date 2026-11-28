@@ -1,0 +1,2310 @@
+/**
+ * Technical 3D-Printing & Parametric OpenSCAD Blog Guides + 52-Term Engineering Glossary Data.
+ *
+ * Synchronized with `docs/blogs/*.md` and compiled into `build/site/data/guides.json`
+ * and standalone SEO pages `build/site/guides/<slug>.html` by `scripts/build_pages.py`.
+ */
+
+export const GUIDE_TRACKS = [
+  {
+    id: "starter",
+    label: "Track 1: Absolute Starter Essentials",
+    badge: "Starter",
+    description:
+      "Start here if you are brand-new to 3D printing: learn how FDM nozzles build objects layer-by-layer on Z = 0, how .SCAD / .STL / .3MF files work, and how to print overhangs without supports.",
+  },
+  {
+    id: "structural",
+    label: "Track 2: Structural Mechanics & Multi-Mode Lightweighting",
+    badge: "Intermediate",
+    description:
+      "Why solid plastic bricks warp and waste filament: master Gibson–Ashby cellular solids, continuous perimeter wall loops, 5-mode 45°-vaulted cores (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web), and real-world tolerances.",
+  },
+  {
+    id: "mechanisms",
+    label: "Track 3: Compliant Mechanisms, Multi-Color .3MF & Optical CAD",
+    badge: "Advanced",
+    description:
+      "Engineer snap-fit split-fork axles, tangential J-loop click pawls, captive 45° dovetail sliders, zero-bleed 1-color-per-.3MF Bambu Studio AMS packs, 3D ambigrams, and planetary gear trains.",
+  },
+];
+
+export const GLOSSARY_CATEGORIES = [
+  { id: "all", label: "All Terms" },
+  { id: "fdm_slicing", label: "FDM & Slicing" },
+  { id: "geometry_overhangs", label: "Geometry & Overhangs" },
+  { id: "structural_mechanics", label: "Structural Lightweighting" },
+  { id: "mechanisms_hardware", label: "Mechanisms & Hardware Fit" },
+];
+
+export const GLOSSARY_TERMS = [
+  // --- 1. FDM & Slicing Fundamentals ---
+  {
+    id: "fdm",
+    term: "FDM (Fused Deposition Modeling)",
+    aliases: ["FDM", "FFF"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Additive manufacturing process that melts thermoplastic filament and extrudes it layer-by-layer onto a build plate.",
+    technical_explanation:
+      "Also called FFF (Fused Filament Fabrication). A 1.75 mm filament strand is fed into a 200–250 °C hotend and extruded through a 0.40 mm nozzle in horizontal Z-slices (typically 0.20 mm thick), fusing each new bead onto the layer below.",
+    scad_primitive: "FDM_NOZZLE_D = 0.40; FDM_LAYER_H = 0.20;",
+    example_models: ["st01_combadge_mag_cable_clip", "st31_earl_grey_hot_tea_coaster"],
+  },
+  {
+    id: "build_plate_z0",
+    term: "Build Plate Datum (Z = 0 Plane)",
+    aliases: ["Z = 0", "Z=0", "min_z", "build plate"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "The flat heated print bed surface at z = 0.00 mm where Layer 1 must rest firmly.",
+    technical_explanation:
+      "Every printable part must rest flat on the Z = 0 plane (|min_z| <= 0.05 mm) with downward-facing bed contact area bed_area_mm2 >= 15.0 mm² so Layer 1 adheres to the textured PEI sheet without detaching mid-print.",
+    scad_primitive: "min_z == 0.00 mm",
+    example_models: ["golden_snitch", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "nozzle_diameter",
+    term: "Nozzle Diameter (0.40 mm Standard)",
+    aliases: ["0.4 mm nozzle", "0.40 mm nozzle", "FDM_NOZZLE_D"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "The orifice diameter of the printer's extrusion tip (0.40 mm default on Bambu Lab printers).",
+    technical_explanation:
+      "Determines the minimum resolvable XY wall thickness. Structural walls should be integer multiples of the 0.40 mm nozzle width: 1.20 mm (3 wall loops) for light walls and 1.60 mm (4 wall loops) for structural load-bearing ribs.",
+    scad_primitive: "FDM_NOZZLE_D = 0.40; FDM_MIN_WALL_STRUCTURAL = 1.60;",
+    example_models: ["st04_padd_desk_organizer", "er23_chief_engineer_6key_cherry_mx_macro_console"],
+  },
+  {
+    id: "layer_height",
+    term: "Layer Height (0.20 mm Standard)",
+    aliases: ["layer height", "0.20 mm layer", "FDM_LAYER_H"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "The vertical Z thickness of each horizontal slice deposited by the printer (0.20 mm standard).",
+    technical_explanation:
+      "Controls vertical Z resolution and overhang step-out. At 0.20 mm layer height and a 45° slope, each layer steps outward by 0.20 mm, overlapping exactly 50% of the previous 0.40 mm perimeter bead.",
+    scad_primitive: "FDM_LAYER_H = 0.20;",
+    example_models: ["er05_hex_isolator_acoustic_wall_tile", "ambigram"],
+  },
+  {
+    id: "perimeter_wall_loops",
+    term: "Perimeter Wall Loops (Shell Perimeters)",
+    aliases: ["perimeter", "wall loops", "perimeters", "shell loops"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Continuous closed outlines traced by the nozzle around every outer boundary and internal hole on a layer.",
+    technical_explanation:
+      "In FDM printing, continuous perimeter wall loops carry the vast majority of tensile, compressive, and flexural loads. Carving 3D honeycomb or isogrid cells into a CAD model forces the slicer to generate continuous 4-loop (1.60 mm) vertical rib walls inside the part.",
+    scad_primitive: "FDM_MIN_WALL_LIGHT = 1.20; FDM_MIN_WALL_STRUCTURAL = 1.60;",
+    example_models: ["er01_lcars_wall_header_tile", "gt01_binoculars_eyeglass_pen_dock"],
+  },
+  {
+    id: "infill",
+    term: "Slicer Infill (Gyroid vs. Rectilinear)",
+    aliases: ["infill", "gyroid", "rectilinear infill"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Sparse internal grid generated by the slicer inside enclosed solid volumes (typically 10–15%).",
+    technical_explanation:
+      "Generic rectilinear slicer infill has weak single-point crossovers and places plastic near the neutral bending axis. Modeling explicit 45°-vaulted structural cores (fdm_structural_core_cutter) replaces weak sparse infill with continuous multi-loop perimeter ribs.",
+    scad_primitive: "fdm_structural_core_cutter(...)",
+    example_models: ["er02_msd_starship_cutaway_plaque", "rf01_pocket_brick_handheld_fidget_pad"],
+  },
+  {
+    id: "arachne",
+    term: "Arachne Variable-Width Wall Generator",
+    aliases: ["Arachne", "variable wall width"],
+    category: "fdm_slicing",
+    level: "Intermediate",
+    short_def: "Bambu Studio / PrusaSlicer engine that dynamically varies extrusion width (0.25–0.65 mm) to resolve fine text and thin tapered ribs.",
+    technical_explanation:
+      "Classic slicers drop features narrower than 2 nozzle widths. Arachne adjusts flow rate continuously along tapered calligraphic ambigram strokes, gear teeth, and 0.7 mm embossed LCARS telemetry text.",
+    scad_primitive: 'text("47104 // EPS-01", size = 6.2)',
+    example_models: ["ambigram", "er01_lcars_wall_header_tile", "kinetic_sign"],
+  },
+  {
+    id: "elephants_foot",
+    term: "Elephant's Foot & First-Layer Chamfer",
+    aliases: ["elephant's foot", "FDM_ELEPHANT_CHAMFER", "first-layer squish"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Outward bulge of Layer 1 caused by pressing molten plastic against the heated build plate.",
+    technical_explanation:
+      "Without compensation, Layer 1 squish narrows bottom bores and widens outer edges by ~0.15 mm. Adding a 0.45–0.50 mm 45° bottom chamfer (fdm_chamfer_cylinder or '+' cross chamfer on er_cherry_mx_keycap) prevents first-layer pinch.",
+    scad_primitive: "fdm_chamfer_cylinder(h, d); FDM_ELEPHANT_CHAMFER = 0.50;",
+    example_models: ["er23_chief_engineer_6key_cherry_mx_macro_console", "rf01_pocket_brick_handheld_fidget_pad"],
+  },
+  {
+    id: "stl_format",
+    term: ".STL (Stereolithography Mesh Format)",
+    aliases: [".STL", "STL", "binary STL"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Universal 3D printing file format encoding an object's surface as an unstructured list of 3D triangles.",
+    technical_explanation:
+      "A binary STL has an 80-byte header, a 4-byte uint32 triangle count, and 50 bytes per triangle (normal vector + 3 vertices + 2-byte attribute). Carries geometry only (no filament color metadata).",
+    scad_primitive: "--export-format=binstl",
+    example_models: ["ambigram", "golden_snitch"],
+  },
+  {
+    id: "threemf_format",
+    term: ".3MF (3D Manufacturing Format) & 1-Color Purity",
+    aliases: [".3MF", "3MF", "basematerials", "normalize_single_color_3mf"],
+    category: "fdm_slicing",
+    level: "Intermediate",
+    short_def: "Modern ZIP+XML mesh container format supporting units, object names, and multi-color AMS material assignments.",
+    technical_explanation:
+      "OpenSCAD's raw .3MF exporter leaks #9DCB51 green into <basematerials> when uncolored cutters subtract from colored solids. Our pipeline normalizes every .3MF via normalize_single_color_3mf() so each file has strictly 1 <base> color and 0 per-triangle overrides.",
+    scad_primitive: "st_color(TOKEN); normalize_single_color_3mf()",
+    example_models: ["st07_universal_translator_pen_dock", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "ams_prime_tower",
+    term: "AMS (Automatic Material System) & Prime Tower",
+    aliases: ["AMS", "Prime Tower", "multi-color"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "Bambu Lab's automated multi-spool filament switcher and the disposable purge tower used to stabilize nozzle pressure after color swaps.",
+    technical_explanation:
+      "Designing models in horizontal Z-tiers (e.g. dark hull base at z = 0..6.4 mm, colored accents at z = 6.2..9.2 mm) confines AMS filament swaps to the top few millimeters, cutting print time and purge waste by up to 80%.",
+    scad_primitive: "st_color(ST_LCARS_GOLD)",
+    example_models: ["na01_india_bengal_tiger_tricolor_face", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "pla_silk_petg",
+    term: "PLA, Silk PLA & PETG Thermoplastics",
+    aliases: ["PLA", "Silk PLA", "PETG", "filament"],
+    category: "fdm_slicing",
+    level: "Starter",
+    short_def: "The three primary desktop FDM filaments: PLA for stiffness and detail, Silk PLA for metallic luster, and PETG for toughness and heat resistance.",
+    technical_explanation:
+      "PLA (density 1.24 g/cm³, E ≈ 2.8 GPa) prints crisply with minimal warping. Silk PLA adds elastomeric modifiers for metallic sheen (print outer walls at 50–60 mm/s). PETG offers higher fracture strain for compliant clips and hot drink coasters.",
+    scad_primitive: "BAMBU_FILAMENT_SUGGESTIONS",
+    example_models: ["golden_snitch", "st33_klingon_bathleth_bag_clip", "st31_earl_grey_hot_tea_coaster"],
+  },
+
+  // --- 2. Geometry, Topology & Overhang Physics ---
+  {
+    id: "watertight_manifold",
+    term: "Watertight 2-Manifold Mesh",
+    aliases: ["2-manifold", "watertight", "is_watertight", "non-manifold"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "A closed 3D surface mesh with zero holes (open_edges == 0) and zero self-intersecting or knife-edge seams (non_manifold_edges == 0).",
+    technical_explanation:
+      "In a valid 2-manifold triangle mesh, every undirected edge is shared by exactly 2 triangles with opposite half-edge directions ((a,b) once and (b,a) once), enclosing a positive signed volume via the divergence theorem.",
+    scad_primitive: "eps = 0.02; analyze_mesh()",
+    example_models: ["ambigram", "kinetic_sign", "golden_snitch"],
+  },
+  {
+    id: "connected_shell",
+    term: "Connected Component Shell (shells == 1)",
+    aliases: ["shells", "shells == 1", "connected shell"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "A single continuous 3D solid where every vertex is reachable from every other vertex along triangle edges.",
+    technical_explanation:
+      "Computed via Union-Find (disjoint-set) over mesh vertices. Every printable export must have shells == 1 so no detached islands float in mid-air. Multi-part gadgets join Part A and Part B on Z = 0 via st_breakaway_sprue.",
+    scad_primitive: "st_breakaway_sprue(p1, p2, w = 2.2, h = 1.0);",
+    example_models: ["gt01_binoculars_eyeglass_pen_dock", "rf01_pocket_brick_handheld_fidget_pad"],
+  },
+  {
+    id: "overhang_45_rule",
+    term: "45° Overhang Law & Surface Normal (nz)",
+    aliases: ["45° overhang", "overhang", "steep_overhang_mm2", "nz"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Design rule keeping downward-facing slopes within 45–50° of vertical so each layer rests on at least 50% of the layer below.",
+    technical_explanation:
+      "A triangle with unit outward normal (nx, ny, nz) at z > 0.60 mm is flagged as a steep overhang if nz < -sin(90° - overhang_deg) = -0.6428 (for 50°). Keeping steep_overhang_mm2 < 25 mm² eliminates external supports.",
+    scad_primitive: "h_cone = 1.23 * r_in; // 50.9° slope -> nz = -0.631",
+    example_models: ["golden_snitch", "er08_warp_core_led_column_tower"],
+  },
+  {
+    id: "bridging",
+    term: "Linear Bridging vs. Curved Mid-Air Overhangs",
+    aliases: ["bridging", "bridge", "straight-bridged"],
+    category: "geometry_overhangs",
+    level: "Intermediate",
+    short_def: "Pulling a straight strand of molten plastic under tension between two solid pillars across a short horizontal gap (< 10–15 mm).",
+    technical_explanation:
+      "Nozzles can bridge straight lines cleanly because tension holds the strand taut between anchor walls. Never use a circular cylinder undercut in mid-air—curved mid-air perimeters pull inward into a chord that blocks screw slots.",
+    scad_primitive: "er_keyhole_thru(...)",
+    example_models: ["er01_lcars_wall_header_tile", "er02_msd_starship_cutaway_plaque"],
+  },
+  {
+    id: "conical_vault_roof",
+    term: "45° Conical & Pyramidal Vault Roof",
+    aliases: ["45° vault", "conical roof", "pyramidal vault", "vaulted"],
+    category: "geometry_overhangs",
+    level: "Intermediate",
+    short_def: "Self-supporting tapered ceiling (cone, pyramid, or gable) placed over internal pockets so they close without supports.",
+    technical_explanation:
+      "Used on underside magnet pockets (st_mag_pocket_bottom), Cherry MX stem mortises (er_cherry_mx_keycap), secret chambers (golden_snitch), and every cell in fdm_structural_core_cutter (r2 = 0.0 point apex).",
+    scad_primitive: "st_mag_pocket_bottom(8.28, 3.2); _fdm_vaulted_cell_3d()",
+    example_models: ["st01_combadge_mag_cable_clip", "golden_snitch"],
+  },
+  {
+    id: "teardrop_bore",
+    term: "NopSCADlib 45° Teardrop Horizontal Bore",
+    aliases: ["teardrop", "fdm_teardrop_2d", "fdm_teardrop_bore_y"],
+    category: "geometry_overhangs",
+    level: "Intermediate",
+    short_def: "Horizontal hole profile topped with a 45° tangent gable peak so the crown prints true-to-diameter without sagging.",
+    technical_explanation:
+      "Circular horizontal bores sag at the top 90° tangent crown. fdm_teardrop_2d(d, truncate = true) uses BOSL2 teardrop2d(ang = 45, cap_h = 0.575 * d) to replace the steep crown with self-supporting 45° flanks.",
+    scad_primitive: "fdm_teardrop_2d(d); fdm_teardrop_bore_y(len, d);",
+    example_models: ["golden_snitch", "st45_phoenix_warp_toothpaste_squeezer"],
+  },
+  {
+    id: "boolean_epsilon",
+    term: "Boolean Cutter Overlap Epsilon (eps = 0.02 mm)",
+    aliases: ["eps", "z-fighting", "coplanar"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Small 0.02 mm extension added to subtracted cutters so they penetrate cleanly past target faces instead of sharing coplanar surfaces.",
+    technical_explanation:
+      "In CSG difference(), if a hole starts at z = 0.00 inside a plate starting at z = 0.00, floating-point rounding can leave a zero-thickness membrane. Translating cutters by -eps and adding 2*eps to height guarantees clean manifold cuts.",
+    scad_primitive: "eps = 0.02; down(eps) cylinder(h = depth + eps * 2, ...);",
+    example_models: ["st01_combadge_mag_cable_clip", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "csg_operations",
+    term: "CSG (Constructive Solid Geometry: Union, Difference, Intersection, Hull)",
+    aliases: ["CSG", "union()", "difference()", "intersection()", "hull()"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Boolean set algebra combining simple primitives (cylinders, polygons, spheres) into complex 3D mechanical parts.",
+    technical_explanation:
+      "Combining 2D profiles with union(), difference(), and offset() before a single linear_extrude() and joining convex prism+pyramid cells with hull() keeps OpenSCAD Manifold compilation under 1 second per model.",
+    scad_primitive: "union() / difference() / intersection() / hull()",
+    example_models: ["ambigram", "kinetic_sign"],
+  },
+
+  // --- 3. Structural Mechanics & Multi-Mode Lightweighting ---
+  {
+    id: "gibson_ashby_cellular",
+    term: "Gibson–Ashby Cellular Solid Mechanics",
+    aliases: ["Gibson-Ashby", "cellular solids", "specific stiffness"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Materials-science framework relating the relative density (ρ*/ρs) and cell topology of lattices to their elastic modulus and buckling strength.",
+    technical_explanation:
+      "Stretch-dominated 2D/3D lattices (like triangular isogrids and continuous vertical honeycomb prism ribs loaded axially along Z) scale stiffness linearly with relative density (E* / Es ∝ ρ* / ρs), outperforming bending-dominated sparse slicer infill.",
+    scad_primitive: "fdm_structural_core_cutter(..., mode = core_pattern)",
+    example_models: ["er01_lcars_wall_header_tile", "er02_msd_starship_cutaway_plaque"],
+  },
+  {
+    id: "sandwich_beam_rigidity",
+    term: "Sandwich Panel & Flexural Rigidity (EI = E·b(H³ - hc³)/12)",
+    aliases: ["flexural rigidity", "moment of inertia", "sandwich panel", "neutral axis"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Structural principle that bending stiffness scales with the cube of thickness (H³) and is concentrated in outer skins and vertical shear webs.",
+    technical_explanation:
+      "Removing 25–45% of core plastic from the lower/neutral zone while keeping a >= 1.2 mm solid top deck, a >= 3.0 mm outer perimeter rim, and 1.6 mm vertical ribs retains > 88% of flexural stiffness while eliminating first-layer thermal warp curl.",
+    scad_primitive: "fdm_structural_core_cutter(w, d, h, mode, cell_size, rib_t, rim_w)",
+    example_models: ["er07_nostromo_expanse_bulkhead_rib_tile", "gt18_scoop_container_ps5_game_disc_rack"],
+  },
+  {
+    id: "core_mode_honeycomb",
+    term: 'Honeycomb Core Mode (core_pattern = "honeycomb")',
+    aliases: ["honeycomb", '"honeycomb"', "hexagonal core"],
+    category: "structural_mechanics",
+    level: "Starter",
+    short_def: "Staggered hexagonal cell lattice ($fn = 6) with 51° 6-sided pyramidal vault roofs for isotropic planar stiffness.",
+    technical_explanation:
+      "Hexagonal honeycomb partitions a 2D plane with the minimum perimeter per unit area, providing equal in-plane stiffness along X and Y (Ex = Ey) and high vertical compressive strength under trays, tiles, and desk organizers.",
+    scad_primitive: 'core_pattern = "honeycomb";',
+    example_models: ["st01_combadge_mag_cable_clip", "er01_lcars_wall_header_tile", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "core_mode_isogrid",
+    term: 'Aerospace Isogrid Truss Mode (core_pattern = "isogrid")',
+    aliases: ["isogrid", '"isogrid"', "triangular truss"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Equilateral triangular truss ($fn = 3, column-alternating ±90°) forming continuous 0° / +60° / -60° ribs with 51° tetrahedral vault roofs.",
+    technical_explanation:
+      "Developed by NASA (CR-124075) for rocket stages. Because a triangle cannot deform without stretching its sides, an isogrid provides the highest buckling and torsional stiffness for wall brackets, headphone hangers, bollards, and plaques.",
+    scad_primitive: 'core_pattern = "isogrid";',
+    example_models: ["er02_msd_starship_cutaway_plaque", "er34_starfleet_heavy_headset_vr_wall_bollard", "ambigram"],
+  },
+  {
+    id: "core_mode_ortho_rib",
+    term: 'Orthogonal Box-Girder Mode (core_pattern = "ortho_rib")',
+    aliases: ["ortho_rib", '"ortho_rib"', "box-girder", "I-beam core"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Axis-aligned square box-girder pockets ($fn = 4 rotated 45°) separated by continuous 0° / 90° I-beam webs and 51° hipped pyramid roofs.",
+    technical_explanation:
+      "Aligns continuous vertical shear webs directly with the X and Y principal bending axes (Ixx, Iyy). Optimal for linear sliders, caliper gauges, door status signs, 4-slider EQ consoles, and card dispensers.",
+    scad_primitive: 'core_pattern = "ortho_rib";',
+    example_models: ["st15_scotty_caliper_gauge", "st25_bridge_status_door_slider", "er27_transporter_pad_4slider_eq_console"],
+  },
+  {
+    id: "core_mode_diamond_truss",
+    term: '45° Diamond Shear-Truss Mode (core_pattern = "diamond_truss")',
+    aliases: ["diamond_truss", '"diamond_truss"', "rhombic truss"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Diagonal ±45° rhombic shear-web lattice ($fn = 4 on a checkerboard diagonal grid) with 51° diamond pyramid roofs.",
+    technical_explanation:
+      "Places continuous X-bracing webs along the ±45° principal shear planes (τxy), maximizing torsional rigidity and button-press impact damping in cantilevered MagSafe stands, Cherry MX macro pads, and handheld game consoles.",
+    scad_primitive: 'core_pattern = "diamond_truss";',
+    example_models: ["st02_tricorder_magsafe_stand", "gt01_binoculars_eyeglass_pen_dock", "rf01_pocket_brick_handheld_fidget_pad"],
+  },
+  {
+    id: "core_mode_radial_web",
+    term: 'Polar Radial-Web Mode (core_pattern = "radial_web")',
+    aliases: ["radial_web", '"radial_web"', "polar web"],
+    category: "structural_mechanics",
+    level: "Intermediate",
+    short_def: "Concentric rings and radial spokes (6–16 spokes) of 51°-vaulted cells arranged around a solid central bearing/axle hub.",
+    technical_explanation:
+      "Matches the polar stress tensor (radial σr and hoop σθ) of circular coasters, rotary tool/spice/pill carousels, domes, round pods, gyro tops, and pedestal bases while keeping the central axle foundation solid.",
+    scad_primitive: 'core_pattern = "radial_web";',
+    example_models: ["st31_earl_grey_hot_tea_coaster", "st12_warp_core_screwdriver_carousel", "golden_snitch"],
+  },
+  {
+    id: "whole_cell_placement",
+    term: "Whole-Cell Analytic Lattice Placement (_fdm_cell_allowed)",
+    aliases: ["whole-cell", "_fdm_cell_allowed", "safe zones"],
+    category: "structural_mechanics",
+    level: "Advanced",
+    short_def: "Analytical bounds-checking algorithm that places only 100% complete, unclipped 3D lattice cells inside verified solid zones.",
+    technical_explanation:
+      "Avoids 3D CSG intersection() clipping, which slices perimeter cells into tiny 0.2 mm slivers and slows OpenSCAD by 10x. Tests 13 compass-rose points on each cell against verified safe zones and hardware keep-outs in O(1) arithmetic.",
+    scad_primitive: "_fdm_cell_allowed(cx, cy, r_bound, ...)",
+    example_models: ["ambigram", "er01_lcars_wall_header_tile"],
+  },
+
+  // --- 4. Mechanical Assembly, Compliant Mechanisms & Hardware Fit ---
+  {
+    id: "polyhole_compensation",
+    term: "Nophead Circumscribed Polyhole Compensation (r_poly)",
+    aliases: ["polyhole", "r_poly", "st_poly_r", "fdm_poly_cylinder"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Formula r_poly(d, n) = (d/2) / cos(180°/n) that circumscribes polygonal holes around the true circle so internal bores never print undersized.",
+    technical_explanation:
+      "OpenSCAD's default cylinder() inscribes polygons inside radius r, shrinking flat chord midpoints by cos(180°/n). Using r_poly(d, n) ensures metric screws, 1.75 mm filament hinge pins, and magnets fit true-to-gauge.",
+    scad_primitive: "r_poly(d, n); fdm_poly_cylinder(h, d);",
+    example_models: ["golden_snitch", "st01_combadge_mag_cable_clip"],
+  },
+  {
+    id: "calibrated_clearances",
+    term: "Calibrated Per-Side Fit Clearances ($slop = 0.15 mm)",
+    aliases: ["clearance", "$slop", "press fit", "slip fit", "FDM_CLEARANCE_SNUG"],
+    category: "mechanisms_hardware",
+    level: "Starter",
+    short_def: "Intentional radial air gap between mating 3D-printed parts: 0.12 mm press fit, 0.20 mm snug tenon, 0.25 mm sliding fit, 0.38 mm hinge gap.",
+    technical_explanation:
+      "Accounts for extrusion bead width tolerances and surface roughness on a 0.40 mm nozzle. Diametral clearance is 2× the per-side radial clearance.",
+    scad_primitive: "FDM_CLEARANCE_PRESS = 0.12; FDM_CLEARANCE_SNUG = 0.20; FDM_CLEARANCE_SLIP = 0.25;",
+    example_models: ["golden_snitch", "kinetic_sign", "st49_Borg_cube_modular_drawer_box"],
+  },
+  {
+    id: "breakaway_sprue",
+    term: "First-Layer Breakaway Print Sprue (st_breakaway_sprue)",
+    aliases: ["breakaway sprue", "st_breakaway_sprue", "virtual sprue-snip"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "A 1.0 mm tall Z = 0 bridge with necked-down score joints (w_neck = 0.56*w) connecting side-by-side moving parts into 1 print-plate shell.",
+    technical_explanation:
+      "Prevents rotary dials from fusing to stationary bases on Z = 0 while satisfying shells == 1 on the build plate. Verified automatically by verify_virtual_sprue_snip(), which checks that all parts separate cleanly onto Z = 0 when snipped.",
+    scad_primitive: "st_breakaway_sprue(p1, p2, w = 2.2, h = 1.0);",
+    example_models: ["gt01_binoculars_eyeglass_pen_dock", "rf01_pocket_brick_handheld_fidget_pad", "st31_earl_grey_hot_tea_coaster"],
+  },
+  {
+    id: "split_fork_axle",
+    term: "Compliant Split-Fork Snap-Fit Axle (st_rotary_axle_post)",
+    aliases: ["split-fork axle", "st_rotary_axle_post", "snap-fit axle"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Snap-fit pivot post with a vertical compression slot (45° V-root) and a +0.34 mm radial retention barb that locks into a mating rotor bore.",
+    technical_explanation:
+      "Solid PLA posts cannot compress radially and shear off during assembly. The split-fork slot allows the two prongs to flex inward as the +0.34 mm barb passes through the bore and snaps into the top 45° catch counterbore. Pass flange_h = 0 on elevated shelves.",
+    scad_primitive: "st_rotary_axle_post(base_z, post_r, post_h, flange_r, flange_h);",
+    example_models: ["gt01_binoculars_eyeglass_pen_dock", "er33_magnetic_secret_hatch_inspection_vault"],
+  },
+  {
+    id: "tangential_click_pawl",
+    term: "Tangential J-Loop Compliant Click Pawl (st_click_pawl_2d)",
+    aliases: ["click pawl", "st_click_pawl_2d", "tangential J-loop"],
+    category: "mechanisms_hardware",
+    level: "Advanced",
+    short_def: "Cantilever ratchet spring arm that steps outside the rotor hub and runs tangentially with an open radial air gap behind the beam.",
+    technical_explanation:
+      "Short radial stubs jam in axial compression against internal ratchet teeth. Running the 1.25–1.35 mm flexure beam tangentially along -Y at x_beam = arm_len - 0.75 mm allows smooth transverse bending across thousands of clicks.",
+    scad_primitive: "st_click_pawl_2d(arm_len, arm_w, tip_r, tip_drop);",
+    example_models: ["st31_earl_grey_hot_tea_coaster", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "detent_relief_slit",
+    term: "Flush Rotary Socket & Detent Flexure Relief Slits (st_rotary_ratchet_socket)",
+    aliases: ["flexure relief slit", "st_rotary_ratchet_socket", "st_rotary_ratchet_nubs"],
+    category: "mechanisms_hardware",
+    level: "Advanced",
+    short_def: "Underside rotary lid socket featuring a 45° axle transition, top snap-catch counterbore, and 3 arched 1.3 × 8.2 mm relief slits behind inward detent nubs.",
+    technical_explanation:
+      "Turns the solid plastic wall behind each inward detent nub into a compliant double-clamped leaf spring. Always call st_rotary_ratchet_nubs() outside difference() after subtracting st_rotary_ratchet_socket().",
+    scad_primitive: "st_rotary_ratchet_socket(...); st_rotary_ratchet_nubs(...);",
+    example_models: ["st05_uhura_earpiece_pod_case", "st13_jefferies_tube_cable_winder", "er04_jefferies_elbow_junction_hub"],
+  },
+  {
+    id: "captive_dovetail_slider",
+    term: "Captive 45° Dovetail Guide Rails & Shutter (st_dovetail_rail_pair)",
+    aliases: ["dovetail slider", "st_dovetail_rail_pair", "st_dovetail_shutter_plate"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Matched 45° overhanging guide rails and 45°-beveled sliding shutter with compliant leaf-spring detent slots.",
+    technical_explanation:
+      "Retains linear sliders in ±Z without supports so door status signs, webcam covers, and EQ faders never fall out when mounted vertically.",
+    scad_primitive: "st_dovetail_rail_pair(...); st_dovetail_shutter_plate(...);",
+    example_models: ["st25_bridge_status_door_slider", "st28_vulcan_idic_webcam_slider", "er27_transporter_pad_4slider_eq_console"],
+  },
+  {
+    id: "magnet_floor_septum",
+    term: "Underside Magnet Pocket Floor Septum (>= 0.60 mm)",
+    aliases: ["magnet septum", "min_cavity_roof_mm", "floor septum"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Solid plastic floor thickness separating the 45° conical apex of an underside magnet pocket from any overhead tray bowl or socket.",
+    technical_explanation:
+      "st_mag_pocket_bottom(8.28, 3.2) reaches z = 5.08 mm (z = 3.63 mm for 6×2 mm magnets). Any top cavity floor directly overhead must sit at z >= 5.80 mm (z >= 4.60 mm for 6×2 mm) to leave >= 0.60 mm (3+ solid layers) of unbroken septum.",
+    scad_primitive: "st_mag_pocket_bottom(8.28, 3.2); // peak z = 5.08 mm",
+    example_models: ["st14_borg_alcove_mag_parts_tray", "gt01_binoculars_eyeglass_pen_dock"],
+  },
+  {
+    id: "keyhole_t_slot",
+    term: "Straight-Bridged Rectangular T-Slot Keyhole (er_keyhole_thru)",
+    aliases: ["keyhole", "er_keyhole_thru", "verify_keyhole_lip_mesh"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Support-free rear wall-mount keyhole using a straight-bridged rectangular screw-head undercut (z = 1.4..3.6 mm) and 45° gabled roof.",
+    technical_explanation:
+      "Eliminates curved mid-air overhang stringing and never punctures the front decorative face. Must be kept strictly disjoint in (X, Y) from rear WLED channels and 3M Command-strip recesses (valid_lip_area >= 12.0 mm², eroded_lip_area == 0.0 mm²).",
+    scad_primitive: "er_keyhole_thru(total_h = base_h);",
+    example_models: ["er01_lcars_wall_header_tile", "gt06_heist_mask_controller_key_plaque", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "cherry_mx_socket",
+    term: "Cherry MX Mechanical Switch Socket & 5.5 mm Keycap Stem",
+    aliases: ["Cherry MX", "er_cherry_mx_socket", "er_cherry_mx_keycap", "key_pitch"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Precision 14.05 × 14.05 mm switch mount on 19.05 mm centers with 360° vertical post support and a 5.5 mm OD '+' keycap stem boss.",
+    technical_explanation:
+      "Switch plates must have 360° solid vertical walls down to Z = 0 around every socket (interconnected by 45°-vaulted wire tunnels), and keycap stem bosses must use d = 5.5 mm OD (never >= 6.0 mm, which binds against the switch top housing).",
+    scad_primitive: "er_cherry_mx_socket(...); er_cherry_mx_keycap(17.4, 17.4, 7.6);",
+    example_models: ["er23_chief_engineer_6key_cherry_mx_macro_console", "gt23_snap_gun_cherry_mx_stream_macro_pad", "rf01_pocket_brick_handheld_fidget_pad"],
+  },
+  {
+    id: "planetary_epicyclic_gears",
+    term: "Planetary Epicyclic Gear Train (1:1 & 3:2 Ratios)",
+    aliases: ["planetary gears", "epicyclic", "sun gear", "planet_3to2"],
+    category: "mechanisms_hardware",
+    level: "Advanced",
+    short_def: "Gear mechanism where planet gears orbit on a rotating carrier around a stationary sun gear to produce 0°, ±90°, or 180° letter rotation.",
+    technical_explanation:
+      "In kinetic_sign.scad, a 20T planet on a 20T sun (1:1) keeps upright shared letters (O↔O) at 0° world rotation during a 180° carrier turn, while a 16T planet on a 24T sun (3:2) rotates 90°-dual glyphs (S↔n, N↔Z) by exactly ±90°.",
+    scad_primitive: "ks_carrier_gear(); ks_sun_gear(); ks_planet_gear();",
+    example_models: ["kinetic_sign"],
+  },
+  {
+    id: "heatset_insert",
+    term: "CNC Kitchen / Voron Heat-Set Threaded Insert Boss (fdm_heatset_hole)",
+    aliases: ["heat-set insert", "fdm_heatset_hole", "fdm_heatset_boss"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Tapered polyhole pocket sized for melting knurled brass M2–M5 threads into 3D-printed plastic with a soldering iron.",
+    technical_explanation:
+      "Includes a top lead-in chamfer to align the brass insert and a relief well below the insert to absorb displaced molten plastic.",
+    scad_primitive: 'fdm_heatset_hole(m = "M3", z_top = 8.0); fdm_heatset_boss(m = "M3");',
+    example_models: ["er15_daystrom_raspberry_pi_lcars_server_bay"],
+  },
+];
+
+export const UTILITY_FUNCTION_ANNOTATIONS = [
+  {
+    id: "st_click_pawl_2d",
+    name: "st_click_pawl_2d",
+    kind: "OpenSCAD 2D Compliant Mechanism Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning:
+      "st_ = Star Trek Library Computer Access and Retrieval System (LCARS) Shared Library; _2d = Two-Dimensional profile for linear_extrude()",
+    signature:
+      "module st_click_pawl_2d(arm_len = 12, root_w = 2.0, tip_w = 1.3, tooth_h = 1.1)",
+    short_summary:
+      "Tangential J-loop compliant cantilever click-pawl flexure arm with an open radial air gap behind the beam so rotary dials click smoothly for thousands of cycles without radial jamming.",
+    detailed_explanation:
+      "If a click pawl is drawn as a straight radial beam along +X and unioned with a central rotor hub disc, 80% of the beam is buried inside the solid disc and the protruding stub loads in axial/radial compression against ratchet teeth and seizes solid. st_click_pawl_2d solves this by emerging from the hub perimeter at y = +y_top (max(3.6, arm_len * 0.38)), stepping outside the hub radius to x_beam = arm_len - 0.75 mm, running a 1.25–1.35 mm cantilever flexure beam tangentially along -Y with an open radial air gap behind it, and placing a rounded detent tooth at [arm_len, y_tip]. As the rotor turns inside st_internal_ratchet_2d, each tooth bends the tangential cantilever beam transversely into the open air gap like a watch escapement spring.",
+    parameters: [
+      {
+        name: "arm_len",
+        default_val: "12.0 mm",
+        purpose:
+          "Radial distance from the rotor center [0, 0] to the outer rounded click-tooth tip (matched to the mating st_internal_ratchet_2d pitch radius r_pitch).",
+      },
+      {
+        name: "root_w",
+        default_val: "2.0 mm",
+        purpose:
+          "Width of the radial anchor root where the J-loop emerges from the central rotor hub perimeter.",
+      },
+      {
+        name: "tip_w",
+        default_val: "1.3 mm",
+        purpose:
+          "Radial wall thickness of the tangential cantilever flexure beam (~3 nozzle perimeters at 0.40 mm nozzle).",
+      },
+      {
+        name: "tooth_h",
+        default_val: "1.1 mm",
+        purpose:
+          "Radial engagement height of the rounded detent tooth tip.",
+      },
+    ],
+    code_example: `// Extrude 3 tangential J-loop click pawls around a central rotor hub:
+linear_extrude(height = 3.6, convexity = 6) {
+    difference() {
+        circle(r = arm_len - 2.2);
+        circle(r = post_r + 0.25);
+    }
+    for (a = [0, 120, 240])
+        rotate(a)
+            st_click_pawl_2d(arm_len = 11.5, root_w = 2.0, tip_w = 1.3, tooth_h = 1.0);
+}`,
+    example_models: [
+      "st07_universal_translator_pen_dock",
+      "st21_red_alert_pomodoro_dial",
+      "gt01_binoculars_eyeglass_pen_dock",
+      "na01_india_bengal_tiger_tricolor_face",
+    ],
+  },
+  {
+    id: "st_internal_ratchet_2d",
+    name: "st_internal_ratchet_2d",
+    kind: "OpenSCAD 2D Ratchet Profile Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning:
+      "st_ = Star Trek LCARS Shared Library; _2d = Two-Dimensional profile",
+    signature:
+      "module st_internal_ratchet_2d(r_outer = 18, r_pitch = 14, teeth = 12, tooth_depth = 1.1)",
+    short_summary:
+      "2D internal ratchet ring cavity with sinusoidal/triangular inward teeth that mate with st_click_pawl_2d rotors.",
+    detailed_explanation:
+      "Generates an annular 2D ring with outer radius r_outer and an undulating inner bore of mean pitch radius r_pitch with teeth evenly spaced detents (30° per click for teeth = 12). Subtracted or extruded inside stationary Part A housings to surround a rotating st_click_pawl_2d rotor.",
+    parameters: [
+      { name: "r_outer", default_val: "18.0 mm", purpose: "Outer radius of the stationary ratchet ring wall." },
+      { name: "r_pitch", default_val: "14.0 mm", purpose: "Pitch circle radius where st_click_pawl_2d teeth engage." },
+      { name: "teeth", default_val: "12", purpose: "Number of tactile click detents per 360° revolution." },
+      { name: "tooth_depth", default_val: "1.1 mm", purpose: "Radial crest-to-valley tooth engagement depth." },
+    ],
+    code_example: `linear_extrude(height = 4.0)
+    st_internal_ratchet_2d(r_outer = 16.0, r_pitch = 11.5, teeth = 12, tooth_depth = 1.0);`,
+    example_models: ["st07_universal_translator_pen_dock", "gt01_binoculars_eyeglass_pen_dock", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "st_ratchet_wheel_2d",
+    name: "st_ratchet_wheel_2d",
+    kind: "OpenSCAD 2D External Ratchet Gear Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library; _2d = Two-Dimensional profile",
+    signature:
+      "module st_ratchet_wheel_2d(r_outer = 14, teeth = 16, tooth_depth = 1.1, bore_d = 0)",
+    short_summary:
+      "2D external star-ratchet wheel profile placed on Part A decks to engage underside detent nubs (st_rotary_ratchet_nubs) on right-side-up rotary lids.",
+    detailed_explanation:
+      "Generates an outward-toothed ratchet wheel on the upper deck of Part A around st_rotary_axle_post. Mates with st_rotary_ratchet_socket and st_rotary_ratchet_nubs carved into the underside of Part B so Part B can print right-side-up on Z = 0 with decorative top relief.",
+    parameters: [
+      { name: "r_outer", default_val: "14.0 mm", purpose: "Outer tip radius of the external ratchet teeth." },
+      { name: "teeth", default_val: "16", purpose: "Number of external ratchet teeth (22.5° per click at 16T)." },
+      { name: "tooth_depth", default_val: "1.1 mm", purpose: "Radial tooth depth." },
+      { name: "bore_d", default_val: "0 mm", purpose: "Optional central bore cutout diameter." },
+    ],
+    code_example: `up(base_h)
+    linear_extrude(height = 3.2)
+        st_ratchet_wheel_2d(r_outer = 13.5, teeth = 16, tooth_depth = 1.0);`,
+    example_models: ["st13_jefferies_tube_cable_winder", "st32_ds9_promenade_spice_carousel", "er04_jefferies_elbow_junction_hub"],
+  },
+  {
+    id: "st_rotary_axle_post",
+    name: "st_rotary_axle_post",
+    kind: "OpenSCAD 3D Compliant Snap-Fit Axle Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_rotary_axle_post(base_z = 0, post_r = 4.4, post_h = 7.0, flange_r = 6.2, flange_h = 1.6)",
+    short_summary:
+      "3D split-fork compliant snap-fit axle post with a vertical compression slot, 45° V-root, and +0.34 mm radial retention barb.",
+    detailed_explanation:
+      "Solid PLA cylinders have zero radial compliance and either shear off during assembly or fail to retain the wheel. st_rotary_axle_post bisects the cylinder with a vertical compression slot (slot_w = max(1.1, post_r * 0.36)) ending in a 45° V-root, and adds a +0.34 mm top retention barb with a 45° lower shoulder and tapered upper lead-in cone. On elevated shelves (base_z >= 3.0 mm), pass flange_h = 0 so the rotating part sits flush on the shelf.",
+    parameters: [
+      { name: "base_z", default_val: "0.0 mm", purpose: "Z elevation where the axle post starts." },
+      { name: "post_r", default_val: "4.4 mm", purpose: "Nominal journal radius of the cylindrical axle shaft." },
+      { name: "post_h", default_val: "7.0 mm", purpose: "Vertical height of the bearing shaft above the base/flange." },
+      { name: "flange_r", default_val: "6.2 mm", purpose: "Radius of the bottom reinforcing shoulder flange." },
+      { name: "flange_h", default_val: "1.6 mm", purpose: "Height of the bottom flange (set to 0 on elevated shelves)." },
+    ],
+    code_example: `// Stationary axle post on Part A deck (z = 5.0 mm):
+st_rotary_axle_post(base_z = 5.0, post_r = 4.4, post_h = 6.5, flange_r = 6.2, flange_h = 0);`,
+    example_models: ["st07_universal_translator_pen_dock", "st21_red_alert_pomodoro_dial", "er33_magnetic_secret_hatch_inspection_vault"],
+  },
+  {
+    id: "st_rotary_ratchet_socket",
+    name: "st_rotary_ratchet_socket",
+    kind: "OpenSCAD 3D Negative-Cutter Utility Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_rotary_ratchet_socket(r_pitch = 13.5, h_ratchet = 3.5, post_r = 4.4, post_h = 6.5, total_h = 9.0, nub_count = 3)",
+    short_summary:
+      "3D underside ratchet pocket, 45° axle transition cone, top snap-barb catch counterbore, and 3 arched compliant flexure relief slits.",
+    detailed_explanation:
+      "Called inside difference() on Part B rotary lids and carousels. Carves the underside ratchet pocket (z = 0..h_ratchet), tapers at 45° into the central axle bore (post_r + 0.25 mm sliding clearance), adds a top 45° snap-catch counterbore for st_rotary_axle_post's barb, and cuts 3 arched 1.3 × 8.2 mm (45°-roofed) flexure relief slits 1.45 mm radially behind each detent nub position so the wall flexes like a double-clamped leaf spring.",
+    parameters: [
+      { name: "r_pitch", default_val: "13.5 mm", purpose: "Pitch radius of the mating st_ratchet_wheel_2d ring." },
+      { name: "h_ratchet", default_val: "3.5 mm", purpose: "Vertical depth of the underside ratchet gear pocket." },
+      { name: "post_r", default_val: "4.4 mm", purpose: "Nominal radius of the mating st_rotary_axle_post." },
+      { name: "post_h", default_val: "6.5 mm", purpose: "Height of the mating axle shaft." },
+      { name: "total_h", default_val: "9.0 mm", purpose: "Total thickness of the rotating lid/carousel." },
+      { name: "nub_count", default_val: "3", purpose: "Number of compliant relief slits and detent nubs (3 or 4)." },
+    ],
+    code_example: `difference() {
+    rotor_body();
+    st_rotary_ratchet_socket(r_pitch = 13.5, h_ratchet = 3.5, post_r = 4.4, post_h = 6.5, total_h = 9.0, nub_count = 3);
+}
+st_rotary_ratchet_nubs(r_pitch = 13.5, h_ratchet = 3.5, nub_count = 3);`,
+    example_models: ["st05_uhura_earpiece_pod_case", "st13_jefferies_tube_cable_winder", "st41_sickbay_7day_pill_carousel"],
+  },
+  {
+    id: "st_rotary_ratchet_nubs",
+    name: "st_rotary_ratchet_nubs",
+    kind: "OpenSCAD 3D Positive-Detent Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_rotary_ratchet_nubs(r_pitch = 13.5, h_ratchet = 3.5, nub_count = 3, nub_r = 0.85)",
+    short_summary:
+      "3D inward detent nub cylinders placed outside difference() around st_rotary_ratchet_socket to click against st_ratchet_wheel_2d.",
+    detailed_explanation:
+      "Must always be called outside difference() (after st_rotary_ratchet_socket) so the socket subtraction does not erase the detent nubs. Places nub_count rounded vertical cylinders aligned radially in front of the socket's arched flexure relief slits.",
+    parameters: [
+      { name: "r_pitch", default_val: "13.5 mm", purpose: "Pitch circle radius matching st_rotary_ratchet_socket." },
+      { name: "h_ratchet", default_val: "3.5 mm", purpose: "Vertical height of the detent nubs." },
+      { name: "nub_count", default_val: "3", purpose: "Number of equally spaced inward detent nubs." },
+      { name: "nub_r", default_val: "0.85 mm", purpose: "Radius of each rounded detent cylinder." },
+    ],
+    code_example: `st_rotary_ratchet_nubs(r_pitch = 13.5, h_ratchet = 3.5, nub_count = 3, nub_r = 0.85);`,
+    example_models: ["st13_jefferies_tube_cable_winder", "st32_ds9_promenade_spice_carousel", "er04_jefferies_elbow_junction_hub"],
+  },
+  {
+    id: "st_breakaway_sprue",
+    name: "st_breakaway_sprue",
+    kind: "OpenSCAD 3D Print-Plate Runner Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_breakaway_sprue(p1 = [0, 0], p2 = [10, 0], w = 2.2, h = 1.0)",
+    short_summary:
+      "First-layer (Z = 0) breakaway print sprue with necked-down score joints (w_neck = 0.56 * w >= 1.0 mm) joining multi-part assemblies into a single printable shell.",
+    detailed_explanation:
+      "Connects side-by-side Z = 0 components (Part A stator and Part B rotor/slider) with a 1.0 mm tall (5 layers at 0.20 mm) strap on the build plate so the model exports as shells == 1. Tapers at both ends to necked score joints so the user can snip or twist off the sprue cleanly after printing.",
+    parameters: [
+      { name: "p1", default_val: "[0, 0]", purpose: "2D [x, y] anchor point on Part A at Z = 0." },
+      { name: "p2", default_val: "[10, 0]", purpose: "2D [x, y] anchor point on Part B at Z = 0." },
+      { name: "w", default_val: "2.2 mm", purpose: "Mid-span width of the sprue runner." },
+      { name: "h", default_val: "1.0 mm", purpose: "Vertical height of the sprue tab above Z = 0." },
+    ],
+    code_example: `st_breakaway_sprue([38.0, 0], [52.0, 0], w = 2.2, h = 1.0);`,
+    example_models: ["st07_universal_translator_pen_dock", "st25_bridge_status_door_slider", "gt01_binoculars_eyeglass_pen_dock"],
+  },
+  {
+    id: "st_dovetail_rail_pair",
+    name: "st_dovetail_rail_pair",
+    kind: "OpenSCAD 3D Captive Linear Guide Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_dovetail_rail_pair(len = 60, track_w = 24, rail_h = 3.2, wall_w = 3.2)",
+    short_summary:
+      "3D pair of 45° overhanging dovetail guide rails that retain a linear sliding shutter in +Z while printing support-free on Z = 0.",
+    detailed_explanation:
+      "Extrudes two parallel longitudinal guide rails whose inner walls lean inward at 45° over the slider track floor. Because the overhang is exactly 45°, the rails print cleanly without supports and prevent the mating st_dovetail_shutter_plate from falling out when mounted vertically.",
+    parameters: [
+      { name: "len", default_val: "60.0 mm", purpose: "Longitudinal length of the dovetail guide rails." },
+      { name: "track_w", default_val: "24.0 mm", purpose: "Bottom width of the sliding track floor between rails." },
+      { name: "rail_h", default_val: "3.2 mm", purpose: "Vertical height of the 45° overhanging rail walls." },
+      { name: "wall_w", default_val: "3.2 mm", purpose: "Outer structural thickness of each rail wall." },
+    ],
+    code_example: `up(base_h)
+    st_dovetail_rail_pair(len = 74.0, track_w = 26.0, rail_h = 3.2, wall_w = 3.4);`,
+    example_models: ["st25_bridge_status_door_slider", "st28_vulcan_idic_webcam_slider", "er27_transporter_pad_4slider_eq_console"],
+  },
+  {
+    id: "st_dovetail_shutter_plate",
+    name: "st_dovetail_shutter_plate",
+    kind: "OpenSCAD 3D Captive Slider Shutter Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature:
+      "module st_dovetail_shutter_plate(len = 36, w = 24, h = 2.8, clearance = 0.25)",
+    short_summary:
+      "3D 45°-beveled sliding shutter plate with calibrated sliding clearance that rides inside st_dovetail_rail_pair.",
+    detailed_explanation:
+      "Builds a trapezoidal prism resting flat on Z = 0 whose lateral flanks slope inward at 45°, inset by clearance = 0.25 mm per side and 0.35 mm vertically below st_dovetail_rail_pair.",
+    parameters: [
+      { name: "len", default_val: "36.0 mm", purpose: "Length of the sliding shutter along the track axis." },
+      { name: "w", default_val: "24.0 mm", purpose: "Nominal track width (matched to st_dovetail_rail_pair track_w)." },
+      { name: "h", default_val: "2.8 mm", purpose: "Vertical thickness of the sliding shutter plate." },
+      { name: "clearance", default_val: "0.25 mm", purpose: "Per-side sliding clearance (FDM_CLEARANCE_SLIP)." },
+    ],
+    code_example: `st_dovetail_shutter_plate(len = 38.0, w = 26.0, h = 2.8, clearance = 0.25);`,
+    example_models: ["st25_bridge_status_door_slider", "st28_vulcan_idic_webcam_slider", "gt03_duffel_bag_loot_valet_bank"],
+  },
+  {
+    id: "st_lcars_pill_2d",
+    name: "st_lcars_pill_2d",
+    kind: "OpenSCAD 2D Geometric Primitive Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library; _2d = Two-Dimensional profile",
+    signature: "module st_lcars_pill_2d(w = 20, h = 6)",
+    short_summary:
+      "2D stadium/capsule profile (semicircular ends of diameter min(w, h)) used for LCARS telemetry lozenges and compliant leaf-spring relief slits.",
+    detailed_explanation:
+      "Constructs a 2D hull() of two circles to form a smooth capsule of total width w and height h. Frequently subtracted behind slider detent bumps (e.g. st_lcars_pill_2d(16.0, 1.35)) to create a compliant leaf-spring bridge.",
+    parameters: [
+      { name: "w", default_val: "20.0 mm", purpose: "Total horizontal width of the stadium capsule." },
+      { name: "h", default_val: "6.0 mm", purpose: "Total vertical height of the stadium capsule." },
+    ],
+    code_example: `st_lcars_pill_2d(w = 16.0, h = 1.35);`,
+    example_models: ["st25_bridge_status_door_slider", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "st_mag_pocket_bottom",
+    name: "st_mag_pocket_bottom",
+    kind: "OpenSCAD 3D Hardware Cutter Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature: "module st_mag_pocket_bottom(d = 8.28, h = 3.2)",
+    short_summary:
+      "Bottom-entry (Z = 0) press-fit neodymium disc magnet pocket topped with a 45° self-supporting conical vault roof.",
+    detailed_explanation:
+      "Carves a vertical cylindrical press-fit barrel from z = -eps to z = h (d = 8.28 mm for 8×3 mm magnets; d = 6.28 mm for 6×2 mm magnets) topped by a 45° conical vault roof reaching z = 5.08 mm (or z = 3.63 mm). Always maintain >= 0.60 mm (3 layers) of solid plastic septum between the cone apex and any overhead cavity.",
+    parameters: [
+      { name: "d", default_val: "8.28 mm", purpose: "Calibrated press-fit bore diameter (8.28 mm for 8 mm magnet, 6.28 mm for 6 mm magnet)." },
+      { name: "h", default_val: "3.2 mm", purpose: "Vertical depth of the cylindrical magnet seat before the 45° conical roof begins." },
+    ],
+    code_example: `difference() {
+    base_body();
+    translate([20, 0, 0]) st_mag_pocket_bottom(d = 8.28, h = 3.2);
+}`,
+    example_models: ["st01_combadge_mag_cable_clip", "st14_borg_alcove_mag_parts_tray", "gt07_metal_detector_mag_screw_sweeper"],
+  },
+  {
+    id: "st_hex_2d",
+    name: "st_hex_2d",
+    kind: "OpenSCAD 2D Hex Socket Profile Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library; _2d = Two-Dimensional profile",
+    signature: "module st_hex_2d(af = 6.60)",
+    short_summary:
+      "2D regular hexagon profile sized by Across-Flats (af) distance (circumradius = af / cos(30°)), used for 1/4-inch (6.35 mm -> 6.60 mm) hex screwdriver bit sockets.",
+    detailed_explanation:
+      "Standard 1/4-inch hex screwdriver bits measure 6.35 mm Across Flats (AF). Because OpenSCAD's circle(r, $fn = 6) takes circumradius (across corners), st_hex_2d(af) converts Across-Flats directly via r = (af / 2) / cos(30°).",
+    parameters: [
+      { name: "af", default_val: "6.60 mm", purpose: "Across-Flats distance in millimeters (6.60 mm for 1/4-inch hex bits)." },
+    ],
+    code_example: `linear_extrude(height = 12.0) st_hex_2d(af = 6.60);`,
+    example_models: ["st12_warp_core_screwdriver_carousel", "gt09_snap_gun_hex_driver_mx_clicker", "rf11_tobikage_cybertron_shuriken_gyro_bit_dock"],
+  },
+  {
+    id: "st_color",
+    name: "st_color",
+    kind: "OpenSCAD Multi-Color Routing Module",
+    library: "lib/fdm_std.scad & lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature: "module st_color(c)",
+    short_summary:
+      "Multi-color AMS layer router that renders its children when render_color == \"all\" or render_color == c.",
+    detailed_explanation:
+      "Wraps every colored solid in the catalog. During interactive preview (render_color == \"all\"), all colors display together. During automated multi-color .3MF export (scripts/render_scad.py), OpenSCAD is invoked once per discovered color token (-D 'render_color=\"#f59e0b\"'), isolating each filament color into a 100% single-color .3MF mesh.",
+    parameters: [
+      { name: "c", default_val: '"#1e293b"', purpose: "Hexadecimal color string or named palette constant (e.g. ST_HULL_DARK, ST_LCARS_GOLD)." },
+    ],
+    code_example: `st_color(ST_LCARS_GOLD)
+    up(6.4) linear_extrude(height = 1.6) emblem_2d();`,
+    example_models: ["er01_lcars_wall_header_tile", "st07_universal_translator_pen_dock", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "fdm_structural_core_cutter",
+    name: "fdm_structural_core_cutter",
+    kind: "OpenSCAD 3D Multi-Mode Structural Lightweighting Module",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "fdm_ = Fused Deposition Modeling Standard Library",
+    signature:
+      'module fdm_structural_core_cutter(w, d, h = 3.2, mode = "honeycomb", cell_size = 5.2, rib_t = 1.6, rim_w = 3.2, corner_r = 0, keepout_r = 0, target_color = "#1e293b", zones = [], keepouts = [], keepout_boxes = [])',
+    short_summary:
+      "Carves 51°-vaulted whole-cell structural cores (\"honeycomb\", \"isogrid\", \"ortho_rib\", \"diamond_truss\", \"radial_web\") into base plates to reduce filament by 10–35% while increasing specific stiffness.",
+    detailed_explanation:
+      "Evaluates candidate cell centers analytically against safe rectangular/circular zones and hardware keep-outs, emitting only 100% complete convex hull() prism+pyramid cells (_fdm_vaulted_cell_3d) with 0.0 mm² of steep overhang. Forces Bambu Studio to generate continuous 4-loop (1.60 mm) vertical perimeter ribs visible across layers 1..N in the slicer preview.",
+    parameters: [
+      { name: "w, d, h", default_val: "w, d, 3.2 mm", purpose: "Outer X width, Y depth, and total Z vault height of the structural core region." },
+      { name: "mode", default_val: '"honeycomb"', purpose: 'Structural topology: "honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", or "solid".' },
+      { name: "cell_size", default_val: "5.2 mm", purpose: "Characteristic cell circumdiameter / pitch parameter." },
+      { name: "rib_t", default_val: "1.6 mm", purpose: "Solid rib web thickness between adjacent cells (4 nozzle widths at 0.40 mm nozzle)." },
+      { name: "rim_w", default_val: "3.2 mm", purpose: "Solid outer perimeter frame margin preserved around the footprint." },
+      { name: "zones", default_val: "[]", purpose: "Optional list of safe interior zones ([x0, x1, y0, y1] or [cx, cy, r_max])." },
+      { name: "keepouts", default_val: "[]", purpose: "Optional list of circular hardware keep-outs ([kx, ky, kr]) around magnets, keyholes, and axles." },
+    ],
+    code_example: `difference() {
+    base_plaque();
+    fdm_structural_core_cutter(
+        w = 140, d = 80, h = 3.6, mode = core_pattern,
+        cell_size = 5.4, rib_t = 1.6, rim_w = 3.2
+    );
+}`,
+    example_models: ["er01_lcars_wall_header_tile", "er02_msd_starship_cutaway_plaque", "ambigram", "kinetic_sign"],
+  },
+  {
+    id: "_fdm_vaulted_cell_3d",
+    name: "_fdm_vaulted_cell_3d",
+    kind: "OpenSCAD 3D Zero-Overhang Cell Primitive",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "_fdm_ = Internal Fused Deposition Modeling Standard Library helper",
+    signature:
+      "module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0)",
+    short_summary:
+      "Constructs a single 3D structural cell via convex hull() of a vertical polygonal prism and a 50.9° point-apex pyramid roof (0.0 mm² steep overhang).",
+    detailed_explanation:
+      "Wrapping the vertical prism (z = -eps .. h_wall) and the 50.9° cone/pyramid (h_cone = 1.23 * r_in, r2 = 0.0) in a single convex hull() eliminates any horizontal seam ledge at z = h_wall and ensures every roof facet has outward normal nz = -0.631 > -0.6428.",
+    parameters: [
+      { name: "r_cell", default_val: "2.6 mm", purpose: "Polygon circumradius of the cell." },
+      { name: "h_wall", default_val: "0.8 mm", purpose: "Vertical prism wall height at the build plate before the pyramid taper starts." },
+      { name: "h_cone", default_val: "2.4 mm", purpose: "50.9° pyramid roof height (1.23 * r_in)." },
+      { name: "fn_cell", default_val: "6", purpose: "Polygon sides: 6 for honeycomb/radial_web, 3 for isogrid, 4 for ortho_rib/diamond_truss." },
+      { name: "rot_deg", default_val: "0°", purpose: "In-plane Z rotation angle of the polygonal cell." },
+    ],
+    code_example: `_fdm_vaulted_cell_3d(r_cell = 2.8, h_wall = 0.8, h_cone = 2.9, fn_cell = 6, rot_deg = 0);`,
+    example_models: ["er01_lcars_wall_header_tile", "ambigram"],
+  },
+  {
+    id: "_fdm_cell_allowed",
+    name: "_fdm_cell_allowed",
+    kind: "OpenSCAD Pure Analytic Bounds Function",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "_fdm_ = Internal Fused Deposition Modeling Standard Library helper",
+    signature:
+      "function _fdm_cell_allowed(cx, cy, r_bound, x_lim, y_lim, corner_r, keepout_r, zones, keepouts, keepout_boxes)",
+    short_summary:
+      "Analytic 9-point cell boundary predicate ensuring only 100% complete, unclipped cells are emitted inside safe zones and clear of hardware keep-outs.",
+    detailed_explanation:
+      "Tests the cell center (cx, cy) plus 8 compass perimeter points at radius r_bound against _fdm_xy_in_zone and _fdm_xy_clear_of_keepouts. Eliminates slow 3D CSG intersection() clipping and prevents tiny boundary sliver pockets.",
+    parameters: [
+      { name: "cx, cy", default_val: "0, 0", purpose: "Candidate cell center coordinates in the XY plane." },
+      { name: "r_bound", default_val: "r_cell", purpose: "Bounding radius of the candidate cell." },
+      { name: "zones, keepouts", default_val: "[]", purpose: "Safe zones and circular/box hardware keep-out lists." },
+    ],
+    code_example: `if (_fdm_cell_allowed(cx, cy, r_cell, x_lim, y_lim, corner_r, keepout_r, zones, keepouts, keepout_boxes))
+    translate([cx, cy, 0]) _fdm_vaulted_cell_3d(...);`,
+    example_models: ["ambigram", "kinetic_sign", "golden_snitch"],
+  },
+  {
+    id: "_fdm_xy_in_zone",
+    name: "_fdm_xy_in_zone",
+    kind: "OpenSCAD Analytic Zone Helper Function",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "_fdm_ = Internal Fused Deposition Modeling Standard Library helper",
+    signature: "function _fdm_xy_in_zone(x, y, z)",
+    short_summary:
+      "Tests whether point (x, y) lies inside either a 4-element rectangular zone [x0, x1, y0, y1] or a 3-element circular zone [cx, cy, r].",
+    detailed_explanation:
+      "Supports both axis-aligned rectangular bounding zones and circular capsule/disc zones (used by dual_view_3d ambigram bases and round coasters).",
+    parameters: [
+      { name: "x, y", default_val: "0, 0", purpose: "2D coordinate to test." },
+      { name: "z", default_val: "[x0, x1, y0, y1]", purpose: "4-element rectangle or 3-element circle [cx, cy, r]." },
+    ],
+    code_example: `_fdm_xy_in_zone(10, 5, [-40, 40, -20, 20])`,
+    example_models: ["ambigram"],
+  },
+  {
+    id: "_fdm_xy_clear_of_keepouts",
+    name: "_fdm_xy_clear_of_keepouts",
+    kind: "OpenSCAD Analytic Keep-Out Helper Function",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "_fdm_ = Internal Fused Deposition Modeling Standard Library helper",
+    signature: "function _fdm_xy_clear_of_keepouts(x, y, r_bound, keepouts, keepout_boxes)",
+    short_summary:
+      "Verifies that a candidate cell at (x, y) of radius r_bound does not overlap any circular ([kx, ky, kr]) or rectangular hardware keep-out zone.",
+    detailed_explanation:
+      "Protects rear keyhole retaining lips, underside magnet barrels, 3M Command-strip recesses, WLED channels, and rotary axle posts from being breached by structural core cells.",
+    parameters: [
+      { name: "x, y, r_bound", default_val: "0, 0, 2.5", purpose: "Candidate cell center and bounding radius." },
+      { name: "keepouts", default_val: "[]", purpose: "List of [kx, ky, kr] circular keep-outs." },
+    ],
+    code_example: `_fdm_xy_clear_of_keepouts(cx, cy, r_cell, [[0, 35, 9.5]], [])`,
+    example_models: ["er01_lcars_wall_header_tile", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "fdm_teardrop_2d",
+    name: "fdm_teardrop_2d",
+    kind: "OpenSCAD 2D Support-Free Bore Module",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "fdm_ = Fused Deposition Modeling Standard Library",
+    signature: "module fdm_teardrop_2d(d, truncate = true)",
+    short_summary:
+      "2D NopSCADlib/BOSL2 horizontal bore profile topped with a 45° tangent gable roof (truncated at cap_h = 0.575 * d) so horizontal holes print round without supports.",
+    detailed_explanation:
+      "Replaces the top 45°..135° crown of a horizontal circular hole with self-supporting 45° flanks and a short flat bridge cap via BOSL2 teardrop2d.",
+    parameters: [
+      { name: "d", default_val: "5.0 mm", purpose: "Nominal diameter of the horizontal bore." },
+      { name: "truncate", default_val: "true", purpose: "Truncates the sharp apex at cap_h = 0.575 * d for compact vertical clearance." },
+    ],
+    code_example: `rotate([90, 0, 0]) linear_extrude(height = 20, center = true) fdm_teardrop_2d(d = 4.5);`,
+    example_models: ["golden_snitch", "st45_phoenix_warp_toothpaste_squeezer"],
+  },
+  {
+    id: "fdm_teardrop_bore_y",
+    name: "fdm_teardrop_bore_y",
+    kind: "OpenSCAD 3D Horizontal Bore Cutter Module",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "fdm_ = Fused Deposition Modeling Standard Library",
+    signature: "module fdm_teardrop_bore_y(len, d, truncate = true)",
+    short_summary:
+      "3D horizontal teardrop hole extruded along the Y-axis for support-free hinge pins, winding shafts, and cable pass-throughs.",
+    detailed_explanation:
+      "Wraps fdm_teardrop_2d(d, truncate) in a centered Y-axis extrusion so horizontal pin and shaft bores print with zero crown sag.",
+    parameters: [
+      { name: "len", default_val: "20.0 mm", purpose: "Total extrusion length along the Y-axis." },
+      { name: "d", default_val: "4.0 mm", purpose: "Nominal bore diameter." },
+    ],
+    code_example: `fdm_teardrop_bore_y(len = 24.0, d = 3.4);`,
+    example_models: ["golden_snitch", "st45_phoenix_warp_toothpaste_squeezer"],
+  },
+  {
+    id: "r_poly",
+    name: "r_poly",
+    kind: "OpenSCAD Metrology Compensation Function",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "r_poly = Nophead Circumscribed Polyhole Radius",
+    signature: "function r_poly(d, n = 32) = (d * 0.5) / cos(180 / n);",
+    short_summary:
+      "Chris Palmer's (nophead / NopSCADlib) circumscribed polyhole radius formula expanding an n-sided polygon so its flat chord midpoints touch diameter d.",
+    detailed_explanation:
+      "Eliminates polygonal chord undersizing (r * cos(180°/n)) on internal holes so M3/M4 screws, dowels, and magnets fit true-to-gauge.",
+    parameters: [
+      { name: "d", default_val: "3.2 mm", purpose: "Desired inscribed clear bore diameter in millimeters." },
+      { name: "n", default_val: "32", purpose: "Polygon facet count ($fn)." },
+    ],
+    code_example: `cylinder(h = 10, r = r_poly(8.28, 32), $fn = 32);`,
+    example_models: ["st02_tricorder_magsafe_stand", "er15_daystrom_raspberry_pi_lcars_server_bay"],
+  },
+  {
+    id: "fdm_poly_cylinder",
+    name: "fdm_poly_cylinder",
+    kind: "OpenSCAD 3D Polyhole Cylinder Module",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "fdm_ = Fused Deposition Modeling Standard Library",
+    signature: "module fdm_poly_cylinder(h, d, n = undef, center = false)",
+    short_summary:
+      "3D cylinder module that automatically computes optimal facet count n and circumscribed radius r_poly(d, n) for accurate internal bores.",
+    detailed_explanation:
+      "Selects fn_eff = fdm_poly_n(d) and extrudes a cylinder of radius r_poly(d, fn_eff) so internal holes never print undersized.",
+    parameters: [
+      { name: "h", default_val: "10.0 mm", purpose: "Cylinder height." },
+      { name: "d", default_val: "5.0 mm", purpose: "Target clear internal diameter." },
+    ],
+    code_example: `fdm_poly_cylinder(h = 8.0, d = 6.28);`,
+    example_models: ["st14_borg_alcove_mag_parts_tray"],
+  },
+  {
+    id: "er_keyhole_thru",
+    name: "er_keyhole_thru",
+    kind: "OpenSCAD 3D Wall-Mount Keyhole Cutter Module",
+    library: "lib/engineering_decor_lib.scad",
+    prefix_meaning: "er_ = Engineering Room Decor Shared Library",
+    signature:
+      "module er_keyhole_thru(total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0)",
+    short_summary:
+      "Straight-bridged rectangular T-slot wall-mount keyhole hanger with a 1.4 mm Z=0 retaining lip and 45° gabled ceiling.",
+    detailed_explanation:
+      "Avoids circular mid-air overhang stringing by carving a rectangular T-slot screw-head undercut (z = 1.4..3.6 mm, width = head_d + 0.4 mm) topped by a 45° gabled roof (z = 3.6..5.6 mm). Forces the slicer to bridge straight across X over the narrow shaft_d slot, leaving >= 12.0 mm² of intact retaining-lip shelf.",
+    parameters: [
+      { name: "total_h", default_val: "8.0 mm", purpose: "Total plaque thickness." },
+      { name: "head_d", default_val: "8.8 mm", purpose: "Screw-head entry bore diameter (fits #6/#8/M4 pan-head screws)." },
+      { name: "shaft_d", default_val: "4.6 mm", purpose: "Upper vertical sliding slot width for the screw shank." },
+      { name: "slot_len", default_val: "8.0 mm", purpose: "Center-to-center vertical travel length of the keyhole slot." },
+    ],
+    code_example: `translate([0, 45, 0])
+    er_keyhole_thru(total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0);`,
+    example_models: ["er01_lcars_wall_header_tile", "er02_msd_starship_cutaway_plaque", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "er_cherry_mx_keycap",
+    name: "er_cherry_mx_keycap",
+    kind: "OpenSCAD 3D Mechanical Switch Keycap Module",
+    library: "lib/engineering_decor_lib.scad",
+    prefix_meaning: "er_ = Engineering Room Decor Shared Library",
+    signature:
+      "module er_cherry_mx_keycap(w = 17.2, d = 17.2, h = 8.5, stem_h = 3.8)",
+    short_summary:
+      "Generates a Cherry MX keycap with a calibrated d = 5.50 mm stem boss, 4.22 × 1.36 mm cross mortise, 45° internal pyramid roof, and +-shaped Z=0 elephant's-foot chamfer.",
+    detailed_explanation:
+      "Keeps the outer stem boss strictly at d = 5.50 mm (so it never binds against the Cherry MX switch top housing during a 4.0 mm keystroke) and adds a +-shaped 45° bottom chamfer at z = 0..0.45 mm so Layer-1 squish never pinches the switch cross stem.",
+    parameters: [
+      { name: "w, d", default_val: "17.2 × 17.2 mm", purpose: "Outer keycap skirt base width and depth (fits 19.05 mm pitch)." },
+      { name: "h", default_val: "8.5 mm", purpose: "Keycap crown height." },
+      { name: "stem_h", default_val: "3.8 mm", purpose: "Internal d = 5.50 mm cross-stem boss depth." },
+    ],
+    code_example: `translate([45, 0, 0]) er_cherry_mx_keycap(w = 17.2, d = 17.2, h = 8.5);`,
+    example_models: ["er23_chief_engineer_6key_cherry_mx_macro_console", "gt09_snap_gun_hex_driver_mx_clicker", "gt23_snap_gun_cherry_mx_stream_macro_pad"],
+  },
+  {
+    id: "er_cherry_mx_socket",
+    name: "er_cherry_mx_socket",
+    kind: "OpenSCAD 3D Switch Plate Socket Cutter",
+    library: "lib/engineering_decor_lib.scad",
+    prefix_meaning: "er_ = Engineering Room Decor Shared Library",
+    signature: "module er_cherry_mx_socket(plate_t = 5.0, frame_t = 1.5)",
+    short_summary:
+      "Carves a 14.05 × 14.05 mm Cherry MX mechanical switch socket with a 1.5 mm top latch lip and 45° under-plate clip relief.",
+    detailed_explanation:
+      "Allows standard Cherry MX, Gateron, and Kailh mechanical switches to snap-lock into a 3D-printed switch plate while supporting the switch 360° with solid vertical walls down to Z = 0.",
+    parameters: [
+      { name: "plate_t", default_val: "5.0 mm", purpose: "Total depth of the switch mounting pocket." },
+      { name: "frame_t", default_val: "1.5 mm", purpose: "Thickness of the top snap-latch bezel lip (standard Cherry MX spec = 1.50 mm)." },
+    ],
+    code_example: `er_cherry_mx_socket(plate_t = 6.0, frame_t = 1.5);`,
+    example_models: ["er23_chief_engineer_6key_cherry_mx_macro_console", "gt12_dye_pack_jammer_macro_media_box"],
+  },
+  {
+    id: "cal_glyph_def",
+    name: "cal_glyph_def",
+    kind: "OpenSCAD Calligraphic Ambigram Glyph Function",
+    library: "models/ambigram/ambigram.scad",
+    prefix_meaning: "cal_ = Calligraphic 180° Ambigram Engine",
+    signature: "function cal_glyph_def(ch, stems)",
+    short_summary:
+      "Decomposes letter ch ('a'..'z') into 1-, 2-, or 3-stem calligraphic stroke descriptors (arch, cup, crossbar, loop) for stem-matched 180° rotational ambigrams.",
+    detailed_explanation:
+      "Returns a tuple detailing how each vertical stem of letter ch connects at the top (arch), bottom (cup), and mid-height so forward strokes of Word 1 and 180°-rotated strokes of Word 2 fuse seamlessly across the shared stem grid.",
+    parameters: [
+      { name: "ch", default_val: '"a"', purpose: "Lowercase character ('a'..'z') to decompose." },
+      { name: "stems", default_val: "2", purpose: "Requested number of vertical calligraphic stems (1, 2, or 3)." },
+    ],
+    code_example: `g1 = cal_glyph_def("d", 2);`,
+    example_models: ["ambigram"],
+  },
+  {
+    id: "cal_solve_word_plan",
+    name: "cal_solve_word_plan",
+    kind: "OpenSCAD Calligraphic Ambigram Solver Function",
+    library: "models/ambigram/ambigram.scad",
+    prefix_meaning: "cal_ = Calligraphic 180° Ambigram Engine",
+    signature: "function cal_solve_word_plan(w1, w2)",
+    short_summary:
+      "Greedy stem-matching solver that assigns 1-, 2-, or 3-stem glyph variants to every character of Word 1 and Word 2 so their total stem counts match.",
+    detailed_explanation:
+      "Ensures sum(stems(w1)) == sum(stems(w2)) so every vertical stem in Word 1 pairs 1-to-1 with an inverted vertical stem in Word 2 when rotated 180°.",
+    parameters: [
+      { name: "w1, w2", default_val: '"hope", "faith"', purpose: "Input strings for the 0° and 180° ambigram readings." },
+    ],
+    code_example: `plan = cal_solve_word_plan("dream", "magic");`,
+    example_models: ["ambigram"],
+  },
+  {
+    id: "ks_s_n_dual_2d",
+    name: "ks_s_n_dual_2d",
+    kind: "OpenSCAD 2D Kinetic Dual-Letter Glyph Module",
+    library: "models/kinetic_sign/kinetic_sign.scad",
+    prefix_meaning: "ks_ = Planetary Kinetic Sign Engine",
+    signature: "module ks_s_n_dual_2d(sz = 22.0)",
+    short_summary:
+      "Point-symmetric 2D glyph profile that reads as uppercase 'S' at 0° and transforms into lowercase 'n' when rotated 90° by the 3:2 planetary gear stage.",
+    detailed_explanation:
+      "Engineered with 180° point symmetry and a horizontal central spine so a -90° world rotation imparted by the 24T-sun / 16T-planet epicyclic gear train rotates the S-spine into the top arch of a lowercase 'n'.",
+    parameters: [
+      { name: "sz", default_val: "22.0 mm", purpose: "Bounding box height/width of the dual-reading glyph." },
+    ],
+    code_example: `linear_extrude(height = 2.4) ks_s_n_dual_2d(sz = 22.0);`,
+    example_models: ["kinetic_sign"],
+  },
+  {
+    id: "isPointInVaultedCoreCell",
+    name: "isPointInVaultedCoreCell",
+    kind: "Browser JavaScript 3D Mesh Builder Function",
+    library: "site/js/mesh-builder.js",
+    prefix_meaning: "Browser WebGL / Binary .STL Generator Utility",
+    signature: "function isPointInVaultedCoreCell(x, y, z, coreSpec)",
+    short_summary:
+      "Analytic 3D point-in-cell predicate that carves 50.9°-vaulted honeycomb, isogrid, ortho_rib, diamond_truss, and radial_web cells into browser-generated .STL meshes.",
+    detailed_explanation:
+      "Mirrors fdm_structural_core_cutter in pure JavaScript so custom 3D ambigrams exported directly from the browser include the exact same support-free 51° pyramidal structural core as OpenSCAD CLI exports.",
+    parameters: [
+      { name: "x, y, z", default_val: "0, 0, 1.2", purpose: "3D voxel/vertex coordinate inside the base plinth." },
+      { name: "coreSpec", default_val: '{ mode: "isogrid", ... }', purpose: "Precomputed whole-cell centers, radii, prism wall height, and cone slope." },
+    ],
+    code_example: `if (isPointInVaultedCoreCell(px, py, pz, coreSpec)) continue;`,
+    example_models: ["ambigram"],
+  },
+  {
+    id: "analyze_mesh",
+    name: "analyze_mesh",
+    kind: "Python 3D Triangle Mesh & DFM Validator Function",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python Automated DFM & Topology Inspector",
+    signature: "def analyze_mesh(triangles: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMetrics",
+    short_summary:
+      "Inspects binary/ASCII .STL triangle meshes to compute watertight 2-manifold topology, connected shell count, Z=0 bed area, steep overhang area, and magnet floor septum thickness.",
+    detailed_explanation:
+      "Counts directed half-edges to verify open_edges == 0 and non_manifold_edges == 0, runs Union-Find over vertices to verify shells == 1, integrates signed tetrahedron volumes for volume_cm3, sums triangles with nz < -0.6428 for steep_overhang_mm2, and ray-casts upward from underside magnet cones to verify min_cavity_roof_mm >= 0.60 mm.",
+    parameters: [
+      { name: "triangles", default_val: "parse_stl(path)", purpose: "List of 3D Triangle(normal, v1, v2, v3) tuples." },
+      { name: "overhang_deg", default_val: "50.0°", purpose: "Threshold angle from vertical beyond which downward triangles count as steep overhang." },
+    ],
+    code_example: `metrics = analyze_mesh(parse_stl(stl_path))
+assert metrics.is_watertight and metrics.shells == 1`,
+    example_models: ["golden_snitch", "ambigram", "kinetic_sign"],
+  },
+  {
+    id: "verify_keyhole_lip_mesh",
+    name: "verify_keyhole_lip_mesh",
+    kind: "Python 3D Keyhole Retaining-Lip Auditor",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python 3D Hardware Mount Verification Utility",
+    signature: "def verify_keyhole_lip_mesh(triangles: Sequence[Triangle]) -> tuple[bool, float, float, str]",
+    short_summary:
+      "Inspects compiled 3D triangles around er_keyhole_thru slots to verify >= 12.0 mm² of retaining-lip shelf at z = 1.3..1.75 mm and 0.0 mm² of eroded Z=0 floor.",
+    detailed_explanation:
+      "Prevents rear WLED channels, 3M Command-strip pockets, or structural core cells from overlapping a keyhole and erasing its Z = 0 screw-retaining lip.",
+    parameters: [
+      { name: "triangles", default_val: "parse_stl(path)", purpose: "Compiled 3D mesh triangles of the plaque or bracket." },
+    ],
+    code_example: `ok, lip_area, eroded_area, msg = verify_keyhole_lip_mesh(parse_stl(stl_path))`,
+    example_models: ["er01_lcars_wall_header_tile", "er02_msd_starship_cutaway_plaque"],
+  },
+  {
+    id: "verify_virtual_sprue_snip",
+    name: "verify_virtual_sprue_snip",
+    kind: "Python Multi-Part Assembly Auditor",
+    library: "scripts/audit_gadget_usability.py",
+    prefix_meaning: "Python Virtual Post-Print Sprue-Snip Simulator",
+    signature: "def verify_virtual_sprue_snip(runner, scad_path, out_dir)",
+    short_summary:
+      "Recompiles sprue-connected models with st_breakaway_sprue neutralized and verifies every separated component is watertight and rests flat on Z = 0.",
+    detailed_explanation:
+      "Proves that Part A (stationary base) and Part B (rotary dial or dovetail slider) are genuinely separate moving components that will not fuse together or float above the build plate once the user snips the sprue.",
+    parameters: [
+      { name: "runner, scad_path", default_val: "OpenSCADRunner, Path", purpose: "OpenSCAD runner and target .scad model file." },
+    ],
+    code_example: `ok, num_parts, msg = verify_virtual_sprue_snip(runner, scad_path, tmp_dir)`,
+    example_models: ["st07_universal_translator_pen_dock", "st25_bridge_status_door_slider"],
+  },
+  {
+    id: "normalize_single_color_3mf",
+    name: "normalize_single_color_3mf",
+    kind: "Python .3MF Single-Color XML Normalizer",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python Bambu Studio .3MF Purity Utility",
+    signature:
+      "def normalize_single_color_3mf(threemf_path: Path, color_name: str, color_hex: str, object_name: str) -> bool",
+    short_summary:
+      "Rewrites 3D/3dmodel.model inside a .3MF archive so <basematerials id=\"1\"> contains strictly 1 filament color and zero per-triangle material overrides.",
+    detailed_explanation:
+      "Eliminates OpenSCAD's default #9DCB51 negative-CSG green bleed on cut faces so single-color .3MF files never trigger an unwanted AMS Prime Tower in Bambu Studio.",
+    parameters: [
+      { name: "threemf_path", default_val: "Path", purpose: "Path to the exported .3mf file." },
+      { name: "color_name, color_hex", default_val: '"LCARS Gold", "#f59e0b"', purpose: "Exact filament display label and #RRGGBB hex code." },
+    ],
+    code_example: `normalize_single_color_3mf(path, "LCARS Gold", "#f59e0b", "st07 - LCARS Gold")`,
+    example_models: ["st07_universal_translator_pen_dock", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "inspect_3mf_colors",
+    name: "inspect_3mf_colors",
+    kind: "Python .3MF Color Purity Inspector",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python .3MF Material Table Verifier",
+    signature: "def inspect_3mf_colors(threemf_path: Path) -> list[tuple[str, str]]",
+    short_summary:
+      "Parses a .3MF archive and verifies that it contains strictly 1 <base> material and zero per-triangle p1/p2/p3 color overrides.",
+    detailed_explanation:
+      "Used by test_validators.py and audit_and_fix_mechanisms.py to guarantee 100% single-color purity across all 600+ .3MF files in output/3mf/.",
+    parameters: [
+      { name: "threemf_path", default_val: "Path", purpose: "Path to the .3mf file to inspect." },
+    ],
+    code_example: `colors = inspect_3mf_colors(threemf_path)
+assert len(colors) == 1`,
+    example_models: ["st07_universal_translator_pen_dock", "golden_snitch"],
+  },
+  {
+    id: "discover_scad_colors",
+    name: "discover_scad_colors",
+    kind: "Python Multi-Color Palette Discovery Utility",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python OpenSCAD Color Token Scanner",
+    signature: "def discover_scad_colors(scad_path: Path) -> list[tuple[str, str, str]]",
+    short_summary:
+      "Parses all st_color(...) calls in a .scad model and returns ordered (slug, label, hex) filament color specs for automated per-color .3MF export.",
+    detailed_explanation:
+      "Resolves named palette constants (ST_HULL_DARK, ST_LCARS_GOLD, etc.) and literal hex strings so render_scad.py and build_pages.py can export and package every color layer automatically.",
+    parameters: [
+      { name: "scad_path", default_val: "Path", purpose: "Path to the .scad source file." },
+    ],
+    code_example: `for slug, label, hex_code in discover_scad_colors(scad_path): ...`,
+    example_models: ["er01_lcars_wall_header_tile", "na01_india_bengal_tiger_tricolor_face"],
+  },
+  {
+    id: "lint_scad_source",
+    name: "lint_scad_source",
+    kind: "Python Static OpenSCAD Linter Utility",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python Static Code & Mechanism Linter",
+    signature: "def lint_scad_source(scad_path: Path) -> list[str]",
+    short_summary:
+      "Statically checks .scad files for header banners, Customizer annotations, preview-aware $fa/$fs, co-extruded fused ratchets, and detent nub placement.",
+    detailed_explanation:
+      "Runs in < 0.2 seconds across all 133 models via make lint to catch mechanical and Customizer regressions before 3D compilation.",
+    parameters: [
+      { name: "scad_path", default_val: "Path", purpose: "Path to the .scad file to lint." },
+    ],
+    code_example: `issues = lint_scad_source(scad_path)`,
+    example_models: ["st01_combadge_mag_cable_clip", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "audit_and_fix_ring_bore_vs_center_cap",
+    name: "audit_and_fix_ring_bore_vs_center_cap",
+    kind: "Python Coaxial Bore De-confliction Auditor",
+    library: "scripts/audit_and_fix_mechanisms.py",
+    prefix_meaning: "Python Multi-Color Coaxial Grazing Auto-Fixer",
+    signature: "def audit_and_fix_ring_bore_vs_center_cap(scad_text: str, apply_fix: bool = False)",
+    short_summary:
+      "Detects and auto-fixes polar rings of vertical through-bores that graze the outer base radius r1 of a central colored emitter crown.",
+    detailed_explanation:
+      "Ensures r1 <= r_ring - bore_d / 2 - 0.30 mm so vertical silo cutters never nick a secondary accent-color cap.",
+    parameters: [
+      { name: "scad_text, apply_fix", default_val: "str, False", purpose: "OpenSCAD source text and auto-repair flag." },
+    ],
+    code_example: `issues, fixes, new_text = audit_and_fix_ring_bore_vs_center_cap(text, apply_fix=True)`,
+    example_models: ["st07_universal_translator_pen_dock"],
+  },
+  {
+    id: "build_3mf_zip_bundle",
+    name: "build_3mf_zip_bundle",
+    kind: "Python All-.3MF + README.md ZIP Packager",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "Python 1-Click Bambu Studio Print Pack Builder",
+    signature:
+      "def build_3mf_zip_bundle(zip_out_path, guide_md_text, single_threemf_path, color_threemf_entries, guide_out_path=None)",
+    short_summary:
+      "Packages per-color .3MF files at the ZIP root, isolates the monolithic 1-color .3MF inside single_color/, and embeds README.md.",
+    detailed_explanation:
+      "Isolating the full 1-color .3MF inside single_color/<stem>.3mf ensures that selecting all .3MF files in the root folder and dragging them into Bambu Studio never creates duplicate overlapping meshes.",
+    parameters: [
+      { name: "zip_out_path", default_val: "Path", purpose: "Output <stem>_all_3mf.zip path." },
+    ],
+    code_example: `build_3mf_zip_bundle(zip_out, guide_md, full_3mf, color_entries)`,
+    example_models: ["st07_universal_translator_pen_dock", "golden_snitch"],
+  },
+  {
+    id: "FDM_NOZZLE_D",
+    name: "FDM_NOZZLE_D",
+    kind: "OpenSCAD Calibrated Printer Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_NOZZLE_D = 0.40;",
+    short_summary: "Standard Bambu Lab brass/hardened-steel nozzle orifice diameter (0.40 mm).",
+    detailed_explanation:
+      "Base unit for sizing structural perimeter walls as integer multiples of nozzle line width (1.20 mm = 3 loops; 1.60 mm = 4 loops).",
+    parameters: [{ name: "FDM_NOZZLE_D", default_val: "0.40 mm", purpose: "Standard nozzle diameter." }],
+    code_example: `wall_t = 4 * FDM_NOZZLE_D; // 1.60 mm`,
+    example_models: ["st01_combadge_mag_cable_clip"],
+  },
+  {
+    id: "FDM_LAYER_H",
+    name: "FDM_LAYER_H",
+    kind: "OpenSCAD Calibrated Printer Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_LAYER_H = 0.20;",
+    short_summary: "Standard vertical Z layer thickness (0.20 mm per slice on Bambu 0.20 mm Standard profile).",
+    detailed_explanation:
+      "Horizontal floors, magnet septums (>= 0.60 mm = 3 layers), and breakaway sprues (1.00 mm = 5 layers) are quantized to exact multiples of FDM_LAYER_H = 0.20 mm.",
+    parameters: [{ name: "FDM_LAYER_H", default_val: "0.20 mm", purpose: "Standard Z layer height." }],
+    code_example: `septum_h = 3 * FDM_LAYER_H; // 0.60 mm`,
+    example_models: ["st01_combadge_mag_cable_clip", "er05_hex_isolator_acoustic_wall_tile"],
+  },
+  {
+    id: "FDM_MIN_WALL_LIGHT",
+    name: "FDM_MIN_WALL_LIGHT",
+    kind: "OpenSCAD Wall Thickness Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_MIN_WALL_LIGHT = 1.20;",
+    short_summary: "Minimum light decorative wall or compliant flexure thickness (1.20 mm = 3 × 0.40 mm nozzle loops).",
+    detailed_explanation: "Used for thin buoyancy cups (gt13), filigree wings (golden_snitch), and compliant spring jaws.",
+    parameters: [{ name: "FDM_MIN_WALL_LIGHT", default_val: "1.20 mm", purpose: "3-perimeter light wall thickness." }],
+    code_example: `jaw_t = FDM_MIN_WALL_LIGHT;`,
+    example_models: ["gt13_vice_flamingo_buoyancy_planter", "golden_snitch"],
+  },
+  {
+    id: "FDM_MIN_WALL_STRUCTURAL",
+    name: "FDM_MIN_WALL_STRUCTURAL",
+    kind: "OpenSCAD Wall Thickness Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_MIN_WALL_STRUCTURAL = 1.60;",
+    short_summary: "Minimum structural load-bearing wall & lattice rib thickness (1.60 mm = 4 × 0.40 mm nozzle loops).",
+    detailed_explanation: "Default rib thickness (rib_t = 1.60 mm) used by fdm_structural_core_cutter across all 5 lightweighting modes.",
+    parameters: [{ name: "FDM_MIN_WALL_STRUCTURAL", default_val: "1.60 mm", purpose: "4-perimeter structural rib thickness." }],
+    code_example: `rib_t = FDM_MIN_WALL_STRUCTURAL;`,
+    example_models: ["er01_lcars_wall_header_tile", "st10_starfleet_headphone_hanger"],
+  },
+  {
+    id: "FDM_ELEPHANT_CHAMFER",
+    name: "FDM_ELEPHANT_CHAMFER",
+    kind: "OpenSCAD First-Layer Relief Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_ELEPHANT_CHAMFER = 0.50;",
+    short_summary: "Standard 0.50 mm 45° bottom chamfer height relieving Layer-1 elephant's-foot squish on Z = 0 bores.",
+    detailed_explanation: "Prevents first-layer squish from pinching precision Z = 0 bores, gears, and Cherry MX keycap cross stems.",
+    parameters: [{ name: "FDM_ELEPHANT_CHAMFER", default_val: "0.50 mm", purpose: "Bottom 45° chamfer height." }],
+    code_example: `chamfer_h = FDM_ELEPHANT_CHAMFER;`,
+    example_models: ["er23_chief_engineer_6key_cherry_mx_macro_console", "kinetic_sign"],
+  },
+  {
+    id: "FDM_CLEARANCE_PRESS",
+    name: "FDM_CLEARANCE_PRESS",
+    kind: "OpenSCAD Fit Clearance Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_CLEARANCE_PRESS = 0.12;",
+    short_summary: "Calibrated per-side radial press-fit clearance (0.12 mm per side = 0.24 mm diametral) for permanent splines and dowels.",
+    detailed_explanation: "Used for carrier-fixed hex splines in kinetic_sign.scad and permanent alignment pins.",
+    parameters: [{ name: "FDM_CLEARANCE_PRESS", default_val: "0.12 mm", purpose: "Per-side radial press-fit offset." }],
+    code_example: `spline_r = nom_r - FDM_CLEARANCE_PRESS;`,
+    example_models: ["kinetic_sign"],
+  },
+  {
+    id: "FDM_CLEARANCE_SNUG",
+    name: "FDM_CLEARANCE_SNUG",
+    kind: "OpenSCAD Fit Clearance Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_CLEARANCE_SNUG = 0.20;",
+    short_summary: "Calibrated per-side snug push-fit clearance (0.20 mm per side = 0.40 mm diametral) for removable tenons and dovetail couplers.",
+    detailed_explanation: "Holds mating parts together by smooth friction without glue (e.g. Golden Snitch wing tenons).",
+    parameters: [{ name: "FDM_CLEARANCE_SNUG", default_val: "0.20 mm", purpose: "Per-side snug slip-fit offset." }],
+    code_example: `socket_w = tenon_w + 2 * FDM_CLEARANCE_SNUG;`,
+    example_models: ["golden_snitch", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "FDM_CLEARANCE_SLIP",
+    name: "FDM_CLEARANCE_SLIP",
+    kind: "OpenSCAD Fit Clearance Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_CLEARANCE_SLIP = 0.25;",
+    short_summary: "Calibrated per-side free-running rotary/sliding clearance (0.25 mm per side = 0.50 mm diametral) for axles, gears, and drawers.",
+    detailed_explanation: "Used on st_rotary_ratchet_socket axle bores, st_dovetail_shutter_plate sliders, and planetary gear journals.",
+    parameters: [{ name: "FDM_CLEARANCE_SLIP", default_val: "0.25 mm", purpose: "Per-side running/sliding clearance." }],
+    code_example: `bore_r = post_r + FDM_CLEARANCE_SLIP;`,
+    example_models: ["st07_universal_translator_pen_dock", "st25_bridge_status_door_slider", "kinetic_sign"],
+  },
+  {
+    id: "FDM_CLEARANCE_HINGE",
+    name: "FDM_CLEARANCE_HINGE",
+    kind: "OpenSCAD Fit Clearance Constant",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "FDM_ = Fused Deposition Modeling Standard Library Constant",
+    signature: "FDM_CLEARANCE_HINGE = 0.38;",
+    short_summary: "Calibrated per-side print-in-place hinge gap (0.38 mm per side) preventing adjacent walls from fusing across layer lines.",
+    detailed_explanation: "Used on print-in-place hinged doors (golden_snitch.scad) and hinged safety flip-covers (er24).",
+    parameters: [{ name: "FDM_CLEARANCE_HINGE", default_val: "0.38 mm", purpose: "Per-side print-in-place hinge clearance." }],
+    code_example: `door_gap = FDM_CLEARANCE_HINGE;`,
+    example_models: ["golden_snitch", "er24_warp_core_ejection_prod_deploy_flip_cover"],
+  },
+];
+
+export const BLOG_GUIDES = [
+  {
+    slug: "01-3d-printing-101-from-mesh-to-plastic",
+    number: 1,
+    track_id: "starter",
+    level: "Starter",
+    reading_minutes: 8,
+    title: "3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic",
+    subtitle:
+      "How FDM nozzles build objects layer-by-layer on Z = 0, why first-layer bed adhesion matters, .SCAD vs. .STL vs. .3MF files, and choosing PLA, Silk PLA, or PETG.",
+    doc_path: "docs/blogs/01-3d-printing-101-from-mesh-to-plastic.md",
+    example_models: ["st01_combadge_mag_cable_clip", "st31_earl_grey_hot_tea_coaster", "golden_snitch"],
+    glossary_ids: [
+      "fdm",
+      "build_plate_z0",
+      "nozzle_diameter",
+      "layer_height",
+      "perimeter_wall_loops",
+      "infill",
+      "arachne",
+      "stl_format",
+      "threemf_format",
+      "pla_silk_petg",
+      "watertight_manifold",
+      "connected_shell",
+    ],
+    markdown: `# 3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic
+
+- **Track**: Track 1 — Absolute Starter Essentials
+- **Difficulty**: Starter (Zero prior Three-Dimensional (3D) printing experience required)
+- **Reading Pace**: ~8 minutes
+- **Real-World Catalog Examples**: \`st01_combadge_mag_cable_clip\` (**Star Trek Library Computer Access and Retrieval System (\`st\`) Series #01**), \`st31_earl_grey_hot_tea_coaster\` (**Star Trek (\`st\`) Series #31**), \`golden_snitch\`
+
+> **Interactive Utility & Acronym Annotations**: Throughout these guides, every short form is written in full on its first appearance, and every OpenSCAD utility function or constant (such as \`FDM_NOZZLE_D\`, \`fdm_structural_core_cutter\`, or \`st_click_pawl_2d\`) is highlighted as an interactive annotation—**hover with your mouse or focus with your keyboard (\`Tab\`)** to preview its helper tooltip, or **click / press \`Enter\`** to open its full parameter and code reference modal.
+
+---
+
+## 1. What Actually Happens Inside a 3D Printer?
+
+If you have never used a **Three-Dimensional (3D)** printer before, think of a **Fused Deposition Modeling (FDM)** printer—also known as **Fused Filament Fabrication (FFF)**, such as a **Bambu Lab (BBL) P1S, X1C, A1, or A1 Mini**—as a computer-controlled hot-glue gun with sub-millimeter precision measured in **millimeters (\`mm\`)**:
+
+1. **Spool & Extruder**: Solid thermoplastic thread called **filament** (standardized at **\`1.75 mm\` Outer Diameter (OD)**) is pulled from a spool into a heated metal block called the **hotend** (\`200–220 °C\` degrees Celsius for **Polylactic Acid (PLA)**, or \`235–250 °C\` for **Polyethylene Terephthalate Glycol-modified (PETG)**).
+2. **The \`0.4 mm\` Nozzle (\`FDM_NOZZLE_D\`)**: The molten plastic is pushed through a tiny brass or hardened-steel orifice. In our shared **Fused Deposition Modeling Standard Library (\`lib/fdm_std.scad\`, utility prefix \`fdm_\` / \`FDM_\`)**, this standard orifice diameter is defined by the utility constant **\`FDM_NOZZLE_D = 0.40 mm\`**.
+3. **Layer-by-Layer Stacking (\`Z = 0\` Upward)**:
+   - The printer lowers the nozzle onto a flat heated spring-steel sheet coated with **Polyetherimide (PEI)** (**the build plate**, defined mathematically in **Three-Dimensional Cartesian Coordinates (\`X, Y, Z\`)** as the horizontal datum plane **\`Z = 0.00 mm\`**).
+   - It draws a **Two-Dimensional (2D)** horizontal cross-section of your object at height \`z = 0.20 mm\` (**Layer 1**): first tracing the outer boundary walls (**perimeter wall loops**), then filling the interior (**infill** or solid floor).
+   - The nozzle steps upward by the utility constant **\`FDM_LAYER_H = 0.20 mm\`** (our standard \`lib/fdm_std.scad\` vertical layer height constant) to \`z = 0.40 mm\` (**Layer 2**), fusing new molten plastic directly onto the layer below until the 3D object is complete.
+
+\`\`\`text
+      +Z (Upward Layer Stacking: 0.20 mm per layer)
+       ▲
+       │      ┌─────────────────────┐  ← Layer N (Top skin)
+       │     ┌┴─────────────────────┴┐
+       │    ┌┴───────────────────────┴┐ ← Continuous Perimeter Wall Loops (0.40 mm each)
+       │    │  ░░░░░ Interior ░░░░░░  │
+  Z=0 ─┴────┴─────────────────────────┴────► +X / +Y (256 × 256 mm Heated PEI Build Plate)
+\`\`\`
+
+---
+
+## 2. The Two Golden Rules of Layer 1 (\`Z = 0\`)
+
+Because a 3D printer builds from the bottom up, **Layer 1 (\`z = 0.00 .. 0.20 mm\`) is the foundation of the entire print**. If Layer 1 detaches from the build plate mid-print, the nozzle will push the loose plastic around and turn the job into a tangle of plastic "spaghetti."
+
+Every model in this repository enforces three mathematical **Design for Manufacturability (DFM)** invariants via our automated validation utility \`analyze_mesh()\` (a Python mesh-inspection utility function in \`scripts/scad_utils.py\` that parses binary triangle meshes and computes watertightness, shell count, bed contact area, and overhang normals):
+
+| Invariant | Engineering Rule | Why It Matters to Starters |
+| :--- | :--- | :--- |
+| **Flat Datum Plane (\`min_z == 0.00 mm\`)** | The lowest vertices (\`min_z\`, minimum Z coordinate) of every printable part must sit within \`[-0.05, +0.05] mm\` of \`Z = 0\` | If a sub-part sits at \`z = +0.40 mm\`, the nozzle extrudes Layer 1 and Layer 2 into thin air with zero bed contact |
+| **First-Layer Footprint (\`bed_area_mm2 >= 15.0 mm²\`)** | Downward-facing triangles whose unit normal Z-component satisfies \`nz < -0.95\` resting on \`Z = 0\` must have at least \`15.0\` square millimeters (\`mm²\`) of contact area | Provides mechanical grip against the textured PEI build plate so tall towers and stands never tip over |
+| **Single Connected Shell (\`shells == 1\`)** | All triangles of a printable export must form \`1\` continuous connected component (\`shells == 1\`) | Prevents floating badges or detached parts from collapsing when lifted off the bed |
+
+---
+
+## 3. File Formats Demystified: \`.SCAD\` vs. \`.STL\` vs. \`.3MF\`
+
+When browsing a model in **3D Prints Studio**, you will see three **Computer-Aided Design (CAD)** and manufacturing download formats. Here is what each one does and when to use it:
+
+1. **\`.SCAD\` (OpenSCAD Parametric Source Code Script)**:
+   - Unlike sculptural modeling tools where meshes are dragged by hand, **OpenSCAD** describes 3D geometry as human-readable **Constructive Solid Geometry (CSG)** code (\`cylinder(h = 5.8, r = 49.0);\`).
+   - Need a cable clip for a thicker \`6.0 mm\` braided cord instead of a \`4.4 mm\` **Universal Serial Bus Type-C (USB-C)** cable? Open \`st01_combadge_mag_cable_clip.scad\` in OpenSCAD, drag the \`cable_slot_d\` Customizer slider from \`4.4\` to \`6.0\`, and re-export—every clearance and spring jaw scales automatically.
+2. **\`.STL\` (Stereolithography / Standard Triangle Language Mesh)**:
+   - The universal 3D printing geometry format. It stores a closed surface of 3D triangles (**a watertight 2-manifold mesh** where every triangle edge is shared by exactly 2 triangles: \`open_edges == 0\`, \`non_manifold_edges == 0\`).
+   - \`.STL\` files carry **geometry only (no color information)**. Best when printing a design in a single filament spool.
+3. **\`.3MF\` (3D Manufacturing Format) & \`<stem>_all_3mf.zip\` Bundles**:
+   - The modern **Extensible Markup Language (XML)** inside a **ZIP Archive (\`.ZIP\`)** container standard native to **Bambu Studio, OrcaSlicer, and PrusaSlicer** (software applications called **slicers** that convert 3D meshes into **Geometric Code (\`G-code\`)** machine toolpaths).
+   - In our catalog, multi-color designs are packaged into a \`<stem>_all_3mf.zip\` archive containing **one strictly single-color \`.3MF\` file per filament color** (e.g., \`Hull Charcoal #1E293B\`, \`LCARS Gold #F59E0B\`, \`Warp Cyan #22D3EE\`, normalized by our Python utility \`normalize_single_color_3mf()\`) plus a step-by-step **Markdown (\`.MD\`)** \`README.md\` assembly guide.
+   - Dragging all root \`.3MF\` files into Bambu Studio at once and clicking **"Yes"** on *"Load these files as a single object with multiple parts?"* aligns all colors in 3D space with zero manual painting.
+
+---
+
+## 4. Choosing Your First Filament: PLA vs. Silk PLA vs. PETG
+
+| Filament Type | Nozzle / Bed Temp | Mechanical Behavior | Best Use Cases in This Catalog |
+| :--- | :---: | :--- | :--- |
+| **Matte / Basic Polylactic Acid (PLA)** | \`205–215 °C\` / \`55–60 °C\` | High elastic stiffness (Young's modulus $E \\approx 2.8\\text{ Gigapascals (GPa)}$), crisp bridges, low warping, easiest to print | Structural hulls (\`ST_HULL_DARK\`), **Engineering Room Decor (\`er\`)** wall tiles (\`er01..er35\`), desk organizers (\`st04\`, **Grand Theft Auto VI (\`gt\`) Series** \`gt01\`), ambigrams |
+| **Silk PLA (Gold / Silver / Copper)** | \`215–225 °C\` / \`55–60 °C\` | Mirror-like metallic sheen; slightly lower layer-to-layer toughness if printed too fast (print outer walls at \`50–60\` millimeters per second (\`mm/s\`)) | Golden Snitch (\`golden_snitch.scad\`), Starfleet Combadge deltas (\`st01\`, \`st08\`), trophy medallions (\`er35\`) |
+| **Translucent / Natural PLA** | \`210–220 °C\` / \`55–60 °C\` | Transmits and scatters **Light-Emitting Diode (LED)** photons cleanly through \`0.8 mm\` (\`4\`-layer) diffuser membranes | **Web-enabled LED firmware (WLED)** backlit room decor windows (\`er05\`, \`er08\`, \`er10\`, \`gt22\`) |
+| **Polyethylene Terephthalate Glycol-modified (PETG)** | \`235–245 °C\` / \`70–75 °C\` | Higher elastic strain-to-yield and thermal resistance (\`~75 °C\` vs. \`~55 °C\` for PLA) | Heavy-duty compliant spring clips (\`st33\`, \`st46\`), hot mug coasters (\`st31\`, \`gt24\`), car/window mounts |
+
+---
+
+## 5. Wall Thickness & the \`0.4 mm\` Nozzle Multiplier Rule
+
+A \`0.4 mm\` nozzle cannot print a \`0.15 mm\` wide wall cleanly—features narrower than a single extrusion bead either vanish in the slicer or delaminate under finger pressure. Always size walls as integer multiples of your \`0.40 mm\` nozzle using the utility constants in \`lib/fdm_std.scad\`:
+
+- **Light Decorative Walls / Diffuser Ribs (\`FDM_MIN_WALL_LIGHT = 1.20 mm\`)**: A standard \`lib/fdm_std.scad\` utility constant equal to **\`3\` perimeter wall loops** (\`3 × 0.40 mm = 1.20 mm\`). Used for thin float cups (\`gt13\`), filigree wings (\`golden_snitch\`), and cable flexure jaws.
+- **Structural Load-Bearing Walls & Lattice Ribs (\`FDM_MIN_WALL_STRUCTURAL = 1.60 mm\`)**: A standard \`lib/fdm_std.scad\` utility constant equal to **\`4\` perimeter wall loops** (\`4 × 0.40 mm = 1.60 mm\`). Used for outer housings, switch posts (\`er23\`), and internal honeycomb/isogrid core ribs carved by \`fdm_structural_core_cutter\` (our multi-mode 3D lattice lightweighting utility module in \`lib/fdm_std.scad\`).
+- **Engraved Text & Raised LCARS Telemetry Pills**: At least \`>= 0.70 mm\` stroke width and \`0.8–1.8 mm\` Z-relief so **Bambu Studio's Arachne variable-width wall generator** resolves every character with zero gaps.
+
+---
+
+## 6. Hands-On Starter Walkthrough: Your First Print
+
+1. **Pick a Starter Model**: Open **[\`st01_combadge_mag_cable_clip\`](#-)** (Starfleet Combadge Magnetic Cable Dock) or **[\`st31_earl_grey_hot_tea_coaster\`](#-)** (Replicator Clicky Coaster) in the 3D Viewer.
+2. **Inspect the Z-Section Slicer**: Drag the **Z-Section slider** at the bottom of the 3D viewport down to \`15%\` (\`z ≈ 0.8–1.2 mm\`). Notice the internal **honeycomb** or **radial web** cells carved into the underside base by \`fdm_structural_core_cutter\`—these save filament while strengthening the floor.
+3. **Slice in Bambu Studio**:
+   - Download the \`.STL\` (for a 1-color print) or the **All \`.3MF\` + Guide (\`.ZIP\`)** (for multi-color **Automatic Material System (AMS)** printing).
+   - Select **\`0.20 mm Standard @BBL\`** (Bambu Lab default \`0.20 mm\` layer profile), **\`Arachne\`** wall generator, **\`3\` wall loops**, and **\`15% Gyroid\`** infill.
+   - Because all underside cavities use \`45°\` self-supporting pyramidal/conical roofs, **leave Supports disabled (\`None\`)** and click **Slice Plate**.
+
+---
+
+## 7. Utility Functions & Constants Referenced in This Guide
+
+| Utility Function / Constant | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`FDM_NOZZLE_D\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Standard brass/hardened-steel nozzle orifice diameter (\`0.40 mm\`) |
+| \`FDM_LAYER_H\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Standard vertical slice thickness (\`0.20 mm\` per Z-layer) |
+| \`FDM_MIN_WALL_LIGHT\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Minimum light/decorative wall thickness (\`1.20 mm\` = 3 nozzle wall loops) |
+| \`FDM_MIN_WALL_STRUCTURAL\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Minimum load-bearing structural wall & rib thickness (\`1.60 mm\` = 4 nozzle wall loops) |
+| \`fdm_structural_core_cutter\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | Carves 51°-vaulted 3D cellular cores (\`"honeycomb"\`, \`"isogrid"\`, \`"ortho_rib"\`, \`"diamond_truss"\`, \`"radial_web"\`) into base plates |
+| \`analyze_mesh\` | \`scripts/scad_utils.py\` (Python DFM validation utility) | Computes watertightness, connected shells, \`min_z\`, \`bed_area_mm2\`, \`steep_overhang_mm2\`, and \`min_cavity_roof_mm\` from binary \`.STL\` triangles |
+| \`normalize_single_color_3mf\` | \`scripts/scad_utils.py\` (Python \`.3MF\` normalization utility) | Normalizes exported \`.3MF\` XML so each file contains strictly 1 \`<base>\` filament color with zero unwanted Prime Towers |`,
+  },
+  {
+    slug: "02-structural-lightweighting-honeycomb-isogrid-modes",
+    number: 2,
+    track_id: "structural",
+    level: "Intermediate",
+    reading_minutes: 10,
+    title: "Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting",
+    subtitle:
+      "Why continuous vertical perimeter wall loops beat sparse slicer infill, Gibson–Ashby sandwich-beam mechanics, 51° zero-overhang pyramidal cell vaults, and choosing among honeycomb, isogrid, ortho_rib, diamond_truss, and radial_web.",
+    doc_path: "docs/blogs/02-structural-lightweighting-honeycomb-isogrid-modes.md",
+    example_models: [
+      "er01_lcars_wall_header_tile",
+      "er02_msd_starship_cutaway_plaque",
+      "st25_bridge_status_door_slider",
+      "gt01_binoculars_eyeglass_pen_dock",
+      "st31_earl_grey_hot_tea_coaster",
+    ],
+    glossary_ids: [
+      "perimeter_wall_loops",
+      "infill",
+      "gibson_ashby_cellular",
+      "sandwich_beam_rigidity",
+      "core_mode_honeycomb",
+      "core_mode_isogrid",
+      "core_mode_ortho_rib",
+      "core_mode_diamond_truss",
+      "core_mode_radial_web",
+      "whole_cell_placement",
+      "conical_vault_roof",
+    ],
+    markdown: `# Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting
+
+- **Track**: Track 2 — Structural Mechanics & Multi-Mode Lightweighting
+- **Difficulty**: Starter → Intermediate (Materials Science & Slicer Mechanics)
+- **Reading Pace**: ~10 minutes
+- **Real-World Catalog Examples**: \`er01_lcars_wall_header_tile\` (**Engineering Room Decor (\`er\`) Series #01 — Library Computer Access and Retrieval System (LCARS) Header**), \`er02_msd_starship_cutaway_plaque\` (**Engineering Room (\`er\`) Series #02 — Master Systems Display (MSD) Plaque**), \`st25_bridge_status_door_slider\` (**Star Trek (\`st\`) Series #25**), \`gt01_binoculars_eyeglass_pen_dock\` (**Grand Theft Auto VI (\`gt\`) Equipment Series #01**), \`st31_earl_grey_hot_tea_coaster\`, \`ambigram\`
+
+> **Interactive Utility & Acronym Annotations**: Every short form is expanded on first appearance, and every OpenSCAD utility module or function (such as \`fdm_structural_core_cutter\`, \`_fdm_vaulted_cell_3d\`, or \`_fdm_cell_allowed\`) is interactive—**hover or press \`Tab\` to view its inline helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. The Counter-Intuitive Truth About 3D-Printed Strength
+
+Beginners often assume that making a **Three-Dimensional (3D)** model a **100% solid plastic block** in **Computer-Aided Design (CAD)** makes it stronger. In **Fused Deposition Modeling (FDM)** 3D printing, the opposite is frequently true:
+
+1. **In FDM Printing, Strength Lives in Perimeter Walls, Not Slicer Infill**:
+   - When you export a thick solid block (for example, a \`170 × 85 × 6.4\` millimeter (\`mm\`) wall plaque) as a plain solid **Stereolithography / Standard Triangle Language (\`.STL\`)** file, the slicer software prints \`2–3\` outer perimeter loops around the outside edge and fills the vast \`160 × 75 mm\` interior with sparse \`15%\` rectilinear grid infill.
+   - Generic rectilinear infill crosses over itself at single point nodes with weak vertical bonding, and places plastic near the **neutral bending axis** where flexural stress is nearly zero.
+   - Worse, a massive solid **Build Plate Datum (\`Z = 0\`)** bottom slab accumulates high thermal contraction stress as \`210 °C\` **Polylactic Acid (PLA)** cools to \`60 °C\` on the **Polyetherimide (PEI)** print bed, causing the corners of wide plaques and docks to curl upward off the build plate (**warping**).
+2. **How Carved 3D Structural Cores (\`fdm_structural_core_cutter\`) Transform Slicer Behavior**:
+   - When we carve **3D \`45°\`-vaulted structural lattice cells** using \`fdm_structural_core_cutter\` (our primary multi-mode structural lightweighting utility module in the **Fused Deposition Modeling Standard Library \`lib/fdm_std.scad\`**, where the \`fdm_\` prefix designates shared FDM printability utilities) directly into the CAD model's base, **every single cell boundary becomes a true CAD surface**.
+   - When you slice the model in **Bambu Studio** (or **OrcaSlicer / PrusaSlicer**), the slicer wraps every honeycomb, isogrid, box-girder, diamond-truss, or radial-web cell in **continuous multi-loop vertical perimeter walls** (\`rib_t = 1.60 mm\` = \`4\` solid \`0.40 mm\` perimeters!), creating a genuine **3D composite sandwich structure** that is immediately visible in the **Slice Preview** layer slider.
+
+---
+
+## 2. Sandwich-Beam Mechanics & Gibson–Ashby Cellular Solids
+
+Consider a base plate of total thickness $H$ (\`6.0 mm\`) subjected to bending moment load $M$ (such as a headphone hanger bracket, a controller stand, or a wide desk organizer).
+
+By the Euler–Bernoulli beam theory and the **Gibson–Ashby Cellular Solids** model:
+- Bending normal stress $\\sigma_x(z) = \\frac{M \\cdot z}{I}$ varies linearly with vertical distance $z$ from the mid-plane neutral axis: **the top and bottom skins carry the peak tensile and compressive stresses**, while the core carries vertical shear stress $\\tau_{xz}$.
+- The second moment of area (area moment of inertia $I$) of a solid rectangular cross-section of width $b$ and height $H$ is:
+  $$I_{\\text{solid}} = \\frac{b H^3}{12}$$
+- When we carve self-supporting \`51°\` pyramidal cells of depth $h_c$ into the lower core while preserving:
+  1. A continuous solid top deck skin (\`t_roof >= 1.2–1.6 mm\`),
+  2. A continuous outer perimeter foundation rim (\`rim_w >= 3.0–3.6 mm\`), and
+  3. Continuous vertical shear-web ribs (\`rib_t = 1.60 mm\`) connecting \`Z = 0\` all the way to the top deck,
+  the structure acts as a **multi-webbed I-beam / aerospace sandwich panel**, retaining **\`> 88%\` of its flexural rigidity ($E I$, where $E$ is Young's elastic modulus)** while reducing printed plastic volume (\`volume_cm3\`, measured in cubic centimeters (\`cm³\`)) in the base by **\`15–35%\`**.
+
+\`\`\`text
+  VERTICAL CROSS-SECTION (Y = 0 mm) THROUGH A 45°-VAULTED HONEYCOMB BASE:
+  ┌─────────────────────────────────────────────────────────────────────┐ ▲
+  │                  SOLID TOP COMPRESSION / TENSION SKIN               │ │ t_roof >= 1.2 mm
+  │         ╱╲             ╱╲             ╱╲             ╱╲             │ ▼
+  │        ╱  ╲           ╱  ╲           ╱  ╲           ╱  ╲            │ ▲
+  │       ╱51° ╲         ╱51° ╲         ╱51° ╲         ╱51° ╲           │ │ h_cone = 1.23 * r_in
+  │      │      │       │      │       │      │       │      │          │ │ (0.0 mm² overhang!)
+  │      │ CELL │       │ CELL │       │ CELL │       │ CELL │          │ │ h_wall >= 0.40 mm
+  └──────┘      └───────┘      └───────┘      └───────┘      └──────────┘ ▼ Z = 0 Build Plate
+  ◄──────►              ◄──────►
+  rim_w >= 3.2 mm       rib_t >= 1.6 mm (4 continuous slicer perimeter loops)
+\`\`\`
+
+---
+
+## 3. Honeycomb Is Not the Only Solution: Choose Your Structural Mode
+
+Different mechanical parts experience completely different load paths. A circular tea coaster under a vertical mug load has a polar stress field $(\\sigma_r, \\sigma_\\theta)$ (radial stress $\\sigma_r$ and hoop stress $\\sigma_\\theta$), whereas a linear caliper slider bends along its longitudinal X-axis, and a cantilevered headphone hanger resists multi-axis bending plus torsional shear ($G J$, where $G$ is shear modulus and $J$ is torsional constant).
+
+Every model in our 133-design catalog exposes a \`core_pattern\` Customizer selector with **6 modes** driven by \`fdm_structural_core_cutter\` (\`lib/fdm_std.scad\`), defaulting to the engineering mode matched to its geometry and load path:
+
+\`\`\`openscad
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+\`\`\`
+
+| Mode (\`core_pattern\`) | Cell Polygon (\`$fn\`, Facet Number) & Lattice Topology | Structural Mechanics & Primary Load Path | Real-World Catalog Examples |
+| :--- | :--- | :--- | :--- |
+| **\`"honeycomb"\`** | \`$fn = 6\` staggered hexagonal cells (\`pitch_y = pitch_x * cos(30°)\`) + \`51°\` hex-pyramid vault | **Isotropic in-plane stiffness ($E_x = E_y$)** and uniform biaxial compression/shear; lowest surface-to-volume ratio | \`st01_combadge_mag_cable_clip\`, \`er01_lcars_wall_header_tile\`, \`er05_hex_isolator_acoustic_wall_tile\`, **National Animal Faces (\`na\`) Series** \`na01_india_bengal_tiger_tricolor_face\` |
+| **\`"isogrid"\`** | \`$fn = 3\` column-alternating (\`±90°\`) equilateral triangles forming unbroken \`0° / +60° / -60°\` truss webs + \`51°\` tetrahedral vault | **Stretch-dominated triangular truss (National Aeronautics and Space Administration (NASA) Contractor Report CR-124075)**; maximum specific buckling & torsional rigidity ($E/\\rho, G J$, where $\\rho$ is density) | \`er02_msd_starship_cutaway_plaque\`, \`st10_starfleet_headphone_hanger\`, \`er34_starfleet_heavy_headset_vr_wall_bollard\` (**Virtual Reality (VR)** headset bollard), \`gt17_dualsense_heist_mask_controller_dock\`, \`ambigram\` |
+| **\`"ortho_rib"\`** | \`$fn = 4\` rotated \`45°\` Cartesian box-girder pockets forming continuous \`0° / 90°\` I-beam webs + \`51°\` hipped roof | **Principal-axis flexural rigidity ($I_{xx}, I_{yy}$)** along longitudinal guide tracks and orthogonal frames | \`st15_scotty_caliper_gauge\`, \`st25_bridge_status_door_slider\`, \`er27_transporter_pad_4slider_eq_console\` (**Equalizer (EQ)** fader console), **Retro 1990s/2000s Fidget (\`rf\`) Series** \`rf10_duel_deck_card_box_life_counter\`, \`kinetic_sign\` |
+| **\`"diamond_truss"\`** | \`$fn = 4\` unrotated \`±45°\` rhombic cells on a checkerboard diagonal lattice + \`51°\` diamond pyramid roof | **Principal diagonal shear transfer ($\\tau_{xy}$)**, cantilever torsional stiffness, and mechanical switch impact damping | \`st02_tricorder_magsafe_stand\`, \`gt01_binoculars_eyeglass_pen_dock\`, \`er23_chief_engineer_6key_cherry_mx_macro_console\`, \`rf01_pocket_brick_handheld_fidget_pad\` |
+| **\`"radial_web"\`** | Polar concentric rings & radial spokes (\`6–16\` spokes) around a central hub \`keepout_r\` + \`51°\` radially aligned hex-pyramid roofs | **Axisymmetric radial & hoop stress ($\\sigma_r, \\sigma_\\theta$)** around central rotary axles, bearings, and circular rims | \`st31_earl_grey_hot_tea_coaster\`, \`st12_warp_core_screwdriver_carousel\`, \`er09_dilithium_chamber_rotary_dimmer_dome\`, \`gt24_duffel_loot_game_room_drink_coaster\`, \`golden_snitch\` |
+| **\`"solid"\`** | \`0\` cells subtracted (\`100%\` solid core) | Maximum ballast weight override | User-selectable Customizer override on all 133 models |
+
+---
+
+## 4. Two Critical Geometry Laws That Make Structural Cores Print Flawlessly
+
+### Law A: Convex \`hull()\` Prism+Pyramid Cells (\`_fdm_vaulted_cell_3d\` → \`0.0 mm²\` Steep Overhang)
+If you cut a flat-roofed pocket (\`linear_extrude(height = 3.2)\`) into the underside of a base, every ceiling triangle faces straight down (unit normal Z-component \`nz = -1.0\`), forcing the slicer to bridge across mid-air or generate supports.
+
+Even more subtly: if you union a lower vertical cylinder (\`z = -eps .. h_wall\`, radius \`r_cell\`, where \`eps = 0.02 mm\` is our **Constructive Solid Geometry (CSG)** Boolean overlap epsilon) with an upper cone starting at \`z = h_wall - eps\` (\`r1 = r_cell, r2 = 0\`), then at \`z = h_wall\` the cone has already tapered inward by \`r_cell * eps / h_cone\`, leaving a microscopic flat horizontal ring ledge (\`nz = -1.0\`) around every cell!
+
+In \`lib/fdm_std.scad\`, the internal utility module \`_fdm_vaulted_cell_3d\` (which constructs a single 3D lightweighting cell from a vertical polygonal prism and a 50.9° pyramidal roof) joins the prism and pyramid (\`h_cone = 1.23 * r_in\`, \`r2 = 0.0\`) inside a single **3D convex \`hull()\`**:
+\`\`\`openscad
+module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0) {
+    rotate([0, 0, rot_deg])
+        hull() {
+            down(eps)
+                cylinder(h = h_wall + eps, r = r_cell, $fn = fn_cell);
+            up(h_wall)
+                cylinder(h = h_cone, r1 = r_cell, r2 = 0.0, $fn = fn_cell);
+        }
+}
+\`\`\`
+Because \`atan(1.23) = 50.9°\` from horizontal (\`39.1°\` from vertical), every roof facet has outward normal **\`nz = -0.631 > -0.6428\`** and meets at a point apex (\`r2 = 0.0\`). This adds **\`0.0\` square millimeters (\`mm²\`) of steep overhang** across all 5 modes.
+
+### Law B: Whole-Cell Analytic Placement (\`_fdm_cell_allowed\`) vs. Clipped Boundary Slivers
+Never intersect a huge 3D lattice grid with a **Two-Dimensional (2D)** boundary mask (\`intersection() { grid(); linear_extrude() offset() footprint(); }\`). Clipping cells along the boundary slices perimeter hexagons or triangles in half, creating tiny \`0.1–0.3 mm\` sliver pockets and slowing OpenSCAD Manifold compilation by \`10×\`.
+
+Instead, \`fdm_structural_core_cutter\` calls the analytic bounds-checking utility function \`_fdm_cell_allowed\` (and helper functions \`_fdm_xy_in_zone\` and \`_fdm_xy_clear_of_keepouts\` in \`lib/fdm_std.scad\`) for each candidate cell center \`(cx, cy)\` with circumradius \`r_cell\`, and **only emits 100% complete, unclipped whole cells** that are at least \`rim_w\` (\`>= 2.8–3.4 mm\`) clear of outer walls and hardware mounts (magnets, keyholes, 3M Command adhesive strips, **Web-enabled Light-Emitting Diode (WLED)** channels, and snap-fit axles).
+
+---
+
+## 5. Utility Functions & Constants Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`fdm_structural_core_cutter\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted structural core cutter (\`w, d, h, mode, cell_size, rib_t, rim_w, zones, keepouts\`) |
+| \`_fdm_vaulted_cell_3d\` | \`lib/fdm_std.scad\` (\`_fdm_\` = Internal Fused Deposition Modeling Standard Library helper) | Single convex \`hull()\` prism + 50.9° point-apex pyramid cell (\`r_cell, h_wall, h_cone, fn_cell, rot_deg\`) |
+| \`_fdm_cell_allowed\` | \`lib/fdm_std.scad\` (\`_fdm_\` = Internal Fused Deposition Modeling Standard Library helper) | Analytic predicate verifying that all 9 boundary sample points of a candidate cell lie inside safe zones and clear of keep-outs |
+| \`_fdm_xy_in_zone\` | \`lib/fdm_std.scad\` (\`_fdm_\` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point \`(x, y)\` lies inside a safe \`[x_min, x_max, y_min, y_max]\` structural core zone |
+| \`_fdm_xy_clear_of_keepouts\` | \`lib/fdm_std.scad\` (\`_fdm_\` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point \`(x, y)\` clears all circular (\`[kx, ky, kr]\`) and rectangular hardware keep-out zones |`,
+  },
+  {
+    slug: "03-overhangs-bridging-and-support-free-vaults",
+    number: 3,
+    track_id: "starter",
+    level: "Starter",
+    reading_minutes: 9,
+    title: "Defying Gravity: The 45° Overhang Law, Self-Supporting Vaults & Zero-Support Design",
+    subtitle:
+      "Why molten plastic droops beyond 45–50° from vertical (nz < -0.6428), straight bridging vs. curved mid-air arcs, 45° conical magnet domes, NopSCADlib teardrop bores, and straight-bridged T-slot keyholes.",
+    doc_path: "docs/blogs/03-overhangs-bridging-and-support-free-vaults.md",
+    example_models: [
+      "golden_snitch",
+      "er05_hex_isolator_acoustic_wall_tile",
+      "er01_lcars_wall_header_tile",
+      "er12_deflector_dish_ambient_wall_lamp",
+    ],
+    glossary_ids: [
+      "overhang_45_rule",
+      "bridging",
+      "conical_vault_roof",
+      "teardrop_bore",
+      "keyhole_t_slot",
+      "layer_height",
+    ],
+    markdown: `# Defying Gravity: The 45° Overhang Law, Self-Supporting Vaults & Zero-Support Design
+
+- **Track**: Track 1 — Absolute Starter Essentials
+- **Difficulty**: Starter → Intermediate (**Computer-Aided Design (CAD)**, **Design for Manufacturability (DFM)** & Overhang Physics)
+- **Reading Pace**: ~9 minutes
+- **Real-World Catalog Examples**: \`golden_snitch\`, \`er05_hex_isolator_acoustic_wall_tile\` (**Engineering Room Decor (\`er\`) Series #05**), \`er01_lcars_wall_header_tile\` (**Library Computer Access and Retrieval System (LCARS)** Header Tile), \`st38_ferengi_latinum_coin_sorter\` (**Star Trek (\`st\`) Series #38**)
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function (such as \`st_mag_pocket_bottom\`, \`fdm_teardrop_2d\`, \`er_keyhole_thru\`, \`analyze_mesh\`, or \`verify_keyhole_lip_mesh\`) is an interactive annotation—**hover or press \`Tab\` for an instant tooltip**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. Why 3D Printers Struggle With Mid-Air Overhangs
+
+Because a **Fused Deposition Modeling (FDM)** **Three-Dimensional (3D)** printer nozzle deposits molten thermoplastic onto the layer below it, each new perimeter bead must overlap at least **50% of the width of the previous layer's bead** (measured in **millimeters (\`mm\`)**).
+
+- When a wall leans outward at **\`45°\` from vertical** (\`45°\` from horizontal) with a \`0.20 mm\` layer height (\`FDM_LAYER_H\`) and \`0.40 mm\` extrusion width (\`FDM_NOZZLE_D\`), each new layer steps outward by \`0.20 mm\`—resting squarely on \`50%\` (\`0.20 mm\`) of the \`0.40 mm\` bead below it.
+- Beyond **\`50–55°\` from vertical** (where the triangle outward unit normal vector's Z-component drops below **\`nz < -sin(40°) = -0.6428\`**), the outer half of the nozzle extrudes over empty air, causing filament loops to droop downward.
+- At **\`90°\` from vertical (\`nz = -1.0\`, a flat horizontal ceiling)**, plastic extruded over a wide open chamber collapses unless supported by disposable scaffolding (**supports**) or anchored as a straight two-point **bridge**.
+
+\`\`\`text
+  SAFE 45° OVERHANG (50% Bead Overlap)      UNSUPPORTED 70° OVERHANG (Droops!)
+           ┌────────┐                                    ┌────────┐
+         ┌─┴──────┐ │ 0.20 mm layer                   ┌──┴─────┐  │ (Over empty air!)
+       ┌─┴──────┐ └─┘                               ┌─┴──────┐ └──┘
+     ┌─┴──────┐ └─┘                               ┌─┴──────┐ └──┘
+     └────────┘                                   └────────┘
+     ◄─ 0.40 ─►                                   ◄─ 0.40 ─►
+\`\`\`
+
+In our automated **Design for Manufacturability (DFM)** validator (\`scripts/scad_utils.py\`), the mesh-analysis utility function \`analyze_mesh()\` sums the surface area (in **square millimeters (\`mm²\`)**) of all downward-facing triangles at elevation \`z > 0.60 mm\` whose normal vector satisfies \`nz < -0.6428\` (\`> 50°\` from vertical) into **\`steep_overhang_mm2\`**. Whenever \`steep_overhang_mm2 < 25.0 mm²\`, the part prints with **\`Supports: None needed\`**.
+
+---
+
+## 2. Five Engineering Techniques to Eliminate Supports Forever
+
+Disposable supports waste filament, add post-print cleanup, and leave rough scars on shiny **Silk Polylactic Acid (Silk PLA)** or mating mechanical surfaces. Here are the 5 geometric patterns and utility modules used across our 133 models to eliminate supports:
+
+### Technique 1: \`45°\` Conical & Pyramidal Vault Roofs (\`st_mag_pocket_bottom\`)
+When cutting a press-fit pocket on the underside (**Build Plate Datum \`Z = 0\`**) of a dock or coaster for an \`8 × 3 mm\` neodymium disc magnet (\`d = 8.28 mm, h = 3.20 mm\`), a simple cylinder (\`cylinder(h = 3.2, d = 8.28)\`) leaves an \`8.28 mm\` wide flat ceiling at \`z = 3.20 mm\`.
+Instead, we call \`st_mag_pocket_bottom(8.28, 3.2)\`—a shared utility module in our **Star Trek LCARS Shared Library (\`lib/startrek_lcars.scad\`, prefix \`st_\`)** that carves a bottom-entry neodymium magnet press-fit barrel topped with a self-supporting **\`45°\` conical vault roof** tapering from radius \`r1 = 4.14 mm\` down to \`r2 = 1.49 mm\` at \`z = 5.08 mm\`. The magnet seats flush against the \`z = 3.20 mm\` perimeter shoulder while the conical roof closes inward layer-by-layer with **zero supports**.
+
+### Technique 2: NopSCADlib \`45°\` Teardrop Horizontal Bores (\`fdm_teardrop_2d\` & \`fdm_teardrop_bore_y\`)
+A horizontal circular hole drilled through a vertical wall (along the X or Y axis) has a tangent top arch whose slope approaches \`90°\` overhang at its crown, causing the top of the bore to sag into an oval that binds shafts or screws.
+In our **Fused Deposition Modeling Standard Library (\`lib/fdm_std.scad\`, prefix \`fdm_\`)**, the **Two-Dimensional (2D)** profile utility module \`fdm_teardrop_2d(d, truncate = true)\` (and its 3D horizontal extrusion wrapper \`fdm_teardrop_bore_y(len, d)\`, patterned after Chris Palmer's **NopSCADlib** library and **Belfry OpenSCAD Library v2 (BOSL2)** \`teardrop2d\`) replaces the top \`45°..135°\` arc of a horizontal circle with a **\`45°\` tangent gable roof** (truncated slightly at height \`cap_h = 0.575 * d\`), printing true-to-gauge without support material.
+
+\`\`\`text
+  STANDARD HORIZONTAL CIRCLE        45° TRUNCATED TEARDROP (fdm_teardrop_2d)
+         ╭──────╮ (Sags at crown!)            ┌────┐  ← Short 1.5 mm flat bridge
+       ╱          ╲                          ╱ 45°  ╲
+      │     ＋     │                        │   ＋   │ ← True circular lower journal
+       ╲          ╱                          ╲      ╱
+         ╰──────╯                              ╰──╯
+\`\`\`
+
+### Technique 3: Straight-Bridged Rectangular T-Slot Keyholes (\`er_keyhole_thru\`)
+Wall-mounted plaques (\`er01\`, \`er02\`, **Grand Theft Auto VI (\`gt\`) Series** \`gt06\`, **National Animal Faces (\`na\`) Series** \`na01..na05\`) need a rear keyhole slot on \`Z = 0\` that accepts an \`8.8 mm\` screw head and slides down onto a \`4.6 mm\` screw shaft behind a \`1.4 mm\` retaining lip.
+- **Anti-Pattern (Broken)**: Cutting the inner screw-head undercut with a circular cylinder (\`d = 9.2 mm\`) at \`z = 1.4 mm\` forces the slicer to print a **curved semicircular overhang in mid-air** over the narrow slot. Because a nozzle pulling filament around a curve in mid-air pulls the strand inward like a bowstring, the cord blocks the screw head!
+- **Proven Pattern (\`er_keyhole_thru\` in \`lib/engineering_decor_lib.scad\`)**:
+  - \`er_keyhole_thru(total_h, head_d, shaft_d, slot_len)\` is a shared wall-mount utility module in our **Engineering Room Decor Shared Library (\`lib/engineering_decor_lib.scad\`, prefix \`er_\`)**.
+  - It carves a **rectangular T-slot undercut (\`z = 1.4 .. 3.6 mm\`, width \`uc_w = head_d + 0.4 mm\`) topped by a \`45°\` gabled ceiling (\`z = 3.6 .. 5.6 mm\`)**.
+  - Because the undercut walls are parallel to the Y-axis, the slicer bridges **in straight horizontal lines across X** from one solid wall to the other (\`~4.6 mm\` span), producing a razor-sharp retaining lip (\`z = 0..1.4 mm\`) verified in 3D by \`verify_keyhole_lip_mesh()\` (our Python 3D triangle mesh auditor in \`scripts/scad_utils.py\` that checks for \`>= 12.0 mm²\` of intact retaining-lip shelf area and \`0.0 mm²\` of eroded \`Z = 0\` bed floor).
+
+### Technique 4: Flared Pedestal Collars for Spheres (\`golden_snitch.scad\`)
+A free-standing sphere resting on a flat table has overhangs from \`90°\` down to \`45°\` across its entire lower polar cap (\`z = 0 .. r_outer * (1 - cos(45°))\`).
+In \`models/golden_snitch/golden_snitch.scad\`, the ornate chalice pedestal flares upward to meet the \`r = 58.0 mm\` sphere tangentially at the \`45°\` south latitude circle (\`pedestal_h = 29.5 mm\`, \`sphere_z = 70.0 mm\`). The steep lower polar overhang is completely absorbed inside the pedestal, allowing the outer gold sphere to print with **zero external supports**.
+
+### Technique 5: Enclosed \`45°\` Conical Chambers & Safety Hoods (\`er24\`, \`golden_snitch\`)
+Any hollow interior cavity—such as the secret keepsake chamber inside \`golden_snitch.scad\` or the hinged Cherry MX mechanical switch safety flip-cover hood in \`er24_warp_core_ejection_prod_deploy_flip_cover.scad\`—is roofed with a \`45°\` conical or arched vault rather than a flat ceiling. That allows you to enable **"On build plate only"** in Bambu Studio so supports are never generated inside enclosed chambers where they would be trapped.
+
+---
+
+## 3. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`st_mag_pocket_bottom\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | Underside press-fit neodymium magnet barrel (\`d = 8.28\` or \`6.28 mm\`) topped with a 45° self-supporting conical vault roof |
+| \`fdm_teardrop_2d\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | 2D NopSCADlib/BOSL2 teardrop profile (\`d, truncate = true\`) replacing the top 90° crown with a 45° tangent gable |
+| \`fdm_teardrop_bore_y\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | 3D horizontal teardrop bore extruded along the Y-axis (\`len, d, truncate = true\`) |
+| \`er_keyhole_thru\` | \`lib/engineering_decor_lib.scad\` (\`er_\` = Engineering Room Decor Shared Library) | Straight-bridged rectangular T-slot wall-mount keyhole cutter (\`total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0\`) |
+| \`verify_keyhole_lip_mesh\` | \`scripts/scad_utils.py\` (Python 3D mesh verification utility) | Inspects compiled \`.STL\` triangles to verify \`>= 12.0 mm²\` of keyhole retaining-lip shelf at \`z = 1.3..1.75 mm\` and \`0.0 mm²\` of eroded \`Z = 0\` floor |
+| \`analyze_mesh\` | \`scripts/scad_utils.py\` (Python DFM validation utility) | Measures \`steep_overhang_mm2\` across all downward-facing triangles (\`nz < -0.6428\`) at \`z > 0.60 mm\` |`,
+  },
+  {
+    slug: "04-dimensional-accuracy-clearances-and-hardware-fit",
+    number: 4,
+    track_id: "structural",
+    level: "Intermediate",
+    reading_minutes: 10,
+    title: "Why a 3 mm Peg Won't Fit a 3 mm Hole: Clearances, Polyholes & Real-World Hardware Fit",
+    subtitle:
+      "Polygonal chord undersizing (cos(180°/n)), nophead circumscribed polyholes (r_poly), first-layer elephant's-foot chamfers, calibrated Bambu fit classes, magnet floor septums (>= 0.60 mm), and sourced everyday object dimensions.",
+    doc_path: "docs/blogs/04-dimensional-accuracy-clearances-and-hardware-fit.md",
+    example_models: [
+      "st02_tricorder_magsafe_stand",
+      "er23_chief_engineer_6key_cherry_mx_macro_console",
+      "rf01_pocket_brick_handheld_fidget_pad",
+      "st14_borg_alcove_mag_parts_tray",
+    ],
+    glossary_ids: [
+      "polyhole_compensation",
+      "calibrated_clearances",
+      "elephants_foot",
+      "magnet_floor_septum",
+      "cherry_mx_socket",
+      "heatset_insert",
+    ],
+    markdown: `# Why a 3 mm Peg Won't Fit a 3 mm Hole: Clearances, Polyholes & Real-World Hardware Fit
+
+- **Track**: Track 2 — Structural Mechanics & Multi-Mode Lightweighting
+- **Difficulty**: Intermediate (Metrology, Tolerances & Hardware Integration)
+- **Reading Pace**: ~10 minutes
+- **Real-World Catalog Examples**: \`st02_tricorder_magsafe_stand\` (**Star Trek Library Computer Access and Retrieval System (\`st\`) Series #02**), \`er23_chief_engineer_6key_cherry_mx_macro_console\` (**Engineering Room Decor (\`er\`) Series #23**), \`rf01_pocket_brick_handheld_fidget_pad\` (**Retro 1990s/2000s Fidget (\`rf\`) Series #01**), \`st14_borg_alcove_mag_parts_tray\`
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function/constant (such as \`r_poly\`, \`fdm_poly_cylinder\`, \`er_cherry_mx_keycap\`, \`st_mag_pocket_bottom\`, \`st_hex_2d\`, or \`analyze_mesh\`) is interactive—**hover or press \`Tab\` to view its inline helper tooltip**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. The Beginner's First Mechanical Surprise
+
+Every new **Three-Dimensional (3D)** printing enthusiast eventually designs a \`10.0\` millimeter (\`mm\`) cylindrical peg and a \`10.0 mm\` cylindrical hole in **Computer-Aided Design (CAD)**, prints both on a **Fused Deposition Modeling (FDM)** printer, and discovers that **the peg refuses to enter the hole**—often measuring \`10.15 mm\` on the peg and \`9.65 mm\` inside the bore!
+
+Three physical phenomena cause this \`0.40–0.50 mm\` interference:
+
+1. **Polygonal Chord Undersizing (\`cos(180° / n)\`)**:
+   - OpenSCAD approximates a cylinder of radius $r$ with an inscribed regular $n$-sided polygon (controlled by the special OpenSCAD facet-count variable \`$fn\`) whose vertices lie on the circle of radius $r$.
+   - The flat midpoint (apothem) of each polygon chord lies closer to the center at:
+     $$r_{\\text{inscribed}} = r \\cdot \\cos\\left(\\frac{180^\\circ}{n}\\right)$$
+   - For a small hole with \`$fn = 16\`, $\\cos(11.25^\\circ) = 0.9808$, immediately shrinking the hole diameter by \`~2%\` before slicing even begins!
+2. **Inward Centripetal Filament Pull & Corner Die Swell**:
+   - As the nozzle traces a small concave circular perimeter, viscous tension in the molten **Polylactic Acid (PLA)** or **Polyethylene Terephthalate Glycol-modified (PETG)** strand pulls the bead slightly toward the center of curvature, shrinking internal holes by an additional \`0.10–0.15 mm\`.
+3. **First-Layer Elephant's Foot (\`Z = 0\` Squish)**:
+   - To guarantee bed adhesion, Layer 1 (\`z = 0.00..0.20 mm\`) is pressed firmly against the heated **Polyetherimide (PEI)** build plate (**Build Plate Datum \`Z = 0\`**), flaring the bottom \`0.2–0.4 mm\` of outer walls outward and inner bores inward by \`~0.15 mm\`.
+
+---
+
+## 2. The Solution: Nophead Circumscribed Polyholes (\`r_poly\` & \`fdm_poly_cylinder\`) & Bottom Chamfers
+
+In our **Fused Deposition Modeling Standard Library (\`lib/fdm_std.scad\`, prefix \`fdm_\`)**, we eliminate polygonal undersizing using **Chris Palmer's (nophead / NopSCADlib) circumscribed polyhole formula**, implemented by the utility function \`r_poly(d, n)\` and the 3D cylinder utility module \`fdm_poly_cylinder(h, d, n, center)\`. These expand the polygon radius so the flat midpoints of the facets touch the nominal circle diameter $d$:
+
+$$r_{\\text{poly}}(d, n) = \\frac{d / 2}{\\cos(180^\\circ / n)}, \\quad n = \\max\\left(12, \\min\\left(64, \\left\\lceil \\frac{\\pi \\cdot d}{0.4} \\right\\rceil\\right)\\right)$$
+
+\`\`\`openscad
+// From lib/fdm_std.scad:
+function r_poly(d, n = 32) = (d * 0.5) / cos(180 / n);
+module fdm_poly_cylinder(h, d, n = undef, center = false) {
+    fn_eff = is_undef(n) ? fdm_poly_n(d) : n;
+    cylinder(h = h, r = r_poly(d, fn_eff), center = center, $fn = fn_eff);
+}
+\`\`\`
+And on tight \`Z = 0\` sockets—such as the \`+\`-shaped Cherry MX mechanical keyboard switch cross-stem mortise (\`4.22 × 1.36 mm\`) inside \`er_cherry_mx_keycap()\` (a shared keycap generator utility module in our **Engineering Room Decor Shared Library \`lib/engineering_decor_lib.scad\`, prefix \`er_\`**)—we add a **\`45°\` first-layer lead-in chamfer (\`z = 0.00..0.45 mm\`, controlled by the \`lib/fdm_std.scad\` constant \`FDM_ELEPHANT_CHAMFER = 0.50 mm\`)** so first-layer squish never pinches the switch stem.
+
+---
+
+## 3. Calibrated Bambu Lab Fit Classes (\`0.4 mm\` Nozzle, PLA / Silk PLA / PETG)
+
+Even with circumscribed polyholes, mating 3D-printed parts require intentional **per-side radial clearance** defined by standard utility constants in \`lib/fdm_std.scad\`:
+
+| Fit Class | Utility Constant in \`fdm_std.scad\` | Per-Side Clearance | Diametral Gap ($2c$) | Mechanical Feel & Typical Application |
+| :--- | :--- | :---: | :---: | :--- |
+| **Permanent Press Fit** | \`FDM_CLEARANCE_PRESS\` | **\`0.12 mm\`** | \`0.24 mm\` | Tight interference fit; requires firm thumb pressure. Used for hex splines (\`kinetic_sign\`), alignment dowels, and neodymium magnet pockets (\`8.00 mm\` magnet → \`8.28 mm\` polyhole) |
+| **Belfry OpenSCAD Library v2 (BOSL2) \`$slop\`** | \`$slop\` | **\`0.15 mm\`** | \`0.30 mm\` | Calibrated printer allowance driving BOSL2 \`get_slop()\` joiners and threads |
+| **Snug Tenon / Slip Fit** | \`FDM_CLEARANCE_SNUG\` | **\`0.20 mm\`** | \`0.40 mm\` | Smooth push-together fit that holds by friction without glue. Used for Golden Snitch wing tenons (\`golden_snitch.scad\`) and interlocking tile dovetails (\`er01\`) |
+| **Sliding Drawer / Rotary Journal** | \`FDM_CLEARANCE_SLIP\` | **\`0.25 mm\`** | \`0.50 mm\` | Free-running linear or rotary motion without wobble. Used for rotary axle bores (\`st_rotary_ratchet_socket\` in \`lib/startrek_lcars.scad\`), Borg drawer boxes (\`st49\`), and planetary gear journals |
+| **Hinged Door / Print-in-Place** | \`FDM_CLEARANCE_HINGE\` | **\`0.38 mm\`** | \`0.76 mm\` | Prevents adjacent walls from fusing across layer lines. Used for hinged Snitch doors (\`door_gap = 0.38 mm\`) and safety flip-covers (\`er24\`) |
+
+---
+
+## 4. The Underside Magnet Septum Law (\`min_cavity_roof_mm >= 0.60 mm\`)
+
+One of the most insidious beginner CAD bugs happens when a designer places an \`8 × 3 mm\` magnet pocket using \`st_mag_pocket_bottom(8.28, 3.2)\` (our underside magnet-pocket utility module in \`lib/startrek_lcars.scad\`) on the underside (\`Z = 0\`) of a parts tray or planter, and then carves a screw bowl or reservoir from the top face down to \`z = 4.5 mm\`.
+
+- Why does that fail even though OpenSCAD reports \`is_watertight = True\`?
+- Because \`st_mag_pocket_bottom(8.28, 3.2)\` includes a \`3.20 mm\` vertical cylinder **plus** a \`1.88 mm\` tall \`45°\` self-supporting conical roof whose apex reaches **\`z = 5.08 mm\`** (\`z = 3.63 mm\` for \`6 × 2 mm\` magnets)!
+- If an overhead bowl floor sits at \`z = 4.50 mm\`, the magnet cone **punches a hole straight through the bowl floor** (or leaves a paper-thin \`1\`-layer \`< 0.20 mm\` skin that tears when the magnet is pressed in).
+
+\`\`\`text
+  BROKEN: Bowl Floor at z = 4.8 mm          CORRECT: Bowl Floor at z >= 5.8 mm
+   (Magnet cone pierces floor!)              (>= 0.72 mm = 4 solid layers of septum!)
+  ─────┐                     ┌─────         ─────┐                     ┌─────
+       └─────────────────────┘ z = 4.8           └─────────────────────┘ z = 5.80 mm
+                 ╱▲╲ z = 5.08 peak               ░░░░░ >= 0.72 mm ░░░░░  ▲ Solid Septum
+                ╱   ╲                                      ╱▲╲ z = 5.08  ▼
+               │ MAG │                                    │MAG│
+  ─────────────┘     └───────────── Z=0     ──────────────┘   └────────────── Z=0
+\`\`\`
+
+In \`scripts/scad_utils.py\`, the mesh-inspection utility function \`analyze_mesh()\` automatically detects every underside cavity cap at \`z ∈ [3.50, 3.68] mm\` (\`6×2 mm\` magnet) and \`z ∈ [5.00, 5.15] mm\` (\`8×3 mm\` magnet) and **ray-casts upward in 3D** to measure \`min_cavity_roof_mm\`, failing any design with \`< 0.60 mm\` (\`3\` solid FDM layers) of floor septum.
+
+---
+
+## 5. Quick Reference: Sourced Real-World Everyday Object Dimensions
+
+Whenever you design a functional holder for a real-world object, never guess its dimensions. Use these sourced tolerances enforced by \`scripts/audit_gadget_usability.py\`:
+
+| Real-World Item | Nominal Dimensions | Calibrated Printable Cavity Parameter | Engineering Notes |
+| :--- | :--- | :--- | :--- |
+| **Apple MagSafe Charger Puck** | \`56.0 × 4.0 mm\` | \`magsafe_puck_d = 56.4 mm\`, depth \`4.2 mm\` | Rotate cavity normal (\`rotate([90 - tilt_deg, 0, 0])\`) onto the backrest slope (\`st02\`, **Grand Theft Auto VI (\`gt\`) Series** \`gt11\`) |
+| **Apple AirTag** | \`31.9 × 8.0 mm\` | \`airtag_d = 32.35 mm\` | Pair with 3 radial cantilever snap claws (\`±14°\` relief slits, \`st08\`) |
+| **Credit / Identification (ID) Card (International Organization for Standardization / International Electrotechnical Commission (ISO/IEC) 7810)** | \`85.60 × 53.98 × 0.76 mm\` | \`card_inner_l = 86.8 mm\`, \`card_inner_w = 55.2 mm\` | Add \`45°\` overhanging retaining rails (\`st06\`, \`rf16\`) |
+| **Cherry MX Mechanical Switch** | \`13.95 × 13.95 mm\` | \`14.05 × 14.05 mm\` square socket (\`er_cherry_mx_socket\`), \`key_pitch = 19.05 mm\` | Surround 360° with solid vertical walls to \`Z = 0\`; keycap stem boss Outer Diameter (\`OD\`) \`d = 5.5 mm\` (\`er23\`, \`gt23\`, \`rf01\`) |
+| **Full-Size Secure Digital (SD) & Micro Secure Digital (MicroSD) Cards** | \`24.0 × 2.1 mm\` / \`11.0 × 1.0 mm\` | SD: \`25.0 × 2.65 mm\`; MicroSD: \`11.8 × 1.65 mm\` | Depth \`>= 11 mm\` (SD) / \`>= 7 mm\` (MicroSD) (\`st11\`, \`rf01\`) |
+| **1/4-Inch (\`1/4"\`) Hex Screwdriver Bit** | \`6.35 mm\` Across Flats (\`AF\`) | \`hex_bit_af = 6.60 mm\` (\`st_hex_2d(6.60)\`, our 2D hex-socket utility in \`lib/startrek_lcars.scad\`) | Place \`8×3 mm\` magnet under base to magnetize bits (\`st12\`, \`gt09\`, \`rf11\`) |
+| **AA & AAA Cylindrical Batteries** | \`14.2 mm\` / \`10.5 mm\` Outer Diameter (\`OD\`) | \`aa_bore_d = 14.8 mm\`; \`aaa_bore_d = 11.0 mm\` | Add vertical flexure relief slits inside divider posts (\`st17\`, \`gt02\`) |
+
+---
+
+## 6. Utility Functions, Modules & Constants Referenced in This Guide
+
+| Utility Function / Constant | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`r_poly\` | \`lib/fdm_std.scad\` (\`fdm_std\` = Fused Deposition Modeling Standard Library) | Circumscribed Nophead polyhole radius function \`(d * 0.5) / cos(180 / n)\` |
+| \`fdm_poly_cylinder\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | 3D cylinder module using \`r_poly(d, n)\` so internal bores print true-to-diameter |
+| \`FDM_ELEPHANT_CHAMFER\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Standard \`0.50 mm\` 45° bottom chamfer height relieving Layer-1 elephant's-foot squish |
+| \`FDM_CLEARANCE_PRESS\` / \`SNUG\` / \`SLIP\` / \`HINGE\` | \`lib/fdm_std.scad\` (\`FDM_\` = Fused Deposition Modeling Standard Library) | Calibrated per-side radial fit clearances (\`0.12 mm\`, \`0.20 mm\`, \`0.25 mm\`, \`0.38 mm\`) |
+| \`er_cherry_mx_keycap\` | \`lib/engineering_decor_lib.scad\` (\`er_\` = Engineering Room Decor Shared Library) | Generates a Cherry MX keycap with a \`d = 5.50 mm\` stem boss, 45° roof, and \`+\`-shaped Z=0 elephant's-foot chamfer |
+| \`er_cherry_mx_socket\` | \`lib/engineering_decor_lib.scad\` (\`er_\` = Engineering Room Decor Shared Library) | Carves a \`14.05 × 14.05 mm\` Cherry MX switch socket with 1.5 mm top latch lips and 45° under-plate clip undercuts |
+| \`st_hex_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 2D regular hexagon profile specified by Across-Flats (\`af\`) dimension (\`af / cos(30°)\`) |
+| \`st_mag_pocket_bottom\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | Underside press-fit magnet barrel + 45° conical roof (requires \`>= 0.60 mm\` solid top septum) |`,
+  },
+  {
+    slug: "05-compliant-mechanisms-rotary-dials-and-sliders",
+    number: 5,
+    track_id: "mechanisms",
+    level: "Advanced",
+    reading_minutes: 11,
+    title: "Making Plastic Click, Spin & Flex: Rotary Ratchets, Split-Fork Axles & Captive Dovetail Sliders",
+    subtitle:
+      "How to prevent fused Z = 0 rotary dials using breakaway print sprues, split-fork snap-fit axles (+0.34 mm barb), tangential J-loop click pawls, flush underside ratchet sockets with relief slits, and captive 45° dovetail sliders.",
+    doc_path: "docs/blogs/05-compliant-mechanisms-rotary-dials-and-sliders.md",
+    example_models: [
+      "st07_universal_translator_pen_dock",
+      "st13_jefferies_tube_cable_winder",
+      "st25_bridge_status_door_slider",
+      "er27_transporter_pad_4slider_eq_console",
+      "na01_india_bengal_tiger_tricolor_face",
+    ],
+    glossary_ids: [
+      "breakaway_sprue",
+      "split_fork_axle",
+      "tangential_click_pawl",
+      "detent_relief_slit",
+      "captive_dovetail_slider",
+      "connected_shell",
+    ],
+    markdown: `# Making Plastic Click, Spin & Flex: Rotary Ratchets, Split-Fork Axles & Captive Dovetail Sliders
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Intermediate → Advanced (Mechanical Design & Compliant Flexures)
+- **Reading Pace**: ~11 minutes
+- **Real-World Catalog Examples**: \`st07_universal_translator_pen_dock\` (**Star Trek Library Computer Access and Retrieval System (\`st\`) Series #07**), \`st13_jefferies_tube_cable_winder\` (**Star Trek (\`st\`) Series #13**), \`st25_bridge_status_door_slider\` (**Star Trek (\`st\`) Series #25**), \`er27_transporter_pad_4slider_eq_console\` (**Engineering Room Decor (\`er\`) Series #27 — Equalizer (EQ) Console**), \`na01_india_bengal_tiger_tricolor_face\` (**National Animal Faces (\`na\`) Series #01**)
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function (such as \`st_click_pawl_2d\`, \`st_internal_ratchet_2d\`, \`st_rotary_axle_post\`, \`st_breakaway_sprue\`, \`st_rotary_ratchet_socket\`, \`st_rotary_ratchet_nubs\`, \`st_dovetail_rail_pair\`, or \`st_dovetail_shutter_plate\`) is an interactive annotation—**hover with your mouse or focus with your keyboard (\`Tab\`)** to see its helper popover, or **click / press \`Enter\`** to open its full parameter & code reference modal.
+
+---
+
+## 1. Why Beginner Rotary Dials Print Fused Solid (And How to Fix It)
+
+Suppose you want to design a tactile clicky Pomodoro timer dial (\`st21\`), a binocular focus wheel (**Grand Theft Auto VI (\`gt\`) Series** \`gt01\`), or a rotary forehead chakra dial (\`na01\`).
+- **The Beginner Mistake**: Extruding the stationary outer ratchet ring using \`st_internal_ratchet_2d\` (a **Two-Dimensional (2D)** internal ratchet-tooth ring utility module in our **Star Trek LCARS Shared Library \`lib/startrek_lcars.scad\`, prefix \`st_\`**) AND the inner click-pawl rotor using \`st_click_pawl_2d\` (a 2D tangential J-loop compliant cantilever click-pawl utility module in \`lib/startrek_lcars.scad\`) from the **Build Plate Datum (\`Z = 0\`)** at the same horizontal \`(X, Y)\` center. Because both sit on the solid base plate floor at \`z = 0..5.8\` millimeters (\`mm\`), OpenSCAD unions them into **one immovable block of plastic**.
+- **The Proven Engineering Solution (Side-by-Side \`Z = 0\` Layout + Breakaway Sprue)**:
+  1. **Part A (Stationary Stator + Split-Fork Snap Axle)**: Prints on \`Z = 0\` at \`[0, 0]\` with the internal ratchet ring (\`st_internal_ratchet_2d\`) and a central compliant snap-fit axle post generated by \`st_rotary_axle_post\` (our 3D split-fork snap-fit axle utility module in \`lib/startrek_lcars.scad\`).
+  2. **Part B (Click-Pawl Rotor / Thumb Wheel / Lid)**: Translated side-by-side onto \`Z = 0\` (\`translate([rotor_cx, 0, 0])\`) so both Part A and Part B rest flat on the build plate with zero mid-air overhangs.
+  3. **First-Layer Breakaway Print Sprue (\`st_breakaway_sprue\`)**: Created by calling \`st_breakaway_sprue(p1, p2, w, h)\` (a \`lib/startrek_lcars.scad\` utility module that bridges two \`Z = 0\` components with a \`1.0 mm\` tall removable runner strap featuring necked-down score joints \`w_neck = 0.56 * w >= 1.0 mm\`). This joins Part A and Part B so the file exports as a single connected component (\`shells = 1\`), and snaps off cleanly with finger pressure or flush cutters after printing.
+
+In \`scripts/audit_gadget_usability.py\`, the Python verification utility function \`verify_virtual_sprue_snip()\` automatically recompiles every sprue-connected model with \`st_breakaway_sprue\` neutralized and verifies that **every separated moving part is a watertight 2-manifold, rests flat on \`Z = 0\`, and has \`>= 8.0\` square millimeters (\`mm²\`) of bed contact**.
+
+---
+
+## 2. Split-Fork Snap-Fit Axles (\`st_rotary_axle_post\`)
+
+Why can't you just use a solid **Three-Dimensional (3D)** cylinder with a top lip as a snap-fit axle?
+- Solid **Polylactic Acid (PLA)** has a high Young's elastic modulus ($E \\approx 2.8\\text{ Gigapascals (GPa)}$) and low tensile elongation (\`~2–3%\` across **Fused Deposition Modeling (FDM)** layer lines; **Polyethylene Terephthalate Glycol-modified (PETG)** is slightly more flexible but still rigid in solid cross-sections).
+- A solid cylinder post (\`cylinder(r = 4.4)\`) has **zero radial compliance**: if its top retention barb is \`r + 0.34 mm\` while the mating rotor bore is \`r + 0.25 mm\`, forcing the rotor onto a solid post shears the layer lines right off. Conversely, if the barb is smaller than the bore, the wheel falls off when inverted.
+
+Look at how the utility module \`st_rotary_axle_post(base_z, post_r, post_h, flange_r, flange_h)\` (\`lib/startrek_lcars.scad\`) solves this using a **split-fork cantilever flexure**:
+
+\`\`\`text
+      +Z   ╭──╮   ╭──╮  ← 45° Top Lead-In Cone (Guides rotor bore onto post)
+       ▲  ╱   │   │   ╲ ← +0.34 mm Radial Snap Barb (Locks into rotor's top 45° catch!)
+       │  └──┐│   │┌──┘
+       │     ││   ││    ← Vertical Split-Fork Compression Slot (slot_w = 1.1..1.5 mm)
+       │     │╲   ╱│      Allows both prongs to bend inward elastically during assembly!
+       │     │ ╲ ╱ │    ← 45° Self-Supporting V-Root (Eliminates stress concentration)
+       │   ┌─┴─────┴─┐  ← Bottom Shoulder Flange (flange_h; set flange_h=0 on elevated shelves)
+  Z=base_z─┴─────────┴──
+\`\`\`
+
+---
+
+## 3. What Is \`st_click_pawl_2d\`? Tangential J-Loop Click Pawls vs. Radial Stub Jamming
+
+What is \`st_click_pawl_2d\`, and how does it create a crisp, repeatable mechanical "click" (**Autonomous Sensory Meridian Response (ASMR)** tactile feedback) that lasts for thousands of rotations without wearing out or seizing?
+
+- **Utility Definition (\`st_click_pawl_2d\` in \`lib/startrek_lcars.scad\`)**:
+  - \`st_click_pawl_2d(arm_len = 12, root_w = 2.0, tip_w = 1.3, tooth_h = 1.1)\` is a shared **2D compliant flexure profile utility module** in our **Star Trek LCARS Shared Library (\`lib/startrek_lcars.scad\`, prefix \`st_\`, suffix \`_2d\` indicating a 2D profile meant to be extruded with \`linear_extrude()\`)**.
+- **The Radial Stub Failure Mode (What \`st_click_pawl_2d\` Avoids)**:
+  - If you draw a straight radial beam along \`+X\` (\`x = 0..arm_len\`) and union it with a central rotor hub disc of radius \`R_hub = arm_len - 2.2 mm\`, 80% of the beam is buried inside the solid disc. Only a \`2.2 mm\` stub sticks out, which loads in **pure radial compression** against the ratchet teeth and jams solid.
+- **How \`st_click_pawl_2d\` Works (The Tangential J-Loop Solution)**:
+  1. The anchor root emerges from the rotor hub perimeter at \`y = +y_top\` (\`y_top = max(3.6, arm_len * 0.38)\`) and steps outside the hub radius to \`x_beam = arm_len - 0.75 mm\`.
+  2. A slender \`1.25–1.35 mm\` wide cantilever flexure beam runs **tangentially** along \`-Y\` outside the rotor hub perimeter (\`R_hub <= arm_len - 2.2 mm\`), leaving an **open radial air gap** behind the beam.
+  3. The rounded detent tooth at \`[arm_len, y_tip]\` rides over the internal ratchet teeth (\`st_internal_ratchet_2d\`), deflecting the long tangential beam transversely into the open air gap like a watch escapement spring.
+
+\`\`\`text
+         Rotor Hub Perimeter (R_hub)
+             │    ╭──────╮  ← Anchor Root Steps Outside Hub at y = +y_top
+             │    │  ╭───┴──╮
+             │    │  │      │ ← Tangential Cantilever Beam (x_beam = arm_len - 0.75)
+             │    │  │ OPEN │
+             │    │  │ AIR  │ (Bends radially inward into open air gap!)
+             │    │  │ GAP  │
+             │    │  ╰───┬──╯
+             │           ╰──● ← Rounded Detent Tooth Tip at r = arm_len
+\`\`\`
+
+---
+
+## 4. Flush-Seated Rotary Lids & Detent Flexure Relief Slits (\`st_rotary_ratchet_socket\` & \`st_rotary_ratchet_nubs\`)
+
+For large rotary lids, cable winders, and pill carousels (\`st05\`, \`st13\`, \`st21\`, \`st32\`, \`st41\`, \`er04\`), Part B is a wide solid disc (\`35–90 mm\` diameter) printed right-side-up on \`Z = 0\` so its top decorative artwork or embossed labels face upward.
+
+If you simply union 3 inward detent nubs (\`r = 0.85 mm\`) onto the inner bore of a \`40 mm\` wide solid disc, the solid disc has zero radial elasticity and cannot expand over Part A's external ratchet wheel (\`st_ratchet_wheel_2d\`, our 2D external ratchet gear profile utility in \`lib/startrek_lcars.scad\`).
+
+Our shared library solves this with two paired 3D utility modules in \`lib/startrek_lcars.scad\`:
+1. **\`st_rotary_ratchet_socket(...)\` (called *inside* \`difference()\`)**:
+   - A 3D negative-cutter utility module that carves the underside cylindrical ratchet pocket (\`z = 0..h_ratchet\`), tapers at \`45°\` into the central axle bore (zero unsupported overhang!), cuts a top \`45°\` snap-barb catch counterbore, and carves **3 arched \`1.3 × 8.2 mm\` compliant flexure relief slits (\`45°\`-roofed)** \`1.45 mm\` radially behind each detent nub position.
+   - Those 3 relief slits turn the plastic wall behind each detent nub into a double-clamped leaf-spring bridge!
+2. **\`st_rotary_ratchet_nubs(...)\` (called *outside* \`difference()\`)**:
+   - A 3D positive-geometry utility module that adds the 3 inward rounded detent nubs *after* subtracting the socket so the socket cutter never erases the nubs (enforced statically by our Python source-code linter utility \`lint_scad_source()\` in \`scripts/scad_utils.py\`).
+
+---
+
+## 5. Captive \`45°\` Dovetail Sliders & Relief Slots (\`st_dovetail_rail_pair\` & \`st_dovetail_shutter_plate\`)
+
+Linear sliding mechanisms—such as the Ready Room Door Status Slider (\`st25\`), the Vulcan **Infinite Diversity in Infinite Combinations (IDIC)** Webcam Cover (\`st28\`), the 4-Slider Transporter Equalizer (\`EQ\`) Console (\`er27\`), and the Scotty Caliper Gauge (\`st15\`)—must stay captive even when mounted vertically on a door or monitor:
+
+- **Vertical Captivity Without Supports**: The utility module \`st_dovetail_rail_pair(len, track_w, rail_h, wall_w)\` (\`lib/startrek_lcars.scad\`) extrudes parallel guide rails whose inner walls overhang inward at **\`45°\`**, while the paired utility module \`st_dovetail_shutter_plate(len, w, h, clearance)\` bevels the sliding shutter's edges at **\`45°\`**. Both print flat on \`Z = 0\` with zero supports and cannot pull apart in \`+Z\`.
+- **Leaf-Spring Detent Clicks (\`st_lcars_pill_2d\`)**: Behind every semicircular detent bump on the sliding shutter, a \`1.35 × 16.0 mm\` through-slot cut with \`st_lcars_pill_2d(16.0, 1.35)\` (our 2D stadium/capsule pill utility module in \`lib/startrek_lcars.scad\`) allows the shutter edge to flex inward by \`0.5 mm\` as it clicks across each detent notch.
+
+---
+
+## 6. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`st_click_pawl_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library, \`_2d\` = 2D profile) | 2D tangential J-loop compliant cantilever click-pawl arm with open radial air-gap relief (\`arm_len = 12, root_w = 2.0, tip_w = 1.3, tooth_h = 1.1\`) |
+| \`st_internal_ratchet_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 2D internal ratchet ring cavity profile (\`r_outer = 18, r_pitch = 14, teeth = 12, tooth_depth = 1.1\`) |
+| \`st_ratchet_wheel_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 2D external ratchet gear wheel profile (\`r_outer = 14, teeth = 16, tooth_depth = 1.1, bore_d = 0\`) |
+| \`st_rotary_axle_post\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D split-fork compliant snap-fit axle post with +0.34 mm retention barb and 45° V-root (\`base_z, post_r, post_h, flange_r, flange_h\`) |
+| \`st_rotary_ratchet_socket\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D underside ratchet pocket, 45° axle counterbore, and 3 arched compliant flexure relief slits (\`r_pitch, h_ratchet, post_r, post_h, total_h, nub_count\`) |
+| \`st_rotary_ratchet_nubs\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D inward detent nub cylinders placed outside \`difference()\` around \`st_rotary_ratchet_socket\` (\`r_pitch, h_ratchet, nub_count, nub_r\`) |
+| \`st_breakaway_sprue\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D first-layer (\`Z = 0\`) breakaway print sprue with necked score joints joining multi-part plates (\`p1, p2, w = 2.2, h = 1.0\`) |
+| \`st_dovetail_rail_pair\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D pair of 45° overhanging dovetail guide rails for captive linear sliders (\`len, track_w, rail_h, wall_w\`) |
+| \`st_dovetail_shutter_plate\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 3D 45°-beveled sliding shutter plate that rides inside \`st_dovetail_rail_pair\` (\`len, w, h, clearance = 0.25\`) |
+| \`st_lcars_pill_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | 2D rounded capsule/stadium profile used for LCARS lozenges and leaf-spring relief slits (\`w, h\`) |
+| \`verify_virtual_sprue_snip\` | \`scripts/audit_gadget_usability.py\` (Python mechanical audit utility) | Recompiles sprue-joined models with \`st_breakaway_sprue\` disabled to verify every moving component rests flat on \`Z = 0\` |
+| \`lint_scad_source\` | \`scripts/scad_utils.py\` (Python static SCAD linter utility) | Statically checks \`.scad\` files for fused ratchets, erased detent nubs, \`$fn\` misuse, and Customizer standards |`,
+  },
+  {
+    slug: "06-multicolor-3mf-bambu-studio-and-ams-guides",
+    number: 6,
+    track_id: "mechanisms",
+    level: "Intermediate",
+    reading_minutes: 8,
+    title: "Multi-Color 3D Printing Demystified: AMS Filament Layers, Zero-Bleed .3MF Files & Slicer Workflows",
+    subtitle:
+      "How Z-tiered multi-color relief minimizes AMS filament swaps, why uncolored CSG cutters leak #9DCB51 green into .3MF <basematerials>, strict 1-color-per-.3MF normalization, and 1-click .ZIP import into Bambu Studio.",
+    doc_path: "docs/blogs/06-multicolor-3mf-bambu-studio-and-ams-guides.md",
+    example_models: [
+      "na01_india_bengal_tiger_tricolor_face",
+      "st07_universal_translator_pen_dock",
+      "gt17_dualsense_heist_mask_controller_dock",
+      "er01_lcars_wall_header_tile",
+    ],
+    glossary_ids: [
+      "threemf_format",
+      "ams_prime_tower",
+      "pla_silk_petg",
+      "boolean_epsilon",
+    ],
+    markdown: `# Multi-Color 3D Printing Demystified: AMS Filament Layers, Zero-Bleed \`.3MF\` Files & Slicer Workflows
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Intermediate (Multi-Material Slicing & \`.3MF\` **Extensible Markup Language (XML)** Architecture)
+- **Reading Pace**: ~8 minutes
+- **Real-World Catalog Examples**: \`na01_india_bengal_tiger_tricolor_face\` (**National Animal Faces (\`na\`) Series #01**), \`st07_universal_translator_pen_dock\` (**Star Trek Library Computer Access and Retrieval System (\`st\`) Series #07**), \`gt17_dualsense_heist_mask_controller_dock\` (**Grand Theft Auto VI (\`gt\`) Series #17**), \`er01_lcars_wall_header_tile\` (**Engineering Room Decor (\`er\`) Series #01**)
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function (such as \`st_color\`, \`fdm_structural_core_cutter\`, \`discover_scad_colors\`, \`normalize_single_color_3mf\`, \`inspect_3mf_colors\`, or \`audit_and_fix_ring_bore_vs_center_cap\`) is an interactive annotation—**hover or press \`Tab\` for an instant helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. How Single-Nozzle Multi-Color Printing (Bambu Lab AMS) Works
+
+A **Bambu Lab (BBL)** P1S, X1C, or A1 **Fused Deposition Modeling (FDM)** **Three-Dimensional (3D)** printer equipped with an **Automatic Material System (AMS)** prints up to 4 (or 16 with cascaded units) filament colors through a **single \`0.4\` millimeter (\`mm\`) nozzle**:
+
+1. Whenever a single horizontal Z-layer (\`0.20 mm\` thick) contains more than one filament color, the printer finishes extruding Color A on that layer, cuts the filament, retracts Color A back into the AMS, feeds Color B into the hotend, purges the molten transition mix, wipes nozzle pressure on a **Prime Tower**, and extrudes Color B.
+2. **Design Implication (Z-Tiered Relief Architecture)**:
+   - If two colors overlap across 200 vertical layers, the printer performs 200 filament swaps.
+   - By designing plaques, tiles, and docks in **stepped horizontal Z-tiers**—for example, in \`er01_lcars_wall_header_tile.scad\` or \`na01_india_bengal_tiger_tricolor_face.scad\`, where the \`ST_HULL_DARK\` (Star Trek Hull Dark Charcoal \`#1E293B\`) structural base occupies \`z = 0.0..6.4 mm\` (\`32\` layers of pure 1-color printing with zero swaps!) and the multi-color **Library Computer Access and Retrieval System (LCARS)** / flag relief bands occupy only the top \`z = 6.2..9.2 mm\` (\`15\` layers)—**80% of the print runs at full single-color speed with zero purge waste!**
+   - Better yet: even users **without an AMS** can print Z-tiered plaques in multiple colors by adding a simple **Pause / Filament Change (\`M600\` Geometric Code (\`G-code\`) command)** at the Z-tier transition layer in **Bambu Studio**.
+
+---
+
+## 2. How OpenSCAD Multi-Color Routing (\`st_color\`) Works
+
+OpenSCAD's built-in \`color("#f59e0b")\` statement colors previews on screen, but when exporting **Stereolithography (\`.STL\`)** or **3D Manufacturing Format (\`.3MF\`)** files from the **Command-Line Interface (CLI)**, how do we separate each filament color into its own collision-free mesh part for Bambu Studio?
+
+In our **Fused Deposition Modeling Standard Library (\`lib/fdm_std.scad\`)** and **Star Trek LCARS Shared Library (\`lib/startrek_lcars.scad\`, prefix \`st_\`)**, every colored component is wrapped in the multi-color routing utility module \`st_color(c)\`:
+
+\`\`\`openscad
+render_color = "all"; // Override via CLI: -D 'render_color="#f59e0b"'
+
+module st_color(c) {
+    if (render_color == "all" || render_color == c) {
+        color(c) children();
+    }
+}
+\`\`\`
+- When \`render_color == "all"\`, OpenSCAD renders the complete assembled model.
+- When \`scripts/render_scad.py\` exports the multi-color \`.3MF\` pack, it calls the Python color-discovery utility function \`discover_scad_colors(scad_path)\` (\`scripts/scad_utils.py\`, which parses all \`st_color(...)\` tokens used in a \`.scad\` file) and invokes OpenSCAD once per color token (\`-D 'render_color="#1e293b"'\`, \`-D 'render_color="#f59e0b"'\`, etc.), producing one dedicated \`.3MF\` mesh per filament color!
+
+---
+
+## 3. The Hidden OpenSCAD \`.3MF\` Trap: Why Uncolored Cutters Spawn Bogus Prime Towers
+
+If you have ever exported a \`.3MF\` file directly from OpenSCAD and opened it in Bambu Studio, you may have noticed a baffling bug: **a file that should be 100% single-color imports with 2 or 3 filament colors** (\`#9DCB51\` green and \`#F9D72C\` yellow) and forces Bambu Studio to generate an unnecessary **Prime Tower**!
+
+Here is why that happens inside OpenSCAD's **Constructive Solid Geometry (CSG)** exporter:
+- Whenever an **uncolored negative cutter** inside \`difference()\` (such as a screw hole, magnet pocket, or pen silo bore) subtracts faces from a colored \`st_color(...)\` solid, OpenSCAD assigns its default negative-CSG green (\`#9DCB51\`) to every newly cut internal triangle.
+- In the exported \`.3MF\` **Extensible Markup Language (XML)** payload (\`3D/3dmodel.model\`), OpenSCAD writes multiple \`<base>\` entries into \`<basematerials id="1">\` and attaches per-triangle \`p1="1" p2="1" p3="1"\` material index overrides.
+- Even worse: on a coaxial turret like \`st07_universal_translator_pen_dock.scad\`, if a ring of vertical through-bores (\`r_inner = 8.9 mm\`) slightly grazes the bottom edge of a top gold crown (\`r1 = 9.0 mm\`), the grazed triangles leak a second color into the gold \`.3MF\` layer.
+
+### Our Two-Layer Defense (\`color(target_color)\` + \`normalize_single_color_3mf\`)
+1. **Geometric De-confliction & Cutter Coloring**:
+   - In our 3D lattice lightweighting utility module \`fdm_structural_core_cutter\` (\`lib/fdm_std.scad\`), all 3D lattice cells are gated on \`render_color == "all" || render_color == target_color\` and wrapped in \`color(target_color)\` so cut faces match the base color.
+   - In \`scripts/audit_and_fix_mechanisms.py\`, the automated audit utility function \`audit_and_fix_ring_bore_vs_center_cap()\` automatically verifies that polar rings of vertical bores never graze coaxial color caps.
+2. **Strict XML Normalization (\`normalize_single_color_3mf\` & \`inspect_3mf_colors\` in \`scripts/scad_utils.py\`)**:
+   - Every \`.3MF\` file exported by \`render_scad.py\` or packaged by \`build_pages.py\` is cleaned by the Python utility \`normalize_single_color_3mf()\` so \`<basematerials id="1">\` contains **strictly 1 \`<base>\` material** with the exact filament name and hexadecimal (\`hex\`) color, and **zero per-triangle \`pid\`/\`p1\`/\`p2\`/\`p3\` overrides** (verified by the Python audit utility \`inspect_3mf_colors()\`).
+
+---
+
+## 4. How to Import \`<stem>_all_3mf.zip\` Into Bambu Studio in 10 Seconds
+
+Every model in our web catalog offers a **📦 Download All \`.3MF\` + Guide (\`.ZIP\` Archive)** button (packaged by \`build_3mf_zip_bundle()\` in \`scripts/scad_utils.py\`). Inside the \`.ZIP\` archive:
+
+\`\`\`text
+<model>_all_3mf.zip
+├── README.md                          ← Tailored AMS slot table, 4-color consolidation & assembly guide
+├── <model>_hull_dark.3mf              ← Slot 1: Hull Charcoal (#1E293B) — 100% 1-color mesh
+├── <model>_lcars_gold.3mf             ← Slot 2: LCARS Gold (#F59E0B)    — 100% 1-color mesh
+├── <model>_warp_cyan.3mf              ← Slot 3: Warp Cyan (#22D3EE)     — 100% 1-color mesh
+└── single_color/
+    └── <model>.3mf                    ← Full monolithic 1-color .3MF (isolated in subfolder!)
+\`\`\`
+
+1. **Unzip** \`<model>_all_3mf.zip\`.
+2. Select **all \`.3MF\` files in the root folder** (because the monolithic 1-color \`.3MF\` is isolated inside \`single_color/\`, pressing \`Ctrl+A\` / \`⌘+A\` on the root \`.3MF\` files never creates overlapping duplicate geometry!).
+3. Drag them together onto the **Bambu Studio** build plate.
+4. When Bambu Studio asks:
+   > *"Load these files as a single object with multiple parts?"*
+   Click **"Yes"**.
+5. Assign each named sub-part in the Object List to its matching AMS filament slot listed in \`README.md\` and click **Slice Plate**.
+
+---
+
+## 5. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`st_color\` | \`lib/fdm_std.scad\` & \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | Multi-color layer filter module (\`st_color(c)\`) that renders children when \`render_color == "all" \\|\\| render_color == c\` |
+| \`fdm_structural_core_cutter\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted core cutter gated on \`target_color\` so it never contaminates secondary accent \`.3MF\` files |
+| \`discover_scad_colors\` | \`scripts/scad_utils.py\` (Python color discovery utility) | Scans a \`.scad\` file and its included libraries to return ordered \`(slug, label, hex)\` filament color tuples |
+| \`normalize_single_color_3mf\` | \`scripts/scad_utils.py\` (Python \`.3MF\` XML normalizer) | Rewrites \`3D/3dmodel.model\` inside a \`.3MF\` archive to strictly 1 \`<base>\` color with zero triangle material overrides |
+| \`inspect_3mf_colors\` | \`scripts/scad_utils.py\` (Python \`.3MF\` purity verifier) | Parses a \`.3MF\` archive and raises \`ValueError\` if more than 1 material color or any triangle override exists |
+| \`audit_and_fix_ring_bore_vs_center_cap\` | \`scripts/audit_and_fix_mechanisms.py\` (Python geometric de-confliction auditor) | Ensures polar rings of vertical bores never graze coaxial accent-color caps |
+| \`build_3mf_zip_bundle\` | \`scripts/scad_utils.py\` (Python \`.ZIP\` packager) | Packages per-color \`.3MF\` files at root, \`single_color/<stem>.3mf\` in a subfolder, and \`README.md\` into \`<stem>_all_3mf.zip\` |`,
+  },
+  {
+    slug: "07-parametric-openscad-ambigrams-and-kinetic-gears",
+    number: 7,
+    track_id: "mechanisms",
+    level: "Advanced",
+    reading_minutes: 12,
+    title: "Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work",
+    subtitle:
+      "Constructive Solid Geometry (CSG), 2D-first extrusions, whole-cell analytic lattice placement, the 4-mode 3D Ambigram Generator, and meshed 1:1 / 3:2 planetary epicyclic gear trains.",
+    doc_path: "docs/blogs/07-parametric-openscad-ambigrams-and-kinetic-gears.md",
+    example_models: ["ambigram", "kinetic_sign", "golden_snitch"],
+    glossary_ids: [
+      "csg_operations",
+      "whole_cell_placement",
+      "planetary_epicyclic_gears",
+      "arachne",
+      "watertight_manifold",
+    ],
+    markdown: `# Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Advanced Engineering (Computational Geometry, **Constructive Solid Geometry (CSG)** & Kinematics)
+- **Reading Pace**: ~12 minutes
+- **Real-World Catalog Examples**: \`ambigram\`, \`kinetic_sign\`, \`golden_snitch\`
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or JavaScript utility function (such as \`fdm_structural_core_cutter\`, \`cal_glyph_def\`, \`cal_solve_word_plan\`, \`ks_s_n_dual_2d\`, or \`isPointInVaultedCoreCell\`) is an interactive annotation—**hover or press \`Tab\` for an instant helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. Constructive Solid Geometry (CSG) & 2D-First Manifold Performance
+
+Every model in this repository is written in **OpenSCAD** powered by the **Manifold Three-Dimensional (3D) kernel** and the **Belfry OpenSCAD Library v2 (BOSL2, \`BelfrySCAD/BOSL2\`)** engineering library. Instead of manually dragging vertices in a **Graphical User Interface (GUI)**, OpenSCAD constructs solids from four Boolean set operations:
+
+- **\`union()\` ($A \\cup B$)**: Welds overlapping solids into a single watertight mesh.
+- **\`difference()\` ($A \\setminus B$)**: Subtracts negative cutters (bores, keyholes, magnet pockets, and our multi-mode lattice lightweighting utility module \`fdm_structural_core_cutter\` in \`lib/fdm_std.scad\`) from the first child solid.
+- **\`intersection()\` ($A \\cap B$)**: Retains only the volume where two or more solids overlap in 3D space (the foundation of dual-view 3D ambigrams!).
+- **\`hull()\` ($\\text{Conv}(A, B)$)**: Computes the 3D convex hull enclosing its children (used to create zero-overhang \`45°\` pyramidal vaults, dovetail rails, and smooth aerodynamic transitions).
+
+### Three High-Speed OpenSCAD Performance Rules
+1. **Preview-Aware Tessellation (\`$fa\` Minimum Facet Angle, \`$fs\` Minimum Facet Size & \`$fn\` Fixed Facet Number)**:
+   Never hardcode \`$fn = 96;\` at file scope, which forces OpenSCAD to generate 96 facets even on a \`1.5\` millimeter (\`mm\`) fillet. Our **Fused Deposition Modeling Standard Library (\`lib/fdm_std.scad\`)** gates facet resolution on OpenSCAD's built-in preview flag \`$preview\`:
+   \`\`\`openscad
+   $fa = $preview ? 8 : 3;
+   $fs = $preview ? 1.0 : 0.35;
+   \`\`\`
+2. **Two-Dimensional (2D)-First Booleans Before \`linear_extrude()\`**:
+   Performing \`union()\`, \`difference()\`, and \`offset(r = ...)\` on 2D polygons in the horizontal **X-Y (\`XY\`)** plane and calling \`linear_extrude(height = h, convexity = 6)\` once is **10–50× faster** than extruding dozens of 3D solids inside a \`for()\` loop.
+3. **Boolean Cutter Epsilon (\`eps = 0.02 mm\`)**:
+   Whenever subtracting a hole from a face at the **Build Plate Datum (\`Z = 0\`)**, start the cutter at \`z = -eps\` (\`-0.02 mm\`) with height \`h + 2 * eps\`. Exact coplanar faces (\`z = 0.00\` subtracting from \`z = 0.00\`) cause floating-point z-fighting and zero-thickness non-manifold skins.
+
+---
+
+## 2. Inside the 4-Mode 3D Ambigram Generator (\`models/ambigram/ambigram.scad\`)
+
+An **ambigram** is a typographical sculpture that reads as **Word 1** from one viewpoint or orientation and transforms into **Word 2** (or the same word again!) when rotated or viewed from a second angle. Our generator (\`models/ambigram/ambigram.scad\` and the client-side browser studio \`site/js/mesh-builder.js\`, which uses the JavaScript utility function \`isPointInVaultedCoreCell()\` to carve 51°-vaulted structural cells directly into browser-generated **Stereolithography (\`.STL\`)** meshes) implements four distinct optical architectures:
+
+| Ambigram Mode | Optical Principle | How the 3D Geometry & Utility Functions Work |
+| :--- | :--- | :--- |
+| **1. \`calligraphic_180\`** | **180° In-Plane Stem-Matched Rotational Symmetry** | Decomposes every letter \`a..z\` into \`1-\`, \`2-\`, or \`3-stem\` calligraphic glyph variants via the glyph-lookup utility function \`cal_glyph_def(ch, stems)\` (\`models/ambigram/ambigram.scad\`, prefix \`cal_\` = Calligraphic Ambigram Engine). A greedy solver utility function \`cal_solve_word_plan(w1, w2)\` matches total stem counts $\\sum \\text{stems}(W_1) = \\sum \\text{stems}(W_2)$ so the forward half-arches of Word 1 and the \`180°\`-rotated half-arches of Word 2 weld seamlessly across a shared stem lattice. Printable as a \`plaque\` (\`core_pattern = "isogrid"\`), \`keychain\`, or freestanding \`upright_framed\` desk sign (\`core_pattern = "ortho_rib"\`) |
+| **2. \`dual_view_3d\`** | **90° Orthogonal Perspective Intersection (\`-45°\` ↔ \`+45°\`)** | Extrudes normalized 2D glyph $A_k$ along the \`-45°\` sightline and glyph $B_k$ along the \`+45°\` sightline, then computes their 3D \`intersection()\` at world coordinate $(x_k, y_k) = \\frac{1}{\\sqrt{2}}(u_2 + u_1, u_2 - u_1)$ on top of an analytical capsule-chain base plate lightweighted with whole-cell \`isogrid\` pockets via \`fdm_structural_core_cutter\` |
+| **3. \`rotational_180\`** | **180° Table-Spin V-Intersection (\`45°\` Gaze)** | Intersects glyph $A_k$ tilted at \`+45°\` toward the front-above viewer with glyph $B_{N-1-k}$ rotated \`180°\` around Z and tilted \`+45°\`. A shared baseline underline \`u_bar\` guarantees \`1\` connected shell even for narrow letters (\`I\`, \`J\`, \`T\`), while its lower keel is clipped at \`z0 - 0.35 mm\` so it never collides with the base plate's \`45°\`-vaulted structural core |
+| **4. \`lenticular_180\`** | **45° Sawtooth Baffle Occlusion Plaque** | Extrudes a field of \`45°\` triangular baffle ridges (\`p = 2.0 mm\`, \`h_ridge = 1.0 mm\`) above a \`2.59 mm\` base plate lightweighted with 333 micro-isogrid cells. Word 1 is carved exclusively into the front-facing \`-Y\` slopes (leaving a \`0.06 * p\` unbroken crest guard) and Word 2 into the rear \`+Y\` slopes—rotating the coaster \`180°\` makes Word 1 vanish and Word 2 appear! |
+
+---
+
+## 3. Inside the Planetary Kinetic Two-Word Sign (\`models/kinetic_sign/kinetic_sign.scad\`)
+
+How can a purely mechanical 3D-printed desk sign transform **OPEN** into **CLOSED** (or **WORK** into **PLAY**) simply by turning a gear wheel by \`180°\`?
+
+In \`models/kinetic_sign/kinetic_sign.scad\` (and \`site/js/kinetic-builder.js\`), four letter tiles are mounted at orbital radius \`orbit_r = 25.0 mm\` on two meshed \`50\`-tooth carrier turntables (\`main_pitch_r = 50.0 mm\`, center-to-center distance \`100.0 mm\`).
+
+When the Left Carrier rotates by $\\Delta \\theta = +180^\\circ$ and the meshed Right Carrier counter-rotates by $-180^\\circ$, each orbital slot swaps position (\`L0 ↔ L1\`, \`R0 ↔ R1\`). An automatic **Kinematic Pair Classifier** chooses one of three drive mechanisms for each slot pair $(a, b)$:
+
+1. **Shared Upright Letters (\`O ↔ O\`, \`E ↔ E\`) → \`1:1\` Epicyclic Planet Gear (\`planet_1to1\`)**:
+   - A \`20\`-tooth planet gear (\`z_pla_1to1 = 20\`, gear tooth module \`1.25 mm\`) orbits around a stationary \`20\`-tooth sun gear (\`z_sun_1to1 = 20\`) fixed to the base frame axle.
+   - As the carrier turns by $180^\\circ$, the planet gear counter-rotates by $-180^\\circ$ relative to the carrier, resulting in **$0^\\circ$ net world rotation**—the upright letter translates smoothly across the sign without turning upside-down!
+2. **90° Geometric Duals (\`S ↔ n\`, \`N ↔ Z\`, \`M ↔ E\`, \`W ↔ E\`, \`U ↔ C\`) → \`3:2\` Epicyclic Planet Gear (\`planet_3to2\`)**:
+   - A \`16\`-tooth planet gear (\`z_pla_3to2 = 16\`) meshes with the stationary \`24\`-tooth upper tier of the stepped sun gear (\`z_sun_3to2 = 24\`, maintaining the exact same center distance $\\frac{1.25 \\times (24 + 16)}{2} = 25.0\\text{ mm}$!).
+   - A $180^\\circ$ carrier turn imparts a net world rotation of:
+     $$\\theta_{\\text{world}} = 180^\\circ \\cdot \\left(1 - \\frac{z_{\\text{sun}}}{z_{\\text{planet}}}\\right) = 180^\\circ \\cdot \\left(1 - \\frac{24}{16}\\right) = -90^\\circ$$
+   - Because our custom 2D dual-glyph utility module \`ks_s_n_dual_2d\` (\`models/kinetic_sign/kinetic_sign.scad\`, prefix \`ks_\` = Kinetic Sign Engine) has \`180°\` point symmetry, rotating an upright **\`S\`** by $+90^\\circ$ **Counter-Clockwise (CCW)** turns its central S-spine into the top arch of a lowercase **\`n\`**!
+3. **180° Rotational Duals (\`p ↔ cl\`, \`d ↔ p\`, \`b ↔ q\`, \`u ↔ n\`, \`m ↔ w\`) & General Pairs → Carrier-Fixed Hex Spline (\`fixed_dual\`)**:
+   - Rigidly keyed to the carrier via a \`6.2 mm\` hexagonal spline (\`press_clearance = 0.12 mm\`), rotating a full $180^\\circ$ in world space with the carrier—turning a single lowercase **\`p\`** (with a bottom-bowl notch) into **\`c l\`** at $180^\\circ$!
+
+---
+
+## 4. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| \`fdm_structural_core_cutter\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library) | Carves whole-cell 51°-vaulted structural cores (\`"isogrid"\`, \`"ortho_rib"\`, \`"honeycomb"\`, \`"diamond_truss"\`, \`"radial_web"\`) without slow 3D \`intersection()\` clipping |
+| \`cal_glyph_def\` | \`models/ambigram/ambigram.scad\` (\`cal_\` = Calligraphic Ambigram Engine) | Returns 1-, 2-, or 3-stem calligraphic stroke descriptors for letter \`ch\` so Word 1 and Word 2 share an identical stem lattice |
+| \`cal_solve_word_plan\` | \`models/ambigram/ambigram.scad\` (\`cal_\` = Calligraphic Ambigram Engine) | Solves stem decomposition across two words so $\\sum \\text{stems}(W_1) = \\sum \\text{stems}(W_2)$ for 180° rotational symmetry |
+| \`isPointInVaultedCoreCell\` | \`site/js/mesh-builder.js\` (Browser JavaScript 3D Mesh Builder utility) | Analytic 3D voxel predicate that carves 51° pyramidal-roofed core cells (\`honeycomb\`, \`isogrid\`, \`ortho_rib\`, \`diamond_truss\`, \`radial_web\`) into browser-generated \`.STL\` meshes |
+| \`ks_s_n_dual_2d\` | \`models/kinetic_sign/kinetic_sign.scad\` (\`ks_\` = Kinetic Sign Engine) | 2D point-symmetric glyph utility profile that reads as uppercase \`S\` at $0^\\circ$ and lowercase \`n\` when rotated $90^\\circ$ by the \`3:2\` planetary gear stage |`,
+  },
+];

@@ -6,7 +6,13 @@
  * and gallery, Lightbox modal, and DFM / OpenSCAD source tabs.
  */
 
-import { bindCopyButton, escapeHtml } from "../../core/dom.js";
+import {
+  applyTheme,
+  bindCopyButton,
+  escapeHtml,
+  resolveInitialTheme,
+  toggleTheme,
+} from "../../core/dom.js";
 import { renderMarkdownToHtml } from "../../core/markdown.js";
 import {
   MECHANISM_DEFINITIONS,
@@ -810,6 +816,11 @@ export function createCatalogController({
 
     dom.resetFiltersBtn?.addEventListener("click", () => resetAllFilters());
 
+    applyTheme(resolveInitialTheme());
+    dom.themeToggleBtn?.addEventListener("click", () => {
+      toggleTheme();
+    });
+
     dom.openShortcutsBtn?.addEventListener("click", () => toggleShortcutsDialog(true));
     dom.shortcutsCloseBtn?.addEventListener("click", () => toggleShortcutsDialog(false));
     dom.shortcutsDialog?.addEventListener("click", (e) => {
@@ -925,6 +936,16 @@ export function createCatalogController({
       if (e.key === "3") {
         e.preventDefault();
         onSelectTab("source");
+        return;
+      }
+      if (e.key === "4") {
+        e.preventDefault();
+        onSelectTab("guides");
+        return;
+      }
+      if (e.key === "t") {
+        e.preventDefault();
+        toggleTheme();
         return;
       }
       if (e.key === "v") {

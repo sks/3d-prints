@@ -7,6 +7,7 @@
  *   - Viewport Domain (`./js/domains/viewport/`): Three.js 3D CAD viewer & Bambu 256mm build plate
  *   - Ambigram Studio Domain (`./js/domains/ambigram/`): Custom 3D ambigram solver & mesh/SCAD exporter
  *   - Kinetic Sign Studio Domain (`./js/domains/kinetic/`): Planetary gear solver & 60-FPS kinematic rig
+ *   - Guides & Glossary Domain (`./js/domains/guides/`): Self-paced 3D printing blog guides & technical lookup glossary
  */
 
 import { queryDomRegistry } from "./js/core/dom.js";
@@ -23,7 +24,10 @@ import {
   parseInitialHash,
   syncUrlHash,
   updateDocumentSeo,
+  updateGuideDocumentSeo,
 } from "./js/domains/catalog/url-seo-service.js";
+import { findGuideBySlug } from "./js/domains/guides/guides-domain.js";
+import { createGuidesController } from "./js/domains/guides/guides-ui.js";
 import { createKineticStudio } from "./js/domains/kinetic/kinetic-studio.js";
 import { createCadViewport } from "./js/domains/viewport/cad-viewport.js";
 
@@ -32,6 +36,8 @@ const INITIAL_STATE = {
   activeModel: null,
   activeVariant: null,
   activeTab: "viewer",
+  activeGuideSlug: null,
+  activeGlossaryTermId: null,
   activeCategory: "all",
   activeCreator: "all",
   activeMechanism: "all",
@@ -149,6 +155,31 @@ const kineticStudio = createKineticStudio({
   onHudSpecs: (metrics) => catalogController.renderHudSpecs(metrics),
 });
 
+const guidesController = createGuidesController({
+  dom,
+  store,
+  onSelectModelById: (modelId) => {
+    setMobileSidebarOpen(false);
+    const target = findModelById(store.getState().catalog, modelId);
+    if (target) {
+      selectModel(target);
+      setActiveTab("viewer");
+    }
+  },
+  onOpenGuidesTab: () => {
+    setMobileSidebarOpen(false);
+    setActiveTab("guides");
+  },
+  onSyncUrl: () => {
+    const state = store.getState();
+    if (state.activeTab === "guides") {
+      const guide = findGuideBySlug(guidesController.getActiveGuideSlug());
+      if (guide) updateGuideDocumentSeo(guide);
+    }
+    syncUrlHash(state);
+  },
+});
+
 function setMobileSidebarOpen(open) {
   catalogController.setMobileSidebarOpen(open);
 }
@@ -163,7 +194,14 @@ function setActiveTab(tabId) {
   if (tabId === "viewer") {
     requestAnimationFrame(() => viewport.onResize());
   }
-  syncUrlHash(store.getState());
+  const state = store.getState();
+  if (tabId === "guides") {
+    const guide = findGuideBySlug(guidesController.getActiveGuideSlug());
+    if (guide) updateGuideDocumentSeo(guide);
+  } else if (state.activeModel) {
+    updateDocumentSeo(state.activeModel, state.activeVariant);
+  }
+  syncUrlHash(state);
 }
 
 function selectModel(model, preferredVariantId = null) {
@@ -223,6 +261,12 @@ function bindHashRouter() {
     if (route.tab && isValidTab(route.tab) && route.tab !== activeTab) {
       setActiveTab(route.tab);
     }
+    if (route.guide) {
+      guidesController.selectGuide(route.guide);
+    }
+    if (route.term) {
+      guidesController.selectGlossaryTerm(route.term);
+    }
   });
 }
 
@@ -233,6 +277,7 @@ function bindApplicationEvents() {
   });
   ambigramStudio.bindEvents();
   kineticStudio.bindEvents();
+  guidesController.bindEvents();
   bindHashRouter();
 }
 
@@ -273,6 +318,11 @@ async function boot() {
 
   const hash = parseInitialHash();
   const initialModel = findModelById(catalog, hash.model) || catalog.models[0];
+
+  guidesController.init({
+    initialGuideSlug: hash.guide,
+    initialTermId: hash.term,
+  });
 
   populateMobileModelSelect();
 

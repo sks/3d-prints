@@ -329,6 +329,26 @@ KNOWN_SCAD_COLORS: dict[str, tuple[str, str, str]] = {
     "#a855f7": ("lcars_violet", "Dilithium Violet", "#a855f7"),
     "#10b981": ("borg_green", "Borg Emerald", "#10b981"),
     "#4d7c0f": ("nostromo_olive", "Nostromo Olive", "#4d7c0f"),
+    "#1e1e24": ("obsidian_ink", "Obsidian Ink", "#1e1e24"),
+    "#ffffff": ("pure_white", "Pure White", "#ffffff"),
+    "#ff9933": ("india_saffron", "India Saffron", "#ff9933"),
+    "#138808": ("india_green", "India Emerald Green", "#138808"),
+    "#000080": ("ashoka_navy", "Ashoka Chakra Navy", "#000080"),
+    "#ff5c8a": ("kawaii_pink", "Kawaii Blush Pink", "#ff5c8a"),
+    "#ff758f": ("pastel_blush", "Pastel Blush Pink", "#ff758f"),
+    "#ffcc00": ("golden_yellow", "Golden Yellow", "#ffcc00"),
+    "#9b1b30": ("roaring_crimson", "Roaring Crimson", "#9b1b30"),
+    "#b22234": ("old_glory_red", "Old Glory Red", "#b22234"),
+    "#3c3b6e": ("union_navy", "Union Star Navy", "#3c3b6e"),
+    "#00008b": ("aussie_royal_blue", "Southern Cross Navy", "#00008b"),
+    "#ff0000": ("outback_red", "Outback Scarlet Red", "#ff0000"),
+    "#ce1124": ("st_george_red", "St George Cross Red", "#ce1124"),
+    "#f4a261": ("lion_golden_tan", "Royal Lion Golden Tan", "#f4a261"),
+    "#fff3e0": ("cream_muzzle", "Warm Cream Muzzle", "#fff3e0"),
+    "#800f2f": ("royal_burgundy", "Royal Burgundy", "#800f2f"),
+    "#fcdc04": ("uganda_sun_yellow", "Uganda Sunshine Yellow", "#fcdc04"),
+    "#d90000": ("uganda_flag_red", "Uganda Brotherhood Red", "#d90000"),
+    "#4a4e69": ("crane_beak_slate", "Crane Spear-Beak Slate", "#4a4e69"),
 }
 
 
@@ -1762,9 +1782,9 @@ def generate_3mf_guide_markdown(
             "**Snap-Fit Rotary Axle & Click-Pawl Assembly**: Place Part B (the rotating dial, spire, or wheel) over Part A's central split-fork snap-axle post (`st_rotary_axle_post`) and press down until the top barb snaps through the bore. Rotate through several detents to engage the tangential cantilever click-pawls (`st_click_pawl_2d`) against the ratchet ring."
         )
 
-    if "st_dovetail_rail_pair(" in scad_text or "st_dovetail_shutter_plate(" in scad_text:
+    if any(tok in scad_text for tok in ("st_dovetail_rail_pair(", "st_dovetail_shutter_plate(", "visor_y", "shutter_y", "slider_y")):
         asm_steps.append(
-            "**Insert Captive 45° Dovetail Slider Shutter**: After snipping the breakaway sprue, align the 45°-beveled edges of the sliding shutter plate with the open end of the captive dovetail guide rails on the main frame. Slide the shutter inward until the leaf-spring detent bump (backed by its compliant relief slot) clicks into the first position."
+            "**Insert Captive 45° Dovetail Slider / Brow Visor Shutter**: After snipping the breakaway sprue, align the 45°-beveled edges of Part B (the sliding shutter or brow visor plate) with the open end of the captive 45° dovetail guide rails on Part A. Slide inward until the leaf-spring detent bump (backed by its compliant flexure relief slot) clicks into the first detent notch."
         )
 
     if "er_keyhole_mount" in scad_text or "keyhole" in scad_text.lower():
@@ -1786,12 +1806,55 @@ def generate_3mf_guide_markdown(
         lines.append(f"{idx}. {step_text}")
     lines.append("")
 
+    # Build Section 5: How to Use the Product (Interactive Features & Everyday Utility)
+    usage_bullets: list[str] = []
+    if 'part = "print_plate"' in scad_text or '"assembly"' in scad_text:
+        usage_bullets.append(
+            "**Full Assembly vs. Print Plate Views (`part = \"assembly\"` vs. `part = \"print_plate\"`)**: Select **`Posed Assembly`** in the GitHub Pages 3D viewer (or set `part = \"assembly\"` in OpenSCAD) to inspect the fully assembled product with all moving dials/sliders mounted in place. When slicing for your 3D printer, always use the **`Print Plate`** (`part = \"print_plate\"`) `.3MF` / `.ZIP` bundle where every component rests flat on `Z = 0`."
+        )
+    if "expression_style" in scad_text:
+        usage_bullets.append(
+            "**Interactive Cute vs. Ferocious Facial Expressions**: By default (`expression_style = \"dual_transform\"`), the sculpted animal/bird face displays both the **Cute Kawaii expression** (round iris with starry pure-white catchlights, happy arched brow, rosy cheek blush, and cheerful smile) on the left and the **Ferocious Battle expression** (heavy V-scowl brow, glowing golden predator iris, slit/pinpoint pupil, and bared saber fangs or striker beak) on the right. Rotate the **12-tooth clicky forehead wheel** or slide the **3-detent captive 45° dovetail brow visor** (`Part B`) to toggle the active expression badge, or set `expression_style = \"cute\"` / `\"ferocious\"` in OpenSCAD Customizer to print a 100% symmetric Cute or Ferocious face."
+        )
+    elif "st_rotary_axle_post(" in scad_text or "st_rotary_ratchet_socket(" in scad_text:
+        usage_bullets.append(
+            "**Tactile Rotary Click-Dial Operation**: Rotate the snap-fit dial, wheel, or turret through its positive ratchet teeth (`30°` per click on 12-tooth rings, `22.5°` on 16-tooth rings). The tangential J-loop cantilever pawls flex into an open radial air gap for crisp, repeatable acoustic clicks without plastic fatigue."
+        )
+    if any(tok in scad_text for tok in ("st_dovetail_rail_pair(", "st_dovetail_shutter_plate(", "visor_y", "shutter_y", "slider_y")):
+        usage_bullets.append(
+            "**Captive Multi-Detent Linear Slider Operation**: Slide the captive 45° dovetail shutter or throttle smoothly across its indexed detent notches. The overhanging 45° dovetail rails keep the slider vertically captive even when mounted upright on a wall or door."
+        )
+    if mag_8x3 or mag_6x2:
+        usage_bullets.append(
+            "**Magnetic Fridge, Whiteboard & Steel PC Case Mounting**: Once the `8 × 3 mm` neodymium magnets are press-fit into the underside pockets, stick the plaque directly onto any refrigerator door, magnetic whiteboard, steel server rack, or PC tower side panel."
+        )
+    if "er_keyhole_thru" in scad_text or "keyhole" in scad_text.lower():
+        usage_bullets.append(
+            "**Wall Plaque & Desk Display**: Hang flush against any wall using `#6` or `M4` pan-head screws via the rear straight-bridged T-slot keyholes, or stand/lay flat on your desk as an interactive fidget badge, lanyard/keyfob hook, or ring/cable valet."
+        )
+    if not usage_bullets:
+        usage_bullets.append(
+            "**Everyday Desk & Room Utility**: Place directly on your desk or mount on your wall—engineered with calibrated real-world clearances for immediate daily use straight off the build plate."
+        )
+
+    lines.extend(
+        [
+            "---",
+            "",
+            "## 5. How to Use the Product (Interactive Features & Daily Operation)",
+            "",
+        ]
+    )
+    for ub in usage_bullets:
+        lines.append(f"- {ub}")
+    lines.append("")
+
     if customizer_params:
         lines.extend(
             [
                 "---",
                 "",
-                "## 5. OpenSCAD Customizer Parameters",
+                "## 6. OpenSCAD Customizer Parameters",
                 "",
                 f"To customize dimensions in OpenSCAD, open `{rel_scad}` and adjust any parameter below in the Customizer panel (or pass `-D 'param=value'` on the command line):",
                 "",

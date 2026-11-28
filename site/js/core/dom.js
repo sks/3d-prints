@@ -53,6 +53,8 @@ const DOM_ELEMENT_IDS = [
   "headerStats",
   "repoLink",
   "localStlInput",
+  "themeToggleBtn",
+  "openGuidesJumpBtn",
   "openKineticJumpBtn",
   "openDesignerJumpBtn",
   "openShortcutsBtn",
@@ -179,7 +181,81 @@ const DOM_ELEMENT_IDS = [
   "kinAngleSlider",
   "kinAngleVal",
   "kinSlotsStrip",
+
+  // 3D Printing Guides & Technical Glossary Studio Controls
+  "guidesProgressSummary",
+  "guidesTrackList",
+  "guideActiveKicker",
+  "guideActiveTitle",
+  "guideActiveSubtitle",
+  "guideMarkReadBtn",
+  "guideTocBar",
+  "guideExampleModelsBar",
+  "guideUtilityFnsBar",
+  "guideGlossaryPillsBar",
+  "guideArticleBody",
+  "guidePrevBtn",
+  "guideNextBtn",
+  "glossaryCountBadge",
+  "glossarySearchInput",
+  "glossaryCategoryBar",
+  "glossaryDetailCard",
+  "glossaryListContainer",
+  "fnHelperPopover",
+  "utilityFnDialog",
+  "utilityFnModalTitle",
+  "utilityFnModalBody",
+  "utilityFnModalCloseBtn",
 ];
+
+const THEME_STORAGE_KEY = "3d_prints_theme_v1";
+
+export function resolveInitialTheme() {
+  try {
+    if (typeof localStorage !== "undefined") {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return "dark";
+}
+
+export function applyTheme(theme = "dark", doc = typeof document !== "undefined" ? document : null) {
+  const normalized = theme === "light" ? "light" : "dark";
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  if (doc) {
+    doc.documentElement?.setAttribute?.("data-theme", normalized);
+    doc.body?.setAttribute?.("data-theme", normalized);
+    const btn = doc.getElementById?.("themeToggleBtn");
+    if (btn) {
+      btn.textContent = normalized === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
+      btn.setAttribute?.("aria-pressed", String(normalized === "light"));
+      btn.setAttribute?.(
+        "title",
+        normalized === "light"
+          ? "Switch to Dark Theme (shortcut: t)"
+          : "Switch to Light Theme (shortcut: t)"
+      );
+    }
+  }
+  return normalized;
+}
+
+export function toggleTheme(doc = typeof document !== "undefined" ? document : null) {
+  const cur =
+    doc?.documentElement?.getAttribute?.("data-theme") ||
+    doc?.body?.getAttribute?.("data-theme") ||
+    resolveInitialTheme();
+  return applyTheme(cur === "light" ? "dark" : "light", doc);
+}
 
 export function queryDomRegistry(doc = document) {
   const registry = {};

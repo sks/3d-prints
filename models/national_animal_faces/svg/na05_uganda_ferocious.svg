@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  
+  <g stroke="#1E1E24" stroke-width="4" stroke-linejoin="round">
+    <polygon points="100,75 55,25 75,75" fill="#FCDC04" />
+    <polygon points="100,75 78,15 92,75" fill="#D90000" />
+    <polygon points="100,75 100,12 108,75" fill="#FCDC04" />
+    <polygon points="100,75 122,15 115,75" fill="#D90000" />
+    <polygon points="100,75 145,25 125,75" fill="#FCDC04" />
+  </g>
+
+  
+  <circle cx="100" cy="108" r="48" fill="#1E1E24" stroke="#1E1E24" stroke-width="5" />
+
+  
+  <circle cx="66" cy="110" r="14" fill="#FFFFFF" />
+  <path d="M 52 110 A 14 14 0 0 0 80 110 Z" fill="#D90000" />
+  <circle cx="134" cy="110" r="14" fill="#FFFFFF" />
+  <path d="M 120 110 A 14 14 0 0 0 148 110 Z" fill="#D90000" />
+
+  
+  <path d="M 88 152 Q 100 182 112 152 Z" fill="#D90000" stroke="#1E1E24" stroke-width="4" />
+
+  
+  <path d="M 65 94 L 90 98 Q 78 109 65 94 Z" fill="#FCDC04" stroke="#1E1E24" stroke-width="2" />
+  <circle cx="78" cy="98" r="4" fill="#1E1E24" />
+  <path d="M 135 94 L 110 98 Q 122 109 135 94 Z" fill="#FCDC04" stroke="#1E1E24" stroke-width="2" />
+  <circle cx="122" cy="98" r="4" fill="#1E1E24" />
+
+  
+  <path d="M 62 78 L 92 90" stroke="#FCDC04" stroke-width="6" stroke-linecap="round" />
+  <path d="M 138 78 L 108 90" stroke="#FCDC04" stroke-width="6" stroke-linecap="round" />
+
+  
+  <polygon points="84,112 116,112 100,138" fill="#4A4E69" stroke="#1E1E24" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="88,122 112,122 100,142" fill="#D90000" stroke="#1E1E24" stroke-width="3" stroke-linejoin="round" />
+</svg>

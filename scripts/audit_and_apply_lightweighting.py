@@ -176,10 +176,10 @@ MODEL_CORE_MODES: dict[str, str] = {
     "rf16_xenos5_elshank_fortress_hud_card_dock": "diamond_truss",
     # National Animal Faces (na01..na05)
     "na01_india_bengal_tiger_tricolor_face": "honeycomb",
-    "na02_america_bald_eagle_stars_stripes_face": "isogrid",
-    "na03_australia_red_kangaroo_southern_cross_face": "diamond_truss",
-    "na04_england_royal_lion_st_george_face": "ortho_rib",
-    "na05_uganda_crowned_crane_flag_crest_face": "radial_web",
+    "na02_america_bald_eagle_stars_stripes_face": "ortho_rib",
+    "na03_australia_red_kangaroo_southern_cross_face": "isogrid",
+    "na04_england_royal_lion_st_george_face": "radial_web",
+    "na05_uganda_crowned_crane_flag_crest_face": "diamond_truss",
     # Standalone Hero Generators
     "ambigram": "isogrid",
     "golden_snitch": "radial_web",

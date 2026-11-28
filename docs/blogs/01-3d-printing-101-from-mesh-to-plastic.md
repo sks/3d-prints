@@ -1,0 +1,109 @@
+# 3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic
+
+- **Track**: Track 1 — Absolute Starter Essentials
+- **Difficulty**: Starter (Zero prior Three-Dimensional (3D) printing experience required)
+- **Reading Pace**: ~8 minutes
+- **Real-World Catalog Examples**: `st01_combadge_mag_cable_clip` (**Star Trek Library Computer Access and Retrieval System (`st`) Series #01**), `st31_earl_grey_hot_tea_coaster` (**Star Trek (`st`) Series #31**), `golden_snitch`
+
+> **Interactive Utility & Acronym Annotations**: Throughout these guides, every short form is written in full on its first appearance, and every OpenSCAD utility function or constant (such as `FDM_NOZZLE_D`, `fdm_structural_core_cutter`, or `st_click_pawl_2d`) is highlighted as an interactive annotation—**hover with your mouse or focus with your keyboard (`Tab`)** to preview its helper tooltip, or **click / press `Enter`** to open its full parameter and code reference modal.
+
+---
+
+## 1. What Actually Happens Inside a 3D Printer?
+
+If you have never used a **Three-Dimensional (3D)** printer before, think of a **Fused Deposition Modeling (FDM)** printer—also known as **Fused Filament Fabrication (FFF)**, such as a **Bambu Lab (BBL) P1S, X1C, A1, or A1 Mini**—as a computer-controlled hot-glue gun with sub-millimeter precision measured in **millimeters (`mm`)**:
+
+1. **Spool & Extruder**: Solid thermoplastic thread called **filament** (standardized at **`1.75 mm` Outer Diameter (OD)**) is pulled from a spool into a heated metal block called the **hotend** (`200–220 °C` degrees Celsius for **Polylactic Acid (PLA)**, or `235–250 °C` for **Polyethylene Terephthalate Glycol-modified (PETG)**).
+2. **The `0.4 mm` Nozzle (`FDM_NOZZLE_D`)**: The molten plastic is pushed through a tiny brass or hardened-steel orifice. In our shared **Fused Deposition Modeling Standard Library (`lib/fdm_std.scad`, utility prefix `fdm_` / `FDM_`)**, this standard orifice diameter is defined by the utility constant **`FDM_NOZZLE_D = 0.40 mm`**.
+3. **Layer-by-Layer Stacking (`Z = 0` Upward)**:
+   - The printer lowers the nozzle onto a flat heated spring-steel sheet coated with **Polyetherimide (PEI)** (**the build plate**, defined mathematically in **Three-Dimensional Cartesian Coordinates (`X, Y, Z`)** as the horizontal datum plane **`Z = 0.00 mm`**).
+   - It draws a **Two-Dimensional (2D)** horizontal cross-section of your object at height `z = 0.20 mm` (**Layer 1**): first tracing the outer boundary walls (**perimeter wall loops**), then filling the interior (**infill** or solid floor).
+   - The nozzle steps upward by the utility constant **`FDM_LAYER_H = 0.20 mm`** (our standard `lib/fdm_std.scad` vertical layer height constant) to `z = 0.40 mm` (**Layer 2**), fusing new molten plastic directly onto the layer below until the 3D object is complete.
+
+```text
+      +Z (Upward Layer Stacking: 0.20 mm per layer)
+       ▲
+       │      ┌─────────────────────┐  ← Layer N (Top skin)
+       │     ┌┴─────────────────────┴┐
+       │    ┌┴───────────────────────┴┐ ← Continuous Perimeter Wall Loops (0.40 mm each)
+       │    │  ░░░░░ Interior ░░░░░░  │
+  Z=0 ─┴────┴─────────────────────────┴────► +X / +Y (256 × 256 mm Heated PEI Build Plate)
+```
+
+---
+
+## 2. The Two Golden Rules of Layer 1 (`Z = 0`)
+
+Because a 3D printer builds from the bottom up, **Layer 1 (`z = 0.00 .. 0.20 mm`) is the foundation of the entire print**. If Layer 1 detaches from the build plate mid-print, the nozzle will push the loose plastic around and turn the job into a tangle of plastic "spaghetti."
+
+Every model in this repository enforces three mathematical **Design for Manufacturability (DFM)** invariants via our automated validation utility `analyze_mesh()` (a Python mesh-inspection utility function in `scripts/scad_utils.py` that parses binary triangle meshes and computes watertightness, shell count, bed contact area, and overhang normals):
+
+| Invariant | Engineering Rule | Why It Matters to Starters |
+| :--- | :--- | :--- |
+| **Flat Datum Plane (`min_z == 0.00 mm`)** | The lowest vertices (`min_z`, minimum Z coordinate) of every printable part must sit within `[-0.05, +0.05] mm` of `Z = 0` | If a sub-part sits at `z = +0.40 mm`, the nozzle extrudes Layer 1 and Layer 2 into thin air with zero bed contact |
+| **First-Layer Footprint (`bed_area_mm2 >= 15.0 mm²`)** | Downward-facing triangles whose unit normal Z-component satisfies `nz < -0.95` resting on `Z = 0` must have at least `15.0` square millimeters (`mm²`) of contact area | Provides mechanical grip against the textured PEI build plate so tall towers and stands never tip over |
+| **Single Connected Shell (`shells == 1`)** | All triangles of a printable export must form `1` continuous connected component (`shells == 1`) | Prevents floating badges or detached parts from collapsing when lifted off the bed |
+
+---
+
+## 3. File Formats Demystified: `.SCAD` vs. `.STL` vs. `.3MF`
+
+When browsing a model in **3D Prints Studio**, you will see three **Computer-Aided Design (CAD)** and manufacturing download formats. Here is what each one does and when to use it:
+
+1. **`.SCAD` (OpenSCAD Parametric Source Code Script)**:
+   - Unlike sculptural modeling tools where meshes are dragged by hand, **OpenSCAD** describes 3D geometry as human-readable **Constructive Solid Geometry (CSG)** code (`cylinder(h = 5.8, r = 49.0);`).
+   - Need a cable clip for a thicker `6.0 mm` braided cord instead of a `4.4 mm` **Universal Serial Bus Type-C (USB-C)** cable? Open `st01_combadge_mag_cable_clip.scad` in OpenSCAD, drag the `cable_slot_d` Customizer slider from `4.4` to `6.0`, and re-export—every clearance and spring jaw scales automatically.
+2. **`.STL` (Stereolithography / Standard Triangle Language Mesh)**:
+   - The universal 3D printing geometry format. It stores a closed surface of 3D triangles (**a watertight 2-manifold mesh** where every triangle edge is shared by exactly 2 triangles: `open_edges == 0`, `non_manifold_edges == 0`).
+   - `.STL` files carry **geometry only (no color information)**. Best when printing a design in a single filament spool.
+3. **`.3MF` (3D Manufacturing Format) & `<stem>_all_3mf.zip` Bundles**:
+   - The modern **Extensible Markup Language (XML)** inside a **ZIP Archive (`.ZIP`)** container standard native to **Bambu Studio, OrcaSlicer, and PrusaSlicer** (software applications called **slicers** that convert 3D meshes into **Geometric Code (`G-code`)** machine toolpaths).
+   - In our catalog, multi-color designs are packaged into a `<stem>_all_3mf.zip` archive containing **one strictly single-color `.3MF` file per filament color** (e.g., `Hull Charcoal #1E293B`, `LCARS Gold #F59E0B`, `Warp Cyan #22D3EE`, normalized by our Python utility `normalize_single_color_3mf()`) plus a step-by-step **Markdown (`.MD`)** `README.md` assembly guide.
+   - Dragging all root `.3MF` files into Bambu Studio at once and clicking **"Yes"** on *"Load these files as a single object with multiple parts?"* aligns all colors in 3D space with zero manual painting.
+
+---
+
+## 4. Choosing Your First Filament: PLA vs. Silk PLA vs. PETG
+
+| Filament Type | Nozzle / Bed Temp | Mechanical Behavior | Best Use Cases in This Catalog |
+| :--- | :---: | :--- | :--- |
+| **Matte / Basic Polylactic Acid (PLA)** | `205–215 °C` / `55–60 °C` | High elastic stiffness (Young's modulus $E \approx 2.8\text{ Gigapascals (GPa)}$), crisp bridges, low warping, easiest to print | Structural hulls (`ST_HULL_DARK`), **Engineering Room Decor (`er`)** wall tiles (`er01..er35`), desk organizers (`st04`, **Grand Theft Auto VI (`gt`) Series** `gt01`), ambigrams |
+| **Silk PLA (Gold / Silver / Copper)** | `215–225 °C` / `55–60 °C` | Mirror-like metallic sheen; slightly lower layer-to-layer toughness if printed too fast (print outer walls at `50–60` millimeters per second (`mm/s`)) | Golden Snitch (`golden_snitch.scad`), Starfleet Combadge deltas (`st01`, `st08`), trophy medallions (`er35`) |
+| **Translucent / Natural PLA** | `210–220 °C` / `55–60 °C` | Transmits and scatters **Light-Emitting Diode (LED)** photons cleanly through `0.8 mm` (`4`-layer) diffuser membranes | **Web-enabled LED firmware (WLED)** backlit room decor windows (`er05`, `er08`, `er10`, `gt22`) |
+| **Polyethylene Terephthalate Glycol-modified (PETG)** | `235–245 °C` / `70–75 °C` | Higher elastic strain-to-yield and thermal resistance (`~75 °C` vs. `~55 °C` for PLA) | Heavy-duty compliant spring clips (`st33`, `st46`), hot mug coasters (`st31`, `gt24`), car/window mounts |
+
+---
+
+## 5. Wall Thickness & the `0.4 mm` Nozzle Multiplier Rule
+
+A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower than a single extrusion bead either vanish in the slicer or delaminate under finger pressure. Always size walls as integer multiples of your `0.40 mm` nozzle using the utility constants in `lib/fdm_std.scad`:
+
+- **Light Decorative Walls / Diffuser Ribs (`FDM_MIN_WALL_LIGHT = 1.20 mm`)**: A standard `lib/fdm_std.scad` utility constant equal to **`3` perimeter wall loops** (`3 × 0.40 mm = 1.20 mm`). Used for thin float cups (`gt13`), filigree wings (`golden_snitch`), and cable flexure jaws.
+- **Structural Load-Bearing Walls & Lattice Ribs (`FDM_MIN_WALL_STRUCTURAL = 1.60 mm`)**: A standard `lib/fdm_std.scad` utility constant equal to **`4` perimeter wall loops** (`4 × 0.40 mm = 1.60 mm`). Used for outer housings, switch posts (`er23`), and internal honeycomb/isogrid core ribs carved by `fdm_structural_core_cutter` (our multi-mode 3D lattice lightweighting utility module in `lib/fdm_std.scad`).
+- **Engraved Text & Raised LCARS Telemetry Pills**: At least `>= 0.70 mm` stroke width and `0.8–1.8 mm` Z-relief so **Bambu Studio's Arachne variable-width wall generator** resolves every character with zero gaps.
+
+---
+
+## 6. Hands-On Starter Walkthrough: Your First Print
+
+1. **Pick a Starter Model**: Open **[`st01_combadge_mag_cable_clip`](#-)** (Starfleet Combadge Magnetic Cable Dock) or **[`st31_earl_grey_hot_tea_coaster`](#-)** (Replicator Clicky Coaster) in the 3D Viewer.
+2. **Inspect the Z-Section Slicer**: Drag the **Z-Section slider** at the bottom of the 3D viewport down to `15%` (`z ≈ 0.8–1.2 mm`). Notice the internal **honeycomb** or **radial web** cells carved into the underside base by `fdm_structural_core_cutter`—these save filament while strengthening the floor.
+3. **Slice in Bambu Studio**:
+   - Download the `.STL` (for a 1-color print) or the **All `.3MF` + Guide (`.ZIP`)** (for multi-color **Automatic Material System (AMS)** printing).
+   - Select **`0.20 mm Standard @BBL`** (Bambu Lab default `0.20 mm` layer profile), **`Arachne`** wall generator, **`3` wall loops**, and **`15% Gyroid`** infill.
+   - Because all underside cavities use `45°` self-supporting pyramidal/conical roofs, **leave Supports disabled (`None`)** and click **Slice Plate**.
+
+---
+
+## 7. Utility Functions & Constants Referenced in This Guide
+
+| Utility Function / Constant | Library File & Prefix Meaning | Purpose & Default Signature |
+| :--- | :--- | :--- |
+| `FDM_NOZZLE_D` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard brass/hardened-steel nozzle orifice diameter (`0.40 mm`) |
+| `FDM_LAYER_H` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard vertical slice thickness (`0.20 mm` per Z-layer) |
+| `FDM_MIN_WALL_LIGHT` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum light/decorative wall thickness (`1.20 mm` = 3 nozzle wall loops) |
+| `FDM_MIN_WALL_STRUCTURAL` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum load-bearing structural wall & rib thickness (`1.60 mm` = 4 nozzle wall loops) |
+| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Carves 51°-vaulted 3D cellular cores (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`) into base plates |
+| `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Computes watertightness, connected shells, `min_z`, `bed_area_mm2`, `steep_overhang_mm2`, and `min_cavity_roof_mm` from binary `.STL` triangles |
+| `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` normalization utility) | Normalizes exported `.3MF` XML so each file contains strictly 1 `<base>` filament color with zero unwanted Prime Towers |
+
