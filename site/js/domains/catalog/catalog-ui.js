@@ -7,16 +7,23 @@
  */
 
 import { bindCopyButton, escapeHtml } from "../../core/dom.js";
+import { renderMarkdownToHtml } from "../../core/markdown.js";
 import {
+  MECHANISM_DEFINITIONS,
+  UTILITY_DEFINITIONS,
+  buildActiveModelMetaPills,
   buildDfmMetricBoxes,
   buildHudSpecViewModel,
+  buildModelCardMeta,
   buildSocialShareSpecs,
   buildVariantDownloadSpecs,
+  extractCatalogFilterOptions,
   extractOpticalShowcasePair,
   filterCatalogModels,
   findAdjacentModel,
   findModelById,
   formatModelUpdatedBadge,
+  getCatalogCollections,
   groupCustomizerParams,
   groupModelsByCategory,
   resolveDfmAdvisoryNote,
@@ -31,7 +38,9 @@ export function createCatalogController({
   onSelectVariant,
   onSelectOpticalPreset,
   onSelectTab,
+  onViewportShortcut,
 }) {
+  let currentLightboxIndex = 0;
   function setMobileSidebarOpen(open) {
     const isOpen = Boolean(open);
     store.setState({ sidebarOpen: isOpen });
@@ -71,12 +80,140 @@ export function createCatalogController({
     }
   }
 
-  function stepAdjacentModel(delta) {
+  function stepAdjacentModel(delta, { focusCard = false } = {}) {
     const { filteredModels, catalog, activeModel } = store.getState();
     const list = filteredModels?.length ? filteredModels : catalog?.models || [];
     const nextModel = findAdjacentModel(list, activeModel?.id, delta);
     if (nextModel) {
       onSelectModel(nextModel);
+      const activeBtn = dom.modelList?.querySelector?.(`.model-card[data-model-id="${nextModel.id}"]`);
+      activeBtn?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      if (focusCard) {
+        activeBtn?.focus?.();
+      }
+    }
+  }
+
+  function setCategoryFilter(catId = "all") {
+    const normalized = catId || "all";
+    store.setState({ activeCategory: normalized });
+    dom.categoryFilterBar?.querySelectorAll(".cat-chip").forEach((el) => {
+      el.classList.toggle("active", (el.dataset.cat || "all") === normalized);
+    });
+    if (dom.filterCategorySelect && dom.filterCategorySelect.value !== normalized) {
+      dom.filterCategorySelect.value = normalized;
+    }
+    renderSidebar(dom.modelSearch?.value || "");
+  }
+
+  function applyFilterPatch(patch = {}) {
+    store.setState(patch);
+    const st = store.getState();
+    if ("activeCategory" in patch) {
+      const cat = st.activeCategory || "all";
+      dom.categoryFilterBar?.querySelectorAll(".cat-chip").forEach((el) => {
+        el.classList.toggle("active", (el.dataset.cat || "all") === cat);
+      });
+      if (dom.filterCategorySelect) dom.filterCategorySelect.value = cat;
+    }
+    if ("activeCreator" in patch && dom.filterCreatorSelect) {
+      dom.filterCreatorSelect.value = st.activeCreator || "all";
+    }
+    if ("activeMechanism" in patch && dom.filterMechanismSelect) {
+      dom.filterMechanismSelect.value = st.activeMechanism || "all";
+    }
+    if ("activeUtility" in patch && dom.filterUtilitySelect) {
+      dom.filterUtilitySelect.value = st.activeUtility || "all";
+    }
+    if ("activeSort" in patch && dom.filterSortSelect) {
+      dom.filterSortSelect.value = st.activeSort || "newest";
+    }
+    renderSidebar(dom.modelSearch?.value || "");
+  }
+
+  function resetAllFilters() {
+    if (dom.modelSearch) {
+      dom.modelSearch.value = "";
+    }
+    applyFilterPatch({
+      activeCategory: "all",
+      activeCreator: "all",
+      activeMechanism: "all",
+      activeUtility: "all",
+      activeSort: "newest",
+    });
+  }
+
+  function bindCategoryChipEvents() {
+    dom.categoryFilterBar?.querySelectorAll(".cat-chip").forEach((chip) => {
+      if (chip.dataset?.boundClick === "1") return;
+      if (chip.dataset) chip.dataset.boundClick = "1";
+      chip.addEventListener("click", () => {
+        setCategoryFilter(chip.dataset.cat || "all");
+      });
+    });
+  }
+
+  function syncCategoryFilterChips(catalog) {
+    if (!dom.categoryFilterBar || !catalog?.models) return;
+    const existingCats = new Set();
+    dom.categoryFilterBar.querySelectorAll(".cat-chip").forEach((el) => {
+      if (el.dataset?.cat) existingCats.add(el.dataset.cat);
+    });
+    const options = extractCatalogFilterOptions(catalog.models);
+    for (const col of options.collections) {
+      if (col.items.length > 0 && !existingCats.has(col.id)) {
+        if (typeof dom.categoryFilterBar.insertAdjacentHTML === "function") {
+          dom.categoryFilterBar.insertAdjacentHTML(
+            "beforeend",
+            `<button class="cat-chip" data-cat="${escapeHtml(col.id)}" type="button">${escapeHtml(col.chipLabel)}</button>`
+          );
+        }
+        existingCats.add(col.id);
+      }
+    }
+    bindCategoryChipEvents();
+
+    if (dom.filterCategorySelect) {
+      const curCat = store.getState().activeCategory || "all";
+      dom.filterCategorySelect.innerHTML = [
+        `<option value="all">All Categories (${catalog.models.length})</option>`,
+        ...options.collections
+          .filter((c) => c.items.length > 0)
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`),
+      ].join("");
+      dom.filterCategorySelect.value = curCat;
+    }
+
+    if (dom.filterCreatorSelect) {
+      const curCreator = store.getState().activeCreator || "all";
+      dom.filterCreatorSelect.innerHTML = [
+        `<option value="all">All Creators (${catalog.models.length})</option>`,
+        ...options.creators.map((c) => `<option value="${escapeHtml(c.id)}">👤 ${escapeHtml(c.label)}</option>`),
+      ].join("");
+      dom.filterCreatorSelect.value = curCreator;
+    }
+
+    if (dom.filterMechanismSelect) {
+      const curMech = store.getState().activeMechanism || "all";
+      dom.filterMechanismSelect.innerHTML = [
+        `<option value="all">All Mechanisms</option>`,
+        ...options.mechanisms
+          .filter((m) => m.count > 0)
+          .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)} (${m.count})</option>`),
+      ].join("");
+      dom.filterMechanismSelect.value = curMech;
+    }
+
+    if (dom.filterUtilitySelect) {
+      const curUtil = store.getState().activeUtility || "all";
+      dom.filterUtilitySelect.innerHTML = [
+        `<option value="all">All Use Cases</option>`,
+        ...options.utilities
+          .filter((u) => u.count > 0)
+          .map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.label)} (${u.count})</option>`),
+      ].join("");
+      dom.filterUtilitySelect.value = curUtil;
     }
   }
 
@@ -89,20 +226,64 @@ export function createCatalogController({
       `;
     }
     if (dom.modelSearch && catalog?.total_models) {
-      dom.modelSearch.placeholder = `Search ${catalog.total_models} .scad models or parts…`;
+      dom.modelSearch.placeholder = `Search ${catalog.total_models} .scad models or parts… (/ or ⌘K)`;
     }
     if (dom.repoLink && catalog?.repo_url) {
       dom.repoLink.href = catalog.repo_url;
       dom.repoLink.classList.remove("hidden");
     }
+    syncCategoryFilterChips(catalog);
+  }
+
+  function renderActiveFiltersSummary(filterText, filteredCount, totalCount) {
+    if (!dom.activeFiltersBar || !dom.activeFiltersSummary) return;
+    const {
+      activeCategory = "all",
+      activeCreator = "all",
+      activeMechanism = "all",
+      activeUtility = "all",
+      activeSort = "newest",
+    } = store.getState();
+
+    const activeParts = [];
+    if (activeCategory !== "all") activeParts.push(`cat:${activeCategory}`);
+    if (activeCreator !== "all") activeParts.push(`by:${activeCreator}`);
+    if (activeMechanism !== "all") {
+      activeParts.push(MECHANISM_DEFINITIONS[activeMechanism]?.shortLabel || activeMechanism);
+    }
+    if (activeUtility !== "all") {
+      activeParts.push(UTILITY_DEFINITIONS[activeUtility]?.shortLabel || activeUtility);
+    }
+    if (String(filterText || "").trim()) {
+      activeParts.push(`"${String(filterText).trim()}"`);
+    }
+
+    const hasActiveFilter = activeParts.length > 0 || activeSort !== "newest";
+    dom.activeFiltersBar.classList.toggle("hidden", !hasActiveFilter);
+    if (hasActiveFilter) {
+      const detail = activeParts.length ? ` · ${activeParts.join(" + ")}` : "";
+      dom.activeFiltersSummary.textContent = `Showing ${filteredCount} of ${totalCount}${detail}`;
+    }
   }
 
   function renderSidebar(filterText = "") {
-    const { catalog, activeCategory, activeModel } = store.getState();
+    const {
+      catalog,
+      activeCategory = "all",
+      activeCreator = "all",
+      activeMechanism = "all",
+      activeUtility = "all",
+      activeSort = "newest",
+      activeModel,
+    } = store.getState();
     if (!catalog?.models) return;
 
     const models = filterCatalogModels(catalog.models, {
       category: activeCategory,
+      createdBy: activeCreator,
+      mechanism: activeMechanism,
+      utility: activeUtility,
+      sortBy: activeSort,
       query: filterText,
     });
 
@@ -110,7 +291,19 @@ export function createCatalogController({
     if (dom.modelCountBadge) {
       dom.modelCountBadge.textContent = String(models.length);
     }
+    renderActiveFiltersSummary(filterText, models.length, catalog.models.length);
     if (!dom.modelList) return;
+
+    if (!models.length) {
+      dom.modelList.innerHTML = `
+        <div class="empty-filter-state">
+          <p class="muted-small">No models match the selected filters.</p>
+          <button type="button" class="btn btn-secondary" data-empty-reset="1">✕ Reset All Filters</button>
+        </div>
+      `;
+      dom.modelList.querySelector?.("[data-empty-reset]")?.addEventListener("click", resetAllFilters);
+      return;
+    }
 
     dom.modelList.innerHTML = models
       .map((m) => {
@@ -121,15 +314,39 @@ export function createCatalogController({
         const dfmBadge = m.dfm_ready
           ? `<span class="pill-ok">Print-Ready</span>`
           : `<span class="pill-warn">DFM Advisory</span>`;
+        const meta = buildModelCardMeta(m);
+        const colorDots = meta.colors
+          .map(
+            (c) =>
+              `<span class="mini-color-dot" style="background:${escapeHtml(c.hex)}" title="${escapeHtml(c.label)}"></span>`
+          )
+          .join("");
+        const colorBadge =
+          meta.colorCount > 1
+            ? `<span class="pill-neutral pill-colors" title="${meta.colorCount} filament color layers">${colorDots}${meta.colorCount}c</span>`
+            : `<span class="pill-neutral">${m.variants.length} view${m.variants.length === 1 ? "" : "s"}</span>`;
+        const sizeBadge = meta.sizeLabel
+          ? `<span class="pill-neutral" title="Bounding box dimensions">${escapeHtml(meta.sizeLabel)}</span>`
+          : "";
+        const creatorBadge = `<span class="pill-neutral pill-creator" title="Created by ${escapeHtml(meta.createdBy)}">👤 ${escapeHtml(meta.createdBy)}</span>`;
+        const featureBadges = meta.badges
+          .map((b) => `<span class="pill-feature">${escapeHtml(b)}</span>`)
+          .join("");
+
         return `
-          <button class="model-card ${active}" data-model-id="${escapeHtml(m.id)}" role="listitem">
+          <button class="model-card ${active}" data-model-id="${escapeHtml(m.id)}" role="listitem" title="${escapeHtml(m.title)} (${escapeHtml(m.source_path)})">
             ${thumb}
-            <div>
+            <div class="model-card-body">
               <h3 class="model-card-title">${escapeHtml(m.title)}</h3>
               <div class="model-card-sub">${escapeHtml(m.source_path)}</div>
               <div class="model-card-tags">
                 ${dfmBadge}
-                <span class="pill-neutral">${m.variants.length} view${m.variants.length === 1 ? "" : "s"}</span>
+                ${colorBadge}
+                ${sizeBadge}
+              </div>
+              <div class="model-card-tags model-card-tags-sub">
+                ${creatorBadge}
+                ${featureBadges}
               </div>
             </div>
           </button>
@@ -151,6 +368,39 @@ export function createCatalogController({
     });
   }
 
+  function renderModelMetaStrip(model) {
+    if (!dom.activeModelMetaStrip || !model) return;
+    const pills = buildActiveModelMetaPills(model);
+    dom.activeModelMetaStrip.innerHTML = pills
+      .map((p) => {
+        const dotsHtml = Array.isArray(p.colors)
+          ? p.colors
+              .slice(0, 6)
+              .map(
+                (c) =>
+                  `<span class="mini-color-dot" style="background:${escapeHtml(c.hex)}" title="${escapeHtml(c.label)}"></span>`
+              )
+              .join("")
+          : "";
+        if (p.filterKey && p.filterVal) {
+          return `<button type="button" class="meta-filter-pill" data-filter-key="${escapeHtml(p.filterKey)}" data-filter-val="${escapeHtml(p.filterVal)}" title="${escapeHtml(p.title || "")}">${dotsHtml}${escapeHtml(p.label)}</button>`;
+        }
+        return `<span class="meta-info-pill" title="${escapeHtml(p.title || "")}">${dotsHtml}${escapeHtml(p.label)}</span>`;
+      })
+      .join("");
+
+    dom.activeModelMetaStrip.querySelectorAll?.(".meta-filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.filterKey;
+        const val = btn.dataset.filterVal;
+        if (key === "category") setCategoryFilter(val);
+        else if (key === "createdBy") applyFilterPatch({ activeCreator: val });
+        else if (key === "mechanism") applyFilterPatch({ activeMechanism: val });
+        else if (key === "utility") applyFilterPatch({ activeUtility: val });
+      });
+    });
+  }
+
   function renderModelOverview(model) {
     if (!model) return;
     if (dom.mobileModelSelect) {
@@ -162,6 +412,7 @@ export function createCatalogController({
     if (dom.activeModelDesc) dom.activeModelDesc.textContent = model.description || "";
     if (dom.sourceCodeFilename) dom.sourceCodeFilename.textContent = model.source_path;
     if (dom.scadCodeBlock) dom.scadCodeBlock.textContent = model.scad_code || "// Source unavailable";
+    renderModelMetaStrip(model);
     renderCustomizerParams(model.customizer_params || []);
   }
 
@@ -253,9 +504,10 @@ export function createCatalogController({
       .join("");
 
     if (dom.printGuideBlock) {
-      dom.printGuideBlock.textContent =
+      const rawGuideMd =
         variant?.threemf_guide_md ||
         "# Bambu Studio .3MF Print & Assembly Guide\n\nNo 3MF guide available for this target.";
+      dom.printGuideBlock.innerHTML = renderMarkdownToHtml(rawGuideMd);
     }
     if (dom.downloadZipGuideBtn) {
       if (variant?.threemf_zip_url) {
@@ -495,15 +747,7 @@ export function createCatalogController({
       }
     });
 
-    dom.categoryFilterBar?.querySelectorAll(".cat-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        store.setState({ activeCategory: chip.dataset.cat || "all" });
-        dom.categoryFilterBar.querySelectorAll(".cat-chip").forEach((el) => {
-          el.classList.toggle("active", el === chip);
-        });
-        renderSidebar(dom.modelSearch?.value || "");
-      });
-    });
+    bindCategoryChipEvents();
 
     dom.mobileModelSelect?.addEventListener("change", (e) => {
       const found = findModelById(store.getState().catalog, e.target.value);
@@ -523,7 +767,13 @@ export function createCatalogController({
     dom.openAllPngsBtn?.addEventListener("click", () => onSelectTab("gallery"));
 
     bindCopyButton(dom.copyGuideBtn, () => {
-      return dom.printGuideBlock?.textContent || store.getState().activeVariant?.threemf_guide_md;
+      return store.getState().activeVariant?.threemf_guide_md || dom.printGuideBlock?.textContent;
+    });
+
+    dom.printGuideBtn?.addEventListener("click", () => {
+      if (typeof window !== "undefined" && typeof window.print === "function") {
+        window.print();
+      }
     });
 
     bindCopyButton(dom.copyScadBtn, () => {

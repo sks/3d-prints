@@ -8,44 +8,49 @@
  */
 
 import {
-  boundedDamerauLevenshtein,
   fuzzySearchModels,
   getOrCreateModelSearchIndex,
   scoreModelFuzzyMatch,
 } from "./fuzzy-search.js";
 
 export {
-  boundedDamerauLevenshtein,
   fuzzySearchModels,
   getOrCreateModelSearchIndex,
   scoreModelFuzzyMatch,
 };
 
+const FEATURED_SINGLETON_DIRS = new Set(["ambigram", "golden_snitch", "kinetic_sign"]);
+
 export const COLLECTION_DEFINITIONS = {
   featured: {
     id: "featured",
+    chipLabel: "Featured",
     label: "✦ Featured Generators & Boxes",
     matchPath: () => false,
   },
+  retro: {
+    id: "retro",
+    chipLabel: "90s/2000s",
+    label: "🕹 90s & 2000s Retro & Tobikage Fidgets (16)",
+    matchPath: (sp) => sp.includes("retro_90s_2000s_fidgets/"),
+  },
+  gta6: {
+    id: "gta6",
+    chipLabel: "GTA 6",
+    label: "🌴 GTA 6 & PS5 Game Room Gadgets (24)",
+    matchPath: (sp) => sp.includes("gta6_equipment/"),
+  },
   decor: {
     id: "decor",
+    chipLabel: "Room Decor",
     label: "🛠 Engineering Room Decor (35)",
     matchPath: (sp) => sp.includes("engineering_room_decor/"),
   },
   gadgets: {
     id: "gadgets",
+    chipLabel: "Gadgets",
     label: "🖖 Star Trek Everyday Gadgets (50)",
     matchPath: (sp) => sp.includes("startrek_gadgets/"),
-  },
-  gta6: {
-    id: "gta6",
-    label: "🌴 GTA 6 & PS5 Game Room Gadgets (24)",
-    matchPath: (sp) => sp.includes("gta6_equipment/"),
-  },
-  retro: {
-    id: "retro",
-    label: "🕹 90s & 2000s Retro & Tobikage Fidgets (16)",
-    matchPath: (sp) => sp.includes("retro_90s_2000s_fidgets/"),
   },
 };
 
@@ -56,33 +61,403 @@ export function getModelCategory(model) {
       return def.id;
     }
   }
+  if (model?.collection_id && model.collection_id !== "featured") {
+    return String(model.collection_id).toLowerCase();
+  }
+  const mDir = sp.replace(/^\/+/, "").match(/^models\/([^/]+)\/[^/]+\.scad$/);
+  if (mDir && !FEATURED_SINGLETON_DIRS.has(mDir[1])) {
+    return mDir[1];
+  }
   return "featured";
 }
 
-export function filterCatalogModels(models = [], { category = "all", query = "" } = {}) {
-  const categoryFiltered =
-    category && category !== "all"
-      ? models.filter((m) => getModelCategory(m) === category)
-      : models;
-  return fuzzySearchModels(categoryFiltered, query);
+function formatAutoSectionLabel(sectionId, model = null) {
+  if (model?.collection_label) return model.collection_label;
+  return sectionId
+    .split(/[_-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }
 
-export function warmCatalogSearchIndex(models = []) {
-  for (const model of models) {
-    getOrCreateModelSearchIndex(model);
-  }
-}
-
-export function groupModelsByCategory(models = []) {
+export function getCatalogCollections(models = []) {
   const groups = {};
   for (const def of Object.values(COLLECTION_DEFINITIONS)) {
-    groups[def.id] = { label: def.label, items: [] };
+    groups[def.id] = {
+      id: def.id,
+      chipLabel: def.chipLabel || def.id,
+      label: def.label,
+      items: [],
+    };
   }
   for (const model of models) {
     const cat = getModelCategory(model);
-    (groups[cat] || groups.featured).items.push(model);
+    if (!groups[cat]) {
+      const human = formatAutoSectionLabel(cat, model);
+      groups[cat] = {
+        id: cat,
+        chipLabel: human.length > 18 ? human.slice(0, 18).trim() : human,
+        label: `📦 ${human}`,
+        items: [],
+      };
+    }
+    groups[cat].items.push(model);
   }
-  return Object.values(groups).filter((g) => g.items.length > 0);
+  return Object.values(groups);
+}
+
+export const MECHANISM_DEFINITIONS = {
+  rotary: { id: "rotary", shortLabel: "⚙ Rotary", label: "⚙ Rotary / Ratchet Dial" },
+  slider: { id: "slider", shortLabel: "↔ Slider", label: "↔ Captive Dovetail Slider" },
+  magnetic: { id: "magnetic", shortLabel: "🧲 Mag", label: "🧲 Neodymium Magnetic" },
+  compliant: { id: "compliant", shortLabel: "〰 Spring", label: "〰 Compliant Spring / Jaw" },
+  wled: { id: "wled", shortLabel: "💡 WLED", label: "💡 WLED / Diffuser" },
+  cherry_mx: { id: "cherry_mx", shortLabel: "⌨ MX", label: "⌨ Cherry MX Switch" },
+  sprue: { id: "sprue", shortLabel: "✂ Sprue", label: "✂ Breakaway Print Sprue" },
+};
+
+export const UTILITY_DEFINITIONS = {
+  ps5_gaming: { id: "ps5_gaming", shortLabel: "🎮 PS5/Game", label: "🎮 PS5 & Game Room" },
+  asmr_fidget: { id: "asmr_fidget", shortLabel: "🔊 ASMR", label: "🔊 ASMR & Tactile Fidget" },
+  desk_cable: { id: "desk_cable", shortLabel: "🔌 Desk/Cable", label: "🔌 Cable, Phone & MagSafe" },
+  wall_wled: { id: "wall_wled", shortLabel: "🖼 Wall/WLED", label: "🖼 Wall Mount & WLED Decor" },
+  tools_hardware: { id: "tools_hardware", shortLabel: "🔧 Tools/Bits", label: "🔧 Maker Tools & Storage" },
+  home_everyday: { id: "home_everyday", shortLabel: "🏠 Everyday", label: "🏠 Home, Coaster & Planter" },
+};
+
+export const SORT_DEFINITIONS = {
+  newest: { id: "newest", label: "Newest Updated First" },
+  title_asc: { id: "title_asc", label: "Title (A → Z)" },
+  size_asc: { id: "size_asc", label: "Compact Footprint First" },
+  colors_desc: { id: "colors_desc", label: "Most Filament Colors" },
+  tris_desc: { id: "tris_desc", label: "Highest Mesh Detail (Triangles)" },
+};
+
+const _facetCache = new WeakMap();
+
+export function deriveModelFacets(model) {
+  if (!model || typeof model !== "object") {
+    return {
+      category: "featured",
+      categoryLabel: COLLECTION_DEFINITIONS.featured.label,
+      createdBy: "sabith + Copilot",
+      creators: ["sabith", "Copilot"],
+      mechanisms: [],
+      utilities: [],
+      colorCount: 1,
+      colors: [],
+      sizeMm: [0, 0, 0],
+      volumeCm3: 0,
+      tris: 0,
+    };
+  }
+  const cached = _facetCache.get(model);
+  if (cached) return cached;
+
+  const category = getModelCategory(model);
+  const categoryDef = COLLECTION_DEFINITIONS[category];
+  const categoryLabel = categoryDef ? categoryDef.label : formatAutoSectionLabel(category, model);
+
+  const createdBy = String(model.created_by || model.author_name || "sabith + Copilot").trim();
+  const rawCreators = Array.isArray(model.creators) && model.creators.length
+    ? model.creators
+    : createdBy.split(/\s*\+\s*|\s*,\s*/).filter(Boolean);
+  const creators = Array.from(new Set([createdBy, ...rawCreators]));
+
+  const code = String(model.scad_code || "");
+  const blob = `${model.id || ""} ${model.title || ""} ${model.description || ""} ${model.source_path || ""}`.toLowerCase();
+
+  let mechanisms = Array.isArray(model.mechanisms) ? [...model.mechanisms] : [];
+  if (!mechanisms.length) {
+    if (
+      /st_rotary_axle_post|st_ratchet_wheel_2d|st_internal_ratchet_2d|st_click_pawl_2d|st_rotary_ratchet_socket|turn_angle/.test(code) ||
+      /rotary|ratchet|dial|wheel|carousel|gyro|planetary/.test(blob)
+    ) {
+      mechanisms.push("rotary");
+    }
+    if (
+      /st_dovetail_rail_pair|st_dovetail_shutter_plate|shutter_y|slider_y/.test(code) ||
+      /slider|dovetail|fader|throttle|shutter|caliper/.test(blob)
+    ) {
+      mechanisms.push("slider");
+    }
+    if (/st_mag_pocket_/.test(code) || /magnet|magsafe/.test(blob)) {
+      mechanisms.push("magnetic");
+    }
+    if (
+      /st_s_spring_2d|st_pass_through_cable_jaw_2d|tape_core_d/.test(code) ||
+      /compliant|c-clip|s-spring|cord jaw|cable jaw|clip/.test(blob)
+    ) {
+      mechanisms.push("compliant");
+    }
+    if (/er_led_strip_channel|ER_DIFFUSER_WHITE/.test(code) || /wled|diffuser/.test(blob)) {
+      mechanisms.push("wled");
+    }
+    if (/er_cherry_mx_socket|key_pitch/.test(code) || /cherry mx|macro/.test(blob)) {
+      mechanisms.push("cherry_mx");
+    }
+    if (/st_breakaway_sprue|part\s*=\s*"assembly"/.test(code)) {
+      mechanisms.push("sprue");
+    }
+  }
+
+  let utilities = Array.isArray(model.utilities) ? [...model.utilities] : [];
+  if (!utilities.length) {
+    if (/ps5|dualsense|pulse 3d|blu-ray|game room|game disc|controller|headset|headphone|stream|wanted level/.test(blob)) {
+      utilities.push("ps5_gaming");
+    }
+    if (
+      /fidget|asmr|clicker|clicky|gyro|spinner|throttle|tobikage|retro_90s/.test(blob) ||
+      mechanisms.includes("rotary") ||
+      mechanisms.includes("slider")
+    ) {
+      utilities.push("asmr_fidget");
+    }
+    if (/cable|cord|magsafe|phone|tablet|padd|usb|sd|ssd|raspberry pi|mac mini|webcam|monitor/.test(blob)) {
+      utilities.push("desk_cable");
+    }
+    if (/er_keyhole_thru/.test(code) || mechanisms.includes("wled") || /wall|sconce|plaque|beacon|tile|lamp|ambigram|kinetic/.test(blob)) {
+      utilities.push("wall_wled");
+    }
+    if (/hex bit|screwdriver|caliper|battery|scraper|tape|solder|nozzle|screw|tray|parts|pry bar/.test(blob)) {
+      utilities.push("tools_hardware");
+    }
+    if (/coaster|planter|bottle opener|card|wallet|airtag|eyeglass|pen|pill|soap|coin|key|keepsake|snitch/.test(blob)) {
+      utilities.push("home_everyday");
+    }
+    if (!utilities.length) {
+      utilities.push("home_everyday");
+    }
+  }
+
+  const variants = Array.isArray(model.variants) ? model.variants : [];
+  const primaryVar = variants.find((v) => !v.is_assembly) || variants[0] || {};
+  const colors = Array.isArray(primaryVar.color_threemfs) ? primaryVar.color_threemfs : [];
+  const colorCount = Number(model.color_count) || Math.max(1, colors.length);
+  const metrics = primaryVar.metrics || {};
+  const sizeMm = Array.isArray(metrics.size_mm) && metrics.size_mm.length === 3 ? metrics.size_mm : [0, 0, 0];
+  const volumeCm3 = Number(metrics.volume_cm3) || 0;
+  const tris = Number(metrics.tris) || 0;
+
+  const facets = {
+    category,
+    categoryLabel,
+    createdBy,
+    creators,
+    mechanisms,
+    utilities,
+    colorCount,
+    colors,
+    sizeMm,
+    volumeCm3,
+    tris,
+  };
+  _facetCache.set(model, facets);
+  return facets;
+}
+
+export function extractCatalogFilterOptions(models = []) {
+  const creatorCounts = new Map();
+  const mechanismCounts = new Map();
+  const utilityCounts = new Map();
+
+  for (const m of models) {
+    const f = deriveModelFacets(m);
+    for (const c of f.creators) {
+      creatorCounts.set(c, (creatorCounts.get(c) || 0) + 1);
+    }
+    for (const mech of f.mechanisms) {
+      mechanismCounts.set(mech, (mechanismCounts.get(mech) || 0) + 1);
+    }
+    for (const util of f.utilities) {
+      utilityCounts.set(util, (utilityCounts.get(util) || 0) + 1);
+    }
+  }
+
+  const creators = Array.from(creatorCounts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([id, count]) => ({ id, label: `${id} (${count})`, count }));
+
+  const mechanisms = Object.values(MECHANISM_DEFINITIONS).map((def) => ({
+    ...def,
+    count: mechanismCounts.get(def.id) || 0,
+  }));
+
+  const utilities = Object.values(UTILITY_DEFINITIONS).map((def) => ({
+    ...def,
+    count: utilityCounts.get(def.id) || 0,
+  }));
+
+  return {
+    collections: getCatalogCollections(models),
+    creators,
+    mechanisms,
+    utilities,
+  };
+}
+
+export function filterCatalogModels(
+  models = [],
+  {
+    category = "all",
+    createdBy = "all",
+    mechanism = "all",
+    utility = "all",
+    sortBy = "newest",
+    query = "",
+  } = {}
+) {
+  const facetFiltered = models.filter((m) => {
+    const f = deriveModelFacets(m);
+    if (category && category !== "all" && f.category !== category) {
+      return false;
+    }
+    if (createdBy && createdBy !== "all") {
+      const target = String(createdBy).toLowerCase();
+      const hasCreator = f.creators.some((c) => c.toLowerCase() === target) || f.createdBy.toLowerCase().includes(target);
+      if (!hasCreator) return false;
+    }
+    if (mechanism && mechanism !== "all" && !f.mechanisms.includes(mechanism)) {
+      return false;
+    }
+    if (utility && utility !== "all" && !f.utilities.includes(utility)) {
+      return false;
+    }
+    return true;
+  });
+
+  const searched = fuzzySearchModels(facetFiltered, query);
+  const hasSearchQuery = String(query || "").trim().length > 0;
+  if (hasSearchQuery && (!sortBy || sortBy === "newest")) {
+    return searched;
+  }
+
+  const sorted = [...searched];
+  if (sortBy === "title_asc") {
+    sorted.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  } else if (sortBy === "size_asc") {
+    sorted.sort((a, b) => {
+      const fa = deriveModelFacets(a).sizeMm;
+      const fb = deriveModelFacets(b).sizeMm;
+      const areaA = (fa[0] || 999) * (fa[1] || 999);
+      const areaB = (fb[0] || 999) * (fb[1] || 999);
+      return areaA - areaB || String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  } else if (sortBy === "colors_desc") {
+    sorted.sort((a, b) => {
+      const ca = deriveModelFacets(a).colorCount;
+      const cb = deriveModelFacets(b).colorCount;
+      return cb - ca || String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  } else if (sortBy === "tris_desc") {
+    sorted.sort((a, b) => {
+      const ta = deriveModelFacets(a).tris;
+      const tb = deriveModelFacets(b).tris;
+      return tb - ta || String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  } else if (!hasSearchQuery && sortBy === "newest") {
+    sorted.sort((a, b) => (Number(b.updated_timestamp) || 0) - (Number(a.updated_timestamp) || 0));
+  }
+
+  return sorted;
+}
+
+export function buildModelCardMeta(model) {
+  const f = deriveModelFacets(model);
+  const [sx, sy, sz] = f.sizeMm;
+  const sizeLabel = sx > 0 ? `${Math.round(sx)}×${Math.round(sy)}×${Math.round(sz)} mm` : null;
+  const mechBadges = f.mechanisms
+    .slice(0, 3)
+    .map((id) => MECHANISM_DEFINITIONS[id]?.shortLabel)
+    .filter(Boolean);
+  const utilBadges = f.utilities
+    .slice(0, 1)
+    .map((id) => UTILITY_DEFINITIONS[id]?.shortLabel)
+    .filter(Boolean);
+
+  return {
+    createdBy: f.createdBy,
+    colorCount: f.colorCount,
+    colors: f.colors.slice(0, 5),
+    sizeLabel,
+    badges: [...utilBadges, ...mechBadges].slice(0, 3),
+  };
+}
+
+export function buildActiveModelMetaPills(model) {
+  if (!model) return [];
+  const f = deriveModelFacets(model);
+  const pills = [
+    {
+      kind: "category",
+      filterKey: "category",
+      filterVal: f.category,
+      label: COLLECTION_DEFINITIONS[f.category]?.chipLabel || f.categoryLabel,
+      title: `Filter catalog by ${f.categoryLabel}`,
+    },
+    {
+      kind: "creator",
+      filterKey: "createdBy",
+      filterVal: f.createdBy,
+      label: `👤 ${f.createdBy}`,
+      title: `Filter catalog by creator: ${f.createdBy}`,
+    },
+  ];
+
+  for (const uid of f.utilities.slice(0, 2)) {
+    const def = UTILITY_DEFINITIONS[uid];
+    if (def) {
+      pills.push({
+        kind: "utility",
+        filterKey: "utility",
+        filterVal: uid,
+        label: def.shortLabel,
+        title: `Filter catalog by use case: ${def.label}`,
+      });
+    }
+  }
+
+  for (const mid of f.mechanisms.slice(0, 3)) {
+    const def = MECHANISM_DEFINITIONS[mid];
+    if (def) {
+      pills.push({
+        kind: "mechanism",
+        filterKey: "mechanism",
+        filterVal: mid,
+        label: def.shortLabel,
+        title: `Filter catalog by mechanism: ${def.label}`,
+      });
+    }
+  }
+
+  const [sx, sy, sz] = f.sizeMm;
+  if (sx > 0) {
+    const volStr = f.volumeCm3 > 0 ? ` · ${f.volumeCm3.toFixed(1)} cm³` : "";
+    pills.push({
+      kind: "info",
+      label: `📐 ${sx.toFixed(1)} × ${sy.toFixed(1)} × ${sz.toFixed(1)} mm${volStr}`,
+      title: "Verified Bambu Lab Z=0 print bounding box and volume",
+    });
+  }
+
+  if (f.colorCount > 0) {
+    pills.push({
+      kind: "colors",
+      label: `🎨 ${f.colorCount} Filament Color${f.colorCount === 1 ? "" : "s"}`,
+      colors: f.colors,
+      title: f.colors.map((c) => `${c.label} (${c.hex})`).join(", ") || "Single filament color",
+    });
+  }
+
+  return pills;
+}
+
+export function warmCatalogSearchIndex(models = []) {
+  getOrCreateModelSearchIndex(models);
+}
+
+export function groupModelsByCategory(models = []) {
+  return getCatalogCollections(models).filter((g) => g.items.length > 0);
 }
 
 export function findModelById(catalog, modelId) {

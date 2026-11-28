@@ -75,6 +75,10 @@
       content="https://productionnotes.dev/3d-prints/assets/png/golden_snitch/assembly/iso_front_right.png"
     />
 
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css"
+    />
     <link rel="stylesheet" href="./styles.css" />
     <script id="seoJsonLd" type="application/ld+json">
       {
@@ -88,7 +92,10 @@
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
+          "fuse.js": "https://cdn.jsdelivr.net/npm/fuse.js@7.1.0/dist/fuse.mjs"
         }
       }
     </script>
@@ -132,6 +139,15 @@
           <input type="file" id="localStlInput" accept=".stl" hidden />
           <span>Open Local .STL</span>
         </label>
+        <button
+          id="openShortcutsBtn"
+          class="btn btn-ghost"
+          type="button"
+          title="Keyboard shortcuts &amp; navigation help (?)"
+          aria-haspopup="dialog"
+        >
+          ⌨ Shortcuts <kbd class="kbd-hint">?</kbd>
+        </button>
         <a id="repoLink" class="btn btn-ghost hidden" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
       </div>
     </header>
@@ -150,13 +166,16 @@
               ✕
             </button>
           </div>
-          <input
-            type="search"
-            id="modelSearch"
-            class="search-input"
-            placeholder="Search 128 .scad models or parts…"
-            autocomplete="off"
-          />
+          <div class="search-box-wrap">
+            <input
+              type="search"
+              id="modelSearch"
+              class="search-input"
+              placeholder="Search 128 .scad models or parts… (/ or ⌘K)"
+              autocomplete="off"
+              aria-label="Search OpenSCAD models, parts, mechanisms, or creators"
+            />
+          </div>
           <div class="category-filter-bar" id="categoryFilterBar" role="tablist" aria-label="Filter models by collection">
             <button class="cat-chip active" data-cat="all" type="button">All</button>
             <button class="cat-chip" data-cat="featured" type="button">Featured</button>
@@ -165,17 +184,86 @@
             <button class="cat-chip" data-cat="decor" type="button">Room Decor</button>
             <button class="cat-chip" data-cat="gadgets" type="button">Gadgets</button>
           </div>
+
+          <div class="catalog-filter-grid" id="catalogFilterControls" aria-label="Filter and sort catalog">
+            <label class="filter-field">
+              <span class="filter-label">Category</span>
+              <select id="filterCategorySelect" class="filter-select" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="featured">✦ Featured Generators &amp; Boxes</option>
+                <option value="gta6">🌴 GTA 6 &amp; PS5 Game Room</option>
+                <option value="retro">🕹 90s/2000s Retro &amp; Tobikage</option>
+                <option value="decor">🛠 Engineering Room Decor</option>
+                <option value="gadgets">🖖 Star Trek Everyday Gadgets</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">Created By</span>
+              <select id="filterCreatorSelect" class="filter-select" aria-label="Filter by creator">
+                <option value="all">All Creators</option>
+                <option value="sabith + Copilot">sabith + Copilot</option>
+                <option value="sabith">sabith</option>
+                <option value="Copilot">Copilot</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">Mechanism</span>
+              <select id="filterMechanismSelect" class="filter-select" aria-label="Filter by mechanical feature">
+                <option value="all">All Mechanisms</option>
+                <option value="rotary">⚙ Rotary / Ratchet Dial</option>
+                <option value="slider">↔ Captive Dovetail Slider</option>
+                <option value="magnetic">🧲 Neodymium Magnetic</option>
+                <option value="compliant">〰 Compliant Spring / Jaw</option>
+                <option value="wled">💡 WLED / Diffuser</option>
+                <option value="cherry_mx">⌨ Cherry MX Switch</option>
+                <option value="sprue">✂ Breakaway Print Sprue</option>
+              </select>
+            </label>
+
+            <label class="filter-field">
+              <span class="filter-label">Use Case</span>
+              <select id="filterUtilitySelect" class="filter-select" aria-label="Filter by utility or use case">
+                <option value="all">All Use Cases</option>
+                <option value="ps5_gaming">🎮 PS5 &amp; Game Room</option>
+                <option value="asmr_fidget">🔊 ASMR &amp; Tactile Fidget</option>
+                <option value="desk_cable">🔌 Cable, Phone &amp; MagSafe</option>
+                <option value="wall_wled">🖼 Wall Mount &amp; WLED Decor</option>
+                <option value="tools_hardware">🔧 Maker Tools &amp; Storage</option>
+                <option value="home_everyday">🏠 Home, Coaster &amp; Planter</option>
+              </select>
+            </label>
+
+            <label class="filter-field filter-field-wide">
+              <span class="filter-label">Sort By</span>
+              <select id="filterSortSelect" class="filter-select" aria-label="Sort catalog models">
+                <option value="newest">Newest Updated First</option>
+                <option value="title_asc">Title (A → Z)</option>
+                <option value="size_asc">Compact Footprint First</option>
+                <option value="colors_desc">Most Filament Colors</option>
+                <option value="tris_desc">Highest Mesh Detail (Triangles)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="activeFiltersBar" class="active-filters-bar hidden" aria-live="polite">
+            <span id="activeFiltersSummary" class="muted-small"></span>
+            <button id="resetFiltersBtn" class="link-btn" type="button" title="Reset all catalog filters (Shift+R)">
+              ✕ Reset
+            </button>
+          </div>
         </div>
-        <div id="modelList" class="model-list" role="list"></div>
+        <div id="modelList" class="model-list" role="list" aria-label="Filtered 3D models"></div>
       </aside>
 
       <main class="main-panel" id="mainPanel">
         <nav class="mobile-nav-bar" aria-label="Quick model navigation">
-          <button id="prevModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Previous model" title="Previous model">
+          <button id="prevModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Previous model" title="Previous model (k or [)">
             ←
           </button>
           <select id="mobileModelSelect" class="mobile-model-select" aria-label="Select 3D model"></select>
-          <button id="nextModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Next model" title="Next model">
+          <button id="nextModelBtn" class="btn btn-secondary mobile-step-btn" type="button" aria-label="Next model" title="Next model (j or ])">
             →
           </button>
           <button id="mobileBrowseDrawerBtn" class="btn btn-primary mobile-browse-btn" type="button" title="Search and filter all models">
@@ -190,6 +278,7 @@
               <span id="activeModelPath" class="mono-tag"></span>
               <span id="activeModelUpdated" class="muted-tag"></span>
             </div>
+            <div id="activeModelMetaStrip" class="model-meta-strip" aria-label="Model metadata and quick filters"></div>
             <p id="activeModelDesc" class="model-desc"></p>
             <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
           </div>
@@ -525,10 +614,11 @@
               </div>
               <div class="code-actions">
                 <a id="downloadZipGuideBtn" class="btn btn-primary hidden" download>📦 Download All .3MF + Guide (.ZIP)</a>
+                <button id="printGuideBtn" class="btn btn-secondary" type="button" title="Print this assembly &amp; filament slot guide">🖨 Print Guide</button>
                 <button id="copyGuideBtn" class="btn btn-secondary" type="button">Copy Guide .MD</button>
               </div>
             </div>
-            <pre class="scad-pre"><code id="printGuideBlock"></code></pre>
+            <article id="printGuideBlock" class="markdown-body print-guide-body"></article>
           </div>
 
           <div class="card code-card">
@@ -559,13 +649,62 @@
     </footer>
 
     <!-- Lightbox Modal for Rendered PNGs -->
-    <dialog id="lightboxDialog" class="lightbox">
+    <dialog id="lightboxDialog" class="lightbox" aria-label="Rendered PNG preview">
       <div class="lightbox-inner">
         <div class="lightbox-bar">
           <span id="lightboxCaption"></span>
-          <button id="lightboxClose" class="btn btn-secondary">Close ✕</button>
+          <div class="lightbox-actions">
+            <button id="lightboxPrevBtn" class="btn btn-secondary" type="button" title="Previous angle (←)">← Prev</button>
+            <button id="lightboxNextBtn" class="btn btn-secondary" type="button" title="Next angle (→)">Next →</button>
+            <button id="lightboxClose" class="btn btn-secondary" type="button" title="Close (Esc)">Close ✕</button>
+          </div>
         </div>
         <img id="lightboxImg" alt="Rendered OpenSCAD angle" />
+      </div>
+    </dialog>
+
+    <!-- Keyboard Shortcuts Help Modal -->
+    <dialog id="shortcutsDialog" class="lightbox shortcuts-dialog" aria-labelledby="shortcutsDialogTitle">
+      <div class="lightbox-inner shortcuts-inner">
+        <div class="lightbox-bar">
+          <strong id="shortcutsDialogTitle">⌨ Keyboard Navigation &amp; CAD Viewport Shortcuts</strong>
+          <button id="shortcutsCloseBtn" class="btn btn-secondary" type="button">Close ✕</button>
+        </div>
+        <div class="shortcuts-grid">
+          <div class="shortcuts-section">
+            <h4>Catalog &amp; Filtering</h4>
+            <ul class="shortcuts-list">
+              <li><span>Focus search input</span><span><kbd>/</kbd> or <kbd>⌘K</kbd></span></li>
+              <li><span>Next / Previous model</span><span><kbd>j</kbd> / <kbd>k</kbd> or <kbd>]</kbd> / <kbd>[</kbd></span></li>
+              <li><span>Navigate model cards</span><span><kbd>↓</kbd> / <kbd>↑</kbd> / <kbd>Enter</kbd></span></li>
+              <li><span>Cycle category filter</span><span><kbd>c</kbd></span></li>
+              <li><span>Reset all filters</span><span><kbd>Shift</kbd> + <kbd>R</kbd></span></li>
+            </ul>
+          </div>
+          <div class="shortcuts-section">
+            <h4>Workspace &amp; Tabs</h4>
+            <ul class="shortcuts-list">
+              <li><span>3D Interactive Viewer tab</span><span><kbd>1</kbd></span></li>
+              <li><span>Rendered PNGs Gallery tab</span><span><kbd>2</kbd></span></li>
+              <li><span>.SCAD Source &amp; DFM tab</span><span><kbd>3</kbd></span></li>
+              <li><span>Cycle model part / variant</span><span><kbd>v</kbd></span></li>
+              <li><span>Lightbox Prev / Next PNG</span><span><kbd>←</kbd> / <kbd>→</kbd></span></li>
+            </ul>
+          </div>
+          <div class="shortcuts-section">
+            <h4>3D CAD Viewport</h4>
+            <ul class="shortcuts-list">
+              <li><span>Fit / Reset Isometric camera</span><span><kbd>f</kbd> or <kbd>0</kbd></span></li>
+              <li><span>Toggle Ortho / Perspective</span><span><kbd>o</kbd></span></li>
+              <li><span>Toggle Wireframe overlay</span><span><kbd>w</kbd></span></li>
+              <li><span>Toggle 256mm Build Plate</span><span><kbd>b</kbd></span></li>
+              <li><span>Toggle Bounding-Box size</span><span><kbd>d</kbd></span></li>
+              <li><span>Toggle Auto-Spin / Gear Play</span><span><kbd>Space</kbd> or <kbd>p</kbd></span></li>
+              <li><span>Cycle Filament Material</span><span><kbd>m</kbd></span></li>
+              <li><span>Z-Section Slicer Down / Up</span><span><kbd>-</kbd> / <kbd>+</kbd></span></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </dialog>
 

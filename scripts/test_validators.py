@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import struct
 import sys
 import tempfile
@@ -303,6 +304,9 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn("https://x.com/intent/tweet", model_page_html)
             self.assertIn("https://www.reddit.com/submit", model_page_html)
             self.assertIn("https://bsky.app/intent/compose", model_page_html)
+            self.assertIn('class="markdown-body print-guide-body"', model_page_html)
+            self.assertIn("window.print()", model_page_html)
+            self.assertIn("@media print", css_text)
             self.assertTrue((site_out / "sitemap.xml").exists())
             sitemap_text = (site_out / "sitemap.xml").read_text(encoding="utf-8")
             self.assertIn("https://productionnotes.dev/3d-prints/models/golden_snitch.html", sitemap_text)
@@ -327,6 +331,63 @@ class MeshValidatorTests(unittest.TestCase):
                 content = (site_out / llm_file).read_text(encoding="utf-8")
                 self.assertIn("Golden Snitch", content)
                 self.assertIn("Frequently Asked Questions", content)
+
+            # Verify incremental section build preserves previously rendered models in site_out unless clean=True
+            inc_render_dir = tmp_path / "inc_render"
+            (inc_render_dir / "stl" / "rf01_pocket_brick_handheld_fidget_pad").mkdir(parents=True)
+            (inc_render_dir / "png" / "rf01_pocket_brick_handheld_fidget_pad").mkdir(parents=True)
+            (inc_render_dir / "reports").mkdir(parents=True)
+            write_binary_stl(
+                inc_render_dir
+                / "stl"
+                / "rf01_pocket_brick_handheld_fidget_pad"
+                / "rf01_pocket_brick_handheld_fidget_pad.stl",
+                tris,
+            )
+            (
+                inc_render_dir
+                / "png"
+                / "rf01_pocket_brick_handheld_fidget_pad"
+                / "iso_front_right.png"
+            ).write_bytes(b"\x89PNG\r\n\x1a\n")
+            inc_manifest = {
+                "openscad_version": "2026.10.11",
+                "total_targets": 1,
+                "failures": 0,
+                "items": [
+                    {
+                        "source": "rf01_pocket_brick_handheld_fidget_pad.scad",
+                        "source_path": "models/retro_90s_2000s_fidgets/rf01_pocket_brick_handheld_fidget_pad.scad",
+                        "model": "rf01_pocket_brick_handheld_fidget_pad",
+                        "variant": "default",
+                        "is_assembly": False,
+                        "defines": [],
+                        "stl": "stl/rf01_pocket_brick_handheld_fidget_pad/rf01_pocket_brick_handheld_fidget_pad.stl",
+                        "threemf": None,
+                        "previews": ["png/rf01_pocket_brick_handheld_fidget_pad/iso_front_right.png"],
+                        "metrics": analyze_mesh(tris).to_dict(),
+                        "ok": True,
+                        "errors": [],
+                    }
+                ],
+            }
+            (inc_render_dir / "reports" / "render_manifest.json").write_text(
+                json.dumps(inc_manifest), encoding="utf-8"
+            )
+            merged_cat = build_site_catalog(
+                repo_root=repo_root,
+                render_dir=inc_render_dir,
+                site_template_dir=repo_root / "site",
+                out_dir=site_out,
+                clean=False,
+            )
+            self.assertEqual(merged_cat["total_models"], 2)
+            self.assertEqual(
+                {m["id"] for m in merged_cat["models"]},
+                {"golden_snitch", "rf01_pocket_brick_handheld_fidget_pad"},
+            )
+            rf_entry = next(m for m in merged_cat["models"] if m["id"] == "rf01_pocket_brick_handheld_fidget_pad")
+            self.assertEqual(rf_entry["collection_id"], "retro")
 
     def test_browser_js_stl_exporter_produces_watertight_single_shell(self) -> None:
         import shutil
@@ -736,10 +797,152 @@ class MeshValidatorTests(unittest.TestCase):
 
         repo_root = Path(__file__).resolve().parent.parent
         js_root = (repo_root / "site" / "js").as_posix()
+        cdn_loader_js = r"""
+export async function resolve(specifier, context, nextResolve) {
+  if (specifier === "marked") {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        export const marked = {
+          parse(src) {
+            return String(src || "")
+              .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+              .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
+              .replace(/\\| (.+) \\|/g, "<table><tr><td>$1</td></tr></table>")
+              .replace(/^- (.+)$/gm, "<ul><li>$1</li></ul>")
+              .replace(/\`([^\`]+)\`/g, "<code>$1</code>");
+          }
+        };
+      `),
+      shortCircuit: true,
+    };
+  }
+  if (specifier === "dompurify") {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        export default { sanitize: (html) => html };
+      `),
+      shortCircuit: true,
+    };
+  }
+  if (specifier === "fuse.js") {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        function editDist(a, b) {
+          const m = a.length, n = b.length;
+          const dp = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+          for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+              const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+              dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+              if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+              }
+            }
+          }
+          return dp[m][n];
+        }
+        export default class Fuse {
+          constructor(list) { this.list = list || []; }
+          search(q) {
+            const qLow = String(q || "").toLowerCase();
+            const scored = [];
+            for (const item of this.list) {
+              const hay = [item.title, item.id, item.source_path, item._acronym, item.description, ...(item.variants || []).map(v => v.label)].join(" ").toLowerCase();
+              const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+              let best = Infinity;
+              if (hay.includes(qLow)) best = 0.05;
+              for (const w of words) {
+                const d = editDist(qLow, w.slice(0, Math.max(qLow.length, Math.min(w.length, qLow.length + 1))));
+                const norm = d / Math.max(qLow.length, 1);
+                if (norm < best) best = norm;
+              }
+              if (best <= 0.42) scored.push({ item, score: best });
+            }
+            return scored.sort((a, b) => a.score - b.score);
+          }
+        }
+      `),
+      shortCircuit: true,
+    };
+  }
+  if (specifier === "three" || specifier.startsWith("three/addons/")) {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        class Vec3 {
+          constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
+          set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}
+          copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;}
+          clone(){return new Vec3(this.x,this.y,this.z);}
+          add(v){this.x+=v.x;this.y+=v.y;this.z+=v.z;return this;}
+          lerpVectors(){return this;}
+        }
+        class Obj3D {
+          constructor(){this.position=new Vec3();this.rotation=new Vec3();this.up=new Vec3(0,1,0);this.children=[];}
+          add(c){this.children.push(c);}
+          remove(){}
+          traverse(fn){fn(this);this.children.forEach(c=>c.traverse?.(fn));}
+          updateProjectionMatrix(){}
+          dispose(){}
+        }
+        export const Vector3 = Vec3;
+        export const Scene = Obj3D;
+        export const Group = Obj3D;
+        export const Mesh = class extends Obj3D { constructor(g,m){super();this.isMesh=true;this.geometry=g;this.material=m;} };
+        export const BoxGeometry = Obj3D;
+        export const BufferGeometry = class extends Obj3D {
+          constructor(){super();this.attributes={position:{count:36}};this.boundingBox={min:new Vec3(-10,0,-10),max:new Vec3(10,20,10),getCenter:(v)=>v.set(0,10,0),getSize:(v)=>v.set(20,20,20)};}
+          setAttribute(k,v){this.attributes[k]=v;}
+          computeVertexNormals(){}
+          computeBoundingBox(){}
+          rotateX(){}
+          translate(){}
+        };
+        export const BufferAttribute = class { constructor(arr,itemSize){this.array=arr;this.itemSize=itemSize;this.count=arr.length/itemSize;} };
+        export const MeshStandardMaterial = class { constructor(o){Object.assign(this,o);} dispose(){} };
+        export const GridHelper = class extends Obj3D { constructor(){super();this.material={};} };
+        export const ArrowHelper = Obj3D;
+        export const Box3 = class { constructor(min,max){this.min=min;this.max=max;} };
+        export const Box3Helper = Obj3D;
+        export const HemisphereLight = Obj3D;
+        export const DirectionalLight = Obj3D;
+        export const PerspectiveCamera = Obj3D;
+        export const OrthographicCamera = class extends Obj3D { constructor(){super();this.isOrthographicCamera=true;this.zoom=1;} };
+        export const Plane = class { constructor(){this.constant=1000;} };
+        export const PMREMGenerator = class { fromScene(){return {texture:{}};} dispose(){} };
+        export const WebGLRenderer = class {
+          constructor(){this.domElement={};}
+          setPixelRatio(){}
+          setSize(){}
+          setAnimationLoop(){}
+          render(){}
+        };
+        export const ACESFilmicToneMapping = 1;
+        export const DoubleSide = 2;
+        export const FrontSide = 0;
+        export const MathUtils = { degToRad: (d)=>d*Math.PI/180, lerp: (a,b,t)=>a+(b-a)*t };
+        export const OrbitControls = class { constructor(){this.target=new Vec3();} update(){} };
+        export const STLLoader = class {
+          load(url, onLoad){ onLoad(new BufferGeometry()); }
+          parse(){ return new BufferGeometry(); }
+        };
+        export const RoomEnvironment = Obj3D;
+      `),
+      shortCircuit: true,
+    };
+  }
+  return nextResolve(specifier, context);
+}
+"""
         script = f"""
 import assert from "node:assert/strict";
-import {{ createStore }} from "{js_root}/core/store.js";
-import {{
+import fs from "node:fs";
+import {{ register }} from "node:module";
+register("data:text/javascript," + encodeURIComponent({json.dumps(cdn_loader_js)}));
+
+const {{ createStore }} = await import("{js_root}/core/store.js");
+const {{ renderMarkdownToHtml }} = await import("{js_root}/core/markdown.js");
+const {{
+  getCatalogCollections,
   getModelCategory,
   filterCatalogModels,
   findAdjacentModel,
@@ -747,25 +950,26 @@ import {{
   buildVariantDownloadSpecs,
   buildDfmMetricBoxes,
   extractOpticalShowcasePair,
-}} from "{js_root}/domains/catalog/catalog-domain.js";
-import {{
+  rebaseCatalogAssetUrls,
+}} = await import("{js_root}/domains/catalog/catalog-domain.js");
+const {{
   parseInitialHash,
   buildRouteHash,
   buildSeoMetadata,
-}} from "{js_root}/domains/catalog/url-seo-service.js";
-import {{
+}} = await import("{js_root}/domains/catalog/url-seo-service.js");
+const {{
   resolveMaterialKey,
   computeClippingCutY,
   computeCameraPose,
-}} from "{js_root}/domains/viewport/viewport-domain.js";
-import {{
+}} = await import("{js_root}/domains/viewport/viewport-domain.js");
+const {{
   normalizeAmbigramOptions,
   opticalPresetsForCustomMode,
-}} from "{js_root}/domains/ambigram/ambigram-domain.js";
-import {{
+}} = await import("{js_root}/domains/ambigram/ambigram-domain.js");
+const {{
   normalizeKineticOptions,
   evaluateKineticSweepCycle,
-}} from "{js_root}/domains/kinetic/kinetic-domain.js";
+}} = await import("{js_root}/domains/kinetic/kinetic-domain.js");
 
 // 1. Reactive Store & Event Bus
 const store = createStore({{ count: 1, activeTab: "viewer" }});
@@ -788,6 +992,29 @@ assert.equal(getModelCategory(models[0]), "featured");
 assert.equal(getModelCategory(models[2]), "decor");
 assert.equal(getModelCategory(models[3]), "gadgets");
 assert.equal(getModelCategory(models[5]), "retro");
+// Auto-discover any new models/<section_dir>/<file>.scad section folder without manual config:
+const autoSectionModel = {{ id: "am01", title: "Mecha Dock", source_path: "models/anime_mecha/am01.scad", variants: [] }};
+assert.equal(getModelCategory(autoSectionModel), "anime_mecha");
+assert.ok(getCatalogCollections([...models, autoSectionModel]).some((c) => c.id === "anime_mecha" && c.items.length === 1));
+const rebased = rebaseCatalogAssetUrls(
+  {{ models: [{{ page_url: "models/rf01.html", scad_url: "assets/scad/rf01.scad", hero_png: "assets/png/rf01.png", variants: [{{ stl_url: "assets/stl/rf01.stl", previews: [{{ url: "assets/png/rf01.png" }}] }}] }}] }},
+  "../build/site/"
+);
+assert.equal(rebased.models[0].variants[0].stl_url, "../build/site/assets/stl/rf01.stl");
+// Verify built catalog (if present) has every data-cat chip in site/index.html populated with >= 1 model
+const builtCatalogPath = "{(repo_root / "build/site/data/catalog.json").as_posix()}";
+if (fs.existsSync(builtCatalogPath)) {{
+  const builtCat = JSON.parse(fs.readFileSync(builtCatalogPath, "utf8"));
+  const indexHtml = fs.readFileSync("{(repo_root / "site/index.html").as_posix()}", "utf8");
+  const chipCats = [...indexHtml.matchAll(/data-cat="([^"]+)"/g)].map((m) => m[1]).filter((c) => c !== "all");
+  for (const catId of chipCats) {{
+    const matched = filterCatalogModels(builtCat.models, {{ category: catId }});
+    assert.ok(
+      matched.length >= 1,
+      `Category chip data-cat="${{catId}}" returned 0 models in build/site/data/catalog.json. Run: make site-section SCAD_FILES=models/<section_dir>`
+    );
+  }}
+}}
 assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 2);
 assert.equal(filterCatalogModels(models, {{ category: "retro" }}).length, 1);
 assert.equal(filterCatalogModels(models, {{ category: "retro" }})[0].id, "rf11");
@@ -854,7 +1081,7 @@ assert.equal(evaluateKineticSweepCycle(0.3), 0);
 assert.equal(evaluateKineticSweepCycle(2.9), 180);
 
 // 6. Runtime UI Controller Execution Test (prevents ReferenceError in selectModel/selectVariant)
-import {{ createCatalogController }} from "{js_root}/domains/catalog/catalog-ui.js";
+const {{ createCatalogController }} = await import("{js_root}/domains/catalog/catalog-ui.js");
 globalThis.document = {{
   body: {{ classList: {{ toggle() {{}} }} }},
   querySelectorAll() {{ return []; }},
@@ -936,6 +1163,15 @@ assert.ok(mockDom.dfmMetricsPanel.innerHTML.includes("Watertight"));
 assert.ok(mockDom.downloadActions.innerHTML.includes(".ZIP"));
 assert.ok(mockDom.shareActions.innerHTML.includes("x.com/intent/tweet"));
 assert.ok(mockDom.shareActions.innerHTML.includes("reddit.com/submit"));
+assert.ok(mockDom.printGuideBlock.innerHTML.includes("<h1>Guide</h1>"));
+
+const sampleMdHtml = renderMarkdownToHtml(
+  "# Guide Title\\n\\n> **Model ID**: `gt01`\\n\\n| File | Hex |\\n| :--- | :---: |\\n| `hull.3mf` | `#1E293B` |\\n\\n- Sub item"
+);
+assert.ok(sampleMdHtml.includes("<table>"));
+assert.ok(sampleMdHtml.includes('class="md-color-dot"'));
+assert.ok(sampleMdHtml.includes("<blockquote>"));
+assert.ok(sampleMdHtml.includes("<ul>"));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
@@ -945,75 +1181,7 @@ assert.ok(mockDom.shareActions.innerHTML.includes("reddit.com/submit"));
         boot_script = f"""
 import assert from "node:assert/strict";
 import {{ register }} from "node:module";
-
-const loaderCode = `
-export async function resolve(specifier, context, nextResolve) {{
-  if (specifier === "three" || specifier.startsWith("three/addons/")) {{
-    return {{ url: "data:text/javascript," + encodeURIComponent(\\`
-      class Vec3 {{
-        constructor(x=0,y=0,z=0){{this.x=x;this.y=y;this.z=z;}}
-        set(x,y,z){{this.x=x;this.y=y;this.z=z;return this;}}
-        copy(v){{this.x=v.x;this.y=v.y;this.z=v.z;return this;}}
-        clone(){{return new Vec3(this.x,this.y,this.z);}}
-        add(v){{this.x+=v.x;this.y+=v.y;this.z+=v.z;return this;}}
-        lerpVectors(){{return this;}}
-      }}
-      class Obj3D {{
-        constructor(){{this.position=new Vec3();this.rotation=new Vec3();this.up=new Vec3(0,1,0);this.children=[];}}
-        add(c){{this.children.push(c);}}
-        remove(){{}}
-        traverse(fn){{fn(this);this.children.forEach(c=>c.traverse?.(fn));}}
-        updateProjectionMatrix(){{}}
-        dispose(){{}}
-      }}
-      export const Vector3 = Vec3;
-      export const Scene = Obj3D;
-      export const Group = Obj3D;
-      export const Mesh = class extends Obj3D {{ constructor(g,m){{super();this.isMesh=true;this.geometry=g;this.material=m;}} }};
-      export const BoxGeometry = Obj3D;
-      export const BufferGeometry = class extends Obj3D {{
-        constructor(){{super();this.attributes={{position:{{count:36}}}};this.boundingBox={{min:new Vec3(-10,0,-10),max:new Vec3(10,20,10),getCenter:(v)=>v.set(0,10,0),getSize:(v)=>v.set(20,20,20)}};}}
-        setAttribute(k,v){{this.attributes[k]=v;}}
-        computeVertexNormals(){{}}
-        computeBoundingBox(){{}}
-        rotateX(){{}}
-        translate(){{}}
-      }};
-      export const BufferAttribute = class {{ constructor(arr,itemSize){{this.array=arr;this.itemSize=itemSize;this.count=arr.length/itemSize;}} }};
-      export const MeshStandardMaterial = class {{ constructor(o){{Object.assign(this,o);}} dispose(){{}} }};
-      export const GridHelper = class extends Obj3D {{ constructor(){{super();this.material={{}};}} }};
-      export const ArrowHelper = Obj3D;
-      export const Box3 = class {{ constructor(min,max){{this.min=min;this.max=max;}} }};
-      export const Box3Helper = Obj3D;
-      export const HemisphereLight = Obj3D;
-      export const DirectionalLight = Obj3D;
-      export const PerspectiveCamera = Obj3D;
-      export const OrthographicCamera = class extends Obj3D {{ constructor(){{super();this.isOrthographicCamera=true;this.zoom=1;}} }};
-      export const Plane = class {{ constructor(){{this.constant=1000;}} }};
-      export const PMREMGenerator = class {{ fromScene(){{return {{texture:{{}}}};}} dispose(){{}} }};
-      export const WebGLRenderer = class {{
-        constructor(){{this.domElement={{}};}}
-        setPixelRatio(){{}}
-        setSize(){{}}
-        setAnimationLoop(){{}}
-        render(){{}}
-      }};
-      export const ACESFilmicToneMapping = 1;
-      export const DoubleSide = 2;
-      export const FrontSide = 0;
-      export const MathUtils = {{ degToRad: (d)=>d*Math.PI/180, lerp: (a,b,t)=>a+(b-a)*t }};
-      export const OrbitControls = class {{ constructor(){{this.target=new Vec3();}} update(){{}} }};
-      export const STLLoader = class {{
-        load(url, onLoad){{ onLoad(new BufferGeometry()); }}
-        parse(){{ return new BufferGeometry(); }}
-      }};
-      export const RoomEnvironment = Obj3D;
-    \\`), shortCircuit: true }};
-  }}
-  return nextResolve(specifier, context);
-}}
-`;
-register("data:text/javascript," + encodeURIComponent(loaderCode));
+register("data:text/javascript," + encodeURIComponent({json.dumps(cdn_loader_js)}));
 
 const elements = new Map();
 const makeEl = (id = "") => ({{

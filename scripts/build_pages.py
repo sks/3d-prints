@@ -58,10 +58,10 @@ def _detect_repo_url(repo_root: Path, explicit_url: str | None) -> str | None:
 
 
 def _file_git_or_mtime_meta(scad_path: Path, repo_root: Path) -> dict:
-    """Return last_updated ISO timestamp and optional git commit metadata for sorting latest models first."""
+    """Return last_updated ISO timestamp, author/co-author attribution, and git commit metadata."""
     try:
         res = subprocess.run(
-            ["git", "-C", str(repo_root), "log", "-1", "--format=%ct|%cI|%h|%s", "--", str(scad_path)],
+            ["git", "-C", str(repo_root), "log", "-1", "--format=%ct|%cI|%h|%an|%s%n%b", "--", str(scad_path)],
             capture_output=True,
             text=True,
             timeout=5,
@@ -69,12 +69,27 @@ def _file_git_or_mtime_meta(scad_path: Path, repo_root: Path) -> dict:
         )
         out = res.stdout.strip()
         if res.returncode == 0 and out and "|" in out:
-            ts_str, iso_str, short_sha, subject = out.split("|", 3)
+            first_line, *body_lines = out.splitlines()
+            ts_str, iso_str, short_sha, author_name, subject = first_line.split("|", 4)
+            author_clean = author_name.strip() or "sabith"
+            co_authors: list[str] = []
+            for bl in body_lines:
+                m_co = re.match(r"^\s*Co-authored-by:\s*([^<\n]+)", bl, re.IGNORECASE)
+                if m_co:
+                    co_name = m_co.group(1).strip()
+                    if co_name and co_name.lower() != author_clean.lower() and co_name not in co_authors:
+                        co_authors.append(co_name)
+            creators = [author_clean, *co_authors]
+            created_by = " + ".join(creators)
             return {
                 "timestamp": float(ts_str),
                 "updated_iso": iso_str,
                 "commit_sha": short_sha,
                 "commit_subject": subject,
+                "author_name": author_clean,
+                "co_authors": co_authors,
+                "creators": creators,
+                "created_by": created_by,
             }
     except Exception:
         pass
@@ -86,7 +101,175 @@ def _file_git_or_mtime_meta(scad_path: Path, repo_root: Path) -> dict:
         "updated_iso": iso_str,
         "commit_sha": None,
         "commit_subject": None,
+        "author_name": "sabith",
+        "co_authors": ["Copilot"],
+        "creators": ["sabith", "Copilot"],
+        "created_by": "sabith + Copilot",
     }
+
+
+def _extract_model_mechanisms_and_utilities(
+    model_id: str,
+    title: str,
+    description: str,
+    source_path: str,
+    scad_code: str,
+) -> tuple[list[str], list[str]]:
+    """Derive mechanical feature tags and household/gaming utility tags for a model."""
+    code = scad_code or ""
+    blob = f"{model_id} {title} {description} {source_path}".lower()
+
+    mechanisms: list[str] = []
+    if any(
+        k in code
+        for k in (
+            "st_rotary_axle_post",
+            "st_ratchet_wheel_2d",
+            "st_internal_ratchet_2d",
+            "st_click_pawl_2d",
+            "st_rotary_ratchet_socket",
+            "turn_angle",
+        )
+    ) or any(k in blob for k in ("rotary", "ratchet", "dial", "wheel", "carousel", "gyro", "planetary")):
+        mechanisms.append("rotary")
+
+    if any(
+        k in code
+        for k in (
+            "st_dovetail_rail_pair",
+            "st_dovetail_shutter_plate",
+            "shutter_y",
+            "slider_y",
+        )
+    ) or any(k in blob for k in ("slider", "dovetail", "fader", "throttle", "shutter", "caliper")):
+        mechanisms.append("slider")
+
+    if "st_mag_pocket_" in code or "magnet" in blob or "magsafe" in blob:
+        mechanisms.append("magnetic")
+
+    if any(
+        k in code
+        for k in (
+            "st_s_spring_2d",
+            "st_pass_through_cable_jaw_2d",
+            "tape_core_d",
+        )
+    ) or any(k in blob for k in ("compliant", "c-clip", "s-spring", "cord jaw", "cable jaw", "clip")):
+        mechanisms.append("compliant")
+
+    if "er_led_strip_channel" in code or "ER_DIFFUSER_WHITE" in code or "wled" in blob or "diffuser" in blob:
+        mechanisms.append("wled")
+
+    if "er_cherry_mx_socket" in code or "key_pitch" in code or "cherry mx" in blob or "macro" in blob:
+        mechanisms.append("cherry_mx")
+
+    if "st_breakaway_sprue" in code or 'part = "assembly"' in code:
+        mechanisms.append("sprue")
+
+    utilities: list[str] = []
+    if any(
+        k in blob
+        for k in (
+            "ps5",
+            "dualsense",
+            "pulse 3d",
+            "blu-ray",
+            "game room",
+            "game disc",
+            "controller",
+            "headset",
+            "headphone",
+            "stream",
+            "wanted level",
+        )
+    ):
+        utilities.append("ps5_gaming")
+
+    if any(
+        k in blob
+        for k in (
+            "fidget",
+            "asmr",
+            "clicker",
+            "clicky",
+            "gyro",
+            "spinner",
+            "throttle",
+            "tobikage",
+            "retro_90s",
+        )
+    ) or ("rotary" in mechanisms or "slider" in mechanisms):
+        utilities.append("asmr_fidget")
+
+    if any(
+        k in blob
+        for k in (
+            "cable",
+            "cord",
+            "magsafe",
+            "phone",
+            "tablet",
+            "padd",
+            "usb",
+            "sd",
+            "ssd",
+            "raspberry pi",
+            "mac mini",
+            "webcam",
+            "monitor",
+        )
+    ):
+        utilities.append("desk_cable")
+
+    if "er_keyhole_thru" in code or "wled" in mechanisms or any(
+        k in blob for k in ("wall", "sconce", "plaque", "beacon", "tile", "sire", "lamp", "ambigram", "kinetic")
+    ):
+        utilities.append("wall_wled")
+
+    if any(
+        k in blob
+        for k in (
+            "hex bit",
+            "screwdriver",
+            "caliper",
+            "battery",
+            "scraper",
+            "tape",
+            "solder",
+            "nozzle",
+            "screw",
+            "tray",
+            "parts",
+            "pry bar",
+        )
+    ):
+        utilities.append("tools_hardware")
+
+    if any(
+        k in blob
+        for k in (
+            "coaster",
+            "planter",
+            "bottle opener",
+            "card",
+            "wallet",
+            "airtag",
+            "eyeglass",
+            "pen",
+            "pill",
+            "soap",
+            "coin",
+            "key",
+            "keepsake",
+            "snitch",
+        )
+    ):
+        utilities.append("home_everyday")
+
+    if not utilities:
+        utilities.append("home_everyday")
+
+    return (mechanisms, utilities)
 
 
 def _suggested_material(model_name: str, variant_name: str) -> str:
@@ -272,6 +455,41 @@ def _copy_artifact(src_root: Path, rel_path: str | None, dest_assets_root: Path)
     return f"assets/{Path(rel_path).as_posix()}"
 
 
+FEATURED_SINGLETON_DIRS = {"ambigram", "golden_snitch", "kinetic_sign"}
+
+
+def _classify_model_collection(model: dict, repo_root: Path | None = None) -> tuple[str, str]:
+    sp_raw = str(model.get("source_path") or "")
+    sp = sp_raw.lower()
+    if "retro_90s_2000s_fidgets/" in sp:
+        return ("retro", "90s & 2000s Retro Video Game, Cartoon & Ninja Senshi Tobikage Fidgets")
+    if "gta6_equipment/" in sp:
+        return ("gta6", "GTA 6 Equipment, Heist Collectibles & PS5 / Game Room Utility Gadgets")
+    if "engineering_room_decor/" in sp:
+        return ("decor", "Star Trek Main Engineering & Sci-Fi Room Decor (WLED, Homelab & Battlestation)")
+    if "startrek_gadgets/" in sp:
+        return ("gadgets", "Star Trek Everyday Functional 3D-Printable Gadgets")
+
+    # Auto-discover any new models/<section_dir>/<file>.scad collection folder
+    m_dir = re.match(r"^models/([^/]+)/[^/]+\.scad$", sp_raw.strip("/"), flags=re.IGNORECASE)
+    if m_dir:
+        folder = m_dir.group(1)
+        folder_low = folder.lower()
+        if folder_low not in FEATURED_SINGLETON_DIRS:
+            label = model.get("collection_label") or folder.replace("_", " ").title()
+            if repo_root is not None:
+                readme_path = repo_root / "models" / folder / "README.md"
+                if readme_path.exists():
+                    for line in readme_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                        s = line.strip()
+                        if s.startswith("# "):
+                            label = s[2:].strip()
+                            break
+            return (folder_low, label)
+
+    return ("featured", "Featured Interactive 3D Generators & Keepsake Boxes")
+
+
 def build_site_catalog(
     repo_root: Path,
     render_dir: Path,
@@ -279,6 +497,7 @@ def build_site_catalog(
     out_dir: Path,
     repo_url: str | None = None,
     site_url: str | None = None,
+    clean: bool = False,
 ) -> dict:
     manifest_path = render_dir / "reports" / "render_manifest.json"
     if not manifest_path.exists():
@@ -302,6 +521,54 @@ def build_site_catalog(
             var_name = res.get("variant", "default")
             validation_map[(src_name, var_name)] = res
 
+    # Group manifest items by model before touching out_dir so we can preserve
+    # existing rendered models when render_dir only contains a newly added section.
+    grouped: dict[str, list[dict]] = {}
+    for entry in manifest.get("items", []):
+        grouped.setdefault(entry["model"], []).append(entry)
+
+    preserved_models: list[dict] = []
+    preserved_assets_tmp: Path | None = None
+    existing_catalog_path = out_dir / "data" / "catalog.json"
+    existing_assets_dir = out_dir / "assets"
+    if not clean and existing_catalog_path.exists() and existing_assets_dir.exists():
+        try:
+            import tempfile
+
+            existing_cat = json.loads(existing_catalog_path.read_text(encoding="utf-8"))
+            candidates = [
+                em
+                for em in existing_cat.get("models", [])
+                if em.get("id")
+                and em["id"] not in grouped
+                and em.get("source_path")
+                and (repo_root / em["source_path"]).exists()
+            ]
+            if candidates:
+                preserved_assets_tmp = Path(tempfile.mkdtemp(prefix="site_preserve_"))
+                for em in candidates:
+                    mid = em["id"]
+                    for sub in ("stl", "3mf", "png", "scad"):
+                        src_sub = existing_assets_dir / sub / mid
+                        if src_sub.exists():
+                            dst_sub = preserved_assets_tmp / sub / mid
+                            dst_sub.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copytree(src_sub, dst_sub, dirs_exist_ok=True)
+                    scad_p = (repo_root / em["source_path"]).resolve()
+                    if scad_p.exists():
+                        em["title"], em["description"] = parse_scad_header(scad_p)
+                        em["customizer_params"] = discover_customizer_params(scad_p)
+                        em["scad_code"] = scad_p.read_text(encoding="utf-8", errors="replace")
+                    cid, clabel = _classify_model_collection(em, repo_root=repo_root)
+                    em["collection_id"] = cid
+                    em["collection_label"] = clabel
+                    preserved_models.append(em)
+        except Exception:
+            if preserved_assets_tmp and preserved_assets_tmp.exists():
+                shutil.rmtree(preserved_assets_tmp, ignore_errors=True)
+            preserved_assets_tmp = None
+            preserved_models = []
+
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -310,16 +577,15 @@ def build_site_catalog(
     assets_dir.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    if preserved_assets_tmp and preserved_assets_tmp.exists():
+        shutil.copytree(preserved_assets_tmp, assets_dir, dirs_exist_ok=True)
+        shutil.rmtree(preserved_assets_tmp, ignore_errors=True)
+
     # Copy static frontend template files and subdirectories (e.g. site/js/)
     shutil.copytree(site_template_dir, out_dir, dirs_exist_ok=True)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    # Group manifest items by model
-    grouped: dict[str, list[dict]] = {}
-    for entry in manifest.get("items", []):
-        grouped.setdefault(entry["model"], []).append(entry)
-
-    models_catalog: list[dict] = []
+    models_catalog: list[dict] = list(preserved_models)
     resolved_repo_url = _detect_repo_url(repo_root, repo_url)
 
     for model_id, items in grouped.items():
@@ -344,7 +610,16 @@ def build_site_catalog(
         git_meta = (
             _file_git_or_mtime_meta(scad_path, repo_root)
             if scad_path.exists()
-            else {"timestamp": 0.0, "updated_iso": None, "commit_sha": None, "commit_subject": None}
+            else {
+                "timestamp": 0.0,
+                "updated_iso": None,
+                "commit_sha": None,
+                "commit_subject": None,
+                "author_name": "sabith",
+                "co_authors": ["Copilot"],
+                "creators": ["sabith", "Copilot"],
+                "created_by": "sabith + Copilot",
+            }
         )
 
         # Copy .scad file into assets/scad/<model>/<filename>.scad for direct download
@@ -565,28 +840,45 @@ def build_site_catalog(
         )
         model_hero = next((v["hero_png"] for v in variants_out if v["hero_png"]), None)
 
-        models_catalog.append(
-            {
-                "id": model_id,
-                "title": title,
-                "description": description,
-                "source_file": first["source"],
-                "source_path": rel_scad_str,
-                "page_url": f"models/{model_id}.html",
-                "scad_url": scad_download_url,
-                "scad_code": scad_code,
-                "hero_png": model_hero,
-                "updated_timestamp": git_meta["timestamp"],
-                "updated_iso": git_meta["updated_iso"],
-                "commit_sha": git_meta["commit_sha"],
-                "commit_subject": git_meta["commit_subject"],
-                "dfm_ready": all_dfm_ok,
-                "printable_count": len(printable_variants),
-                "has_assembly": any(v["is_assembly"] for v in variants_out),
-                "customizer_params": params,
-                "variants": variants_out,
-            }
+        mechanisms, utilities = _extract_model_mechanisms_and_utilities(
+            model_id=model_id,
+            title=title,
+            description=description,
+            source_path=rel_scad_str,
+            scad_code=scad_code,
         )
+
+        model_entry = {
+            "id": model_id,
+            "title": title,
+            "description": description,
+            "source_file": first["source"],
+            "source_path": rel_scad_str,
+            "page_url": f"models/{model_id}.html",
+            "scad_url": scad_download_url,
+            "scad_code": scad_code,
+            "hero_png": model_hero,
+            "updated_timestamp": git_meta["timestamp"],
+            "updated_iso": git_meta["updated_iso"],
+            "commit_sha": git_meta["commit_sha"],
+            "commit_subject": git_meta["commit_subject"],
+            "author_name": git_meta.get("author_name") or "sabith",
+            "co_authors": git_meta.get("co_authors") or [],
+            "creators": git_meta.get("creators") or ["sabith", "Copilot"],
+            "created_by": git_meta.get("created_by") or "sabith + Copilot",
+            "mechanisms": mechanisms,
+            "utilities": utilities,
+            "color_count": max(1, len(model_colors)),
+            "dfm_ready": all_dfm_ok,
+            "printable_count": len(printable_variants),
+            "has_assembly": any(v["is_assembly"] for v in variants_out),
+            "customizer_params": params,
+            "variants": variants_out,
+        }
+        cid, clabel = _classify_model_collection(model_entry, repo_root=repo_root)
+        model_entry["collection_id"] = cid
+        model_entry["collection_label"] = clabel
+        models_catalog.append(model_entry)
 
     # Sort models newest-first so latest .scad designs lead the showcase
     models_catalog.sort(key=lambda m: (-m["updated_timestamp"], m["id"]))
@@ -615,17 +907,253 @@ def _esc(val: object) -> str:
     return html.escape(str(val or ""), quote=True)
 
 
-def _classify_model_collection(model: dict) -> tuple[str, str]:
-    sp = (model.get("source_path") or "").lower()
-    if "retro_90s_2000s_fidgets/" in sp:
-        return ("retro", "90s & 2000s Retro Video Game, Cartoon & Ninja Senshi Tobikage Fidgets")
-    if "gta6_equipment/" in sp:
-        return ("gta6", "GTA 6 Equipment, Heist Collectibles & PS5 / Game Room Utility Gadgets")
-    if "engineering_room_decor/" in sp:
-        return ("decor", "Star Trek Main Engineering & Sci-Fi Room Decor (WLED, Homelab & Battlestation)")
-    if "startrek_gadgets/" in sp:
-        return ("gadgets", "Star Trek Everyday Functional 3D-Printable Gadgets")
-    return ("featured", "Featured Interactive 3D Generators & Keepsake Boxes")
+_HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _format_inline_markdown(raw_text: str) -> str:
+    if not raw_text:
+        return ""
+    code_spans: list[str] = []
+
+    def _replace_code(m: re.Match[str]) -> str:
+        idx = len(code_spans)
+        content = m.group(1)
+        trimmed = content.strip()
+        if _HEX_COLOR_RE.match(trimmed):
+            safe_hex = _esc(trimmed.upper())
+            code_spans.append(
+                f'<span class="md-color-chip"><span class="md-color-dot" style="background:{safe_hex}"></span><code>{safe_hex}</code></span>'
+            )
+        else:
+            code_spans.append(f'<code class="md-inline-code">{_esc(content)}</code>')
+        return f"\x00CODE_{idx}\x00"
+
+    with_placeholders = re.sub(r"`([^`]+)`", _replace_code, str(raw_text))
+    escaped = _esc(with_placeholders)
+    escaped = re.sub(
+        r"\[([^\]]+)\]\((https?://[^\s)]+|\.[^\s)]+|/[^\s)]+)\)",
+        r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>',
+        escaped,
+    )
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(^|[^*])\*([^*\n]+)\*", r"\1<em>\2</em>", escaped)
+    return re.sub(r"\x00CODE_(\d+)\x00", lambda m: code_spans[int(m.group(1))], escaped)
+
+
+def _split_md_table_cells(row_line: str) -> list[str]:
+    s = row_line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [c.strip() for c in s.split("|")]
+
+
+def _is_md_table_separator(line: str) -> bool:
+    s = line.strip()
+    if not s.startswith("|") or "-" not in s:
+        return False
+    cells = _split_md_table_cells(s)
+    return bool(cells) and all(bool(re.match(r"^:?-{2,}:?$", c)) for c in cells)
+
+
+def _parse_md_table_alignments(sep_line: str) -> list[str]:
+    alignments: list[str] = []
+    for c in _split_md_table_cells(sep_line):
+        if c.startswith(":") and c.endswith(":"):
+            alignments.append("center")
+        elif c.endswith(":"):
+            alignments.append("right")
+        else:
+            alignments.append("left")
+    return alignments
+
+
+def _render_markdown_to_html(markdown_text: str) -> str:
+    src = str(markdown_text or "").replace("\r\n", "\n").strip()
+    if not src:
+        return '<p class="md-p">No 3MF guide available for this target.</p>'
+
+    lines = src.split("\n")
+    out: list[str] = []
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        raw_line = lines[i]
+        trimmed = raw_line.strip()
+
+        if not trimmed:
+            i += 1
+            continue
+
+        if trimmed.startswith("```"):
+            lang = trimmed[3:].strip()
+            code_lines: list[str] = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            lang_attr = f' data-lang="{_esc(lang)}"' if lang else ""
+            out.append(
+                f'<pre class="md-code-block"{lang_attr}><code>{_esc(chr(10).join(code_lines))}</code></pre>'
+            )
+            continue
+
+        if re.match(r"^(-{3,}|\*{3,})$", trimmed):
+            out.append('<hr class="md-hr" />')
+            i += 1
+            continue
+
+        heading_m = re.match(r"^(#{1,4})\s+(.+)$", trimmed)
+        if heading_m:
+            level = len(heading_m.group(1))
+            tag = f"h{min(5, level + 1)}"
+            out.append(
+                f'<{tag} class="md-h{level}">{_format_inline_markdown(heading_m.group(2))}</{tag}>'
+            )
+            i += 1
+            continue
+
+        if trimmed.startswith(">"):
+            quote_lines: list[str] = []
+            while i < n and lines[i].strip().startswith(">"):
+                quote_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
+                i += 1
+            out.append(
+                f'<blockquote class="md-blockquote">{"<br />".join(_format_inline_markdown(q) for q in quote_lines)}</blockquote>'
+            )
+            continue
+
+        if trimmed.startswith("|") and i + 1 < n and _is_md_table_separator(lines[i + 1]):
+            headers = _split_md_table_cells(trimmed)
+            alignments = _parse_md_table_alignments(lines[i + 1])
+            i += 2
+            body_rows: list[list[str]] = []
+            while i < n and lines[i].strip().startswith("|"):
+                body_rows.append(_split_md_table_cells(lines[i].strip()))
+                i += 1
+
+            th_html = "".join(
+                f'<th style="text-align:{alignments[c_idx] if c_idx < len(alignments) else "left"}">{_format_inline_markdown(h)}</th>'
+                for c_idx, h in enumerate(headers)
+            )
+            trs_html = "".join(
+                "<tr>"
+                + "".join(
+                    f'<td style="text-align:{alignments[c_idx] if c_idx < len(alignments) else "left"}">{_format_inline_markdown(row[c_idx] if c_idx < len(row) else "")}</td>'
+                    for c_idx in range(len(headers))
+                )
+                + "</tr>"
+                for row in body_rows
+            )
+            out.append(
+                f'<div class="md-table-wrap"><table class="md-table"><thead><tr>{th_html}</tr></thead><tbody>{trs_html}</tbody></table></div>'
+            )
+            continue
+
+        is_ordered = bool(re.match(r"^\d+\.\s+", trimmed))
+        is_unordered = bool(re.match(r"^[-*]\s+", trimmed))
+        if is_ordered or is_unordered:
+            list_tag = "ol" if is_ordered else "ul"
+            item_re = re.compile(r"^\d+\.\s+(.*)$" if is_ordered else r"^[-*]\s+(.*)$")
+            items: list[dict] = []
+
+            while i < n:
+                line = lines[i]
+                t = line.strip()
+                if not t:
+                    next_ne = i + 1
+                    while next_ne < n and not lines[next_ne].strip():
+                        next_ne += 1
+                    if next_ne < n and (
+                        item_re.match(lines[next_ne].strip())
+                        or bool(re.match(r"^\s{2,}", lines[next_ne]))
+                    ):
+                        i = next_ne
+                        continue
+                    break
+
+                is_indented = bool(re.match(r"^\s{2,}", line))
+                top_m = None if is_indented else item_re.match(t)
+                if top_m:
+                    items.append({"main": _format_inline_markdown(top_m.group(1)), "children": []})
+                    i += 1
+                    continue
+
+                if is_indented and items:
+                    cur_item = items[-1]
+                    sub_b = re.match(r"^[-*]\s+(.*)$", t)
+                    if sub_b:
+                        cur_item["children"].append(
+                            {"type": "li", "html": _format_inline_markdown(sub_b.group(1))}
+                        )
+                    elif t.startswith(">"):
+                        cur_item["children"].append(
+                            {
+                                "type": "quote",
+                                "html": _format_inline_markdown(re.sub(r"^>\s?", "", t)),
+                            }
+                        )
+                    else:
+                        cur_item["children"].append({"type": "p", "html": _format_inline_markdown(t)})
+                    i += 1
+                    continue
+
+                break
+
+            li_chunks: list[str] = []
+            for item in items:
+                children = item["children"]
+                if not children:
+                    li_chunks.append(f'<li>{item["main"]}</li>')
+                    continue
+                sub_parts: list[str] = []
+                open_sub_ul: list[str] = []
+
+                def _flush_sub_ul() -> None:
+                    if open_sub_ul:
+                        sub_parts.append(
+                            '<ul class="md-sublist">'
+                            + "".join(f"<li>{x}</li>" for x in open_sub_ul)
+                            + "</ul>"
+                        )
+                        open_sub_ul.clear()
+
+                for ch in children:
+                    if ch["type"] == "li":
+                        open_sub_ul.append(ch["html"])
+                    else:
+                        _flush_sub_ul()
+                        if ch["type"] == "quote":
+                            sub_parts.append(
+                                f'<blockquote class="md-blockquote md-subquote">{ch["html"]}</blockquote>'
+                            )
+                        else:
+                            sub_parts.append(f'<div class="md-item-cont">{ch["html"]}</div>')
+                _flush_sub_ul()
+                li_chunks.append(
+                    f'<li><div class="md-li-main">{item["main"]}</div>{"".join(sub_parts)}</li>'
+                )
+
+            out.append(f'<{list_tag} class="md-list">{"".join(li_chunks)}</{list_tag}>')
+            continue
+
+        para_lines: list[str] = []
+        while (
+            i < n
+            and lines[i].strip()
+            and not lines[i].strip().startswith(("#", "```", ">", "|"))
+            and not re.match(r"^(-{3,}|\*{3,})$", lines[i].strip())
+            and not re.match(r"^(\d+\.|[-*])\s+", lines[i].strip())
+        ):
+            para_lines.append(lines[i].strip())
+            i += 1
+        out.append(f'<p class="md-p">{" ".join(_format_inline_markdown(p) for p in para_lines)}</p>')
+
+    return "\n".join(out)
 
 
 def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
@@ -1567,7 +2095,19 @@ def _write_single_model_seo_page(
     <meta name="twitter:title" content="{_esc(page_title)}" />
     <meta name="twitter:description" content="{_esc(desc)}" />
     <meta name="twitter:image" content="{_esc(hero_abs)}" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css"
+    />
     <link rel="stylesheet" href="../styles.css" />
+    <script type="importmap">
+      {{
+        "imports": {{
+          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs"
+        }}
+      }}
+    </script>
     <script type="application/ld+json">
 {json.dumps(model_json_ld, indent=2)}
     </script>
@@ -1639,9 +2179,13 @@ def _write_single_model_seo_page(
             <h2>Bambu Studio .3MF Print Pack &amp; Markdown Assembly Guide</h2>
             <span class="muted-small">Included as README.md inside the All-.3MF ZIP bundle (every .3MF has strictly 1 filament color)</span>
           </div>
-          {f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download>📦 Download All .3MF + README.md (.ZIP)</a>' if primary_var.get("threemf_zip_url") else ''}
+          <div class="code-actions">
+            {f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download>📦 Download All .3MF + README.md (.ZIP)</a>' if primary_var.get("threemf_zip_url") else ''}
+            <button type="button" class="btn btn-secondary" onclick="window.print()" title="Print this assembly &amp; filament slot guide">🖨 Print Guide</button>
+          </div>
         </div>
-        <pre class="scad-pre"><code>{_esc(primary_var.get("threemf_guide_md", ""))}</code></pre>
+        <article id="staticPrintGuide" class="markdown-body print-guide-body">{_render_markdown_to_html(primary_var.get("threemf_guide_md", ""))}</article>
+        <script id="rawPrintGuideMd" type="application/json">{json.dumps(primary_var.get("threemf_guide_md", "")).replace("</", "<\\/")}</script>
       </section>
 
       <section class="card code-card">
@@ -1667,6 +2211,15 @@ def _write_single_model_seo_page(
         </div>
       </div>
     </footer>
+    <script type="module">
+      import {{ renderMarkdownToHtml }} from "../js/core/markdown.js";
+      const rawEl = document.getElementById("rawPrintGuideMd");
+      const targetEl = document.getElementById("staticPrintGuide");
+      if (rawEl && targetEl) {{
+        const md = JSON.parse(rawEl.textContent || '""');
+        if (md) targetEl.innerHTML = renderMarkdownToHtml(md);
+      }}
+    </script>
   </body>
 </html>
 """
@@ -1702,6 +2255,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_SITE_URL,
         help=f"Canonical public base URL for SEO meta tags and sitemap.xml (default: {DEFAULT_SITE_URL})",
     )
+    p.add_argument(
+        "--clean",
+        action="store_true",
+        help="Wipe existing out-dir instead of incrementally preserving previously rendered models",
+    )
     return p
 
 
@@ -1715,6 +2273,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir=args.out_dir.resolve(),
         repo_url=args.repo_url,
         site_url=args.site_url,
+        clean=args.clean,
     )
     print(
         f"Built GitHub Pages showcase -> {args.out_dir.resolve()} "
