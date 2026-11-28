@@ -71,12 +71,12 @@ Any hollow interior cavity—such as the secret keepsake chamber inside `golden_
 
 ## 3. Utility Functions & Modules Referenced in This Guide
 
-| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
-| :--- | :--- | :--- |
-| `st_mag_pocket_bottom` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Underside press-fit neodymium magnet barrel (`d = 8.28` or `6.28 mm`) topped with a 45° self-supporting conical vault roof |
-| `fdm_teardrop_2d` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 2D NopSCADlib/BOSL2 teardrop profile (`d, truncate = true`) replacing the top 90° crown with a 45° tangent gable |
-| `fdm_teardrop_bore_y` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 3D horizontal teardrop bore extruded along the Y-axis (`len, d, truncate = true`) |
-| `er_keyhole_thru` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Straight-bridged rectangular T-slot wall-mount keyhole cutter (`total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0`) |
-| `verify_keyhole_lip_mesh` | `scripts/scad_utils.py` (Python 3D mesh verification utility) | Inspects compiled `.STL` triangles to verify `>= 12.0 mm²` of keyhole retaining-lip shelf at `z = 1.3..1.75 mm` and `0.0 mm²` of eroded `Z = 0` floor |
-| `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Measures `steep_overhang_mm2` across all downward-facing triangles (`nz < -0.6428`) at `z > 0.60 mm` |
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| `st_mag_pocket_bottom` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Underside press-fit neodymium magnet barrel (`d = 8.28` or `6.28 mm`) topped with a 45° self-supporting conical vault roof | A hole on the bottom of a stand where you press in a round fridge magnet, topped with a pointy 45° wizard-hat cone roof so the printer can close the ceiling in mid-air without scaffolding. |
+| `fdm_teardrop_2d` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 2D NopSCADlib/BOSL2 teardrop profile (`d, truncate = true`) replacing the top 90° crown with a 45° tangent gable | A 2D hole stencil shaped like an upside-down water drop (with a pointy 45° tent roof on top of a circle) so sideways holes print round without the ceiling drooping. |
+| `fdm_teardrop_bore_y` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 3D horizontal teardrop bore extruded along the Y-axis (`len, d, truncate = true`) | When you dig a sideways tunnel through soft plastic, a flat round ceiling caves in—so this punches a sideways tunnel with a pointy 45° tent roof on top so hinge pins and cables slide through smoothly without supports! |
+| `er_keyhole_thru` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Straight-bridged rectangular T-slot wall-mount keyhole cutter (`total_h = 8.0, head_d = 8.8, shaft_d = 4.6, slot_len = 8.0`) | The keyhole slot on the back of a wall plaque that hooks onto a wall screw—built with straight flat walls inside so the printer can string tight straight lines across the gap like a suspension bridge. |
+| `verify_keyhole_lip_mesh` | `scripts/scad_utils.py` (Python 3D mesh verification utility) | Inspects compiled `.STL` triangles to verify `>= 12.0 mm²` of keyhole retaining-lip shelf at `z = 1.3..1.75 mm` and `0.0 mm²` of eroded `Z = 0` floor | A safety inspector that checks the 3D keyhole slot on the back of a wall plaque to make sure the plastic ledge holding the wall screw wasn't accidentally cut away. |
+| `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Measures `steep_overhang_mm2` across all downward-facing triangles (`nz < -0.6428`) at `z > 0.60 mm` | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |
 

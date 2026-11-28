@@ -97,13 +97,13 @@ A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower
 
 ## 7. Utility Functions & Constants Referenced in This Guide
 
-| Utility Function / Constant | Library File & Prefix Meaning | Purpose & Default Signature |
-| :--- | :--- | :--- |
-| `FDM_NOZZLE_D` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard brass/hardened-steel nozzle orifice diameter (`0.40 mm`) |
-| `FDM_LAYER_H` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard vertical slice thickness (`0.20 mm` per Z-layer) |
-| `FDM_MIN_WALL_LIGHT` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum light/decorative wall thickness (`1.20 mm` = 3 nozzle wall loops) |
-| `FDM_MIN_WALL_STRUCTURAL` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum load-bearing structural wall & rib thickness (`1.60 mm` = 4 nozzle wall loops) |
-| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Carves 51°-vaulted 3D cellular cores (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`) into base plates |
-| `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Computes watertightness, connected shells, `min_z`, `bed_area_mm2`, `steep_overhang_mm2`, and `min_cavity_roof_mm` from binary `.STL` triangles |
-| `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` normalization utility) | Normalizes exported `.3MF` XML so each file contains strictly 1 `<base>` filament color with zero unwanted Prime Towers |
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| `FDM_NOZZLE_D` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard brass/hardened-steel nozzle orifice diameter (`0.40 mm`) | The width of the tiny metal tip (0.40 mm, about 4 sheets of paper thick) that squeezes out melted plastic—like the tip size on a frosting piping bag. |
+| `FDM_LAYER_H` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard vertical slice thickness (`0.20 mm` per Z-layer) | How thick each horizontal pancake slice of plastic is (0.20 mm—so 5 stacked layers equal 1 millimeter tall). |
+| `FDM_MIN_WALL_LIGHT` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum light/decorative wall thickness (`1.20 mm` = 3 nozzle wall loops) | A thin-but-sturdy plastic wall made of 3 side-by-side lines of melted plastic (1.20 mm total). |
+| `FDM_MIN_WALL_STRUCTURAL` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum load-bearing structural wall & rib thickness (`1.60 mm` = 4 nozzle wall loops) | A strong load-bearing wall or honeycomb rib made of 4 side-by-side lines of melted plastic (1.60 mm total). |
+| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Carves 51°-vaulted 3D cellular cores (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`) into base plates | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 35% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
+| `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Computes watertightness, connected shells, `min_z`, `bed_area_mm2`, `steep_overhang_mm2`, and `min_cavity_roof_mm` from binary `.STL` triangles | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |
+| `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` normalization utility) | Normalizes exported `.3MF` XML so each file contains strictly 1 `<base>` filament color with zero unwanted Prime Towers | A file scrubber that cleans up hidden leftover color tags inside a .3MF file so your 3D printer knows each file is 100% one single color and doesn't waste plastic printing a purge tower. |
 

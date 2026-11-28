@@ -2881,6 +2881,32 @@ body.guides-mode-active .controls-strip {
   color: var(--text-main);
 }
 
+.fn-eli5-box {
+  padding: 0.48rem 0.65rem;
+  border-radius: 7px;
+  background: rgba(234, 179, 8, 0.12);
+  border-left: 3px solid var(--gold);
+  color: var(--text-main);
+  font-size: 0.79rem;
+  line-height: 1.48;
+}
+
+.fn-eli5-box strong {
+  color: var(--gold);
+}
+
+html[data-theme="light"] .fn-eli5-box,
+body[data-theme="light"] .fn-eli5-box {
+  background: #fefce8;
+  border-left-color: #ca8a04;
+  color: #1e293b;
+}
+
+html[data-theme="light"] .fn-eli5-box strong,
+body[data-theme="light"] .fn-eli5-box strong {
+  color: #a16207;
+}
+
 .fn-popover-footer {
   display: flex;
   justify-content: flex-end;

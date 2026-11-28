@@ -1330,6 +1330,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "Additive manufacturing process that builds parts layer-by-layer by extruding melted thermoplastic filament through a heated nozzle.",
+        "eli5": "Think of an automated hot-glue gun on robot rails that draws your object on a warm plate one thin flat pancake layer at a time from the bottom up.",
         "explanation": "In FDM 3D printing, a 1.75 mm filament spool (such as PLA or PETG) is fed into a 200-250 C hotend and deposited in 0.20 mm horizontal slices onto a heated build plate (Z = 0). Because layers bond thermally, parts are strongest along continuous X/Y perimeter loops and weakest in Z-axis tension across layer lines.",
         "formulaOrRule": "Layer thickness h = 0.20 mm; line width w = 0.40-0.42 mm (for 0.4 mm nozzle)",
         "openscadHint": "Orient primary tensile and flexural loads in the X-Y build plane.",
@@ -1342,6 +1343,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "The vertical thickness (in millimeters) of each extruded horizontal slice.",
+        "eli5": "How thick each horizontal pancake slice of plastic is (0.20 mm—so 5 stacked layers equal 1 millimeter tall).",
         "explanation": "Standard Bambu Lab profiles use a 0.20 mm layer height (with a 0.20 mm first layer) for a 0.4 mm nozzle. Keep all horizontal floors, roofs, magnet septums, and color-swap ledges as exact multiples of 0.20 mm (e.g., 0.60 mm = 3 layers, 1.20 mm = 6 layers).",
         "formulaOrRule": "0.08 mm <= h <= 0.28 mm (20%-70% of 0.4 mm nozzle diameter)",
         "openscadHint": "floor_t = 0.80; // 4 layers at 0.20 mm",
@@ -1354,6 +1356,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "The orifice diameter of the printer's brass or hardened-steel nozzle (standard: 0.40 mm).",
+        "eli5": "The width of the tiny metal tip (0.40 mm—about 4 sheets of paper thick) that squeezes out melted plastic, like the tip on a cake-frosting piping bag.",
         "explanation": "A 0.40 mm nozzle cannot reliably print features thinner than 1 extrusion line (~0.42 mm). For durable structural walls and lattice ribs, design walls as multiples of the nozzle width: 1.2 mm (3 loops) for light dividers, and 1.6-1.8 mm (4 loops) for load-bearing ribs.",
         "formulaOrRule": "t_wall >= 3 * d_nozzle (1.20 mm min; 1.60 mm structural rib)",
         "openscadHint": "FDM_MIN_WALL_MM = 1.2; rib_t = 1.6;",
@@ -1366,6 +1369,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "The universal 3D printing mesh format representing a surface as a list of 3D triangles and outward normal vectors.",
+        "eli5": "A digital 3D blueprint made entirely out of thousands of tiny connected triangles—it tells the printer the exact shape, but carries zero color information.",
         "explanation": "An .STL file stores only surface geometry (triangles in millimeters) without color, material, or unit metadata. Every valid .STL must be a watertight 2-manifold where every triangle edge is shared by exactly two triangles.",
         "formulaOrRule": "Binary STL size = 84 + 50 * N_triangles bytes",
         "openscadHint": "Export via openscad --export-format binstl",
@@ -1378,6 +1382,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "Modern ZIP-compressed XML mesh container that stores geometry, explicit millimeter units, object names, and filament color assignments.",
+        "eli5": "The modern upgraded 3D print file (like a smart ZIP folder) that remembers both the 3D triangle shape AND which filament color goes on every part.",
         "explanation": "Unlike .STL, .3MF preserves filament color palettes and named objects for Bambu Studio and OrcaSlicer. In this repository, every per-color .3MF file is normalized to strictly 1 filament color so single-color prints never spawn an unwanted AMS Prime Tower.",
         "formulaOrRule": "1 <base> material per single-color .3mf layer file",
         "openscadHint": "normalize_single_color_3mf(path, color_name, hex_color)",
@@ -1390,6 +1395,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "Software that intersects a 3D mesh with horizontal planes and plans perimeter wall loops, infill, bridges, and speeds.",
+        "eli5": "The translator app (like Bambu Studio) that slices a 3D shape into flat horizontal pancake layers and plans the exact path the nozzle will drive.",
         "explanation": "The slicer converts a 3D mesh into machine toolpaths. When you carve 3D vaulted cells (fdm_structural_core_cutter) directly into the CAD model, the slicer sees those cells as true model boundaries and wraps each cell in continuous high-strength perimeter wall loops.",
         "formulaOrRule": "Layer index k -> Z_k = k * h_layer (k = 1..N)",
         "openscadHint": "Preview layers 1..20 in Bambu Studio Slice Preview to inspect internal ribs.",
@@ -1402,6 +1408,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "Low-level numerical control instructions (G1 X.. Y.. Z.. E.. F..) that drive stepper motors, heaters, and fans.",
+        "eli5": "The step-by-step driving directions (move to X, move to Y, heat up to 215°C, squeeze out 1.4 mm of plastic) that the printer reads to build your part.",
         "explanation": "G-code tells the printer where to move the toolhead (X, Y, Z), how much filament to push through the extruder gear (E), and at what feedrate (F in mm/min).",
         "formulaOrRule": "G1 X120.0 Y115.0 Z0.20 E1.42 F3600",
         "openscadHint": "Generated automatically by Bambu Studio from your .STL or .3MF.",
@@ -1414,6 +1421,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "A closed 3D surface with zero holes, zero self-intersections, and consistent outward normals where every edge belongs to exactly 2 triangles.",
+        "eli5": "If you filled your 3D shape with water, zero drops could leak out—every triangle edge connects cleanly to a neighbor with no missing faces.",
         "explanation": "If two cubes only touch along a 0-thickness edge or if a difference() cutter is coplanar with a face, the mesh becomes non-manifold and slicers may drop layers. Always extend CSG cutters by eps = 0.02 mm past the surface being cut.",
         "formulaOrRule": "Euler characteristic V - E + F = 2 (1-shell closed genus-0 solid)",
         "openscadHint": "translate([0, 0, -0.02]) cylinder(h = h + 0.04, r = r);",
@@ -1426,6 +1434,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "The flat heated PEI print bed plane at Z = 0.00 mm that anchors the entire print during extrusion.",
+        "eli5": "The flat heated kitchen griddle (at height zero) where the very first layer of plastic has to stick down flat so your print does not tip over.",
         "explanation": "Over 80% of beginner print failures happen on Layer 1 when a part has too little contact area on Z = 0 or accidentally has a tiny protrusion at z = -0.5 mm that lifts the rest of the base into mid-air.",
         "formulaOrRule": "min_z = 0.00 mm (+/-0.05 mm); bed_area_mm2 >= 15.0 mm^2",
         "openscadHint": "Verify min_z == 0.00 mm via scripts/validate_scad.py.",
@@ -1438,6 +1447,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Continuous closed outer and inner contour paths traced by the nozzle around every surface boundary of a slice.",
+        "eli5": "The continuous outer racetrack outlines the nozzle draws around every edge and hole—these unbroken loops give a 3D print almost all of its strength.",
         "explanation": "Continuous perimeter loops carry the vast majority of tensile, compressive, and bending loads in an FDM print. Adding internal 45-degree vaulted cells multiplies the internal perimeter loop count across the core while reducing total filament mass.",
         "formulaOrRule": "3-4 perimeter loops = 1.2-1.6 mm continuous plastic shell",
         "openscadHint": "fdm_structural_core_cutter(..., rib_t = 1.6)",
@@ -1450,6 +1460,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "The internal grid/gyroid pattern generated by a slicer inside thick solid regions, contrasted with CAD-modeled vaulted structural cores.",
+        "eli5": "The criss-cross grid printed inside solid blocks so you do not waste a whole spool of plastic—though carving real 3D honeycomb rooms into the model is even stronger!",
         "explanation": "Generic 15% rectilinear slicer infill crosses over itself at single-layer unbonded nodes and hides inside the solid mesh. Model-level structural cores (fdm_structural_core_cutter) create true 3D vaulted cells that the slicer wraps in continuous multi-loop perimeter walls.",
         "formulaOrRule": "Specific stiffness E/rho of continuous-wall honeycomb > 2x sparse rectilinear infill",
         "openscadHint": "core_pattern = \"honeycomb\"; // [\"honeycomb\", \"isogrid\", \"ortho_rib\", \"diamond_truss\", \"radial_web\", \"solid\"]",
@@ -1462,6 +1473,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Replacing low-stress interior mass with a geometry-matched cellular lattice while keeping outer skins and perimeter frames solid.",
+        "eli5": "Like hollowing out a heavy plastic brick into a bee honeycomb or cardboard sandwich box: it uses up to 35% less plastic, resists warping, and stays super stiff.",
         "explanation": "By keeping a solid outer rim (rim_w >= 3.0 mm) and a solid top skin deck (t_roof >= 1.2-1.6 mm) while carving 51-degree pyramidal-roofed cells from the lower core, parts save 10-35% filament, resist warping on the PEI plate, and maintain >88% flexural rigidity.",
         "formulaOrRule": "I_hollow / I_solid = 1 - (h_c / H)^3 >= 0.88",
         "openscadHint": "fdm_structural_core_cutter(mode = core_pattern, w = W, l = L, h = h_core, ...)",
@@ -1474,6 +1486,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Staggered hexagonal cellular lattice ($fn = 6) with 6-sided 51-degree pyramidal vault roofs for isotropic in-plane stiffness (Ex = Ey).",
+        "eli5": "A 6-sided bee-honeycomb grid carved into the base—equally strong in every flat direction, ideal for desk trays, coasters, and wall tiles.",
         "explanation": "Hexagonal cells partition a 2D plane into equal areas with the minimum total wall perimeter, giving uniform compressive and shear strength in all horizontal directions. Ideal for wide trays, desk organizers, coasters, soap dishes, and planters.",
         "formulaOrRule": "Hex row pitch dx = 2 * r_in + rib_t; dy = (2 * r_in + rib_t) * sqrt(3)/2",
         "openscadHint": "core_pattern = \"honeycomb\";",
@@ -1486,6 +1499,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Alternating equilateral triangular cells ($fn = 3, +90/-90 deg) forming continuous 0 / +60 / -60 deg aerospace truss ribs.",
+        "eli5": "A grid of 3-sided triangles used inside NASA rockets—because triangles cannot squish without stretching their sides, it refuses to twist or bend under heavy brackets.",
         "explanation": "Originally developed by NASA (CR-124075) for rocket stages, a triangular isogrid is stretch-dominated: external bending and torsional loads resolve directly into axial tension and compression along the ribs.",
         "formulaOrRule": "Stretch-dominated scaling: E_eff / E_s ~ (1/3) * (rho / rho_s)",
         "openscadHint": "core_pattern = \"isogrid\";",
@@ -1498,6 +1512,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Axis-aligned rectangular pockets ($fn = 4 rotated 45 deg) forming continuous 0 / 90 deg longitudinal and transverse I-beam webs.",
+        "eli5": "A crisscross grid of straight 90° box-beams running lengthwise and crosswise—like floor joists in a house—ideal for long sliding tracks and rulers.",
         "explanation": "When a part has a clear primary bending or sliding axis — such as a linear fader console, Vernier caliper, door status slider, or upright ambigram display stand — orthogonal box-girder webs align 100% of longitudinal rib mass with the principal bending moment Ixx.",
         "formulaOrRule": "Grid spacing step = 2 * r_in + rib_t along X and Y",
         "openscadHint": "core_pattern = \"ortho_rib\";",
@@ -1510,6 +1525,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Checkerboard 45-degree rhombic pockets ($fn = 4 unrotated) forming continuous +/-45 deg diagonal X-bracing shear webs.",
+        "eli5": "A 45° diagonal X-brace lattice—like the crisscrossed steel beams on a bridge—that stops angled phone stands and button pads from twisting.",
         "explanation": "Cantilevered stands, angled phone/tablet docks, and Cherry MX macro keypads experience combined torsion and diagonal shear (tau_xy). A 45-degree diamond truss aligns its continuous diagonal webs directly with principal shear trajectories.",
         "formulaOrRule": "Checkerboard condition: (ix + iy) % 2 == 0 on diagonal pitch",
         "openscadHint": "core_pattern = \"diamond_truss\";",
@@ -1522,6 +1538,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Concentric circular rings and radial spokes around a solid central hub (keepout_r) for axisymmetric rotary bases and domes.",
+        "eli5": "A spiderweb of concentric rings and wheel spokes radiating out from a solid center hub—built for round coasters, spinning carousels, and domes.",
         "explanation": "Circular carousels, round coasters, domes, and rotating pedestals carry radial (sigma_r) and hoop (sigma_theta) stresses around a central pivot post. Polar radial spokes transfer load directly from the outer rim to the solid central bearing boss.",
         "formulaOrRule": "n_spokes = max(6, min(16, round(2*pi*r_ring / pitch)))",
         "openscadHint": "core_pattern = \"radial_web\"; keepout_r = 14.0;",
@@ -1534,6 +1551,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "structure",
         "categoryLabel": "Strength & Lightweighting",
         "shortDef": "Structural principle that bending stiffness scales with the cube of distance from the neutral bending axis (z^3).",
+        "eli5": "Like a cardboard shipping box or skateboard deck: the flat top and bottom skins plus vertical ribs do 90% of the work stopping it from bending, so the middle can be hollow!",
         "explanation": "In a plate of thickness H, the material near the middle (neutral axis) contributes almost nothing to bending resistance, while the top and bottom skins carry maximum tensile and compressive stress.",
         "formulaOrRule": "I = b * (H^3 - h_c^3) / 12",
         "openscadHint": "Preserve >= 1.2-1.6 mm solid top roof above h_core.",
@@ -1546,6 +1564,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "dfm",
         "categoryLabel": "Overhangs & Tolerances",
         "shortDef": "The angle of a downward-facing surface relative to vertical (or horizontal) that determines whether each layer is supported by the layer below.",
+        "eli5": "Like building a staircase out of LEGO bricks without glue: each new brick can step outward halfway (45°) over the brick below it, but if you step out into empty air, it falls down!",
         "explanation": "At a 45-degree slope and 0.20 mm layer height, each new perimeter line steps outward by 0.20 mm — overlapping 50% of the 0.40 mm line below it. Beyond ~50-55 deg from vertical, the nozzle extrudes over empty air and curls.",
         "formulaOrRule": "Horizontal stepover s = h_layer * tan(theta_from_vertical) <= 0.5 * w_line",
         "openscadHint": "Use 45-51 deg chamfers and pyramidal roofs instead of 90 deg ledges.",
@@ -1558,6 +1577,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "dfm",
         "categoryLabel": "Overhangs & Tolerances",
         "shortDef": "Pulling a straight extrusion strand under tension between two solid pillars across a short horizontal gap (<= 10-15 mm) without supports.",
+        "eli5": "A 3D printer can pull a tight straight string of plastic between two pillars like a clothesline, but if you try to curve that string in mid-air, it droops.",
         "explanation": "An FDM nozzle can pull a straight line across a narrow gap like a suspension cable, but it cannot print a curved circular overhang in mid-air without pulling the strand inward into a bowstring.",
         "formulaOrRule": "Straight bridge span L_bridge <= 12 mm -> 0 supports required",
         "openscadHint": "er_keyhole_thru() uses a rectangular T-slot bridge + 45 deg gable.",
@@ -1570,6 +1590,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "dfm",
         "categoryLabel": "Overhangs & Tolerances",
         "shortDef": "A vertical polygonal prism topped by a 50.9-degree cone/pyramid converging to a point apex (r2 = 0.0) so steep_overhang_mm2 == 0.0 mm^2.",
+        "eli5": "Instead of a flat ceiling inside a hollow cave (which sags in mid-air), we put a pointy 51° pyramid roof on top of every cell so each layer leans safely on the layer below.",
         "explanation": "If you subtract a flat-ceilinged pocket from the underside of a base, you create a horizontal ceiling (nz = -1.0) that sags. Topping every cell with a pyramid where h_cone = 1.23 * r_in closes the void at 50.9 deg from horizontal with zero flat overhang area.",
         "formulaOrRule": "h_cone = 1.23 * r_in -> slope = atan(1.23) = 50.9 deg (nz = -0.631 > -0.6428)",
         "openscadHint": "_fdm_vaulted_cell_3d(r_cell, fn_cell, h_total)",
@@ -1582,6 +1603,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "dfm",
         "categoryLabel": "Overhangs & Tolerances",
         "shortDef": "The deliberate dimensional gap between mating printed or hardware parts to account for extrusion track width, thermal shrinkage, and polygon facets.",
+        "eli5": "Two 3D-printed parts cannot be the exact same size or they will jam—we leave a tiny breathing-room gap (0.12 mm for a tight press, 0.25 mm for a spinning wheel).",
         "explanation": "A 10.0 mm shaft will never slide into a 10.0 mm printed bore. Standard calibrated radial/diametral offsets for a 0.4 mm nozzle on Bambu Lab printers: Press fit (magnets) = +0.20 to +0.28 mm diametral; Sliding dovetail = 0.22-0.30 mm per side; Rotary running axle = 0.25-0.35 mm radial.",
         "formulaOrRule": "d_bore = d_nominal + 2 * c_radial",
         "openscadHint": "FDM_CLEARANCE_SLIDING_MM = 0.25; FDM_CLEARANCE_LOOSE_MM = 0.40;",
@@ -1594,6 +1616,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "dfm",
         "categoryLabel": "Overhangs & Tolerances",
         "shortDef": "The slight outward flare (0.10-0.25 mm) on Layer 1 caused by the nozzle squishing molten plastic onto the heated PEI bed.",
+        "eli5": "The first layer of hot plastic gets squished extra hard onto the bed so it sticks, making the bottom edge flare out slightly—so we shave a tiny 45° bevel to cancel it out.",
         "explanation": "If a precision bore, gear tooth, or Cherry MX keycap cross-stem starts directly at Z = 0 without a chamfer, the first-layer squish narrows the opening and makes the part bind. Adding a 0.40 x 0.45 mm 45-degree entry chamfer at Z = 0 eliminates elephant's foot binding.",
         "formulaOrRule": "Chamfer z = 0..0.45 mm outward by +0.40 mm on precision Z = 0 bores",
         "openscadHint": "er_cherry_mx_keycap() includes a +-shaped Z=0 elephant's-foot chamfer.",
@@ -1606,6 +1629,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "An underside press-fit recess (8.28 x 3.2 mm or 6.28 x 2.2 mm) with a 45-degree conical roof and at least 3 solid layers (0.60 mm) of plastic above the cone apex.",
+        "eli5": "Making sure there are at least 3 solid layers of plastic (0.60 mm) between the pointy top of a bottom magnet hole and the bottom of a top screw tray so you never poke a hole through the floor.",
         "explanation": "When an underside magnet pocket is placed beneath a top bowl or cable slot, the 45-degree conical roof adds height above the magnet cylinder. You must verify in 3D that thecone peak leaves >= 0.60 mm of solid floor septum below any top cavity so the pocket never punches a pinhole through the floor.",
         "formulaOrRule": "z_top_cavity_floor - z_magnet_cone_apex >= 0.60 mm (3 layers @ 0.20 mm)",
         "openscadHint": "st_mag_pocket_bottom(x, y, d = 8.28, h = 3.2);",
@@ -1618,6 +1642,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "A wall-mount screw slot with a 9.2 mm entry hole, 4.5 mm vertical shaft slot, and a straight-bridged rectangular T-slot undercut + 45-degree gabled roof.",
+        "eli5": "The screw slot on the back of a wall plaque—built with straight parallel walls inside so the printer can string flat straight lines across the gap without drooping.",
         "explanation": "Wall plaques need a rear retaining lip (z = 0..1.4 mm) to hold a #8 pan-head wall screw. Keep all structural honeycomb/isogrid cells, WLED channels, and Command-strip recesses at least 1.5 mm clear of the keyhole so >= 12 mm^2 of retaining lip remains intact.",
         "formulaOrRule": "Retaining lip shelf area at z = 1.3..1.75 mm >= 12.0 mm^2; eroded_lip_area == 0",
         "openscadHint": "er_keyhole_thru(x, y, total_h = 5.0, head_d = 9.2, shaft_d = 4.5);",
@@ -1630,6 +1655,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "A 14.05 x 14.05 mm square plate cutout on a 19.05 mm pitch with 360-degree vertical post walls down to Z = 0, paired with a d = 5.5 mm cross-stem boss.",
+        "eli5": "The exact square pocket and 5.5 mm cross-post needed to snap a real clicky mechanical keyboard switch and custom 3D-printed keycap onto a gadget.",
         "explanation": "Mechanical keyboard switches snap into a 1.5 mm top latch plate with a 45-degree under-plate clip undercut. Every switch in a multi-key grid must be supported by solid vertical walls down to Z = 0.",
         "formulaOrRule": "Socket = 14.05 x 14.05 mm; Stem boss OD = 5.50 mm; Cross mortise = 4.22 x 1.36 mm",
         "openscadHint": "er_cherry_mx_socket(x, y, z_top); er_cherry_mx_keycap(...);",
@@ -1642,6 +1668,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "A 3D-printed mechanism that achieves snap retention or tactile ratchet clicking through elastic bending of slender PLA/PETG beams rather than metal springs.",
+        "eli5": "Using flexible plastic strips that bend like a diving board or clothespin instead of metal springs or screws to make parts snap and click.",
         "explanation": "Solid plastic posts and radial stubs have almost zero elasticity and jam or shear off. By slotting an axle post into a split-fork (slot_w = 0.36 * post_r) and routing ratchet click pawls tangentially as a J-loop cantilever arm with an open air gap behind the beam, PLA bends smoothly inside its elastic strain limit.",
         "formulaOrRule": "Cantilever deflection delta = (F * L^3) / (3 * E * I); keep beam t = 1.25-1.35 mm",
         "openscadHint": "st_rotary_axle_post(...); st_click_pawl_2d(...); st_rotary_ratchet_socket(...);",
@@ -1654,6 +1681,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "A 1.0 x 0.8 mm rectangular runner on Z = 0 that joins multi-part assemblies into a single shell for slicing and snips off cleanly after printing.",
+        "eli5": "Like the thin plastic strip holding model airplane pieces together in the box: it keeps a wheel and its base connected during printing, and you snip it off afterward so the wheel can spin.",
         "explanation": "To pass single-plate validation (shells == 1) while allowing a rotor wheel and a stationary base to move independently after printing, both parts rest flat on Z = 0 connected by a thin breakaway tab.",
         "formulaOrRule": "Sprue cross-section = 1.0 mm wide x 0.8 mm tall (4 layers @ 0.20 mm) at Z = 0",
         "openscadHint": "st_breakaway_sprue(p1, p2, w = 1.0, h = 0.8);",
@@ -1666,6 +1694,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "mechanisms",
         "categoryLabel": "Mechanisms & Hardware",
         "shortDef": "A trapezoidal sliding joint with 45-degree angled flanks that locks a moving slider shoe in +/-Z while permitting smooth linear travel along X or Y.",
+        "eli5": "A sliding track with slanted 45° walls (wider at the bottom, narrower at the top) so the slider glides back and forth smoothly but can never fall out the front.",
         "explanation": "Because 45-degree flanks are self-supporting in FDM printing, both the stationary undercut rail and the mating beveled slider print flat on Z = 0 with zero supports.",
         "formulaOrRule": "Flank angle = 45 deg; lateral clearance = 0.22-0.30 mm per side; vertical clearance >= 0.35 mm",
         "openscadHint": "Keep decorative track meter bars flush with z_track_floor.",
@@ -1678,6 +1707,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "slicing",
         "categoryLabel": "Files & Slicing",
         "shortDef": "A purge block printed alongside multi-color models to stabilize nozzle pressure during filament swaps — and avoided on 1-color prints via .3MF normalization.",
+        "eli5": "A small scrap tower printed on the corner of the bed to wipe the nozzle after multi-color swaps—which we avoid on 1-color prints by scrubbing our .3MF files clean.",
         "explanation": "OpenSCAD's 3MF exporter writes 2 material entries whenever an uncolored cutter subtracts from a colored solid. Normalizing every exported .3MF to strictly 1 <base> color ensures single-color prints never trigger an unnecessary Prime Tower.",
         "formulaOrRule": "len(inspect_3mf_colors(file)) == 1",
         "openscadHint": "Gate core cutters on (render_color == \"all\" || render_color == target_color).",
@@ -1690,6 +1720,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "cad",
         "categoryLabel": "Parametric OpenSCAD",
         "shortDef": "Describing 3D solid geometry as deterministic mathematical code using Constructive Solid Geometry (union, difference, intersection, hull).",
+        "eli5": "Writing a math recipe for a 3D object so changing one number (like width or word text) automatically rebuilds the entire 3D model.",
         "explanation": "In OpenSCAD, every dimension is a variable or function. Changing word_1, core_pattern, or nozzle_clearance automatically recomputes the entire 3D solid.",
         "formulaOrRule": "Whole-cell analytic filter: place complete vaulted cells inside _fdm_xy_in_zone()",
         "openscadHint": "include <../../lib/fdm_std.scad>",
@@ -1702,6 +1733,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "cad",
         "categoryLabel": "Parametric OpenSCAD",
         "shortDef": "A 3D typographic sculpture that reads as WORD 1 from one viewpoint and transforms into WORD 2 when rotated 180 degrees or viewed from an orthogonal angle.",
+        "eli5": "A magic 3D word sculpture that reads as one word from the front, and morphs into a completely different word when you spin it 180°!",
         "explanation": "Our Ambigram Generator supports 4 distinct geometric modes and carves a domain-matched 45-degree vaulted structural core (isogrid or ortho_rib) into the base plinth.",
         "formulaOrRule": "Whole-cell placement cuts CSG render time from 5.7 s to 0.47 s with 0 boundary slivers",
         "openscadHint": "ambigram_mode = \"calligraphic_180\"; core_pattern = \"isogrid\";",
@@ -1714,6 +1746,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "cad",
         "categoryLabel": "Parametric OpenSCAD",
         "shortDef": "A coaxial gear train where a central sun gear drives planet gears inside a stationary housing to flip dual-face letter tiles 180 degrees in unison.",
+        "eli5": "Gears that orbit around a center sun gear like planets—letting one 180° turn of a dial flip letter tiles in unison to transform OPEN into CLOSED.",
         "explanation": "In the Planetary Kinetic Two-Word Sign (kinetic_sign.scad), rotating the outer sun ring by 180 degrees drives the planet letter tiles through a precise 180-degree rotation so WORD 1 flips to reveal WORD 2.",
         "formulaOrRule": "Involute gear mesh: pitch_radius = module_m * teeth / 2; backlash = 0.18-0.25 mm",
         "openscadHint": "core_pattern = \"isogrid\" lightweighted stationary frame",
@@ -1726,6 +1759,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "The easiest-printing, stiffest everyday 3D printing bioplastic (extruded at 205-225 C on a 55-60 C PEI bed).",
+        "eli5": "The most popular, easy-to-print everyday printer plastic (made from corn starch)—stiff, odorless, and great for desk gadgets and decor.",
         "explanation": "PLA has high tensile modulus (E ~ 3.2-3.5 GPa), low thermal shrinkage (minimal warping), and crisp overhang bridging performance, making it the ideal primary filament for desk organizers, ambigrams, kinetic signs, and room decor.",
         "formulaOrRule": "Nozzle: 215 C | Heated Bed: 55 C | Density: 1.24 g/cm^3",
         "openscadHint": "FDM_DEFAULT_MATERIAL = \"PLA\";",
@@ -1738,6 +1772,7 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "category": "basics",
         "categoryLabel": "3D Printing Basics",
         "shortDef": "Tougher, more flexible, and higher-temperature filament (extruded at 235-250 C on a 70-80 C PEI bed) ideal for compliant springs and warm environments.",
+        "eli5": "A tougher, slightly bendier plastic (like a water bottle) that handles hot coffee mugs and springy clips without snapping.",
         "explanation": "PETG has higher elongation at break and higher glass-transition temperature (Tg ~ 80 C vs. 60 C for PLA), making it great for compliant snap hooks, bathroom/kitchen holders, and car accessories.",
         "formulaOrRule": "Nozzle: 245 C | Heated Bed: 75 C | Density: 1.27 g/cm^3",
         "openscadHint": "Use PETG or PLA+ for high-cycle snap-fit clips.",
@@ -2019,7 +2054,12 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
               <div class="metric-box"><div class="m-label">Prefix &amp; Naming Convention</div><div class="m-val">${{escapeHtml(fn.prefix_meaning)}}</div></div>
             </div>
             <div class="fn-modal-section"><h4>Signature</h4><pre class="md-code-block"><code>${{escapeHtml(fn.signature)}}</code></pre></div>
-            <div class="fn-modal-section"><h4>Explanation</h4><p class="fn-modal-lead"><strong>Summary:</strong> ${{escapeHtml(fn.short_summary)}}</p><p class="fn-modal-detail">${{escapeHtml(fn.detailed_explanation)}}</p></div>
+            <div class="fn-modal-section">
+              <h4>Explanation</h4>
+              ${{fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${{escapeHtml(fn.eli5)}}</div>` : ""}}
+              <p class="fn-modal-lead"><strong>Technical Summary:</strong> ${{escapeHtml(fn.short_summary)}}</p>
+              <p class="fn-modal-detail">${{escapeHtml(fn.detailed_explanation)}}</p>
+            </div>
             ${{paramsRows ? `<div class="fn-modal-section"><h4>Parameters</h4><div class="md-table-wrap"><table class="md-table"><thead><tr><th>Parameter</th><th>Default</th><th>Purpose</th></tr></thead><tbody>${{paramsRows}}</tbody></table></div></div>` : ""}}
             ${{fn.code_example ? `<div class="fn-modal-section"><h4>Usage Example</h4><pre class="md-code-block"><code>${{escapeHtml(fn.code_example)}}</code></pre></div>` : ""}}
           `;
@@ -2035,6 +2075,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
           <div class="fn-popover-prefix"><strong>Prefix:</strong> ${{escapeHtml(fn.prefix_meaning)}}</div>
           <pre class="fn-popover-sig"><code>${{escapeHtml(fn.signature)}}</code></pre>
           <p class="fn-popover-summary">${{escapeHtml(fn.short_summary)}}</p>
+          ${{fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${{escapeHtml(fn.eli5)}}</div>` : ""}}
           <div class="fn-popover-footer"><button type="button" class="btn btn-primary fn-popover-modal-btn" data-open-fn="${{escapeHtml(fn.id)}}">📖 Open Full Parameter &amp; Code Reference Modal (Enter)</button></div>
         `;
         popEl.classList.remove("hidden");
@@ -2081,12 +2122,17 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     )
 
     glossary_rows_html = "\n".join(
-        f'<div class="card" id="term-{_esc(t["id"])}" style="display:flex;flex-direction:column;gap:0.3rem">'
+        f'<div class="card" id="term-{_esc(t["id"])}" style="display:flex;flex-direction:column;gap:0.35rem">'
         f'<div class="designer-badge-row"><span class="designer-kicker">{_esc(t["categoryLabel"])}</span>'
         f'<code class="mono-tag">{_esc(t["id"])}</code></div>'
         f'<h3 style="margin:0;font-size:1rem">{_esc(t["term"])}</h3>'
         f'<p style="margin:0;color:#7dd3fc;font-size:0.84rem;font-weight:600">{_esc(t["shortDef"])}</p>'
-        f'<p class="muted-small" style="margin:0">{_esc(t["explanation"])}</p>'
+        + (
+            f'<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I\'m 5):</strong> {_esc(t["eli5"])}</div>'
+            if t.get("eli5")
+            else ""
+        )
+        + f'<p class="muted-small" style="margin:0">{_esc(t["explanation"])}</p>'
         f'<div class="mono-tag" style="align-self:flex-start">Rule / Spec: {_esc(t.get("formulaOrRule", ""))} | OpenSCAD: {_esc(t.get("openscadHint", ""))}</div>'
         f'</div>'
         for t in glossary

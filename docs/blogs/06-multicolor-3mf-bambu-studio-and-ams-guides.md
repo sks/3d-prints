@@ -85,13 +85,13 @@ Every model in our web catalog offers a **📦 Download All `.3MF` + Guide (`.ZI
 
 ## 5. Utility Functions & Modules Referenced in This Guide
 
-| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
-| :--- | :--- | :--- |
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
 | `st_color` | `lib/fdm_std.scad` & `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Multi-color layer filter module (`st_color(c)`) that renders children when `render_color == "all" \|\| render_color == c` |
-| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted core cutter gated on `target_color` so it never contaminates secondary accent `.3MF` files |
-| `discover_scad_colors` | `scripts/scad_utils.py` (Python color discovery utility) | Scans a `.scad` file and its included libraries to return ordered `(slug, label, hex)` filament color tuples |
-| `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` XML normalizer) | Rewrites `3D/3dmodel.model` inside a `.3MF` archive to strictly 1 `<base>` color with zero triangle material overrides |
-| `inspect_3mf_colors` | `scripts/scad_utils.py` (Python `.3MF` purity verifier) | Parses a `.3MF` archive and raises `ValueError` if more than 1 material color or any triangle override exists |
-| `audit_and_fix_ring_bore_vs_center_cap` | `scripts/audit_and_fix_mechanisms.py` (Python geometric de-confliction auditor) | Ensures polar rings of vertical bores never graze coaxial accent-color caps |
-| `build_3mf_zip_bundle` | `scripts/scad_utils.py` (Python `.ZIP` packager) | Packages per-color `.3MF` files at root, `single_color/<stem>.3mf` in a subfolder, and `README.md` into `<stem>_all_3mf.zip` |
+| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted core cutter gated on `target_color` so it never contaminates secondary accent `.3MF` files | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 35% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
+| `discover_scad_colors` | `scripts/scad_utils.py` (Python color discovery utility) | Scans a `.scad` file and its included libraries to return ordered `(slug, label, hex)` filament color tuples | Scans an OpenSCAD design file to make a shopping list of every filament color used in the model. |
+| `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` XML normalizer) | Rewrites `3D/3dmodel.model` inside a `.3MF` archive to strictly 1 `<base>` color with zero triangle material overrides | A file scrubber that cleans up hidden leftover color tags inside a .3MF file so your 3D printer knows each file is 100% one single color and doesn't waste plastic printing a purge tower. |
+| `inspect_3mf_colors` | `scripts/scad_utils.py` (Python `.3MF` purity verifier) | Parses a `.3MF` archive and raises `ValueError` if more than 1 material color or any triangle override exists | A color detector that opens a .3MF file and double-checks that strictly 1 filament color is inside. |
+| `audit_and_fix_ring_bore_vs_center_cap` | `scripts/audit_and_fix_mechanisms.py` (Python geometric de-confliction auditor) | Ensures polar rings of vertical bores never graze coaxial accent-color caps | Makes sure a circle of pen-holder holes doesn't accidentally nip the edge of a colored center cap and mix two colors together. |
+| `build_3mf_zip_bundle` | `scripts/scad_utils.py` (Python `.ZIP` packager) | Packages per-color `.3MF` files at root, `single_color/<stem>.3mf` in a subfolder, and `README.md` into `<stem>_all_3mf.zip` | Packs all the individual color .3MF files and an illustrated README.md instruction sheet into one neat .ZIP folder ready to drag-and-drop into Bambu Studio. |
 

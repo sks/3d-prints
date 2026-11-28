@@ -85,6 +85,7 @@ export function filterGlossaryTerms(
       t.term,
       ...(t.aliases || []),
       t.short_def,
+      t.eli5,
       t.technical_explanation,
       t.scad_primitive,
       ...(t.example_models || []),
@@ -230,9 +231,10 @@ export function annotateUtilityFunctionsInHtml(
       const safeId = fn.id.replace(/"/g, "&quot;");
       const safeLib = String(fn.library || "").replace(/"/g, "&quot;");
       const safeSum = String(fn.short_summary || "").replace(/"/g, "&quot;");
+      const safeEli5 = String(fn.eli5 || "").replace(/"/g, "&quot;");
       return (
         `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" ` +
-        `data-fn-id="${safeId}" title="${safeId} (${safeLib}): ${safeSum} — Click or press Enter for full utility reference">` +
+        `data-fn-id="${safeId}" title="${safeId} (${safeLib}): ${safeSum}${safeEli5 ? ` | ELI5: ${safeEli5}` : ""} — Click or press Enter for full utility reference">` +
         `<code${attrs}>${codeInner}</code>` +
         `<span class="fn-annotation-badge" aria-hidden="true">𝑓(x)</span>` +
         `</span>`

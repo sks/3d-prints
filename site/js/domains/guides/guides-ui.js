@@ -318,6 +318,11 @@ export function createGuidesController({
       <div class="fn-popover-prefix"><strong>Prefix:</strong> ${escapeHtml(fn.prefix_meaning)}</div>
       <pre class="fn-popover-sig"><code>${escapeHtml(fn.signature)}</code></pre>
       <p class="fn-popover-summary">${escapeHtml(fn.short_summary)}</p>
+      ${
+        fn.eli5
+          ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${escapeHtml(fn.eli5)}</div>`
+          : ""
+      }
       <div class="fn-popover-footer">
         <button type="button" class="btn btn-primary fn-popover-modal-btn" data-open-fn-modal="${escapeHtml(fn.id)}">
           📖 Open Full Parameter &amp; Code Reference Modal (Enter)
@@ -405,7 +410,12 @@ export function createGuidesController({
 
         <div class="fn-modal-section">
           <h4>What It Does &amp; Why It Exists</h4>
-          <p class="fn-modal-lead"><strong>Summary:</strong> ${escapeHtml(fn.short_summary)}</p>
+          ${
+            fn.eli5
+              ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${escapeHtml(fn.eli5)}</div>`
+              : ""
+          }
+          <p class="fn-modal-lead"><strong>Technical Summary:</strong> ${escapeHtml(fn.short_summary)}</p>
           <p class="fn-modal-detail">${escapeHtml(fn.detailed_explanation)}</p>
         </div>
 
@@ -536,7 +546,12 @@ export function createGuidesController({
         </div>
         <span class="badge">${escapeHtml(termObj.level)}</span>
       </div>
-      <p class="glossary-short-def"><strong>Plain-English Summary:</strong> ${escapeHtml(termObj.short_def)}</p>
+      <p class="glossary-short-def"><strong>Technical Summary:</strong> ${escapeHtml(termObj.short_def)}</p>
+      ${
+        termObj.eli5
+          ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${escapeHtml(termObj.eli5)}</div>`
+          : ""
+      }
       <p class="glossary-tech-exp">${escapeHtml(termObj.technical_explanation)}</p>
       ${
         termObj.scad_primitive

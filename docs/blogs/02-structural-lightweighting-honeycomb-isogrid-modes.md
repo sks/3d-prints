@@ -106,11 +106,11 @@ Instead, `fdm_structural_core_cutter` calls the analytic bounds-checking utility
 
 ## 5. Utility Functions & Constants Referenced in This Guide
 
-| Utility Function / Module | Library File & Prefix Meaning | Purpose & Default Signature |
-| :--- | :--- | :--- |
-| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted structural core cutter (`w, d, h, mode, cell_size, rib_t, rim_w, zones, keepouts`) |
-| `_fdm_vaulted_cell_3d` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Single convex `hull()` prism + 50.9° point-apex pyramid cell (`r_cell, h_wall, h_cone, fn_cell, rot_deg`) |
-| `_fdm_cell_allowed` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Analytic predicate verifying that all 9 boundary sample points of a candidate cell lie inside safe zones and clear of keep-outs |
-| `_fdm_xy_in_zone` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` lies inside a safe `[x_min, x_max, y_min, y_max]` structural core zone |
-| `_fdm_xy_clear_of_keepouts` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` clears all circular (`[kx, ky, kr]`) and rectangular hardware keep-out zones |
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted structural core cutter (`w, d, h, mode, cell_size, rib_t, rim_w, zones, keepouts`) | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 35% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
+| `_fdm_vaulted_cell_3d` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Single convex `hull()` prism + 50.9° point-apex pyramid cell (`r_cell, h_wall, h_cone, fn_cell, rot_deg`) | One single honeycomb or triangle room with straight vertical walls and a pointy 51° pyramid roof on top—so the printer can seal the roof of every little room with zero support scaffolding. |
+| `_fdm_cell_allowed` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Analytic predicate verifying that all 9 boundary sample points of a candidate cell lie inside safe zones and clear of keep-outs | A smart cookie-cutter rule that checks if a whole honeycomb cell fits safely inside the base before stamping it—so we never cut half-cells or poke into screw holes or magnets. |
+| `_fdm_xy_in_zone` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` lies inside a safe `[x_min, x_max, y_min, y_max]` structural core zone | An inside-the-lines check that asks: is this point safely inside the allowed rectangle or circle area of the base? |
+| `_fdm_xy_clear_of_keepouts` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` clears all circular (`[kx, ky, kr]`) and rectangular hardware keep-out zones | A keep-away check that makes sure honeycomb holes stay a safe distance away from screw holes, magnets, and spinning axles. |
 

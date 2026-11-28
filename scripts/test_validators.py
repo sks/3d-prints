@@ -1159,6 +1159,10 @@ assert.ok(buildSeoMetadata(models[0], {{ id: "default", label: "Default" }}).tit
 assert.equal(BLOG_GUIDES.length, 8);
 assert.ok(GLOSSARY_TERMS.length >= 25);
 assert.ok(UTILITY_FUNCTION_ANNOTATIONS.length >= 20);
+assert.ok(GLOSSARY_TERMS.every((t) => typeof t.eli5 === "string" && t.eli5.length > 20));
+assert.ok(UTILITY_FUNCTION_ANNOTATIONS.every((f) => typeof f.eli5 === "string" && f.eli5.length > 20));
+const teardropBoreFn = findUtilityFunctionByName("fdm_teardrop_bore_y");
+assert.ok(teardropBoreFn.eli5.includes("sideways tunnel"));
 assert.equal(groupGuidesByTrack(BLOG_GUIDES).length, 3);
 assert.equal(findGuideBySlug("02-structural-lightweighting-honeycomb-isogrid-modes").number, 2);
 assert.equal(findAdjacentGuide("01-3d-printing-101-from-mesh-to-plastic", 1).number, 2);
@@ -1298,9 +1302,12 @@ guidesCtrl.showUtilityPopover("st_click_pawl_2d", mockDom.guideArticleBody);
 assert.equal(guidesCtrl.getActivePopoverFnId(), "st_click_pawl_2d");
 assert.ok(mockDom.fnHelperPopover.innerHTML.includes("st_click_pawl_2d"));
 assert.ok(mockDom.fnHelperPopover.innerHTML.includes("startrek_lcars.scad"));
+assert.ok(mockDom.fnHelperPopover.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
 guidesCtrl.openUtilityFunctionModal("st_click_pawl_2d");
 assert.ok(mockDom.utilityFnModalTitle.textContent.includes("st_click_pawl_2d"));
 assert.ok(mockDom.utilityFnModalBody.innerHTML.includes("arm_len"));
+assert.ok(mockDom.utilityFnModalBody.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
+assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
 
 const mockThemeDoc = {{
   attrs: {{}},

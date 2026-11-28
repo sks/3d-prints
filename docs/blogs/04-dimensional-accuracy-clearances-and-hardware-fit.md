@@ -100,14 +100,14 @@ Whenever you design a functional holder for a real-world object, never guess its
 
 ## 6. Utility Functions, Modules & Constants Referenced in This Guide
 
-| Utility Function / Constant | Library File & Prefix Meaning | Purpose & Default Signature |
-| :--- | :--- | :--- |
-| `r_poly` | `lib/fdm_std.scad` (`fdm_std` = Fused Deposition Modeling Standard Library) | Circumscribed Nophead polyhole radius function `(d * 0.5) / cos(180 / n)` |
-| `fdm_poly_cylinder` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 3D cylinder module using `r_poly(d, n)` so internal bores print true-to-diameter |
-| `FDM_ELEPHANT_CHAMFER` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard `0.50 mm` 45° bottom chamfer height relieving Layer-1 elephant's-foot squish |
-| `FDM_CLEARANCE_PRESS` / `SNUG` / `SLIP` / `HINGE` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Calibrated per-side radial fit clearances (`0.12 mm`, `0.20 mm`, `0.25 mm`, `0.38 mm`) |
-| `er_cherry_mx_keycap` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Generates a Cherry MX keycap with a `d = 5.50 mm` stem boss, 45° roof, and `+`-shaped Z=0 elephant's-foot chamfer |
-| `er_cherry_mx_socket` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Carves a `14.05 × 14.05 mm` Cherry MX switch socket with 1.5 mm top latch lips and 45° under-plate clip undercuts |
-| `st_hex_2d` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | 2D regular hexagon profile specified by Across-Flats (`af`) dimension (`af / cos(30°)`) |
-| `st_mag_pocket_bottom` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Underside press-fit magnet barrel + 45° conical roof (requires `>= 0.60 mm` solid top septum) |
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| `r_poly` | `lib/fdm_std.scad` (`fdm_std` = Fused Deposition Modeling Standard Library) | Circumscribed Nophead polyhole radius function `(d * 0.5) / cos(180 / n)` | Computer circles are actually polygons (like a stop sign) whose flat sides lean inward and make holes slightly too tight—this formula nudges the corners outward just enough so a real round peg fits on the first try. |
+| `fdm_poly_cylinder` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | 3D cylinder module using `r_poly(d, n)` so internal bores print true-to-diameter | A smart round hole punch that automatically uses r_poly so any screw, magnet, or pin you push into the printed hole fits without drilling or sanding. |
+| `FDM_ELEPHANT_CHAMFER` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Standard `0.50 mm` 45° bottom chamfer height relieving Layer-1 elephant's-foot squish | A tiny 45° bevel shaved around the bottom edge of a hole so the squished first layer of plastic (elephant's foot) doesn't make the hole entrance too tight. |
+| `FDM_CLEARANCE_PRESS` / `SNUG` / `SLIP` / `HINGE` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Calibrated per-side radial fit clearances (`0.12 mm`, `0.20 mm`, `0.25 mm`, `0.38 mm`) | Calibrated breathing-room gaps (0.12 mm tight press fit, 0.20 mm LEGO-like snug fit, 0.25 mm free-spinning axle fit, 0.38 mm print-in-place hinge gap) so parts fit together without jamming. |
+| `er_cherry_mx_keycap` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Generates a Cherry MX keycap with a `d = 5.50 mm` stem boss, 45° roof, and `+`-shaped Z=0 elephant's-foot chamfer | Builds a custom mechanical keyboard keycap with a +-shaped stem underneath that clicks right onto a real clicky keyboard switch. |
+| `er_cherry_mx_socket` | `lib/engineering_decor_lib.scad` (`er_` = Engineering Room Decor Shared Library) | Carves a `14.05 × 14.05 mm` Cherry MX switch socket with 1.5 mm top latch lips and 45° under-plate clip undercuts | Cuts the exact square pocket in a control panel so a real mechanical keyboard switch snaps in and clicks solidly. |
+| `st_hex_2d` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | 2D regular hexagon profile specified by Across-Flats (`af`) dimension (`af / cos(30°)`) | A 6-sided honeycomb socket measured across its flat sides so a standard metal screwdriver bit slides right in without wobbling. |
+| `st_mag_pocket_bottom` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Underside press-fit magnet barrel + 45° conical roof (requires `>= 0.60 mm` solid top septum) | A hole on the bottom of a stand where you press in a round fridge magnet, topped with a pointy 45° wizard-hat cone roof so the printer can close the ceiling in mid-air without scaffolding. |
 
