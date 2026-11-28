@@ -22,64 +22,114 @@ module er12_deflector_dish_ambient_wall_lamp() {
 
     difference() {
         union() {
-            // Color 1: Dark Hull Secondary-Hull Mounting Collar
+            // Color 1: Dark Hull Secondary-Hull Mounting Collar with 6 Open Backlight Sector Windows
             st_color(ST_HULL_DARK)
-                cylinder(h = 6.0, r1 = r_out, r2 = r_out - 3.0, $fn = 64);
+                linear_extrude(height = 4.8, convexity = 8)
+                    difference() {
+                        circle(r = r_out, $fn = 64);
+                        // 6 inner sector windows allowing rear WLED light to shine through the cyan Cherenkov diffuser!
+                        difference() {
+                            circle(r = r_out * 0.46, $fn = 64);
+                            circle(r = r_out * 0.16, $fn = 48);
+                            for (a = [0 : 60 : 300])
+                                rotate([0, 0, a])
+                                    square([r_out * 1.1, 6.5], center = true);
+                        }
+                    }
 
-            // Color 2: Bajoran Copper Outer Field-Coil Ring & 6 Radial Field Struts
-            st_color(ST_BAJOR_COPPER)
-                translate([0, 0, 5.6]) {
-                    linear_extrude(height = 4.4, convexity = 8)
+            // Color 4: Warp Cyan 0.9mm Translucent Cherenkov Diffuser Disc + Inner Graviton Polarizer Ring
+            st_color(ST_WARP_CYAN) {
+                // Continuous 0.9 mm translucent Cherenkov diffuser membrane (z = 4.6..5.5 mm)
+                up(4.6)
+                    cylinder(h = 0.9, r = r_out - 4.0, $fn = 64);
+                // Inner glowing Cherenkov polarizer ring & outer halo track
+                up(5.4)
+                    linear_extrude(height = 4.2, convexity = 8)
                         union() {
                             difference() {
-                                circle(r = r_out - 4.0, $fn = 64);
-                                circle(r = r_out - 15.0, $fn = 64);
+                                circle(r = r_out * 0.25, $fn = 48);
+                                circle(r = r_out * 0.16, $fn = 48);
                             }
-                            for (a = [0 : 30 : 150])
-                                rotate([0, 0, a])
-                                    square([(r_out - 6.0) * 2, 5.5], center = true);
+                            difference() {
+                                circle(r = r_out * 0.78, $fn = 64);
+                                circle(r = r_out * 0.72, $fn = 64);
+                            }
+                        }
+            }
+
+            // Color 2: Bajoran Copper Outer Concave Field-Coil Rim & 12 Radial Field Guides
+            // (Outer rim is tallest at z = 16.5 mm to form a true concave parabolic deflector dish!)
+            st_color(ST_BAJOR_COPPER)
+                up(5.4) {
+                    difference() {
+                        cylinder(h = 11.0, r1 = r_out - 3.0, r2 = r_out - 6.0, $fn = 64);
+                        translate([0, 0, -0.5])
+                            cylinder(h = 12.0, r1 = r_out - 15.0, r2 = r_out - 10.5, $fn = 64);
+                    }
+                    linear_extrude(height = 3.2, convexity = 8)
+                        for (a = [0 : 30 : 330])
+                            rotate([0, 0, a])
+                                translate([r_out * 0.56, 0])
+                                    square([r_out * 0.64, 3.6], center = true);
+                }
+
+            // Color 3: Sciences Blue Stepped Concave Parabolic Deflector Rings
+            // (Outer blue ring h = 8.6 mm, middle ring h = 6.2 mm, inner ring h = 4.4 mm -> concave bowl!)
+            st_color(ST_SCI_BLUE)
+                up(5.4) {
+                    // Outer parabolic collector ring
+                    linear_extrude(height = 8.6, convexity = 6)
+                        difference() {
+                            circle(r = r_out * 0.71, $fn = 64);
+                            circle(r = r_out * 0.62, $fn = 64);
+                        }
+                    // Mid parabolic collector ring
+                    linear_extrude(height = 6.2, convexity = 6)
+                        difference() {
+                            circle(r = r_out * 0.54, $fn = 64);
+                            circle(r = r_out * 0.45, $fn = 64);
+                        }
+                    // Inner parabolic collector ring
+                    linear_extrude(height = 4.4, convexity = 6)
+                        difference() {
+                            circle(r = r_out * 0.38, $fn = 64);
+                            circle(r = r_out * 0.30, $fn = 64);
                         }
                 }
 
-            // Color 3: Sciences Blue Concentric Parabolic Deflector Rings
-            st_color(ST_SCI_BLUE)
-                translate([0, 0, 5.6])
-                    linear_extrude(height = 6.5, convexity = 8)
-                        union() {
-                            for (rf = [0.72, 0.52, 0.34])
-                                difference() {
-                                    circle(r = r_out * rf, $fn = 64);
-                                    circle(r = r_out * rf - 6.0, $fn = 64);
-                                }
-                        }
-
-            // Color 4: Warp Cyan Inner Graviton Polarizer Ring
-            st_color(ST_WARP_CYAN)
-                translate([0, 0, 5.6])
-                    cylinder(h = 9.0, r1 = r_out * 0.24, r2 = r_out * 0.18, $fn = 48);
-
-            // Color 5: LCARS Gold Central Subspace Emitter Mast (45-deg self-supporting taper)
+            // Color 5: LCARS Gold Central Subspace Emitter Mast & 3 Iconic 120-Deg Molybdenum Brace Struts
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 14.0]) {
-                    cylinder(h = 5.0, r1 = r_out * 0.18, r2 = 6.5, $fn = 36);
-                    translate([0, 0, 5.0])
-                        cylinder(h = dish_h - 19.0, r1 = 6.5, r2 = 3.5, $fn = 36);
+                up(5.4) {
+                    // Central graviton emitter core rising from the concave bowl floor to dish_h
+                    cylinder(h = 8.5, r1 = r_out * 0.16, r2 = 8.5, $fn = 36);
+                    up(8.5)
+                        cylinder(h = dish_h - 13.9, r1 = 8.5, r2 = 3.6, $fn = 36);
+                    up(dish_h - 8.5)
+                        cylinder(h = 2.4, r1 = 7.2, r2 = 5.2, $fn = 36);
+
+                    // 3 TNG/Enterprise 120-Deg Radial Emitter Support Struts sloping from outer rim to central mast
+                    zrot_copies(rots = [90, 210, 330])
+                            hull() {
+                                translate([r_out * 0.14, 0, 5.5])
+                                    cube([6.0, 5.5, 11.0], center = true);
+                                translate([r_out * 0.76, 0, 4.5])
+                                    cube([8.0, 6.5, 9.0], center = true);
+                            }
                 }
         }
 
         // Cross-Shaped Rear 12.4 mm WLED Strip Channels on Z = 0
-        for (a = [0, 90])
-            rotate([0, 0, a])
+        zrot_copies(rots = [0, 90])
                 er_led_strip_channel(len = dish_d + 4, strip_w = 12.4, depth = 3.4);
 
-        // Rear 3M Command-Strip Recesses
-        for (sx = [-r_out * 0.56, r_out * 0.56])
+        // Rear 3M Command-Strip Recesses on Outer Flanks
+        for (sx = [-r_out * 0.68, r_out * 0.68])
             translate([sx, 0, 0])
-                er_command_strip_recess(w = 18.0, l = 44.0, depth = 1.4);
+                er_command_strip_recess(w = 17.5, l = 42.0, depth = 1.4);
 
-        // Top Keyhole Wall Hanger
-        translate([0, r_out * 0.58, 0])
-            er_keyhole_thru(total_h = 12.0);
+        // Blind Rear Top Keyhole Wall Hanger (never punches through the front copper ring!)
+        translate([0, r_out * 0.68, 0])
+            er_keyhole_thru(total_h = 4.8);
     }
 }
 

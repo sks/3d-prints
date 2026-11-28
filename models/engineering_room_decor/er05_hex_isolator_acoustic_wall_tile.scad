@@ -16,68 +16,111 @@ hex_r = 74.0;   // [55:2:105]
 // Total tile thickness (mm)
 tile_h = 12.0;  // [9:0.5:18]
 // Magnet diameter (mm)
-mag_d = 8.0;
+mag_d = 8.0; // [5.0:0.02:12.5]
 
 module er05_hex_isolator_acoustic_wall_tile() {
     difference() {
         union() {
-            // Color 1: Dark Hull Hexagonal Structural Frame & Acoustic Sub-Baffles
+            // Color 1: Dark Hull Hexagonal Structural Frame & Stepped Helmholtz Acoustic Scatter Wells
             st_color(ST_HULL_DARK) {
-                linear_extrude(height = 4.6, convexity = 6)
-                    circle(r = hex_r, $fn = 6);
+                // Base frame on Z = 0 with 6 inner light-transmission ports below the acoustic wells
+                linear_extrude(height = 3.8, convexity = 8)
+                    difference() {
+                        circle(r = hex_r, $fn = 6);
+                        // 6 inner hexagonal light ports feeding each acoustic well from the rear WLED channel
+                        for (a = [0 : 60 : 300])
+                            rotate([0, 0, a + 30])
+                                translate([hex_r * 0.46, 0])
+                                    circle(r = hex_r * 0.11, $fn = 6);
+                    }
 
-                translate([0, 0, 4.4])
+                // Mid-layer stepped acoustic resonator baffles (z = 4.2 .. tile_h - 1.2)
+                up(4.2)
                     linear_extrude(height = tile_h - 5.4, convexity = 8)
                         difference() {
                             circle(r = hex_r - 2.0, $fn = 6);
-                            // 6 Radial Acoustic Scatter Chambers (leaving central hexagonal core solid!)
+                            // 6 Radial Stepped Acoustic Scatter Chambers
                             for (a = [0 : 60 : 300])
                                 rotate([0, 0, a + 30])
-                                    translate([hex_r * 0.48, 0])
+                                    translate([hex_r * 0.46, 0])
                                         circle(r = hex_r * 0.20, $fn = 6);
                         }
+
+                // Inner stepped acoustic sub-ridges inside each scatter pocket
+                up(4.2)
+                    linear_extrude(height = 3.2, convexity = 8)
+                        for (a = [0 : 60 : 300])
+                            rotate([0, 0, a + 30])
+                                translate([hex_r * 0.46, 0])
+                                    difference() {
+                                        circle(r = hex_r * 0.215, $fn = 6);
+                                        circle(r = hex_r * 0.12, $fn = 6);
+                                    }
             }
 
-            // Color 2: Warp Cyan Tron/SNW Edge-Glow Diffuser Ring
-            st_color(ST_WARP_CYAN)
-                translate([0, 0, tile_h - 1.6])
-                    linear_extrude(height = 1.6, convexity = 8)
+            // Color 2: Warp Cyan 0.8 mm Translucent Backlit Diffuser Membrane + Top Edge-Glow Ring
+            st_color(ST_WARP_CYAN) {
+                // Continuous translucent diffuser membrane (z = 3.6 .. 4.5 mm) overlapping base & mid frame
+                up(3.6)
+                    linear_extrude(height = 0.9, convexity = 8)
+                        circle(r = hex_r - 2.5, $fn = 6);
+                // Upper perimeter Tron/SNW Edge-Glow Ring (z = tile_h - 1.8 .. tile_h)
+                up(tile_h - 1.8)
+                    linear_extrude(height = 1.8, convexity = 8)
                         difference() {
                             circle(r = hex_r - 3.0, $fn = 6);
                             circle(r = hex_r - 9.5, $fn = 6);
                         }
-
-            // Color 3: Sciences Blue Isolinear Core Matrix Spokes
-            st_color(ST_SCI_BLUE)
-                translate([0, 0, tile_h - 1.6])
+                // Stepped cyan resonator rings anchored on top of the inner acoustic sub-ridges (z = 7.0..8.6)
+                up(7.0)
                     linear_extrude(height = 1.6, convexity = 8)
+                        for (a = [0 : 60 : 300])
+                            rotate([0, 0, a + 30])
+                                translate([hex_r * 0.46, 0])
+                                    difference() {
+                                        circle(r = hex_r * 0.215, $fn = 6);
+                                        circle(r = hex_r * 0.13, $fn = 6);
+                                    }
+            }
+
+            // Color 3: Sciences Blue Isolinear Core Matrix Spokes (overlaps inner gold hex & outer cyan ring)
+            st_color(ST_SCI_BLUE)
+                up(tile_h - 1.8)
+                    linear_extrude(height = 1.8, convexity = 8)
                         union() {
                             for (a = [0 : 60 : 300])
                                 rotate([0, 0, a])
-                                    translate([hex_r * 0.46, 0])
-                                        st_rounded_rect_2d(hex_r * 0.36, 5.5, 2.0);
+                                    translate([hex_r * 0.50, 0])
+                                        st_rounded_rect_2d(hex_r * 0.42, 5.5, 2.0);
                         }
 
-            // Color 4: LCARS Gold Center Starfleet Delta & Perimeter CornerNodes
+            // Color 4: LCARS Gold Center Starfleet Delta & Perimeter Corner Nodes
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, tile_h - 1.6])
-                    linear_extrude(height = 1.6, convexity = 8)
+                up(tile_h - 1.8)
+                    linear_extrude(height = 1.8, convexity = 8)
                         union() {
                             difference() {
                                 circle(r = hex_r * 0.28, $fn = 6);
                                 circle(r = hex_r * 0.20, $fn = 6);
                             }
                             st_delta_2d(w = 18, h = 25);
+                            for (a = [0 : 60 : 300])
+                                rotate([0, 0, a])
+                                    translate([hex_r - 6.2, 0])
+                                        circle(d = 5.5, $fn = 6);
                         }
         }
 
         // 6 Perimeter 8x3 mm Magnet Pockets on Z = 0 (45-deg vaulted roofs -> zero supports)
         for (a = [0 : 60 : 300])
             rotate([0, 0, a + 30])
-                translate([hex_r * 0.72, 0, 0])
+                translate([hex_r * 0.74, 0, 0])
                     st_mag_pocket_bottom(d = mag_d + 0.28, h = 3.2);
 
-        // Rear 12mm LED Strip Pass-Through Channel
+        // 3 Intersecting Rear 12mm WLED Strip Channels illuminating all 6 inner light ports!
+        for (a = [0, 60, 120])
+            rotate([0, 0, a + 30])
+                er_led_strip_channel(len = hex_r * 1.15, strip_w = 12.4, depth = 3.0);
         er_led_strip_channel(len = hex_r * 2 + 4, strip_w = 12.4, depth = 3.0);
 
         // Rear 3M Command-Strip Recesses

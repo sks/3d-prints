@@ -17,40 +17,54 @@ con_w = 112.0; // [90:2:150]
 // Console depth (mm)
 con_d = 96.0;  // [75:2:130]
 // Console deck thickness (mm)
-con_h = 11.0;  // [9:0.5:16]
+con_h = 13.0;  // [11:0.5:18]
 
 module er27_transporter_pad_4slider_eq_console() {
     ch_pitch = 26.0;
-    fader_y = -con_d * 0.5 - 18.0;
+    fader_y  = -con_d * 0.5 - 18.0;
 
     union() {
         // ====================================================================
-        // PART A: 3-CHANNEL TRANSPORTER ENERGIZE FADER DECK
+        // PART A: 3-CHANNEL TRANSPORTER ENERGIZE FADER DECK WITH CAPTIVE DOVETAIL RAILS
         // ====================================================================
         difference() {
             union() {
-                // Color 1: Dark Hull Angled Console Chassis & Serrated Detent Guide Rails
+                // Color 1: Dark Hull Angled Console Chassis, Serrated Detent Walls & 45-Deg Dovetail Overhangs!
+                // (Lower slot width = 18.0 mm at z = 5.0..8.5 mm; upper overhanging dovetail slot width = 14.4 mm
+                // at z = 10.3..13.0 mm -> 45-deg self-supporting overhang keeps fader handles 100% captive in +Z!)
                 st_color(ST_HULL_DARK) {
                     linear_extrude(height = 5.4, convexity = 6)
                         st_chamfer_rect_2d(con_w, con_d, 8);
 
-                    // 4 Guide walls with 7 click detents along each fader slot
+                    // 4 Guide walls with 5 click detents + upper 45-deg captive dovetail retention overhangs
                     for (i = [-1.5 : 1 : 1.5]) {
                         wx = i * ch_pitch;
+                        // Lower serrated detent guide rail (z = 5.0..8.6 mm, width = 8.0 mm)
                         translate([wx, -4.0, 5.0])
-                            linear_extrude(height = con_h - 5.0, convexity = 8)
+                            linear_extrude(height = 3.6, convexity = 8)
                                 union() {
                                     st_rounded_rect_2d(8.0, 56.0, 2.5);
                                     for (d = [-2 : 2])
                                         translate([0, d * 10.0])
-                                            circle(d = 10.6, $fn = 20);
+                                            circle(d = 10.4, $fn = 20);
                                 }
+                        // Upper 45-deg flared captive dovetail overhang rail (z = 8.4..con_h, flaring from 8.0 to 11.6 mm!)
+                        // (Shortened at front y = -32..-22 mm to provide a drop-in loading gate for the faders!)
+                        translate([wx, -1.0, 8.4]) {
+                            hull() {
+                                linear_extrude(height = 0.2)
+                                    st_rounded_rect_2d(8.0, 50.0, 2.5);
+                                up(1.8)
+                                    linear_extrude(height = con_h - 8.4 - 1.8)
+                                        st_rounded_rect_2d(11.6, 50.0, 2.5);
+                            }
+                        }
                     }
                 }
 
                 // Color 2: LCARS Gold Upper Transporter Header Bar & Pad Status Rings
                 st_color(ST_LCARS_GOLD)
-                    translate([0, 0, 5.0])
+                    up(5.0)
                         linear_extrude(height = 2.4, convexity = 8)
                             union() {
                                 translate([0, con_d * 0.36])
@@ -62,7 +76,7 @@ module er27_transporter_pad_4slider_eq_console() {
 
                 // Color 3: Warp Cyan Annular Confinement Beam Meter Scales
                 st_color(ST_WARP_CYAN)
-                    translate([0, 0, 5.0])
+                    up(5.0)
                         linear_extrude(height = 1.6, convexity = 8)
                             for (i = [-1, 0, 1])
                                 for (d = [-2 : 2])
@@ -78,25 +92,43 @@ module er27_transporter_pad_4slider_eq_console() {
         }
 
         // ====================================================================
-        // PART B: 3 CLICKY TRANSPORTER ENERGIZE FADER HANDLES (ON Z = 0)
+        // PART B: 3 CAPTIVE CLICKY TRANSPORTER ENERGIZE FADER HANDLES (ON Z = 0)
+        // (Lower shoe width = 16.8 mm engages detents & locks under the 14.4 mm
+        // upper dovetail slot; middle neck width = 13.4 mm glides through the
+        // 14.4 mm upper slot; top T-bar width = 20.0 mm rides above the rails!)
         // ====================================================================
         for (i = [-1, 0, 1]) {
             fx = i * ch_pitch;
             translate([fx, fader_y, 0]) {
-                // Color 4: Operations Amber Compliant Pinch-Spring Slider Shuttle
-                st_color(ST_LCARS_AMBER)
-                    linear_extrude(height = 7.5, convexity = 8)
+                // Color 4: Operations Amber Captive Dovetail Detent Shoe + Neck
+                st_color(ST_LCARS_AMBER) {
+                    // Lower captive dovetail shoe with compliant flex slot (z = 0..3.0 mm, w = 16.8 mm)
+                    linear_extrude(height = 3.0, convexity = 8)
                         difference() {
-                            st_rounded_rect_2d(16.6, 20.0, 3.0);
-                            // Central flex slot making side walls compliant spring detents!
-                            st_pill_2d(6.5, 13.0);
+                            st_rounded_rect_2d(16.8, 20.0, 3.0);
+                            st_pill_2d(6.8, 13.5);
                         }
+                    // 45-deg tapered dovetail shoulder + neck (z = 2.8..8.2 mm, tapering from 16.8 to 13.4 mm)
+                    up(2.8)
+                        difference() {
+                            hull() {
+                                linear_extrude(height = 0.2)
+                                    st_rounded_rect_2d(16.8, 19.0, 2.8);
+                                up(1.8)
+                                    linear_extrude(height = 3.6)
+                                        st_rounded_rect_2d(13.4, 18.0, 2.5);
+                            }
+                            translate([0, 0, -0.5])
+                                linear_extrude(height = 7.0)
+                                    st_pill_2d(6.0, 12.5);
+                        }
+                }
 
-                // Color 2: LCARS Gold Top Energize Grip Bar
+                // Color 2: LCARS Gold Top Energize T-Bar Grip (z = 8.0..11.4 mm, w = 20.0 mm)
                 st_color(ST_LCARS_GOLD)
-                    translate([0, 0, 7.1])
+                    up(8.0)
                         linear_extrude(height = 3.4, convexity = 6)
-                            st_rounded_rect_2d(20.0, 10.0, 2.5);
+                            st_rounded_rect_2d(20.0, 11.0, 2.5);
             }
 
             // Color 5: First-Layer Breakaway Print Sprue uniting Console & Fader Handle

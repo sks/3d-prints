@@ -14,94 +14,140 @@ include <../../lib/engineering_decor_lib.scad>
 // Hub outer span (mm)
 hub_span = 98.0; // [80:2:130]
 // Hub height (mm)
-hub_h = 18.0;    // [14:1:26]
+hub_h = 22.0;    // [18:1:30]
 // Inspection dial diameter (mm)
-dial_d = 46.0;   // [36:2:60]
+dial_d = 58.0;   // [48:2:70]
 
 module er04_jefferies_elbow_junction_hub() {
-    dial_x = hub_span * 0.5 + dial_d * 0.5 + 10.0;
+    dial_x   = hub_span * 0.5 + dial_d * 0.5 + 10.0;
+    bridge_z = 14.0; // Elevated crossover deck height leaving 10.2 mm clear cable tunnel below!
 
     union() {
         // ====================================================================
-        // PART A: 90-DEGREE JUNCTION HUB HOUSING
+        // PART A: 4-WAY CROSSOVER JUNCTION HUB WITH ELEVATED AXLE BRIDGE
         // ====================================================================
         difference() {
             union() {
-                // Color 1: Dark Hull Octagonal Junction Base
+                // Color 1: Dark Hull Octagonal Junction Base, 4 Corner Pillars & Elevated Bridge Deck
                 st_color(ST_HULL_DARK) {
-                    linear_extrude(height = 4.4, convexity = 6)
+                    // Base mounting plate (z = 0..3.8 mm) with off-axis raceway coupler tabs
+                    linear_extrude(height = 3.8, convexity = 6)
                         union() {
                             rotate([0, 0, 22.5])
                                 circle(d = hub_span, $fn = 8);
-                            // Dovetail sockets/tabs on +X and +Y ports
-                            for (ang = [0, 90])
-                                rotate([0, 0, ang])
-                                    translate([hub_span * 0.46, 0])
+                            zrot_copies(rots = [0, 90, 180, 270])
+                                    translate([hub_span * 0.45, 0])
                                         st_rounded_rect_2d(14, 48, 3);
                         }
 
-                    // Raised perimeter containment ring + cable entry arches
-                    translate([0, 0, 4.0])
-                        linear_extrude(height = hub_h - 4.0, convexity = 8)
-                            difference() {
+                    // 4 Corner Containment Pillars rising around the X/Y cable intersection
+                    // plus self-supporting 45-deg vaulted bridge arches uniting at z = bridge_z
+                    difference() {
+                        up(3.6)
+                            linear_extrude(height = hub_h - 3.6, convexity = 8)
                                 rotate([0, 0, 22.5])
                                     circle(d = hub_span - 8, $fn = 8);
-                                circle(d = hub_span - 24, $fn = 48);
-                                // 4-way cable entry ports (+X, -X, +Y, -Y)
-                                for (ang = [0, 90, 180, 270])
-                                    rotate([0, 0, ang])
-                                        translate([hub_span * 0.35, 0])
-                                            square([26, 22], center = true);
+
+                        // Top recessed circular valve basin above the bridge deck (z = bridge_z + 2.4 .. hub_h)
+                        up(bridge_z + 2.4)
+                            cylinder(h = hub_h, d = dial_d + 3.0, $fn = 56);
+
+                        // Two perpendicular 45-deg vaulted cable crossover tunnels (along X and Y)
+                        // completely clear through the center (0,0) under the elevated bridge!
+                        zrot_copies(rots = [0, 90])
+                                up(3.6)
+                                    rotate([90, 0, 90])
+                                        linear_extrude(height = hub_span + 30, center = true, convexity = 6)
+                                            polygon([
+                                                [-10.5, 0.0],
+                                                [-10.5, 5.2],
+                                                [ -4.5, 10.4],
+                                                [  4.5, 10.4],
+                                                [ 10.5, 5.2],
+                                                [ 10.5, 0.0]
+                                            ]);
+
+                        // Central 90-deg turning chamber (45-deg domed ceiling so cables bend smoothly)
+                        up(3.6)
+                            union() {
+                                cylinder(h = 5.2, d = 34.0, $fn = 40);
+                                up(5.1)
+                                    cylinder(h = 5.4, d1 = 34.0, d2 = 22.0, $fn = 40);
                             }
 
-                    // Central Rotary Axle Post + Compliant Click Pawl
-                    st_rotary_axle_post(base_z = 4.0, post_r = 4.9, post_h = hub_h - 6.0, flange_r = 7.2, flange_h = 2.0);
-                    translate([7.0, 0, 4.0])
-                        linear_extrude(height = 6.0, convexity = 6)
-                            st_click_pawl_2d(arm_len = 10.5, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.6);
+                        // Open top slot on the 4 outer port mouths (outside the central dial) so cables can drop in
+                        zrot_copies(rots = [0, 90, 180, 270])
+                                translate([hub_span * 0.36, 0, bridge_z - 2.0])
+                                    cube([26, 9.6, hub_h], center = true);
+                    }
+
+                    // Central Rotary Axle Post + Dual Compliant Click Pawls on the Elevated Bridge Deck
+                    st_rotary_axle_post(base_z = bridge_z + 2.2, post_r = 4.9, post_h = hub_h - bridge_z - 1.2, flange_r = 7.1, flange_h = 1.8);
+                    zrot_copies(rots = [0, 180])
+                            translate([7.0, 0, bridge_z + 2.2])
+                                linear_extrude(height = 4.6, convexity = 6)
+                                    st_click_pawl_2d(arm_len = 10.5, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.6);
                 }
 
                 // Color 2: LCARS Gold Corner Gusset Plates & Port Bezels
                 st_color(ST_LCARS_GOLD)
-                    translate([0, 0, hub_h - 1.4])
+                    up(hub_h - 1.4)
                         linear_extrude(height = 1.4, convexity = 8)
                             difference() {
                                 rotate([0, 0, 22.5])
                                     circle(d = hub_span - 10, $fn = 8);
-                                circle(d = hub_span - 22, $fn = 48);
-                                for (ang = [0, 90, 180, 270])
-                                    rotate([0, 0, ang])
-                                        translate([hub_span * 0.35, 0])
-                                            square([28, 24], center = true);
+                                circle(d = dial_d + 4.0, $fn = 56);
+                                zrot_copies(rots = [0, 90, 180, 270])
+                                        translate([hub_span * 0.36, 0])
+                                            square([28, 12.0], center = true);
                             }
             }
 
             // Rear 3M Command-Strip Recesses
-            for (sy = [-hub_span * 0.22, hub_span * 0.22])
+            for (sy = [-hub_span * 0.24, hub_span * 0.24])
                 translate([0, sy, 0])
                     er_command_strip_recess(w = 19.5, l = 44.0, depth = 1.4);
         }
 
         // ====================================================================
-        // PART B: CLICKY ENGINEERING INSPECTION VALVE DIAL (ON Z = 0)
+        // PART B: CLICKY ENGINEERING INSPECTION VALVE WHEEL (ON Z = 0)
         // ====================================================================
         translate([dial_x, 0, 0])
             difference() {
                 union() {
-                    // Color 3: Sciences Blue Ratchet Wheel & Spoked Valve Disc
+                    // Color 3: Sciences Blue Spoked Valve Wheel & Internal Ratchet Ring
                     st_color(ST_SCI_BLUE) {
-                        linear_extrude(height = 4.2, convexity = 8)
-                            circle(d = dial_d, $fn = 64);
-                        translate([0, 0, 4.0])
-                            linear_extrude(height = 5.5, convexity = 8)
-                                st_internal_ratchet_2d(r_outer = dial_d * 0.5 - 2.0, r_inner = 16.5, teeth = 18, tooth_h = 1.3);
+                        linear_extrude(height = 3.6, convexity = 8)
+                            difference() {
+                                union() {
+                                    circle(d = dial_d, $fn = 64);
+                                    for (a = [0 : 30 : 330])
+                                        rotate([0, 0, a])
+                                            translate([dial_d * 0.5, 0])
+                                                circle(d = 5.0, $fn = 16);
+                                }
+                                // 6 inspection viewport cutouts around the valve wheel
+                                for (a = [0 : 60 : 300])
+                                    rotate([0, 0, a + 30])
+                                        translate([dial_d * 0.33, 0])
+                                            circle(d = 7.5, $fn = 20);
+                            }
+                        up(3.4)
+                            linear_extrude(height = 4.6, convexity = 8)
+                                st_internal_ratchet_2d(r_outer = 21.5, r_inner = 16.5, teeth = 18, tooth_h = 1.3);
                     }
 
-                    // Color 2: LCARS Gold Starfleet Corps of Engineers Gear+Delta Medallion
+                    // Color 2: LCARS Gold Starfleet Corps of Engineers Gear+Delta Medallion & Rim Ring
                     st_color(ST_LCARS_GOLD)
-                        translate([0, 0, 3.8])
-                            linear_extrude(height = 2.2, convexity = 8)
-                                er_sce_gear_delta_2d(r_outer = dial_d * 0.36, teeth = 12);
+                        up(3.4)
+                            linear_extrude(height = 2.0, convexity = 8)
+                                union() {
+                                    er_sce_gear_delta_2d(r_outer = dial_d * 0.28, teeth = 12);
+                                    difference() {
+                                        circle(d = dial_d - 2.0, $fn = 64);
+                                        circle(d = dial_d - 6.5, $fn = 64);
+                                    }
+                                }
                 }
 
                 // Center Axle Bore (fits 10mm axle post with 0.25mm radial clearance)
@@ -113,7 +159,7 @@ module er04_jefferies_elbow_junction_hub() {
         st_color(ST_HULL_GREY)
             st_breakaway_sprue(
                 [hub_span * 0.44, 0],
-                [dial_x - dial_d * 0.46, 0],
+                [dial_x - dial_d * 0.48, 0],
                 w = 2.4,
                 h = 0.6
             );

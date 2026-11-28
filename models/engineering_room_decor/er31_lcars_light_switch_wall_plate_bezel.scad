@@ -16,13 +16,13 @@ plate_w = 104.0; // [85:2:135]
 // Outer plate height (mm)
 plate_h = 136.0; // [118:2:165]
 // Plate thickness (mm)
-plate_z = 6.2;   // [5.0:0.2:8.5]
+plate_z = 7.2;   // [5.5:0.2:9.5]
 // Decora rocker opening width (mm)
-decora_w = 33.6;
+decora_w = 33.6; // [21.8:1.0:50.4]
 // Decora rocker opening height (mm)
-decora_h = 67.0;
+decora_h = 67.0; // [46:2:94]
 // Standard Decora outer screw pitch (3.8125 in = 96.8 mm)
-screw_pitch_y = 96.8;
+screw_pitch_y = 96.8; // [68:2:136]
 
 module er31_lcars_light_switch_wall_plate_bezel() {
     difference() {
@@ -35,9 +35,9 @@ module er31_lcars_light_switch_wall_plate_bezel() {
                         square([decora_w, decora_h], center = true);
                     }
 
-            // Color 2: Operations Amber Swept LCARS Elbow Frame around Switch
+            // Color 2: Operations Amber Swept LCARS Elbow Frame around Switch (clear of 6-32 screw bosses!)
             st_color(ST_LCARS_AMBER)
-                translate([0, 0, plate_z - 0.4])
+                up(plate_z - 0.4)
                     linear_extrude(height = 1.8, convexity = 8)
                         difference() {
                             translate([-4.0, 0])
@@ -45,48 +45,71 @@ module er31_lcars_light_switch_wall_plate_bezel() {
                                     w = plate_w - 10,
                                     h = plate_h - 10,
                                     col_w = 22,
-                                    bar_h = 16,
+                                    bar_h = 14,
                                     r_out = 16,
                                     r_in = 6
                                 );
                             square([decora_w + 4, decora_h + 4], center = true);
+                            // Circular clearance reliefs around top & bottom 6-32 screw countersinks
+                            for (sy = [-screw_pitch_y / 2, screw_pitch_y / 2])
+                                translate([0, sy])
+                                    circle(d = 12.0, $fn = 28);
                         }
 
-            // Color 3: LCARS Gold Right Telemetry Column & Starfleet Delta
+            // Color 3: LCARS Gold Right Telemetry Column, Screw Bezels & Starfleet Delta
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, plate_z - 0.4])
-                    linear_extrude(height = 2.4, convexity = 8)
+                up(plate_z - 0.4)
+                    linear_extrude(height = 2.2, convexity = 8)
                         union() {
-                            translate([-plate_w * 0.34, -plate_h * 0.32])
-                                st_delta_2d(w = 14, h = 20);
+                            translate([-plate_w * 0.35, -plate_h * 0.30])
+                                st_delta_2d(w = 13, h = 19);
                             for (k = [-2 : 2])
                                 translate([plate_w * 0.33, k * 14.0])
-                                    st_pill_2d(18.0, 8.0);
+                                    st_pill_2d(20.0, 8.0);
+                            // Precision LCARS Gold bezel rings around the top & bottom 6-32 screw holes
+                            for (sy = [-screw_pitch_y / 2, screw_pitch_y / 2])
+                                translate([0, sy])
+                                    difference() {
+                                        circle(d = 11.2, $fn = 28);
+                                        circle(d = 7.6, $fn = 28);
+                                    }
                         }
 
-            // Color 4: Sciences Blue Bottom Environmental Status Bar
+            // Color 4: Sciences Blue Bottom Environmental Status Bar & Rocker Frame Bezel
             st_color(ST_SCI_BLUE)
-                translate([10.0, -plate_h * 0.41, plate_z - 0.4])
-                    linear_extrude(height = 1.8, convexity = 6)
-                        st_pill_2d(plate_w * 0.58, 10.0);
+                up(plate_z - 0.4)
+                    linear_extrude(height = 1.6, convexity = 8)
+                        union() {
+                            translate([12.0, -plate_h * 0.42])
+                                st_pill_2d(plate_w * 0.54, 9.0);
+                            difference() {
+                                st_rounded_rect_2d(decora_w + 5.6, decora_h + 5.6, 2.0);
+                                square([decora_w + 0.4, decora_h + 0.4], center = true);
+                            }
+                        }
         }
 
-        // Rear 2.2mm Recess Pocket for Existing Switch Flange Flush Fit
-        translate([0, 0, -eps])
-            linear_extrude(height = 2.2)
-                st_rounded_rect_2d(72.0, 110.0, 3);
+        // Deep 3.8 mm Rear 45-Deg Vaulted Recess Pocket for Switch Yoke & Wall Box Flush Fit!
+        hull() {
+            down(eps)
+                linear_extrude(height = 2.2)
+                    st_rounded_rect_2d(74.0, 114.0, 4);
+            up(3.8)
+                linear_extrude(height = 0.2)
+                    st_rounded_rect_2d(70.0, 110.0, 3);
+        }
 
-        // Top & Bottom Standard 6-32 Wall-Plate Screw Bores with Countersinks
+        // Top & Bottom Standard 6-32 Wall-Plate Screw Bores (96.8 mm pitch) with 82-deg Countersinks
         for (sy = [-screw_pitch_y / 2, screw_pitch_y / 2])
             translate([0, sy, -0.5]) {
                 cylinder(h = plate_z + 4.0, r = r_poly(4.0, 24), $fn = 24);
-                translate([0, 0, 3.4])
-                    cylinder(h = plate_z + 2.0, d = 7.8, $fn = 24);
+                up(plate_z - 1.2)
+                    cylinder(h = 3.5, d1 = 4.0, d2 = 8.2, $fn = 24);
             }
 
-        // 4 Underside 8x3 mm Magnet Pockets for Tool-Free Steel Electrical Boxes
-        for (sx = [-plate_w * 0.34, plate_w * 0.34])
-            for (sy = [-plate_h * 0.24, plate_h * 0.24])
+        // 4 Underside 8x3 mm Magnet Pockets on Outer Border for Tool-Free Steel Electrical Boxes
+        for (sx = [-plate_w * 0.40, plate_w * 0.40])
+            for (sy = [-plate_h * 0.22, plate_h * 0.22])
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
     }

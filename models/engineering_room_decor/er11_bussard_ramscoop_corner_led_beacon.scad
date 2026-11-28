@@ -20,62 +20,100 @@ beacon_h = 34.0; // [24:2:48]
 module er11_bussard_ramscoop_corner_led_beacon() {
     difference() {
         union() {
-            // Color 1: Dark Hull 90-Degree Corner Bulkhead Base
+            // Color 1: Dark Hull 90-Degree Corner Bulkhead Frame with Internal Light-Diffuser Plenum
             st_color(ST_HULL_DARK)
-                linear_extrude(height = 6.0, convexity = 6)
-                    intersection() {
-                        circle(r = beacon_r, $fn = 64);
-                        square([beacon_r + 2, beacon_r + 2]);
-                    }
+                difference() {
+                    linear_extrude(height = 5.0, convexity = 8)
+                        intersection() {
+                            circle(r = beacon_r, $fn = 64);
+                            square([beacon_r + 2, beacon_r + 2]);
+                        }
+                    // Upper light-distribution plenum (z = 3.2..5.2 mm) connecting the rear WLED channels
+                    // directly to the underside of the 0.9mm Command Red translucent diffuser shell!
+                    up(3.2)
+                        linear_extrude(height = 2.2, convexity = 6)
+                            intersection() {
+                                difference() {
+                                    circle(r = beacon_r * 0.80, $fn = 64);
+                                    circle(r = 32.0, $fn = 48);
+                                }
+                                translate([18.0, 18.0])
+                                    square([beacon_r, beacon_r]);
+                            }
+                }
 
-            // Color 2: Command Red Bussard Ramscoop Concentric Collector Shroud
-            st_color(ST_CMD_RED)
-                translate([0, 0, 5.6])
+            // Color 2: Command Red 0.8mm Translucent Bussard Diffuser Shell + Stepped Collector Louver Ribs
+            st_color(ST_CMD_RED) {
+                // Continuous 0.8 mm translucent crimson diffuser membrane spanning the open sector windows
+                up(4.8)
+                    linear_extrude(height = 0.9, convexity = 6)
+                        intersection() {
+                            circle(r = beacon_r - 3.0, $fn = 64);
+                            translate([4, 4])
+                                square([beacon_r, beacon_r]);
+                        }
+
+                // Concentric Bussard Ramscoop Collector Louver Rings (with open light valleys between rings!)
+                up(5.5)
                     intersection() {
                         union() {
                             for (k = [0 : 3]) {
-                                r_step = beacon_r * (0.92 - k * 0.16);
-                                z_step = k * 5.2;
-                                translate([0, 0, z_step])
-                                    cylinder(h = 5.6, r1 = r_step, r2 = r_step - 4.0, $fn = 64);
+                                r_out_k = beacon_r * (0.90 - k * 0.16);
+                                r_in_k  = r_out_k - 7.5;
+                                h_k     = 5.5 + k * 3.8;
+                                difference() {
+                                    cylinder(h = h_k, r1 = r_out_k, r2 = r_out_k - 3.0, $fn = 64);
+                                    translate([0, 0, -0.5])
+                                        cylinder(h = h_k + 2.0, r1 = r_in_k, r2 = r_in_k - 2.0, $fn = 64);
+                                }
                             }
                         }
                         translate([4, 4, -1])
                             cube([beacon_r, beacon_r, beacon_h + 10]);
                     }
+            }
 
-            // Color 3: LCARS Gold Hydrogen Magnetic Intake Vanes
+            // Color 3: LCARS Gold Internal Magnetic Hydrogen-Scoop Vanes & Focal Ring
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 5.6])
-                    linear_extrude(height = beacon_h - 8.0, convexity = 8)
+                up(5.5)
+                    linear_extrude(height = beacon_h - 11.0, convexity = 8)
                         intersection() {
                             union() {
-                                for (a = [15, 35, 55, 75])
-                                    rotate([0, 0, a])
-                                        translate([beacon_r * 0.48, 0])
-                                            st_rounded_rect_2d(beacon_r * 0.78, 5.0, 1.5);
+                                zrot_copies(rots = [15, 30, 45, 60, 75])
+                                        translate([beacon_r * 0.50, 0])
+                                            st_rounded_rect_2d(beacon_r * 0.72, 4.4, 1.5);
+                                translate([22.0, 22.0])
+                                    circle(r = 14.5, $fn = 36);
                             }
                             translate([4, 4])
                                 square([beacon_r, beacon_r]);
                         }
 
-            // Color 4: Warp Cyan Apex Ionizer Emitter Cap
+            // Color 4: Warp Cyan Coaxial Ionizer Emitter Spire along 45-Deg Corner Focal Axis
             st_color(ST_WARP_CYAN)
-                translate([18, 18, 5.6])
-                    cylinder(h = beacon_h - 5.6, r1 = 14.0, r2 = 6.0, $fn = 32);
+                translate([22.0, 22.0, 5.5]) {
+                    cylinder(h = beacon_h - 5.5, r1 = 12.5, r2 = 4.5, $fn = 36);
+                    for (a = [0 : 45 : 315])
+                        rotate([0, 0, a])
+                            translate([11.0, 0, 0])
+                                cylinder(h = beacon_h - 10.0, r1 = 2.8, r2 = 1.2, $fn = 16);
+                }
         }
 
-        // Diagonal Rear 12.4 mm LED Strip Channel on Z = 0
-        translate([beacon_r * 0.42, beacon_r * 0.42, 0])
+        // Diagonal Rear 12.4 mm WLED Strip Channel on Z = 0 + Cross Feeder Trench
+        translate([beacon_r * 0.45, beacon_r * 0.45, 0])
             rotate([0, 0, -45])
-                er_led_strip_channel(len = beacon_r * 1.3, strip_w = 12.4, depth = 3.6);
+                er_led_strip_channel(len = beacon_r * 1.25, strip_w = 14.0, depth = 3.8);
+        translate([beacon_r * 0.36, beacon_r * 0.36, 0])
+            rotate([0, 0, 45])
+                er_led_strip_channel(len = beacon_r * 0.90, strip_w = 12.4, depth = 3.8);
 
-        // Dual 3M Command-Strip Recesses along X and Y Corner Edges
-        translate([beacon_r * 0.48, 14.0, 0])
+        // Dual 3M Command-Strip Recesses along X and Y Corner Flanges (clear of open sector windows)
+        translate([beacon_r * 0.52, 11.0, 0])
             rotate([0, 0, 90])
-                er_command_strip_recess(w = 17.0, l = 48.0, depth = 1.4);
-        translate([14.0, beacon_r * 0.48, 0])
-            er_command_strip_recess(w = 17.0, l = 48.0, depth = 1.4);
+                er_command_strip_recess(w = 16.0, l = 44.0, depth = 1.4);
+        translate([11.0, beacon_r * 0.52, 0])
+            er_command_strip_recess(w = 16.0, l = 44.0, depth = 1.4);
     }
 }
 

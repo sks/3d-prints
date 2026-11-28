@@ -29,7 +29,7 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
 
             // Color 2: LCARS Gold Swept Corner Elbow & Central Starfleet Combadge Target
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, base_h - 0.4])
+                up(base_h - 0.4)
                     linear_extrude(height = 2.0, convexity = 8)
                         union() {
                             st_lcars_elbow_2d(
@@ -59,23 +59,38 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
                             }
                         }
 
-            // Color 4: Warp Cyan Right-Side Scene Status Pills
+            // Color 4: Warp Cyan Right-Side Scene Status Pills & NFC Tap Label
             st_color(ST_WARP_CYAN)
-                translate([nfc_w * 0.36, -6.0, base_h - 0.4])
-                    linear_extrude(height = 1.8, convexity = 6)
-                        for (sy = [-16, -5, 6])
-                            translate([0, sy])
-                                st_pill_2d(14.0, 6.5);
+                translate([0, 0, base_h - 0.4])
+                    linear_extrude(height = 1.8, convexity = 8)
+                        union() {
+                            for (sy = [-18, -7, 4])
+                                translate([nfc_w * 0.36, sy])
+                                    st_pill_2d(16.0, 6.5);
+                            translate([16.0, nfc_h * 0.38])
+                                st_pill_2d(36.0, 8.0);
+                        }
         }
 
-        // Underside 26.5 mm NTAG215 NFC Coin-Tag Pocket on Z = 0 (1.6mm deep)
-        translate([8.0, -4.0, -eps])
-            cylinder(h = 1.6 + eps, d = 26.8, $fn = 48);
+        // Underside 27.2 mm NTAG215 NFC Coin-Tag Pocket on Z = 0 (3.0 mm deep with 45-deg roof
+        // -> leaves an optimal 2.4 mm thin top wall for instant iPhone/Android NFC read range!)
+        translate([8.0, -4.0, -eps]) {
+            cylinder(h = 2.2, d = 27.2, $fn = 48);
+            translate([0, 0, 2.1])
+                cylinder(h = 1.0, d1 = 27.2, d2 = 25.0, $fn = 48);
+            // Bottom pry / wire extraction slot
+            translate([0, -16.0, 0])
+                cube([8.0, 12.0, 3.6], center = true);
+        }
 
         // Rear 3M Command-Strip Recesses on Left & Right Flanks
         for (sx = [-nfc_w * 0.36, nfc_w * 0.36])
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 15.0, l = 48.0, depth = 1.2);
+
+        // Blind Rear Keyhole Mount at Upper Center
+        translate([-nfc_w * 0.34, 14.0, 0])
+            er_keyhole_thru(total_h = base_h, head_d = 7.8, shaft_d = 4.0, slot_len = 6.0);
     }
 }
 

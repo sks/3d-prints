@@ -19,53 +19,85 @@ rack_h = 74.0;  // [58:2:105]
 fork_h = 26.0;  // [20:2:38]
 
 module er19_sce_caliper_and_antenna_wall_rack() {
+    // 7 Lower comb tines forming 6 precision probe & test-lead slots (5.5 mm clear slot width!)
+    tine_pitch = 19.0;
+
     difference() {
         union() {
-            // Color 1: Dark Hull Bulkhead Backplate & 6 Sloped Probe/Caliper Tines
+            // Color 1: Dark Hull Bulkhead Backplate, Upper Caliper Cradle Hooks & 7 Lower Probe Comb Tines
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 6.0, convexity = 6)
                     st_rounded_rect_2d(rack_w, rack_h, 7);
 
-                // 6 Tool & probe comb prongs along lower edge (18mm slot spacing)
-                for (i = [-2.5 : 1 : 2.5]) {
-                    tx = i * 24.0;
+                // Dual Upper Horizontal Digital Caliper Cradle Hooks (x = ±48 mm, y = +12 mm)
+                // (45-deg self-supporting projection with upturned front retaining lip!)
+                for (sx = [-48.0, 48.0])
+                    translate([sx, rack_h * 0.16, 5.6])
+                        rotate([90, 0, 90])
+                            linear_extrude(height = 14.0, center = true, convexity = 6)
+                                polygon([
+                                    [-8.0,  0.0],
+                                    [ 8.0,  0.0],
+                                    [ 5.0, 14.0],
+                                    [ 1.0, 14.0],
+                                    [ 1.0, 10.0],
+                                    [-4.5, 10.0],
+                                    [-6.5, 13.5],
+                                    [-9.5, 13.5]
+                                ]);
+
+                // 7 Lower Probe & Test-Lead Comb Tines with Upturned Front Retaining Hooks
+                // (13.2 mm tine width on 19.0 mm pitch -> 5.8 mm precision slot width so probes hang securely!)
+                for (i = [-3 : 3]) {
+                    tx = i * tine_pitch;
                     translate([tx, -rack_h * 0.24, 5.6])
-                        hull() {
-                            cube([9.5, 22.0, 0.2], center = true);
-                            translate([0, -2.0, fork_h - 6.0])
-                                cube([7.0, 16.0, 0.2], center = true);
-                        }
+                        rotate([90, 0, 90])
+                            linear_extrude(height = 13.2, center = true, convexity = 6)
+                                polygon([
+                                    [-10.5,  0.0],
+                                    [ 10.5,  0.0],
+                                    [  6.5, fork_h - 8.5],
+                                    [ -3.5, fork_h - 8.5],
+                                    [ -5.5, fork_h - 4.0],
+                                    [-10.5, fork_h - 4.0]
+                                ]);
                 }
             }
 
-            // Color 2: LCARS Gold Center Starfleet Corps of Engineers Crest & Upper Cradle
-            st_color(ST_LCARS_GOLD)
-                translate([0, 0, 5.6])
+            // Color 2: LCARS Gold Center Starfleet Corps of Engineers Crest & Upper Caliper Hook Caps
+            st_color(ST_LCARS_GOLD) {
+                up(5.6)
                     linear_extrude(height = 2.4, convexity = 8)
                         union() {
-                            translate([0, rack_h * 0.14])
+                            translate([0, rack_h * 0.16])
                                 er_sce_gear_delta_2d(r_outer = 18.0, teeth = 14);
                             for (sx = [-rack_w * 0.32, rack_w * 0.32])
-                                translate([sx, rack_h * 0.18])
-                                    st_pill_2d(46.0, 12.0);
+                                translate([sx, rack_h * 0.16])
+                                    st_pill_2d(38.0, 11.0);
                         }
+                // Gold retaining tips on the dual upper digital caliper hooks
+                for (sx = [-48.0, 48.0])
+                    translate([sx, rack_h * 0.16 + 3.0, 19.2])
+                        linear_extrude(height = 2.0, convexity = 6)
+                            st_rounded_rect_2d(13.6, 4.0, 1.2);
+            }
 
             // Color 3: Operations Amber Perimeter LCARS Framing Trim
             st_color(ST_LCARS_AMBER)
-                translate([0, 0, 5.6])
+                up(5.6)
                     linear_extrude(height = 1.6, convexity = 8)
                         difference() {
                             st_rounded_rect_2d(rack_w - 6, rack_h - 6, 5);
                             st_rounded_rect_2d(rack_w - 16, rack_h - 16, 3);
                         }
 
-            // Color 4: Starfleet Silver Raised Retaining Lips on Tool Prong Tips
+            // Color 4: Starfleet Silver Upturned Retaining Pommels on the 7 Lower Probe Comb Tines
             st_color(ST_STAR_SILVER)
-                for (i = [-2.5 : 1 : 2.5]) {
-                    tx = i * 24.0;
-                    translate([tx, -rack_h * 0.24 - 2.0, fork_h - 0.6])
-                        linear_extrude(height = 2.2, convexity = 6)
-                            st_rounded_rect_2d(6.8, 15.5, 2.0);
+                for (i = [-3 : 3]) {
+                    tx = i * tine_pitch;
+                    translate([tx, -rack_h * 0.24 - 8.0, fork_h + 1.2])
+                        linear_extrude(height = 2.4, convexity = 6)
+                            st_rounded_rect_2d(12.8, 5.0, 1.5);
                 }
         }
 
@@ -80,10 +112,10 @@ module er19_sce_caliper_and_antenna_wall_rack() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
 
-        // Dual Wall-Screw Keyholes
+        // Blind Rear Wall-Screw Keyholes (never punch through front gold bars!)
         for (sx = [-rack_w * 0.32, rack_w * 0.32])
             translate([sx, rack_h * 0.14, 0])
-                er_keyhole_thru(total_h = 10.0);
+                er_keyhole_thru(total_h = 6.0);
     }
 }
 

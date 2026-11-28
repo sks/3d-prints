@@ -22,62 +22,95 @@ saddle_z = 48.0;  // [36:2:68]
 module er34_starfleet_heavy_headset_vr_wall_bollard() {
     difference() {
         union() {
-            // Color 1: Dark Hull Shield-Shaped Bulkhead Flange & Tapered Nacelle Saddle
+            // Color 1: Dark Hull Shield-Shaped Bulkhead Flange, Arched Headband Saddle & Lower Cable J-Hook
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 6.5, convexity = 6)
                     st_chamfer_rect_2d(flange_w, flange_h, 12);
 
-                // Self-supporting <= 45-deg sculpted headband saddle pillar
-                translate([0, -4.0, 6.0])
+                // Ergonomic Arched Headband / VR-Strap Saddle Pillar (centered at y = +2.0 mm)
+                // (Curved top profile prevents creasing headphone padding; <= 45-deg self-supporting slopes!)
+                translate([0, 2.0, 6.0])
                     hull() {
-                        cube([54.0, 48.0, 0.2], center = true);
-                        translate([0, 0, saddle_z - 12.0])
-                            cube([44.0, 36.0, 0.2], center = true);
+                        up(0.1)
+                            linear_extrude(height = 0.2)
+                                st_rounded_rect_2d(50.0, 34.0, 12.0);
+                        translate([0, -2.0, saddle_z - 13.0])
+                            linear_extrude(height = 0.2)
+                                st_rounded_rect_2d(42.0, 26.0, 10.0);
                     }
+
+                // Lower Auxiliary Cable-Coil J-Hook (at y = -31.0 mm) with upturned front retaining tip!
+                translate([0, -31.0, 6.0])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = 18.0, center = true, convexity = 6)
+                            polygon([
+                                [-7.0,  0.0],
+                                [ 7.0,  0.0],
+                                [ 4.0, 18.0],
+                                [-1.0, 18.0],
+                                [-1.0, 13.0],
+                                [-4.5, 13.0],
+                                [-6.5, 17.5],
+                                [-9.5, 17.5]
+                            ]);
             }
 
             // Color 2: Sciences Blue Warp Field Grille Strips along Saddle Sides
             st_color(ST_SCI_BLUE)
-                translate([0, -4.0, 6.0])
+                translate([0, 2.0, 6.0])
                     hull() {
-                        cube([58.0, 24.0, 0.2], center = true);
-                        translate([0, 0, saddle_z - 14.0])
-                            cube([48.0, 18.0, 0.2], center = true);
+                        cube([54.0, 18.0, 0.2], center = true);
+                        translate([0, -2.0, saddle_z - 15.0])
+                            cube([45.0, 14.0, 0.2], center = true);
                     }
 
-            // Color 3: LCARS Gold Retaining Pommel Crown & Starfleet Delta Insignia
+            // Color 3: LCARS Gold Deep Retaining Pommel Crown (12mm upward flare!) & Starfleet Delta
             st_color(ST_LCARS_GOLD) {
-                translate([0, -4.0, saddle_z - 6.5])
+                translate([0, 0.0, saddle_z - 7.5])
                     hull() {
-                        cube([44.0, 36.0, 0.2], center = true);
-                        translate([0, 0, 5.0])
-                            cube([50.0, 42.0, 0.2], center = true);
+                        linear_extrude(height = 0.2)
+                            st_rounded_rect_2d(42.0, 26.0, 10.0);
+                        translate([0, 3.5, 6.5])
+                            linear_extrude(height = 1.0)
+                                st_rounded_rect_2d(52.0, 38.0, 12.0);
                     }
-                translate([0, -4.0, saddle_z - 1.6])
-                    linear_extrude(height = 2.2, convexity = 8)
+                translate([0, 3.5, saddle_z - 0.4])
+                    linear_extrude(height = 2.0, convexity = 8)
                         st_delta_2d(w = 22, h = 30);
+                // Gold cap on lower cable J-hook tip
+                translate([0, -39.0, 23.2])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        st_rounded_rect_2d(17.5, 3.6, 1.2);
             }
 
             // Color 4: Command Red Upper Bussard Collector Accent Dome
             st_color(ST_CMD_RED)
-                translate([0, flange_h * 0.34, 6.0])
-                    linear_extrude(height = 3.2, convexity = 6)
-                        st_pill_2d(46.0, 12.0);
+                translate([0, flange_h * 0.36, 6.0])
+                    linear_extrude(height = 2.6, convexity = 6)
+                        st_pill_2d(46.0, 11.0);
         }
 
-        // Dual Wall-Screw Keyholes (Top & Bottom of Saddle)
-        for (sy = [-flange_h * 0.38, flange_h * 0.22])
-            translate([0, sy, 0])
-                er_keyhole_thru(total_h = 10.0);
+        // Countersunk M4 Wall-Anchor Screw Holes (Top & Bottom of Flange, completely clear of Saddle & J-Hook!)
+        for (sy = [-flange_h * 0.43, flange_h * 0.26])
+            translate([0, sy, -0.5]) {
+                cylinder(h = 12.0, r = r_poly(4.5, 24), $fn = 24);
+                up(4.0)
+                    cylinder(h = 3.5, d1 = 4.5, d2 = 9.0, $fn = 24);
+            }
+
+        // Blind Rear Wall-Screw Keyholes on Upper & Lower Flanges
+        for (sx = [-22.0, 22.0])
+            translate([sx, flange_h * 0.26, 0])
+                er_keyhole_thru(total_h = 6.5);
 
         // Rear 3M Command-Strip Recesses on Left & Right Flanks
-        for (sx = [-flange_w * 0.32, flange_w * 0.32])
+        for (sx = [-flange_w * 0.34, flange_w * 0.34])
             translate([sx, 0, 0])
-                er_command_strip_recess(w = 17.0, l = 54.0, depth = 1.4);
+                er_command_strip_recess(w = 16.0, l = 54.0, depth = 1.4);
 
         // 2 Underside 8x3 mm Neodymium Magnet Pockets
         for (sx = [-flange_w * 0.30, flange_w * 0.30])
-            translate([sx, -flange_h * 0.34, 0])
+            translate([sx, -flange_h * 0.36, 0])
                 st_mag_pocket_bottom();
     }
 }

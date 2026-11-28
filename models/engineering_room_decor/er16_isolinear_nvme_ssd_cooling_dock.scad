@@ -26,7 +26,7 @@ module er16_isolinear_nvme_ssd_cooling_dock() {
 
     difference() {
         union() {
-            // Color 1: Dark Hull Heavy Desktop Plinth & 5 Sloped Cooling Divider Fins
+            // Color 1: Dark Hull Heavy Desktop Plinth, 5 Sloped Divider Fins & Compliant S-Spring Side Grips
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 6.5, convexity = 6)
                     st_chamfer_rect_2d(dock_l, dock_w, 8);
@@ -36,40 +36,59 @@ module er16_isolinear_nvme_ssd_cooling_dock() {
                     translate([fx, 0, 6.0])
                         hull() {
                             cube([8.5, dock_w - 16, 0.2], center = true);
-                            translate([0, 0, fin_h - 6.0])
+                            up(fin_h - 6.0)
                                 cube([5.5, dock_w - 28, 0.2], center = true);
                         }
                 }
+
+                // Compliant S-Spring Lateral Grip Fingers inside all 4 SSD Bays
+                // (auto-centers thin 8.5mm T7 SSDs up to 14.5mm rugged NVMe enclosures!)
+                up(6.0)
+                    linear_extrude(height = 12.5, convexity = 8)
+                        for (i = [-1.5, -0.5, 0.5, 1.5]) {
+                            cx = i * pitch;
+                            for (sx = [-1, 1])
+                                translate([cx + sx * (slot_w * 0.5 + 0.4), 0])
+                                    scale([sx, 1])
+                                        st_spring_finger_2d(len = 22.0, depth = 2.3, wall = 1.5);
+                        }
             }
 
-            // Color 2: Operations Amber Front & Rear LCARS Telemetry Bumper Rails
+            // Color 2: Operations Amber Front & Rear Slotted LCARS Telemetry Bumper Rails
+            // (slotted at each of the 4 bays so bottom-attached USB-C cables pass straight through!)
             st_color(ST_LCARS_AMBER)
                 for (sy = [-dock_w * 0.42, dock_w * 0.42])
                     translate([0, sy, 6.0])
-                        linear_extrude(height = 4.5, convexity = 8)
-                            st_rounded_rect_2d(dock_l - 16, 8.0, 3.0);
+                        linear_extrude(height = 5.5, convexity = 8)
+                            difference() {
+                                st_rounded_rect_2d(dock_l - 14, 8.5, 3.0);
+                                for (i = [-1.5, -0.5, 0.5, 1.5])
+                                    translate([i * pitch, 0])
+                                        square([9.5, 12.0], center = true);
+                            }
 
-            // Color 3: Warp Cyan Isolinear Optical Circuit Caps on Fin Crests
-            st_color(ST_WARP_CYAN)
+            // Color 3: Warp Cyan Isolinear Optical Circuit Caps on Fin Crests & Bay Indexes
+            st_color(ST_WARP_CYAN) {
                 for (i = [-2 : 2]) {
                     fx = i * pitch;
                     translate([fx, 0, fin_h - 0.4])
                         linear_extrude(height = 1.8, convexity = 6)
                             st_pill_2d(5.0, dock_w - 30);
                 }
+                for (i = [-2 : 2])
+                    translate([i * pitch, -dock_w * 0.42, 11.2])
+                        linear_extrude(height = 1.4, convexity = 6)
+                            st_rounded_rect_2d(8.0, 6.5, 1.5);
+            }
 
-            // Color 4: LCARS Gold Slot Floor Compliant S-Spring Cushion Pads & Badges
+            // Color 4: LCARS Gold Slot Floor Elevated Cooling Rails
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 6.0])
+                up(6.0)
                     linear_extrude(height = 2.2, convexity = 8)
-                        union() {
-                            for (i = [-1.5, -0.5, 0.5, 1.5])
-                                for (sy = [-dock_w * 0.22, dock_w * 0.22])
-                                    translate([i * pitch, sy])
-                                        st_pill_2d(slot_w - 3.0, 7.0);
-                            translate([0, -dock_w * 0.42])
-                                st_pill_2d(32.0, 5.0);
-                        }
+                        for (i = [-1.5, -0.5, 0.5, 1.5])
+                            for (sy = [-dock_w * 0.22, dock_w * 0.22])
+                                translate([i * pitch, sy])
+                                    st_pill_2d(slot_w - 4.0, 7.0);
         }
 
         // Cross-Ventilation 45-Deg Self-Supporting Diamond Windows through Divider Fins

@@ -17,75 +17,108 @@ sled_l = 122.0; // [105:2:155]
 // Sled width (mm)
 sled_w = 88.0;  // [75:2:115]
 // Base deck thickness (mm)
-base_h = 5.4;   // [4.5:0.2:7.5]
+base_h = 5.8;   // [4.5:0.2:7.5]
 
 module er15_daystrom_raspberry_pi_lcars_server_bay() {
     // Standard Raspberry Pi B+ / 4 / 5 mounting pattern: 58.0 x 49.0 mm
+    // Centered at x = -8.0 mm so the right (+X) Ethernet/USB port edge sits at x = +44.5 mm
+    // with a 100% unobstructed right-hand I/O port bay, and the front (-Y) armor wall has
+    // a wide cutout for USB-C power + dual micro-HDMI + audio!
+    pi_cx = -8.0;
     pi_dx = 58.0;
     pi_dy = 49.0;
 
     difference() {
         union() {
-            // Color 1: Dark Hull Structural Server Sled Deck & Side Armor Fins
+            // Color 1: Dark Hull Structural Server Sled Deck, Sloped Side Guards & Pi M2.5 Standoffs
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_chamfer_rect_2d(sled_l, sled_w, 8);
 
-                // Side airflow armor walls with 45-deg slopes
-                for (sy = [-sled_w * 0.42, sled_w * 0.42])
-                    translate([0, sy, base_h - 0.4])
-                        hull() {
-                            cube([sled_l - 22, 7.0, 0.2], center = true);
-                            translate([0, 0, 14.0])
-                                cube([sled_l - 38, 4.5, 0.2], center = true);
-                        }
+                // Rear (+Y) armor wall with GPIO ribbon pass-through & Front (-Y) corner bolsters
+                difference() {
+                    union() {
+                        for (sy = [-sled_w * 0.42, sled_w * 0.42])
+                            translate([0, sy, base_h - 0.4])
+                                hull() {
+                                    cube([sled_l - 18, 7.0, 0.2], center = true);
+                                    up(12.5)
+                                        cube([sled_l - 30, 4.5, 0.2], center = true);
+                                }
+                        // Left (-X) Daystrom Computer Core Header Pedestal (clear of microSD slot at y = 0!)
+                        for (sy = [-22.0, 22.0])
+                            translate([-sled_l * 0.40, sy, base_h - 0.4])
+                                hull() {
+                                    cube([14.0, 22.0, 0.2], center = true);
+                                    up(8.5)
+                                        cube([11.0, 18.0, 0.2], center = true);
+                                }
+                    }
+                    // Front (-Y) Side I/O Cutout for Raspberry Pi USB-C Power + Dual Micro-HDMI + Audio Jack!
+                    translate([pi_cx + 4.0, -sled_w * 0.42, base_h + 8.0])
+                        cube([58.0, 16.0, 14.0], center = true);
+                    // Rear (+Y) 40-pin GPIO Ribbon Cable Pass-Through Notch
+                    translate([pi_cx, sled_w * 0.42, base_h + 9.0])
+                        cube([54.0, 16.0, 12.0], center = true);
+                }
 
-                // 4 Raspberry Pi M2.5 Standoff Bosses
+                // 4 Precision Raspberry Pi M2.5 Standoff Bosses (h = 6.2 mm above base_h)
                 for (sx = [-pi_dx / 2, pi_dx / 2])
                     for (sy = [-pi_dy / 2, pi_dy / 2])
-                        translate([sx - 4.0, sy, base_h - 0.4])
-                            cylinder(h = 5.4, d1 = 7.6, d2 = 6.2, $fn = 24);
+                        translate([pi_cx + sx, sy, base_h - 0.4])
+                            cylinder(h = 6.6, d1 = 7.4, d2 = 6.0, $fn = 24);
             }
 
-            // Color 2: Sciences Blue Daystrom Institute Cooling Louver Matrix
+            // Color 2: Sciences Blue Daystrom Under-PCB Convection Cooling Louver Matrix
+            // (h = 1.6 mm above base_h, leaving 4.6 mm clear airflow plenum below the Pi PCB!)
             st_color(ST_SCI_BLUE)
-                translate([-4.0, 0, base_h - 0.4])
+                translate([pi_cx, 0, base_h - 0.4])
                     linear_extrude(height = 2.0, convexity = 8)
                         union() {
                             for (k = [-2 : 2])
-                                translate([k * 12.0, 0])
-                                    st_pill_2d(6.0, pi_dy - 10.0);
+                                translate([k * 11.5, 0])
+                                    st_pill_2d(5.5, pi_dy - 10.0);
                         }
 
-            // Color 3: LCARS Gold Front Console Telemetry Header & Side Badges
+            // Color 3: LCARS Gold Left Computer Core Telemetry Pillars & Low-Profile Right I/O Lane Guides
             st_color(ST_LCARS_GOLD) {
-                translate([sled_l * 0.36, 0, base_h - 0.4])
-                    linear_extrude(height = 4.2, convexity = 8)
-                        union() {
-                            st_rounded_rect_2d(18.0, sled_w - 22.0, 4.0);
-                            translate([-10.0, 0])
-                                st_delta_2d(w = 13, h = 18);
-                        }
-                for (sy = [-sled_w * 0.42, sled_w * 0.42])
-                    translate([0, sy, base_h + 13.4])
-                        linear_extrude(height = 1.6, convexity = 6)
-                            st_pill_2d(sled_l - 42, 4.0);
+                // Left (-X) Daystrom LCARS status bolsters flanking the open microSD access slot
+                for (sy = [-22.0, 22.0])
+                    translate([-sled_l * 0.40, sy, base_h + 8.0])
+                        linear_extrude(height = 2.2, convexity = 8)
+                            st_rounded_rect_2d(10.5, 17.5, 2.5);
+                // Starfleet delta on left microSD floor (flush at z = base_h + 1.4 mm)
+                translate([-sled_l * 0.40, 0, base_h - 0.4])
+                    linear_extrude(height = 1.8, convexity = 6)
+                        rotate([0, 0, -90])
+                            st_delta_2d(w = 11, h = 15);
+                // Right (+X) Low-Profile Ethernet & Dual-USB Port Lane Guides (h = 1.6 mm -> never blocks ports!)
+                translate([sled_l * 0.39, 0, base_h - 0.4])
+                    linear_extrude(height = 2.0, convexity = 6)
+                        for (sy = [-21.0, -7.0, 7.0, 21.0])
+                            translate([0, sy])
+                                st_rounded_rect_2d(14.0, 3.6, 1.2);
             }
 
-            // Color 4: Warp Cyan Isolinear Bus Activity Strips
-            st_color(ST_WARP_CYAN)
-                translate([sled_l * 0.36, 0, base_h + 3.4])
-                    linear_extrude(height = 1.4, convexity = 6)
-                        for (sy = [-22, -11, 11, 22])
+            // Color 4: Warp Cyan Isolinear Bus Activity Strips on Rear & Corner Rails
+            st_color(ST_WARP_CYAN) {
+                for (sx = [-1, 1])
+                    translate([sx * (sled_l * 0.32), sled_w * 0.42, base_h + 12.0])
+                        linear_extrude(height = 1.4, convexity = 6)
+                            st_pill_2d(18.0, 4.0);
+                translate([sled_l * 0.39, 0, base_h - 0.4])
+                    linear_extrude(height = 2.0, convexity = 6)
+                        for (sy = [-14.0, 0.0, 14.0])
                             translate([0, sy])
-                                st_pill_2d(11.0, 5.0);
+                                st_pill_2d(12.0, 4.5);
+            }
         }
 
         // 4 M2.5 Self-Tapping Screw Bores in Pi Standoffs
         for (sx = [-pi_dx / 2, pi_dx / 2])
             for (sy = [-pi_dy / 2, pi_dy / 2])
-                translate([sx - 4.0, sy, 2.0])
-                    cylinder(h = 12.0, r = r_poly(2.35, 20), $fn = 20);
+                translate([pi_cx + sx, sy, 2.0])
+                    cylinder(h = 14.0, r = r_poly(2.35, 20), $fn = 20);
 
         // 4 Underside 8x3 mm Magnet Pockets on Z = 0 (for metal server racks)
         for (sx = [-sled_l * 0.34, sled_l * 0.34])
@@ -95,6 +128,11 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
 
         // Rear 3M Command-Strip Recess for Wall Mounting
         er_command_strip_recess(w = 19.5, l = 52.0, depth = 1.4);
+
+        // Blind Rear Keyhole Mounts for Vertical Homelab Wall Board Mounting
+        for (sx = [-sled_l * 0.26, sled_l * 0.26])
+            translate([sx, 0, 0])
+                er_keyhole_thru(total_h = base_h);
     }
 }
 

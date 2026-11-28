@@ -40,52 +40,68 @@ module er01_lcars_wall_header_tile() {
                             er_dovetail_tab_2d(neck_w = 11.0, head_w = 15.0, len = 6.2, clearance = -0.2);
                     }
 
-            // Color 2: Operations Amber Swept LCARS Elbow Frame
+            // Color 2: Operations Amber Swept LCARS Elbow Frame & End Caps
             st_color(ST_LCARS_AMBER)
-                translate([0, 0, base_h - 0.4])
+                up(base_h - 0.4)
                     linear_extrude(height = lcars_h + 0.4, convexity = 8)
                         union() {
-                            translate([-tile_w * 0.16, 0])
+                            // Left swept LCARS elbow (right tip ends at x = +3.4 mm)
+                            translate([-tile_w * 0.22, 0])
                                 st_lcars_elbow_2d(
-                                    w = tile_w * 0.62,
+                                    w = tile_w * 0.48,
                                     h = tile_h - 12,
                                     col_w = 24,
-                                    bar_h = 15,
+                                    bar_h = 14,
                                     r_out = 18,
                                     r_in = 8
                                 );
-                            // Lower perimeter status bar
-                            translate([16, -tile_h / 2 + 10.5])
-                                st_pill_2d(tile_w * 0.52, 9);
+                            // Upper-right terminal cap pill
+                            translate([tile_w * 0.41, tile_h / 2 - 13.0])
+                                st_pill_2d(16, 14);
+                            // Lower perimeter status bar & terminal pill
+                            translate([6, -tile_h / 2 + 10.5])
+                                st_pill_2d(tile_w * 0.48, 9);
+                            translate([tile_w * 0.39, -tile_h / 2 + 10.5])
+                                st_pill_2d(20, 9);
                         }
 
-            // Color 3: LCARS Gold Sub-Header Pills & Sector Dividers
+            // Color 3: LCARS Gold Sub-Header Pills, Sector Text & SCE Delta Badge
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, base_h - 0.4])
+                up(base_h - 0.4)
                     linear_extrude(height = accent_h + 0.4, convexity = 8)
                         union() {
-                            translate([tile_w * 0.20, tile_h / 2 - 13.5])
-                                st_pill_2d(34, 15);
-                            translate([tile_w * 0.40, tile_h / 2 - 13.5])
-                                st_pill_2d(22, 15);
-                            // Starfleet Corps of Engineers badge on lower-left elbow column
-                            translate([-tile_w / 2 + 18, -10])
+                            // Non-overlapping upper header pills between elbow and right cap
+                            translate([tile_w * 0.13, tile_h / 2 - 13.0])
+                                st_pill_2d(28, 14);
+                            translate([tile_w * 0.28, tile_h / 2 - 13.0])
+                                st_pill_2d(20, 14);
+                            // Lower-left column divider pill
+                            translate([-tile_w * 0.46 + 12, -tile_h / 2 + 10.5])
+                                st_pill_2d(24, 9);
+                            // Starfleet Corps of Engineers delta badge on left elbow column
+                            translate([-tile_w * 0.46 + 12, -8])
                                 st_delta_2d(w = 13, h = 19);
+                            // Crisp LCARS sector identifier text in telemetry bay
+                            translate([-2, 11])
+                                text("47104 // EPS-01", size = 6.2, font = "Liberation Sans:style=Bold", halign = "left", valign = "center");
                         }
 
             // Color 4: Sciences Blue Diagnostic Telemetry Matrix Bars
             st_color(ST_SCI_BLUE)
-                translate([0, 0, base_h - 0.4])
+                up(base_h - 0.4)
                     linear_extrude(height = lcars_h + 0.4, convexity = 8)
                         union() {
-                            for (r = [0 : 2])
+                            for (r = [0 : 1])
                                 for (c = [0 : 3]) {
-                                    bw = (c == 0) ? 24 : (c == 1) ? 16 : (c == 2) ? 20 : 12;
-                                    bx = -tile_w / 2 + 46 + c * 26;
-                                    by = -10 + r * 11;
+                                    bw = (c == 0) ? 24 : (c == 1) ? 16 : (c == 2) ? 20 : 14;
+                                    bx = -tile_w / 2 + 54 + c * 25;
+                                    by = -14 + r * 11;
                                     translate([bx, by])
                                         st_pill_2d(bw, 6.5);
                                 }
+                            // Left column blue telemetry indicator
+                            translate([-tile_w * 0.46 + 12, 10])
+                                st_pill_2d(18, 5.5);
                         }
         }
 

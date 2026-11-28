@@ -23,48 +23,55 @@ module er18_subspace_router_patch_panel_bezel() {
 
     difference() {
         union() {
-            // Color 1: Dark Hull Bulkhead Plate & 6 Sloped Cable Saddle Jaws
+            // Color 1: Dark Hull Bulkhead Plate & 6 Compliant Omega (Ω) Snap-In RJ45/CAT6A Cable Jaws
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_chamfer_rect_2d(panel_w, panel_h, 7);
 
-                // 7 Inter-port divider ribs forming 6 snap-in CAT6A cable cradles
-                for (i = [-3 : 3]) {
-                    px = i * port_pitch;
-                    translate([px, -6.0, base_h - 0.4])
-                        hull() {
-                            cube([7.0, 26.0, 0.2], center = true);
-                            translate([0, 0, 12.0])
-                                cube([5.2, 20.0, 0.2], center = true);
-                        }
-                }
+                // Continuous lower cable manifold block carved with 6 Omega snap-in CAT6A cable jaws
+                // (7.2 mm cylindrical cable seat with 5.0 mm elastic entry throat -> cables click in and stay locked!)
+                translate([0, -7.0, base_h - 0.2])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 24.0, center = true, convexity = 10)
+                            difference() {
+                                translate([0, 5.2])
+                                    st_rounded_rect_2d(6 * port_pitch + 14.0, 10.4, 2.5);
+                                for (i = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5])
+                                    translate([i * port_pitch, 5.4])
+                                        er_cable_omega_cutout_2d(bore_d = 7.2, throat_w = 5.0, flare_w = 8.2, throat_h = 3.6);
+                                // Stress-relief flex slots between adjacent jaws so each jaw flexes independently!
+                                for (i = [-3 : 3])
+                                    translate([i * port_pitch, 7.2])
+                                        square([2.2, 7.5], center = true);
+                            }
             }
 
-            // Color 2: LCARS Gold Upper Header Rail & Port Numbering Pills
+            // Color 2: LCARS Gold Upper Header Rail & Port Numbering Pills (Ports 1-5)
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, base_h - 0.4])
+                up(base_h - 0.4)
                     linear_extrude(height = 2.0, convexity = 8)
                         union() {
                             translate([0, panel_h * 0.34])
                                 st_pill_2d(panel_w - 20, 9.0);
                             for (i = [-2.5, -1.5, -0.5, 0.5, 1.5])
                                 translate([i * port_pitch, panel_h * 0.16])
-                                    st_rounded_rect_2d(15.0, 7.5, 2.0);
+                                    st_rounded_rect_2d(16.0, 7.5, 2.0);
                         }
 
-            // Color 3: Sciences Blue Subspace Uplink Telemetry Indicators
+            // Color 3: Sciences Blue Subspace Uplink Telemetry Indicators on Jaw Crowns
             st_color(ST_SCI_BLUE)
-                translate([0, 0, base_h + 11.4])
-                    linear_extrude(height = 1.6, convexity = 6)
-                        for (i = [-3 : 3])
-                            translate([i * port_pitch, -6.0])
-                                st_pill_2d(4.6, 18.0);
+                translate([0, -7.0, base_h + 9.8])
+                    linear_extrude(height = 1.6, convexity = 8)
+                        for (i = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5])
+                            for (sx = [-1, 1])
+                                translate([i * port_pitch + sx * 5.6, 0])
+                                    st_pill_2d(3.2, 20.0);
 
             // Color 4: Command Red Priority Trunk Port Tag (Port 6 / WAN Uplink)
             st_color(ST_CMD_RED)
                 translate([2.5 * port_pitch, panel_h * 0.16, base_h - 0.4])
                     linear_extrude(height = 2.6, convexity = 6)
-                        st_rounded_rect_2d(15.0, 7.5, 2.0);
+                        st_rounded_rect_2d(16.0, 7.5, 2.0);
         }
 
         // Rear 3M Command-Strip Recesses
@@ -78,10 +85,10 @@ module er18_subspace_router_patch_panel_bezel() {
                 translate([sx, sy, 0])
                     st_mag_pocket_bottom();
 
-        // Standard Rack / Wall Screw Keyholes
+        // Blind Rear Rack / Wall Screw Keyholes
         for (sx = [-panel_w * 0.42, panel_w * 0.42])
             translate([sx, -4.0, 0])
-                er_keyhole_thru(total_h = base_h + 4);
+                er_keyhole_thru(total_h = base_h);
     }
 }
 

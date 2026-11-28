@@ -27,63 +27,102 @@ module er30_red_alert_on_air_led_door_beacon() {
                 linear_extrude(height = 4.6, convexity = 6)
                     st_chamfer_rect_2d(alert_w, alert_h, 14);
 
-                for (sy = [-alert_h * 0.36, alert_h * 0.36])
-                    translate([0, sy, 4.2])
-                        hull() {
-                            cube([alert_w - 28, 7.5, 0.2], center = true);
-                            translate([0, 0, alert_z - 7.0])
-                                cube([alert_w - 42, 4.5, 0.2], center = true);
+                // Outer octagonal armor bezel wall surrounding the backlit alert graphic
+                up(4.2)
+                    linear_extrude(height = alert_z - 5.6, convexity = 8)
+                        difference() {
+                            st_chamfer_rect_2d(alert_w - 8, alert_h - 8, 12);
+                            st_chamfer_rect_2d(alert_w - 22, alert_h - 20, 8);
                         }
             }
 
             // Color 2: Opal Diffuser White 0.8mm Translucent Alert Lens Window
+            // (Spans the entire central alert bay directly over the dual rear WLED trenches!)
             st_color(ER_DIFFUSER_WHITE)
-                translate([0, 0, 4.2])
+                up(4.2)
                     linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
-                        st_chamfer_rect_2d(alert_w - 22, alert_h * 0.62, 8);
+                        st_chamfer_rect_2d(alert_w - 18, alert_h - 16, 8);
 
-            // Color 3: Command Red Armored Red-Alert Chevron Blast Louvers
+            // Color 3: Command Red TNG/SNW Red-Alert Trapezoid Graphic, Blast Louvers & Stencil Text
             st_color(ST_CMD_RED) {
-                for (i = [-2 : 2])
-                    translate([i * 22.0, 0, 4.2])
-                        rotate([90, 0, 90])
-                            linear_extrude(height = 8.5, center = true, convexity = 6)
+                // Screen-Accurate Upper & Lower TNG Red-Alert Trapezoid Warning Wedges (with internal light slits!)
+                up(4.8)
+                    linear_extrude(height = alert_z - 7.8, convexity = 10)
+                        for (sy = [-1, 1])
+                            scale([1, sy])
+                                difference() {
+                                    polygon([
+                                        [-44.0,  8.5],
+                                        [ 44.0,  8.5],
+                                        [ 32.0, 22.5],
+                                        [-32.0, 22.5]
+                                    ]);
+                                    // 4 vertical backlit warning slits inside each red trapezoid
+                                    for (kx = [-21.0, -7.0, 7.0, 21.0])
+                                        translate([kx, 15.5])
+                                            st_rounded_rect_2d(6.0, 8.5, 1.5);
+                                }
+
+                // Left & Right Angled Alert Chevron Brackets flanking the central "RED ALERT" band
+                up(4.8)
+                    linear_extrude(height = alert_z - 7.8, convexity = 8)
+                        for (sx = [-1, 1])
+                            scale([sx, 1])
                                 polygon([
-                                    [-alert_h * 0.38, 0],
-                                    [-alert_h * 0.22, alert_z - 4.2],
-                                    [ alert_h * 0.22, alert_z - 4.2],
-                                    [ alert_h * 0.38, 0]
+                                    [47.0, -14.0],
+                                    [55.0, -14.0],
+                                    [60.0,   0.0],
+                                    [55.0,  14.0],
+                                    [47.0,  14.0],
+                                    [52.0,   0.0]
                                 ]);
+
+                // Raised "RED ALERT" Stencil Silhouette Lettering across the glowing center diffuser band
+                up(4.8)
+                    linear_extrude(height = 3.2, convexity = 10)
+                        offset(r = 0.15)
+                            text(
+                                "RED ALERT",
+                                size = 9.6,
+                                font = "Liberation Sans:style=Bold",
+                                halign = "center",
+                                valign = "center"
+                            );
             }
 
-            // Color 4: LCARS Gold Central Alert Header Strip & End Badges
+            // Color 4: LCARS Gold Perimeter Coaming Rim & Starfleet Delta Seals
             st_color(ST_LCARS_GOLD) {
-                translate([0, 0, alert_z - 1.6])
-                    linear_extrude(height = 1.6, convexity = 6)
-                        st_pill_2d(alert_w - 46, 11.0);
+                up(alert_z - 1.6)
+                    linear_extrude(height = 1.6, convexity = 8)
+                        difference() {
+                            st_chamfer_rect_2d(alert_w - 8, alert_h - 8, 12);
+                            st_chamfer_rect_2d(alert_w - 22, alert_h - 20, 8);
+                        }
 
-                for (sx = [-alert_w * 0.41, alert_w * 0.41])
-                    translate([sx, 0, 4.2])
+                for (sx = [-alert_w * 0.36, alert_w * 0.36])
+                    translate([sx, 0, 4.8])
                         linear_extrude(height = 2.6, convexity = 8)
-                            st_delta_2d(w = 13, h = 18);
+                            st_delta_2d(w = 10, h = 14);
             }
         }
 
-        // Dual Rear 12.4 mm WLED Strip Channels stopping directly beneath the 0.8mm diffuser
-        for (sy = [-10.0, 10.0])
+        // 3 Rear 12.4 mm WLED Strip Channels stopping at z = 4.2 directly beneath the 0.8mm Opal Diffuser!
+        for (sy = [-14.0, 0.0, 14.0])
             translate([0, sy, 0])
-                er_led_strip_channel(len = alert_w + 4, strip_w = 12.4, depth = 4.2);
+                er_led_strip_channel(len = alert_w - 22, strip_w = 11.5, depth = 4.2);
+        // End Wire Exit Channel
+        er_led_strip_channel(len = alert_w + 6, strip_w = 8.0, depth = 3.4);
 
         // Rear 3M Command-Strip Recesses on Top & Bottom Flanks
-        for (sy = [-alert_h * 0.36, alert_h * 0.36])
+        for (sy = [-alert_h * 0.38, alert_h * 0.38])
             translate([0, sy, 0])
                 rotate([0, 0, 90])
-                    er_command_strip_recess(w = 14.0, l = 54.0, depth = 1.4);
+                    er_command_strip_recess(w = 13.0, l = 52.0, depth = 1.4);
 
-        // Left & Right Keyhole Wall Mounts
+        // Blind Rear Left & Right Keyhole Wall Mounts
         for (sx = [-alert_w * 0.41, alert_w * 0.41])
-            translate([sx, -16.0, 0])
-                er_keyhole_thru(total_h = 8.0);
+            translate([sx, -14.0, 0])
+                er_keyhole_thru(total_h = 4.6);
     }
 }
 

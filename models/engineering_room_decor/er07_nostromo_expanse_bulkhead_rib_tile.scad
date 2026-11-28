@@ -22,78 +22,119 @@ base_h = 6.0;   // [4.5:0.5:8.5]
 rib_h = 6.0;    // [4.0:0.5:10.0]
 
 module er07_nostromo_expanse_bulkhead_rib_tile() {
+    bay_w = 96.0; // Flat unobstructed universal laptop/monitor power-brick bay width
+    bay_h = 54.0; // Flat unobstructed power-brick bay height
+
     difference() {
         union() {
-            // Color 1: Rocinante Slate Heavy Armor Backing Plate
-            st_color(ER_EXPANSE_SLATE)
+            // Color 1: Rocinante Slate Heavy Armor Backing Plate + Cooling Air Channels
+            st_color(ER_EXPANSE_SLATE) {
                 linear_extrude(height = base_h, convexity = 6)
                     st_chamfer_rect_2d(bulk_w, bulk_h, 10);
+                // Low-profile heat-dissipation standoffs in the power-brick floor (flush at z = base_h)
+                up(base_h - 0.4)
+                    linear_extrude(height = 1.2, convexity = 6)
+                        for (sy = [-16, 0, 16])
+                            translate([0, sy])
+                                st_pill_2d(bay_w - 16, 4.0);
+            }
 
-            // Color 2: Hull Charcoal Structural Gusset Ribs & Corner Bolsters
+            // Color 2: Hull Charcoal Perimeter Armor Coaming, Strap Anchor Piers & Compliant Brick Grips
             st_color(ST_HULL_DARK)
-                translate([0, 0, base_h - 0.4])
-                    linear_extrude(height = rib_h + 0.4, convexity = 8)
+                up(base_h - 0.4)
+                    linear_extrude(height = rib_h + 1.4, convexity = 8)
                         union() {
-                            // Perimeter armor coaming
+                            // Perimeter bulkhead frame with top & bottom cord-exit channels
                             difference() {
                                 st_chamfer_rect_2d(bulk_w - 6, bulk_h - 6, 8);
-                                st_chamfer_rect_2d(bulk_w - 22, bulk_h - 22, 5);
+                                // Central recessed Power-Brick Docking Bay
+                                st_rounded_rect_2d(bay_w + 12, bay_h, 4);
+                                // Top & bottom AC/DC power cord pass-through channels (26 mm wide)
+                                square([26.0, bulk_h + 10], center = true);
                             }
-                            // 3 Vertical Iso-Truss Gusset Ribs
-                            for (sx = [-bulk_w * 0.24, 0, bulk_w * 0.24])
-                                translate([sx, 0])
-                                    square([8.0, bulk_h - 16], center = true);
+
+                            // 4 Left/Right Velcro Strap Anchor Bridge Piers flanking the docking bay
+                            for (sx = [-1, 1])
+                                for (sy = [-15.0, 15.0])
+                                    translate([sx * (bay_w * 0.5 + 5.5), sy])
+                                        st_rounded_rect_2d(12.0, 16.0, 2.5);
+
+                            // 4 Compliant S-Spring Lateral Cushioning Grip Fingers inside the bay
+                            for (sx = [-1, 1])
+                                for (sy = [-15.0, 15.0])
+                                    translate([sx * (bay_w * 0.5 - 0.5), sy])
+                                        scale([sx, 1])
+                                            st_spring_finger_2d(len = 14.0, depth = 2.2, wall = 1.6);
                         }
 
-            // Color 3: Operations Amber Industrial Hazard Warning Chevrons
+            // Color 3: Operations Amber Industrial Hazard Warning Chevrons on Upper/Lower Coaming
             st_color(ST_LCARS_AMBER)
-                translate([0, 0, base_h - 0.4])
-                    linear_extrude(height = 2.4, convexity = 8)
+                up(base_h + rib_h + 0.6)
+                    linear_extrude(height = 1.6, convexity = 8)
                         union() {
-                            for (sy = [-bulk_h * 0.24, bulk_h * 0.24])
-                                for (k = [-3 : 3])
-                                    translate([k * 18, sy])
-                                        polygon([
-                                            [-5, -7],
-                                            [ 1, -7],
-                                            [ 6,  7],
-                                            [ 0,  7]
-                                        ]);
+                            for (sy = [-bulk_h * 0.37, bulk_h * 0.37])
+                                for (sx = [-1, 1])
+                                    for (k = [0 : 2])
+                                        translate([sx * (24 + k * 14), sy])
+                                            scale([sx, 1])
+                                                polygon([
+                                                    [-4.5, -5.5],
+                                                    [ 1.5, -5.5],
+                                                    [ 5.5,  5.5],
+                                                    [-0.5,  5.5]
+                                                ]);
                         }
 
             // Color 4: Starfleet Silver Hex Bolt Heads & Tie-Down Saddles
             st_color(ST_STAR_SILVER)
-                translate([0, 0, base_h + rib_h - 0.4])
+                up(base_h + rib_h + 0.6)
                     linear_extrude(height = 1.6, convexity = 8)
-                        for (sx = [-bulk_w * 0.42, bulk_w * 0.42])
-                            for (sy = [-bulk_h * 0.36, 0, bulk_h * 0.36])
-                                translate([sx, sy])
-                                    circle(d = 6.5, $fn = 6);
+                        union() {
+                            for (sx = [-bulk_w * 0.42, bulk_w * 0.42])
+                                for (sy = [-bulk_h * 0.36, 0, bulk_h * 0.36])
+                                    translate([sx, sy])
+                                        circle(d = 6.5, $fn = 6);
+                            // Strap guide caps on the 4 Velcro anchor piers
+                            for (sx = [-1, 1])
+                                for (sy = [-15.0, 15.0])
+                                    translate([sx * (bay_w * 0.5 + 5.5), sy])
+                                        st_rounded_rect_2d(8.0, 12.0, 1.8);
+                        }
         }
 
-        // Velcro / Zip-Tie Pass-Through Tunnels under the 3 Structural Ribs (45-deg vaulted roofs!)
-        for (sx = [-bulk_w * 0.24, 0, bulk_w * 0.24])
-            for (sy = [-bulk_h * 0.16, bulk_h * 0.16])
-                translate([sx, sy, base_h - 0.1])
-                    rotate([90, 0, 90])
-                        linear_extrude(height = 12.0, center = true, convexity = 6)
+        // 4 Self-Supporting 45-Deg Vaulted Velcro / Zip-Tie Strap Tunnels under the Anchor Piers
+        // (allows two 16mm Velcro straps to wrap horizontally over the docked power brick!)
+        for (sx = [-1, 1])
+            for (sy = [-15.0, 15.0])
+                translate([sx * (bay_w * 0.5 + 5.5), sy, base_h - 0.1])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 18.0, center = true, convexity = 6)
                             polygon([
-                                [-5.5, 0],
-                                [-5.5, 2.2],
-                                [ 0.0, 4.8],
-                                [ 5.5, 2.2],
-                                [ 5.5, 0]
+                                [-3.2, 0.0],
+                                [-3.2, 2.5],
+                                [ 0.0, 5.7],
+                                [ 3.2, 2.5],
+                                [ 3.2, 0.0]
                             ]);
+
+        // Countersunk M4 Under-Desk Screw Holes in the 4 Outer Corners (outside the brick bay!)
+        for (sx = [-bulk_w * 0.42, bulk_w * 0.42])
+            for (sy = [-bulk_h * 0.20, bulk_h * 0.20])
+                translate([sx, sy, -0.1]) {
+                    cylinder(h = base_h + rib_h + 5, r = r_poly(4.4, 24), $fn = 24);
+                    up(base_h + rib_h - 1.5)
+                        cylinder(h = 3.5, d1 = 4.4, d2 = 8.6, $fn = 24);
+                }
 
         // Rear 3M Command-Strip Recesses
         for (sx = [-bulk_w * 0.34, bulk_w * 0.34])
             translate([sx, 0, 0])
                 er_command_strip_recess(w = 19.5, l = 52.0, depth = 1.4);
 
-        // Countersunk Keyhole Mounts
-        for (sx = [-bulk_w * 0.14, bulk_w * 0.14])
+        // Blind Rear Keyhole Mounts (never pierce front docking bay floor!)
+        for (sx = [-bulk_w * 0.18, bulk_w * 0.18])
             translate([sx, 0, 0])
-                er_keyhole_thru(total_h = base_h + rib_h + 4);
+                er_keyhole_thru(total_h = base_h);
     }
 }
 

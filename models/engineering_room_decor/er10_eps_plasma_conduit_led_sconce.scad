@@ -31,52 +31,73 @@ module er10_eps_plasma_conduit_led_sconce() {
                     translate([0, sy, 4.2])
                         hull() {
                             cube([sconce_len - 16, 6.0, 0.2], center = true);
-                            translate([0, 0, sconce_h - 8.0])
+                            up(sconce_h - 8.0)
                                 cube([sconce_len - 28, 4.0, 0.2], center = true);
                         }
             }
 
             // Color 2: Opal Diffuser White 0.8mm Printable Translucent Plasma Window
             st_color(ER_DIFFUSER_WHITE)
-                translate([0, 0, 4.2])
+                up(4.2)
                     linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
                         st_rounded_rect_2d(sconce_len - 22, sconce_w * 0.60, 4);
 
-            // Color 3: Operations Amber Armored EPS Constriction Louver Arch Ribs
-            st_color(ST_LCARS_AMBER)
+            // Color 3: Operations Amber Armored EPS Constriction Louver Arch Ribs & End Bulkhead Caps
+            st_color(ST_LCARS_AMBER) {
                 for (i = [-2 : 2])
-                    translate([i * 28.0, 0, 4.2])
+                    translate([i * 26.0, 0, 4.2])
                         rotate([90, 0, 90])
-                            linear_extrude(height = 9.0, center = true, convexity = 6)
-                                polygon([
-                                    [-sconce_w * 0.38, 0],
-                                    [-sconce_w * 0.24, sconce_h - 4.2],
-                                    [ sconce_w * 0.24, sconce_h - 4.2],
-                                    [ sconce_w * 0.38, 0]
-                                ]);
+                            linear_extrude(height = 8.0, center = true, convexity = 6)
+                                difference() {
+                                    polygon([
+                                        [-sconce_w * 0.38, 0],
+                                        [-sconce_w * 0.24, sconce_h - 4.2],
+                                        [ sconce_w * 0.24, sconce_h - 4.2],
+                                        [ sconce_w * 0.38, 0]
+                                    ]);
+                                    // Central plasma viewing notch in each louver rib
+                                    translate([0, (sconce_h - 4.2) * 0.55])
+                                        st_rounded_rect_2d(sconce_w * 0.24, 6.5, 2.0);
+                                }
+                // Left & right LCARS EPS manifold end caps
+                for (sx = [-1, 1])
+                    translate([sx * (sconce_len * 0.42), 0, 4.4])
+                        linear_extrude(height = 3.2, convexity = 6)
+                            st_rounded_rect_2d(14.0, sconce_w * 0.62, 3.0);
+            }
 
-            // Color 4: Warp Cyan Top Plasma Flow Guide Rails
-            st_color(ST_WARP_CYAN)
-                translate([0, 0, sconce_h - 1.6])
-                    linear_extrude(height = 1.6, convexity = 6)
-                        for (sy = [-sconce_w * 0.16, sconce_w * 0.16])
+            // Color 4: Warp Cyan Dual Sculpted EPS Plasma Conduits & Top Guide Rails
+            st_color(ST_WARP_CYAN) {
+                // Dual lower translucent plasma transfer conduits running over the 0.8mm opal diffuser
+                up(4.8)
+                    linear_extrude(height = 3.2, convexity = 6)
+                        for (sy = [-5.0, 5.0])
                             translate([0, sy])
-                                st_pill_2d(sconce_len - 32, 4.2);
+                                st_pill_2d(sconce_len - 28, 4.5);
+                // Top louver crown plasma guide rails
+                up(sconce_h - 1.6)
+                    linear_extrude(height = 1.6, convexity = 6)
+                        for (sy = [-sconce_w * 0.17, sconce_w * 0.17])
+                            translate([0, sy])
+                                st_pill_2d(sconce_len - 42, 4.2);
+            }
         }
 
-        // Rear 12.4 mm Addressable LED Strip Trench (stops at z = 4.2 right under the 0.8mm diffuser!)
-        er_led_strip_channel(len = sconce_len + 4, strip_w = 14.0, depth = 4.2);
+        // Rear 18 mm Wide WLED Backlight Trench (stops at z = 4.2 right under the 0.8mm opal diffuser!)
+        er_led_strip_channel(len = sconce_len - 18, strip_w = 18.0, depth = 4.2);
+        // End 45-Deg Vaulted WLED Wire Pass-Through Notches
+        er_led_strip_channel(len = sconce_len + 6, strip_w = 8.0, depth = 3.4);
 
         // Rear 3M Command-Strip Recesses on Outer Flanks
-        for (sx = [-sconce_len * 0.32, sconce_len * 0.32])
+        for (sx = [-sconce_len * 0.28, sconce_len * 0.28])
             for (sy = [-sconce_w * 0.34, sconce_w * 0.34])
                 translate([sx, sy, 0])
                     er_command_strip_recess(w = 36.0, l = 12.0, depth = 1.2);
 
-        // Keyhole Wall Mounts on Left & Right Ends
+        // Blind Rear Keyhole Wall Mounts on Left & Right Ends
         for (sx = [-sconce_len * 0.42, sconce_len * 0.42])
             translate([sx, 0, 0])
-                er_keyhole_thru(total_h = 8.0);
+                er_keyhole_thru(total_h = 4.6);
     }
 }
 

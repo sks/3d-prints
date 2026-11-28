@@ -22,69 +22,84 @@ bar_h = 26.0;    // [20:1:36]
 module er13_tron_legacy_edge_glow_light_bar_mount() {
     difference() {
         union() {
-            // Color 1: Dark Hull Angled 45-Degree Wall-Wash Reflector Body
+            // Color 1: Dark Hull Angled 45-Degree Wall-Wash Reflector Body with Integrated WLED Cradle
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 5.0, convexity = 6)
                     st_chamfer_rect_2d(bar_len, bar_w, 8);
 
-                // 45-deg self-supporting angled LED reflector ramp
-                translate([0, 0, 4.6])
+                // 45-deg self-supporting angled housing with rear-facing 45-deg WLED wall-wash trough!
+                up(4.6)
                     rotate([90, 0, 90])
-                        linear_extrude(height = bar_len - 16, center = true, convexity = 6)
+                        linear_extrude(height = bar_len - 14, center = true, convexity = 8)
                             polygon([
-                                [-bar_w * 0.36, 0],
-                                [-bar_w * 0.14, bar_h - 4.6],
-                                [ bar_w * 0.24, bar_h - 4.6],
-                                [ bar_w * 0.36, 0]
+                                [-bar_w * 0.34,  0.0],
+                                [-bar_w * 0.16,  bar_h - 6.0],
+                                [-bar_w * 0.02,  bar_h - 4.6],
+                                [ bar_w * 0.05,  bar_h - 4.6],
+                                // 45-deg recessed 13.5 mm wide x 4.5 mm deep WLED strip bed facing +Y/+Z (wall wash!)
+                                [ bar_w * 0.08,  bar_h - 8.2],
+                                [ bar_w * 0.27,  bar_h - 17.5],
+                                [ bar_w * 0.31,  bar_h - 14.5],
+                                [ bar_w * 0.38,  0.0]
                             ]);
             }
 
-            // Color 2: Tron Legacy Cyan Light-Cycle Circuit Grid Traces
-            st_color(ER_TRON_CYAN)
-                translate([0, 0, 4.6])
+            // Color 2: Tron Legacy Cyan Identity Disc Medallions & Light-Cycle Circuit Grid Traces
+            // (Prominently sculpted on both the base perimeter and the front armor facade!)
+            st_color(ER_TRON_CYAN) {
+                // Base perimeter neon edge-glow circuit border
+                up(4.6)
                     linear_extrude(height = 1.8, convexity = 8)
-                        union() {
-                            difference() {
-                                st_chamfer_rect_2d(bar_len - 6, bar_w - 6, 6);
-                                st_chamfer_rect_2d(bar_len - 14, bar_w - 14, 4);
-                            }
-                            for (sx = [-bar_len * 0.32, 0, bar_len * 0.32])
-                                translate([sx, 0])
-                                    circle(d = 9.0, $fn = 24);
+                        difference() {
+                            st_chamfer_rect_2d(bar_len - 4, bar_w - 4, 6);
+                            st_chamfer_rect_2d(bar_len - 12, bar_w - 10, 4);
                         }
 
-            // Color 3: Starfleet Silver End-Cap Bulkhead Fins
-            st_color(ST_STAR_SILVER)
-                for (sx = [-bar_len * 0.40, bar_len * 0.40])
+                // Front facade raised Tron Identity Disc rings & horizontal light-cycle traces
+                for (sx = [-bar_len * 0.26, 0, bar_len * 0.26])
+                    translate([sx, -bar_w * 0.18, 4.6])
+                        cylinder(h = bar_h - 8.8, d1 = 16.0, d2 = 10.0, $fn = 32);
+
+                translate([0, -bar_w * 0.22, 4.6])
+                    hull() {
+                        cube([bar_len - 26, 5.0, 0.4], center = true);
+                        translate([0, 4.0, bar_h - 11.0])
+                            cube([bar_len - 30, 3.0, 0.4], center = true);
+                    }
+            }
+
+            // Color 3: Starfleet Silver End-Cap Bulkhead Fins & Identity Disc Core Hubs
+            st_color(ST_STAR_SILVER) {
+                for (sx = [-bar_len * 0.42, bar_len * 0.42])
                     translate([sx, 0, 4.6])
                         rotate([90, 0, 90])
                             linear_extrude(height = 6.0, center = true, convexity = 6)
                                 polygon([
                                     [-bar_w * 0.40, 0],
                                     [-bar_w * 0.16, bar_h - 3.0],
-                                    [ bar_w * 0.26, bar_h - 3.0],
+                                    [ bar_w * 0.08, bar_h - 3.0],
+                                    [ bar_w * 0.36, 5.0],
                                     [ bar_w * 0.40, 0]
                                 ]);
+                for (sx = [-bar_len * 0.26, 0, bar_len * 0.26])
+                    translate([sx, -bar_w * 0.18, 4.6])
+                        cylinder(h = bar_h - 7.6, d1 = 9.0, d2 = 5.2, $fn = 24);
+            }
 
-            // Color 4: LCARS Gold Upper Visor Glare Shield Strip
+            // Color 4: LCARS Gold Upper Visor Glare Shield Strip (shields eyes from direct LED glare!)
             st_color(ST_LCARS_GOLD)
-                translate([0, bar_w * 0.05, bar_h - 1.4])
-                    linear_extrude(height = 1.4, convexity = 6)
-                        st_pill_2d(bar_len - 18, 12.0);
+                translate([0, -bar_w * 0.03, bar_h - 1.6])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        st_pill_2d(bar_len - 18, 10.5);
         }
 
-        // Top-Open 45-Degree Angled 12.4 mm LED Strip Trench along Front Slope
-        translate([0, -bar_w * 0.20, bar_h - 8.5])
-            rotate([35, 0, 0])
-                cube([bar_len + 4, 12.8, 10.0], center = true);
-
         // Rear 3M Command-Strip Recesses
-        for (sx = [-bar_len * 0.30, bar_len * 0.30])
+        for (sx = [-bar_len * 0.32, bar_len * 0.32])
             translate([sx, 0, 0])
                 rotate([0, 0, 90])
                     er_command_strip_recess(w = 18.0, l = 42.0, depth = 1.4);
 
-        // 4 Underside 8x3 mm Magnet Pockets for Metal Monitor Arms / Server Racks
+        // 4 Underside 8x3 mm Magnet Pockets for Metal Monitor Arms / Server Racks / Desk Frames
         for (sx = [-bar_len * 0.16, bar_len * 0.16])
             for (sy = [-bar_w * 0.24, bar_w * 0.24])
                 translate([sx, sy, 0])

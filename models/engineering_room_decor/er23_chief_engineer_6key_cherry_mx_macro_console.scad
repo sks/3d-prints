@@ -19,77 +19,123 @@ pad_d = 84.0;  // [70:2:110]
 // Console height (mm)
 pad_h = 20.0;  // [16:1:28]
 // Key pitch (standard 1U = 19.05 mm)
-key_pitch = 19.05;
+key_pitch = 19.05; // [12.4:1.0:28.6]
 
 module er23_chief_engineer_6key_cherry_mx_macro_console() {
-    difference() {
-        union() {
-            // Color 1: Dark Hull Angled Console Chassis
-            st_color(ST_HULL_DARK)
-                linear_extrude(height = pad_h - 3.0, convexity = 6)
-                    st_chamfer_rect_2d(pad_w, pad_d, 8);
+    cap_y = -pad_d * 0.5 - 14.5;
 
-            // Color 2: LCARS Gold Switch Plate Bezel & Left Elbow Column
-            st_color(ST_LCARS_GOLD)
-                translate([0, 0, pad_h - 3.4])
-                    linear_extrude(height = 2.2, convexity = 8)
-                        st_chamfer_rect_2d(pad_w - 4, pad_d - 4, 6);
+    union() {
+        // ====================================================================
+        // PART A: 6-KEY CHERRY MX MACRO CONSOLE ENCLOSURE (1.5mm LATCH PLATE)
+        // ====================================================================
+        difference() {
+            union() {
+                // Color 1: Dark Hull Angled Console Chassis
+                st_color(ST_HULL_DARK)
+                    linear_extrude(height = pad_h - 2.6, convexity = 6)
+                        st_chamfer_rect_2d(pad_w, pad_d, 8);
 
-            // Color 3: Operations Amber Left Command Header & Starfleet Delta
-            st_color(ST_LCARS_AMBER)
-                translate([-pad_w * 0.34, 0, pad_h - 1.6])
-                    linear_extrude(height = 1.6, convexity = 8)
-                        union() {
-                            translate([0, 12.0])
-                                st_delta_2d(w = 16, h = 22);
-                            translate([0, -14.0])
-                                st_rounded_rect_2d(22.0, 10.0, 3.0);
-                            translate([0, -27.0])
-                                st_rounded_rect_2d(22.0, 8.0, 2.5);
-                        }
+                // Color 2: LCARS Gold Switch Plate Bezel & Left Elbow Column (top at z = pad_h - 0.8)
+                st_color(ST_LCARS_GOLD)
+                    up(pad_h - 3.0)
+                        linear_extrude(height = 2.2, convexity = 8)
+                            st_chamfer_rect_2d(pad_w - 4, pad_d - 4, 6);
 
-            // Color 4: Sciences Blue Top Telemetry Status Bar above Switch Matrix
-            st_color(ST_SCI_BLUE)
-                translate([12.0, pad_d * 0.34, pad_h - 1.6])
-                    linear_extrude(height = 1.6, convexity = 8)
-                        union() {
+                // Color 3: Operations Amber Left Command Header & Starfleet Delta
+                st_color(ST_LCARS_AMBER)
+                    translate([-pad_w * 0.34, 0, pad_h - 1.2])
+                        linear_extrude(height = 1.2, convexity = 8)
+                            union() {
+                                translate([0, 12.0])
+                                    st_delta_2d(w = 16, h = 22);
+                                translate([0, -14.0])
+                                    st_rounded_rect_2d(22.0, 10.0, 3.0);
+                                translate([0, -27.0])
+                                    st_rounded_rect_2d(22.0, 8.0, 2.5);
+                            }
+
+                // Color 4: Sciences Blue Top Telemetry Status Bar above Switch Matrix
+                st_color(ST_SCI_BLUE)
+                    translate([12.0, pad_d * 0.34, pad_h - 1.2])
+                        linear_extrude(height = 1.2, convexity = 8)
                             st_pill_2d(62.0, 7.5);
-                        }
-        }
-
-        // 2x3 Matrix of Standard 14.1 x 14.1 mm Cherry MX Switch Sockets
-        // Top plate is 2.2mm thick; switch stem & wiring pocket extends down to z = 4.0
-        for (row = [-0.5, 0.5])
-            for (col = [-1, 0, 1]) {
-                kx = 12.0 + col * key_pitch;
-                ky = -4.0 + row * key_pitch;
-                translate([kx, ky, 4.0])
-                    linear_extrude(height = pad_h + 2.0)
-                        square([14.1, 14.1], center = true);
             }
 
-        // Open-Bottom / Switch-Connected Wiring Trench linking the 6 sockets & MCU bay
-        translate([12.0, -4.0, 4.0])
-            linear_extrude(height = 9.0)
-                square([key_pitch * 2 + 12.0, key_pitch + 12.0], center = true);
+            // 2x3 Matrix of Precision Cherry MX Switch Sockets with 1.5 mm Top Latch Plate
+            // and 45-Deg Under-Plate Clip Undercut + Pin Cavity!
+            for (row = [-0.5, 0.5])
+                for (col = [-1, 0, 1]) {
+                    kx = 12.0 + col * key_pitch;
+                    ky = -4.0 + row * key_pitch;
+                    translate([kx, ky, 0])
+                        er_cherry_mx_socket(z_start = 3.8, plate_z = pad_h - 0.8);
+                }
 
-        // Rear 45-Degree Self-Supporting USB-C Cable Port opening into the wiring trench
-        translate([12.0, pad_d * 0.35, 4.0])
-            rotate([90, 0, 0])
-                linear_extrude(height = 36.0, center = true, convexity = 4)
-                    polygon([
-                        [-5.5, 0],
-                        [-5.5, 4.5],
-                        [ 0.0, 10.0],
-                        [ 5.5, 4.5],
-                        [ 5.5, 0]
-                    ]);
+            // Internal 45-Deg Self-Supporting Wiring & Raspberry Pi Pico / Pro Micro MCU Bay
+            // linking all 6 switch sockets to the rear USB-C port (zero internal supports!)
+            translate([12.0, -4.0, 3.8])
+                hull() {
+                    linear_extrude(height = 7.2)
+                        square([key_pitch * 2 + 14.0, key_pitch + 14.0], center = true);
+                    up(11.2)
+                        linear_extrude(height = 0.2)
+                            square([key_pitch * 2 + 6.0, key_pitch + 6.0], center = true);
+                }
 
-        // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
-        for (sx = [-pad_w * 0.36, pad_w * 0.36])
-            for (sy = [-pad_d * 0.32, pad_d * 0.32])
-                translate([sx, sy, 0])
-                    st_mag_pocket_bottom();
+            // Rear 45-Degree Self-Supporting USB-C Cable Port opening into the MCU & wiring bay
+            translate([12.0, pad_d * 0.35, 3.8])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 38.0, center = true, convexity = 4)
+                        polygon([
+                            [-6.0, 0],
+                            [-6.0, 4.5],
+                            [ 0.0, 10.5],
+                            [ 6.0, 4.5],
+                            [ 6.0, 0]
+                        ]);
+
+            // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
+            for (sx = [-pad_w * 0.36, pad_w * 0.36])
+                for (sy = [-pad_d * 0.32, pad_d * 0.32])
+                    translate([sx, sy, 0])
+                        st_mag_pocket_bottom();
+        }
+
+        // ====================================================================
+        // PART B: 6 PRINTABLE STARFLEET LCARS CHERRY MX KEYCAPS (ON Z = 0)
+        // ====================================================================
+        for (idx = [0 : 5]) {
+            cx = -45.0 + idx * 18.0;
+            translate([cx, cap_y, 0]) {
+                // Color 3 / Color 4 alternating LCARS keycap bodies with '+' Cherry MX stems
+                if (idx < 3) {
+                    st_color(ST_LCARS_AMBER)
+                        er_cherry_mx_keycap(w = 16.8, d = 16.8, h = 7.4);
+                } else {
+                    st_color(ST_SCI_BLUE)
+                        er_cherry_mx_keycap(w = 16.8, d = 16.8, h = 7.4);
+                }
+                // Color 2: LCARS Gold Tactile Telemetry Bar Legend on Keycap Top
+                st_color(ST_LCARS_GOLD)
+                    up(7.2)
+                        linear_extrude(height = 0.8, convexity = 6)
+                            union() {
+                                translate([0, 2.2])
+                                    st_pill_2d(9.5, 2.2);
+                                translate([-1.5, -2.0])
+                                    st_pill_2d(6.0, 1.8);
+                            }
+            }
+
+            // First-Layer Breakaway Print Sprue uniting Console & Keycap on Z = 0
+            st_color(ST_HULL_DARK)
+                st_breakaway_sprue(
+                    [cx, -pad_d * 0.5 + 1.5],
+                    [cx, cap_y + 7.5],
+                    w = 2.0,
+                    h = 0.6
+                );
+        }
     }
 }
 

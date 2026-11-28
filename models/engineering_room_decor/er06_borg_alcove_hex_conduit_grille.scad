@@ -21,50 +21,64 @@ module er06_borg_alcove_hex_conduit_grille() {
 
     difference() {
         union() {
-            // Color 1: Dark Hull Biomechanical Chassis Ring & Cross-Ribs
+            // Color 1: Dark Hull Biomechanical Open-Sector Chassis Ring & 12 Radial Conduit Ribs
+            // (12 open sector windows allow rear WLED light to illuminate the Borg Emerald diffuser!)
             st_color(ST_HULL_DARK)
-                linear_extrude(height = 5.4, convexity = 8)
+                linear_extrude(height = 4.8, convexity = 8)
                     union() {
                         difference() {
                             circle(r = r_out, $fn = 12);
-                            circle(r = r_out - 14, $fn = 12);
+                            circle(r = r_out - 15, $fn = 12);
                         }
                         for (a = [0 : 30 : 150])
                             rotate([0, 0, a])
-                                square([alcove_d - 8, 6.0], center = true);
-                        circle(r = r_out * 0.34, $fn = 12);
+                                square([alcove_d - 6, 5.8], center = true);
+                        circle(r = r_out * 0.30, $fn = 12);
                     }
 
-            // Color 2: Borg Emerald Glowing Concentric Regeneration Coils
-            st_color(ST_BORG_GREEN)
-                translate([0, 0, 5.0])
-                    linear_extrude(height = 2.4, convexity = 8)
+            // Color 2: Borg Emerald 0.8mm Translucent Backlit Diffuser Disc + Concentric Regeneration Coils
+            st_color(ST_BORG_GREEN) {
+                // 0.8 mm translucent emerald light-diffuser membrane spanning all 12 sector windows
+                up(4.6)
+                    linear_extrude(height = 0.8, convexity = 8)
+                        difference() {
+                            circle(r = r_out - 4.0, $fn = 36);
+                            circle(r = r_out * 0.14, $fn = 12);
+                        }
+                // Raised concentric Borg regeneration coils & central hexagonal neural ring
+                up(5.2)
+                    linear_extrude(height = 2.2, convexity = 8)
                         union() {
-                            for (rf = [0.44, 0.64, 0.84])
+                            for (rf = [0.42, 0.56, 0.70, 0.84])
                                 difference() {
                                     circle(r = r_out * rf, $fn = 48);
-                                    circle(r = r_out * rf - 4.2, $fn = 48);
+                                    circle(r = r_out * rf - 3.6, $fn = 48);
                                 }
                             difference() {
-                                circle(r = r_out * 0.24, $fn = 6);
-                                circle(r = r_out * 0.12, $fn = 6);
+                                circle(r = r_out * 0.25, $fn = 6);
+                                circle(r = r_out * 0.13, $fn = 6);
                             }
                         }
+            }
 
-            // Color 3: Starfleet Grey Industrial Over-Conduit Truss Struts
+            // Color 3: Starfleet Grey Biomechanical Over-Conduit Truss Struts & Alcove Claws
             st_color(ST_HULL_GREY)
-                translate([0, 0, 7.0])
+                up(7.0)
                     linear_extrude(height = 2.4, convexity = 8)
                         union() {
                             for (a = [0 : 60 : 300])
                                 rotate([0, 0, a + 15])
                                     translate([r_out * 0.56, 0])
                                         st_rounded_rect_2d(r_out * 0.68, 7.5, 2.0);
+                            difference() {
+                                circle(r = r_out - 3.0, $fn = 12);
+                                circle(r = r_out - 9.0, $fn = 12);
+                            }
                         }
 
-            // Color 4: Starfleet Silver Central Borg Transceiver Crown & Nodes
+            // Color 4: Starfleet Silver Central Borg Transceiver Crown & Subspace Nodes
             st_color(ST_STAR_SILVER)
-                translate([0, 0, 9.0])
+                up(9.0)
                     linear_extrude(height = alcove_h - 9.0, convexity = 8)
                         union() {
                             difference() {
@@ -72,21 +86,27 @@ module er06_borg_alcove_hex_conduit_grille() {
                                 circle(r = r_out * 0.18, $fn = 12);
                             }
                             for (a = [0 : 60 : 300])
-                                rotate([0, 0, a + 15])
+                                rotate([0, 0, a + 15]) {
                                     translate([r_out * 0.82, 0])
                                         circle(d = 8.0, $fn = 16);
+                                    translate([r_out * 0.44, 0])
+                                        circle(d = 5.5, $fn = 6);
+                                }
                         }
         }
 
-        // Cross-Shaped Rear 12mm LED Strip Channels
-        for (a = [0, 90])
-            rotate([0, 0, a])
-                er_led_strip_channel(len = alcove_d + 4, strip_w = 12.4, depth = 3.0);
+        // Cross-Shaped Rear 12mm WLED Strip Channels + Circular LED Distribution Trench
+        zrot_copies(rots = [0, 90])
+                er_led_strip_channel(len = alcove_d + 4, strip_w = 12.4, depth = 3.2);
 
-        // Rear 3M Command-Strip Recesses on Outer Flanks
-        for (sx = [-r_out * 0.68, r_out * 0.68])
+        // Rear 3M Command-Strip Recesses on Outer Rim Flanks
+        for (sx = [-r_out * 0.78, r_out * 0.78])
             translate([sx, 0, 0])
-                er_command_strip_recess(w = 19.5, l = 42.0, depth = 1.4);
+                er_command_strip_recess(w = 17.5, l = 40.0, depth = 1.4);
+
+        // Blind Rear Keyhole Mount at Upper Rim
+        translate([0, r_out * 0.74, 0])
+            er_keyhole_thru(total_h = 4.8, head_d = 8.2, shaft_d = 4.2, slot_len = 6.0);
     }
 }
 
