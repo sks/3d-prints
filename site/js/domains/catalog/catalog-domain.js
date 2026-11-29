@@ -28,6 +28,18 @@ export const COLLECTION_DEFINITIONS = {
     label: "✦ Featured Generators & Boxes",
     matchPath: () => false,
   },
+  command_bay: {
+    id: "command_bay",
+    chipLabel: "Command Bay",
+    label: "🛸 Engineering Command Bay & Battlestation (12)",
+    matchPath: (sp) => sp.includes("engineering_command_bay/"),
+  },
+  animals: {
+    id: "animals",
+    chipLabel: "Animal Faces",
+    label: "🦁 National Animal & Flag Relief Faces (5)",
+    matchPath: (sp) => sp.includes("national_animal_faces/"),
+  },
   retro: {
     id: "retro",
     chipLabel: "90s/2000s",

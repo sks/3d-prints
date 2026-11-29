@@ -55,7 +55,7 @@ export function registerWebMcpTools({
           },
           category: {
             type: "string",
-            description: "Optional category filter (e.g. 'all', 'startrek_gadgets', 'gta6_equipment', 'engineering_room_decor', 'ambigram', 'kinetic_sign')",
+            description: "Optional category filter (e.g. 'all', 'command_bay', 'animals', 'startrek_gadgets', 'gta6_equipment', 'engineering_room_decor', 'ambigram', 'kinetic_sign')",
           },
           limit: {
             type: "number",
