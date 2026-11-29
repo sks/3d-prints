@@ -53,6 +53,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 // Back-to-back double C-clip (26.0 x 20.0 x 22.0 mm)
 module ecb05_double_c_clip() {
@@ -203,10 +205,10 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
                     rotate([0, 0, (sx > 0) ? 0 : 180])
                         ecb05_double_c_clip();
 
-                // Connect sprue into the solid +Y/-Y side wall of the primary ring (at x = sx * 48.0, y = sy * 13.5)
+                // Connect sprue dynamically into both the octagonal shroud wall and the C-clip primary ring
                 st_color(ST_HULL_DARK)
                     st_breakaway_sprue(
-                        [sx * 29.0, sy * 13.5],
+                        [sx * (shroud_od * 0.5 - 5.5), sy * 13.5],
                         [sx * 48.0, sy * 13.5],
                         w = 2.2,
                         h = 0.8
@@ -216,15 +218,15 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 134.6,
-            d = 64.5,
+            w = 133.1,
+            d = 62.9,
             h = 3.4,
             mode = core_pattern,
-            cell_size = 3.4,
-            rib_t = 1.25,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-24.0, 0.0, 12.0, 24.0], [24.0, 0.0, 12.0, 24.0], [0.0, 24.0, 24.0, 12.0], [-13.5, -19.5, 9.0, 9.0], [13.5, -19.5, 9.0, 9.0], [-17.0, 16.5, 8.0, 9.0], [16.5, 17.0, 9.0, 8.0], [-21.5, 0.0, 7.0, 34.0], [21.5, 0.0, 7.0, 34.0], [0.0, 22.0, 32.0, 8.0], [-18.5, -14.5, 7.0, 11.0], [18.5, -14.5, 7.0, 11.0], [-11.0, -22.0, 4.0, 14.0], [11.0, -22.0, 4.0, 14.0], [21.5, 11.0, 11.0, 8.0], [-12.5, 20.0, 11.0, 8.0]]
+            zones = [[-22.5, 0.0, 9.0, 22.0], [22.5, 0.0, 9.0, 22.0], [0.0, 22.5, 22.0, 9.0], [-12.5, -18.5, 7.0, 7.0], [12.5, -18.5, 7.0, 7.0], [-16.5, 15.0, 7.0, 6.0], [16.5, 15.0, 7.0, 6.0], [-18.5, -12.5, 7.0, 7.0], [18.5, -12.5, 7.0, 7.0], [0.0, 20.5, 30.0, 5.0], [-20.0, 10.5, 8.0, 7.0], [20.0, 10.5, 8.0, 7.0], [-12.0, 18.5, 10.0, 5.0], [12.0, 18.5, 10.0, 5.0], [-15.5, -16.0, 7.0, 6.0], [15.5, -16.0, 7.0, 6.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
