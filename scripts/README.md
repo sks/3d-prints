@@ -10,15 +10,17 @@ For architectural details and CI platform examples (GitHub Actions, GitLab CI, l
 
 | Script | Purpose |
 | :--- | :--- |
-| [`validate_scad.py`](./validate_scad.py) | Compiles `.scad` models (or inspects existing `.stl` files) and audits syntax, 2-manifold watertightness, connected shells, `Z = 0` bed contact, build-volume fit, volume, and steep overhangs. Outputs terminal tables, JSON, and Markdown reports. |
+| [`validate_scad.py`](./validate_scad.py) | Compiles `.scad` models (or inspects existing `.stl` and `.3mf` files) and audits syntax, 2-manifold watertightness, connected shells, `Z = 0` bed contact, build-volume fit, volume, and steep overhangs. Outputs terminal tables, JSON, and Markdown reports. |
+| [`printables_api.py`](./printables_api.py) | Zero-dependency Printables.com GraphQL API client (`search`, `list`, `inspect`, `download`, `analyze-3mf`, `metadata`) and `.3MF`-to-OpenSCAD reverse-engineering tool that extracts object roles, `0.60 mm` flush multi-color inlays, custom support fins, socket/bore tolerances, and parametric `.scad` snippets. |
+| [`import_printables_model.py`](./import_printables_model.py) | End-to-end Printables-to-OpenSCAD generator (backing `.github/workflows/import-printables-model.yml`) that fetches a Printables model by ID/URL, reverse-engineers its `.3mf`/`.stl` geometry into a 4-color Bambu AMS parametric `.scad` model, validates DFM printability, renders STL/3MF/PNG views, and formats a Pull Request body. |
 | [`audit_and_fix_mechanisms.py`](./audit_and_fix_mechanisms.py) | Audits shared libraries (`lib/startrek_lcars.scad`, `lib/engineering_decor_lib.scad`) and all 85 functional/room-decor models for post-print mechanical assembly, snap-fit compliance, tangential J-loop click pawls, keyhole retaining-lip 3D mesh integrity, per-part `Z = 0` virtual sprue-snip separation, and sourced hardware tolerances — and automatically repairs regressions when invoked with `--fix` (`make fix`). |
 | [`audit_gadget_usability.py`](./audit_gadget_usability.py) | Deep mechanical usability, magnet-septum vertical ray-cast (`min_septum >= 0.60 mm`), per-component virtual sprue-snip separation, 3D keyhole retaining-lip verification, and sourced real-world dimensional auditor across `models/startrek_gadgets/` and `models/engineering_room_decor/`. |
 | [`render_scad.py`](./render_scad.py) | Batch-renders `.scad` models (including Customizer `part` targets, posed `"assembly"` meshes/views, and `*_mode` variants) to `.stl`, strictly single-color `.3mf` files (removing OpenSCAD's `#9DCB51` negative-cutter color leakage), and multi-angle `.png` previews, producing `render_manifest.json` and `RENDER_SUMMARY.md`. |
 | [`build_pages.py`](./build_pages.py) | Normalizes all `.3mf` files to strictly 1 color per file, generates per-model/variant `<stem>_all_3mf.zip` archives bundling all single-color `.3mf` layers with a tailored `README.md` Bambu Studio import & post-print assembly guide, and builds the static GitHub Pages 3D showcase (`build/site/`). |
 | [`openscad_container.sh`](./openscad_container.sh) | Drop-in CLI wrapper executing `openscad` inside Docker/Podman (`openscad/openscad:dev`), automatically mapping workspace paths, host UID/GID, and `xvfb-run` for headless PNG rendering. |
 | [`ci_render_all.sh`](./ci_render_all.sh) | Single-command CI entrypoint that renders all `.scad` files and generates validation + render reports using the OpenSCAD container CLI. |
-| [`scad_utils.py`](./scad_utils.py) | Shared library for OpenSCAD capability detection, Customizer parsing, container execution, binary/ASCII STL parsing, and pure-Python 3D mesh topology analysis. |
-| [`test_validators.py`](./test_validators.py) | `unittest` suite covering watertightness, open/non-manifold edge detection, multi-shell islands, `Z = 0` checks, and Customizer discovery. |
+| [`scad_lib/`](./scad_lib/) & [`scad_utils.py`](./scad_utils.py) | Modular Python library split into logical domain modules (`models.py`, `scad_parser.py`, `mesh_analysis.py`, `runner.py`, `threemf_packaging.py`, `threemf_inspector.py`) and re-exported via `scad_utils.py`. |
+| [`test_validators.py`](./test_validators.py) | `unittest` suite covering watertightness, open/non-manifold edge detection, multi-shell islands, `Z = 0` checks, `.3MF` reverse-engineering, and Customizer discovery. |
 
 ---
 
@@ -87,6 +89,27 @@ python3 scripts/render_scad.py models/ambigram/ambigram.scad \
   --angles all \
   --output-dir output \
   --formats stl,3mf,png
+```
+
+### 4. Search Printables.com & Reverse-Engineer `.3MF` Reference Models (`printables_api.py`)
+
+```bash
+# QuickSearch (fast autocomplete + free/paid/collection counts) or full SearchModels
+python3 scripts/printables_api.py search "star trek" --quick
+python3 scripts/printables_api.py search "cable organizer" --limit 10
+make printables-search QUERY="gridfinity"
+
+# Browse trending / popular / contest-awarded models
+python3 scripts/printables_api.py list --ordering trending --limit 10
+
+# Inspect a model by ID or full Printables URL (lists all .3mf/.stl files, tags, slicer specs & related models)
+python3 scripts/printables_api.py inspect 1908174
+make printables-inspect MODEL=https://www.printables.com/model/1908174-battery-boxes-aaaaa9vbutton-cell-and-more
+
+# Reverse-engineer remote or local .3MF files into socket/bore tolerances, 0.60 mm flush inlays & OpenSCAD code
+python3 scripts/printables_api.py analyze-3mf 1908174 --filter "*AA.3mf" --max-files 2 --emit-scad /tmp/ref_aa.scad
+python3 scripts/printables_api.py analyze-3mf output/3mf/golden_snitch/golden_snitch_body.3mf
+make analyze-3mf TARGET=1908174 FILTER="*AA.3mf"
 ```
 
 ---

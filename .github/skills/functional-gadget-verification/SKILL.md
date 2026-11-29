@@ -105,7 +105,7 @@ Always verify functional cavities against these sourced real-world dimensions (e
 | **MicroSD Card** | `11.0 × 1.0 mm` | Slot `11.8 × 1.65 mm`, depth `>= 7 mm` | Pair alongside full-size SD slots |
 | **USB-A / USB-C Male Plugs** | `12.0 × 4.5 mm` / `8.4 × 2.6 mm` | USB-A: `12.6 × 5.0 mm`; USB-C: `9.0 × 3.1 mm` | Standard dongle / flash-drive parking sockets |
 | **1/4" Hex Screwdriver Bit** | `6.35 mm` across flats | `st_hex_2d(6.60)` (`hex_bit_af = 6.6 mm`) | Place `8×3 mm` magnets under base to magnetize bits |
-| **AA / AAA Batteries** | `14.2 mm` / `10.5 mm` OD | `aa_bore_d = 14.8 mm` (throat `13.8 mm`); `aaa_bore_d = 11.0 mm` (throat `10.1 mm`) | Cut vertical flexure relief slits inside divider posts so C-clips flex |
+| **AA / AAA / 16340 / 18650 / 21700 / C / D / 9V / Coin Cells** | AA `14.2`, AAA `10.5`, 16340 `16.0`, 18650 `18.0`, 21700 `21.0`, C `26.2`, D `34.2`, 9V `17.5×26.5`, CR2032 `20.0 mm` | `FDM_BORE_AA = 14.8`, `FDM_BORE_AAA = 10.8..11.0`, `FDM_BORE_16340 = 16.5`, `FDM_BORE_18650 = 18.5`, `FDM_BORE_21700 = 21.5`, `FDM_BORE_C = 26.8`, `FDM_BORE_D = 34.7`, `FDM_BAY_9V = [17.7, 26.7]`, `FDM_BORE_CR2032 = 20.4 mm` | Verified from Printables `.3MF` reverse-engineering (`scripts/printables_api.py analyze-3mf`); cut vertical flexure relief slits inside C-clip divider posts |
 | **3×3" Post-it Sticky Pad** | `76.2 × 76.2 mm` | `pad_inner_span = 78.0 mm` | Use a drop-in stencil plate (via breakaway sprue) so it rests flat at any pad stack height |
 | **US Coins (Dime/Penny/Nickel/Quarter)** | `17.91 / 19.05 / 21.21 / 24.26 mm` | Silos: `18.5, 19.8, 22.0, 25.0 mm` | Gravity coin sorters must align all 4 bores tangent to a **common rear reference guide wall** tilted `4–5°` toward that wall |
 | **Crown Bottle Cap & Coin Insert** | Cap `26.6 mm` OD; US Quarter / M8 washer `24.3 mm` | Cap hole `d = 31.5 mm`; clear gap ahead of coin lip `>= 26.8 mm` | Roof horizontal coin slots (`d = 24.6 mm`) with a 45° self-supporting cone |
@@ -168,7 +168,12 @@ python3 scripts/test_validators.py
 
 # 5. Visually inspect multi-angle orthographic & Z-slice section renders via openscad-mcp render tool
 
-# 5. When adding a new model section (models/<section_dir>/) or new models, render and
+# 6. When adding a new model section (models/<section_dir>/) or new models, render and
 #    incrementally merge them into build/site/data/catalog.json so category chips never return 0:
 make site-section SCAD_FILES=models/<section_dir>
+
+# 7. To search Printables.com or extract real-world socket/inlay specs from any .3MF reference:
+python3 scripts/printables_api.py search "<keyword>" --limit 10
+python3 scripts/printables_api.py inspect <model_id_or_url>
+python3 scripts/printables_api.py analyze-3mf <model_id_or_local_3mf> --filter "*.3mf"
 ```

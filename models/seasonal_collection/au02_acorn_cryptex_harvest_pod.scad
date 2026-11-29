@@ -1,0 +1,169 @@
+// ============================================================================
+// AU02: Acorn Cryptex Harvest Vault & Rotary Tea / Spice Carousel
+// ============================================================================
+// Purpose: Autumn seed-vault keepsake & 4-bay tea/spice rotary dispenser pod
+//   inspired by botanical acorn geometry. Features a 4-compartment lower
+//   harvest vault with an underside NTAG215 NFC brew-timer tag pocket (19.0 x
+//   0.55 mm), a top 12-tooth ratchet gear and compliant split-fork snap axle,
+//   and a right-side-up sculpted Oak-Cap Rotary Lid with an oak-stem finial,
+//   knurled cupule crown, and a 72-degree single-bay selector aperture.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
+//   Operations Amber (#f97316), LCARS Gold (#f59e0b), Nostromo Olive (#4d7c0f),
+//   and Starfleet Grey (#64748b).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Acorn Harvest Pod Dimensions] */
+// Outer acorn harvest vault diameter (mm)
+vault_d = 84.0;      // [68:2:116]
+// Lower harvest vault height (mm)
+vault_h = 34.0;      // [26:2:54]
+// Number of internal harvest storage bays
+bay_count = 4;       // [3:1:6]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+module au02_acorn_cryptex_harvest_pod() {
+    r_vault = vault_d * 0.5;
+    base_h = 5.8;
+    lid_r = r_vault;
+    lid_cx = r_vault + lid_r + 8.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: 4-Compartment Acorn Nut Vault, Divider Webs, Ratchet Hub & NFC Recess
+            difference() {
+                union() {
+                    // Hull Charcoal Lower Acorn Base Plinth (z = 0..5.8 mm)
+                    st_color(ST_HULL_DARK)
+                        cylinder(h = base_h, r1 = r_vault - 4.0, r2 = r_vault, $fn = 64);
+
+                    // Bajoran Copper Fluted Acorn Nut Shell & Central Axle Column (z = 5.6..vault_h)
+                    st_color(ST_BAJOR_COPPER)
+                        up(base_h - 0.2)
+                            cylinder(h = vault_h - base_h + 0.2, r = r_vault, $fn = 64);
+
+                    // LCARS Gold Upper Rim Collar, External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
+                    st_color(ST_LCARS_GOLD) {
+                        up(vault_h - 0.2)
+                            linear_extrude(height = 1.6, convexity = 6)
+                                difference() {
+                                    circle(r = r_vault, $fn = 64);
+                                    circle(r = r_vault - 3.6, $fn = 64);
+                                }
+                        up(vault_h - 0.2)
+                            linear_extrude(height = 2.8, convexity = 6)
+                                st_ratchet_wheel_2d(6.8, 12, 0.85);
+                        st_rotary_axle_post(vault_h, 4.4, 7.2, 5.8, 0.0);
+                    }
+                }
+
+                // 4x Pie-Sector Harvest Storage Bays around the solid central r = 11.5 mm hub column
+                difference() {
+                    up(base_h)
+                        cylinder(h = vault_h + 4.0, r = r_vault - 3.6, $fn = 64);
+                    // Preserve central ratchet & axle support column + radial partition webs
+                    up(base_h - 0.2)
+                        cylinder(h = vault_h + 5.0, r = 11.6, $fn = 48);
+                    for (bi = [0 : bay_count - 1])
+                        rotate([0, 0, bi * 360 / bay_count])
+                            translate([(r_vault - 2.0) * 0.5, 0, base_h + (vault_h - base_h) * 0.5 + 1.0])
+                                cube([r_vault, 2.8, vault_h], center = true);
+                }
+
+                // Underside NTAG215 NFC Brew-Timer Tag Recess (19.0 x 0.55 mm = 0.0 mm^2 steep overhang)
+                st_ntag215_sticker_recess(d = 19.0, depth = 0.55);
+
+                // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z = 5.8 mm)
+                for (mx = [-22.0, 22.0])
+                    translate([mx, 0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Right-Side-Up Oak-Cap Rotary Dispenser Lid on Z = 0
+            translate([lid_cx, 0, 0]) {
+                difference() {
+                    union() {
+                        // Operations Amber Knurled Acorn Cupule Dome Disc
+                        st_color(ST_LCARS_AMBER) {
+                            cylinder(h = 3.4, r = lid_r, $fn = 64);
+                            // 16 diamond-knurled oak-cupule perimeter nodules
+                            for (ki = [0 : 15])
+                                rotate([0, 0, ki * 22.5])
+                                    translate([lid_r - 1.2, 0, 0])
+                                        cylinder(h = 4.2, r1 = 2.6, r2 = 1.6, $fn = 16);
+                            // Central raised hub housing the 45-deg ratchet transition
+                            up(3.2)
+                                cylinder(h = 3.8, r1 = 13.5, r2 = 9.5, $fn = 48);
+                        }
+
+                        // Nostromo Olive Sculpted Oak-Leaf Crest & Stem Ring around Center Boss
+                        st_color(ER_NOSTROMO_OLIVE)
+                            up(3.2)
+                                linear_extrude(height = 1.6, convexity = 6)
+                                    difference() {
+                                        union() {
+                                            for (li = [1 : 3])
+                                                rotate([0, 0, li * 90])
+                                                    translate([22.0, 0])
+                                                        st_lcars_pill_2d(18.0, 9.0);
+                                        }
+                                        circle(r = 13.8, $fn = 48);
+                                    }
+                    }
+
+                    // 64-Degree Single-Bay Dispensing Selector Window at +X (0 deg)
+                    translate([24.5, 0, -0.5])
+                        cylinder(h = 8.0, r = 11.0, $fn = 36);
+
+                    // Flush-seated underside rotary ratchet socket + compliant relief slits
+                    st_rotary_ratchet_socket(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_ratchet = 2.8,
+                        axle_r = 4.4,
+                        axle_clear = 0.25,
+                        total_h = 7.0
+                    );
+                }
+                // Inward compliant detent nubs added OUTSIDE difference()
+                st_color(ST_LCARS_AMBER)
+                    st_rotary_ratchet_nubs(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_nub = 2.7,
+                        nub_r = 0.85
+                    );
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue connecting Part B (Oak Cap) to Part A (Acorn Vault)
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [r_vault - 5.5, 0],
+                    [lid_cx - lid_r + 1.5, 0],
+                    2.4,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 84.0,
+            d = 84.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.4,
+            shape = "circle",
+            keepout_r = 12.5,
+            keepouts = [[-22.0, 0.0, 7.5], [22.0, 0.0, 7.5]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+au02_acorn_cryptex_harvest_pod();

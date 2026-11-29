@@ -45,7 +45,7 @@ DEFINE_ARGS := $(foreach d,$(DEFINES),-D '$(d)')
 
 .DEFAULT_GOAL := png
 
-.PHONY: help libs lint audit fix lightweight lightweight-apply png png-compact png-container models all site site-fast site-section site-section-fast serve validate validate-container ci test clean
+.PHONY: help libs lint audit fix lightweight lightweight-apply printables-search printables-inspect analyze-3mf printables-import png png-compact png-container models all site site-fast site-section site-section-fast serve validate validate-container ci test clean
 
 help: ## Show available Make targets and configurable variables
 	@echo "Usage: make [target] [VARIABLE=value ...]"
@@ -83,6 +83,22 @@ lightweight: ## Audit multi-mode structural core lightweighting & filament volum
 
 lightweight-apply: ## Compute 3D-safe structural core zones and inject fdm_structural_core_cutter across models
 	$(PYTHON) scripts/audit_and_apply_lightweighting.py --apply $(SCAD_FILES)
+
+printables-search: ## Search Printables.com via GraphQL API (usage: make printables-search QUERY="gridfinity")
+	@if [ -z "$(QUERY)" ]; then echo "Usage: make printables-search QUERY=\"your search terms\""; exit 2; fi
+	$(PYTHON) scripts/printables_api.py search "$(QUERY)"
+
+printables-inspect: ## Inspect a Printables model by ID or URL (usage: make printables-inspect MODEL=1908174)
+	@if [ -z "$(MODEL)" ]; then echo "Usage: make printables-inspect MODEL=<id_or_url>"; exit 2; fi
+	$(PYTHON) scripts/printables_api.py inspect "$(MODEL)"
+
+analyze-3mf: ## Reverse-engineer local or Printables .3mf files into OpenSCAD specs (usage: make analyze-3mf TARGET=1908174)
+	@if [ -z "$(TARGET)" ]; then echo "Usage: make analyze-3mf TARGET=<printables_id_or_local_3mf_path> [FILTER='*.3mf']"; exit 2; fi
+	$(PYTHON) scripts/printables_api.py analyze-3mf "$(TARGET)" $(if $(FILTER),--filter "$(FILTER)",)
+
+printables-import: ## Import a Printables model into a parametric .scad model + STL/3MF/PNG renders (usage: make printables-import MODEL=1908174)
+	@if [ -z "$(MODEL)" ]; then echo "Usage: make printables-import MODEL=<id_or_url> [SECTION=printables_imports] [FILTER='*.3mf']"; exit 2; fi
+	$(PYTHON) scripts/import_printables_model.py "$(MODEL)" --section "$(or $(SECTION),printables_imports)" $(if $(FILTER),--filter "$(FILTER)",) --render --angles "$(ANGLES)" --output-dir "$(OUTPUT_DIR)" $(CONTAINER_ARGS)
 
 png: ## Render PNGs in all angles for all .scad files into $(OUTPUT_DIR)/png/<model>/<variant>/
 	$(PYTHON) scripts/render_scad.py \

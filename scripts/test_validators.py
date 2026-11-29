@@ -1051,6 +1051,9 @@ assert.equal(getModelCategory(models[5]), "retro");
 const autoSectionModel = {{ id: "am01", title: "Mecha Dock", source_path: "models/anime_mecha/am01.scad", variants: [] }};
 assert.equal(getModelCategory(autoSectionModel), "anime_mecha");
 assert.ok(getCatalogCollections([...models, autoSectionModel]).some((c) => c.id === "anime_mecha" && c.items.length === 1));
+const seasonalModel = {{ id: "sp01", title: "Vernal Blooming Iris Planter", source_path: "models/seasonal_collection/sp01_vernal_blooming_iris_planter.scad", variants: [] }};
+assert.equal(getModelCategory(seasonalModel), "seasonal");
+assert.ok(getCatalogCollections([...models, seasonalModel]).some((c) => c.id === "seasonal" && c.items.length === 1));
 const rebased = rebaseCatalogAssetUrls(
   {{ models: [{{ page_url: "models/rf01.html", scad_url: "assets/scad/rf01.scad", hero_png: "assets/png/rf01.png", variants: [{{ stl_url: "assets/stl/rf01.stl", previews: [{{ url: "assets/png/rf01.png" }}] }}] }}] }},
   "../build/site/"
@@ -1680,6 +1683,158 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         for g in payload["guides"]:
             md_path = blogs_dir / f"{g['slug']}.md"
             self.assertTrue(md_path.exists() and md_path.stat().st_size > 0, msg=f"Missing blog guide {md_path}")
+
+    def test_printables_api_3mf_reverse_engineering_and_pr_importer(self) -> None:
+        import shutil
+        import zipfile
+        from import_printables_model import (
+            build_pull_request_body,
+            choose_best_reference_file,
+            slugify_model_name,
+            synthesize_parametric_scad,
+        )
+        from printables_api import (
+            filter_model_files,
+            format_inspection_markdown,
+            format_printables_url,
+            parse_printables_model_id,
+        )
+        from scad_lib import (
+            inspect_3mf_package,
+            match_3mf_cavity_hardware_spec,
+            parse_3mf,
+        )
+
+        # 1. URL & model ID parsing + file filtering
+        self.assertEqual(parse_printables_model_id("1908174"), "1908174")
+        self.assertEqual(
+            parse_printables_model_id("https://www.printables.com/model/1908174-battery-boxes-aaaaa9vbutton-cell-and-more"),
+            "1908174",
+        )
+        self.assertEqual(
+            format_printables_url("1908174", "battery-boxes"),
+            "https://www.printables.com/model/1908174-battery-boxes",
+        )
+        self.assertEqual(slugify_model_name("1908174", "Battery Boxes | AA/AAA/9V"), "pr1908174_battery_boxes_aa_aaa_9v")
+        self.assertIn("AA Battery Silo", match_3mf_cavity_hardware_spec(14.80) or "")
+        self.assertIn("9V (PP3) Battery Bay", match_3mf_cavity_hardware_spec(None, (17.7, 26.7)) or "")
+
+        mock_detail = {
+            "id": "1908174",
+            "name": "Battery Boxes | AA/AAA",
+            "slug": "battery-boxes",
+            "stls": [
+                {"id": "10", "name": "Clip.3mf", "folder": "", "fileSize": 80000},
+                {"id": "11", "name": "BoxAA.3mf", "folder": "AA", "fileSize": 360000},
+                {"id": "12", "name": "LidAA_SingleColour.stl", "folder": "AA", "fileSize": 650000},
+            ],
+        }
+        filtered_aa = filter_model_files(mock_detail, extensions=(".3mf",), pattern="*AA*")
+        self.assertEqual(len(filtered_aa), 1)
+        self.assertEqual(filtered_aa[0]["name"], "BoxAA.3mf")
+        chosen = choose_best_reference_file(mock_detail)
+        self.assertIsNotNone(chosen)
+        self.assertEqual(chosen["name"], "BoxAA.3mf")  # type: ignore[index]
+
+        # 2. Build a synthetic multi-object 3MF containing a primary box, a 0.60 mm flush inlay, and a support fin
+        def _box_xml_mesh(obj_id: int, name: str, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> str:
+            b_tris = make_box_tris(x0, y0, z0, x1, y1, z1)
+            verts_map: dict[tuple[float, float, float], int] = {}
+            verts_list: list[tuple[float, float, float]] = []
+            tri_lines: list[str] = []
+            for v1, v2, v3 in b_tris:
+                idxs = []
+                for v in (v1, v2, v3):
+                    if v not in verts_map:
+                        verts_map[v] = len(verts_list)
+                        verts_list.append(v)
+                    idxs.append(verts_map[v])
+                tri_lines.append(f'<triangle v1="{idxs[0]}" v2="{idxs[1]}" v3="{idxs[2]}" />')
+            v_lines = [f'<vertex x="{v[0]}" y="{v[1]}" z="{v[2]}" />' for v in verts_list]
+            return (
+                f'<object id="{obj_id}" name="{name}" type="model">'
+                f"<mesh><vertices>{''.join(v_lines)}</vertices>"
+                f"<triangles>{''.join(tri_lines)}</triangles></mesh></object>"
+            )
+
+        multi_3mf_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" unit="millimeter">'
+            "<resources>"
+            + _box_xml_mesh(1, "BoxAA", 0.0, 0.0, 0.0, 88.0, 62.0, 26.0)
+            + _box_xml_mesh(2, "AASymbol", 10.0, 10.0, 25.4, 24.0, 22.0, 26.0)
+            + _box_xml_mesh(3, "BoxAA_Support", 30.0, 0.0, 0.0, 42.0, 6.0, 14.0)
+            + "</resources>"
+            '<build><item objectid="1" /><item objectid="2" /><item objectid="3" /></build>'
+            "</model>"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            sample_3mf = tmp_dir / "BoxAA.3mf"
+            with zipfile.ZipFile(sample_3mf, "w") as zf:
+                zf.writestr("3D/3dmodel.model", multi_3mf_xml)
+
+            tris_no_sup = parse_3mf(sample_3mf, include_support_objects=False)
+            tris_with_sup = parse_3mf(sample_3mf, include_support_objects=True)
+            self.assertEqual(len(tris_no_sup), 24)
+            self.assertEqual(len(tris_with_sup), 36)
+
+            rep = inspect_3mf_package(sample_3mf)
+            self.assertEqual(rep["object_count"], 3)
+            self.assertEqual(rep["primary_count"], 1)
+            self.assertEqual(rep["color_inlay_count"], 1)
+            self.assertEqual(rep["custom_support_count"], 1)
+            self.assertAlmostEqual(rep["inlay_thickness_mm"], 0.60, places=2)
+            self.assertIn("core_pattern", rep["scad_snippet"])
+
+            md_report = format_inspection_markdown(mock_detail, [rep])
+            self.assertIn("Flush Multi-Color Text/Symbol Inlay Pattern", md_report)
+            self.assertIn("Custom CAD Breakaway Support Fin(s) Detected", md_report)
+
+            # 3. Synthesize full parametric OpenSCAD file & verify lint + DFM compilation + PR template body
+            slug = "pr1908174_battery_boxes_test"
+            scad_text = synthesize_parametric_scad(
+                slug=slug,
+                model_id="1908174",
+                model_title="Battery Boxes | AA/AAA",
+                model_url="https://www.printables.com/model/1908174-battery-boxes",
+                author="Moonyx",
+                summary="Boxes for most common battery types",
+                inspection=rep,
+            )
+            gen_scad = tmp_dir / f"{slug}.scad"
+            # Adjust relative include for temp directory compilation via OPENSCADPATH=lib
+            gen_scad.write_text(scad_text.replace("../../lib/", ""), encoding="utf-8")
+            self.assertEqual(lint_scad_source(gen_scad), [])
+
+            pr_body = build_pull_request_body(
+                model_id="1908174",
+                model_title="Battery Boxes | AA/AAA",
+                model_url="https://www.printables.com/model/1908174-battery-boxes",
+                author="Moonyx",
+                rel_scad_path=f"models/printables_imports/{slug}.scad",
+                slug=slug,
+                inspection=rep,
+                validation_line="[PASS] pr1908174_battery_boxes_test.scad",
+                lint_summary="[PASS] 0 lint issues",
+                test_summary="OK",
+            )
+            self.assertIn("## OpenSCAD & Bambu Lab DFM Checklist", pr_body)
+            self.assertIn("- [x] `make lint` passes", pr_body)
+
+            repo_root = Path(__file__).resolve().parent.parent
+            runner = OpenSCADRunner(workspace_root=repo_root)
+            if shutil.which(runner.openscad_bin):
+                gen_stl = tmp_dir / f"{slug}.stl"
+                res = runner.run(["-o", str(gen_stl), str(gen_scad)])
+                self.assertEqual(res.returncode, 0, msg=res.stderr)
+                m = analyze_mesh(parse_stl(gen_stl))
+                self.assertTrue(m.is_watertight)
+                self.assertEqual(m.shells, 1)
+                self.assertAlmostEqual(m.bbox_min[2], 0.0, places=2)
+                self.assertGreaterEqual(m.min_cavity_roof_mm or 1.0, 0.60)
+
 
 
 if __name__ == "__main__":

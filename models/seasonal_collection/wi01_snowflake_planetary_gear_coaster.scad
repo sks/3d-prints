@@ -1,0 +1,177 @@
+// ============================================================================
+// WI01: Dendritic Snowflake Planetary Gear Coaster & Kinetic Medallion
+// ============================================================================
+// Purpose: Winter drink coaster & wall-mountable kinetic solstice medallion
+//   built on hexagonal (D6) snow-crystal symmetry. Combines a 1-sun, 6-planet,
+//   1-ring coaxial planetary crystal mechanism with dual click-detent feedback
+//   (central 12-tooth sun ratchet + outer 12-stop internal ring ratchet), a
+//   rear straight-bridged keyhole wall mount, and dual 8x3 mm stacking magnets.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
+//   Warp Cyan (#22d3ee), Starfleet Silver (#e2e8f0), LCARS Gold (#f59e0b),
+//   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Snowflake Planetary Coaster Dimensions] */
+// Overall hexagonal crystal coaster diameter (mm)
+coaster_d = 98.0;    // [78:2:136]
+// Outer ratchet click stops
+crystal_stops = 12;  // [6:2:18]
+// Number of dendritic crystal branches (D6 hexagonal symmetry)
+branch_count = 6;    // [6:1:12]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+module wi01_dendritic_branch_2d(len = 36.0, w_stem = 3.6) {
+    union() {
+        translate([len * 0.5, 0])
+            st_lcars_pill_2d(len, w_stem);
+        for (r_b = [16.5, 25.5])
+            for (sa = [-60, 60])
+                translate([r_b, 0])
+                    rotate([0, 0, sa])
+                        translate([5.2, 0])
+                            st_lcars_pill_2d(10.5, 2.6);
+    }
+}
+
+module wi01_snowflake_planetary_gear_coaster() {
+    r_out = coaster_d * 0.5;
+    base_h = 5.8;
+    rotor_r = r_out - 8.5;
+    rotor_cx = r_out + rotor_r + 8.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: Hexagonal Frost Stator Base, Outer Ring Gear, Sun Ratchet & Split-Fork Snap Axle
+            difference() {
+                union() {
+                    // Hull Charcoal Coaster Plinth & 12-Stop Outer Ring Gear
+                    st_color(ST_HULL_DARK) {
+                        cylinder(h = base_h, r = r_out, $fn = 64);
+                        up(base_h - 0.2)
+                            linear_extrude(height = 3.4, convexity = 8)
+                                st_internal_ratchet_2d(r_out, r_out - 5.5, crystal_stops, 1.0);
+                    }
+
+                    // Sciences Blue Hexagonal Crystal Rim Bezel & 12 Frost Index Pips
+                    st_color(ST_SCI_BLUE)
+                        zrot_copies(n = crystal_stops)
+                            translate([r_out - 2.6, 0, base_h + 3.0])
+                                cylinder(h = 1.2, d = ($idx % 2 == 0) ? 3.8 : 2.4, $fn = 16);
+
+                    // LCARS Gold Central Sun Ratchet Gear & Split-Fork Snap Axle
+                    st_color(ST_LCARS_GOLD) {
+                        up(base_h - 0.2)
+                            linear_extrude(height = 2.8, convexity = 6)
+                                st_ratchet_wheel_2d(6.8, 12, 0.85);
+                        st_rotary_axle_post(base_h, 4.4, 6.8, 5.8, 0.0);
+                    }
+                }
+
+                // Rear Straight-Bridged Wall-Medallion Keyhole at (0, 22) (disjoint from magnets & axle)
+                translate([0, 18.0, 0])
+                    er_keyhole_thru(plate_h = base_h, head_d = 8.8, shaft_d = 4.6, slot_len = 7.5);
+
+                // 2x Underside 8x3 mm Stacking Magnet Pockets (floor above is z = 5.8 mm)
+                for (mx = [-24.0, 24.0])
+                    translate([mx, -6.0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Right-Side-Up 6-Planet Dendritic Snowflake Rotary Carrier & Trivet Crown on Z = 0
+            translate([rotor_cx, 0, 0]) {
+                difference() {
+                    union() {
+                        // Warp Cyan Planetary Carrier Disc & 3 Outer Tangential J-Loop Click Pawls
+                        st_color(ST_WARP_CYAN) {
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = rotor_r, $fn = 64);
+                                    zrot_copies(rots = [0, 120, 240])
+                                        translate([r_out - 13.0, 0])
+                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                }
+                            // Raised center sun-gear housing boss
+                            up(3.0)
+                                cylinder(h = 3.6, r1 = 12.2, r2 = 9.0, $fn = 48);
+                        }
+
+                        // Starfleet Silver 6-Fold Dendritic Koch Snowflake Crystal Relief & 6 Planetary Gears
+                        st_color(ST_STAR_SILVER)
+                            up(3.0)
+                                linear_extrude(height = 2.0, convexity = 8)
+                                    difference() {
+                                        union() {
+                                            for (bi = [0 : branch_count - 1])
+                                                rotate([0, 0, bi * 360 / branch_count]) {
+                                                    wi01_dendritic_branch_2d(rotor_r - 2.0, 3.6);
+                                                    // Planetary crystal gear boss at r = 23.0 mm
+                                                    translate([23.0, 0])
+                                                        st_ratchet_wheel_2d(6.2, 8, 0.9);
+                                                }
+                                        }
+                                        circle(r = 12.4, $fn = 48);
+                                    }
+
+                        // Opal Diffuser White Ice-Crystal WLED Center Halo Ring (0.80 mm)
+                        st_color(ER_DIFFUSER_WHITE)
+                            up(6.4)
+                                linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                                    difference() {
+                                        circle(r = 8.8, $fn = 40);
+                                        circle(r = 5.6, $fn = 40);
+                                    }
+                    }
+
+                    // Flush-seated underside rotary ratchet socket + compliant relief slits
+                    st_rotary_ratchet_socket(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_ratchet = 2.8,
+                        axle_r = 4.4,
+                        axle_clear = 0.25,
+                        total_h = 7.4
+                    );
+                }
+                // Inward compliant detent nubs added OUTSIDE difference()
+                st_color(ST_WARP_CYAN)
+                    st_rotary_ratchet_nubs(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_nub = 2.7,
+                        nub_r = 0.85
+                    );
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [r_out - 1.5, 0],
+                    [rotor_cx - rotor_r + 1.5, 0],
+                    2.4,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 98.0,
+            d = 98.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.4,
+            shape = "circle",
+            keepout_r = 11.5,
+            keepouts = [[-24.0, -6.0, 7.5], [24.0, -6.0, 7.5], [0.0, 22.0, 11.0]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+wi01_snowflake_planetary_gear_coaster();

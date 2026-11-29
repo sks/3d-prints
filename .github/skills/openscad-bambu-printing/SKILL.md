@@ -138,3 +138,42 @@ Never declare a `.scad` design "3D-printer ready" from code reading alone. Run t
      make lint && make test
      ```
 
+## 7. Printables GraphQL Search & `.3MF` Reverse-Engineering Workflow (`scripts/printables_api.py`)
+
+Whenever researching existing 3D-printable reference designs on Printables.com or extracting real-world tolerances, multi-color inlay depths, and part geometry from `.3mf` files to improve OpenSCAD (`.scad`) models:
+
+1. **Search, Browse & Inspect Models via Printables GraphQL API (`https://api.printables.com/graphql/`)**:
+   ```bash
+   # Fast autocomplete + category counts via QuickSearch (quickSearchPrints):
+   python3 scripts/printables_api.py search "cable organizer" --quick
+
+   # Full SearchModels (searchPrints2) with likes, downloads, ratings & MMU status:
+   python3 scripts/printables_api.py search "gridfinity battery" --limit 10
+
+   # Browse trending / popular / contest-awarded models via ModelList (morePrints):
+   python3 scripts/printables_api.py list --ordering trending --limit 10
+
+   # Inspect a model by ID or full Printables URL (ModelDetail + .3mf/.stl file inventory + RelatedModels):
+   python3 scripts/printables_api.py inspect 1908174
+   python3 scripts/printables_api.py inspect https://www.printables.com/model/1908174-battery-boxes-aaaaa9vbutton-cell-and-more
+   ```
+2. **Reverse-Engineer Remote or Local `.3MF` Files into OpenSCAD Specs (`analyze-3mf`)**:
+   ```bash
+   # Download & reverse-engineer .3mf files directly from a Printables model ID/URL:
+   python3 scripts/printables_api.py analyze-3mf 1908174 --filter "*AA.3mf" --max-files 2 --emit-scad /tmp/ref_params.scad
+
+   # Inspect any local .3mf file or directory (and validate 2-manifold DFM directly via validate_scad.py):
+   python3 scripts/printables_api.py analyze-3mf output/3mf/golden_snitch/golden_snitch_body.3mf
+   python3 scripts/validate_scad.py output/3mf/golden_snitch/golden_snitch_body.3mf
+
+   # End-to-end import of a Printables model into a parametric .scad model + STL/3MF/PNG renders & PR body
+   # (also available as the manually triggered GitHub Actions workflow `.github/workflows/import-printables-model.yml`):
+   python3 scripts/import_printables_model.py 1908174 --section printables_imports --filter "*AA.3mf" --render --pr-body-out /tmp/pr_body.md
+   make printables-import MODEL=1908174 FILTER="*AA.3mf"
+   ```
+3. **Apply `.3MF`-Derived DFM Patterns in OpenSCAD (`lib/fdm_std.scad`)**:
+   - **Flush `0.60 mm` (`3 × 0.20 mm` layers) Multi-Color Text/Symbol Inlays (`FDM_FLUSH_INLAY_H = 0.60`)**: Use `fdm_flush_inlay_cutter_3d(...)` inside the parent body's `difference()` block and `fdm_flush_inlay_fill_3d(...)` outside `difference()` so multi-color labels print co-planar with the lid or compartment floor (zero snagging bumps or mid-air text overhangs) while maintaining full 3-layer pigment opacity.
+   - **Self-Supporting `<= 45°` Chamfers Over Detachable CAD Support Fins**: When `analyze-3mf` flags a `custom_support` object (e.g., `*_Support` fin under a latch overhang), replace the detachable support fin in OpenSCAD with a self-supporting `45°` bevel/vault or a `Z = 0` breakaway sprue (`st_breakaway_sprue`).
+   - **Calibrated Cell/Socket Bore Constants**: Use the `.3MF`-verified constants in `lib/fdm_std.scad` (`FDM_BORE_AA = 14.80`, `FDM_BORE_AAA = 10.80`, `FDM_BORE_18650 = 18.50`, `FDM_BORE_21700 = 21.50`, `FDM_BORE_16340 = 16.50`, `FDM_BORE_C = 26.80`, `FDM_BORE_D = 34.70`, `FDM_BAY_9V = [17.70, 26.70]`, `FDM_BORE_CR2032 = 20.40`).
+
+

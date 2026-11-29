@@ -36,6 +36,25 @@ FDM_CLEARANCE_SLIP      = 0.25; // Close running / sliding drawer fit per side
 FDM_CLEARANCE_HINGE     = 0.38; // Print-in-place or hinged door radial/axial gap
 FDM_FILAMENT_PIN_D      = 1.75; // Raw 1.75 mm filament hinge pin nominal diameter
 
+// --- Theme-Neutral Multi-Color 3MF Semantic Palette ---
+CLR_HULL_DARK      = "#1e293b";
+CLR_SLATE_GREY     = "#64748b";
+CLR_SLATE_FRAME    = "#334155";
+CLR_SILVER         = "#e2e8f0";
+CLR_ACCENT_GOLD    = "#f59e0b";
+CLR_ACCENT_AMBER   = "#f97316";
+CLR_SIGNAL_RED     = "#ef4444";
+CLR_CRIMSON        = "#dc2626";
+CLR_OCEAN_BLUE     = "#0284c7";
+CLR_ACCENT_CYAN    = "#22d3ee";
+CLR_TRON_CYAN      = "#06b6d4";
+CLR_VIOLET         = "#a855f7";
+CLR_EMERALD        = "#10b981";
+CLR_OLIVE          = "#4d7c0f";
+CLR_COPPER         = "#d97706";
+CLR_DIFFUSER_WHITE = "#f8fafc";
+FDM_DIFFUSER_H     = 0.80; // 4 solid 0.20 mm layers of translucent PLA light diffuser
+
 // --- Multi-Color 3MF Layer Export Router ---
 // Set render_color = "all" for full multi-color preview, or override via CLI
 // (-D 'render_color="#f59e0b"') to isolate one filament color per .3MF file.
@@ -45,6 +64,10 @@ module st_color(c) {
     if (render_color == "all" || render_color == c) {
         color(c) children();
     }
+}
+
+module fdm_color(c) {
+    st_color(c) children();
 }
 
 // ============================================================================
@@ -606,3 +629,45 @@ module fdm_structural_core_cutter(
         }
     }
 }
+
+// ============================================================================
+// 8. 3MF-DERIVED FLUSH 3-LAYER MULTI-COLOR INLAYS & CALIBRATED CELL BORES
+// ============================================================================
+// Sourced from Printables multi-object .3MF reference inspections:
+//   - Flush text/symbol inlays on Z=0 or horizontal deck planes use 0.60 mm
+//     (3 x 0.20 mm layers) so AMS multi-color labels print co-planar with the
+//     surrounding face (zero protruding snag edges or overhangs) while achieving
+//     full pigment opacity over dark charcoal hulls.
+//   - Calibrated cell/battery silo diameters include +0.50..0.60 mm diametral
+//     slip clearance and 2.00 mm minimum inter-cell rib wall thickness.
+FDM_FLUSH_INLAY_H = 0.60; // 3 layers @ 0.20 mm for co-planar multi-color text/icon inlays
+
+FDM_BORE_AAA      = 10.80; // AAA cell (10.5 mm nominal + 0.30..0.50 mm clearance)
+FDM_BORE_AA       = 14.80; // AA cell (14.2 mm nominal + 0.60 mm clearance, pitch 16.80 mm)
+FDM_BORE_16340    = 16.50; // 16340 / CR123A cell (16.0 mm nominal + 0.50 mm clearance)
+FDM_BORE_18650    = 18.50; // 18650 lithium cell (18.0 mm nominal + 0.50 mm clearance)
+FDM_BORE_CR2032   = 20.40; // CR2032 / CR2025 coin cell (20.0 mm nominal + 0.40 mm clearance)
+FDM_BORE_21700    = 21.50; // 21700 lithium cell (21.0 mm nominal + 0.50 mm clearance)
+FDM_BORE_C        = 26.80; // C cell (26.2 mm nominal + 0.60 mm clearance)
+FDM_BORE_D        = 34.70; // D cell (34.2 mm nominal + 0.50 mm clearance)
+FDM_BAY_9V        = [17.70, 26.70]; // 9V PP3 rectangular battery pocket (17.5 x 26.5 mm nominal)
+
+// Subtract inside the parent body's difference() block (colored with body_color to prevent #9DCB51 3MF leak)
+module fdm_flush_inlay_cutter_3d(z_surface = 0.0, h = FDM_FLUSH_INLAY_H, top_face = false, body_color = CLR_HULL_DARK) {
+    z0 = top_face ? (z_surface - h) : (z_surface - eps);
+    h_cut = h + eps;
+    color(body_color)
+        translate([0, 0, z0])
+            linear_extrude(height = h_cut, convexity = 6)
+                children();
+}
+
+// Union outside the parent body's difference() block to place the flush multi-color inlay object
+module fdm_flush_inlay_fill_3d(z_surface = 0.0, h = FDM_FLUSH_INLAY_H, top_face = false, inlay_color = CLR_ACCENT_GOLD) {
+    z0 = top_face ? (z_surface - h) : z_surface;
+    st_color(inlay_color)
+        translate([0, 0, z0])
+            linear_extrude(height = h, convexity = 6)
+                children();
+}
+

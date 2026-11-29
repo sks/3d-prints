@@ -1,0 +1,181 @@
+// ============================================================================
+// SP03: Fibonacci Seed-Depth Dibbler & Capillary Propagation Station
+// ============================================================================
+// Purpose: Botanical propagation & precision seed-planting bench celebrating
+//   golden-angle (137.5-degree) phyllotaxis geometry. Combines 3 compliant
+//   open-throat C-spring propagation tube cradles (16.5 mm bore with bottom-
+//   reaching thumb push windows), a 13-well Fibonacci spiral seed-sorting
+//   tray, 3 dual-color plant marker slots, and a captive 45-degree dovetail
+//   sliding Seed-Depth Caliper Dibbler (10 / 20 / 30 / 40 mm click detents).
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Nostromo Olive (#4d7c0f),
+//   Borg Emerald (#10b981), LCARS Gold (#f59e0b), and Starfleet Grey (#64748b).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Propagation & Seed Dibbler Dimensions] */
+// Propagation station width (mm)
+station_w = 136.0;  // [110:2:180]
+// Propagation station depth (mm)
+station_d = 66.0;   // [52:2:92]
+// Standard propagation vial / test-tube bore diameter (mm)
+vial_bore_d = 16.5; // [16.2:0.1:17.2]
+// Sliding seed-depth dibbler preview offset along X (mm)
+slider_x = 0.0;     // [-18:1:18]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+GOLDEN_ANGLE = 137.507764;
+
+module sp03_fibonacci_seed_propagation_station() {
+    base_h = 5.8;
+    vial_xs = [-42.0, -18.0, 6.0];
+    vial_y = 14.5;
+    vial_h = 34.0;
+    dibbler_cy = -station_d * 0.5 - 19.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: Propagation Dock, 3 Open-Throat C-Spring Vial Silos, Fibonacci Seed Dish & Captive Rails
+            difference() {
+                union() {
+                    // Hull Charcoal Botanical Workbench Plinth
+                    st_color(ST_HULL_DARK)
+                        linear_extrude(height = base_h, convexity = 6)
+                            st_rounded_rect_2d(station_w, station_d, 9.0);
+
+                    // Nostromo Olive 3x Propagation Tube Towers & Fibonacci Seed Dish Rim
+                    st_color(ER_NOSTROMO_OLIVE) {
+                        for (vx = vial_xs)
+                            translate([vx, vial_y, base_h - 0.2])
+                                cylinder(h = vial_h, d = vial_bore_d + 5.6, $fn = 36);
+                        // Raised Fibonacci seed-sorting basin rim at right (+X = 38.0, Y = 8.0)
+                        translate([38.0, 8.0, base_h - 0.2])
+                            cylinder(h = 4.6, r = 21.5, $fn = 48);
+                    }
+
+                    // Borg Emerald Captive 45-Deg Dovetail Seed-Depth Caliper Rails along front deck
+                    st_color(ST_BORG_GREEN)
+                        translate([-16.0, -16.5, 0])
+                            st_dovetail_rail_pair(
+                                len = 84.0,
+                                rail_y = 11.2,
+                                base_z = base_h,
+                                rail_w = 4.2,
+                                rail_h = 2.4,
+                                overhang = 0.8,
+                                detent_xs = [-24.0, -8.0, 8.0, 24.0],
+                                detent_r = 0.90
+                            );
+
+                    // LCARS Gold Depth-Scale Graduation Ticks (10, 20, 30, 40 mm) & Crown Rings
+                    st_color(ST_LCARS_GOLD) {
+                        for (dx = [-24.0, -8.0, 8.0, 24.0])
+                            translate([-16.0 + dx, -4.0, base_h - 0.2])
+                                linear_extrude(height = 1.6)
+                                    st_rounded_rect_2d(2.0, 4.4, 0.6);
+                        for (vx = vial_xs)
+                            translate([vx, vial_y, base_h + vial_h - 0.4])
+                                linear_extrude(height = 1.6, convexity = 6)
+                                    difference() {
+                                        circle(d = vial_bore_d + 5.6, $fn = 36);
+                                        circle(d = vial_bore_d + 0.4, $fn = 36);
+                                        translate([0, (vial_bore_d + 6.0) * 0.42])
+                                            square([vial_bore_d * 0.68, vial_bore_d], center = true);
+                                    }
+                    }
+                }
+
+                // 3x Open-Throat Compliant C-Spring Vial Bores (extending to z = 5.8 mm floor for thumb push)
+                for (vx = vial_xs) {
+                    translate([vx, vial_y, base_h])
+                        cylinder(h = vial_h + 4.0, d = vial_bore_d, $fn = 36);
+                    // Rear 0.68*d C-spring expansion & water-level viewing window down to bore floor
+                    translate([vx, vial_y + (vial_bore_d + 6.0) * 0.35, base_h + (vial_h + 4.0) * 0.5])
+                        cube([vial_bore_d * 0.68, vial_bore_d, vial_h + 4.5], center = true);
+                }
+
+                // Fibonacci Golden-Angle (137.5 deg) 13-Well Seed-Sorting Bowl at (+38, 8)
+                translate([38.0, 8.0, base_h + 1.4])
+                    cylinder(h = 6.0, r1 = 16.5, r2 = 18.5, $fn = 48);
+                for (n = [1 : 13]) {
+                    r_fib = 3.2 * sqrt(n);
+                    a_fib = n * GOLDEN_ANGLE;
+                    translate([38.0 + r_fib * cos(a_fib), 8.0 + r_fib * sin(a_fib), base_h + 0.2])
+                        cylinder(h = 2.4, r1 = 1.2, r2 = 2.2, $fn = 16);
+                }
+
+                // 3x Angled Dual-Color Plant Label Marker Slots behind Vial Silos
+                for (vx = vial_xs)
+                    translate([vx, 28.5, base_h + 1.2])
+                        linear_extrude(height = 8.0)
+                            st_rounded_rect_2d(14.0, 2.2, 0.6);
+
+                // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
+                for (mx = [-42.0, 38.0])
+                    translate([mx, 8.0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Captive 45-Deg Dovetail Seed-Depth Caliper Dibbler on Z = 0
+            translate([-16.0 + slider_x, dibbler_cy, 0]) {
+                st_color(ST_LCARS_GOLD) {
+                    st_dovetail_shutter_plate(
+                        w = 54.0,
+                        h_bot = 17.6,
+                        thickness = 2.4,
+                        bevel = 1.0,
+                        corner_r = 3.0,
+                        relief_len = 20.0,
+                        relief_w = 1.35,
+                        relief_inset = 2.8
+                    );
+                    // Tapered Seed-Planting Dibbler Wedge Nose & Graduated Depth Ridge
+                    hull() {
+                        translate([-26.0, 0, 0])
+                            cylinder(h = 2.4, r = 5.5, $fn = 24);
+                        translate([-44.0, 0, 0])
+                            cylinder(h = 1.8, r = 1.8, $fn = 16);
+                    }
+                }
+                // Raised Borg Emerald thumb-grip & 10/20/30/40 mm depth step ribs
+                st_color(ST_BORG_GREEN) {
+                    up(2.2)
+                        linear_extrude(height = 1.8)
+                            st_rounded_rect_2d(14.0, 10.5, 2.4);
+                    for (gx = [-38.0, -32.0, -26.0, -20.0])
+                        translate([gx, 0, 2.0])
+                            linear_extrude(height = 1.0)
+                                st_rounded_rect_2d(1.6, 6.4, 0.5);
+                }
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue connecting Part B (Dibbler) to Part A
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [-16.0 + slider_x, -station_d * 0.5 + 1.2],
+                    [-16.0 + slider_x, dibbler_cy + 8.8 - 0.8],
+                    2.2,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 136.0,
+            d = 66.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.5,
+            corner_r = 9.0,
+            keepouts = [[-42.0, 8.0, 7.5], [38.0, 8.0, 7.5]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+sp03_fibonacci_seed_propagation_station();

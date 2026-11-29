@@ -1,0 +1,156 @@
+name: Import Printables Model to OpenSCAD & Create PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_id:
+        description: "Printables model ID or full URL (e.g. 1908174 or https://www.printables.com/model/1908174-...)"
+        required: true
+        type: string
+      section_dir:
+        description: "Target model collection folder under models/"
+        required: false
+        default: "printables_imports"
+        type: choice
+        options:
+          - printables_imports
+          - startrek_gadgets
+          - engineering_room_decor
+          - engineering_command_bay
+          - gta6_equipment
+          - retro_90s_2000s_fidgets
+      file_filter:
+        description: "Optional .3mf/.stl filename glob filter (e.g. *AA.3mf)"
+        required: false
+        default: ""
+        type: string
+      angles:
+        description: "Camera angle preset for PNG preview renders"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - compact
+      update_site:
+        description: "Also merge rendered assets & 3MF ZIP bundle into build/site/ catalog"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  import-and-create-pr:
+    name: Reverse-Engineer Printables 3MF -> OpenSCAD, Render & Open PR
+    runs-on: ubuntu-latest
+    env:
+      OPENSCAD_IMAGE: openscad/openscad:dev
+      OUTPUT_DIR: output
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout repository (with BOSL2 submodule)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Pull OpenSCAD CLI container image
+        run: docker pull "${OPENSCAD_IMAGE}"
+
+      - name: Reverse-engineer Printables model, generate .scad & render STL/3MF/PNGs
+        id: import_model
+        env:
+          INPUT_MODEL_ID: ${{ inputs.model_id }}
+          INPUT_SECTION: ${{ inputs.section_dir }}
+          INPUT_FILTER: ${{ inputs.file_filter }}
+          INPUT_ANGLES: ${{ inputs.angles }}
+          INPUT_UPDATE_SITE: ${{ inputs.update_site }}
+        run: |
+          set -euo pipefail
+          CMD=(
+            python3 scripts/import_printables_model.py
+            "${INPUT_MODEL_ID}"
+            --section "${INPUT_SECTION}"
+            --angles "${INPUT_ANGLES}"
+            --output-dir "${OUTPUT_DIR}"
+            --render
+            --use-container
+            --container-image "${OPENSCAD_IMAGE}"
+            --pr-body-out /tmp/pr_body.md
+            --json-out /tmp/import_meta.json
+          )
+          if [[ -n "${INPUT_FILTER}" ]]; then
+            CMD+=(--filter "${INPUT_FILTER}")
+          fi
+          if [[ "${INPUT_UPDATE_SITE}" == "true" ]]; then
+            CMD+=(--update-site)
+          fi
+          "${CMD[@]}"
+
+          python3 -c '
+          import json, os
+          meta = json.loads(open("/tmp/import_meta.json").read())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for k in ("model_id", "slug", "scad_path", "branch_name", "pr_title"):
+                  out.write(f"{k}={meta[k]}\n")
+          '
+          cat /tmp/pr_body.md >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Verify static lint & unit test suite
+        run: |
+          python3 scripts/validate_scad.py --lint-only "${{ steps.import_model.outputs.scad_path }}"
+          python3 -m unittest scripts/test_validators.py -v
+
+      - name: Upload rendered STL, 1-color 3MF layers, PNG views & PR report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: printables-${{ steps.import_model.outputs.model_id }}-${{ steps.import_model.outputs.slug }}
+          path: |
+            ${{ steps.import_model.outputs.scad_path }}
+            output/stl/${{ steps.import_model.outputs.slug }}/**
+            output/3mf/${{ steps.import_model.outputs.slug }}/**
+            output/png/${{ steps.import_model.outputs.slug }}/**
+            /tmp/pr_body.md
+            /tmp/import_meta.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit generated OpenSCAD model, renders & open Pull Request
+        env:
+          BRANCH_NAME: ${{ steps.import_model.outputs.branch_name }}
+          PR_TITLE: ${{ steps.import_model.outputs.pr_title }}
+          SCAD_PATH: ${{ steps.import_model.outputs.scad_path }}
+          MODEL_SLUG: ${{ steps.import_model.outputs.slug }}
+          MODEL_ID: ${{ steps.import_model.outputs.model_id }}
+        run: |
+          set -euo pipefail
+          DEFAULT_BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${BRANCH_NAME}"
+          git add "${SCAD_PATH}"
+          for d in "output/stl/${MODEL_SLUG}" "output/3mf/${MODEL_SLUG}" "output/png/${MODEL_SLUG}"; do
+            if [[ -d "${d}" ]]; then
+              git add -f "${d}"
+            fi
+          done
+          if [[ -d "build/site" && "${{ inputs.update_site }}" == "true" ]]; then
+            git add "build/site"
+          fi
+
+          git commit -m "${PR_TITLE}" -m "Automated Printables #${MODEL_ID} .3MF reverse-engineering import, multi-angle PNG render, and Bambu Lab DFM validation." -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push -u origin "${BRANCH_NAME}" --force
+
+          EXISTING_PR="$(gh pr list --head "${BRANCH_NAME}" --base "${DEFAULT_BRANCH}" --json url --jq '.[0].url // empty')"
+          if [[ -n "${EXISTING_PR}" ]]; then
+            gh pr edit "${EXISTING_PR}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md
+            echo "Updated existing Pull Request: ${EXISTING_PR}"
+          else
+            PR_URL="$(gh pr create --base "${DEFAULT_BRANCH}" --head "${BRANCH_NAME}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md)"
+            echo "Created Pull Request: ${PR_URL}"
+          fi

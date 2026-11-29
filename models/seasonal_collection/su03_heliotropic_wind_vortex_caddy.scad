@@ -1,0 +1,186 @@
+// ============================================================================
+// SU03: Heliotropic Wind-Vortex Desk Turbine & Coastal Media Caddy
+// ============================================================================
+// Purpose: Kinetic vertical-axis Savonius wind-vortex desk spinner paired with
+//   a summer coastal travel media & charging dock. Features a 6-blade helical
+//   wind turbine rotor that snaps onto a compliant split-fork axle with 12-
+//   tooth rotary ratchet feedback, 3 full-size SD slots (25.0 x 2.65 mm), 3
+//   MicroSD slots (11.8 x 1.65 mm), 2 USB-A & 2 USB-C parking sockets, and a
+//   front open-throat compliant charging cable jaw.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
+//   Warp Cyan (#22d3ee), LCARS Gold (#f59e0b), Operations Amber (#f97316),
+//   and Starfleet Grey (#64748b).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Wind-Vortex Media Caddy Dimensions] */
+// Coastal media caddy width (mm)
+caddy_w = 118.0; // [98:2:156]
+// Coastal media caddy depth (mm)
+caddy_d = 74.0;  // [60:2:102]
+// Turbine rotor outer diameter (mm)
+rotor_d = 44.0;  // [36:2:58]
+// Number of helical Savonius wind blades
+blade_count = 6; // [4:1:8]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+module su03_savonius_blade_2d(r_hub = 8.5, r_tip = 21.0, w_blade = 4.6) {
+    hull() {
+        translate([r_hub, 0])
+            circle(d = w_blade, $fn = 20);
+        translate([(r_hub + r_tip) * 0.55, 3.8])
+            circle(d = w_blade + 0.8, $fn = 20);
+        translate([r_tip, 1.2])
+            circle(d = 2.4, $fn = 16);
+    }
+}
+
+module su03_heliotropic_wind_vortex_caddy() {
+    base_h = 5.8;
+    deck_h = 15.0;
+    r_rotor = rotor_d * 0.5;
+    rotor_cx = caddy_w * 0.5 + r_rotor + 8.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: Coastal Media Vault, Calibrated SD/MicroSD/USB Bays, Cable Jaw & Wind Pedestal
+            difference() {
+                union() {
+                    // Hull Charcoal Base Plinth (z = 0..5.8 mm)
+                    st_color(ST_HULL_DARK)
+                        linear_extrude(height = base_h, convexity = 6)
+                            st_rounded_rect_2d(caddy_w, caddy_d, 10.0);
+
+                    // Sciences Blue Elevated Media Deck & Central Wind Pedestal (z = 5.6..15.0 mm)
+                    st_color(ST_SCI_BLUE) {
+                        up(base_h - 0.2)
+                            linear_extrude(height = deck_h - base_h + 0.2, convexity = 6)
+                                st_rounded_rect_2d(caddy_w - 3.6, caddy_d - 3.6, 8.5);
+                        translate([0, 4.0, deck_h - 0.2])
+                            cylinder(h = 4.2, r1 = 15.0, r2 = 12.8, $fn = 48);
+                    }
+
+                    // LCARS Gold Coastal Sun Trim, External Ratchet Ring & Compliant Snap Axle
+                    st_color(ST_LCARS_GOLD) {
+                        translate([0, 4.0, deck_h + 3.8])
+                            linear_extrude(height = 2.8, convexity = 6)
+                                st_ratchet_wheel_2d(6.8, 12, 0.85);
+                        translate([0, 4.0, 0])
+                            st_rotary_axle_post(deck_h + 4.0, 4.4, 7.2, 5.8, 0.0);
+                    }
+                }
+
+                // 3x Calibrated Full-Size SD Card Slots on Left Wing (25.0 x 2.65 mm, depth 11.5 mm)
+                for (sy = [-12.0, 0.0, 12.0])
+                    translate([-38.0, sy, deck_h - 11.0])
+                        linear_extrude(height = 13.0)
+                            st_rounded_rect_2d(25.0, 2.65, 0.5);
+
+                // 3x Calibrated MicroSD Card Slots beside Full-Size SD Slots (11.8 x 1.65 mm, depth 8.0 mm)
+                for (sy = [-12.0, 0.0, 12.0])
+                    translate([-38.0, sy + 5.5, deck_h - 7.5])
+                        linear_extrude(height = 9.5)
+                            st_rounded_rect_2d(11.8, 1.65, 0.4);
+
+                // 2x USB-A Flash-Drive Parking Sockets on Right Wing (12.6 x 5.0 mm, depth 10.5 mm)
+                for (sy = [-8.0, 10.0])
+                    translate([38.0, sy, deck_h - 10.0])
+                        linear_extrude(height = 12.0)
+                            st_rounded_rect_2d(12.6, 5.0, 0.8);
+
+                // 2x USB-C Dongle Parking Sockets on Right Wing (9.0 x 3.1 mm, depth 8.5 mm)
+                for (sy = [-18.0, 1.0])
+                    translate([38.0, sy, deck_h - 8.0])
+                        linear_extrude(height = 10.0)
+                            st_rounded_rect_2d(9.0, 3.1, 0.7);
+
+                // Front Open-Throat Compliant USB-C Charging Cable Jaw at (0, -24)
+                translate([0, -24.5, base_h])
+                    linear_extrude(height = deck_h - base_h + 2.0, convexity = 6)
+                        st_pass_through_cable_jaw_2d(dock_depth = 24.0, cord_d = 4.4, throat_ratio = 0.78);
+
+                // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
+                for (mx = [-22.0, 22.0])
+                    translate([mx, 18.0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Heliotropic 6-Blade Helical Wind-Vortex Turbine Rotor on Z = 0
+            translate([rotor_cx, 0, 0]) {
+                difference() {
+                    union() {
+                        // Lower rotor base disc & 6 curved Savonius wind blades
+                        st_color(ST_WARP_CYAN) {
+                            linear_extrude(height = 3.2, convexity = 6)
+                                union() {
+                                    circle(r = 12.0, $fn = 48);
+                                    for (bi = [0 : blade_count - 1])
+                                        rotate([0, 0, bi * 360 / blade_count])
+                                            su03_savonius_blade_2d(8.4, r_rotor, 4.4);
+                                }
+                            // Helical twisted upper wind-catcher vanes (100% self-supporting)
+                            up(3.0)
+                                linear_extrude(height = 14.0, twist = -42, slices = 28, convexity = 8)
+                                    union() {
+                                        circle(r = 11.2, $fn = 40);
+                                        for (bi = [0 : blade_count - 1])
+                                            rotate([0, 0, bi * 360 / blade_count])
+                                                su03_savonius_blade_2d(8.2, r_rotor - 1.2, 3.8);
+                                    }
+                        }
+                        // Operations Amber Solar Hub Crown
+                        st_color(ST_LCARS_AMBER)
+                            up(16.8)
+                                cylinder(h = 2.0, r1 = 10.6, r2 = 8.4, $fn = 40);
+                    }
+                    // Flush-seated underside rotary ratchet socket + compliant relief slits
+                    st_rotary_ratchet_socket(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_ratchet = 2.8,
+                        axle_r = 4.4,
+                        axle_clear = 0.25,
+                        total_h = 19.0
+                    );
+                }
+                // Inward compliant detent nubs added OUTSIDE difference()
+                st_color(ST_WARP_CYAN)
+                    st_rotary_ratchet_nubs(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_nub = 2.7,
+                        nub_r = 0.85
+                    );
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue connecting Part B (Turbine) to Part A (Caddy)
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [caddy_w * 0.5 - 1.2, 0],
+                    [rotor_cx - r_rotor + 1.4, 0],
+                    2.2,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 118.0,
+            d = 74.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.4,
+            corner_r = 10.0,
+            keepouts = [[-22.0, 18.0, 7.5], [22.0, 18.0, 7.5]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+su03_heliotropic_wind_vortex_caddy();

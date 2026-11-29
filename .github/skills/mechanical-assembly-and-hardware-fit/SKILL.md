@@ -131,4 +131,9 @@ make validate
 # 5. When adding new models or a new section (models/<section_dir>/), render and incrementally
 #    merge into build/site/data/catalog.json so web catalog category filter chips stay populated:
 make site-section SCAD_FILES=models/<section_dir>
+
+# 6. To search Printables or reverse-engineer reference .3MF files (bore tolerances, 0.6 mm flush
+#    multi-color inlays, custom support fins) into parametric OpenSCAD code:
+python3 scripts/printables_api.py search "<query>"
+python3 scripts/printables_api.py analyze-3mf <printables_id_or_local.3mf> --emit-scad /tmp/ref.scad
 ```

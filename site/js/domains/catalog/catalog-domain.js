@@ -28,6 +28,12 @@ export const COLLECTION_DEFINITIONS = {
     label: "✦ Featured Generators & Boxes",
     matchPath: () => false,
   },
+  seasonal: {
+    id: "seasonal",
+    chipLabel: "Seasons",
+    label: "🌦 Four Seasons, Celebrations & Celestial (20)",
+    matchPath: (sp) => sp.includes("seasonal_collection/"),
+  },
   command_bay: {
     id: "command_bay",
     chipLabel: "Command Bay",

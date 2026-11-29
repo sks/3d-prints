@@ -461,6 +461,8 @@ FEATURED_SINGLETON_DIRS = {"ambigram", "golden_snitch", "kinetic_sign"}
 def _classify_model_collection(model: dict, repo_root: Path | None = None) -> tuple[str, str]:
     sp_raw = str(model.get("source_path") or "")
     sp = sp_raw.lower()
+    if "seasonal_collection/" in sp:
+        return ("seasonal", "Four Seasons, World Celebrations & Celestial Engineering (20)")
     if "engineering_command_bay/" in sp:
         return ("command_bay", "Starfleet LCARS Engineering Command Bay & Battlestation (12)")
     if "national_animal_faces/" in sp:

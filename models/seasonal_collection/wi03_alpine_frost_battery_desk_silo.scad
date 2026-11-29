@@ -1,0 +1,183 @@
+// ============================================================================
+// WI03: Alpine Frost Gravity Battery Dispenser, Lip-Balm & Hex-Bit Winter Dock
+// ============================================================================
+// Purpose: Winter storm-readiness & alpine EDC desk station. Combines 2
+//   compliant C-clip AA battery silos (14.8 mm bore, 13.8 mm throat) and 2 AAA
+//   battery silos (11.0 mm bore, 10.1 mm throat) with vertical divider flexure
+//   relief slits, a 16.5 mm ChapStick/lip-balm C-spring tube silo with bottom-
+//   reaching thumb push window, 4 magnetized 1/4-inch (6.60 mm AF) hex driver
+//   bit sockets over an 8x3 mm magnet, and a captive 45-degree dovetail
+//   "STORM / CLEAR" winter readiness status slider.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
+//   Warp Cyan (#22d3ee), Starfleet Silver (#e2e8f0), LCARS Gold (#f59e0b),
+//   and Starfleet Grey (#64748b).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Alpine Winter Readiness Dock Dimensions] */
+// Overall station width (mm)
+dock_w = 134.0;      // [112:2:176]
+// Overall station depth (mm)
+dock_d = 68.0;       // [54:2:92]
+// Calibrated AA battery silo bore diameter (mm)
+aa_bore_d = 14.8;    // [14.5:0.1:15.3]
+// Calibrated AAA battery silo bore diameter (mm)
+aaa_bore_d = 11.0;   // [10.7:0.1:11.4]
+// Calibrated 16 mm lip-balm / ChapStick tube silo bore (mm)
+vial_bore_d = 16.5;  // [16.2:0.1:17.2]
+// Calibrated 1/4-inch hex screwdriver bit socket across-flats (mm)
+hex_bit_af = 6.60;   // [6.45:0.05:6.80]
+// Storm-status slider preview offset along X (mm)
+slider_x = 0.0;      // [-14:1:14]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+module wi03_alpine_frost_battery_desk_silo() {
+    base_h = 5.8;
+    silo_h = 34.0;
+    aa_xs = [-46.0, -25.0];
+    aaa_xs = [-6.0, 11.0];
+    vial_x = 32.0;
+    silo_y = 13.0;
+    shutter_cy = -dock_d * 0.5 - 16.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: Alpine Readiness Plinth, AA/AAA/Lip-Balm C-Spring Silos, Hex-Bit Dock & Captive Rails
+            difference() {
+                union() {
+                    // Hull Charcoal Base Plinth (z = 0..5.8 mm)
+                    st_color(ST_HULL_DARK)
+                        linear_extrude(height = base_h, convexity = 6)
+                            st_rounded_rect_2d(dock_w, dock_d, 9.0);
+
+                    // Sciences Blue Rear Silo Bank (2x AA, 2x AAA, 1x Lip-Balm) & Hex-Bit Turret Block
+                    st_color(ST_SCI_BLUE) {
+                        for (ax = aa_xs)
+                            translate([ax, silo_y, base_h - 0.2])
+                                cylinder(h = silo_h, d = aa_bore_d + 5.2, $fn = 36);
+                        for (ax = aaa_xs)
+                            translate([ax, silo_y, base_h - 0.2])
+                                cylinder(h = silo_h - 4.0, d = aaa_bore_d + 5.0, $fn = 32);
+                        translate([vial_x, silo_y, base_h - 0.2])
+                            cylinder(h = silo_h + 2.0, d = vial_bore_d + 5.6, $fn = 36);
+                        // Right-wing 1/4-inch Hex Bit Block at (+53, 8)
+                        translate([53.0, 8.0, base_h - 0.2])
+                            linear_extrude(height = 14.0, convexity = 6)
+                                st_rounded_rect_2d(18.0, 44.0, 4.0);
+                    }
+
+                    // Warp Cyan Captive 45-Deg Dovetail "STORM / CLEAR" Readiness Rails on front deck
+                    st_color(ST_WARP_CYAN)
+                        translate([-12.0, -16.0, 0])
+                            st_dovetail_rail_pair(
+                                len = 72.0,
+                                rail_y = 9.6,
+                                base_z = base_h,
+                                rail_w = 4.0,
+                                rail_h = 2.4,
+                                overhang = 0.8,
+                                detent_xs = [-16.0, 0.0, 16.0],
+                                detent_r = 0.90
+                            );
+
+                    // Starfleet Silver Alpine Peak Crown Collar & Readiness Status Ticks
+                    st_color(ST_STAR_SILVER) {
+                        for (dx = [-16.0, 0.0, 16.0])
+                            translate([-12.0 + dx, -3.5, base_h - 0.2])
+                                linear_extrude(height = 1.6)
+                                    st_rounded_rect_2d(2.4, 4.0, 0.6);
+                    }
+                }
+
+                // 2x AA Battery Bores (14.8 mm) + Narrowed 13.8 mm Front Compliant Snap Throats
+                for (ax = aa_xs) {
+                    translate([ax, silo_y, base_h])
+                        cylinder(h = silo_h + 4.0, d = aa_bore_d, $fn = 36);
+                    translate([ax, silo_y + (aa_bore_d + 6.0) * 0.35, base_h + (silo_h + 4.0) * 0.5])
+                        cube([13.8, aa_bore_d, silo_h + 4.5], center = true);
+                }
+                // Vertical compliant flexure relief slit inside AA divider post
+                translate([(-46.0 - 25.0) * 0.5, silo_y + 4.0, base_h])
+                    linear_extrude(height = silo_h + 2.0)
+                        st_lcars_pill_2d(1.4, 9.0);
+
+                // 2x AAA Battery Bores (11.0 mm) + Narrowed 10.1 mm Front Compliant Snap Throats
+                for (ax = aaa_xs) {
+                    translate([ax, silo_y, base_h])
+                        cylinder(h = silo_h + 2.0, d = aaa_bore_d, $fn = 32);
+                    translate([ax, silo_y + (aaa_bore_d + 6.0) * 0.35, base_h + (silo_h + 2.0) * 0.5])
+                        cube([10.1, aaa_bore_d, silo_h + 2.5], center = true);
+                }
+                // Vertical compliant flexure relief slit inside AAA divider post
+                translate([(-6.0 + 11.0) * 0.5, silo_y + 3.2, base_h])
+                    linear_extrude(height = silo_h)
+                        st_lcars_pill_2d(1.3, 7.5);
+
+                // 1x ChapStick / Lip-Balm Silo Bore (16.5 mm) + 0.68*d Thumb Window reaching bore floor
+                translate([vial_x, silo_y, base_h])
+                    cylinder(h = silo_h + 6.0, d = vial_bore_d, $fn = 36);
+                translate([vial_x, silo_y + (vial_bore_d + 6.0) * 0.35, base_h + (silo_h + 6.0) * 0.5])
+                    cube([vial_bore_d * 0.68, vial_bore_d, silo_h + 6.5], center = true);
+
+                // 4x Calibrated 1/4-inch Hex Screwdriver Bit Sockets (6.60 mm AF) starting at z = 6.2 mm
+                for (by = [-12.0, -1.5, 9.0, 19.5])
+                    translate([53.0, by, 6.2])
+                        linear_extrude(height = 16.0)
+                            st_hex_2d(hex_bit_af);
+
+                // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm; magnetizes hex bits!)
+                for (mx = [-35.0, 53.0])
+                    translate([mx, 8.0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Captive 45-Deg Dovetail Alpine Storm-Readiness Slider on Z = 0
+            translate([-12.0 + slider_x, shutter_cy, 0]) {
+                st_color(ST_LCARS_GOLD)
+                    st_dovetail_shutter_plate(
+                        w = 42.0,
+                        h_bot = 14.4,
+                        thickness = 2.4,
+                        bevel = 1.0,
+                        corner_r = 2.8,
+                        relief_len = 16.0,
+                        relief_w = 1.35,
+                        relief_inset = 2.5
+                    );
+                st_color(ST_STAR_SILVER)
+                    up(2.2)
+                        linear_extrude(height = 1.6)
+                            st_rounded_rect_2d(16.0, 8.4, 2.0);
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [-12.0 + slider_x, -dock_d * 0.5 + 1.2],
+                    [-12.0 + slider_x, shutter_cy + 7.2 - 0.8],
+                    2.2,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 134.0,
+            d = 68.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.5,
+            corner_r = 9.0,
+            keepouts = [[-35.0, 8.0, 7.5], [53.0, 8.0, 7.5]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+wi03_alpine_frost_battery_desk_silo();

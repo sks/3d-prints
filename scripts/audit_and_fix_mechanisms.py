@@ -241,13 +241,21 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
     issues: list[str] = []
     fixes: list[str] = []
 
+    domains_dir = repo_root / "lib" / "domains"
+    domains_text = (
+        "\n".join(p.read_text(encoding="utf-8") for p in sorted(domains_dir.glob("*.scad")))
+        if domains_dir.exists()
+        else ""
+    )
+
     lcars_path = repo_root / "lib" / "startrek_lcars.scad"
     if lcars_path.exists():
         text = lcars_path.read_text(encoding="utf-8")
         orig_text = text
+        eff_lcars = text + "\n" + domains_text
 
         # 1. st_click_pawl_2d must use J-loop tangential compliant flexure arm (x_beam / y_top)
-        if "x_beam" not in text or "y_top" not in text:
+        if "x_beam" not in eff_lcars or "y_top" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_click_pawl_2d", CANONICAL_ST_CLICK_PAWL_2D)
                 if changed:
@@ -258,7 +266,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 2. st_breakaway_sprue must have necked-down score joints (w_neck)
-        if "w_neck" not in text:
+        if "w_neck" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_breakaway_sprue", CANONICAL_ST_BREAKAWAY_SPRUE)
                 if changed:
@@ -267,7 +275,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 issues.append("lib/startrek_lcars.scad: st_breakaway_sprue is missing necked-down score joints (w_neck)")
 
         # 3. st_rotary_axle_post must have split-fork compression slot (slot_w) and +0.34mm snap barb
-        if "slot_w" not in text or "post_r + 0.34" not in text:
+        if "slot_w" not in eff_lcars or "post_r + 0.34" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_rotary_axle_post", CANONICAL_ST_ROTARY_AXLE_POST)
                 if changed:
@@ -280,7 +288,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 4. st_rotary_ratchet_socket must have compliant flexure relief slits (r_sock + 1.45) and top 45-deg snap-catch
-        if "r_sock + 1.45" not in text or "r_bore + 0.65" not in text:
+        if "r_sock + 1.45" not in eff_lcars or "r_bore + 0.65" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(
                     text, "st_rotary_ratchet_socket", CANONICAL_ST_ROTARY_RATCHET_SOCKET
@@ -301,9 +309,10 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
     if decor_path.exists():
         text = decor_path.read_text(encoding="utf-8")
         orig_text = text
+        eff_decor = text + "\n" + domains_text
 
         # 5. er_keyhole_thru must use straight-bridged rectangular T-slot pocket (uc_w, apex_h)
-        if "uc_w" not in text or "apex_h - lip_h" not in text:
+        if "uc_w" not in eff_decor or "apex_h - lip_h" not in eff_decor:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "er_keyhole_thru", CANONICAL_ER_KEYHOLE_THRU)
                 if changed:
@@ -316,7 +325,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 6. er_cherry_mx_keycap must use d = 5.5 mm stem boss and '+' first-layer chamfer
-        if "d = 5.5" not in text or "square([4.65, 1.80]" not in text:
+        if "d = 5.5" not in eff_decor or "square([4.65, 1.80]" not in eff_decor:
             if apply_fix and "d = 6.2" in text:
                 new_text = text.replace("d = 6.2", "d = 5.5")
                 if new_text != text:

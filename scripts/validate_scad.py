@@ -24,6 +24,7 @@ from scad_utils import (  # noqa: E402
     evaluate_dfm,
     export_and_validate_scad,
     lint_scad_source,
+    parse_3mf,
     parse_stl,
     resolve_bed_size,
 )
@@ -39,7 +40,8 @@ def validate_stl_file(
     compile_only: bool,
 ) -> ValidationResult:
     t0 = time.perf_counter()
-    tris = parse_stl(stl_path)
+    ext = stl_path.suffix.lower()
+    tris = parse_3mf(stl_path) if ext == ".3mf" else parse_stl(stl_path)
     metrics = analyze_mesh(tris, overhang_deg=overhang_deg)
     dt = round(time.perf_counter() - t0, 3)
 
@@ -52,13 +54,13 @@ def validate_stl_file(
         overhang_deg=overhang_deg,
     )
     compile_ok = metrics.tris > 0 and metrics.is_watertight
-    errors = [] if compile_ok else ["STL mesh is empty or non-watertight"]
+    errors = [] if compile_ok else [f"{ext.upper().lstrip('.')} mesh is empty or non-watertight"]
     passed = compile_ok and (True if compile_only else dfm_ok)
 
     return ValidationResult(
         target_id=stl_path.name,
         source_file=str(stl_path),
-        variant="stl",
+        variant=ext.lstrip(".") or "stl",
         defines=[],
         stl_path=str(stl_path),
         compile_ok=compile_ok,
@@ -215,9 +217,9 @@ def main(argv: list[str] | None = None) -> int:
     stl_inputs: list[Path] = []
     scad_search_inputs: list[Path] = []
     for p in args.paths:
-        if p.suffix.lower() == ".stl":
+        if p.suffix.lower() in {".stl", ".3mf"}:
             if not p.exists():
-                print(f"Error: STL file not found: {p}", file=sys.stderr)
+                print(f"Error: Mesh file not found: {p}", file=sys.stderr)
                 return 2
             stl_inputs.append(p.resolve())
         else:
@@ -225,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
 
     scad_files = discover_scad_files(scad_search_inputs, repo_root) if (scad_search_inputs or not stl_inputs) else []
     if not scad_files and not stl_inputs:
-        print("No .scad or .stl files found to validate.", file=sys.stderr)
+        print("No .scad, .stl, or .3mf files found to validate.", file=sys.stderr)
         return 2
 
     if args.lint_only:

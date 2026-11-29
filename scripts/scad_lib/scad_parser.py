@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""OpenSCAD file discovery, header & Customizer parsing, AST numeric evaluation, and static source linting."""
+
+from __future__ import annotations
+
+import ast
+import math
+import re
+from pathlib import Path
+from typing import Mapping, Sequence
+
+from .models import EXCLUDED_DISCOVERY_DIRS, KNOWN_SCAD_COLORS
+
+
+def discover_scad_files(inputs: Sequence[Path], root_dir: Path) -> list[Path]:
+    if not inputs:
+        return sorted(
+            p.resolve()
+            for p in root_dir.rglob("*.scad")
+            if not any(
+                part.startswith(".") or part in EXCLUDED_DISCOVERY_DIRS
+                for part in p.relative_to(root_dir).parts
+            )
+        )
+
+    found: list[Path] = []
+    for item in inputs:
+        p = item.resolve()
+        if p.is_dir():
+            found.extend(
+                sorted(
+                    sub.resolve()
+                    for sub in p.rglob("*.scad")
+                    if not any(
+                        part.startswith(".") or part in EXCLUDED_DISCOVERY_DIRS
+                        for part in sub.relative_to(p).parts
+                    )
+                )
+            )
+        elif p.exists():
+            found.append(p)
+        else:
+            raise FileNotFoundError(f"Input path does not exist: {item}")
+    return list(dict.fromkeys(found))
+
+
+_UPPER_ACRONYMS = {"3D", "2D", "PLA", "PETG", "ABS", "ASA", "TPU", "FDM", "DFM", "STL", "3MF", "CAD", "MM"}
+
+
+def _smart_title(raw: str) -> str:
+    if raw != raw.upper():
+        return raw
+    words = raw.title().split()
+    out: list[str] = []
+    for w in words:
+        clean = w.strip("()[]{}.,:-")
+        if clean.upper() in _UPPER_ACRONYMS:
+            out.append(w.replace(clean, clean.upper()))
+        else:
+            out.append(w)
+    return " ".join(out)
+
+
+def parse_scad_header(scad_path: Path) -> tuple[str, str]:
+    """Extract (title, summary) from the leading // banner comment block of a .scad file."""
+    lines = scad_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    header_lines: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if header_lines:
+                break
+            continue
+        if not stripped.startswith("//"):
+            break
+        body = stripped[2:].strip()
+        if not body or set(body) <= {"=", "-", "*", "#"}:
+            continue
+        header_lines.append(body)
+
+    fallback = _smart_title(scad_path.stem.replace("_", " ").upper())
+    if not header_lines:
+        return fallback, ""
+    title = _smart_title(header_lines[0])
+    description = " ".join(header_lines[1:])
+    return title, description
+
+
+def discover_customizer_params(scad_path: Path) -> list[dict]:
+    """Extract OpenSCAD Customizer parameters grouped by /* [Section] */ before geometry code."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    section_re = re.compile(r"^\s*/\*\s*\[([^\]]+)\]\s*\*/")
+    assign_re = re.compile(
+        r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);\s*(?://\s*(.*))?$"
+    )
+    stop_re = re.compile(
+        r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"cyl|cuboid|prismoid|rect|hexagon|octagon|teardrop2d)\b"
+    )
+
+    current_group = "Parameters"
+    pending_comments: list[str] = []
+    params: list[dict] = []
+
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped:
+            pending_comments.clear()
+            continue
+        if stop_re.match(stripped):
+            break
+        sec_m = section_re.match(stripped)
+        if sec_m:
+            current_group = sec_m.group(1).strip()
+            pending_comments.clear()
+            continue
+        if stripped.startswith("//"):
+            body = stripped[2:].strip()
+            if body and not (set(body) <= {"=", "-", "*", "#"}):
+                pending_comments.append(body)
+            continue
+
+        asg_m = assign_re.match(raw_line)
+        if asg_m:
+            if current_group.lower() == "hidden":
+                pending_comments.clear()
+                continue
+            name = asg_m.group(1)
+            default_expr = asg_m.group(2).strip()
+            trailing = (asg_m.group(3) or "").strip()
+            if name.startswith("$") or name in {"eps", "render_color"}:
+                pending_comments.clear()
+                continue
+            options: str | None = None
+            inline_note = trailing
+            if trailing.startswith("[") and "]" in trailing:
+                end_idx = trailing.index("]") + 1
+                options = trailing[:end_idx]
+                inline_note = trailing[end_idx:].strip(" -—")
+            description = " ".join(pending_comments) if pending_comments else inline_note
+            params.append(
+                {
+                    "group": current_group,
+                    "name": name,
+                    "default": default_expr,
+                    "options": options,
+                    "description": description,
+                }
+            )
+            pending_comments.clear()
+
+    return params
+
+
+def discover_customizer_enums(scad_path: Path) -> dict[str, tuple[str, list[str]]]:
+    """Return {param_name: (default_val, [enum_options])} from OpenSCAD Customizer comments."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    pattern = re.compile(
+        r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"\s*;\s*//\s*\[([^\]]+)\]',
+        re.MULTILINE,
+    )
+    enums: dict[str, tuple[str, list[str]]] = {}
+    for m in pattern.finditer(text):
+        name, default_val, raw_opts = m.group(1), m.group(2), m.group(3)
+        opts: list[str] = []
+        for tok in raw_opts.split(","):
+            val = tok.strip().split(":")[0].strip().strip('"').strip("'")
+            if val:
+                opts.append(val)
+        if opts:
+            enums[name] = (default_val, opts)
+    return enums
+
+
+def discover_printable_variants(
+    scad_path: Path,
+    explicit_parts: Sequence[str] | None = None,
+    discover_modes: bool = False,
+) -> list[tuple[str, list[str]]]:
+    """Return [(variant_name, [define_exprs])] for printable targets of a .scad file."""
+    if explicit_parts:
+        return [(p, [f'part="{p}"']) for p in explicit_parts]
+
+    enums = discover_customizer_enums(scad_path)
+    if "part" in enums:
+        _, opts = enums["part"]
+        printable = [o for o in opts if o != "assembly"]
+        if printable:
+            return [(p, [f'part="{p}"']) for p in printable]
+
+    if discover_modes:
+        for param_name, (_, opts) in enums.items():
+            if param_name.endswith("_mode") or param_name == "mode":
+                return [(opt, [f'{param_name}="{opt}"']) for opt in opts]
+
+    return [("default", [])]
+
+
+def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
+    """Return ordered list of [{'slug': ..., 'label': ..., 'hex': ...}] for multi-color .scad models."""
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    if "st_color(" not in text and "color(" not in text:
+        return []
+    token_re = re.compile(r'\b(?:ST|ER|AMB|CLR)_[A-Z0-9_]+\b|"#[0-9a-fA-F]{6}"')
+    seen_slugs: set[str] = set()
+    colors: list[dict[str, str]] = []
+    for m in token_re.finditer(text):
+        tok = m.group(0).strip('"')
+        key = tok.lower() if tok.startswith("#") else tok
+        info = KNOWN_SCAD_COLORS.get(key)
+        if not info and tok.startswith("#"):
+            slug = f"color_{tok[1:].lower()}"
+            info = (slug, tok.upper(), tok)
+        if info:
+            slug, label, hex_val = info
+            if slug not in seen_slugs:
+                seen_slugs.add(slug)
+                colors.append({"slug": slug, "label": label, "hex": hex_val})
+    return colors
+
+
+def parse_scad_call_args(args_str: str) -> tuple[list[str], dict[str, str]]:
+    """Parse an OpenSCAD argument string into (positional_args, keyword_args) respecting nested brackets."""
+    tokens: list[str] = []
+    cur: list[str] = []
+    depth = 0
+    in_str = False
+    for ch in args_str:
+        if ch == '"':
+            in_str = not in_str
+            cur.append(ch)
+        elif not in_str and ch in "([":
+            depth += 1
+            cur.append(ch)
+        elif not in_str and ch in ")]":
+            depth = max(0, depth - 1)
+            cur.append(ch)
+        elif not in_str and depth == 0 and ch == ",":
+            tok = "".join(cur).strip()
+            if tok:
+                tokens.append(tok)
+            cur.clear()
+        else:
+            cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail:
+        tokens.append(tail)
+
+    pos_args: list[str] = []
+    kw_args: dict[str, str] = {}
+    kw_re = re.compile(r"^([A-Za-z_$][A-Za-z0-9_]*)\s*=\s*(.+)$", re.DOTALL)
+    for tok in tokens:
+        m = kw_re.match(tok)
+        if m:
+            kw_args[m.group(1)] = m.group(2).strip()
+        else:
+            pos_args.append(tok)
+    return pos_args, kw_args
+
+
+def eval_scad_numeric_expr(expr: str, scope: Mapping[str, float] | None = None) -> float | None:
+    """Safely evaluate an OpenSCAD numeric expression (numbers, variables, arithmetic, min/max/trig) via AST."""
+    s = expr.strip()
+    if not s or '"' in s or "[" in s or "?" in s:
+        return None
+    env = dict(scope or {})
+    env.setdefault("PI", math.pi)
+    env.setdefault("eps", 0.02)
+
+    safe_funcs = {
+        "min": min,
+        "max": max,
+        "abs": abs,
+        "round": round,
+        "floor": math.floor,
+        "ceil": math.ceil,
+        "sqrt": math.sqrt,
+        "sin": lambda d: math.sin(math.radians(d)),
+        "cos": lambda d: math.cos(math.radians(d)),
+        "tan": lambda d: math.tan(math.radians(d)),
+    }
+
+    def _eval_node(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _eval_node(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.Name):
+            if node.id in env:
+                return float(env[node.id])
+            raise ValueError(f"Unknown variable: {node.id}")
+        if isinstance(node, ast.UnaryOp):
+            v = _eval_node(node.operand)
+            if isinstance(node.op, ast.USub):
+                return -v
+            if isinstance(node.op, ast.UAdd):
+                return v
+            raise ValueError("Unsupported unary op")
+        if isinstance(node, ast.BinOp):
+            left = _eval_node(node.left)
+            right = _eval_node(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+            if isinstance(node.op, ast.Mod):
+                return left % right
+            if isinstance(node.op, ast.Pow):
+                return left**right
+            raise ValueError("Unsupported binary op")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in safe_funcs:
+            args = [_eval_node(a) for a in node.args]
+            return float(safe_funcs[node.func.id](*args))
+        raise ValueError("Unsupported AST node")
+
+    try:
+        tree = ast.parse(s, mode="eval")
+        return float(_eval_node(tree))
+    except Exception:
+        return None
+
+
+def build_scad_numeric_scope(text: str) -> dict[str, float]:
+    """Resolve file- and module-level numeric variable assignments in dependency order."""
+    assign_re = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^;]+);", re.MULTILINE)
+    raw_assigns: list[tuple[str, str]] = []
+    for m in assign_re.finditer(text):
+        var_name = m.group(1)
+        rhs = m.group(2).split("//", 1)[0].strip()
+        raw_assigns.append((var_name, rhs))
+
+    scope: dict[str, float] = {"PI": math.pi, "eps": 0.02}
+    for _ in range(4):
+        progressed = False
+        for name, rhs in raw_assigns:
+            if name in scope:
+                continue
+            val = eval_scad_numeric_expr(rhs, scope)
+            if val is not None:
+                scope[name] = val
+                progressed = True
+        if not progressed:
+            break
+    return scope
+
+
+_STD_TESSELLATION_INCLUDES = (
+    "fdm_std.scad",
+    "startrek_lcars.scad",
+    "engineering_decor_lib.scad",
+    "BOSL2/std.scad",
+)
+
+
+def lint_scad_source(scad_path: Path) -> list[str]:
+    """Static source-code linter checking OpenSCAD coding, Customizer, and DFM standards."""
+    issues: list[str] = []
+    text = scad_path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+
+    title, description = parse_scad_header(scad_path)
+    if not title or not description:
+        issues.append("Missing leading // header banner with title and summary description")
+
+    has_std_include = any(inc in text for inc in _STD_TESSELLATION_INCLUDES)
+    has_preview_fa_fs = ("$fa" in text and "$fs" in text and "$preview" in text)
+    if not (has_std_include or has_preview_fa_fs):
+        issues.append(
+            "Missing preview-aware tessellation ($fa/$fs gated on $preview or include <fdm_std.scad>)"
+        )
+
+    section_re = re.compile(r"^\s*/\*\s*\[([^\]]+)\]\s*\*/")
+    assign_re = re.compile(r"^\s*([A-Za-z_$][A-Za-z0-9_]*)\s*=\s*([^;]+);")
+    stop_re = re.compile(
+        r"^\s*(?:module|function|if|for|difference|union|intersection|translate|rotate|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"cyl|cuboid|prismoid|rect|hexagon|octagon|teardrop2d)\b"
+    )
+    debug_mod_re = re.compile(
+        r"(?:^|[\s){};])([#!%])\s*(?:translate|rotate|scale|mirror|multmatrix|color|st_color|offset|"
+        r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
+        r"linear_extrude|rotate_extrude|union|difference|intersection|hull|minkowski|"
+        r"cube|sphere|cylinder|cyl|cuboid|prismoid|polyhedron|circle|square|rect|hexagon|octagon|teardrop2d|"
+        r"polygon|text|[A-Za-z_][A-Za-z0-9_]*\s*\()"
+    )
+    st_color_call_re = re.compile(r"\bst_color\s*\(\s*([^)]+?)\s*\)")
+
+    in_customizer = True
+    current_group = "Parameters"
+    in_block_comment = False
+
+    for lineno, raw_line in enumerate(lines, start=1):
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+
+        if in_block_comment:
+            if "*/" in stripped:
+                in_block_comment = False
+            continue
+
+        sec_m = section_re.match(stripped)
+        if sec_m:
+            current_group = sec_m.group(1).strip()
+            continue
+
+        if stripped.startswith("/*"):
+            if "*/" not in stripped:
+                in_block_comment = True
+            continue
+
+        if stripped.startswith("//"):
+            continue
+
+        code_part = stripped.split("//", 1)[0].strip()
+        if not code_part:
+            continue
+
+        if stop_re.match(code_part) or "{" in code_part:
+            in_customizer = False
+
+        code_no_strs = re.sub(r'"[^"]*"', '""', code_part)
+        dbg_m = debug_mod_re.search(code_no_strs)
+        if dbg_m:
+            issues.append(f"Line {lineno}: Leftover debug modifier '{dbg_m.group(1)}' on geometry statement")
+
+        asg_m = assign_re.match(code_part)
+        if asg_m:
+            var_name, var_expr = asg_m.group(1), asg_m.group(2).strip()
+            if var_name == "$fn" and "$preview" not in var_expr:
+                try:
+                    if float(var_expr) > 32:
+                        issues.append(
+                            f"Line {lineno}: Unconditional global '$fn = {var_expr};' (>32) slows renders; "
+                            f"gate on $preview or use $fa/$fs"
+                        )
+                except ValueError:
+                    pass
+
+            if in_customizer and current_group.lower() != "hidden":
+                if var_name in {"eps", "render_color", "sphere_fn"} or (
+                    var_name.isupper() and "_" in var_name
+                ):
+                    issues.append(
+                        f"Line {lineno}: Internal constant '{var_name}' exposed in Customizer tab "
+                        f"[{current_group}]; move after /* [Hidden] */"
+                    )
+                elif not var_name.startswith("$"):
+                    trailing_comment = stripped.split("//", 1)[1].strip() if "//" in stripped else ""
+                    try:
+                        float(var_expr)
+                        is_numeric_param = True
+                    except ValueError:
+                        is_numeric_param = False
+                    if is_numeric_param and not (trailing_comment.startswith("[") and "]" in trailing_comment):
+                        issues.append(
+                            f"Line {lineno}: Numeric Customizer parameter '{var_name} = {var_expr};' "
+                            f"is missing a '// [min:step:max]' range annotation"
+                        )
+
+        for cm in st_color_call_re.finditer(code_part):
+            arg = cm.group(1).strip()
+            for str_lit in re.findall(r'"([^"]*)"', arg):
+                if str_lit.lower() not in KNOWN_SCAD_COLORS and not re.fullmatch(r"#[0-9a-fA-F]{6}", str_lit):
+                    issues.append(
+                        f"Line {lineno}: Invalid color literal \"{str_lit}\" in st_color(); use #RRGGBB or palette constant"
+                    )
+            arg_no_strs = re.sub(r'"[^"]*"', "", arg)
+            for const_tok in re.findall(r"\b[A-Z][A-Z0-9_]+\b", arg_no_strs):
+                if const_tok not in KNOWN_SCAD_COLORS:
+                    issues.append(
+                        f"Line {lineno}: Unknown color constant '{const_tok}' in st_color() not in KNOWN_SCAD_COLORS"
+                    )
+
+    uncommented_lines: list[str] = []
+    for raw_line in lines:
+        s = raw_line.strip()
+        if not s or s.startswith("//"):
+            continue
+        uncommented_lines.append(s.split("//", 1)[0])
+    active_code = "\n".join(uncommented_lines)
+
+    has_pawl = "st_click_pawl_2d(" in active_code
+    has_ratchet = ("st_internal_ratchet_2d(" in active_code) or ("st_ratchet_wheel_2d(" in active_code)
+    has_part_sep = (
+        ("st_breakaway_sprue(" in active_code)
+        or ("st_rotary_axle_post(" in active_code)
+        or ('part = "' in active_code)
+        or ('part="' in active_code)
+    )
+    if has_pawl and has_ratchet and not has_part_sep and "module st_click_pawl_2d" not in active_code:
+        issues.append(
+            "Rotary ratchet + click pawl mechanism detected without part separation "
+            "(st_breakaway_sprue / st_rotary_axle_post / part selector) — rotor will print fused to stator"
+        )
+
+    if "st_rotary_ratchet_nubs(" in active_code and "st_rotary_ratchet_socket(" in active_code:
+        if active_code.find("st_rotary_ratchet_nubs(") < active_code.find("st_rotary_ratchet_socket("):
+            issues.append(
+                "st_rotary_ratchet_nubs() called before st_rotary_ratchet_socket(); "
+                "add detent nubs outside difference() after subtracting the socket so they are not erased"
+            )
+
+    numeric_scope = build_scad_numeric_scope(text)
+    for m_post in re.finditer(r"\bst_rotary_axle_post\s*\(\s*([^)]+)\)", active_code):
+        args_str = m_post.group(1)
+        pos_args, kw_args = parse_scad_call_args(args_str)
+        has_explicit_flange = len(pos_args) >= 5 or "flange_h" in kw_args
+        base_z_val = eval_scad_numeric_expr(pos_args[0], numeric_scope) if pos_args else 0.0
+        if base_z_val is not None and base_z_val >= 3.0 and not has_explicit_flange:
+            issues.append(
+                f"st_rotary_axle_post(base_z={base_z_val}, ...) on elevated shelf is missing 'flange_h = 0', "
+                "which adds a raised bottom flange that prevents the mating part from seating flush"
+            )
+
+    return issues

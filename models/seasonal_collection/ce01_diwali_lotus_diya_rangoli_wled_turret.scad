@@ -1,0 +1,183 @@
+// ============================================================================
+// CE01: Diwali Blooming Lotus Diya Lantern & Rotary Rangoli Mandala Coaster
+// ============================================================================
+// Purpose: Festival of Lights (Diwali / Deepavali) kinetic lotus diya luminary
+//   and 16-petal Rangoli mandala coaster. Combines a 12-stop internal-ratchet
+//   Rangoli mandala base with a central 12-tooth sun ratchet, an underside
+//   NTAG215 NFC festive WLED scene sticker recess (19.0 x 0.55 mm), dual 8x3 mm
+//   stacking magnets, and a right-side-up 8-Petal Blooming Lotus Diya Turret
+//   with a standard 38.4 mm LED tealight cradle, 3 tangential J-loop click
+//   pawls, and a 0.80 mm translucent Opal Diffuser White Jyoti flame halo.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
+//   Operations Amber (#f97316), Dilithium Violet (#a855f7), Alliance N7 Crimson (#dc2626),
+//   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Diwali Lotus Diya & Rangoli Dimensions] */
+// Outer 16-petal Rangoli mandala diameter (mm)
+mandala_d = 98.0;    // [78:2:136]
+// Number of Rangoli rotary click stops
+rangoli_stops = 12;  // [8:2:16]
+// Number of blooming lotus diya petals
+lotus_petals = 8;    // [6:2:12]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
+    hull() {
+        translate([r_base, 0])
+            circle(d = w_petal * 0.65, $fn = 20);
+        translate([(r_base + r_tip) * 0.56, 0])
+            circle(d = w_petal, $fn = 24);
+        translate([r_tip, 0])
+            circle(d = 2.6, $fn = 16);
+    }
+}
+
+module ce01_diwali_lotus_diya_rangoli_wled_turret() {
+    r_out = mandala_d * 0.5;
+    base_h = 5.8;
+    rotor_r = r_out - 8.5;
+    rotor_cx = r_out + rotor_r + 8.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            // PART A: 16-Petal Rangoli Mandala Base, Outer Ring Ratchet, Sun Ratchet & Snap Axle
+            difference() {
+                union() {
+                    // Hull Charcoal Mandala Plinth & 12-Stop Internal Ratchet Rim
+                    st_color(ST_HULL_DARK) {
+                        cylinder(h = base_h, r = r_out, $fn = 64);
+                        up(base_h - 0.2)
+                            linear_extrude(height = 3.4, convexity = 8)
+                                st_internal_ratchet_2d(r_out, r_out - 5.5, rangoli_stops, 1.0);
+                    }
+
+                    // Dilithium Violet 16-Petal Rangoli Outer Scallop Pips
+                    st_color(ST_LCARS_VIOLET)
+                        zrot_copies(n = rangoli_stops)
+                            translate([r_out - 2.6, 0, base_h + 3.0])
+                                cylinder(h = 1.2, d = ($idx % 3 == 0) ? 4.0 : 2.5, $fn = 16);
+
+                    // LCARS Gold Central Sun Ratchet Gear & Split-Fork Snap Axle
+                    st_color(ST_LCARS_GOLD) {
+                        up(base_h - 0.2)
+                            linear_extrude(height = 2.8, convexity = 6)
+                                st_ratchet_wheel_2d(6.8, 12, 0.85);
+                        st_rotary_axle_post(base_h, 4.4, 6.8, 5.8, 0.0);
+                    }
+                }
+
+                // Underside NTAG215 NFC Festive WLED Scene Recess (19.0 x 0.55 mm)
+                st_ntag215_sticker_recess(d = 19.0, depth = 0.55);
+
+                // 2x Underside 8x3 mm Stacking Magnet Pockets (floor above is z = 5.8 mm)
+                for (mx = [-24.0, 24.0])
+                    translate([mx, 0, 0])
+                        st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // PART B: Right-Side-Up 8-Petal Blooming Lotus Diya Turret & LED Tealight Cradle on Z = 0
+            translate([rotor_cx, 0, 0]) {
+                difference() {
+                    union() {
+                        // Operations Amber Lotus Corolla Disc & 3 Tangential J-Loop Click Pawls
+                        st_color(ST_LCARS_AMBER) {
+                            linear_extrude(height = 3.2, convexity = 8)
+                                union() {
+                                    circle(r = rotor_r, $fn = 64);
+                                    zrot_copies(rots = [0, 120, 240])
+                                        translate([r_out - 13.0, 0])
+                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                }
+                            // Raised center hub housing the 45-deg ratchet transition
+                            up(3.0)
+                                cylinder(h = 3.6, r1 = 12.2, r2 = 9.0, $fn = 48);
+                        }
+
+                        // Alliance N7 Crimson 8-Petal Sculpted Lotus Diya Crown & LED Tealight Retaining Ring
+                        st_color(ER_N7_CRIMSON)
+                            up(3.0)
+                                linear_extrude(height = 2.2, convexity = 8)
+                                    difference() {
+                                        union() {
+                                            for (pi = [0 : lotus_petals - 1])
+                                                rotate([0, 0, pi * 360 / lotus_petals])
+                                                    ce01_lotus_petal_2d(13.0, rotor_r - 1.2, 12.8);
+                                        }
+                                        // Annular LED tealight / diya cup ring seating around center boss
+                                        difference() {
+                                            circle(d = 38.6, $fn = 56);
+                                            circle(d = 26.0, $fn = 48);
+                                        }
+                                        circle(r = 12.4, $fn = 48);
+                                    }
+
+                        // LCARS Gold Diya Flame Beak Spout at +X (0 deg)
+                        st_color(ST_LCARS_GOLD)
+                            translate([rotor_r - 4.2, 0, 5.0])
+                                linear_extrude(height = 1.6)
+                                    st_lcars_pill_2d(8.4, 4.4);
+
+                        // Opal Diffuser White Sacred Jyoti WLED Halo Ring (0.80 mm)
+                        st_color(ER_DIFFUSER_WHITE)
+                            up(6.4)
+                                linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                                    difference() {
+                                        circle(r = 8.8, $fn = 40);
+                                        circle(r = 5.6, $fn = 40);
+                                    }
+                    }
+
+                    // Flush-seated underside rotary ratchet socket + compliant relief slits
+                    st_rotary_ratchet_socket(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_ratchet = 2.8,
+                        axle_r = 4.4,
+                        axle_clear = 0.25,
+                        total_h = 7.4
+                    );
+                }
+                // Inward compliant detent nubs added OUTSIDE difference()
+                st_color(ST_LCARS_AMBER)
+                    st_rotary_ratchet_nubs(
+                        r_pitch = 6.8,
+                        tooth_h = 0.85,
+                        h_nub = 2.7,
+                        nub_r = 0.85
+                    );
+            }
+
+            // First-Layer Z=0 Breakaway Print Sprue
+            st_color(ST_HULL_GREY)
+                st_breakaway_sprue(
+                    [r_out - 1.5, 0],
+                    [rotor_cx - rotor_r + 1.5, 0],
+                    2.4,
+                    1.0
+                );
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 98.0,
+            d = 98.0,
+            h = 4.2,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.4,
+            shape = "circle",
+            keepout_r = 12.0,
+            keepouts = [[-24.0, 0.0, 7.5], [24.0, 0.0, 7.5]],
+            target_color = ST_HULL_DARK
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+ce01_diwali_lotus_diya_rangoli_wled_turret();
