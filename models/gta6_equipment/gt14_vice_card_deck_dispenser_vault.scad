@@ -6,6 +6,11 @@
 // Swingers & Ed Comics Universe). Holds a full deck of collectible trading
 // cards or business cards (94.0 mm bay width) on a backward-tilted gravity
 // ramp with a front thumb-scoop notch and a 12-tooth rotary Star-Badge dial.
+// Real-Life Hook: Deal playing cards, trading cards, or business cards smoothly from an 8°-tilted gravity vault with a captive sliding security shutter.
+// Problem Solved: Decks of playing cards and business cards slide off smooth tables or get dog-eared in cardboard boxes.
+// How to Use at Home: Drop a full deck of playing cards, Uno cards, or business cards into the 94 mm backward-tilted bay. The front thumb scoop lets you draw one card at a time effortlessly, and the captive 45° dovetail shutter locks the deck for travel.
+// What Fits: Standard playing card deck, TCG deck, or 60× business cards (94 mm bay) & 2× 8×3 mm magnets.
+// Best Spot at Home: Game Night Table, Reception Counter & Travel Bag
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -6,6 +6,11 @@
 //   reflections during video calls while adding glowing sensor telemetry fins.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Stop your monitor lightbar or overhead room lamp from causing lens flare on your 4K webcam—while adding a physical sliding privacy shutter.
+// Problem Solved: Monitor lightbars mounted next to a webcam wash out your video contrast with top glare.
+// How to Use at Home: Perch the 'Subspace Sensor Array' anti-glare cowl over your webcam or lightbar, and slide the integrated visor forward to cut stray top light or close the privacy shield after your call.
+// What Fits: Fits standard desktop webcams & monitor lightbars + 8×3 mm auxiliary counterweight magnet.
+// Best Spot at Home: Top Center of Desktop Monitor
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

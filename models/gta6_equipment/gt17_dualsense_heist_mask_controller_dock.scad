@@ -7,6 +7,11 @@
 // angled chassis backrest with USB-C charging cable pass-through, rear storage
 // wells for 2x spare thumbstick grip caps (23.0 mm), and a 12-tooth rotary
 // "Wanted Level / Squad Status" clicky star wheel.
+// Real-Life Hook: Give your PS5 DualSense controller a rock-solid heist-mask throne on your TV console—with a rear USB-C cable clip and a 12-stop Wanted Level dial.
+// Problem Solved: PS5 DualSense controllers left on the sofa get sat on, develop stick drift from drops, or have nowhere to park their charging cable.
+// How to Use at Home: Set your PS5 DualSense controller onto the contoured handle cradles and ergonomic backstop, clip your USB-C charging cable into the rear pass-through jaw so it's always ready to plug in, and click the 5-Star Wanted Level wheel.
+// What Fits: Sony PS5 DualSense (or Xbox) wireless controller, USB-C charging cable & 2× 8×3 mm magnets.
+// Best Spot at Home: PS5 TV Media Console & Gaming Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

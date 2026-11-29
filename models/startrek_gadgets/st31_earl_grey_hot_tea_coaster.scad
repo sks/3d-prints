@@ -4,6 +4,11 @@
 // Everyday mug & teacup coaster styled after Captain Picard's Enterprise-D
 // Food Replicator pad. Features anti-vacuum hexagonal drainage ribs and a
 // captive 8-stop clicky compliant outer hydration/steep-timer counter ring!
+// Real-Life Hook: Set your tea mug on Captain Picard's 'Tea, Earl Grey, Hot' Replicator coaster—and click the outer 12-stop bezel to time your 3-to-5-minute steep.
+// Problem Solved: Cold glasses stick to flat coasters with condensation suction, and forgotten tea bags over-steep into bitter tannin.
+// How to Use at Home: Place your mug on the anti-vacuum raised replicator grid inside the 82 mm well, and turn the click-detent outer ring to mark the minute you poured hot water.
+// What Fits: Teacups, coffee mugs, glasses (up to 82 mm base) & 2× 8×3 mm stacking magnets.
+// Best Spot at Home: Work Desk, Reading Chair Side Table & Kitchen
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

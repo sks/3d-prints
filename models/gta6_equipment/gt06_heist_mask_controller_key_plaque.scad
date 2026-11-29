@@ -7,6 +7,11 @@
 // 3 lower jaw teeth form keyfob/lanyard hooks, rear houses a 12.4 mm WLED
 // eye-glow channel + straight-bridged keyholes, and a captive 45-deg dovetail
 // tactical eye-visor slider clicks across 3 heist-status detents.
+// Real-Life Hook: Cradle your gamepad or hang your car keys on an Ammu-Nation Heist Mask plaque—with a captive sliding armored visor that clicks between STEALTH and ASSAULT.
+// Problem Solved: Game controllers slide off the couch arm onto the floor, and entryway key hooks look plain.
+// How to Use at Home: Hang the plaque on a wall screw or set it on your desk, rest your controller or keyrings on the reinforced chin and cheek bolsters, and slide the captive 45° dovetail ballistic visor up and down.
+// What Fits: Gamepad / car keyrings, rear #8 wall keyhole screw & 2× 8×3 mm magnets.
+// Best Spot at Home: Game Room Wall, Entryway Key Drop & Desk Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

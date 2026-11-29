@@ -13,6 +13,11 @@
 //   4. "lenticular_180"   - Flat 180-degree rotational ridge/baffle plaque
 //                           (thin flat plaque/coaster that switches from Text 1 to Text 2
 //                            when rotated 180 degrees in-plane)
+// Real-Life Hook: Turn any two meaningful words into a mind-bending 3D desk sculpture that transforms when you spin it 180°.
+// Problem Solved: Generic store-bought desk nameplates and motivational signs are static, flat, and forgettable.
+// How to Use at Home: Type two words of equal length (like DREAM ↔ MAGIC, WORK ↔ PLAY, or two family names) in the browser generator, print it flat on your bed in 45 minutes, and set it on your desk or bookshelf. Spin it 180° whenever you switch from focus mode to downtime—or hand it to visitors and watch their jaws drop when the second word appears.
+// What Fits: Custom 1-word or 2-word typographic desk plaques, flippable desktop signs, or backpack keychains.
+// Best Spot at Home: Home Office Desk, Bookshelf & Gift Display
 // ============================================================================
 
 include <../../lib/fdm_std.scad>

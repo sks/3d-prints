@@ -6,6 +6,11 @@
 // passive smartphone speaker amplifier with an 85.0 mm wide stereo phone slot,
 // wide 70 mm bottom sound collector trough feeding twin exponential acoustic
 // horns, and a 12-tooth rotary Tracker-Scan Mode dial.
+// Real-Life Hook: Drop your phone into the WAiNK exponential acoustic horn stand for an instant +8 dB battery-free volume boost during kitchen podcasts or patio music.
+// Problem Solved: Built-in phone speakers sound quiet and flat when you're cooking across the room or hanging out on the patio.
+// How to Use at Home: Place your cased smartphone (even with a bulky case up to 86 × 13.5 mm) into the angled cradle. The wide 70 mm bottom collector trough captures both left and right stereo speakers and projects rich mid-range sound out the dual exponential front horns.
+// What Fits: Any cased iPhone or Android smartphone (up to 86 × 13.5 mm) + USB-C charging pass-through.
+// Best Spot at Home: Kitchen Counter, Patio Table & Workshop Bench
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

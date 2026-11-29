@@ -4,6 +4,11 @@
 // Ergonomic thumb ring that holds paperback and hardcover books open with one
 // hand while reading or drinking coffee. Features a compliant page-clip delta
 // tongue and an embedded 6x2 mm magnet to park on a metal bookend or lamp.
+// Real-Life Hook: Read thick paperbacks and cookbooks comfortably with one hand using 'Seven's Astrometrics' ergonomic thumb page spreader—while the other hand holds your coffee.
+// Problem Solved: Stiff new paperback bindings snap shut unless you cramp your thumb pressing the pages open.
+// How to Use at Home: Slip your thumb through the chamfered 22.5 mm center ring and rest the swept LCARS wings across the left and right pages; when you finish reading, slide the thin bookmark tail between the pages.
+// What Fits: 22.5 mm ergonomic thumb hole; fits paperbacks, hardcovers, and kitchen cookbooks.
+// Best Spot at Home: Reading Chair, Commuter Train, Bedside & Kitchen
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

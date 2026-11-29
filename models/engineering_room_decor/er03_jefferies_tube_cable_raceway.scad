@@ -6,6 +6,11 @@
 //   and Ethernet cables behind structural truss ribs and plasma accent bars.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Starfleet Grey (#64748b),
 //   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Hide dangling monitor, Ethernet, and power cords along your wall or under your desk inside a ribbed 'Jefferies Tube' conduit raceway.
+// Problem Solved: Exposed black cables dropping from a wall-mounted TV or standing desk ruin a clean room setup.
+// How to Use at Home: Mount the raceway base to your wall or desk underside using #8 screws or 3M Command strips, lay up to 5 HDMI, USB-C, or power cables into the channels, and snap the ribbed Jefferies Tube bulkhead cover over the top.
+// What Fits: 4–6× HDMI / DisplayPort / Ethernet / power cables, #8 screws, 3M Command strips & 8×3 mm magnets.
+// Best Spot at Home: Below Wall-Mounted Monitor/TV & Under Standing Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

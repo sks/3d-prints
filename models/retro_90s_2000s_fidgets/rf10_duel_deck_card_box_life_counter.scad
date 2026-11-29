@@ -5,6 +5,11 @@
 // Gravity Dispenser with Twin 10-Stop (0-9) Rotary Life-Point Counter Dials.
 // Features an 8-deg backward-tilted card bay, 45-deg card retaining rails, and
 // dual clicky tangential J-loop ratchet dials.
+// Real-Life Hook: Dispense sleeved trading cards or business cards with one thumb slide—and track Life Points from 00 to 99 on twin click-detent rotary dials.
+// Problem Solved: Stacks of trading cards (MTG, Yu-Gi-Oh!, Pokémon) or business cards slide over on the table, and paper life-point pads clutter the playmat.
+// How to Use at Home: Load a stack of standard 94 mm cards into the backward-tilted gravity bay, pull cards smoothly from the front thumb scoop, and click the twin 10-stop rotary dials on the duel-blade wings to track scores or life totals.
+// What Fits: Sleeved TCG deck or 50× business cards (94 mm wide bay) & 2× 8×3 mm magnets.
+// Best Spot at Home: Tabletop Game Night Table & Reception Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

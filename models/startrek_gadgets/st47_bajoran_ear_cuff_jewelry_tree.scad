@@ -4,6 +4,11 @@
 // Nightstand jewelry, wedding-ring, earring, and wristwatch valet tray
 // inspired by Bajoran Ear-Cuff filigree and the Celestial Temple Spire.
 // Features a central ring-cone spire, 6 earring slots, and a magnetic clasp dish.
+// Real-Life Hook: Organize studded and dangling earrings, wedding rings, and your everyday watch on a rotary 'Bajoran Celestial Spire' nightstand valet.
+// Problem Solved: Tiny earring backs and rings taken off before bed roll off flat dish trays or tangle together in jewelry boxes.
+// How to Use at Home: Hook dangling and stud earrings through the perforated Bajoran filigree spire arms, slip rings onto the tapered upper pinnacle, rest bracelets in the lower catch dish, and spin the rotary carousel to pick today's pieces.
+// What Fits: Earrings (studs & hoops), rings, bracelets, wristwatch & 2× 8×3 mm base magnets.
+// Best Spot at Home: Bedroom Nightstand, Dressing Table & Bathroom Vanity
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

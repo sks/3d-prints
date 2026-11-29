@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
 //   Operations Amber (#f97316), LCARS Gold (#f59e0b), Nostromo Olive (#4d7c0f),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: Keep dinner napkins and place cards organized on the Thanksgiving table—then pass the centerpiece around and spin the 12-stop Gratitude Wheel to spark family stories.
+// Problem Solved: Thanksgiving tables get cluttered with loose napkins, and holiday table conversation can stall without an engaging icebreaker for kids and grandparents.
+// How to Use at Home: Stack folded dinner napkins inside the sculpted Horn-of-Plenty (Cornucopia) arch, slide your printed menu or guest place cards into the tilted 94 mm front ledge, and let each guest spin the clicky 12-stop harvest wheel before dessert to land on a gratitude prompt (Family, Health, Travel, Memory, Kindness, etc.).
+// What Fits: Folded dinner napkins, 3.5×2" place cards or recipe cards & 2× 8×3 mm underside magnets.
+// Best Spot at Home: Thanksgiving Dining Table, Kitchen Island & Buffet Sideboard
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

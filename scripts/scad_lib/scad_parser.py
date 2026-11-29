@@ -61,10 +61,20 @@ def _smart_title(raw: str) -> str:
     return " ".join(out)
 
 
+_REAL_LIFE_HEADER_PREFIXES = (
+    "Real-Life Hook:",
+    "Problem Solved:",
+    "How to Use at Home:",
+    "What Fits:",
+    "Best Spot at Home:",
+)
+
+
 def parse_scad_header(scad_path: Path) -> tuple[str, str]:
     """Extract (title, summary) from the leading // banner comment block of a .scad file."""
     lines = scad_path.read_text(encoding="utf-8", errors="replace").splitlines()
     header_lines: list[str] = []
+    hook_fallback = ""
     for line in lines:
         stripped = line.strip()
         if not stripped:
@@ -76,13 +86,17 @@ def parse_scad_header(scad_path: Path) -> tuple[str, str]:
         body = stripped[2:].strip()
         if not body or set(body) <= {"=", "-", "*", "#"}:
             continue
+        if body.startswith(_REAL_LIFE_HEADER_PREFIXES):
+            if body.startswith("Real-Life Hook:"):
+                hook_fallback = body.split(":", 1)[1].strip()
+            continue
         header_lines.append(body)
 
     fallback = _smart_title(scad_path.stem.replace("_", " ").upper())
     if not header_lines:
-        return fallback, ""
+        return fallback, hook_fallback
     title = _smart_title(header_lines[0])
-    description = " ".join(header_lines[1:])
+    description = " ".join(header_lines[1:]) or hook_fallback
     return title, description
 
 
@@ -129,7 +143,7 @@ def discover_customizer_params(scad_path: Path) -> list[dict]:
             name = asg_m.group(1)
             default_expr = asg_m.group(2).strip()
             trailing = (asg_m.group(3) or "").strip()
-            if name.startswith("$") or name in {"eps", "render_color"}:
+            if name.startswith("$") or name in {"eps", "render_color", "disable_sprues"}:
                 pending_comments.clear()
                 continue
             options: str | None = None
@@ -200,9 +214,9 @@ def discover_printable_variants(
 def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
     """Return ordered list of [{'slug': ..., 'label': ..., 'hex': ...}] for multi-color .scad models."""
     text = scad_path.read_text(encoding="utf-8", errors="replace")
-    if "st_color(" not in text and "color(" not in text:
+    if "st_color(" not in text and "fdm_color(" not in text and "color(" not in text:
         return []
-    token_re = re.compile(r'\b(?:ST|ER|AMB|CLR)_[A-Z0-9_]+\b|"#[0-9a-fA-F]{6}"')
+    token_re = re.compile(r'\b(?:ST|ER|AMB|CLR|VICE|RETRO)_[A-Z0-9_]+\b|"#[0-9a-fA-F]{6}"')
     seen_slugs: set[str] = set()
     colors: list[dict[str, str]] = []
     for m in token_re.finditer(text):
@@ -351,9 +365,27 @@ def build_scad_numeric_scope(text: str) -> dict[str, float]:
 
 _STD_TESSELLATION_INCLUDES = (
     "fdm_std.scad",
+    "std_domains.scad",
+    "vitamins_specs.scad",
+    "shapes_2d.scad",
+    "mechanisms.scad",
+    "electronics_io.scad",
+    "mounting_ergonomics.scad",
+    "startrek_motifs.scad",
+    "scifi_bulkhead_motifs.scad",
+    "vice_and_retro_palettes.scad",
     "startrek_lcars.scad",
     "engineering_decor_lib.scad",
     "BOSL2/std.scad",
+)
+
+_DYNAMIC_SCOPE_LIBS = (
+    "BOSL2/",
+    "fdm_std.scad",
+    "domains/",
+    "themes/",
+    "startrek_lcars.scad",
+    "engineering_decor_lib.scad",
 )
 
 
@@ -388,7 +420,8 @@ def lint_scad_source(scad_path: Path) -> list[str]:
         r"cube|sphere|cylinder|cyl|cuboid|prismoid|polyhedron|circle|square|rect|hexagon|octagon|teardrop2d|"
         r"polygon|text|[A-Za-z_][A-Za-z0-9_]*\s*\()"
     )
-    st_color_call_re = re.compile(r"\bst_color\s*\(\s*([^)]+?)\s*\)")
+    st_color_call_re = re.compile(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)")
+    use_stmt_re = re.compile(r"^\s*use\s*<\s*([^>]+?)\s*>")
 
     in_customizer = True
     current_group = "Parameters"
@@ -421,6 +454,15 @@ def lint_scad_source(scad_path: Path) -> list[str]:
         if not code_part:
             continue
 
+        use_m = use_stmt_re.match(code_part)
+        if use_m:
+            used_path = use_m.group(1).strip()
+            if any(lib_tok in used_path for lib_tok in _DYNAMIC_SCOPE_LIBS):
+                issues.append(
+                    f"Line {lineno}: 'use <{used_path}>' drops BOSL2 $parent_geom/$tag attachments and "
+                    f"dynamic render_color state; use 'include <{used_path}>' instead"
+                )
+
         if stop_re.match(code_part) or "{" in code_part:
             in_customizer = False
 
@@ -443,7 +485,7 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                     pass
 
             if in_customizer and current_group.lower() != "hidden":
-                if var_name in {"eps", "render_color", "sphere_fn"} or (
+                if var_name in {"eps", "render_color", "disable_sprues", "sphere_fn"} or (
                     var_name.isupper() and "_" in var_name
                 ):
                     issues.append(
@@ -485,36 +527,56 @@ def lint_scad_source(scad_path: Path) -> list[str]:
         uncommented_lines.append(s.split("//", 1)[0])
     active_code = "\n".join(uncommented_lines)
 
-    has_pawl = "st_click_pawl_2d(" in active_code
-    has_ratchet = ("st_internal_ratchet_2d(" in active_code) or ("st_ratchet_wheel_2d(" in active_code)
+    has_pawl = ("st_click_pawl_2d(" in active_code) or ("mech_click_pawl_2d(" in active_code)
+    has_ratchet = (
+        ("st_internal_ratchet_2d(" in active_code)
+        or ("st_ratchet_wheel_2d(" in active_code)
+        or ("mech_internal_ratchet_2d(" in active_code)
+        or ("mech_ratchet_wheel_2d(" in active_code)
+    )
     has_part_sep = (
         ("st_breakaway_sprue(" in active_code)
+        or ("mech_breakaway_sprue(" in active_code)
         or ("st_rotary_axle_post(" in active_code)
+        or ("mech_rotary_axle_post(" in active_code)
+        or ("mech_rotary_click_dial_pair(" in active_code)
         or ('part = "' in active_code)
         or ('part="' in active_code)
     )
-    if has_pawl and has_ratchet and not has_part_sep and "module st_click_pawl_2d" not in active_code:
+    if (
+        has_pawl
+        and has_ratchet
+        and not has_part_sep
+        and "module st_click_pawl_2d" not in active_code
+        and "module mech_click_pawl_2d" not in active_code
+    ):
         issues.append(
             "Rotary ratchet + click pawl mechanism detected without part separation "
-            "(st_breakaway_sprue / st_rotary_axle_post / part selector) — rotor will print fused to stator"
+            "(st_breakaway_sprue / mech_breakaway_sprue / st_rotary_axle_post / part selector) — rotor will print fused to stator"
         )
 
-    if "st_rotary_ratchet_nubs(" in active_code and "st_rotary_ratchet_socket(" in active_code:
-        if active_code.find("st_rotary_ratchet_nubs(") < active_code.find("st_rotary_ratchet_socket("):
-            issues.append(
-                "st_rotary_ratchet_nubs() called before st_rotary_ratchet_socket(); "
-                "add detent nubs outside difference() after subtracting the socket so they are not erased"
-            )
+    for nub_fn, sock_fn in (
+        ("st_rotary_ratchet_nubs(", "st_rotary_ratchet_socket("),
+        ("mech_rotary_ratchet_nubs(", "mech_rotary_ratchet_socket("),
+    ):
+        if nub_fn in active_code and sock_fn in active_code:
+            if active_code.find(nub_fn) < active_code.find(sock_fn):
+                issues.append(
+                    f"{nub_fn[:-1]}() called before {sock_fn[:-1]}(); "
+                    "add detent nubs outside difference() after subtracting the socket so they are not erased"
+                )
 
     numeric_scope = build_scad_numeric_scope(text)
-    for m_post in re.finditer(r"\bst_rotary_axle_post\s*\(\s*([^)]+)\)", active_code):
-        args_str = m_post.group(1)
+    for m_post in re.finditer(r"\b(st_rotary_axle_post|mech_rotary_axle_post)\s*\(\s*([^)]+)\)", active_code):
+        fn_name = m_post.group(1)
+        args_str = m_post.group(2)
         pos_args, kw_args = parse_scad_call_args(args_str)
         has_explicit_flange = len(pos_args) >= 5 or "flange_h" in kw_args
-        base_z_val = eval_scad_numeric_expr(pos_args[0], numeric_scope) if pos_args else 0.0
+        base_z_expr = kw_args.get("base_z") if "base_z" in kw_args else (pos_args[0] if pos_args else None)
+        base_z_val = eval_scad_numeric_expr(base_z_expr, numeric_scope) if base_z_expr else 0.0
         if base_z_val is not None and base_z_val >= 3.0 and not has_explicit_flange:
             issues.append(
-                f"st_rotary_axle_post(base_z={base_z_val}, ...) on elevated shelf is missing 'flange_h = 0', "
+                f"{fn_name}(base_z={base_z_val}, ...) on elevated shelf is missing 'flange_h = 0', "
                 "which adds a raised bottom flange that prevents the mating part from seating flush"
             )
 

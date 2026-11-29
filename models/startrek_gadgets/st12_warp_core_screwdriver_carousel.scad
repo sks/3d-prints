@@ -4,6 +4,11 @@
 // Everyday 12-bit 1/4-inch (6.35 mm) and 4 mm precision screwdriver bit
 // carousel styled after the Enterprise-D Matter/Antimatter Warp Core.
 // Features an 8-tooth clicky rotary bit ring and magnetic bit retention.
+// Real-Life Hook: Spin 12 of your go-to 1/4" and 4 mm precision screwdriver bits around a desktop 'Matter/Antimatter Warp Core' rotary tower.
+// Problem Solved: Plastic bit strips are hard to pry open with one hand when you're holding a 3D-printed assembly together.
+// How to Use at Home: Snip the breakaway sprue, snap the rotary bit carousel onto the central split-fork axle post, and drop 12 hex driver bits into the magnetized vertical sockets so you can spin any bit directly to your fingertips.
+// What Fits: 12× 1/4" (6.35 mm) & 4 mm precision hex screwdriver bits & 2× 8×3 mm bit-magnetizing base magnets.
+// Best Spot at Home: Electronics Repair Bench & 3D Printer Tool Station
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

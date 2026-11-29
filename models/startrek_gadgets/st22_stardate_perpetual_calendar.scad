@@ -4,6 +4,11 @@
 // Never buy a paper calendar again: rotate the 3 clicky compliant LCARS
 // dials (Month 01-12, Day Tens 0-3, Day Ones 0-9) to set today's date or
 // current Stardate on your desk.
+// Real-Life Hook: Update the Month, Day, and Weekday every morning on a three-ring rotary 'Stardate & Earth Date' perpetual desk calendar.
+// Problem Solved: Paper desk calendars create yearly waste, and digital widgets vanish behind open windows.
+// How to Use at Home: Keep this LCARS console under your monitor. Every morning with your coffee, rotate the three concentric click-detent rings (Month, Day 0–3, Day 0–9) into the target window for a mindful 5-second start to your workday.
+// What Fits: 3 concentric click-ratchet date rings, rear #8 keyhole & 2× 8×3 mm desk/fridge magnets.
+// Best Spot at Home: Home Office Desk, Kitchen Counter & Study Shelf
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

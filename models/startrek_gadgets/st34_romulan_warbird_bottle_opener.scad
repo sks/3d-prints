@@ -4,6 +4,11 @@
 // Everyday ergonomic bottle opener & refrigerator magnet modeled after the
 // Romulan Star Empire D'deridex-class Warbird. Features a high-leverage beak
 // fulcrum with a coin/M8-washer reinforcement slot and dual 8x3 mm magnets.
+// Real-Life Hook: Pop bottle caps effortlessly with a US Quarter / M8 steel washer hidden inside the beak of a 'Romulan D'deridex Warbird'—then dock it magnetically on your fridge.
+// Problem Solved: Plastic 3D-printed bottle openers chew up after three caps without a metal fulcrum insert.
+// How to Use at Home: Press a standard US Quarter (24.3 mm) or M8 steel washer into the 45°-vaulted coin slot under the Warbird's raptor head, hook the bottle cap under the metal edge, and use the wide crescent wings for smooth leverage.
+// What Fits: US Quarter or M8 steel washer insert & 2× 8×3 mm refrigerator magnets.
+// Best Spot at Home: Kitchen Refrigerator Door, Home Bar & Patio Grill
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

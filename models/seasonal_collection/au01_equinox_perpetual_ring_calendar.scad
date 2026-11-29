@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
 //   Operations Amber (#f97316), LCARS Gold (#f59e0b), Alliance N7 Crimson (#dc2626),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: A battery-free perpetual calendar you will never throw away—click the three harvest rings each morning to set the Month and Day.
+// Problem Solved: Paper desk calendars create waste every January, and digital widgets lack the grounding morning ritual of physically turning the date.
+// How to Use at Home: Keep it flat on your desk or hang it on the wall via the rear keyhole. Every morning with your coffee, click the three compliant J-loop ratchet dials (Month 01–12, Day Tens 0–3, Day Ones 0–9) to today's date, and slide the captive Equinox horizon shutter as autumn days shift toward winter nights.
+// What Fits: 2× 8×3 mm fridge/whiteboard magnets or #8 wall screw.
+// Best Spot at Home: Home Office Desk, Kitchen Command Wall & Classroom
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

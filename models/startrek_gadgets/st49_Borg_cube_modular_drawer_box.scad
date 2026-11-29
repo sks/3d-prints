@@ -4,6 +4,11 @@
 // Modular desktop & drawer storage cube for paperclips, SD cards, keys, and
 // earbuds modeled after a Borg Cube. Features Borg Cyber-Green inner conduit
 // dividers and 4 side teardrop magnet pockets so multiple cubes snap together!
+// Real-Life Hook: Snap together a magnetic grid of 'Borg Tactical Cube' drawer organizer boxes for paperclips, SD cards, binder clips, and M3 hardware.
+// Problem Solved: Loose office supplies and 3D-printer parts slide into a chaotic pile every time you yank a desk drawer open.
+// How to Use at Home: Print multiple Borg Cube boxes and press 8×3 mm neodymium magnets into the side pockets so adjacent cubes self-lock into a custom modular matrix inside your drawer—topped with a clicky rotary Borg alcove lid.
+// What Fits: Paperclips, binder clips, USB drives, SD cards, M3 screws & 4× 8×3 mm modular side magnets.
+// Best Spot at Home: Desk Drawer, Workbench Cabinet & Desktop Stack
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

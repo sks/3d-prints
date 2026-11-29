@@ -14,6 +14,11 @@
 //   MQTT KVM switching. Printed side-on Z = 0 with zero overhangs.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Free up 100% of your desk surface by sliding your work laptop into under-desk Warren-truss bulkhead rails that automatically wake your monitor KVM switch.
+// Problem Solved: A closed work laptop connected to external monitors still eats up prime desk real estate next to your keyboard and mouse.
+// How to Use at Home: Mount the matched Left and Right J-brackets under your desktop spaced to your MacBook or ThinkPad width, line the lower lips with 1.5 mm felt tape, and wire a KW12-3 microswitch into the rear backstop. Slide your laptop in—the microswitch detects it and can trigger Home Assistant to switch your monitor input.
+// What Fits: Any 13"–16" laptop (up to 28 mm thick), 1.5 mm felt pads, KW12-3 roller microswitch & 8× wood screws.
+// Best Spot at Home: Underside of Home Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -14,6 +14,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
 //   and Diffuser White (#f8fafc).
+// Real-Life Hook: Bring Starfleet order to messy hardware drawers—standard 42 mm Gridfinity bins with curved finger scoops and glowing WLED Pick-to-Light label shelves.
+// Problem Solved: Tiny M3 screws, ESP32 boards, and 0.4 mm printer nozzles get mixed together in deep desk drawers, wasting 10 minutes every time you build a project.
+// How to Use at Home: Drop the 2×1 6U bin and dual 1×1 3U bins onto any standard 42 mm Gridfinity baseplate (with optional 6×2 mm corner magnets). The curved front floor scoop lets you slide tiny M3 nuts out with one finger, while the 30° angled LCARS label shelf makes every bin readable at a glance.
+// What Fits: M2/M3 fasteners, ESP32 breakouts, 0.4 mm nozzles, DuPont jumper wires & 6×2 mm Gridfinity magnets.
+// Best Spot at Home: Alex Desk Drawers, Workbench Gridfinity Baseplate & Tool Chest
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

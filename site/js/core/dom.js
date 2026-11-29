@@ -110,6 +110,15 @@ const DOM_ELEMENT_IDS = [
   "toggleAutorotate",
   "sectionSlider",
   "sectionValue",
+  "assemblyAnimBar",
+  "asmPartCountTag",
+  "asmPlayBtn",
+  "asmPrintPlateBtn",
+  "asmExplodedBtn",
+  "asmAssembledBtn",
+  "asmStageBadge",
+  "asmProgressSlider",
+  "asmProgressVal",
 
   // PNG Filmstrip, Gallery & Lightbox
   "pngFilmstrip",

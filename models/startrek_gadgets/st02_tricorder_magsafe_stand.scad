@@ -4,6 +4,11 @@
 // Everyday desktop smartphone & MagSafe charging stand inspired by the Starfleet
 // Mark-VII Science Tricorder. Features a 12-tooth clicky rotary angle-adjust
 // dial connected via a first-layer breakaway sprue and a 56.4 mm MagSafe recess.
+// Real-Life Hook: Dock and wirelessly charge your iPhone on an angled 'Mark-VII Science Tricorder' MagSafe desk stand with a clicky sensor-sweep dial.
+// Problem Solved: Flat MagSafe pucks force you to use two hands to unstick your phone and can't show notifications or iOS StandBy clock mode at eye level.
+// How to Use at Home: Press your Apple MagSafe charger puck into the 56.4 mm friction-fit upper sensor hood, route the cable down the rear channel, and snap your iPhone on in portrait or landscape while storing small items in the lower tray.
+// What Fits: Apple MagSafe charger puck (56.4 mm), cased smartphone & 2× 8×3 mm base magnets.
+// Best Spot at Home: Work Desk, Bedside Nightstand & Kitchen Counter
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

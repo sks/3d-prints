@@ -7,6 +7,11 @@
 // second bay for a TV / Soundbar Remote (54.0 x 31.0 mm), twin front binocular
 // silos for spare KontrolFreek thumbstick caps or AA batteries, and a 3-stop
 // captive 45-deg dovetail RF Input-Mode slider (PS5 / TV / STREAM).
+// Real-Life Hook: Stop digging between couch cushions—store your PS5 Media Remote, Apple TV remote, and spare AA/AAA batteries in one weighted coffee-table caddy.
+// Problem Solved: TV and console remotes disappear into sofa cushions every night, and replacement batteries are never nearby when a remote dies.
+// How to Use at Home: Stand your PS5 Media Remote and TV remote upright in the twin felt-ready bays, keep 2 spare AA and 2 AAA batteries in the side C-clip dispensers, and spin the rotary RF dial while watching movies.
+// What Fits: PS5 Media Remote, TV / Apple TV remote, 2× AA & 2× AAA batteries & 2× 8×3 mm magnets.
+// Best Spot at Home: Living Room Coffee Table & Sofa End Table
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

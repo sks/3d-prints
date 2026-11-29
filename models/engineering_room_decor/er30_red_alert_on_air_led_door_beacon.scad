@@ -7,6 +7,11 @@
 //   addressable WLED strip trench for automated meeting/focus alerts.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Opal Diffuser White (#f8fafc),
 //   Command Red (#ef4444), and LCARS Gold (#f59e0b).
+// Real-Life Hook: Mount an armored 'RED ALERT / ON AIR' WLED status beacon outside your office door so your household knows instantly when you're on a live call.
+// Problem Solved: Interruptions during recorded meetings or streams happen because people outside the closed door can't see your status.
+// How to Use at Home: Backlight the 0.80 mm crimson and amber diffuser louvers with a WLED strip (triggered automatically by Zoom/Home Assistant or set manually via the physical condition slider) and mount outside your door with a Command strip.
+// What Fits: 12 mm WS2812B WLED strip, 3M Command strip, #8 wall keyhole screw & 2× 8×3 mm doorframe magnets.
+// Best Spot at Home: Outside Home Office Door, Podcast Studio & Bedroom
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

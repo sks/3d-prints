@@ -5,6 +5,11 @@
 // Valet Pod. Features a support-free 45-deg pedestal base with an annular
 // earbud/coin/ring vault, a 16-tooth equatorial ratchet mechanism, and a
 // crimson dome lid with an S-spring center capture button.
+// Real-Life Hook: Keep your wireless earbuds, SD cards, or emergency coins safe inside a twist-locking monster capture orb that clicks like a vault dial.
+// Problem Solved: Loose earbuds, guitar picks, and coins get crushed at the bottom of your bag, and hinged lids pop open accidentally.
+// How to Use at Home: Drop your in-ear monitors, AirTag, or spare quarters into the cushioned lower hemisphere and snap the upper orb dome onto the central ratchet post. Twist the dome through 12 crisp detents to align or seal the access port.
+// What Fits: Wired/wireless earbuds, coins, SD cards, guitar picks & 8×3 mm base magnet.
+// Best Spot at Home: Desk Valet, Backpack Pocket & Nightstand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

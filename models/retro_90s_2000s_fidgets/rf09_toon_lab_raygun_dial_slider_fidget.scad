@@ -5,6 +5,11 @@
 // Triple-Fidget, Pen/Stylus Stand & 1/4" Hex Bit Driver. Features a 12-tooth
 // rotary Stun/Zap mode wheel, a captive 45-deg dovetail frequency slider, a
 // compliant S-spring trigger, a 13.5 mm pen barrel cup, and a 6.60 mm hex bit nose.
+// Real-Life Hook: A Saturday-morning sci-fi plasma raygun dock that holds your favorite pen and 1/4" driver bits while giving you both a rotary frequency dial and a sliding power bolt.
+// Problem Solved: Desk pen holders are boring cylinders, and makers constantly misplace their go-to hex bits and hobby pen.
+// How to Use at Home: Stand your everyday pen or stylus in the angled emitter barrel, park 1/4" hex bits in the magnetized power-cell sockets, and fidget with both the clicky rotary aperture ring and the captive 45° dovetail cocking slider.
+// What Fits: 1× everyday pen/stylus (12.6 mm bore), 1/4" hex screwdriver bits & 2× 8×3 mm magnets.
+// Best Spot at Home: Creative Studio Desk & Maker Workbench
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

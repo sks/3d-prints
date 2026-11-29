@@ -4,6 +4,11 @@
 // Electronics workbench soldering helper styled after the Galaxy-class Main
 // Deflector Dish. Features a central brass-wool / sponge cup, a 4-gauge
 // solder wire feed rack, and a clicky rotary SMD component collar.
+// Real-Life Hook: Keep your brass-wool soldering tip cleaner, solder wire spool, and flux syringe organized on one weighted 'Main Deflector Dish' soldering station.
+// Problem Solved: Lightweight tin brass-wool holders slide across the bench every time you stab your hot soldering iron tip in to clean it.
+// How to Use at Home: Drop a standard 55 mm brass-wool dome (or damp cellulose sponge) into the central Deflector Dish bowl, feed 0.8 mm solder wire from the side cradle, and park hot tweezers or solder tips in the outer sockets.
+// What Fits: 55 mm brass-wool tip cleaner / solder sponge, solder wire, flux tube & 2× 8×3 mm bench magnets.
+// Best Spot at Home: Electronics Soldering Station & Repair Mat
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

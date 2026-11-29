@@ -5,6 +5,11 @@
 // 1/4-Inch Hex Screwdriver Bit Arsenal. Features a 6-blade attack-ring gyro
 // rotor with underside compliant ratchet detents that spins on a 16-tooth
 // launcher dock holding 6 magnetized 1/4" (6.60 mm AF) hex screwdriver bits.
+// Real-Life Hook: Pull it off your desk, spin the 16-tooth anime battle top across the table, and use the launcher base to store and magnetize four 1/4" screwdriver bits.
+// Problem Solved: Precision screwdriver bits roll off your desk, and you need a fun 30-second desk break between coding sprints.
+// How to Use at Home: Park four 1/4" hex driver bits in the magnetized launcher dock on your workbench. When you need a mental reset, grab the 16-tooth battle gyro top—either click it on its dock axle as a rotary ratchet fidget or lift it off to spin across your desk.
+// What Fits: 4× 1/4" (6.35 mm) hex screwdriver bits & 8×3 mm bit-magnetizing base magnet.
+// Best Spot at Home: Maker Workbench, Office Desk & Game Table
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

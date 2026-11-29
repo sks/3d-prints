@@ -6,6 +6,11 @@
 //   Field Coil assembly with low-turbulence radial stator vanes.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Upgrade any standard 120 mm PC case, server rack, or 3D-printer enclosure exhaust fan with a low-noise 'Starfleet Warp Nacelle' finger-guard grille.
+// Problem Solved: Exposed 120 mm cooling fans snag loose cables and fingers, while cheap stamped metal grilles whistle at high RPM.
+// How to Use at Home: Bolt this grille directly onto any standard 120 mm fan using the 105 × 105 mm M4 mounting hole pattern (or snap it magnetically onto steel server doors via 4× 8×3 mm magnets) to channel airflow smoothly.
+// What Fits: Any standard 120 mm PC/server fan (105 × 105 mm hole spacing), 4× M4 fan screws & 4× 8×3 mm magnets.
+// Best Spot at Home: PC Case, Homelab Server Rack & 3D Printer Chamber Exhaust
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

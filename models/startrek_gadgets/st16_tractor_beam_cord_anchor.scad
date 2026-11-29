@@ -4,6 +4,11 @@
 // Everyday 4-way desktop power-cord anchor inspired by a Starship Tractor
 // Beam Emitter turret. Features 4 radial compliant snap-pinch cable throats
 // and 3 underside 8x3 mm neodymium magnet pockets.
+// Real-Life Hook: Lock 4 heavy laptop and monitor power cords in place on your desk edge with a weighted 'Tractor Beam Emitter' magnetic cable puck.
+// Problem Solved: Heavy braided USB-C laptop charging cables drag lighter plastic cable clips right off the desk.
+// How to Use at Home: Press dual 8×3 mm neodymium magnets into the underside pockets (anchoring it firmly to any steel desk frame or mounting plate), press 4 cables into the compliant cross-jaws, and twist the top emitter vector ring.
+// What Fits: 4× USB-C / MagSafe / HDMI / power cables (3.5–5.5 mm OD) & 2× 8×3 mm neodymium magnets.
+// Best Spot at Home: Back Corner of Desk, Nightstand & Workbench
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

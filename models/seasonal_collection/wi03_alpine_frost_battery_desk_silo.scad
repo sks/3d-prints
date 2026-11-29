@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   Warp Cyan (#22d3ee), Starfleet Silver (#e2e8f0), LCARS Gold (#f59e0b),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: Be ready for winter storms and dry air—dispense fresh AA/AAA batteries, grab your ChapStick with one thumb push, and keep 4 magnetized screwdriver bits at the ready.
+// Problem Solved: When a flashlight or remote dies in winter, loose batteries are scattered across junk drawers, and lip balm tubes roll under the couch.
+// How to Use at Home: Load AA and AAA batteries into the top of the compliant C-clip towers—pull one out from the bottom front throat and the next battery drops into place. Keep your daily ChapStick in the open-front thumb-push silo, park 4常用 1/4" hex bits in the magnetized right wing, and slide the front dovetail shutter from CLEAR to STORM.
+// What Fits: 2× AA batteries, 2× AAA batteries, 16 mm ChapStick/lip balm tube, 4× 1/4" hex bits & 2× 8×3 mm magnets.
+// Best Spot at Home: Entryway Mudroom Counter, Workbench & Home Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

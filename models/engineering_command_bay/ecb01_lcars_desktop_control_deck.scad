@@ -16,9 +16,14 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
 //   and Diffuser White (#f8fafc).
+// Real-Life Hook: Build a real Starfleet Engineering stream deck and smart-home control console with 8 Cherry MX keys, an OLED screen, and a rotary volume knob.
+// Problem Solved: Generic plastic macro pads look boring on a themed desk and don't have integrated bays for an ESP32, 0.96" OLED screen, and WLED underglow.
+// How to Use at Home: Snap 8 Cherry MX mechanical switches into the 30°-sloped control plate, drop an ESP32 + 0.96" SSD1306 OLED + EC11 rotary encoder inside, and run ESPHome or QMK to control Zoom mute, Home Assistant lights, and system telemetry from your desk.
+// What Fits: 8× Cherry MX switches, 0.96" SSD1306 I2C OLED, EC11 rotary encoder, 6× 5mm LEDs, 12mm WLED strip & ESP32.
+// Best Spot at Home: Standing Desk Battlestation & Homelab Command Console
 // ============================================================================
 
-include <../../lib/engineering_decor_lib.scad>
+include <themes/startrek_motifs.scad>
 
 /* [Control Deck Dimensions] */
 // Overall console width (mm)
@@ -51,13 +56,13 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 /* [Hidden] */
 rear_h = front_h + deck_d * tan(slope_deg); // 78.51 mm
 slant_len = deck_d / cos(slope_deg);        // 127.02 mm
-base_floor_h = 6.2; // >= 5.8 mm above 8x3 mm underside magnet pockets
+base_floor_h = max(6.2, vit_min_septum_z("mag_8x3")); // >= 5.8 mm above 8x3 mm underside magnet pockets
 
 // Exact right-trapezoidal wedge with planar 30-deg top control surface
 module ecb01_wedge_hull(w, d, hf, hr, r) {
     intersection() {
         linear_extrude(height = hr + 10.0, convexity = 4)
-            st_rounded_rect_2d(w, d, r);
+            dom_rounded_rect_2d(w, d, r);
         translate([0, -d * 0.5, hf])
             rotate([slope_deg, 0, 0])
                 translate([0, slant_len * 0.5, -100.0])
@@ -65,46 +70,19 @@ module ecb01_wedge_hull(w, d, hf, hr, r) {
     }
 }
 
-// Self-supporting 45-degree gabled tunnel cutter along X
-module ecb01_vaulted_tunnel_x(len, w, h_rect, z_base) {
-    translate([0, 0, z_base])
-        rotate([90, 0, 90])
-            linear_extrude(height = len, center = true, convexity = 4)
-                polygon([
-                    [-w * 0.5, 0.0],
-                    [-w * 0.5, h_rect],
-                    [ 0.0,     h_rect + w * 0.55],
-                    [ w * 0.5, h_rect],
-                    [ w * 0.5, 0.0]
-                ]);
-}
-
-// Self-supporting 45-degree gabled tunnel cutter along Y
-module ecb01_vaulted_tunnel_y(len, w, h_rect, z_base) {
-    translate([0, 0, z_base])
-        rotate([90, 0, 0])
-            linear_extrude(height = len, center = true, convexity = 4)
-                polygon([
-                    [-w * 0.5, 0.0],
-                    [-w * 0.5, h_rect],
-                    [ 0.0,     h_rect + w * 0.55],
-                    [ w * 0.5, h_rect],
-                    [ w * 0.5, 0.0]
-                ]);
-}
-
 module ecb01_lcars_desktop_control_deck() {
+    fdm_assert_wall(wall_t, name = "wall_t");
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
         union() {
             // Color 1: Dark Hull Trapezoidal Wedge Chassis, Internal Standoffs & Corner Heat-Set Bosses
-            st_color(ST_HULL_DARK) {
+            fdm_color(ST_HULL_DARK) {
                 ecb01_wedge_hull(deck_w, deck_d, front_h, rear_h, corner_r);
             }
 
             // Color 2: LCARS Gold Sloped Faceplate Frame, Swept Command Elbow & Switch Callout Badges (0.6 mm inlay relief)
-            st_color(ST_LCARS_GOLD)
+            fdm_color(ST_LCARS_GOLD)
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
@@ -112,23 +90,23 @@ module ecb01_lcars_desktop_control_deck() {
                                 union() {
                                     // Outer bezel border frame
                                     difference() {
-                                        st_rounded_rect_2d(deck_w - 8.0, slant_len - 8.0, 4.0);
-                                        st_rounded_rect_2d(deck_w - 15.0, slant_len - 15.0, 2.5);
+                                        dom_rounded_rect_2d(deck_w - 8.0, slant_len - 8.0, 4.0);
+                                        dom_rounded_rect_2d(deck_w - 15.0, slant_len - 15.0, 2.5);
                                     }
                                     // Upper status LED pill bar surround (6x 5.15 mm LED bores at 14.0 mm pitch)
                                     translate([-12.0, slant_len * 0.5 - 20.0])
-                                        st_lcars_pill_2d(104.0, 14.0);
+                                        dom_pill_2d(104.0, 14.0);
                                     // Left LCARS vertical sidebar column & swept elbow bridge
                                     translate([-deck_w * 0.5 + 22.0, -6.0])
-                                        st_rounded_rect_2d(22.0, slant_len - 34.0, 3.5);
+                                        dom_rounded_rect_2d(22.0, slant_len - 34.0, 3.5);
                                     // Individual key sub-header bars below each of the 4 switch columns
                                     for (col = [-1.5, -0.5, 0.5, 1.5])
                                         translate([col * switch_pitch - 4.0, -33.0])
-                                            st_lcars_pill_2d(16.0, 4.2);
+                                            dom_pill_2d(16.0, 4.2);
                                 }
 
             // Color 3: Operations Amber Right Telemetry Pill Blocks, Starfleet Delta & Switch Matrix Dividers
-            st_color(ST_LCARS_AMBER)
+            fdm_color(ST_LCARS_AMBER)
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
@@ -136,61 +114,65 @@ module ecb01_lcars_desktop_control_deck() {
                                 union() {
                                     for (ry = [-28.0, -10.0, 8.0, 26.0])
                                         translate([deck_w * 0.5 - 24.0, ry])
-                                            st_lcars_pill_2d(24.0, 11.0);
+                                            dom_pill_2d(24.0, 11.0);
                                     translate([-deck_w * 0.5 + 22.0, slant_len * 0.5 - 20.0])
                                         st_delta_2d(w = 13.0, h = 16.0);
                                     // Horizontal divider rib between upper and lower 4-key switch rows
                                     translate([-4.0, -8.0])
-                                        st_lcars_pill_2d(84.0, 2.6);
+                                        dom_pill_2d(84.0, 2.6);
                                 }
 
             // Color 4: Sciences Blue Subspace Telemetry Bars & Side Tactical Fin Strips
-            st_color(ST_SCI_BLUE) {
+            fdm_color(ST_SCI_BLUE) {
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
                             linear_extrude(height = 1.2, convexity = 8)
                                 union() {
                                     translate([0, -slant_len * 0.5 + 15.0])
-                                        st_lcars_pill_2d(88.0, 7.5);
+                                        dom_pill_2d(88.0, 7.5);
                                     translate([deck_w * 0.5 - 24.0, slant_len * 0.5 - 20.0])
-                                        st_lcars_pill_2d(24.0, 12.0);
+                                        dom_pill_2d(24.0, 12.0);
                                 }
                 // Left & Right side hull telemetry accent strips
                 for (sx = [-1, 1])
                     translate([sx * (deck_w * 0.5 - 0.4), 8.0, 18.0])
                         rotate([90, 0, sx * 90])
                             linear_extrude(height = 1.0, convexity = 4)
-                                st_lcars_pill_2d(64.0, 5.5);
+                                dom_pill_2d(64.0, 5.5);
             }
 
             // Color 5: Warp Cyan Active Bus Bezel Rings, Front Status Strip & Switch Row Callouts
-            st_color(ST_WARP_CYAN) {
+            fdm_color(ST_WARP_CYAN) {
                 translate([0, -deck_d * 0.5 + 0.4, 9.5])
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
-                            st_lcars_pill_2d(108.0, 3.2);
+                            dom_pill_2d(108.0, 3.2);
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
                             linear_extrude(height = 1.2, convexity = 6)
                                 for (col = [-1.5, -0.5, 0.5, 1.5])
                                     translate([col * switch_pitch - 4.0, 17.0])
-                                        st_lcars_pill_2d(16.0, 4.2);
+                                        dom_pill_2d(16.0, 4.2);
             }
 
             // Color 6: Translucent White 0.8 mm WLED Front Desk-Underglow Diffuser Lens & 0.96" OLED Screen Window
-            st_color(ER_DIFFUSER_WHITE) {
+            fdm_color(CLR_DIFFUSER_WHITE) {
                 translate([0, -deck_d * 0.5 + 0.4, 5.0])
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
-                            st_lcars_pill_2d(96.0, 3.6);
+                            dom_pill_2d(96.0, 3.6);
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
                             translate([-deck_w * 0.5 + 22.0, -6.0, 0])
                                 linear_extrude(height = 1.4, convexity = 6)
-                                    st_rounded_rect_2d(16.0, 26.0, 2.0);
+                                    dom_rounded_rect_2d(
+                                        vit_val("oled_096_ssd1306", "viewport_h") + 1.0,
+                                        vit_val("oled_096_ssd1306", "viewport_w"),
+                                        2.0
+                                    );
             }
         }
 
@@ -267,26 +249,22 @@ module ecb01_lcars_desktop_control_deck() {
                     }
 
         // 3. Rear 45-Deg Self-Supporting Vaulted Electronics Bay & Wire-Routing Tunnels
-        //    (Preserves 360-deg solid vertical post columns under all 8 switches!)
+        //    (Uses domain `io_vaulted_wire_tunnel` while preserving 360-deg switch posts!)
         difference() {
             union() {
-                // Rear vaulted electronics chamber housing the 48.0 x 25.4 mm ESP32 standoffs
                 translate([0, 24.0, 0])
-                    ecb01_vaulted_tunnel_x(len = deck_w - 36.0, w = 42.0, h_rect = 18.0, z_base = base_floor_h);
+                    io_vaulted_wire_tunnel(len = deck_w - 36.0, w = 42.0, h_rect = 18.0, z_base = base_floor_h, axis = "x");
 
-                // 4 Longitudinal 45-deg vaulted wire tunnels linking switch columns to rear ESP32 bay
                 for (col = [-1.5, -0.5, 0.5, 1.5])
                     translate([col * switch_pitch - 4.0, 2.0, 0])
-                        ecb01_vaulted_tunnel_y(len = 74.0, w = 8.4, h_rect = 7.0, z_base = base_floor_h);
+                        io_vaulted_wire_tunnel(len = 74.0, w = 8.4, h_rect = 7.0, z_base = base_floor_h + 0.05, axis = "y");
 
-                // 2 Transverse 45-deg vaulted wire tunnels linking switch rows
                 for (sy = [-22.0, -3.0])
                     translate([-4.0, sy, 0])
-                        ecb01_vaulted_tunnel_x(len = deck_w - 38.0, w = 8.4, h_rect = 4.5, z_base = base_floor_h);
+                        io_vaulted_wire_tunnel(len = deck_w - 38.0, w = 8.4, h_rect = 4.5, z_base = base_floor_h + 0.10, axis = "x");
             }
 
-            // Solid ESP32 Standoff Bosses inside Rear Vaulted Bay:
-            // 4x cylindrical bosses (6.0 mm OD, 6.0 mm tall) on 48.0 x 25.4 mm grid
+            // Solid ESP32 Standoff Bosses inside Rear Vaulted Bay (48.0 x 25.4 mm M2.5 grid)
             for (sx = [-24.0, 24.0])
                 for (sy = [-12.7, 12.7])
                     translate([sx, 24.0 + sy, base_floor_h - eps])
@@ -311,25 +289,15 @@ module ecb01_lcars_desktop_control_deck() {
                 }
             }
 
-        // 6. Rear USB-C Port: 14.0 mm (W) x 9.0 mm (H) centered 10.0 mm above bottom baseplate
-        //    (with 45-deg self-supporting gabled roof into the ESP32 bay)
-        translate([0, deck_d * 0.5 - 12.0, 10.0])
-            rotate([90, 0, 0])
-                linear_extrude(height = 32.0, center = true, convexity = 4)
-                    polygon([
-                        [-7.0, 0.0],
-                        [-7.0, 6.5],
-                        [-2.5, 9.0],
-                        [ 2.5, 9.0],
-                        [ 7.0, 6.5],
-                        [ 7.0, 0.0]
-                    ]);
+        // 6. Rear USB-C Port via domain `io_usbc_port_mask` (45-deg self-supporting gabled roof)
+        translate([0, deck_d * 0.5 - 12.0, 15.2])
+            io_usbc_port_mask(port_w = vit_val("usbc_port", "port_w"), port_h = 3.5, depth = 32.0);
 
-        // 7. 4x Underside 8x3 mm Neodymium Magnet Pockets on Z = 0 for Steel Desk Stability
+        // 7. 4x Underside 8x3 mm Neodymium Magnet Pockets on Z = 0 with septum verification
         for (sx = [-deck_w * 0.36, deck_w * 0.36])
             for (sy = [-deck_d * 0.32, deck_d * 0.32])
                 translate([sx, sy, 0])
-                    st_mag_pocket_bottom();
+                    mnt_mag_pocket_bottom(floor_z = base_floor_h);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

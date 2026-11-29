@@ -7,6 +7,11 @@
 //   laptop power brick cleanly under a desk or on a wall.
 // Multi-Color 3MF: Rocinante Slate (#334155), Hull Charcoal (#1e293b),
 //   Operations Amber (#f97316), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Mount a heavy laptop or monitor power brick securely off the floor inside an industrial 'Nostromo / Rocinante' ribbed bulkhead wall bracket.
+// Problem Solved: Heavy monitor and laptop AC power bricks tug on desk cords or collect dust bunnies on the floor.
+// How to Use at Home: Anchor the industrial ribbed bracket under your desk or on the wall via #8 screws or heavy Command strips, cradle your AC power brick or USB-C GaN charger in the ventilated rib bay, and lock the cords in the side clamps.
+// What Fits: Laptop/monitor AC power brick or multi-port USB-C GaN charger, power cords, #8 screws & Command strips.
+// Best Spot at Home: Under Standing Desk, Workbench Wall & Sim-Rig Frame
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

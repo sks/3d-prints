@@ -4,6 +4,11 @@
 // Everyday stress-relieving tactile desk fidget & coaster medallion inspired
 // by the Starfleet Academy "Kobayashi Maru" command simulation. Features
 // concentric clicky compliant ratchet rings, S-spring push buttons, and magnets!
+// Real-Life Hook: Keep your hands occupied during deep thinking or tough debugging calls with the 'Kobayashi Maru' concentric click-ratchet gyro coaster medallion.
+// Problem Solved: Stressful meetings and complex architecture problems make you tap your desk or reach for your phone.
+// How to Use at Home: Set the medallion on your desk (it also works as an anti-vacuum drink coaster for your coffee mug!) and spin the counter-rotating inner and outer Starfleet Academy command rings through their compliant click-pawl detents.
+// What Fits: Concentric click-ratchet gyro fidget rings, coffee mug coaster well & 2× 8×3 mm base magnets.
+// Best Spot at Home: Right Next to Mouse on Work Desk & Meeting Table
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -7,6 +7,11 @@
 //   internal WLED strip cavity.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Command Red (#ef4444),
 //   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Turn a dead 90° room or bookshelf corner into a glowing crimson-and-amber 'Starfleet Bussard Ramscoop' ambient beacon.
+// Problem Solved: 90° wall corners and shelf corners are dark dead zones where ordinary flat frames can't mount.
+// How to Use at Home: Feed a WLED strip behind the curved 0.80 mm Bussard collector vanes and press the 90°-angled rear wings flush into any room corner or bookshelf upright using 3M Command strips.
+// What Fits: 12 mm WS2812B WLED strip, 2× 3M Command strips, #8 keyhole & 2× 8×3 mm magnets.
+// Best Spot at Home: 90° Room Corners, Bookshelf Uprights & Desk Alcoves
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

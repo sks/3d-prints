@@ -16,6 +16,11 @@
 //   WLED tool-bay status bar).
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Catch every Bambu Lab AMS filament purge ('poop') down a 40° anti-stick slide ramp—complete with a side tool holster and an optical 'Bin Full' WLED alert.
+// Problem Solved: Bambu Lab X1C and P1S printers eject multi-color filament purges out the back, scattering plastic scraps behind your workbench where you can't reach them.
+// How to Use at Home: Magnetize the slim 68 mm chute to the rear/side steel panel of your printer using four 8×3 mm magnets, and snap the matching tool holster onto the side for your flush cutters and scraper. Purged filament slides down the low-friction runners into the front basin, and optional VL53L0X break-beam bores light the front WLED bar when full.
+// What Fits: Bambu Lab X1C/P1S/A1 purge waste, flush cutters, bed scraper, hex keys, 4× 8×3 mm magnets & VL53L0X sensor.
+// Best Spot at Home: Side & Rear of Bambu Lab 3D Printer Workbench
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   Warp Cyan (#22d3ee), LCARS Gold (#f59e0b), Starfleet Silver (#e2e8f0),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Bring Scandinavian Hygge warmth to the longest winter nights—twist the top starlight crown to shift the glowing WLED diffuser from cozy ember to crisp starlight.
+// Problem Solved: Harsh overhead room lights ruin evening relaxation, and cheap plastic nightlights have zero physical dimming feel.
+// How to Use at Home: Slide a 5V WS2812B LED strip or ESP32-C3 into the vented base pedestal and snap the 6-ray starlight crown onto the top ratchet axle. The 0.80 mm translucent inner core turns raw LEDs into a warm hearth glow through the six Gothic crystal arches, and rotating the top crown gives you tactile click feedback.
+// What Fits: WS2812B WLED strip, ESP32-C3 SuperMini, EC11 rotary dimmer encoder, INMP441 mic & 2× 8×3 mm magnets.
+// Best Spot at Home: Bedside Nightstand, Living Room Mantel & Cozy Desk Corner
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -15,6 +15,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
 //   Command Red (#ef4444), Borg Emerald (#10b981), and Diffuser White (#f8fafc).
+// Real-Life Hook: Keep 4 dry-erase markers and an eraser magnetized to your whiteboard—and tap the 5 NFC Sprint Badges (TODO, ACTIVE, REVIEW, BLOCKED, DEPLOYED) to sync your Jira/GitHub board.
+// Problem Solved: Whiteboard markers dry out when stored horizontally or roll off the thin metal tray, and physical agile boards never stay in sync with digital tickets.
+// How to Use at Home: Press 10×3 mm neodymium magnets into the rear pockets and stick the caddy to your magnetic whiteboard. Store 4 Expo markers tip-down in the tapered wells and your eraser in the wide bay. Each of the 5 multi-color LCARS Sprint Badges holds an NTAG215 NFC coin—dock a badge to update your smart-home status bar.
+// What Fits: 4× dry-erase markers, whiteboard eraser, 5× Ø18 mm NTAG215 NFC tags, RC522 reader & 10×3 mm magnets.
+// Best Spot at Home: Home Office Magnetic Whiteboard & Fridge Command Center
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

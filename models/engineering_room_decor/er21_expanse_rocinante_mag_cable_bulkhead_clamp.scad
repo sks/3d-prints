@@ -7,6 +7,11 @@
 //   CAT6 bundles without crushing fiber or coax shielding.
 // Multi-Color 3MF: Rocinante Slate (#334155), Hull Charcoal (#1e293b),
 //   Operations Amber (#f97316), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Pin 4 heavy braided power, HDMI, or VR cables to any steel rack leg, PC case, or wall with a magnetic 'Rocinante Bulkhead Clamp'.
+// Problem Solved: Stiff braided HDMI 2.1 and power cables pop out of flimsy adhesive plastic clips within hours.
+// How to Use at Home: Press two high-pull 8×3 mm neodymium magnets into the base (or use a 3M Command strip / #8 screw) and snap 4 thick cables into the compliant industrial bulkhead jaws.
+// What Fits: 4× braided HDMI / DisplayPort / USB-C / power cables (4–7 mm OD), #8 screw & 2× 8×3 mm magnets.
+// Best Spot at Home: Steel Standing-Desk Frame, PC Tower Side & Server Rack
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

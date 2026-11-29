@@ -7,6 +7,11 @@
 // hex screwdriver bit socket in the nose, a 14.05 x 14.05 mm Cherry MX switch
 // socket in the upper frame, an S-spring compliant trigger, 5 cutaway lock
 // tumbler pins, and a 12-tooth rotary tension-wrench wheel.
+// Real-Life Hook: Drive 1/4" hex bits into tight corners with a pistol-grip 'Snap Gun' handle—and squeeze the Cherry MX trigger switch for addictive mechanical clicks.
+// Problem Solved: Tiny L-keys hurt your fingers during assembly, and standard screwdrivers don't double as a satisfying desk clicker.
+// How to Use at Home: Insert any standard 1/4" (6.35 mm) hex screwdriver bit into the magnetized nose socket (plus 3 spare bits in the grip magazine), snap a Cherry MX switch into the trigger guard, and keep it on your desk for quick M3 adjustments and trigger fidgeting.
+// What Fits: 4× 1/4" (6.35 mm) hex screwdriver bits, 1× Cherry MX switch & 2× 8×3 mm magnets.
+// Best Spot at Home: Maker Desk, PC Building Bench & Fidget Drawer
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

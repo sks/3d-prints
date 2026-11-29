@@ -4,6 +4,11 @@
 // Everyday webcam privacy cover & monitor-top clip styled after the Vulcan
 // IDIC (Infinite Diversity in Infinite Combinations) circle-and-triangle
 // medallion. Slides open and closed with a bistable compliant click detent.
+// Real-Life Hook: Block your desktop or laptop webcam physically after every video call by sliding the 'Vulcan IDIC' privacy shutter closed with a logical click.
+// Problem Solved: Tape leaves sticky glue on your webcam lens, and ultra-thin stickers peel off curved desktop webcams.
+// How to Use at Home: Hook the counterbalanced clip over the top of your monitor or laptop screen centered on the camera, and slide the captive 45° dovetail IDIC triangle over the lens whenever you go off-camera.
+// What Fits: Fits laptop screens, flat/curved desktop monitors, and external webcams.
+// Best Spot at Home: Top of Laptop Lid or Desktop Monitor
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

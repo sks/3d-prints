@@ -5,6 +5,11 @@
 // Battery Dispenser. Features a 12-tooth rotary spinning Gold Coin / Star Burst
 // top medallion, a front compliant S-spring "?" bump button, 4 corner rivets,
 // and 4x AA + 4x AAA snap-in C-clip battery dispenser silos.
+// Real-Life Hook: Tap the iconic floating Question Block for a coin-spin ratchet click—while storing fresh AA and AAA batteries inside for your wireless mouse and controllers.
+// Problem Solved: Wireless controllers and mice always run out of battery mid-game when spare AA/AAAs are buried in a kitchen drawer.
+// How to Use at Home: Slide fresh AA and AAA batteries into the compliant side C-clip silos of the brick block and spin the top gold coin medallion on its 12-tooth ratchet axle whenever you score a win.
+// What Fits: AA batteries, AAA batteries, 1× Cherry MX switch & 2× 8×3 mm magnets.
+// Best Spot at Home: Game Room Desk, TV Console & Retro Display Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

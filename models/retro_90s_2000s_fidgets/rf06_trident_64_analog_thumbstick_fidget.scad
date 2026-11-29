@@ -5,6 +5,11 @@
 // Drive Dock. Features the iconic octagonal-gate rotary clicky analog thumbstick,
 // a compliant S-spring Crimson START button, 4 Yellow C-Button reliefs, a
 // Cherry MX mechanical Z-Trigger socket (+ printable keycap), and 4 USB-A/C bays.
+// Real-Life Hook: That iconic 1996 octagonal-gate analog thumbstick feel—now as a heavy-duty desk fidget with a clicky Z-trigger Cherry MX switch and cable clip.
+// Problem Solved: Modern circular joysticks lack the crisp 8-way octagonal notch feedback of 64-bit retro controllers.
+// How to Use at Home: Rest your thumb in the concave 3-prong controller grip, roll the compliant spring-return stick around the 8-sided octagonal gate, and click the underside/front Cherry MX Z-trigger switch while anchoring your mouse or charging cord.
+// What Fits: 1× Cherry MX mechanical switch, 1× USB cable & 8×3 mm base magnet.
+// Best Spot at Home: Gamer Desk, Streamer Console & Retro Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

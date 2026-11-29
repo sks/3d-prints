@@ -6,6 +6,11 @@
 //   insignia, interlocking side dovetails, and rear WLED backlight channel.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Crown your home-office, workshop, or server-room doorway with an authentic 'MAIN ENGINEERING — DECK 36' bulkhead header plaque.
+// Problem Solved: Walking into your workshop or home office feels ordinary when the doorway looks like every other bedroom in the house.
+// How to Use at Home: Stick this lightweight isogrid-cored bulkhead plaque directly onto the top doorframe trim using two 3M Command strips (or hang it on two #8 keyhole screws) and set the rotary deck-status bezel.
+// What Fits: 2× 3M Command strips, 2× #8 wall keyhole screws & 2× 8×3 mm steel-doorframe magnets.
+// Best Spot at Home: Top Doorframe of Home Office, Maker Workshop & Server Room
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

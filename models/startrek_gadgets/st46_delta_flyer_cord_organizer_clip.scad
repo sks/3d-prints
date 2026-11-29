@@ -4,6 +4,11 @@
 // Everyday 1-piece compliant spring clip modeled after USS Voyager's Delta
 // Flyer. Squeeze the aft warp wings to open the forward pinch jaws and clamp
 // backpack webbing straps, charging cords, or travel pouches securely.
+// Real-Life Hook: Tame unruly headphone cords, VR cables, or backpack hydration tubes in one click with a 1-piece compliant 'Delta Flyer' S-spring pinch clip.
+// Problem Solved: Long headset cables catch on chair armrests when they aren't clipped to your collar or backpack strap.
+// How to Use at Home: Pinch the compliant S-spring wings to clip one jaw onto your backpack webbing or shirt placket while the second jaw traps your headphone cord or charging cable—and stick it to your desk frame via its 8×3 mm magnet when home.
+// What Fits: Headphone cords, USB-C cables, backpack straps (up to 25 mm) & 8×3 mm magnet.
+// Best Spot at Home: Backpack Strap, Desk Chair & Travel Tech Kit
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -4,6 +4,11 @@
 // Nightstand and desk eyeglass rest inspired by Captain Picard's Ready Room.
 // Cradles reading glasses or sunglasses upright on a sculpted Starfleet Delta
 // nose-bridge spire with a magnetic valet dish for lens cloths, rings, or pins.
+// Real-Life Hook: Park your eyeglasses or sunglasses safely upright on 'Captain Picard's Ready Room' nose-bridge stand—with a rear pen and microfiber cloth bay.
+// Problem Solved: Setting glasses down on a nightstand or desk scratches anti-reflective lens coatings and bends temple hinges.
+// How to Use at Home: Rest the nose bridge of your eyeglasses across the smooth chamfered saddle, fold the temples into the rear upright channel (which also holds your lens cleaning cloth and a pen), and click the base dial.
+// What Fits: Eyeglasses, reading glasses, or sunglasses, 1× pen/stylus, lens cloth & 2× 8×3 mm base magnets.
+// Best Spot at Home: Bedside Nightstand, Reading Desk & Entryway Console
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

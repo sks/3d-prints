@@ -7,6 +7,11 @@
 //   telemetry bumper, and side PoE/Ethernet/USB cable guards.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Mount your Raspberry Pi 4 or Pi 5 homelab node (Home Assistant, Pi-hole, OctoPrint) on the wall or desk inside a vented 'Daystrom Institute' LCARS server bay.
+// Problem Solved: Bare Raspberry Pi boards dangle by their Ethernet and USB-C power cords on your shelf and collect dust.
+// How to Use at Home: Slide your Raspberry Pi 4/5 board (or cased Pi) into the ventilated Daystrom server bay with full access to Ethernet, USB, and HDMI ports, route the power cord through the strain-relief clamp, and hang it on your server wall.
+// What Fits: Raspberry Pi 4 / Pi 5 (85 × 56 mm footprint), Ethernet & USB-C cords, #8 wall screws & 2× 8×3 mm magnets.
+// Best Spot at Home: Homelab Wall, 3D Printer Enclosure Side & Network Closet
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

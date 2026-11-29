@@ -4,6 +4,11 @@
 // Bathroom & kitchen sink soap/sponge saver modeled after the USS Enterprise
 // NCC-1701 Saucer Section. Radial anti-vacuum deck fins elevate the soap bar
 // while an angled impulse-engine waterfall spout drains water into the sink.
+// Real-Life Hook: Keep bar soap and kitchen sponges high, dry, and firm on a self-draining 'USS Enterprise Saucer' waterfall dish.
+// Problem Solved: Closed soap dishes trap standing water that dissolves expensive bar soap into soggy mush overnight.
+// How to Use at Home: Place the Saucer dish on the edge of your bathroom or kitchen sink with the front impulse-engine drainage spout overhanging the basin. Water drains through the elevated radial saucer ribs and flows straight into the sink.
+// What Fits: Standard bar soap, facial cleansing bar, or kitchen sponge & 2× 8×3 mm base magnets.
+// Best Spot at Home: Bathroom Sink Edge & Kitchen Sink Counter
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

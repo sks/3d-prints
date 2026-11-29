@@ -4,6 +4,11 @@
 // Everyday desktop holder for standard 76x76 mm (3x3") Post-it sticky notes
 // with a fold-over LCARS checklist stencil plate (checkboxes, Starfleet delta,
 // and priority header bars) linked by a compliant living hinge.
+// Real-Life Hook: Keep a 3×3" Post-it pad neat on your desk—and flip down the 'Captain's Log' stencil template to draw crisp checkboxes, banners, and priority brackets.
+// Problem Solved: Loose sticky notes curl and blow away, and freehand to-do checkboxes look crooked.
+// How to Use at Home: Drop a standard 76 × 76 mm (3×3") Post-it pad into the 78.5 mm walled bay, lay the snap-fit LCARS stencil plate flat over the top sheet to trace 5 checkboxes with any pen, and store your pen in the side 12.6 mm silo.
+// What Fits: Standard 3×3" (76 × 76 mm) Post-it sticky note pad, 1× pen/marker & 2× 8×3 mm base magnets.
+// Best Spot at Home: Right Next to Keyboard on Work Desk
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

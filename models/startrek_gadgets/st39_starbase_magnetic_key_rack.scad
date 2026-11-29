@@ -4,6 +4,11 @@
 // Front-door wall or fridge organizer modeled after Earth Spacedock (Starbase 74).
 // Features a top mail/sunglass docking bay, 4 compliant click-detent key hooks
 // (BAY 01-04), and 4 underside 8x3 mm neodymium magnet pockets.
+// Real-Life Hook: Hang 4 sets of keys, store incoming mail or envelopes, and rest your sunglasses on a front-door 'Earth Spacedock (Starbase 74)' wall organizer.
+// Problem Solved: Incoming mail piles up on the kitchen table while house keys and sunglasses get left in random rooms.
+// How to Use at Home: Mount the rack inside your front entryway via the two front-counterbored through-keyholes (or stick it to your fridge/steel door with 8×3 mm magnets), drop mail into the upper Spacedock dome slot, and hang keys on the 4 lower hooks.
+// What Fits: 4× keyrings/lanyards, envelopes/mail, sunglasses, 2× #8 wall screws & 2× 8×3 mm magnets.
+// Best Spot at Home: Front Entryway Wall, Refrigerator Side & Mudroom
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

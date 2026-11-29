@@ -6,6 +6,11 @@
 // casts a fiery flame across its wings. Features a captive 45-deg dovetail
 // 5-stop "Flame-Span" wing slider, a 12-tooth rotary tail-crest click wheel,
 // twin wing-cannon pen/marker silos (13.5 mm), and a front eyeglass bridge cradle.
+// Real-Life Hook: Rest your eyeglasses safely on Houraioh's ('Phoenix Thunderhawk') sculpted beak bridge, store two pens in the thruster silos, and slide the captive flame-wing throttle.
+// Problem Solved: Setting eyeglasses lens-down on a desk scratches the coating, and pens roll under your keyboard.
+// How to Use at Home: Hang your reading glasses or blue-light blockers across the contoured nose saddle, drop two pens or an Apple Pencil into the rear twin silos, and slide the captive 45° dovetail Phoenix wing shuttle through its click detents.
+// What Fits: Eyeglasses/sunglasses, 2× pens/styluses (12.6 mm bores) & 2× 8×3 mm magnets.
+// Best Spot at Home: Nightstand, Home Office Desk & Reading Table
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -7,6 +7,11 @@
 //   detents so you never accidentally deploy to production on a Friday.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Command Red (#ef4444),
 //   LCARS Gold (#f59e0b), Operations Amber (#f97316), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Protect your most dangerous or dramatic hotkey ('PROD DEPLOY' / 'WARP CORE EJECT') under a hinged military-style safety flip hood!
+// Problem Solved: You should never trigger a production deployment, stream end, or emergency reset without flipping open a physical safety cover first.
+// How to Use at Home: Snap a Cherry MX switch and keycap into the armored base and click the rear trunnion pins of the hollow 18 mm vaulted red safety hood into the top C-clip hinge cradles. Flip open the cover to arm the switch, then press to deploy!
+// What Fits: 1× Cherry MX mechanical switch + keycap (up to 16 mm tall), wire tunnel & 2× 8×3 mm base magnets.
+// Best Spot at Home: Developer Desk, Streamer Console & Sim-Rig Dashboard
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

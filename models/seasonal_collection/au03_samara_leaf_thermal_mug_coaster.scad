@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
 //   Operations Amber (#f97316), LCARS Gold (#f59e0b), Alliance N7 Crimson (#dc2626),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Protect your wood desk from scorching hot mugs while timing your tea steep to the exact minute with the outer click-detent bezel.
+// Problem Solved: Hot ceramic mugs leave white heat rings on wooden desks, and forgetting a steeping tea bag for two extra minutes makes your cup bitter.
+// How to Use at Home: Set your hot mug of tea, coffee, or apple cider onto the raised maple-samara leaf veins—the convective air gap keeps your desk cool. Rotate the outer copper bezel through its 10 tactile click stops (1–10 minutes) to mark when your tea finishes steeping.
+// What Fits: Standard coffee/tea mugs (up to 78 mm base) & 2× 8×3 mm magnetic stacking magnets.
+// Best Spot at Home: Work Desk, Living Room Coffee Table & Reading Nook
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

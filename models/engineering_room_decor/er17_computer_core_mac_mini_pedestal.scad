@@ -7,6 +7,11 @@
 //   channel, and rear power/Ethernet cable management arch.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Elevate your Mac Mini, Intel NUC, or homelab mini-PC on a radial-airflow 'Enterprise Main Computer Core' pedestal that improves bottom intake cooling.
+// Problem Solved: Mini-PCs and Mac Minis sitting flat on a dusty desk suffocate their bottom cooling intake and trap USB dongles underneath.
+// How to Use at Home: Set your Mac Mini or NUC atop the raised radial airflow fins—cool air draws freely through the 360° intake channels while the underside chamber hides excess cable slack and USB dongles.
+// What Fits: Apple Mac Mini, Mac Studio, Intel NUC, or Mini-PC + USB-C cables & 4× 8×3 mm base magnets.
+// Best Spot at Home: Desktop Workstation & Homelab Server Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

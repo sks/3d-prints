@@ -166,24 +166,26 @@ module mech_dovetail_tab_2d(neck_w = 8.0, tip_w = 11.5, head_w = undef, len = 6.
 //! @snippet_z0 mech_breakaway_sprue(p1 = [38, 0], p2 = [46, 0], w = 2.4, h = 0.8);
 //! @snippet_bosl2 mech_breakaway_sprue(p1 = [38, 0], p2 = [46, 0], w = 2.4, h = 0.8);
 module mech_breakaway_sprue(p1 = [0, 0], p2 = [20, 0], w = 2.2, h = 1.0) {
-    w_neck = max(1.0, w * 0.56);
-    p_mid1 = p1 * 0.75 + p2 * 0.25;
-    p_mid2 = p1 * 0.25 + p2 * 0.75;
-    linear_extrude(height = h, convexity = 4)
-        union() {
-            hull() {
-                translate(p1) circle(d = w_neck, $fn = 16);
-                translate(p_mid1) circle(d = w, $fn = 16);
+    if (is_undef(disable_sprues) || !disable_sprues) {
+        w_neck = max(1.0, w * 0.56);
+        p_mid1 = p1 * 0.75 + p2 * 0.25;
+        p_mid2 = p1 * 0.25 + p2 * 0.75;
+        linear_extrude(height = h, convexity = 4)
+            union() {
+                hull() {
+                    translate(p1) circle(d = w_neck, $fn = 16);
+                    translate(p_mid1) circle(d = w, $fn = 16);
+                }
+                hull() {
+                    translate(p_mid1) circle(d = w, $fn = 16);
+                    translate(p_mid2) circle(d = w, $fn = 16);
+                }
+                hull() {
+                    translate(p_mid2) circle(d = w, $fn = 16);
+                    translate(p2) circle(d = w_neck, $fn = 16);
+                }
             }
-            hull() {
-                translate(p_mid1) circle(d = w, $fn = 16);
-                translate(p_mid2) circle(d = w, $fn = 16);
-            }
-            hull() {
-                translate(p_mid2) circle(d = w, $fn = 16);
-                translate(p2) circle(d = w_neck, $fn = 16);
-            }
-        }
+    }
 }
 
 //! @component mech_rotary_axle_post

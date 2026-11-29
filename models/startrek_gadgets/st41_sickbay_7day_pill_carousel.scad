@@ -4,6 +4,11 @@
 // Everyday 7-day pocket vitamin & medication organizer inspired by Starfleet
 // Medical Sickbay bio-monitors. Features 7 radial daily chambers, a 7-tooth
 // clicky compliant rotary dispensing lid, and a 6x2 mm magnetic center lock.
+// Real-Life Hook: Click the rotary 'Dr. Crusher Sickbay' lid through 7 locked daily compartments (MON–SUN) so your vitamins never spill in your bag.
+// Problem Solved: Flimsy pharmacy pill boxes pop all 7 lids open inside a travel backpack, scattering a week's worth of vitamins.
+// How to Use at Home: Fill the 7 radial daily chambers, snap the single-opening rotary selector lid onto the split-fork center post, and click the window from MON to SUN one day at a time—only the active day's compartment is exposed.
+// What Fits: 7 daily vitamin, supplement, or medication chambers & 8×3 mm base magnet.
+// Best Spot at Home: Kitchen Breakfast Counter, Nightstand & Travel Bag
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

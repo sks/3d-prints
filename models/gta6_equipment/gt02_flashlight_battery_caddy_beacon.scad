@@ -6,6 +6,11 @@
 // dispenser silos along the knurled grip chassis, houses a 0.8 mm translucent
 // diffuser beam-cone over an LED/WLED light well, and features both a 12-tooth
 // rotary strike-bezel clicker and an S-spring tactical thumb button.
+// Real-Life Hook: A Vice City tactical flashlight dock that dispenses fresh AA and AAA batteries for your controllers and glows as a WLED desk beacon.
+// Problem Solved: Nothing ruins a late-night gaming session faster than a dead controller battery and no spare AAs within arm's reach.
+// How to Use at Home: Load AA and AAA cells into the gravity-fed compliant C-clip barrels, optionally drop a 5V WLED pixel behind the 0.80 mm frosted front lens, and click the rotary bezel ring between OFF, BEAM, and STROBE.
+// What Fits: AA batteries, AAA batteries, optional WS2812B WLED pixel & 2× 8×3 mm magnets.
+// Best Spot at Home: Game Room Desk, TV Stand & Workshop
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

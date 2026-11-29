@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   Warp Cyan (#22d3ee), LCARS Gold (#f59e0b), Borg Emerald (#10b981),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: Reconnect with the weather outside your window—measure real spring rainfall with a mechanical tipping-bucket rocker and log barometric trends by hand.
+// Problem Solved: Checking weather apps on your phone adds screen fatigue and disconnects you from real atmospheric changes happening right outside your patio.
+// How to Use at Home: Set the station on a balcony table or garden post during a rain shower to watch the graduated funnel feed the self-dumping twin tipping bucket (or wire a KY-003 Hall sensor to count every 2 mm tip in Home Assistant). Indoors, click the 12-stop barometric bezel to track shifting storm vs. fair-weather pressure.
+// What Fits: Rainwater collection, optional KY-003 Hall sensor & 2× 8×3 mm base magnets.
+// Best Spot at Home: Patio Table, Garden Balcony & Weather Enthusiast Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

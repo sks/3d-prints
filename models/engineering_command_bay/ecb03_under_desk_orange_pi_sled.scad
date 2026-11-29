@@ -15,6 +15,11 @@
 //   cooling fan & DS18B20 thermal probe mount.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Get your homelab SBC and 5V WLED power supply off the desktop and mounted cleanly under your standing desk with built-in status light bars.
+// Problem Solved: Loose Raspberry/Orange Pi boards and heavy 5V power bricks clutter your desk surface with a rat's nest of power and Ethernet wires.
+// How to Use at Home: Screw the 45°-gusseted flanges to the underside of your wood desktop. Bolt your Orange Pi or Raspberry Pi 4/5 onto the M3 standoffs in the ventilated left bay, strap your 5V 10A MeanWell power supply into the right bay, and let the front/rear 0.80 mm WLED diffuser bars cast a clean status glow under your desk edge.
+// What Fits: Orange Pi 5 / Raspberry Pi 4/5, 5V 10A PSU brick, Velcro straps, WS2812B strip & 6× #8 wood screws.
+// Best Spot at Home: Underside of Standing Desk & Workbench
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

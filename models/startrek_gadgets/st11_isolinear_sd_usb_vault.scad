@@ -4,6 +4,11 @@
 // Everyday flash-media & dongle organizer styled after TNG Engineering
 // Isolinear Optical Circuit Matrix bays. Features compliant click-friction
 // card fingers and side 6x2 mm neodymium magnet pockets for modular ganging.
+// Real-Life Hook: Store 4 SD cards, 4 MicroSD cards, 3 USB-A drives, and 3 USB-C drives upright like glowing TNG Isolinear Optical Chips.
+// Problem Solved: Tiny MicroSD cards and USB-C flash drives disappear into desk drawers the second you take them out of your camera or 3D printer.
+// How to Use at Home: Slot every memory card and flash drive vertically into the tolerance-calibrated, chamfered bus sockets, and click the rotary bank-selector dial to mark which card has active print files or photos.
+// What Fits: 4× SD cards, 4× MicroSD cards, 3× USB-A drives, 3× USB-C drives & 2× 8×3 mm base magnets.
+// Best Spot at Home: 3D Printer Workbench, Photographer Desk & PC Top
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

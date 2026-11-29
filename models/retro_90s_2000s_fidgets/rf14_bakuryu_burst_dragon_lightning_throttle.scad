@@ -6,6 +6,11 @@
 // is an army-wiping Lightning Strike. Features a 7-stop captive 45-deg T-slot
 // Lightning-Strike charge throttle, a compliant S-spring discharge button,
 // 2x SD + 2x MicroSD + 2x USB-A + 2x USB-C bays, and 2x USB-C cord jaws.
+// Real-Life Hook: Organize your SD cards, MicroSD cards, and USB drives inside Bakuryu's ('Burst Dragon') sea-fortress vault with a 7-stop lightning throttle slider.
+// Problem Solved: Flash drives and memory cards disappear into drawer corners when they don't have a dedicated parking dock.
+// How to Use at Home: Slot your full-size SD cards, MicroSD cards, and USB-A/USB-C drives into the precision-calibrated dragon-scale bays, anchor your charging cable in the front jaw, and rack the 7-stop captive dovetail lightning throttle.
+// What Fits: SD cards, MicroSD cards, USB-A & USB-C flash drives, charging cable & 2× 8×3 mm magnets.
+// Best Spot at Home: Video Editor / Streamer Desk & PC Tower Top
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

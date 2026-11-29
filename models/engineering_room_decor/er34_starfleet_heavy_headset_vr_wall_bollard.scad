@@ -7,6 +7,11 @@
 //   dual keyhole wall mounts.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   LCARS Gold (#f59e0b), and Command Red (#ef4444).
+// Real-Life Hook: Hang your Meta Quest 3 / Vision Pro VR headset, heavy audiophile headphones, and link cable securely on an isogrid-reinforced Starfleet Warp Nacelle wall bollard.
+// Problem Solved: VR headsets take up half a desk surface, and weak adhesive hooks snap under their front-heavy weight.
+// How to Use at Home: Anchor the heavy-duty bollard to your wall using the rear #8 T-slot keyhole and screw bore, rest your VR headset strap or headphone band over the wide radiused nacelle saddle, and loop the link cord in the lower hook.
+// What Fits: VR headset (Quest 3 / PSVR2 / Valve Index) or heavy headphones, link cable, #8 wall screw & 2× 8×3 mm magnets.
+// Best Spot at Home: VR Play-Space Wall & Gaming Desk Side Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

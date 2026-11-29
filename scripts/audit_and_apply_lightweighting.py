@@ -1035,8 +1035,8 @@ def determine_primary_color_expr(scad_path: Path, text: str) -> tuple[str, str]:
     """Return (scad_color_expr, hex_color) for the primary structural base of a model."""
     from scad_utils import KNOWN_SCAD_COLORS
 
-    # Match the first st_color(TOKEN) call used in geometry so array literals like zone_colors=[...] don't mislead
-    for m_tok in re.finditer(r"\bst_color\s*\(\s*([^)]+?)\s*\)", text):
+    # Match the first st_color(TOKEN) / fdm_color(TOKEN) call used in geometry so array literals like zone_colors=[...] don't mislead
+    for m_tok in re.finditer(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)", text):
         tok = m_tok.group(1).strip()
         raw_tok = tok.strip('"')
         key = raw_tok.lower() if raw_tok.startswith("#") else raw_tok
@@ -1135,7 +1135,7 @@ def apply_lightweighting_to_model(
         dfm_ok, dfm_issues, _ = evaluate_dfm(res_lw.metrics, bed_xyz=(256.0, 256.0, 256.0))
         kh_ok = True
         kh_msg = ""
-        if "er_keyhole_thru(" in updated and lw_stl.exists():
+        if ("er_keyhole_thru(" in updated or "mnt_keyhole_thru(" in updated) and lw_stl.exists():
             kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
 
         # If first candidate had any DFM or keyhole issue, retry with extra-conservative margins
@@ -1175,7 +1175,7 @@ def apply_lightweighting_to_model(
                     bed_xyz=(256.0, 256.0, 256.0),
                 )
                 dfm_ok, dfm_issues, _ = evaluate_dfm(res_lw.metrics, bed_xyz=(256.0, 256.0, 256.0))
-                if "er_keyhole_thru(" in updated and lw_stl.exists():
+                if ("er_keyhole_thru(" in updated or "mnt_keyhole_thru(" in updated) and lw_stl.exists():
                     kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
     finally:
         test_scad.unlink(missing_ok=True)
@@ -1256,7 +1256,7 @@ def verify_model_lightweighting(
     issues.extend(res_lw.warnings)
     issues.extend(dfm_issues)
 
-    if "er_keyhole_thru(" in text and lw_stl.exists():
+    if ("er_keyhole_thru(" in text or "mnt_keyhole_thru(" in text) and lw_stl.exists():
         kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
         if not kh_ok:
             issues.append(kh_msg)

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Sequence
 
 from .models import BAMBU_FILAMENT_SUGGESTIONS
+from .real_life_stories import resolve_real_life_story
 
 _3MF_CORE_NS = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 
@@ -167,6 +168,25 @@ def generate_3mf_guide_markdown(
     ]
     if description:
         lines.extend([description, ""])
+
+    story = resolve_real_life_story(
+        model_id=model_id,
+        title=title,
+        description=description,
+        scad_code=scad_text,
+    )
+    lines.extend(
+        [
+            "## Why You'll Love Printing & Keeping It at Home",
+            "",
+            f"- **✨ Real-Life Hook**: {story['tagline']}",
+            f"- **🎯 Everyday Problem It Solves**: {story['problem_solved']}",
+            f"- **🏠 How to Use It in Real Life**: {story['how_to_use']}",
+            f"- **🧰 Everyday Items & Hardware That Fit**: {story['what_fits']}",
+            f"- **📍 Best Spot at Home**: {story['best_room']}",
+            "",
+        ]
+    )
 
     lines.extend(
         [
@@ -335,14 +355,23 @@ def generate_3mf_guide_markdown(
     )
 
     asm_steps: list[str] = []
-    if "st_breakaway_sprue(" in scad_text:
+    if any(
+        tok in scad_text
+        for tok in (
+            "st_breakaway_sprue(",
+            "mech_breakaway_sprue(",
+            "mech_rotary_click_dial_pair(",
+            "mech_captive_slider_pair(",
+            "sprue_from_x",
+        )
+    ):
         asm_steps.append(
             "**Separate the First-Layer Breakaway Print Sprue**: Part A (stationary base/frame) and Part B (moving rotor/lid/shutter) are joined on `Z = 0` by a `1.0 mm`-thin necked breakaway sprue (`Starfleet Grey`) so both parts print in a single job. Use flush cutters (or flex gently back and forth) to snip the sprue and trim the tiny witness nub flush with the outer perimeter."
         )
 
-    mag_8x3 = len(re.findall(r"st_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?8\.28", scad_text))
-    mag_6x2 = len(re.findall(r"st_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?6\.28", scad_text))
-    if "st_mag_pocket_bottom()" in scad_text:
+    mag_8x3 = len(re.findall(r"(?:st|mnt)_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?8\.28", scad_text))
+    mag_6x2 = len(re.findall(r"(?:st|mnt)_mag_pocket_(?:bottom|top|side_y)\s*\(\s*(?:[^,)]*,\s*)?6\.28", scad_text))
+    if "st_mag_pocket_bottom()" in scad_text or "mnt_mag_pocket_bottom()" in scad_text:
         mag_8x3 += 1
     if mag_8x3 or mag_6x2:
         mag_desc = []
@@ -453,7 +482,7 @@ def generate_3mf_guide_markdown(
         usage_bullets.append(
             "**Magnetic Fridge, Whiteboard & Steel PC Case Mounting**: Once the `8 × 3 mm` neodymium magnets are press-fit into the underside pockets, stick the plaque directly onto any refrigerator door, magnetic whiteboard, steel server rack, or PC tower side panel."
         )
-    if "er_keyhole_thru" in scad_text or "keyhole" in scad_text.lower():
+    if "er_keyhole_thru" in scad_text or "mnt_keyhole_thru" in scad_text or "keyhole" in scad_text.lower():
         usage_bullets.append(
             "**Wall Plaque & Desk Display**: Hang flush against any wall using `#6` or `M4` pan-head screws via the rear straight-bridged T-slot keyholes, or stand/lay flat on your desk as an interactive fidget badge, lanyard/keyfob hook, or ring/cable valet."
         )

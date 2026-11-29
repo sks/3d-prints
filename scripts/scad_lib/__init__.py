@@ -56,6 +56,11 @@ from .threemf_utils import (
     normalize_single_color_3mf,
     parse_3mf,
 )
+from .real_life_stories import (
+    load_colocated_real_life_stories,
+    parse_scad_real_life_story,
+    resolve_real_life_story,
+)
 
 __all__ = [
     "BAMBU_FILAMENT_SUGGESTIONS",
@@ -91,14 +96,17 @@ __all__ = [
     "inspect_3mf_colors",
     "inspect_3mf_package",
     "lint_scad_source",
+    "load_colocated_real_life_stories",
     "match_3mf_cavity_hardware_spec",
     "match_sourced_hardware_spec",
     "normalize_single_color_3mf",
     "parse_3mf",
     "parse_scad_call_args",
     "parse_scad_header",
+    "parse_scad_real_life_story",
     "parse_stl",
     "resolve_bed_size",
+    "resolve_real_life_story",
     "split_mesh_shells",
     "verify_keyhole_lip_mesh",
 ]

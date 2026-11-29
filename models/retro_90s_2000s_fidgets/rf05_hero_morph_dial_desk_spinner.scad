@@ -5,6 +5,11 @@
 // Desktop Charging Cord Anchor. Features a 12-position rotary transformation
 // selector bezel with tangential J-loop click pawls, glowing geometric
 // hourglass core emblem, and 2 front-to-back pass-through USB-C cable jaws.
+// Real-Life Hook: Anchor two charging cables on your desk while spinning a 12-stop alien hero morph-watch dial with pop-up turret action.
+// Problem Solved: USB-C phone and headset charging cables slip behind the desk every time you unplug your device.
+// How to Use at Home: Press two charging cords into the compliant front-to-back pinch jaws so the connector heads stay right where you can reach them. Whenever you're thinking through a tough problem, slam or rotate the 12-stop emerald morph dial on top.
+// What Fits: 2× USB-C / Lightning charging cables (up to 4.5 mm OD) & 2× 8×3 mm base magnets.
+// Best Spot at Home: Desktop Charging Corner & Nightstand Edge
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

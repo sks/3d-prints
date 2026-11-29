@@ -4,6 +4,11 @@
 // Everyday 3-cable USB-C / Lightning desk-edge organizer inspired by the TNG
 // Starfleet Combadge. Features compliant delta spring-jaw cable clips that
 // click around 3.5-4.5 mm cords and dual 8x3 mm neodymium magnet pockets.
+// Real-Life Hook: Pin 3 USB-C or Lightning charging cords to the edge of your desk inside a TNG Starfleet Combadge—and tap the clicky delta dial while thinking.
+// Problem Solved: Every time you unplug your phone or headphones, the charging cord slips behind the desk onto the floor.
+// How to Use at Home: Press two 8×3 mm neodymium magnets into the base, snap up to 3 charging cables into the compliant open-throat pinch jaws so the plugs stay parked on your desk, and spin the golden communicator ring.
+// What Fits: 3× USB-C / Lightning / audio cables (3.2–4.8 mm OD) & 2× 8×3 mm neodymium magnets.
+// Best Spot at Home: Desktop Edge, Bedside Nightstand & Steel Desk Frame
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

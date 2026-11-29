@@ -14,6 +14,11 @@
 //   ring in the weighted floor puck), linked on Z = 0 via breakaway sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Eliminate dangling standing-desk cords forever—snap together modular dual-chamber vertebrae links that flex smoothly from sit to stand while glowing like a plasma conduit.
+// Problem Solved: When you raise a motorized standing desk, power cords and DisplayPort cables snag, pull taut, or hang in an ugly tangle beneath the desk.
+// How to Use at Home: Print as many vertebrae links as you need, snap the Ø8 mm ball-and-socket joints together, and anchor the weighted floor base and under-desk bracket. Route AC power cords down the left channel, data cables down the isolated right channel, and a WS2812B LED strip behind the front 0.80 mm translucent spine windows.
+// What Fits: AC power cords, Ethernet/USB/DisplayPort cables, 10 mm WS2812B LED strip & floor ballast weights.
+// Best Spot at Home: Standing Desk Floor-to-Desktop Cable Drop
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

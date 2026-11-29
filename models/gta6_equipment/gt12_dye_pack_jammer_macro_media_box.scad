@@ -7,6 +7,11 @@
 // & 2x USB-C media vault, a Cherry MX "JAM" mechanical switch socket, a
 // 16-tooth rotary frequency scrambler dial, and a captive 45-deg dovetail
 // ECM jam-power slider.
+// Real-Life Hook: Combine a 2-key Cherry MX shortcut pad, full-size SD & MicroSD card vault, and USB flash-drive organizer in one Fleeca 'Dye Pack Jammer' console.
+// Problem Solved: Streamers and creators need quick mute/screenshot hotkeys right next to their camera SD card and USB drive slots.
+// How to Use at Home: Snap two Cherry MX switches into the top jammer deck, park 3 SD cards, 3 MicroSD cards, and 4 USB-A/USB-C drives in the calibrated media bays, and twist the rotary ECM dial.
+// What Fits: 2× Cherry MX switches, 3× SD cards, 3× MicroSD cards, 2× USB-A, 2× USB-C drives & 2× 8×3 mm magnets.
+// Best Spot at Home: Creator / Video Editing Desk & PC Console
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

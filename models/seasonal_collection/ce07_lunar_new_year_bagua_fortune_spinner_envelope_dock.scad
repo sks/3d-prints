@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Alliance N7 Crimson (#dc2626),
 //   LCARS Gold (#f59e0b), Operations Amber (#f97316), Borg Emerald (#10b981),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Display lucky Hongbao red envelopes in an octagonal Ba-Gua stand while family and guests spin the 12-Zodiac Lucky Cash Coin wheel for New Year fortune.
+// Problem Solved: Red envelopes get stacked in messy piles during Lunar New Year visits, and festive table decor rarely offers an interactive game for guests.
+// How to Use at Home: Stand your lucky Hongbao red envelopes upright in the tilted 94 mm crimson arch (topped with a glowing 0.80 mm lantern diffuser bar), and snap the golden Lucky Cash Coin rotor onto the center ratchet post. Spin the wheel with a satisfying click to land on one of the 12 Earthly Branch Zodiac animals.
+// What Fits: Standard Hongbao red envelopes / greeting cards (up to 94 mm wide), NTAG215 NFC sticker & 2× 8×3 mm magnets.
+// Best Spot at Home: Lunar New Year Entryway Table, Living Room Tea Table & Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

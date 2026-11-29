@@ -9,6 +9,11 @@
 //   sliding Seed-Depth Caliper Dibbler (10 / 20 / 30 / 40 mm click detents).
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Nostromo Olive (#4d7c0f),
 //   Borg Emerald (#10b981), LCARS Gold (#f59e0b), and Starfleet Grey (#64748b).
+// Real-Life Hook: Root plant cuttings, sort seeds in a golden-angle spiral dish, and punch exact 10–40 mm planting holes with the captive sliding depth caliper.
+// Problem Solved: Planting seeds too deep or too shallow ruins germination, and glass propagation cuttings tip over on narrow windowsills.
+// How to Use at Home: Snap three 16 mm glass propagation tubes into the open-throat C-spring cradles to root pothos or herb cuttings, pour seeds into the 13-well Fibonacci spiral dish so they never roll away, and slide the captive 45° dovetail dibbler out of the front rail to punch calibrated 10, 20, 30, or 40 mm holes in your potting soil.
+// What Fits: 3× 16 mm propagation vials/test tubes, garden seeds, plant label stakes & 8×3 mm magnets.
+// Best Spot at Home: Potting Bench, Greenhouse Shelf & Kitchen Windowsill
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

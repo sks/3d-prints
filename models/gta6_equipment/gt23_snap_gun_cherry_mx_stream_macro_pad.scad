@@ -6,6 +6,11 @@
 // console (19.05 mm standard pitch, 14.05 x 14.05 mm switch sockets with 360°
 // solid vertical post walls down to Z=0 and 45-deg vaulted wire tunnels) plus
 // a 12-tooth rotary Party-Audio Mix thumb wheel and 4 printable keycaps.
+// Real-Life Hook: Trigger OBS scene switches, Discord mute, and instant clip saves on a 4-key Cherry MX mechanical macro console with a rotary volume/scrubbing wheel.
+// Problem Solved: Alt-tabbing out of a fullscreen game to mute Discord or save a highlight clip gets you eliminated.
+// How to Use at Home: Snap 4 Cherry MX mechanical switches into the 19.05 mm pitch plate (with 360° solid vertical post support), wire them to an ESP32-C3 or RP2040 inside the vented base, and use the side rotary ratchet dial for tactile thumb feedback.
+// What Fits: 4× Cherry MX switches + keycaps, ESP32-C3 SuperMini, USB-C cable & 2× 8×3 mm magnets.
+// Best Spot at Home: Left of Gaming Keyboard & Streamer Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

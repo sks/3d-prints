@@ -4,6 +4,11 @@
 // Desktop Scotch-tape & Washi-tape dispenser modeled after the ancient time
 // portal "Guardian of Forever." Features a 3-lobe compliant spring hub that
 // clicks into 1-inch (25.4 mm) tape cores and a built-in serrated cutter jaw.
+// Real-Life Hook: Pull and tear 1" Scotch tape or decorative Washi tape cleanly with one hand from the 'Guardian of Forever' desktop portal.
+// Problem Solved: Lightweight store-bought plastic tape dispensers lift off the desk whenever you pull a strip of tape.
+// How to Use at Home: Press a standard 1" (25.4 mm core, up to 19 mm wide) roll of Scotch or Washi tape onto the 3-lobe compliant hub inside the portal ring, pull tape across the 45° serrated front stone cutter teeth, and anchor the base magnetically.
+// What Fits: Standard 1" (25.4 mm ID) Scotch tape, masking tape, or Washi tape rolls & 2× 8×3 mm base magnets.
+// Best Spot at Home: Home Office Desk, Gift-Wrapping Table & Craft Studio
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

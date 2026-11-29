@@ -7,6 +7,11 @@
 //   Core Idle", or "Coding Focus" smart-room scenes.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Tap your phone against this wall-mounted LCARS 'BATTLESTATION MODE' NFC plaque to trigger your Apple Shortcuts or Home Assistant desk-lighting scene!
+// Problem Solved: Opening a smart-home app and hunting through menus just to turn on your desk lights and WLED strips takes too many taps.
+// How to Use at Home: Press up to two standard 25 mm NTAG215 NFC stickers into the front 26.5 mm flush circular pads, program them with your phone's Shortcuts/Home Assistant app, and stick the plaque by your door or desk edge.
+// What Fits: 1–2× standard 25 mm NTAG215 NFC stickers, 3M Command strip, #8 keyhole & 2× 8×3 mm magnets.
+// Best Spot at Home: Office Doorway Entrance & Standing Desk Front Edge
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -6,6 +6,11 @@
 // Heders). Corrugated shipping-container desktop game organizer holding 6x
 // PS5 / PS4 Blu-ray game cases in calibrated 15.2 mm vertical slots (14.0 mm
 // case + 1.2 mm clearance) with a 16-tooth rotary Cut-Off Saw game-picker dial.
+// Real-Life Hook: Organize 6 PS5 Blu-ray game cases upright in a Port VC 'SCOOP' shipping-container rack with an integrated 16-tooth rotary saw clicker.
+// Problem Solved: Stacks of PS5 and Switch game cases topple over on media shelves whenever you pull out the bottom game.
+// How to Use at Home: Slide up to 6 standard PS5 Blu-ray cases (15 mm spine bays) vertically into the anti-tip divider slots so every game title is visible and easy to grab with one hand.
+// What Fits: 6× PS5 / Xbox / Blu-ray game cases (15.2 mm bays) & 2× 8×3 mm base magnets.
+// Best Spot at Home: Living Room TV Stand & Game Collection Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

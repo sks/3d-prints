@@ -7,6 +7,11 @@
 //   backlight ring channel.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
 //   Sciences Blue (#0284c7), Warp Cyan (#22d3ee), and LCARS Gold (#f59e0b).
+// Real-Life Hook: Hang a glowing Galaxy-class Main Navigational Deflector Dish halo lamp as the centerpiece of your office or home theater wall.
+// Problem Solved: Sci-fi fans want an iconic Starfleet engineering centerpiece that casts a warm, glare-free ambient halo.
+// How to Use at Home: Thread a WLED strip around the dual concentric 0.80 mm blue and amber diffuser rings, snap the central azimuth emitter dish onto the hub, and hang it on a single #8 wall screw or Command strips.
+// What Fits: 12 mm WS2812B WLED strip, #8 wall keyhole screw, 3M Command strips & 2× 8×3 mm magnets.
+// Best Spot at Home: Centerpiece Above Monitor, Home Theater & Living Room
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

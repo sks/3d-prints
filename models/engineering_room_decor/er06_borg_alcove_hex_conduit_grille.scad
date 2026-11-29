@@ -6,6 +6,11 @@
 //   backlight channel for eerie green ambient wall glow.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Borg Emerald (#10b981),
 //   Starfleet Grey (#64748b), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Add biomechanical Borg Regeneration Alcove texture and green WLED under-glow to your PC wall or hex tile array.
+// Problem Solved: Standard room decor lacks the layered 3D depth of real sci-fi set architecture.
+// How to Use at Home: Backlight the radial 0.80 mm diffuser ring with a green WLED strip, snap it into your modular hex wall grid using perimeter 8×3 mm magnets, or hang it solo above your PC tower.
+// What Fits: 12 mm WS2812B WLED strip, #8 wall keyhole screw, 3M Command strip & 8×3 mm magnets.
+// Best Spot at Home: PC Battlestation Wall, Server Closet & Hex Tile Grid
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

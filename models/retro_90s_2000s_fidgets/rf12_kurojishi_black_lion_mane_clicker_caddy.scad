@@ -6,6 +6,11 @@
 // mane fires rapid-fire rounds when merged with Tobikage. Features a 12-tooth
 // rotary Lion-Mane click wheel, a Cherry MX "Beast Merge" switch socket (+
 // printable keycap), and 4x AA + 4x AAA C-clip battery dispenser silos.
+// Real-Life Hook: Channel Kurojishi ('Black Lion') with a 12-tooth rotary lion-mane clicker, a central Cherry MX Roar key, and built-in AA/AAA battery & USB-C cord docks.
+// Problem Solved: Desk batteries, charging cords, and stress relief usually require three separate gadgets cluttering your mousepad.
+// How to Use at Home: Snap a clicky Cherry MX switch into the central Lion Core, load AA and AAA batteries into the rear armored silos, clip your USB-C cord into the front jaw, and rotate the 12-fang golden lion mane bezel.
+// What Fits: 1× Cherry MX switch, AA & AAA batteries, USB-C charging cord & 2× 8×3 mm magnets.
+// Best Spot at Home: Gaming Desk & Electronics Workbench
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

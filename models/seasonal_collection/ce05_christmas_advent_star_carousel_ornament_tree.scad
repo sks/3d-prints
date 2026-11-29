@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Borg Emerald (#10b981),
 //   Alliance N7 Crimson (#dc2626), LCARS Gold (#f59e0b), Starfleet Silver (#e2e8f0),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Count down all 24 days to Christmas by clicking the Bethlehem star crown one notch each morning atop a glowing 3-tier WLED evergreen tree.
+// Problem Solved: Disposable chocolate Advent calendars are gone by December 25th, and full-size Christmas trees don't fit on an office desk or nightstand.
+// How to Use at Home: Feed a USB-C WLED pixel string into the vented hollow tree trunk so warm light shines through the frosted base halo, and snap the 8-pointed Bethlehem star onto the top ratchet axle. Every morning from December 1st to 24th, rotate the star one tactile click around the 24 crimson Advent pips.
+// What Fits: USB-C WS2812B WLED LED strip/ESP32-C3, 2× 8×3 mm base magnets & #8 wall keyhole screw.
+// Best Spot at Home: Work Desk, Fireplace Mantel, Kids' Nightstand & Entryway
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

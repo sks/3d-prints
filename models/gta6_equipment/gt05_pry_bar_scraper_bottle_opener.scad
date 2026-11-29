@@ -7,6 +7,11 @@
 // PEI bed-scraper chisel blade, a crown bottle-cap opener jaw (with a 45-deg
 // vaulted US Quarter coin-insert slot), a box-tape splitter hook, and a
 // 12-tooth rotary thumb-spin torque ratchet wheel.
+// Real-Life Hook: Pop cold bottles, lift stubborn 3D prints off your PEI build plate without scratching the coating, and score cardboard boxes—all with one heavy-duty isogrid pry bar.
+// Problem Solved: Metal putty knives gouge expensive PEI 3D printer plates, and you can never find a bottle opener or box opener when a package arrives.
+// How to Use at Home: Press a US Quarter or M8 washer into the 45°-vaulted coin slot to create a metal-reinforced bottle-cap fulcrum, use the precision 35° chisel wedge to pop cooled PLA prints off your Bambu build plate, and stick it to your fridge or tool rack via its dual 8×3 mm magnets.
+// What Fits: US Quarter / M8 washer coin insert, 22.5 mm ergonomic thumb ring & 2× 8×3 mm magnets.
+// Best Spot at Home: 3D Printer Workbench, Kitchen Fridge & Garage Tool Board
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

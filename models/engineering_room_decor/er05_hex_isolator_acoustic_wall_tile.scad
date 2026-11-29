@@ -6,6 +6,11 @@
 //   and 6 radial 8x3 mm neodymium magnet pockets for rapid snap-tiling.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Warp Cyan (#22d3ee), and Sciences Blue (#0284c7).
+// Real-Life Hook: Build a modular honeycomb feature wall of 'Hexagonal Isolinear Acoustic & WLED Tiles' that diffuse light and break up room echo.
+// Problem Solved: Commercial hexagonal wall lights cost hundreds of dollars and don't let you snap together your own custom WLED layouts.
+// How to Use at Home: Print as many hex tiles as you like, route a 12 mm WS2812B LED strip through the rear 60° perimeter channels, press 8×3 mm magnets into the 6 edges so tiles self-align on the wall, and mount with 3M Command strips or #8 keyholes.
+// What Fits: 12 mm WS2812B WLED strip, #8 wall screw, 3M Command strip & 6× 8×3 mm perimeter magnets.
+// Best Spot at Home: Studio Backdrop Wall, Gaming Room & Home Office
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

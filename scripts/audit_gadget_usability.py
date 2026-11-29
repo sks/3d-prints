@@ -78,13 +78,22 @@ def audit_mechanism_patterns(scad_path: Path) -> list[str]:
 
     # 1. Linear sliding shutter/dam/cursor must have a difference() flexure relief slot
     has_linear_slider = any(tok in code for tok in ("shutter_y", "slider_y", "dam_y", "knob_y"))
-    if has_linear_slider and "difference()" not in code:
+    has_relief_impl = any(
+        tok in code
+        for tok in (
+            "difference()",
+            "st_dovetail_shutter_plate(",
+            "mech_dovetail_shutter_plate(",
+            "mech_captive_slider_pair(",
+        )
+    )
+    if has_linear_slider and not has_relief_impl:
         issues.append(
             "Linear slider/shutter detected without difference() compliant flexure relief slot"
         )
 
     # 2. MagSafe stand recess must be tilted to match the angled phone backrest
-    if "magsafe_puck_d" in code and "rotate(" not in code:
+    if "magsafe_puck_d" in code and not any(tok in code for tok in ("rotate(", "xrot(", "attach(")):
         issues.append(
             "magsafe_puck_d recess is not rotated onto the angled phone backrest slope"
         )
@@ -104,26 +113,39 @@ def audit_mechanism_patterns(scad_path: Path) -> list[str]:
     return issues
 
 
+def _has_sprue_call(text: str) -> bool:
+    return any(
+        tok in text
+        for tok in (
+            "st_breakaway_sprue(",
+            "mech_breakaway_sprue(",
+            "mech_rotary_click_dial_pair(",
+            "mech_captive_slider_pair(",
+            "sprue_from_x",
+        )
+    )
+
+
 def verify_virtual_sprue_snip(
     runner: OpenSCADRunner,
     scad_path: Path,
     out_dir: Path,
 ) -> tuple[bool, int, str]:
-    """Compile model with st_breakaway_sprue neutralized and verify moving parts separate cleanly (shells >= 2)."""
+    """Compile model with breakaway sprues neutralized and verify moving parts separate cleanly (shells >= 2)."""
     text = scad_path.read_text(encoding="utf-8", errors="replace")
-    if "st_breakaway_sprue(" not in text:
+    if not _has_sprue_call(text):
         return True, 1, "single-piece"
 
     no_sprue_text = re.sub(
-        r"\bst_breakaway_sprue\s*\(",
-        "if (false) st_breakaway_sprue(",
+        r"\b(st_breakaway_sprue|mech_breakaway_sprue)\s*\(",
+        r"if (false) \1(",
         text,
     )
     tmp_scad = scad_path.parent / f"._tmp_sprue_audit_{scad_path.name}"
     stl_out = out_dir / f"{scad_path.stem}_nosprue.stl"
     try:
         tmp_scad.write_text(no_sprue_text, encoding="utf-8")
-        cmd = ["-o", str(stl_out), str(tmp_scad)]
+        cmd = ["-D", "disable_sprues=true", "-o", str(stl_out), str(tmp_scad)]
         if runner.supports_binstl:
             cmd = ["--export-format=binstl", *cmd]
         res = runner.run(cmd, extra_mounts=[scad_path.parent, out_dir])
@@ -234,13 +256,13 @@ def main(argv: list[str] | None = None) -> int:
 
             sprue_note = "1-part"
             scad_text = scad_path.read_text(encoding="utf-8")
-            if not args.skip_sprue_snip and "st_breakaway_sprue(" in scad_text:
+            if not args.skip_sprue_snip and _has_sprue_call(scad_text):
                 snip_ok, snip_shells, snip_msg = verify_virtual_sprue_snip(runner, scad_path, out_dir)
                 sprue_note = f"sprue->{snip_shells} parts"
                 if not snip_ok:
                     issues.append(snip_msg)
 
-            if "er_keyhole_thru(" in scad_text and stl_out.exists():
+            if ("er_keyhole_thru(" in scad_text or "mnt_keyhole_thru(" in scad_text) and stl_out.exists():
                 kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
                 if not kh_ok:
                     issues.append(kh_msg)

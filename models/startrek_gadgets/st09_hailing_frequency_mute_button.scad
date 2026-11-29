@@ -4,6 +4,11 @@
 // Bridge tactical LCARS "HAIL / MUTE" desktop clicker fidget and cord weight.
 // Features a 1-piece compliant dual-S-spring push-button with an internal
 // buckling click tooth AND a standard 14x14 mm Cherry MX switch socket.
+// Real-Life Hook: Slam a real Cherry MX mechanical switch inside a heavy 'HAILING FREQUENCIES / MUTE' desk puck—while anchoring two headset cords.
+// Problem Solved: Hunting for the tiny microphone mute icon with your mouse when someone coughs or knocks on your door is too slow.
+// How to Use at Home: Snap a clicky Cherry MX switch + keycap into the central 14 × 14 mm socket (or wire it to a tiny RP2040/ESP32 as a real USB Zoom mute button!), anchor your headset cable in the side jaw, and spin the rotary gain ring.
+// What Fits: 1× Cherry MX mechanical switch + keycap, 2× USB/audio cables & 2× 8×3 mm base magnets.
+// Best Spot at Home: Right Next to Mouse or Keyboard on Work Desk
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

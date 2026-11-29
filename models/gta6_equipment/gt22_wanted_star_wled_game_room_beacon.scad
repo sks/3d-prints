@@ -7,6 +7,11 @@
 // continuous 0.8 mm translucent PLA diffuser window, a rear 12.4 mm WS2812B
 // WLED strip channel, straight-bridged wall keyholes, and a 5-stop captive
 // 45-deg dovetail Wanted-Level selector slider (1-Star Chill to 5-Star Boss).
+// Real-Life Hook: Light up your game room with a 5-Star Wanted Level WLED wall/desk sign—and slide the captive dovetail selector from 1 Star to 5 Stars when squad night gets intense.
+// Problem Solved: Game rooms and streaming backdrops need a signature neon focal point that you can also interact with physically.
+// How to Use at Home: Feed a 5-pixel WS2812B LED strip behind the five 0.80 mm translucent star diffuser windows, hang it on a wall screw or stand it on your desk, and slide the captive 45° dovetail Wanted Level cursor across the 5 star detents.
+// What Fits: 10–12 mm WS2812B WLED strip, #8 wall keyhole screw & 2× 8×3 mm magnets.
+// Best Spot at Home: Streamer Backdrop Wall, Game Room Shelf & Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

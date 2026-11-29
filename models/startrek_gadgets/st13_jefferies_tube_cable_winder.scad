@@ -4,6 +4,11 @@
 // Everyday USB / headphone cable travel reel inspired by a Starship Jefferies
 // Tube access hatch. Features a captive compliant 12-tooth clicky rotary
 // winding spool inside an octagonal conduit housing.
+// Real-Life Hook: Reel 1.5 meters of tangled phone charging cord or wired earbuds cleanly inside a ratcheting 'Jefferies Tube' pocket cable winder.
+// Problem Solved: Cables stuffed into a backpack pocket knot themselves around keys and fray near the connector strain relief.
+// How to Use at Home: Hook the center of your USB-C or headphone cord into the inner hub slot, snap the outer Jefferies Tube shell on, and twist the ratcheting hub to wind both ends neatly inside.
+// What Fits: 1–1.5 m USB-C, Lightning, or 3.5 mm audio cable (up to 4.0 mm OD) & 8×3 mm desk magnet.
+// Best Spot at Home: Travel Tech Pouch, Backpack & Desktop Charging Hub
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

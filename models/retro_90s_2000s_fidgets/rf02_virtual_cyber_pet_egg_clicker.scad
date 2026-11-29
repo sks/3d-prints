@@ -5,6 +5,11 @@
 // Features a cracked-egg pixel-screen bezel, a 12-tooth rotary mood/evolution
 // click wheel, 3 compliant S-spring tactile care buttons (Feed / Play / Clean),
 // a heavy-duty carabiner keychain loop, and a snap-in Apple AirTag cradle.
+// Real-Life Hook: Protect your Apple AirTag inside a 90s virtual-pet egg keychain with 3 tactile click buttons and a clicky rotary status bezel.
+// Problem Solved: Bare Apple AirTags scratch easily on keyrings and offer nothing fun to fidget with while waiting in line.
+// How to Use at Home: Snap your Apple AirTag into the 32.35 mm 3-claw compliant pocket, attach your keyring through the top lanyard loop, and click the three front care buttons or rotate the pixel-screen bezel whenever your hands need a nostalgic 90s distraction.
+// What Fits: 1× Apple AirTag (31.9 mm) & standard split keyring / carabiner.
+// Best Spot at Home: Everyday Keychain, Backpack Zipper & Travel Bag
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

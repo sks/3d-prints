@@ -9,6 +9,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   Warp Cyan (#22d3ee), Starfleet Silver (#e2e8f0), LCARS Gold (#f59e0b),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Experience real 6-fold snow-crystal physics under your winter mug—turning the frosted outer ring orbits six dendritic snowflake gears in unison.
+// Problem Solved: Ordinary coasters are boring flat discs that stick to wet glasses and offer zero tactile interaction.
+// How to Use at Home: Snip the breakaway print sprue and snap the 6-branch dendritic snowflake carrier onto the central sun gear post. Use it as an anti-vacuum drink coaster on your desk, spin the planetary crystal ring as a soothing winter ASMR fidget during calls, or hang it on the wall as a kinetic solstice medallion.
+// What Fits: Hot or cold drink mugs/glasses, 2× 8×3 mm stacking magnets & #8 wall keyhole screw.
+// Best Spot at Home: Winter Desk, Coffee Table & Holiday Wall Display
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

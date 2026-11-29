@@ -4,6 +4,11 @@
 // Everyday Apple AirTag (32x8 mm) keychain & backpack tracker fob styled as a
 // Starfleet Delta Combadge. Features 3 radial compliant snap-claws that click
 // over the AirTag rim and an underside 6x2 mm magnet for magnetic key-racks.
+// Real-Life Hook: Lock an Apple AirTag inside an armored Starfleet Delta Shield keychain fob with a clicky rotary frequency bezel.
+// Problem Solved: Bare Apple AirTags scratch instantly against metal house keys and pop out of cheap silicone holders.
+// How to Use at Home: Press your 31.9 mm Apple AirTag into the 32.35 mm 3-claw compliant snap socket, clip your keyring through the top reinforced delta lug, and fidget with the rotary outer bezel ring whenever you're on the go.
+// What Fits: 1× Apple AirTag (31.9 × 8.0 mm) & standard split keyring or carabiner.
+// Best Spot at Home: Everyday Keychain, Backpack, Luggage & Dog Collar
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

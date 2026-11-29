@@ -7,6 +7,11 @@
 // 2 compliant jaws for 4.4 mm DualSense USB-C charging cables, 4 magnetic
 // 1/4-inch (6.60 mm AF) hex screwdriver bit sockets for PS5 M.2 SSD bay
 // screws, and a 16-tooth rotary ECM cable-tension turret dial.
+// Real-Life Hook: Organize your external M.2 NVMe game drive, HDMI 2.1 / USB-C cables, and console cleaning bits in one ventilated PS5 sidecar tower.
+// Problem Solved: External SSD game drives dangle from short USB-C cables off the front of the PS5 and run hot during long gaming sessions.
+// How to Use at Home: Slide your external M.2 NVMe SSD enclosure (13–17 mm thick) into the convective chimney slot, anchor 3 HDMI/USB-C cables in the compliant jaws, and park 4 controller-repair 1/4" hex bits in the magnetized base.
+// What Fits: M.2 2280 NVMe external SSD enclosure (15 mm bay), 3× USB-C/HDMI cables, 4× 1/4" hex bits & 2× 8×3 mm magnets.
+// Best Spot at Home: Next to PS5 Console & PC Tower
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

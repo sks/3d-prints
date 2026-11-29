@@ -4,6 +4,11 @@
 // Everyday 5-card RFID/ID pocket wallet inspired by the classic TOS flip-grille
 // Starfleet Communicator. Features an S-spring compliant side card-retention
 // clip, thumb push-slot, and a living-hinge gold antenna grille cover.
+// Real-Life Hook: Carry your 5 essential credit cards and office RFID badge in a pocketable '23rd-Century TOS Communicator' case with a thumb-eject slider.
+// Problem Solved: Bulky leather bifold wallets ruin front-pocket comfort, and pulling a single transit card out of a tight sleeve is awkward.
+// How to Use at Home: Slide up to 5 standard ISO credit or RFID cards into the precision 55.2 × 86.8 mm compliant retention bay, and push the bottom thumb slot to fan your top card out like flipping open a classic Starfleet communicator.
+// What Fits: Up to 5× standard ISO credit, debit, ID, or office RFID cards (85.6 × 54 mm).
+// Best Spot at Home: Front Pocket EDC, Commuter Bag & Desk Valet
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -7,6 +7,11 @@
 // with an angled phone backrest, rear 4-card ISO credit/RFID keycard vault,
 // snap-in Apple AirTag (32.35 mm) tracker socket, and a 12-tooth rotary RF
 // signal-cloning thumb dial.
+// Real-Life Hook: Charge your iPhone on an angled `key_cloner_v1.6.9` MagSafe stand while storing your daily RFID keycards, credit cards, and Apple AirTag in one tactical dock.
+// Problem Solved: Your phone charger, work RFID badge, wallet cards, and AirTag are scattered across four different spots every evening.
+// How to Use at Home: Press your Apple MagSafe puck into the tilted backrest, drop your daily credit cards or office RFID badge into the 55.2 mm vertical card vault, snap an AirTag into the side telemetry socket, and click the rotary RF frequency dial.
+// What Fits: Apple MagSafe charger puck (56.4 mm), cased smartphone, 5× ISO cards, Apple AirTag & 2× 8×3 mm magnets.
+// Best Spot at Home: Bedside Nightstand & Entryway Charging Valet
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -7,6 +7,11 @@
 //   tracking daily coding sprint progress, audio levels, or focus states.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Warp Cyan (#22d3ee), Operations Amber (#f97316), and Starfleet Grey (#64748b).
+// Real-Life Hook: Slide 3 physical 'Transporter Annular Confinement' faders up their flush multi-color tracks to energize your daily focus blocks, habits, or volume levels.
+// Problem Solved: Digital habit and Pomodoro trackers lack the unmistakable tactile pleasure of pushingChief O'Brien's transporter faders.
+// How to Use at Home: Set the console on your desk or mount it on the wall. Push the captive 45° dovetail fader shoes along the flush LCARS meter bars through their click detents to track 3 daily priorities from 0% to ENERGIZE.
+// What Fits: Captive 45° dovetail linear fader shoes, #8 wall keyhole screw, Command strip & 2× 8×3 mm magnets.
+// Best Spot at Home: Below Monitor on Work Desk & Studio Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

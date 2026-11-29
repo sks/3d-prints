@@ -6,6 +6,11 @@
 // 88 mm anti-condensation mug/can well with raised Fleeca "Marked Cash" drip
 // ridges, a side heist duffel pocket for dice, thumbstick grips, or USB drives,
 // and an 18-tooth rotary Score / Streak Counter bezel dial.
+// Real-Life Hook: Keep cold sodas and hot energy mugs from sweating onto your gaming desk—and click the outer 12-stop bezel to track your match win streak from 1 to 12.
+// Problem Solved: Condensation from cold cans puddles onto mousepads, and you always lose count of your squad's win streak on game night.
+// How to Use at Home: Set your can, bottle, or mug onto the hexagonal anti-vacuum drainage ribs inside the coaster well, and rotate the outer click-pawl ring one notch after every victory.
+// What Fits: Soda cans, bottles, coffee mugs (up to 78 mm base) & 2× 8×3 mm stacking magnets.
+// Best Spot at Home: Gaming Desk, Couch Cupholder Side Table & Bar
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

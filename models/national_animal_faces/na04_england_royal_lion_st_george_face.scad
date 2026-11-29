@@ -16,6 +16,11 @@
 //   - Tier 3 (z = 7.2..12.4 mm) : Forehead caps, cheek masks, flag stripes & stars
 //   - Tier 4 (z = 7.2..13.6 mm) : 3D pillowed muzzle puffs, roaring mouths, eye irises & blush
 //   - Tier 5 (z = 7.2..15.0 mm) : Protruding 3D tapered beaks/noses, fangs, brows & catchlights
+// Real-Life Hook: A St George's Cross Royal Lion crest with a sculpted golden mane, clicky rotary expression wheel, and captive sliding brow visor.
+// Problem Solved: Traditional heraldic lion plaques are heavy, static, and one-dimensional.
+// How to Use at Home: Assemble the snap-fit rotary expression disc and dovetail visor onto the sculpted lion mane base. Perfect for a study wall, pub room, or desk—click the dial on match day to switch the Royal Lion from friendly to ferocious.
+// What Fits: Rear #8 wall keyhole screw & 8×3 mm neodymium magnet.
+// Best Spot at Home: Study Bookshelf, Match-Day Den & Office Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

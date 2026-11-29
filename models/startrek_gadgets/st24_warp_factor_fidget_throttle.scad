@@ -4,6 +4,11 @@
 // Tactile desk fidget slider & visual daily task-progress tracker inspired by
 // the Enterprise-D Helm Warp-Speed Console. Slide the throttle from Warp 1 to
 // Warp 9 with 9 crisp compliant leaf-spring click detents!
+// Real-Life Hook: Shove the 'Helm Warp Factor 1–9' linear throttle slider through 9 crisp click detents to track daily task progress or relieve call stress.
+// Problem Solved: Spinners and clickers don't give you the heavy linear 'engage!' feel of pushing the Enterprise helm console to Warp 9.
+// How to Use at Home: Rest two fingers on the T-bar helm grip and push the captive 45° dovetail shuttle forward along the graduated Warp 1 to Warp 9.9 track—compliant side leaf springs snap into every warp integer detent.
+// What Fits: Captive 9-stop 45° dovetail throttle slider, front cable clip & 2× 8×3 mm desktop magnets.
+// Best Spot at Home: Next to Mouse or Keyboard on Work & Gaming Desk
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

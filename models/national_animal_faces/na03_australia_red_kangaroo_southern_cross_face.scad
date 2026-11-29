@@ -16,6 +16,11 @@
 //   - Tier 3 (z = 7.2..12.4 mm) : Forehead caps, cheek masks, flag stripes & stars
 //   - Tier 4 (z = 7.2..13.6 mm) : 3D pillowed muzzle puffs, roaring mouths, eye irises & blush
 //   - Tier 5 (z = 7.2..15.0 mm) : Protruding 3D tapered beaks/noses, fangs, brows & catchlights
+// Real-Life Hook: Celebrate Australia with a Southern Cross Red Kangaroo relief sculpture featuring a tactile click-detent expression rotor and sliding brow visor.
+// Problem Solved: Souvenir wall plaques collect dust because they don't do anything interactive.
+// How to Use at Home: Snip the first-layer sprue and snap the moving expression wheel onto the split-fork axle post. Hang it in your entryway or game room and rotate the clicky dial to toggle the kangaroo between a welcoming kawaii smile and an intense outback game-day scowl.
+// What Fits: Rear #8 wall keyhole screw & 8×3 mm neodymium magnet.
+// Best Spot at Home: Game Room Wall, Study Desk & Entryway
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

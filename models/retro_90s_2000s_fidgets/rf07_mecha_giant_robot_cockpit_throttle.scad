@@ -4,6 +4,11 @@
 // 90s/2000s Toonami Giant-Robot Cockpit Overdrive Throttle Fidget, Cherry MX
 // "MEGA LAUNCH" Macro Switch & Smartphone / M.2 SSD Cockpit HUD Stand. Slide
 // the captive T-bar boost lever across 7 clicky overdrive detents!
+// Real-Life Hook: Push the 7-detent mecha boost throttle forward to engage 'Full Power' focus mode—while docking your smartphone in the angled cockpit HUD cradle.
+// Problem Solved: Starting a deep-work session feels underwhelming without a physical 'launch sequence' ritual on your desk.
+// How to Use at Home: Drop your cased smartphone into the landscape/portrait cockpit HUD slot, press a Cherry MX switch under the armored fire button, and shove the captive 45° dovetail throttle lever through 7 distinct click stops from IDLE to OVERDRIVE.
+// What Fits: Cased smartphone (up to 14 mm thick), 1× Cherry MX switch & 2× 8×3 mm magnets.
+// Best Spot at Home: Standing Desk, Coding Battlestation & Sim-Rig Side Table
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

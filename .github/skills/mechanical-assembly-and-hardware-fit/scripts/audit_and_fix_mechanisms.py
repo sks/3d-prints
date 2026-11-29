@@ -241,13 +241,21 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
     issues: list[str] = []
     fixes: list[str] = []
 
+    domains_dir = repo_root / "lib" / "domains"
+    domains_text = (
+        "\n".join(p.read_text(encoding="utf-8") for p in sorted(domains_dir.glob("*.scad")))
+        if domains_dir.exists()
+        else ""
+    )
+
     lcars_path = repo_root / "lib" / "startrek_lcars.scad"
     if lcars_path.exists():
         text = lcars_path.read_text(encoding="utf-8")
         orig_text = text
+        eff_lcars = text + "\n" + domains_text
 
         # 1. st_click_pawl_2d must use J-loop tangential compliant flexure arm (x_beam / y_top)
-        if "x_beam" not in text or "y_top" not in text:
+        if "x_beam" not in eff_lcars or "y_top" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_click_pawl_2d", CANONICAL_ST_CLICK_PAWL_2D)
                 if changed:
@@ -258,7 +266,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 2. st_breakaway_sprue must have necked-down score joints (w_neck)
-        if "w_neck" not in text:
+        if "w_neck" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_breakaway_sprue", CANONICAL_ST_BREAKAWAY_SPRUE)
                 if changed:
@@ -267,7 +275,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 issues.append("lib/startrek_lcars.scad: st_breakaway_sprue is missing necked-down score joints (w_neck)")
 
         # 3. st_rotary_axle_post must have split-fork compression slot (slot_w) and +0.34mm snap barb
-        if "slot_w" not in text or "post_r + 0.34" not in text:
+        if "slot_w" not in eff_lcars or "post_r + 0.34" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "st_rotary_axle_post", CANONICAL_ST_ROTARY_AXLE_POST)
                 if changed:
@@ -280,7 +288,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 4. st_rotary_ratchet_socket must have compliant flexure relief slits (r_sock + 1.45) and top 45-deg snap-catch
-        if "r_sock + 1.45" not in text or "r_bore + 0.65" not in text:
+        if "r_sock + 1.45" not in eff_lcars or "r_bore + 0.65" not in eff_lcars:
             if apply_fix:
                 text, changed = _replace_scad_module(
                     text, "st_rotary_ratchet_socket", CANONICAL_ST_ROTARY_RATCHET_SOCKET
@@ -301,9 +309,10 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
     if decor_path.exists():
         text = decor_path.read_text(encoding="utf-8")
         orig_text = text
+        eff_decor = text + "\n" + domains_text
 
         # 5. er_keyhole_thru must use straight-bridged rectangular T-slot pocket (uc_w, apex_h)
-        if "uc_w" not in text or "apex_h - lip_h" not in text:
+        if "uc_w" not in eff_decor or "apex_h - lip_h" not in eff_decor:
             if apply_fix:
                 text, changed = _replace_scad_module(text, "er_keyhole_thru", CANONICAL_ER_KEYHOLE_THRU)
                 if changed:
@@ -316,7 +325,7 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
                 )
 
         # 6. er_cherry_mx_keycap must use d = 5.5 mm stem boss and '+' first-layer chamfer
-        if "d = 5.5" not in text or "square([4.65, 1.80]" not in text:
+        if "d = 5.5" not in eff_decor or "square([4.65, 1.80]" not in eff_decor:
             if apply_fix and "d = 6.2" in text:
                 new_text = text.replace("d = 6.2", "d = 5.5")
                 if new_text != text:
@@ -751,26 +760,39 @@ def audit_and_fix_3mf_artifacts(repo_root: Path, apply_fix: bool = False) -> tup
     return issues, fixes
 
 
+def _has_breakaway_sprue_call(text: str) -> bool:
+    return any(
+        tok in text
+        for tok in (
+            "st_breakaway_sprue(",
+            "mech_breakaway_sprue(",
+            "mech_rotary_click_dial_pair(",
+            "mech_captive_slider_pair(",
+            "sprue_from_x",
+        )
+    )
+
+
 def verify_virtual_sprue_snip_per_part(
     runner: OpenSCADRunner,
     scad_path: Path,
     out_dir: Path,
 ) -> tuple[bool, int, str]:
-    """Neutralize st_breakaway_sprue and verify every individual separated part is watertight and rests flat on Z=0."""
+    """Neutralize breakaway sprues and verify every individual separated part is watertight and rests flat on Z=0."""
     text = scad_path.read_text(encoding="utf-8", errors="replace")
-    if "st_breakaway_sprue(" not in text:
+    if not _has_breakaway_sprue_call(text):
         return True, 1, "1-part"
 
     no_sprue_text = re.sub(
-        r"\bst_breakaway_sprue\s*\(",
-        "if (false) st_breakaway_sprue(",
+        r"\b(st_breakaway_sprue|mech_breakaway_sprue)\s*\(",
+        r"if (false) \1(",
         text,
     )
     tmp_scad = scad_path.parent / f"._tmp_mech_sprue_{scad_path.name}"
     stl_out = out_dir / f"{scad_path.stem}_nosprue.stl"
     try:
         tmp_scad.write_text(no_sprue_text, encoding="utf-8")
-        cmd = ["-o", str(stl_out), str(tmp_scad)]
+        cmd = ["-D", "disable_sprues=true", "-o", str(stl_out), str(tmp_scad)]
         if runner.supports_binstl:
             cmd = ["--export-format=binstl", *cmd]
         res = runner.run(cmd, extra_mounts=[scad_path.parent, out_dir])
@@ -914,14 +936,14 @@ def main(argv: list[str] | None = None) -> int:
 
             scad_text = scad_path.read_text(encoding="utf-8")
             sprue_note = "1-part"
-            if "st_breakaway_sprue(" in scad_text:
+            if _has_breakaway_sprue_call(scad_text):
                 snip_ok, snip_shells, snip_msg = verify_virtual_sprue_snip_per_part(runner, scad_path, out_dir)
                 sprue_note = snip_msg if snip_ok else f"sprue->{snip_shells} FAIL"
                 if not snip_ok:
                     issues.append(snip_msg)
 
             keyhole_note = ""
-            if "er_keyhole_thru(" in scad_text and stl_out.exists():
+            if ("er_keyhole_thru(" in scad_text or "mnt_keyhole_thru(" in scad_text) and stl_out.exists():
                 kh_ok, kh_valid, kh_eroded, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
                 keyhole_note = f" | kh_lip={kh_valid:.0f}mm2"
                 if not kh_ok:

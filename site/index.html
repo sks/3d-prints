@@ -625,6 +625,30 @@
             </div>
           </div>
 
+          <!-- Interactive Final Assembly & Mechanism Animation Visualizer Bar -->
+          <div id="assemblyAnimBar" class="kinetic-motion-bar hidden" aria-label="Final Assembly and Mechanism Animation Controls" style="margin-top:0.65rem">
+            <div class="kinetic-motion-controls" style="display:flex;align-items:center;flex-wrap:wrap;gap:0.45rem">
+              <span id="asmPartCountTag" class="pill-ok" style="font-size:0.74rem">✂ Multi-Part Sprue Rig</span>
+              <button type="button" id="asmPlayBtn" class="btn btn-primary" title="Animate from Z=0 Print Plate -> Snip Sprue -> Exploded View -> Snap-Fit Final Assembly &amp; Live Motion">
+                🎬 Animate Final Assembly
+              </button>
+              <button type="button" id="asmPrintPlateBtn" class="btn btn-secondary" title="Show as-printed on Z=0 build plate with breakaway sprue intact">
+                1. Print Plate (Z=0)
+              </button>
+              <button type="button" id="asmExplodedBtn" class="btn btn-secondary" title="Virtually snip breakaway sprue and lift moving parts into Exploded CAD View">
+                2. Exploded View
+              </button>
+              <button type="button" id="asmAssembledBtn" class="btn btn-secondary" title="Snap moving parts into final assembled position with live rotary/slider motion">
+                3. Final Assembly + Motion
+              </button>
+              <span id="asmStageBadge" class="muted-small" style="margin-left:0.25rem">1. Print Plate (Z=0)</span>
+            </div>
+            <label class="kinetic-slider-wrap">
+              <span>Assembly Stage: <strong id="asmProgressVal">0%</strong></span>
+              <input type="range" id="asmProgressSlider" min="0" max="100" step="1" value="0" />
+            </label>
+          </div>
+
           <div class="filmstrip-card">
             <div class="filmstrip-header">
               <h3>OpenSCAD CLI Rendered Angles</h3>

@@ -45,7 +45,7 @@ DEFINE_ARGS := $(foreach d,$(DEFINES),-D '$(d)')
 
 .DEFAULT_GOAL := png
 
-.PHONY: help libs lint audit fix lightweight lightweight-apply printables-search printables-inspect analyze-3mf printables-import png png-compact png-container models all site site-fast site-section site-section-fast serve validate validate-container ci test clean
+.PHONY: help libs lint audit fix lightweight lightweight-apply new-model new-section printables-search printables-inspect analyze-3mf printables-import png png-compact png-container models all site site-fast site-section site-section-fast serve validate validate-container ci test clean
 
 help: ## Show available Make targets and configurable variables
 	@echo "Usage: make [target] [VARIABLE=value ...]"
@@ -184,8 +184,22 @@ validate-container: ## Run validation inside containerized OpenSCAD CLI
 ci: ## Run full container-based CI pipeline into $(OUTPUT_DIR)/
 	./scripts/ci_render_all.sh --output-dir "$(OUTPUT_DIR)" --image "$(OPENSCAD_IMAGE)" $(SCAD_FILES)
 
-test: ## Run unit tests for validation and mesh analysis scripts
-	$(PYTHON) -m unittest scripts/test_validators.py -v
+new-model: ## Scaffold a new DDD OpenSCAD model (SECTION=dir ID=slug TITLE="..." [ARCHETYPE=tray] [THEME=neutral])
+	@if [ -z "$(SECTION)" ] || [ -z "$(ID)" ] || [ -z "$(TITLE)" ]; then \
+		echo "Usage: make new-model SECTION=engineering_command_bay ID=ecb13_sensor_hub TITLE=\"ECB13: Sensor Hub\" [ARCHETYPE=tray|rotary_dial|slider|cherry_mx_pad|wall_plaque] [THEME=neutral|startrek|scifi|vice|retro]"; \
+		exit 2; \
+	fi
+	$(PYTHON) scripts/new_model.py model --section "$(SECTION)" --id "$(ID)" --title "$(TITLE)" --archetype "$(or $(ARCHETYPE),tray)" --theme "$(or $(THEME),neutral)"
+
+new-section: ## Scaffold a new themed collection directory under models/ (ID=slug TITLE="...")
+	@if [ -z "$(ID)" ] || [ -z "$(TITLE)" ]; then \
+		echo "Usage: make new-section ID=desk_ergonomics TITLE=\"Standing Desk Ergonomics\""; \
+		exit 2; \
+	fi
+	$(PYTHON) scripts/new_model.py section --id "$(ID)" --title "$(TITLE)"
+
+test: ## Run unit tests for validation, domain libraries, and mesh analysis scripts
+	$(PYTHON) -m unittest scripts/test_validators.py scripts/test_domain_components.py -v
 
 clean: ## Remove generated $(OUTPUT_DIR)/ and build/ directories
 	rm -rf "$(OUTPUT_DIR)" build

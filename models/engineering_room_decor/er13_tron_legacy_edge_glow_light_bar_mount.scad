@@ -7,6 +7,11 @@
 //   neon cyan light-cycle circuit traces.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Tron Legacy Cyan (#06b6d4),
 //   Starfleet Silver (#e2e8f0), and LCARS Gold (#f59e0b).
+// Real-Life Hook: Mount a rigid LED light bar or WLED strip at an exact 45° wall-wash angle behind your monitor or desk edge for fatigue-free bias lighting.
+// Problem Solved: Sticking LED strips flat on the back of a monitor shoots light sideways instead of washing the wall evenly at 45°.
+// How to Use at Home: Attach a pair of these 45° Tron/SNW light-bar brackets to your wall or desk back edge with 3M Command strips, snap your 12 mm LED channel into the angled cradle, and enjoy zero-glare monitor bias lighting.
+// What Fits: 12 mm WLED strip / rigid LED light bar, 2× 3M Command strips, #8 keyhole & 2× 8×3 mm magnets.
+// Best Spot at Home: Behind Desktop Monitor, TV Backlight & Under Shelf Lip
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

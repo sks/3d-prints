@@ -760,26 +760,39 @@ def audit_and_fix_3mf_artifacts(repo_root: Path, apply_fix: bool = False) -> tup
     return issues, fixes
 
 
+def _has_breakaway_sprue_call(text: str) -> bool:
+    return any(
+        tok in text
+        for tok in (
+            "st_breakaway_sprue(",
+            "mech_breakaway_sprue(",
+            "mech_rotary_click_dial_pair(",
+            "mech_captive_slider_pair(",
+            "sprue_from_x",
+        )
+    )
+
+
 def verify_virtual_sprue_snip_per_part(
     runner: OpenSCADRunner,
     scad_path: Path,
     out_dir: Path,
 ) -> tuple[bool, int, str]:
-    """Neutralize st_breakaway_sprue and verify every individual separated part is watertight and rests flat on Z=0."""
+    """Neutralize breakaway sprues and verify every individual separated part is watertight and rests flat on Z=0."""
     text = scad_path.read_text(encoding="utf-8", errors="replace")
-    if "st_breakaway_sprue(" not in text:
+    if not _has_breakaway_sprue_call(text):
         return True, 1, "1-part"
 
     no_sprue_text = re.sub(
-        r"\bst_breakaway_sprue\s*\(",
-        "if (false) st_breakaway_sprue(",
+        r"\b(st_breakaway_sprue|mech_breakaway_sprue)\s*\(",
+        r"if (false) \1(",
         text,
     )
     tmp_scad = scad_path.parent / f"._tmp_mech_sprue_{scad_path.name}"
     stl_out = out_dir / f"{scad_path.stem}_nosprue.stl"
     try:
         tmp_scad.write_text(no_sprue_text, encoding="utf-8")
-        cmd = ["-o", str(stl_out), str(tmp_scad)]
+        cmd = ["-D", "disable_sprues=true", "-o", str(stl_out), str(tmp_scad)]
         if runner.supports_binstl:
             cmd = ["--export-format=binstl", *cmd]
         res = runner.run(cmd, extra_mounts=[scad_path.parent, out_dir])
@@ -923,14 +936,14 @@ def main(argv: list[str] | None = None) -> int:
 
             scad_text = scad_path.read_text(encoding="utf-8")
             sprue_note = "1-part"
-            if "st_breakaway_sprue(" in scad_text:
+            if _has_breakaway_sprue_call(scad_text):
                 snip_ok, snip_shells, snip_msg = verify_virtual_sprue_snip_per_part(runner, scad_path, out_dir)
                 sprue_note = snip_msg if snip_ok else f"sprue->{snip_shells} FAIL"
                 if not snip_ok:
                     issues.append(snip_msg)
 
             keyhole_note = ""
-            if "er_keyhole_thru(" in scad_text and stl_out.exists():
+            if ("er_keyhole_thru(" in scad_text or "mnt_keyhole_thru(" in scad_text) and stl_out.exists():
                 kh_ok, kh_valid, kh_eroded, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
                 keyhole_note = f" | kh_lip={kh_valid:.0f}mm2"
                 if not kh_ok:

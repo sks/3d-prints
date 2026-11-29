@@ -4,6 +4,11 @@
 // Bathroom & workshop tube squeezer modeled after Zefram Cochrane's First-Warp
 // ship Phoenix. Slide any toothpaste, ointment, or adhesive tube into the
 // slotted winding key and turn the 12-tooth clicky ratchet thruster knob!
+// Real-Life Hook: Extract every last drop of toothpaste, acrylic paint, or tomato paste by turning the ratcheting 'Zefram Cochrane Phoenix' winding key!
+// Problem Solved: Half-used toothpaste and ointment tubes look messy on the bathroom sink and waste 15% of the tube at the bottom.
+// How to Use at Home: Feed the flat tail of your toothpaste or cream tube into the slotted horizontal winding shaft inside the Phoenix nacelle stand, and turn the side knurled key—the low-profile bottom click pawl locks the ratchet gear so the tube never unrolls!
+// What Fits: Standard toothpaste tubes, hand cream, artist paint tubes, or solder flux tubes & 2× 8×3 mm magnets.
+// Best Spot at Home: Bathroom Sink Vanity, Art Studio & Workshop
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

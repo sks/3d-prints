@@ -4,6 +4,11 @@
 // Everyday 3D-printer maintenance station styled after the 6-pad Starfleet
 // Transporter Platform. Holds spare nozzles, hex wrenches, tweezers, and a
 // glue stick on 6 glowing hex pads backed by 6x 8x3 mm neodymium magnets.
+// Real-Life Hook: Organize 6 spare Bambu/E3D hotends or nozzles, 4 hex keys (1.5–3.0 mm), and silicone socks on a 'Transporter Room 3' maintenance pad.
+// Problem Solved: Spare 0.2 mm, 0.4 mm, and 0.6 mm hotends roll around tool drawers where their delicate thermistor wires get crushed.
+// How to Use at Home: Stand up to 6 nozzles or complete hotend assemblies onto the 6 numbered Transporter Pad sockets, slot your 1.5 mm and 2.0 mm Allen keys into the rear pillar bores, and rotate the confinement ring to indicate which nozzle size is currently installed on your printer!
+// What Fits: 6× 3D-printer nozzles/hotends, 4× hex Allen keys, 1/4" bits & 2× 8×3 mm base magnets.
+// Best Spot at Home: 3D Printer Maintenance Shelf & Enclosure Top
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

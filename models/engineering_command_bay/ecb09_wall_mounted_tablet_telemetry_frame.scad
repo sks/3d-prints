@@ -18,6 +18,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
 //   and Diffuser White (#f8fafc).
+// Real-Life Hook: Mount a 10"–11" iPad or Android tablet on your wall inside a Starfleet LCARS telemetry bezel that auto-wakes when you walk into the room.
+// Problem Solved: Smart-home dashboard tablets look awkward stuck to the wall with bare Velcro, and leaving the screen on 24/7 burns out the display.
+// How to Use at Home: Print both nested halves on a single 256×256 mm build plate, lock them together around your tablet with the precision dovetail keys, and hang the frame on two wall screws. Wire an LD2410C mmWave human-presence sensor and VEML7700 light sensor behind the left LCARS sidebar so the screen wakes only when you are present.
+// What Fits: 10"–11" iPad / Android tablet (251 × 176 × 8.8 mm pocket), USB-C right-angle cable, LD2410C & VEML7700 sensors.
+// Best Spot at Home: Hallway Smart-Home Wall, Office Entryway & Kitchen Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

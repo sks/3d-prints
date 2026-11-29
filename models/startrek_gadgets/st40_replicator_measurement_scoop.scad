@@ -4,6 +4,11 @@
 // Adjustable kitchen measuring scoop inspired by a Starfleet Galley Ration
 // Module. Slide the clicky compliant internal divider dam across 3 stops to
 // measure 1 tsp (5 mL), 1 tbsp (15 mL), or 2 tbsp (30 mL) with one tool!
+// Real-Life Hook: Slide the captive internal baffle to click-select 1 Tablespoon (15 mL), 2 Tbsp (30 mL), or 1/4 Cup (60 mL) for coffee grounds, protein powder, or pet food.
+// Problem Solved: Kitchen drawers overflow with 6 different plastic measuring spoons when you only need one adjustable scoop for your coffee canister.
+// How to Use at Home: Slide the captive 45° dovetail volume-divider dam into the calibrated click detent for your desired dose (15 mL, 30 mL, or 60 mL), scoop level across the top rim, and hang it on your coffee machine via the handle magnet.
+// What Fits: Coffee beans/grounds, protein powder, laundry detergent, pet kibble & 8×3 mm handle magnet.
+// Best Spot at Home: Coffee Canister, Pantry Jar & Gym Supplement Shelf
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

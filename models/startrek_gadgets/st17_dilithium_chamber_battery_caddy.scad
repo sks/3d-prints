@@ -4,6 +4,11 @@
 // Everyday desk & drawer battery organizer for 6x AA and 6x AAA cells styled
 // after a Warp Core Dilithium Crystal Articulation Matrix. Features compliant
 // C-clip battery retention jaws and a clicky rotary charge-state indicator.
+// Real-Life Hook: Store and dispense 6 AA and 6 AAA batteries from a 'Dilithium Matrix Chamber' with a rotary charge-level lock dial.
+// Problem Solved: Half-empty cardboard battery packs spill loose AA and AAA cells all over your kitchen or office drawer.
+// How to Use at Home: Snap 6 AA and 6 AAA batteries into the precision-toleranced compliant C-clip bays around the reaction core, and click the top Dilithium articulation ring to mark FRESH vs. RECHARGE.
+// What Fits: 6× AA batteries (14.7 mm bays), 6× AAA batteries (10.9 mm bays) & 2× 8×3 mm base magnets.
+// Best Spot at Home: Home Office Drawer, Game Room Console & Workshop
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

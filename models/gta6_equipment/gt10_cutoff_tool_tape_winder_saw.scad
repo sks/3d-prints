@@ -6,6 +6,11 @@
 // Desktop tape dispenser & cord winder with a 3-lobe compliant 1-inch (25.2 mm)
 // tape-core hub, open tape-feed throat, serrated 45-deg cutter anvil, and a
 // side-mounted 24-tooth high-frequency rotary saw-blade fidget wheel.
+// Real-Life Hook: Dispense and cut 1" Scotch or Washi tape one-handed from a 'Cut-Off Saw' hub—while spinning the 24-tooth rotary saw blade for crisp ratchet clicks.
+// Problem Solved: Finding the lost end of a roll of tape is frustrating, and flimsy disposable tape dispensers slide across the desk when you pull.
+// How to Use at Home: Snap a standard 1" (25.4 mm ID) roll of Scotch or masking tape onto the 3-lobe compliant spring core, pull a strip through the open finger throat across the 45° serrated cutter anvil, and spin the 24-tooth saw blade wheel on the side.
+// What Fits: Standard 1" (25.4 mm core, 19 mm wide) Scotch/Washi tape roll & 2× 8×3 mm magnets.
+// Best Spot at Home: Packaging Station, Craft Table & Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -6,6 +6,11 @@
 // Two-Half Torn Ninja Prophecy Parchment hidden in her tiara. Features a
 // captive 45-deg dovetail "Two-Half Prophecy" slider, a 12-tooth warp-drive
 // rotary wheel, an ISO credit/ID card vault, and a smartphone/SSD HUD stand.
+// Real-Life Hook: Dock your smartphone in the Spaceship Xenos 5 ('Elshank') bridge cradle, store your daily ID/RFID cards in the rear vault, and slide Princess Romina's tiara crest.
+// Problem Solved: Phones lie flat on the desk where notifications are hard to read, and daily access badges or transit cards get misplaced.
+// How to Use at Home: Stand your cased phone in the angled fortress HUD slot (with bottom USB-C charging clearance), drop 4–5 ISO credit or office RFID cards into the rear vertical vault, and slide the captive 45° golden tiara shutter across the bow.
+// What Fits: Cased smartphone (86 × 13.5 mm slot), 5× ISO credit/RFID cards & 2× 8×3 mm magnets.
+// Best Spot at Home: Home Office Desk & Bedside Charging Station
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

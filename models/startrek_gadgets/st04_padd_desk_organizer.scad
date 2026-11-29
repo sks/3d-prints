@@ -4,6 +4,11 @@
 // Everyday desktop tablet / e-reader stand and magnetic stylus tray inspired
 // by the TNG Starfleet PADD (Personal Access Display Device). Features an
 // asymmetric LCARS elbow frame and 3 embedded magnet pockets for a stylus.
+// Real-Life Hook: Stand your iPad, Kindle, or tablet at an ergonomic reading angle while parking your Apple Pencil, pens, and SD cards in one Starfleet PADD dock.
+// Problem Solved: Tablets propped against coffee mugs slide flat on the desk, and magnetic styluses get knocked off inside bags.
+// How to Use at Home: Rest your tablet or e-reader (even in a protective case) in the wide counterbalanced PADD channel, lay your Apple Pencil or stylus in the front magnetic trough, and stand pens in the rear silos.
+// What Fits: iPad / Kindle / tablet, Apple Pencil / stylus, 2× pens & 2× 8×3 mm base magnets.
+// Best Spot at Home: Home Office Desk, Study Table & Kitchen Recipe Stand
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

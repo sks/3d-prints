@@ -7,6 +7,11 @@
 //   first-layer breakaway print sprue on Z = 0.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), and Starfleet Grey (#64748b).
+// Real-Life Hook: Conceal a spare house key, hardware recovery seed, SD cards, or AirTag behind a wall-mounted 'Starfleet Bulkhead Inspection Hatch' with a magnetic swing door.
+// Problem Solved: Valuable backup USB keys, spare house keys, and recovery phrases shouldn't sit out in an obvious desk drawer.
+// How to Use at Home: Mount the bulkhead frame on your wall or inside a closet via its rear #8 keyhole or Command strip, place your spare key, AirTag, or USB drive inside the hidden cavity, and swing the rotary hatch shut over the flush pivot shelf onto its magnetic latch.
+// What Fits: Spare key, Apple AirTag, USB drive, SD cards, #8 wall screw, Command strip & 2× 8×3 mm latch magnets.
+// Best Spot at Home: Office Wall, Server Closet & Bookshelf Back Panel
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

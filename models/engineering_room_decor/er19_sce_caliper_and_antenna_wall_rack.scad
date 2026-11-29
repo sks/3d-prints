@@ -6,6 +6,11 @@
 //   crowned with the Starfleet Corps of Engineers gear-and-delta crest.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Hang your digital Vernier calipers, steel rulers, and multimeter probes within instant reach on a 'Starfleet Corps of Engineers' wall rack.
+// Problem Solved: Digital calipers buried under tools on your workbench get their jaws dinged or screens scratched.
+// How to Use at Home: Mount the rack on the wall beside your 3D printer or CAD desk via two #8 keyhole screws (or Command strips) and cradle your 150 mm digital caliper horizontally across the twin buffered forks while hanging probes below.
+// What Fits: 150 mm (6") digital/dial Vernier caliper, rulers, multimeter probes, 2× #8 screws & 2× 8×3 mm magnets.
+// Best Spot at Home: Wall Beside 3D Printer & CAD Designer Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

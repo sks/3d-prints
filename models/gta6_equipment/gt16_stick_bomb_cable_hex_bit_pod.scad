@@ -6,6 +6,11 @@
 // precision screwdriver bit turret featuring 4 radial front-to-back compliant
 // USB-C cord jaws, 6 magnetic 1/4-inch (6.60 mm AF) hex bit sockets, and a
 // 16-tooth rotary detonator countdown timer bezel.
+// Real-Life Hook: Clamp four unruly charging cables in compliant desktop jaws while keeping six magnetized 1/4" screwdriver bits and a clicky timer dial at your fingertips.
+// Problem Solved: Charging cords for your phone, tablet, mouse, and headphones constantly fall behind the desk edge.
+// How to Use at Home: Press up to 4 cables into the open-top compliant pinch jaws so they stay anchored on your desk, store 6 frequently used 1/4" hex bits in the magnetized end cap, and click the rotary detonation-timer bezel.
+// What Fits: 4× USB-C / Lightning / HDMI cables, 6× 1/4" hex bits & 2× 8×3 mm magnets.
+// Best Spot at Home: Desktop Rear Edge, Workbench & Nightstand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

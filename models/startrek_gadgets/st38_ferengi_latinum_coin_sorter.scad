@@ -4,6 +4,11 @@
 // Everyday pocket-change organizer inspired by Ferengi Alliance Gold-Pressed
 // Latinum bars. Drop coins onto the inclined gravity rail and watch them sort
 // automatically by diameter (Dime, Penny, Nickel, Quarter / Euro) into 4 bays!
+// Real-Life Hook: Drop a handful of loose pocket change into the 'Grand Nagus Gold-Pressed Latinum' chute and watch it automatically sort Coins by diameter!
+// Problem Solved: Loose coins piled in a mug or jar are useless until you manually sort pennies, nickels, dimes, and quarters.
+// How to Use at Home: Drop coins into the top Latinum hopper—as they slide down the calibrated gravity ramp, smaller coins drop first into their dedicated graduated silos while larger coins travel to the end bay, tracked by the rotary profit dial.
+// What Fits: US/Euro/World coins (Dimes, Pennies, Nickels, Quarters) & 2× 8×3 mm base magnets.
+// Best Spot at Home: Dresser Top, Entryway Valet & Kids' Savings Desk
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -4,6 +4,11 @@
 // Kitchen counter & dining-table rotary condiment, tea-bag, and spice-jar
 // carousel modeled after Deep Space Nine (Terok Nor). Features 3 swept
 // docking pylons, a central Ops cup, and a clicky rotary base hub.
+// Real-Life Hook: Spin 6 spice jars, tea packets, or hot-sauce bottles 360° on your kitchen counter or dining table atop a 'Deep Space Nine Promenade' lazy-Susan carousel.
+// Problem Solved: Reaching into the back of a dark kitchen cabinet for cumin or cinnamon knocks over every spice bottle in the front row.
+// How to Use at Home: Snip the breakaway sprue, snap the 6-bay Promenade upper ring onto the split-fork central axle post, load your daily spice jars or tea packets, and spin the carousel with one finger while cooking.
+// What Fits: 6× standard spice jars, condiment bottles, or tea packets & 2× 8×3 mm base magnets.
+// Best Spot at Home: Kitchen Stovetop Counter, Dining Table & Coffee Bar
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -6,6 +6,11 @@
 // vehicles silently). Combines a 0-70 mm Vernier caliper, M2-M6 screw gauge,
 // 2-8 mm corner fillet gauge, and a notched Slim Jim under-desk cable hook
 // with a captive clicky slider that snaps into the "Sweet-Spot Unlock Zone."
+// Real-Life Hook: Measure screw lengths, filament diameters, and part thicknesses from 0 to 70 mm in seconds with a captive 45° dovetail Vernier caliper that doubles as a cable hook.
+// Problem Solved: Metal digital calipers have dead coin-cell batteries right when you need a quick 3D-print dimension check.
+// How to Use at Home: Slide the captive 45° dovetail measuring jaw along the graduated 0–70 mm beam—compliant leaf-spring detents give you smooth thumb control without the slider ever falling off the track.
+// What Fits: 0–70 mm parts, M2–M8 bolts, cables & 8×3 mm magnetic tool-board mount.
+// Best Spot at Home: CAD Designer Desk & 3D Printer Tool Caddy
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

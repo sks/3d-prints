@@ -4,6 +4,11 @@
 // Everyday kitchen bag clip for sealing coffee bean pouches, chip bags, and
 // cereal liners airtight—modeled after a Klingon Empire Bat'leth Sword of
 // Honor! Uses a compliant S-spring pinch channel and dual fridge magnets.
+// Real-Life Hook: Seal open coffee bean bags, chip bags, and 3D-printer desiccant pouches shut with the honor of a 'Klingon Bat'leth' compliant snap-lock clip!
+// Problem Solved: Stale chips, oxidized espresso beans, and moisture-logged 3D filament happen when flimsy wire twists fail to seal a bag.
+// How to Use at Home: Pinch the folded top of your coffee or snack bag inside the twin compliant Bat'leth blade jaws until the central locking barb clicks shut—and stick it to your fridge door via its embedded 8×3 mm magnet between uses.
+// What Fits: Coffee bean bags, chip bags, frozen food pouches, filament bags & 2× 8×3 mm fridge magnets.
+// Best Spot at Home: Kitchen Pantry, Refrigerator Door & 3D Filament Station
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

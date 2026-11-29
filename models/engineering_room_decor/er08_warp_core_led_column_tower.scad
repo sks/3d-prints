@@ -7,6 +7,11 @@
 //   and rear USB-C power cord entry arch.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
 //   LCARS Gold (#f59e0b), Command Red (#ef4444), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Stand a pulsing TNG Matter/Antimatter Warp Core WLED light column on your desk or wall-mount it beside your monitor.
+// Problem Solved: Ordinary desk lamps take up too much footprint and lack the hypnotic segmented pulse of the Enterprise-D Warp Core.
+// How to Use at Home: Slide a vertical addressable WS2812B WLED strip up the central reaction column behind the stacked 0.80 mm translucent constriction rings, and run a chasing blue pulse effect in WLED while clicking the intermix dial.
+// What Fits: 12 mm WS2812B addressable WLED strip, #8 wall keyhole screw & 2× 8×3 mm base magnets.
+// Best Spot at Home: Left/Right of Desktop Monitor, Bookshelf & Studio Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

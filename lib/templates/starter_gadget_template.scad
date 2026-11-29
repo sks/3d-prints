@@ -1,0 +1,88 @@
+// ============================================================================
+// __MODEL_TITLE__
+// ============================================================================
+// __MODEL_SUMMARY__
+// ============================================================================
+
+__THEME_INCLUDE__
+
+/* [Primary Dimensions] */
+// Overall body width in mm
+body_width = 96.0; // [64.0:2.0:160.0]
+// Overall body depth in mm
+body_depth = 64.0; // [44.0:2.0:120.0]
+// Outer wall height in mm
+body_height = 22.0; // [12.0:1.0:60.0]
+// Structural perimeter wall thickness in mm
+wall_t = 2.0; // [1.6:0.2:3.6]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "__CORE_PATTERN__"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+base_floor_h = vit_min_septum_z("mag_8x3"); // 5.80 mm (>= 0.72 mm solid septum above 8x3 mm magnets)
+corner_r     = 8.0;
+
+module __MODULE_NAME__() {
+    fdm_assert_wall(wall_t, name = "wall_t");
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+            difference() {
+                union() {
+                    fdm_color(__PRIMARY_COLOR__) {
+                        linear_extrude(height = base_floor_h, convexity = 6)
+                            dom_rounded_rect_2d(body_width, body_depth, corner_r);
+                        up(base_floor_h - 0.2)
+                            linear_extrude(height = body_height - base_floor_h + 0.2, convexity = 6)
+                                difference() {
+                                    dom_rounded_rect_2d(body_width, body_depth, corner_r);
+                                    dom_rounded_rect_2d(
+                                        body_width - 2.0 * wall_t,
+                                        body_depth - 2.0 * wall_t,
+                                        max(2.0, corner_r - wall_t)
+                                    );
+                                }
+                    }
+                    fdm_color(__ACCENT_COLOR__)
+                        up(body_height - 0.2)
+                            linear_extrude(height = 1.0, convexity = 6)
+                                difference() {
+                                    dom_rounded_rect_2d(body_width - 0.8, body_depth - 0.8, corner_r - 0.4);
+                                    dom_rounded_rect_2d(
+                                        body_width - 2.0 * wall_t + 0.4,
+                                        body_depth - 2.0 * wall_t + 0.4,
+                                        max(2.0, corner_r - wall_t)
+                                    );
+                                }
+                }
+
+                for (sx = [-1, 1])
+                    translate([sx * (body_width * 0.28), 0, 0])
+                        mnt_mag_pocket_bottom(
+                            d = vit_val("mag_8x3", "recommended"),
+                            h = vit_val("mag_8x3", "pocket_h"),
+                            floor_z = base_floor_h
+                        );
+            }
+        }
+        fdm_structural_core_cutter(
+            w = body_width,
+            d = body_depth,
+            h = 3.2,
+            mode = core_pattern,
+            cell_size = 5.2,
+            rib_t = 1.5,
+            rim_w = 3.2,
+            corner_r = corner_r,
+            keepouts = [
+                [-body_width * 0.28, 0.0, 6.2],
+                [ body_width * 0.28, 0.0, 6.2]
+            ],
+            target_color = __PRIMARY_COLOR__
+        );
+    } // [STRUCTURAL_WRAP_END]
+}
+
+__MODULE_NAME__();

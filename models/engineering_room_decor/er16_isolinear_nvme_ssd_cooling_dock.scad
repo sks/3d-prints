@@ -7,6 +7,11 @@
 //   and bottom USB-C cable routing channels.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   Warp Cyan (#22d3ee), and LCARS Gold (#f59e0b).
+// Real-Life Hook: Stand up to 4 portable NVMe SSDs (Samsung T7/T9, SanDisk Extreme, M.2 enclosures) vertically in a convective cooling dock like Starfleet Isolinear Cores.
+// Problem Solved: Portable NVMe SSDs thermal-throttle during large 4K video transfers when left lying flat in a warm pile on your desk.
+// How to Use at Home: Slot up to 4 portable USB-C SSDs upright into the ventilated chimney bays (with 360° air circulation and front USB-C cable guides) so convective airflow keeps your drives cool and organized.
+// What Fits: Up to 4× portable NVMe/USB-C SSDs (10–16 mm thick bays), USB-C data cables & 2× 8×3 mm base magnets.
+// Best Spot at Home: Video Editor / Photographer Desk & Mac Studio Sidecar
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

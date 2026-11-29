@@ -7,6 +7,11 @@
 //   headset/webcam cable management hook and ambient bias-LED channel.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), and Sciences Blue (#0284c7).
+// Real-Life Hook: Frame the upper corner of your monitor in an iconic swept LCARS gold-and-amber wing that holds your headset cable or webcam cord out of sight.
+// Problem Solved: Plain black monitor bezels look sterile, and webcam or headphone cords drape awkwardly across the corner of your screen.
+// How to Use at Home: Attach the L-channel wing to the top corner of your monitor bezel using thin 3M Command strips (zero residue!) and loop your webcam, lightbar, or headset cable through the rear integrated guide hook.
+// What Fits: Fits flat/ultrawide monitor top corners; holds webcam/headset cables + 3M Command strip mount.
+// Best Spot at Home: Upper Left or Right Corner of Desktop Monitor
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

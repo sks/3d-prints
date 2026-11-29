@@ -11,6 +11,11 @@
 //     planet gears (-90 / +90 deg world rotation).
 //   - 180-deg duals (P<->CL, D<->P, B<->Q, U<->N, M<->W) and general letter/cluster
 //     pairs use 180-deg carrier-fixed tiles with stem-matched ambigram glyphs!
+// Real-Life Hook: One twist of the exposed planetary gear ring flips all four 3D letters in unison to switch your desk from OPEN to CLOSED—or WORK to PLAY.
+// Problem Solved: Paper sticky notes fall off your office door, and coworkers or family members never know when you are on a live call vs. free to chat.
+// How to Use at Home: Snap the open-spoke planetary gears onto the upright desk frame and mount your custom 3D letters. When you jump on a Zoom call or enter deep work, give the outer gear ring a satisfying 180° turn—the planetary gears orbit and flip every letter simultaneously to display your new status.
+// What Fits: Any custom 4-letter word pair (OPEN ↔ SHUT, WORK ↔ PLAY, FREE ↔ BUSY, CALL ↔ CHAT).
+// Best Spot at Home: Office Doorway, Coworking Desk & Reception Counter
 // ============================================================================
 
 include <../../lib/fdm_std.scad>

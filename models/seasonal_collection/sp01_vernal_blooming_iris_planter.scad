@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Borg Emerald (#10b981),
 //   Dilithium Violet (#a855f7), LCARS Gold (#f59e0b), Starfleet Grey (#64748b),
 //   and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Never kill a desk herb or succulent again—the buoyant float gauge physically rises to tell you when to water, and the blooming iris dial tracks your watering day.
+// Problem Solved: Houseplants either die of thirst or suffer root rot because you cannot see how much water is left at the bottom of the pot or remember when you last watered.
+// How to Use at Home: Plant basil, mint, or a succulent in the upper aerated soil cup and pour water down the side sight-tube. The hollow Archimedes PLA float rises to show the exact reservoir level at a glance, capillary channels wick moisture up to the roots all week, and you click the 6-petal iris crown to mark the day you watered.
+// What Fits: Desk herbs/succulents, water reservoir float, optional capacitive soil probe & WLED halo strip.
+// Best Spot at Home: Sunny Kitchen Windowsill & Biophilic Work Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

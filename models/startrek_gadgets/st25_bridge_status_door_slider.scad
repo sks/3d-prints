@@ -4,6 +4,11 @@
 // Home-office door or monitor-top availability slider inspired by a Starfleet
 // Ready Room corridor plaque. Slide the shuttle shutter across 3 clicky
 // compliant stops: GREEN (Enter), AMBER (In Meeting), or RED (Do Not Disturb).
+// Real-Life Hook: Stick this 'Ready Room Status Slider' to your office door or monitor top and slide the shuttle between ENTER, IN MEETING, and DO NOT DISTURB.
+// Problem Solved: Working from home means constant knock interruptions unless a clear visual sign sits at eye level on your door.
+// How to Use at Home: Attach the sign to your office door or steel cabinet using the dual 8×3 mm magnets or a 3M Command strip, and slide the captive 45° dovetail indicator shuttle across the multi-color status windows.
+// What Fits: Captive 3-position status slider, 3M Command strip, #8 keyhole & 2× 8×3 mm door magnets.
+// Best Spot at Home: Home Office Door, Cubicle Wall & Monitor Top Bezel
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Bajoran Copper (#d97706),
 //   Operations Amber (#f97316), LCARS Gold (#f59e0b), Nostromo Olive (#4d7c0f),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: Store loose tea bags, autumn spices, or daily vitamins inside a sculpted acorn vault—rotate the oak-cap ratchet lid to dispense one compartment at a time.
+// Problem Solved: Cardboard tea boxes look messy on the counter, and small spice packets or supplements spill open in kitchen drawers.
+// How to Use at Home: Load four different tea varieties, mulling spices, or daily supplements into the 4 internal pie bays and snap the knurled oak-cap lid onto the split-fork axle. Twist the lid with a crisp 12-tooth ratchet click to align the 64° dispensing window over the bay you want, and tap your phone to the bottom NFC tag to start a 4-minute steep timer.
+// What Fits: Tea bags/sachets, whole mulling spices, vitamins, 19 mm NTAG215 NFC sticker & 2× 8×3 mm magnets.
+// Best Spot at Home: Kitchen Tea & Coffee Bar, Dining Table & Autumn Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

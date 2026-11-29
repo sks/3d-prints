@@ -6,6 +6,11 @@
 // contoured headband saddle, 3 front-to-back pass-through compliant USB-C cord
 // jaws, straight-bridged rear wall-screw keyholes, and a 16-tooth rotary DJ
 // vinyl earcup jog wheel with tangential J-loop click pawls.
+// Real-Life Hook: Hang your over-ear gaming headphones on a contoured Vice Beats wall/desk hanger, lock the charging cord in the front jaw, and spin the 16-tooth DJ jog dial.
+// Problem Solved: Tossing expensive headphones onto your desk scuffs the earcups and tangles the charging cable around your keyboard.
+// How to Use at Home: Mount the contoured headband saddle on your wall (via the rear T-slot keyhole) or keep it on your desk edge, clip your USB-C charging cable into the open-throat pinch jaw, and spin the clicky 16-tooth DJ platter wheel.
+// What Fits: Over-ear headphones/headset, USB-C charging cord, #8 wall screw & 2× 8×3 mm magnets.
+// Best Spot at Home: Gaming Setup Wall, Studio Desk & Monitor Side
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -16,6 +16,11 @@
 //   - Tier 3 (z = 7.2..12.4 mm) : Forehead caps, cheek masks, flag stripes & stars
 //   - Tier 4 (z = 7.2..13.6 mm) : 3D pillowed muzzle puffs, roaring mouths, eye irises & blush
 //   - Tier 5 (z = 7.2..15.0 mm) : Protruding 3D tapered beaks/noses, fangs, brows & catchlights
+// Real-Life Hook: Showcase the iconic Golden-Crested Uganda Grey Crowned Crane in vivid multi-color 3D relief with a dual-mode Cute ↔ Ferocious mechanical expression dial.
+// Problem Solved: Finding high-craft 3D-printable African heritage and national emblem art with real mechanical engineering is nearly impossible.
+// How to Use at Home: Print the fanned golden crown crest and flag stripes in multi-color PLA, snip the breakaway sprue, and snap the moving expression rotor into the rear/front hub. Display it proudly on a wall or desk and twist the click-detent dial to animate the crane's expression.
+// What Fits: Rear #8 wall keyhole screw & 8×3 mm neodymium magnet.
+// Best Spot at Home: Living Room Feature Wall, Office Desk & Cultural Showcase
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

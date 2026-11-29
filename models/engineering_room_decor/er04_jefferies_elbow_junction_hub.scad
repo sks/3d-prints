@@ -6,6 +6,11 @@
 //   wheel with compliant ratchet detents (connected via breakaway print sprue).
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Sciences Blue (#0284c7), and Starfleet Grey (#64748b).
+// Real-Life Hook: Route your wall cable raceways cleanly around 90° corners with a 'Jefferies Tube Junction Hub' featuring a clicky rotary inspection valve dial.
+// Problem Solved: Sharp 90° cable bends kink Ethernet and fiber cords and leave ugly gaps where horizontal and vertical cable channels meet.
+// How to Use at Home: Mount the 90° junction hub at the corner of your cable run to guide cords smoothly through a safe bend radius, and twist the top right-side-up Starfleet valve medallion through 12 crisp ratchet detents.
+// What Fits: HDMI / CAT6 Ethernet / USB-C cable bundles, #8 wall keyhole screw, 3M Command strip & 2× 8×3 mm magnets.
+// Best Spot at Home: Wall Cable Raceway Corners & Under-Desk Cable Junctions
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

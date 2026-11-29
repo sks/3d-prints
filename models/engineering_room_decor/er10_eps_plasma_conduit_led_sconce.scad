@@ -7,6 +7,11 @@
 //   WS2812B / COB LED strip channel.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Opal Diffuser White (#f8fafc),
 //   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Wash your hallway or monitor wall in warm amber glow with a flush-mounted 'EPS Electro-Plasma Conduit' WLED wall sconce.
+// Problem Solved: Overhead room lighting is too harsh at night, and bare LED strips look unfinished on a wall.
+// How to Use at Home: Route a 12 mm WLED strip behind the 0.80 mm opal plasma window, hang the sconce vertically or horizontally on a #8 wall screw or 3M Command strip, and adjust the rotary plasma-flow regulator valve.
+// What Fits: 12 mm WS2812B WLED strip, #8 wall keyhole screw, 3M Command strip & 2× 8×3 mm magnets.
+// Best Spot at Home: Hallway Wall, Behind Monitor & Home Theater Side Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

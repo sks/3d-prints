@@ -6,6 +6,11 @@
 //   compliant snap-in RJ45 cable jaws, and magnetic rack attachment.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Sciences Blue (#0284c7), and Command Red (#ef4444).
+// Real-Life Hook: Organize and label 6 CAT6A Ethernet or fiber patch cables entering your router/switch with a wall-mounted 'Subspace Transceiver' bulkhead bezel.
+// Problem Solved: Unlabeled Ethernet cables going into a home switch turn network troubleshooting into a guessing game.
+// How to Use at Home: Mount the 6-port bulkhead bezel below your network switch or router using #8 screws or Command strips, snap 6 CAT6A/fiber cords into the numbered retention jaws, and set the rotary channel wheel.
+// What Fits: 6× CAT6A Ethernet / fiber / coax cables, 2× #8 wall keyhole screws, Command strips & 2× 8×3 mm magnets.
+// Best Spot at Home: Home Network Closet, Under Desk & Router Wall
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

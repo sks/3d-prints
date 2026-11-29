@@ -7,6 +7,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Dilithium Violet (#a855f7),
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), Starfleet Grey (#64748b),
 //   and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Twist the armored 'Dilithium Articulation Matrix' dome through 16 compliant click detents to mechanically shutter or open your WLED desk light.
+// Problem Solved: Dimming an ambient desk light via a phone app breaks your focus when your hands just want a physical rotary dial.
+// How to Use at Home: Place a WLED ring or LED puck under the 0.80 mm frosted crystal matrix, snap the upper rotary dome onto the central post, and rotate the dome with your hand—the J-loop click pawls and radial relief scallops click smoothly to adjust light output.
+// What Fits: WLED ring / 12 mm LED strip or 38 mm LED puck & 2× 8×3 mm desk magnets.
+// Best Spot at Home: Desk Corner, Nightstand & Streaming Console
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

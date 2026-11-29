@@ -7,6 +7,11 @@
 // for VR2 / DualSense charging cords, top parking sockets for the PS5 USB-A
 // PlayStation Link / Wireless Audio Dongle (12.6 x 5.0 mm) & USB-C Dongle
 // (9.0 x 3.1 mm), rear keyholes, and a 12-tooth rotary Mic-Mute / EQ jog dial.
+// Real-Life Hook: Hang your PS5 Pulse 3D wireless headset on the wall or desk side—with dedicated parking sockets for the USB-A/USB-C wireless audio dongle so you never lose it.
+// Problem Solved: The tiny USB wireless adapter for the PS5 Pulse 3D headset is notorious for getting lost when you move the headset between your PS5 and PC.
+// How to Use at Home: Mount the wide contoured hanger on a wall screw (or 3M Command strip), drape your Pulse 3D headset over the curved headband arc, clip the charging cord in the front jaw, and plug the wireless USB-A and USB-C dongles into their dedicated top parking bays.
+// What Fits: PS5 Pulse 3D headset, USB-A & USB-C wireless audio dongles, charging cable, #8 screw & Command strip.
+// Best Spot at Home: Wall Beside TV Console & Gaming Monitor Side
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

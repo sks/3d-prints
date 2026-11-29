@@ -4,6 +4,11 @@
 // Desktop herb & succulent planter inspired by a Starfleet Science Division
 // Exobiology Containment Pod. Features a lower water reservoir, a side watering
 // funnel, and a buoyant 3D-printed float gauge that rises with water level!
+// Real-Life Hook: Keep a live desk succulent or kitchen herb thriving with an 'Exobiology Biobed' self-watering planter whose buoyant float gauge shows water level in real time.
+// Problem Solved: You can never tell how much water is left at the bottom of a ceramic pot until the plant wilts or root-rots.
+// How to Use at Home: Plant your herb or succulent in the upper soil basket and pour water into the side fill port. The hollow PLA float inside the vertical sight chimney rises to FULL and gradually drops over the week so you know the exact day to refill.
+// What Fits: Desktop succulent or culinary herb, buoyant PLA water-level float & 8×3 mm base magnet.
+// Best Spot at Home: Office Desk Corner, Sunny Kitchen Sill & Bookshelf
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

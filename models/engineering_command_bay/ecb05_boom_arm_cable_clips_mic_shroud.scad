@@ -14,6 +14,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), Command Red (#ef4444),
 //   and Diffuser White (#f8fafc).
+// Real-Life Hook: Turn your podcast boom arm into a broadcast-ready Starfleet comms array with a touch-to-mute 'ON AIR' glowing mic collar and snap-on XLR cable clips.
+// Problem Solved: XLR and USB-C microphone cables dangle loosely off boom arms, and you can never tell at a glance if your mic is hot or muted during a meeting.
+// How to Use at Home: Slide the octagonal louvered shroud over your 52 mm condenser mic body, tuck a TTP223 capacitive touch pad behind the front Starfleet Delta badge, and snap the 4 double C-clips along your 15 mm boom arm tubes to secure the cable. Tap the Delta badge to mute your mic and light the red 'ON AIR' diffuser ring.
+// What Fits: Ø52 mm podcast microphone, 4× Ø15 mm boom arm tubes, XLR/USB-C cable, TTP223 touch sensor & WLED ring.
+// Best Spot at Home: Podcast / Streaming Boom Arm & Home Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

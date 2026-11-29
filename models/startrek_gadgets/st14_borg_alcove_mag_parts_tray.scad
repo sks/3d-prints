@@ -4,6 +4,11 @@
 // Electronics repair & 3D-printer hardware sorting tray inspired by Seven of
 // Nine's Borg Regeneration Alcove. Features 7 hexagonal sub-basins backed by
 // 7 underside 8x3 mm neodymium magnet pockets so M2/M3 screws snap in place.
+// Real-Life Hook: Keep M2, M2.5, and M3 screws locked in 6 magnetized 'Borg Regeneration Alcove' sorting wells during electronics and 3D-printer builds.
+// Problem Solved: One accidental bump spills an unmagnetized screw tray across the floor, mixing up M2.5×6 and M2.5×8 bolts.
+// How to Use at Home: Press 8×3 mm neodymium magnets into the underside pockets (beneath a solid >= 0.72 mm floor septum). Drop fasteners into the 6 labeled alcove bays as you disassemble a device, and rotate the central regeneration dial to point at the current assembly step.
+// What Fits: M2–M5 screws, nuts, heat-set inserts, springs & up to 4× 8×3 mm underside magnets.
+// Best Spot at Home: Electronics Workbench & 3D Printer Assembly Mat
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

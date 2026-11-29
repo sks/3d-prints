@@ -4,6 +4,11 @@
 // Everyday over-ear headphone hook and cable-plug clip styled after a Starship
 // Warp Nacelle and Bussard Collector dome. Features a compliant desk-edge
 // friction jaw, magnetic steel-frame mount, and snap-in 3.5mm/USB-C cord clip.
+// Real-Life Hook: Hang your over-ear headphones on a contoured 'USS Enterprise Warp Nacelle' wall/desk saddle with a built-in 3.5 mm / USB-C plug clip.
+// Problem Solved: Leaving headphones flat on your desk wastes workspace and exposes them to coffee spills.
+// How to Use at Home: Mount the hanger on your wall or desk side using the rear #8 T-slot keyhole (or 3M Command strip), rest your headphone band across the wide curved nacelle arch, and clip the cord plug in the front jaw.
+// What Fits: Over-ear headphones/gaming headset, charging/audio cable, #8 wall screw & 2× 8×3 mm magnets.
+// Best Spot at Home: Desk Side Panel, Studio Wall & Monitor Arm
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

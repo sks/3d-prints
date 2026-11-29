@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Dilithium Violet (#a855f7),
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), Borg Emerald (#10b981),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: A jewel-like guilloché Fabergé egg chalice for your spring table—twist the crowned top dome to click from one hidden chocolate or jewelry bay to the next.
+// Problem Solved: Plastic disposable Easter eggs crack and end up in landfills every spring.
+// How to Use at Home: Hide foil-wrapped chocolate eggs, jellybeans, or rings inside the three internal compartments of the 12-ribbed violet chalice, and snap the crowned cyan dome onto the central split-fork axle. Rotate the dome through its 12 tactile ratchet detents to reveal one secret compartment at a time.
+// What Fits: Mini chocolate eggs, candies, rings/earrings & 2× 8×3 mm underside magnets.
+// Best Spot at Home: Easter Brunch Table, Spring Mantel & Dresser Jewelry Stand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

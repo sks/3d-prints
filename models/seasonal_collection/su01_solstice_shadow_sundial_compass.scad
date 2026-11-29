@@ -10,6 +10,11 @@
 //   with a solar-noon collimation slit.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Starfleet Grey (#64748b).
+// Real-Life Hook: Tell solar time without batteries—slide the captive 45° latitude gnomon to your city's latitude and watch the sun cast a razor-sharp noon beam.
+// Problem Solved: Digital clocks hide the astronomy of the seasons and the sun's daily arc across the sky.
+// How to Use at Home: Drop a 20 mm pocket compass into the magnetic alignment well to point the plinth True North, click the sliding dovetail gnomon fin to your local latitude (15°–60°), and place it on a sunny patio or windowsill. The teardrop pinhole projects a bright solar dot across the raised hour rays from 6 AM to 6 PM.
+// What Fits: 20 mm pocket compass, 2× 8×3 mm neodymium magnets & #8 wall display screw.
+// Best Spot at Home: Sunny Patio Table, Garden Plinth & STEM Study Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

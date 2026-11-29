@@ -6,6 +6,11 @@
 //   crest, celebrating zero-bug releases and legendary production deployments.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Warp Cyan (#22d3ee), and Command Red (#ef4444).
+// Real-Life Hook: Celebrate shipping a major release or surviving a tough sprint with a Zefram Cochrane 'SHIP IT — WARP 1.0' desk trophy that also holds pens and flash drives.
+// Problem Solved: Software and engineering teams rarely have a tangible, fun physical trophy to pass around on release day—or to hold their daily desk tools.
+// How to Use at Home: Set the swept Phoenix warp-ring monument on your desk, store your favorite pen and release USB drives in the base sockets, and spin the click-detent Warp Field ring whenever a pull request merges cleanly!
+// What Fits: Everyday pen/stylus, USB-A/USB-C drives, SD cards & 2× 8×3 mm base magnets.
+// Best Spot at Home: Engineering Team Desk, Trophy Shelf & Home Office
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

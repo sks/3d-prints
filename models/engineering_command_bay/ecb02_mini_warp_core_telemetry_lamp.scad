@@ -19,6 +19,11 @@
 //   (3.2 mm) for sound-reactive WLED audio pulsing.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
 //   LCARS Gold (#f59e0b), Command Red (#ef4444), and Diffuser White (#f8fafc).
+// Real-Life Hook: A 220 mm Enterprise-D Matter/Antimatter Warp Core tower that pulses on your desk in sync with your code builds, music, or voice.
+// Problem Solved: Standard desk lamps look generic and give you zero visual feedback when a long build fails or a meeting is about to start.
+// How to Use at Home: Slide 10 mm WS2812B LED strips up the 4-sided internal diffuser spine and drop an ESP32-C3 + INMP441 microphone into the vented pedestal. Set it beside your monitor—it pulses calm Warp Cyan during coding, reacts to music, and flashes Command Red when a CI pipeline fails.
+// What Fits: WS2812B LED strip, ESP32-C3 SuperMini, INMP441 MEMS microphone & 5V USB power jack.
+// Best Spot at Home: Desk Corner, Homelab Server Rack & Sci-Fi Bookshelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

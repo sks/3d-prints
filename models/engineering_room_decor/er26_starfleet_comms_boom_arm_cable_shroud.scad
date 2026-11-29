@@ -7,6 +7,11 @@
 //   while locking the mic cable cleanly inside compliant retention jaws.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+// Real-Life Hook: Snap a sleek 'Starfleet Comms' fairing onto your podcast microphone boom arm to lock messy XLR or USB-C mic cables cleanly along the tube.
+// Problem Solved: Loose XLR and USB microphone cords wrapped around a scissor boom arm snag on your keyboard and look messy on camera.
+// How to Use at Home: Press the compliant C-channel shroud onto your microphone boom arm tube and tuck your XLR or USB-C mic cable into the integrated parallel cable channel.
+// What Fits: XLR or USB-C microphone cable + standard podcast boom arm tubes & 2× 8×3 mm magnets.
+// Best Spot at Home: Podcast / Streaming Microphone Boom Arm
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

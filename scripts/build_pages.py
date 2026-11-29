@@ -26,7 +26,38 @@ from scad_utils import (  # noqa: E402
     generate_3mf_guide_markdown,
     normalize_single_color_3mf,
     parse_scad_header,
+    resolve_real_life_story,
 )
+
+
+def _inject_real_life_section_into_guide(guide_md: str, story: dict[str, str]) -> str:
+    """Ensure a model's Markdown print guide includes the real-life home use section."""
+    if not guide_md or not story:
+        return guide_md
+    block = "\n".join(
+        [
+            "## Why You'll Love Printing & Keeping It at Home",
+            "",
+            f"- **✨ Real-Life Hook**: {story['tagline']}",
+            f"- **🎯 Everyday Problem It Solves**: {story['problem_solved']}",
+            f"- **🏠 How to Use It in Real Life**: {story['how_to_use']}",
+            f"- **🧰 Everyday Items & Hardware That Fit**: {story['what_fits']}",
+            f"- **📍 Best Spot at Home**: {story['best_room']}",
+            "",
+        ]
+    )
+    if "## Why You'll Love Printing & Keeping It at Home" in guide_md:
+        start = guide_md.index("## Why You'll Love Printing & Keeping It at Home")
+        marker = "\n---\n\n## 1. Included `.3MF` Files"
+        if marker in guide_md[start:]:
+            end = guide_md.index(marker, start)
+            return guide_md[:start] + block + guide_md[end:]
+        return guide_md
+    marker = "---\n\n## 1. Included `.3MF` Files"
+    if marker in guide_md:
+        idx = guide_md.index(marker)
+        return guide_md[:idx] + block + "\n" + guide_md[idx:]
+    return guide_md + "\n\n" + block
 
 
 def _detect_repo_url(repo_root: Path, explicit_url: str | None) -> str | None:
@@ -565,6 +596,27 @@ def build_site_catalog(
                         em["title"], em["description"] = parse_scad_header(scad_p)
                         em["customizer_params"] = discover_customizer_params(scad_p)
                         em["scad_code"] = scad_p.read_text(encoding="utf-8", errors="replace")
+                    em["real_life_story"] = resolve_real_life_story(
+                        mid,
+                        title=em.get("title", ""),
+                        description=em.get("description", ""),
+                        scad_code=em.get("scad_code", ""),
+                        scad_path=scad_p if scad_p.exists() else None,
+                        mechanisms=em.get("mechanisms"),
+                        utilities=em.get("utilities"),
+                    )
+                    for v in em.get("variants", []):
+                        if v.get("threemf_guide_md"):
+                            v["threemf_guide_md"] = _inject_real_life_section_into_guide(
+                                v["threemf_guide_md"],
+                                em["real_life_story"],
+                            )
+                            if preserved_assets_tmp and v.get("threemf_guide_url"):
+                                rel_guide = Path(v["threemf_guide_url"])
+                                if len(rel_guide.parts) >= 2 and rel_guide.parts[0] == "assets":
+                                    preserved_md = preserved_assets_tmp.joinpath(*rel_guide.parts[1:])
+                                    if preserved_md.parent.exists():
+                                        preserved_md.write_text(v["threemf_guide_md"], encoding="utf-8")
                     cid, clabel = _classify_model_collection(em, repo_root=repo_root)
                     em["collection_id"] = cid
                     em["collection_label"] = clabel
@@ -885,6 +937,15 @@ def build_site_catalog(
             "created_by": git_meta.get("created_by") or "sabith + Copilot",
             "mechanisms": mechanisms,
             "utilities": utilities,
+            "real_life_story": resolve_real_life_story(
+                model_id,
+                title=title,
+                description=description,
+                scad_code=scad_code,
+                scad_path=scad_path,
+                mechanisms=mechanisms,
+                utilities=utilities,
+            ),
             "color_count": max(1, len(model_colors)),
             "dfm_ready": all_dfm_ok,
             "printable_count": len(printable_variants),
@@ -3392,8 +3453,18 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             if zip_abs:
                 dl_parts.append(f"[All .3MF + Guide (.ZIP)]({zip_abs})")
 
+            story = m.get("real_life_story") or resolve_real_life_story(
+                m_id,
+                title=title,
+                description=desc,
+                scad_code=m.get("scad_code", ""),
+                mechanisms=m.get("mechanisms"),
+                utilities=m.get("utilities"),
+            )
+
             llms_lines.append(
-                f"- [{title}]({page_url}) (`{m['source_path']}`): {desc} "
+                f"- [{title}]({page_url}) (`{m['source_path']}`): {story['tagline']} "
+                f"Problem Solved: {story['problem_solved']} | Best Spot: {story['best_room']} "
                 f"| Size: `{sx:.1f} x {sy:.1f} x {sz:.1f} mm`, Volume: `{vol_cm3:.2f} cm³`, Triangles: `{tris:,}`, "
                 f"Filaments: {color_str} | Links: {' · '.join(dl_parts)}"
             )
@@ -3406,6 +3477,11 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
                     f"- **Interactive 3D Viewer**: {viewer_url}",
                     f"- **OpenSCAD Source Path**: `{m['source_path']}`" + (f" ({scad_abs})" if scad_abs else ""),
                     f"- **Description**: {desc}",
+                    f"- **Why Print & Keep at Home (Real-Life Hook)**: {story['tagline']}",
+                    f"- **Everyday Problem Solved**: {story['problem_solved']}",
+                    f"- **How to Use in Real Life**: {story['how_to_use']}",
+                    f"- **Everyday Items & Hardware That Fit**: {story['what_fits']}",
+                    f"- **Best Spot at Home**: {story['best_room']}",
                     f"- **Bambu Lab DFM & Mesh Metrics**: Watertight=`{metrics.get('is_watertight', True)}`, "
                     f"Connected Shells=`{metrics.get('shells', 1)}`, Dimensions=`{sx:.1f} x {sy:.1f} x {sz:.1f} mm`, "
                     f"Min Z=`{(metrics.get('bbox_min', [0, 0, 0])[2] if metrics.get('bbox_min') else 0.0):+.2f} mm`, "
@@ -3586,6 +3662,37 @@ def _write_single_model_seo_page(
     color_str = ", ".join(f"{c['label']} ({c['hex']})" for c in colors) if colors else "Single Filament PLA / PETG"
     _, collection_label = _classify_model_collection(model)
     min_z_val = metrics.get("bbox_min", [0, 0, 0])[2] if metrics.get("bbox_min") else 0.0
+    story = model.get("real_life_story") or resolve_real_life_story(
+        m_id,
+        title=title,
+        description=desc,
+        scad_code=model.get("scad_code", ""),
+        mechanisms=model.get("mechanisms"),
+        utilities=model.get("utilities"),
+    )
+    real_life_showcase_html = (
+        '<section class="card real-life-pitch-card" data-component="real-life-story">'
+        '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem">'
+        '<h2 style="margin:0;font-size:1.05rem;color:#38bdf8">🏠 Why You\'ll Love Printing &amp; Keeping It at Home</h2>'
+        f'<span class="mono-tag" style="background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 {_esc(story["best_room"])}</span>'
+        '</div>'
+        f'<p style="margin:0 0 0.7rem;font-size:0.98rem;font-weight:600;color:var(--text)">✨ {_esc(story["tagline"])}</p>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.75rem">'
+        '<div class="metric-box" style="text-align:left">'
+        '<div class="m-label" style="color:#fbbf24">🎯 Everyday Problem It Solves</div>'
+        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["problem_solved"])}</div>'
+        '</div>'
+        '<div class="metric-box" style="text-align:left">'
+        '<div class="m-label" style="color:#38bdf8">🏠 How to Use It in Real Life</div>'
+        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["how_to_use"])}</div>'
+        '</div>'
+        '<div class="metric-box" style="text-align:left">'
+        '<div class="m-label" style="color:#34d399">🧰 Everyday Items &amp; Hardware That Fit</div>'
+        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["what_fits"])}</div>'
+        '</div>'
+        '</div>'
+        '</section>'
+    )
 
     if primary_var.get("threemf_zip_url"):
         encodings.append(
@@ -3654,6 +3761,18 @@ def _write_single_model_seo_page(
                                 f"Downloads include the parametric OpenSCAD source ({model['source_file']}), watertight binary .STL mesh, "
                                 f"1-color full .3MF plate, and per-color .3MF layers ({color_str}) bundled with a Markdown assembly guide inside "
                                 "a 1-click .ZIP archive."
+                            ),
+                        },
+                    },
+                    {
+                        "@type": "Question",
+                        "name": f"What everyday problem does {title} solve and how do I use it in real life at home?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": (
+                                f"{story['tagline']} Problem solved: {story['problem_solved']} "
+                                f"How to use at home: {story['how_to_use']} "
+                                f"What fits: {story['what_fits']} (Best spot: {story['best_room']})."
                             ),
                         },
                     },
@@ -3920,6 +4039,8 @@ def _write_single_model_seo_page(
           {" ".join(dl_buttons)}
         </div>
       </section>
+
+      {real_life_showcase_html}
 
       {assembly_showcase_html}
 

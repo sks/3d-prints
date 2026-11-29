@@ -7,6 +7,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Sciences Blue (#0284c7), Warp Cyan (#22d3ee), Command Red (#ef4444),
 //   and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Hang a glowing multi-color Master Systems Display (MSD) Starship Cross-Section schematic above your engineering desk.
+// Problem Solved: Flat paper posters curl at the edges and lack 3D architectural relief or integrated WLED backlighting.
+// How to Use at Home: Print the multi-color starship hull cutaway, warp core, and LCARS frame, route a 12 mm WLED strip behind the 0.80 mm translucent warp-conduit window, and mount it on your studio wall with two #8 keyhole screws or Command strips.
+// What Fits: 12 mm WS2812B WLED strip, 2× #8 wall keyhole screws, 2× 3M Command strips & 2× 8×3 mm magnets.
+// Best Spot at Home: Above Engineering Desk, Home Theater & Streamer Backdrop
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

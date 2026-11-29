@@ -6,6 +6,11 @@
 // open-top heist duffel valet tray for keys, AirPods, rings, and coins with an
 // ISO credit/ID card bay and a captive 45-deg dovetail "Zipper-Pull" ASMR
 // slider that clicks across 7 serrated zipper-tooth detents.
+// Real-Life Hook: Empty your pockets after work into a sculpted Heist Duffel Bag EDC valet tray—complete with an ISO credit-card slot, coin bank, and clicky zipper-pull slider.
+// Problem Solved: Keys, wallets, AirPods, and loose change scratch your dresser top when dumped in a messy pile.
+// How to Use at Home: Toss your house keys, watch, and coins into the deep open duffel basin, stand your ridge wallet or transit cards in the calibrated 55.2 × 86.8 mm card bay, and slide the captive 45° dovetail zipper pull back and forth along the top track.
+// What Fits: House keys, wallet/credit cards, AirPods, coins & 2× 8×3 mm underside magnets.
+// Best Spot at Home: Entryway Drop Table, Dresser Top & Nightstand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

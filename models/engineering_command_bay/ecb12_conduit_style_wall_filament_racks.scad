@@ -14,6 +14,11 @@
 //   Bambu RFID / NTAG215 NFC spool tag reader boss. Oriented flat on Z = 0.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Store dozens of 1 kg filament spools overhead on standard 1" (25 mm) EMT conduit pipes—with built-in RFID/NFC spool-tag readers and low-spool sensor pockets.
+// Problem Solved: Boxes of 3D printer filament take over closet floors and desk corners, making it impossible to see which colors you have in stock.
+// How to Use at Home: Screw two or more triangular Warren-truss gusset brackets into your wall studs and drop two standard 1" (25–26 mm OD) steel conduit pipes into the semicircular saddles. Your 1 kg spools roll smoothly overhead, and the front retention lip prevents them from ever jumping off the rail.
+// What Fits: Standard 1" (25–26.4 mm OD) conduit rods, 1 kg filament spools, 3× #10 wall stud screws & NTAG215 RFID tags.
+// Best Spot at Home: 3D Printing Workshop Wall & Closet Storage Rack
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

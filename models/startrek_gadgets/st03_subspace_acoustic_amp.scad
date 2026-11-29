@@ -4,6 +4,11 @@
 // Everyday passive acoustic smartphone amplifier inspired by a Starship Main
 // Deflector Dish. Channels bottom-firing phone audio through a 45-deg vaulted
 // exponential acoustic waveguide to boost volume by +8 dB without batteries.
+// Real-Life Hook: Drop your smartphone into the 'Subspace Waveguide Horn' for an instant +8 dB battery-free volume boost for podcasts, music, and morning alarms.
+// Problem Solved: Built-in smartphone speakers sound thin and muffled across a room when you don't want to pair a Bluetooth speaker.
+// How to Use at Home: Place your cased iPhone or Android phone (up to 86 × 13.5 mm) into the top cradle. The full-width 70 mm collector trough captures sound from either bottom-left or bottom-right speaker grilles and projects it through the exponential front horn.
+// What Fits: Any cased smartphone (up to 86 × 13.5 mm) + bottom USB-C charging pass-through & 2× 8×3 mm magnets.
+// Best Spot at Home: Kitchen Counter, Patio Table, Bathroom & Nightstand
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

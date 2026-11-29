@@ -7,6 +7,11 @@
 //   self-supporting roof, and rear USB-C cable port.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Sciences Blue (#0284c7), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Build a rock-solid 6-key Cherry MX mechanical macro pad for Git commits, CAD shortcuts, OBS scenes, or mute toggles.
+// Problem Solved: Remembering 4-finger keyboard shortcuts slows down CAD modeling and video calls, and hollow 3D-printed switch plates flex when pressed.
+// How to Use at Home: Snap 6 Cherry MX mechanical switches + keycaps into the 19.05 mm pitch matrix (each socket is backed by 360° solid vertical post walls down to Z=0 with 45°-vaulted wire tunnels to the side ESP32/RP2040 MCU bay).
+// What Fits: 6× Cherry MX switches + keycaps, ESP32-C3 SuperMini / RP2040 Zero, USB-C cord & 2× 8×3 mm magnets.
+// Best Spot at Home: Left of Keyboard on Coding, CAD & Streaming Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

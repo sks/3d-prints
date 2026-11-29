@@ -6,6 +6,11 @@
 //   Environmental & Gravity Control terminal with magnetic screw-cover accents.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), and Sciences Blue (#0284c7).
+// Real-Life Hook: Frame any standard US Decora rocker light switch in an authentic Starfleet LCARS Environmental Subsystems control bezel—with zero rewiring.
+// Problem Solved: Standard white plastic builder-grade light switch plates clash with a dark-mode office, theater, or game room.
+// How to Use at Home: Align the 33.4 × 66.7 mm center aperture over your existing Decora rocker switch (mounts via standard 96.8 mm wall-plate screws or renter-friendly 3M Command strips / magnets) and slide the side subsystem marker.
+// What Fits: Fits standard US Decora / Rocker wall switch plates (33.4 × 66.7 mm opening) + Command strips / magnets.
+// Best Spot at Home: Home Office, Home Theater & Game Room Light Switch
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

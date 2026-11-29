@@ -6,6 +6,11 @@
 // that appears from Xenos 5 when Joe Maya is in danger. Features a 16-tooth
 // 8-blade ninja throwing-shuriken gyro rotor, a compliant S-spring "Cybertron
 // Merge" summon button, and 6 magnetized 1/4" (6.60 mm AF) hex bit sockets.
+// Real-Life Hook: Spin the 8-blade Ninja Senshi Tobikage ('Cybertron') shuriken on its 16-tooth ratchet hub while keeping 6 precision 1/4" screwdriver bits magnetized below.
+// Problem Solved: Small electronics repair bits get lost on the mat, and anime mecha fans rarely get functional workbench tools.
+// How to Use at Home: Dock six 1/4" hex screwdriver bits around the Ninja Scroll pedestal (magnetized by the underside 8×3 mm neodymium magnets) and flick the 8-pointed crimson-and-gold Cybertron shuriken rotor for high-speed ratchet clicks.
+// What Fits: 6× 1/4" (6.35 mm) hex screwdriver bits & 2× 8×3 mm neodymium magnets.
+// Best Spot at Home: Electronics Repair Bench & Anime Collector Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

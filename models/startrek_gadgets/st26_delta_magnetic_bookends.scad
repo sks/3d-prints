@@ -4,6 +4,11 @@
 // Heavy-duty shelf bookend for books, vinyl records, and game cases styled
 // around a sculpted 3D Starfleet Delta monolith. Uses book-weight cantilever
 // physics plus embedded 8x3 mm magnets so two bookends lock together!
+// Real-Life Hook: Hold up heavy sci-fi hardcovers, vinyl LPs, or PS5 game cases with an isogrid-braced 'Starfleet Command Delta' bookend.
+// Problem Solved: Ordinary decorative bookends tip over or slide across slick wooden shelves when supporting heavy technical books.
+// How to Use at Home: Slide the deep base tongue under the bottom two books in your stack so their own weight locks the Delta upright, and spin the embedded rotary fleet-sector dial on the outward face.
+// What Fits: Hardcover books, RPG manuals, vinyl records, console game cases & 2× 8×3 mm steel-shelf magnets.
+// Best Spot at Home: Bookshelf, Vinyl Credenza & Office Hutch
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

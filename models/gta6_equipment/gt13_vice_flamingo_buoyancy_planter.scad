@@ -6,6 +6,11 @@
 // internal 45-deg vaulted water reservoir, a 20.0 mm vertical buoyancy sight
 // tube, and a side-by-side 3D-printed Archimedes displacement float cup with
 // a Vice Flamingo crest mast that physically rises when watered.
+// Real-Life Hook: Bring Vice City neon flair to your windowsill—the Pink Flamingo float physically rises out of the water tube when the reservoir is full and dips when your plant is thirsty.
+// Problem Solved: Overwatering or forgetting to water desk plants kills them within weeks.
+// How to Use at Home: Pot your favorite succulent or desk herb in the self-watering basin and fill the side reservoir funnel. The hollow PLA flamingo float bobs up to show the water level at a glance, while a rear slot accepts a capacitive soil-moisture sensor.
+// What Fits: Desk herb/succulent, buoyant PLA float, optional capacitive soil sensor & 8×3 mm magnet.
+// Best Spot at Home: Sunny Office Windowsill, Kitchen Counter & Balcony
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

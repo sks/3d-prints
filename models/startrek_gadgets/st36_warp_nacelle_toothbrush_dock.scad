@@ -4,6 +4,11 @@
 // Bathroom countertop organizer for 2 electric/manual toothbrushes and a
 // razor modeled after twin upright Starship Warp Nacelles. Features chimney
 // convection drying louvers and a central Starfleet delta drip tray.
+// Real-Life Hook: Stand two manual or electric toothbrushes and a razor upright in ventilated, self-draining 'Twin Warp Nacelle' silos on your bathroom counter.
+// Problem Solved: Enclosed toothbrush cups collect stagnant water at the bottom that grows pink biofilm around brush handles.
+// How to Use at Home: Drop your toothbrushes and razor into the twin open-bottom ventilated Nacelle towers—air circulates 360° through the side Bussard grilles while water drains into the removable/rinseable base tray.
+// What Fits: 2× toothbrushes (manual or electric heads), 1× razor or toothpaste tube & 2× 8×3 mm magnets.
+// Best Spot at Home: Bathroom Vanity Countertop
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

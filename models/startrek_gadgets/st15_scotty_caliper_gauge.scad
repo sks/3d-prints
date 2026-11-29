@@ -4,6 +4,11 @@
 // Everyday 3D-printing & maker pocket multi-gauge inspired by Chief Engineer
 // Montgomery Scott's LCARS diagnostic tool. Measures M2/M2.5/M3/M4/M5/M6
 // bolts, 2-8 mm fillets, and 0-70 mm lengths with a clicky detent jaw slider.
+// Real-Life Hook: Measure 0–70 mm part dimensions, test M2–M8 bolt sizes, check 0.4–1.0 mm nozzle badges, and verify fillet radii with Chief Engineer Scotty's pocket gauge.
+// Problem Solved: You shouldn't have to pull out a $150 steel caliper just to check if a spare screw is M3 or M4 or measure a quick print thickness.
+// How to Use at Home: Slide the captive 45° dovetail Vernier jaw along the graduated 0–70 mm beam, drop mystery bolts through the M2/M2.5/M3/M4/M5/M6 sizing holes, and match part corners against the built-in fillet templates.
+// What Fits: 0–70 mm parts, M2–M8 screws, 3D printer nozzles & 8×3 mm magnetic tool-board mount.
+// Best Spot at Home: CAD Designer Desk & 3D Printer Tool Apron
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

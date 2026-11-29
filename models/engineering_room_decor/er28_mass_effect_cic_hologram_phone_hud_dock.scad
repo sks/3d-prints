@@ -7,6 +7,11 @@
 //   light pipes, front acoustic wave-guide grille, and USB-C charging pass-through.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Alliance N7 Crimson (#dc2626),
 //   Tron Legacy Cyan (#06b6d4), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Turn your smartphone into an always-on portrait telemetry HUD on your desk—with a 19 × 22 mm bottom clearance bay for your USB-C charging plug.
+// Problem Solved: Standard phone stands block the bottom USB-C port when the phone is docked vertically in portrait orientation.
+// How to Use at Home: Rest your cased smartphone on the elevated left and right Normandy CIC / Starfleet support bolsters. Your USB-C charging cable plugs straight into the bottom of the phone without bending, framed by glowing amber HUD wings.
+// What Fits: Any cased smartphone in portrait or landscape + plugged-in USB-C charging cord & 2× 8×3 mm magnets.
+// Best Spot at Home: Desktop Telemetry Corner & Bedside Charging Stand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

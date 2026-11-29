@@ -10,6 +10,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
 //   Warp Cyan (#22d3ee), LCARS Gold (#f59e0b), Operations Amber (#f97316),
 //   and Starfleet Grey (#64748b).
+// Real-Life Hook: Tame your camera SD cards, USB drives, and charging cable under a breezy helical wind turbine that spins with a satisfying ratchet click.
+// Problem Solved: Tiny MicroSD cards, full-size camera SD cards, and USB-C adapters vanish into desk clutter the moment you unpack from a trip.
+// How to Use at Home: Park 3 SD cards, 3 MicroSD cards, 2 USB-A flash drives, and 2 USB-C dongles in the precision-calibrated coastal slots, and snap your daily charging cord into the front pinch jaw. Give the 6-blade helical Savonius turbine a spin during video renders for instant tactile ASMR relief—or let a desk fan spin it.
+// What Fits: 3× SD cards, 3× MicroSD cards, 2× USB-A drives, 2× USB-C dongles & 4.4 mm USB-C cable.
+// Best Spot at Home: Photographer / Creator Desk & Travel Unpacking Station
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

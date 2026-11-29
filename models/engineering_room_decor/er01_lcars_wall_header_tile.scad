@@ -6,6 +6,11 @@
 //   LED strip cove channel, and dual 3M Command-strip / keyhole wall mounts.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), Sciences Blue (#0284c7), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Frame your home-office wall or monitor nook with an authentic LCARS Main Engineering modular header tile backlit by WLED glow.
+// Problem Solved: Bare drywall above a desk or doorway looks plain on video calls, and loose LED strips create harsh glare.
+// How to Use at Home: Thread a 12 mm addressable WS2812B WLED strip through the rear 45°-vaulted channel behind the 0.80 mm frosted LCARS pill windows, link multiple tiles magnetically via the side 8×3 mm magnet pockets, and hang via a #8 keyhole screw or 3M Command strip.
+// What Fits: 12 mm WS2812B WLED strip, #8 wall keyhole screw, 3M Command strips & 8×3 mm edge magnets.
+// Best Spot at Home: Home Office Feature Wall, Above Monitor & Doorway Header
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

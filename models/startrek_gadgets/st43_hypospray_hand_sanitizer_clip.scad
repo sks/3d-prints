@@ -4,6 +4,11 @@
 // Everyday backpack & belt carabiner holster for standard 16 mm lip-balm tubes
 // or pocket hand-sanitizer spray vials—modeled after a Starfleet Medical
 // Hypospray! Features compliant C-spring grip ribs and a bottom push-up port.
+// Real-Life Hook: Clip a standard 16 mm lip-balm tube (ChapStick/Burt's Bees) or travel sanitizer spray to your backpack strap inside a '24th-Century Medical Hypospray' holster.
+// Problem Solved: Lip balm tubes melt in pockets or sink to the bottom of a purse right when your lips are chapped.
+// How to Use at Home: Slide any standard 16 mm lip-balm tube or pocket atomizer into the compliant C-clip barrel, hook a carabiner through the top ring, and click the bottom rotary dosage collar to push the balm up.
+// What Fits: Standard 16 mm lip-balm tube (ChapStick / Burt's Bees) or mini spray vial + keyring/carabiner.
+// Best Spot at Home: Backpack Shoulder Strap, Keychain & Winter Coat Zipper
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

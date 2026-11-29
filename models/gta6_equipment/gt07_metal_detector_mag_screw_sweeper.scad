@@ -7,6 +7,11 @@
 // so you can sweep your workbench or floor to pick up dropped M2/M3 screws and
 // hex bits, plus 6 top sorting basins and an 18-tooth rotary Red->Green
 // signal-lock shutter bezel.
+// Real-Life Hook: Sweep dropped M2/M3 screws and steel pins off your floor or workbench in seconds—then rotate the signal dial from RED to GREEN.
+// Problem Solved: Tiny M2.5 and M3 screws dropped during a build vanish into carpet fibers or roll under the workbench.
+// How to Use at Home: Press up to seven 8×3 mm neodymium magnets into the underside of the search-coil disc. Wave the coil over your workbench or floor to snap up stray screws, dump them into the top sorting bowl (protected by a solid >= 0.72 mm floor septum), and click the rotary signal bezel.
+// What Fits: M2/M3/M4 screws, nuts, washers & up to 7× 8×3 mm neodymium magnets.
+// Best Spot at Home: 3D Printing Workbench, Electronics Desk & Garage
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

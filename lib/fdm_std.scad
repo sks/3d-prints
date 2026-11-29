@@ -55,10 +55,12 @@ CLR_COPPER         = "#d97706";
 CLR_DIFFUSER_WHITE = "#f8fafc";
 FDM_DIFFUSER_H     = 0.80; // 4 solid 0.20 mm layers of translucent PLA light diffuser
 
-// --- Multi-Color 3MF Layer Export Router ---
+// --- Multi-Color 3MF Layer Export & Virtual Sprue-Snip Routers ---
 // Set render_color = "all" for full multi-color preview, or override via CLI
 // (-D 'render_color="#f59e0b"') to isolate one filament color per .3MF file.
+// Set disable_sprues = true via CLI (-D 'disable_sprues=true') for virtual sprue-snip audits.
 render_color = "all";
+disable_sprues = false;
 
 module st_color(c) {
     if (render_color == "all" || render_color == c) {

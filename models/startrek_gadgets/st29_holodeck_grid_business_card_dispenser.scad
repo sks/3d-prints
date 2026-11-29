@@ -4,6 +4,11 @@
 // Everyday desktop business-card, credit-card, or trading-card stand styled
 // after the Enterprise-D Holodeck Grid & Arch. Uses a 10-deg gravity ramp and
 // front thumb-flick notch for smooth one-card-at-a-time dispensing.
+// Real-Life Hook: Present and dispense your business cards, playing cards, or daily transit cards from an 8°-tilted 'Holodeck Grid' gravity dock.
+// Problem Solved: Business cards laid flat on a desk stick together and force visitors to fumble with their fingernails to pick one up.
+// How to Use at Home: Drop a stack of up to 50 business cards (or a standard playing/TCG card deck) into the 94 mm backward-tilted Holodeck grid bay—the front thumb scoop lets you slide out one card smoothly every time.
+// What Fits: 50× business cards, standard playing card deck, or ISO RFID cards (94 mm bay) & 2× 8×3 mm magnets.
+// Best Spot at Home: Office Desk, Conference Table & Game Night Table
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

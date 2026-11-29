@@ -193,6 +193,27 @@ MODEL_CORE_MODES: dict[str, str] = {
     "ecb10_gridfinity_starship_drawer_organizers": "honeycomb",
     "ecb11_slim_side_mount_purge_chute_caddy": "ortho_rib",
     "ecb12_conduit_style_wall_filament_racks": "isogrid",
+    # Four Seasons, World Celebrations & Celestial Engineering Collection (sp01..wi03, ce01..ce08)
+    "sp01_vernal_blooming_iris_planter": "honeycomb",
+    "sp02_rain_gauge_weather_dial": "radial_web",
+    "sp03_fibonacci_seed_propagation_station": "ortho_rib",
+    "su01_solstice_shadow_sundial_compass": "radial_web",
+    "su02_golden_hour_acoustic_phone_amp": "diamond_truss",
+    "su03_heliotropic_wind_vortex_caddy": "radial_web",
+    "au01_equinox_perpetual_ring_calendar": "radial_web",
+    "au02_acorn_cryptex_harvest_pod": "honeycomb",
+    "au03_samara_leaf_thermal_mug_coaster": "isogrid",
+    "wi01_snowflake_planetary_gear_coaster": "radial_web",
+    "wi02_solstice_wled_hearth_lantern": "diamond_truss",
+    "wi03_alpine_frost_battery_desk_silo": "ortho_rib",
+    "ce01_diwali_lotus_diya_rangoli_wled_turret": "radial_web",
+    "ce02_halloween_jack_o_lantern_iris_crypt_orb": "radial_web",
+    "ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy": "honeycomb",
+    "ce04_hanukkah_menorah_8night_slider_dreidel_dock": "ortho_rib",
+    "ce05_christmas_advent_star_carousel_ornament_tree": "radial_web",
+    "ce06_eid_hilal_crescent_fanous_moon_phase_lamp": "isogrid",
+    "ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock": "radial_web",
+    "ce08_easter_vernal_faberge_twist_egg_planter_vault": "diamond_truss",
     # Standalone Hero Generators
     "ambigram": "isogrid",
     "golden_snitch": "radial_web",
@@ -1014,8 +1035,8 @@ def determine_primary_color_expr(scad_path: Path, text: str) -> tuple[str, str]:
     """Return (scad_color_expr, hex_color) for the primary structural base of a model."""
     from scad_utils import KNOWN_SCAD_COLORS
 
-    # Match the first st_color(TOKEN) call used in geometry so array literals like zone_colors=[...] don't mislead
-    for m_tok in re.finditer(r"\bst_color\s*\(\s*([^)]+?)\s*\)", text):
+    # Match the first st_color(TOKEN) / fdm_color(TOKEN) call used in geometry so array literals like zone_colors=[...] don't mislead
+    for m_tok in re.finditer(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)", text):
         tok = m_tok.group(1).strip()
         raw_tok = tok.strip('"')
         key = raw_tok.lower() if raw_tok.startswith("#") else raw_tok
@@ -1114,7 +1135,7 @@ def apply_lightweighting_to_model(
         dfm_ok, dfm_issues, _ = evaluate_dfm(res_lw.metrics, bed_xyz=(256.0, 256.0, 256.0))
         kh_ok = True
         kh_msg = ""
-        if "er_keyhole_thru(" in updated and lw_stl.exists():
+        if ("er_keyhole_thru(" in updated or "mnt_keyhole_thru(" in updated) and lw_stl.exists():
             kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
 
         # If first candidate had any DFM or keyhole issue, retry with extra-conservative margins
@@ -1154,7 +1175,7 @@ def apply_lightweighting_to_model(
                     bed_xyz=(256.0, 256.0, 256.0),
                 )
                 dfm_ok, dfm_issues, _ = evaluate_dfm(res_lw.metrics, bed_xyz=(256.0, 256.0, 256.0))
-                if "er_keyhole_thru(" in updated and lw_stl.exists():
+                if ("er_keyhole_thru(" in updated or "mnt_keyhole_thru(" in updated) and lw_stl.exists():
                     kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
     finally:
         test_scad.unlink(missing_ok=True)
@@ -1235,7 +1256,7 @@ def verify_model_lightweighting(
     issues.extend(res_lw.warnings)
     issues.extend(dfm_issues)
 
-    if "er_keyhole_thru(" in text and lw_stl.exists():
+    if ("er_keyhole_thru(" in text or "mnt_keyhole_thru(" in text) and lw_stl.exists():
         kh_ok, _, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(lw_stl))
         if not kh_ok:
             issues.append(kh_msg)

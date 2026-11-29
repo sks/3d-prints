@@ -4,6 +4,11 @@
 // Pocketable earbud, IEM, and USB-C adapter vault inspired by Lt. Uhura's
 // radial turbine communications earpiece. Features a clicky compliant cord
 // spool core and a twist-lock turbine lid linked by a breakaway Z=0 sprue.
+// Real-Life Hook: Protect wired IEMs, wireless earbuds, ear tips, and USB-C DAC dongles inside a twist-locking 'Lt. Uhura Subspace Earpiece' pocket vault.
+// Problem Solved: Expensive in-ear monitors and tiny USB-C audio adapters get crushed or tangled when tossed loose into a backpack.
+// How to Use at Home: Coil your IEMs or drop your earbuds and USB-C adapter into the smooth lower chamber, snap the sculpted Subspace rotor lid onto the central ratchet post, and twist through 12 click detents to lock it for travel.
+// What Fits: In-ear monitors (IEMs), wireless earbuds, USB-C audio dongle, spare ear tips & 8×3 mm magnet.
+// Best Spot at Home: Backpack Tech Pocket, Commuter Bag & Audio Desk
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

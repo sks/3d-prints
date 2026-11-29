@@ -6,6 +6,11 @@
 //   armor fins, central vertical WLED strip shaft, and rear USB cord exit.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Borg Emerald (#10b981),
 //   Starfleet Grey (#64748b), and Starfleet Silver (#e2e8f0).
+// Real-Life Hook: Flank your gaming monitor or router shelf with a hexagonal 'Borg Transwarp Conduit' WLED desktop monolith.
+// Problem Solved: Desktop ambient light bars often look like generic black plastic tubes with no character even when turned off.
+// How to Use at Home: Insert a vertical WS2812B LED strip into the central hexagonal core behind the 0.80 mm translucent conduit grilles, set the weighted magnetic base beside your monitor, and rotate the top transwarp aperture ring.
+// What Fits: 12 mm WS2812B WLED strip & 2× 8×3 mm desktop base magnets.
+// Best Spot at Home: Left & Right of Gaming Monitor, PC Case Top & Shelf
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

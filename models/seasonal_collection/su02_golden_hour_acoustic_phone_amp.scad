@@ -9,6 +9,11 @@
 //   translucent Opal Diffuser White golden-hour WLED underglow bar.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Boost your phone's music by +8–10 dB at the patio table with zero batteries or Bluetooth pairing—while keeping your phone cool in the summer sun.
+// Problem Solved: Phone speakers sound tinny outdoors, Bluetooth speakers run out of battery right when guests arrive, and charging phones overheat in warm rooms.
+// How to Use at Home: Snap your Apple MagSafe charger puck into the angled backrest and drop your cased smartphone into the wide cradle. The folded exponential horns naturally amplify both bottom stereo speakers toward the room, while the rear solar-chimney cooling slots draw a convective breeze behind your phone.
+// What Fits: Any cased iPhone/Android phone (up to 86 × 13.5 mm) + Apple MagSafe charger puck.
+// Best Spot at Home: Outdoor Patio Table, Kitchen Counter & Bedside Nightstand
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

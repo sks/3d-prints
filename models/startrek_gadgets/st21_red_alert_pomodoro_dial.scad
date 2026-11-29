@@ -4,6 +4,11 @@
 // Everyday desktop Pomodoro focus timer dial and status indicator inspired by
 // the Starship Bridge Red Alert beacon. Features a 12-stop clicky compliant
 // rotary bezel (5-minute increments) and magnetic fridge/whiteboard mounting.
+// Real-Life Hook: Run distraction-free 25-minute Pomodoro focus sprints by physically clicking the 'Red Alert Tactical Dial' from 25 down to 0—plus a cable clip.
+// Problem Solved: Using a smartphone timer for Pomodoro work almost always tempts you to check messages while the screen is unlocked.
+// How to Use at Home: At the start of a deep-work block, rotate the 16-detent Red Alert bezel to 25 MIN (Condition Red). Click it down one notch every few minutes—or flip it to Condition Green during your 5-minute break so coworkers know you're free.
+// What Fits: Rotary 16-stop Pomodoro focus dial, 2× desktop cable clips & 2× 8×3 mm base magnets.
+// Best Spot at Home: Center of Work Desk Below Monitor
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

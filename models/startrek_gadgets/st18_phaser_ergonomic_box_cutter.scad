@@ -4,6 +4,11 @@
 // Everyday package opener, tape slitter, and non-marring 3D-print build-plate
 // scraper styled after the classic Type-I Cricket Phaser. Features a clicky
 // 3-stop power-setting thumb slider and an underside 8x3 mm magnet pocket.
+// Real-Life Hook: Lift cooled 3D prints cleanly off your Bambu PEI build plate and slice shipping-box tape with a non-marring 'Type-I Phaser' scraper.
+// Problem Solved: Metal razor blades gouge textured PEI sheets, and ordinary flat print scrapers hurt your palm when popping off wide models.
+// How to Use at Home: Hold the contoured Type-I Phaser grip, click the top thumb power-setting dial from STUN to DISRUPT, and slide the 35° chamfered polymer blade under print brims or across cardboard box tape—then slap it onto your printer frame via its dual 8×3 mm magnets.
+// What Fits: 22.5 mm finger grip, rotary power dial & 2× 8×3 mm printer-frame magnets.
+// Best Spot at Home: Bambu Lab 3D Printer Side Panel & Mail Opening Counter
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

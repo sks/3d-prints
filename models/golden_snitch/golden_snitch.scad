@@ -1,6 +1,11 @@
 // ============================================================================
 // GOLDEN SNITCH KEEPSAKE BOX WITH SECRET CHAMBER, RING ALCOVE & HINGED DOOR
 // Standalone Wizarding Orb on Ornate Pedestal — Bambu Lab Print-Ready Edition
+// Real-Life Hook: A metallic Silk-Gold keepsake orb with a secret filament-hinged chamber and ring alcove—printed with zero exterior support scars.
+// Problem Solved: Engagement rings, spare keys, and tiny keepsakes get lost in cluttered dresser drawers, and spherical 3D prints usually suffer from ugly support marks on the bottom.
+// How to Use at Home: Print the ornate orb and filigree wings in Silk Gold and Silver PLA, thread a short piece of raw 1.75 mm filament through the hinge knuckles to lock the secret door, and snap the wings into the equatorial sockets. Keep it on your nightstand or bookshelf as a display piece that secretly guards a ring, USB drive, or spare key.
+// What Fits: Wedding/engagement ring, SD cards, spare house key, or folded secret note.
+// Best Spot at Home: Nightstand, Bookshelf & Proposal Gift Box
 // ============================================================================
 
 include <../../lib/fdm_std.scad>

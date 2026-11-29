@@ -6,6 +6,11 @@
 // clicky compliant ratchet ring, 6 vertical through-bore tool silos, and a
 // stationary helical cam-lift ramp that automatically pops up 1 pen by +15 mm
 // at the front Starfleet Delta presentation spot (-Y) when rotated!
+// Real-Life Hook: Twist the outer LCARS ring and watch your 4 everyday pens and hobby knives physically elevate out of the 'Universal Translator Turret'!
+// Problem Solved: Digging through a cluttered pen cup for the right fine-liner or X-Acto knife breaks your creative flow.
+// How to Use at Home: Snip the 3 first-layer breakaway tabs, snap the 4-silo rotor turret onto the stationary helical cam base, and drop 4 pens or styluses into the 12.6 mm bores. Rotating the turret rides the 45° internal helical cam ramp to pop the pens upward.
+// What Fits: 4× pens, markers, Apple Pencil, or precision drivers (12.6 mm bores) & 2× 8×3 mm base magnets.
+// Best Spot at Home: Primary Work Desk & Creative Drafting Table
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

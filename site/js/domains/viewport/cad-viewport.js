@@ -16,6 +16,11 @@ import {
   resolveMaterialKey,
   resolveMaterialPreset,
 } from "./viewport-domain.js";
+import {
+  canAnimateModelAssembly,
+  evaluateAssemblyTimeline,
+  splitMeshIntoAssemblyParts,
+} from "./assembly-animator.js";
 
 export function createBambuBuildPlate(bedX = 256, bedY = 256) {
   const group = new THREE.Group();
@@ -75,6 +80,9 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
   let bboxHelper = null;
   let clipPlane = null;
   let cameraTween = null;
+  let assemblyRigState = null;
+
+  const MOVING_PART_ACCENT_COLORS = [0xf59e0b, 0x22d3ee, 0xf97316, 0xa855f7, 0x10b981];
 
   const frameTickers = new Map();
 
@@ -243,6 +251,8 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     if (typeof onBeforeClearScene === "function") {
       onBeforeClearScene();
     }
+    stopAssemblyAnimation();
+    assemblyRigState = null;
     if (currentMesh && meshGroup) {
       meshGroup.remove(currentMesh);
       currentMesh.geometry?.dispose();
@@ -266,8 +276,153 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     }
   }
 
-  function applyGeometryToScene(geometry, labelMeta = null) {
+  function buildAccentMaterial(colorHex, { roughness = 0.32, metalness = 0.45 } = {}) {
+    const pct = Number(dom.sectionSlider?.value ?? 100);
+    return new THREE.MeshStandardMaterial({
+      color: colorHex,
+      metalness,
+      roughness,
+      wireframe: Boolean(dom.toggleWireframe?.checked),
+      side: pct < 100 ? THREE.DoubleSide : THREE.FrontSide,
+      clippingPlanes: getClipPlanesForCurrentSlider(),
+      clipShadows: true,
+    });
+  }
+
+  function buildBufferGeoFromScadPositions(scadPosArray, translateThree = null) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(scadPosArray), 3));
+    geo.rotateX(-Math.PI / 2);
+    if (translateThree) {
+      geo.translate(translateThree[0], translateThree[1], translateThree[2]);
+    }
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    return geo;
+  }
+
+  function syncAssemblyBarUi() {
+    if (!dom.assemblyAnimBar) return;
+    if (!assemblyRigState || !assemblyRigState.canAnimate) {
+      dom.assemblyAnimBar.classList.add("hidden");
+      return;
+    }
+    dom.assemblyAnimBar.classList.remove("hidden");
+    const { partCount, progressPct, playing, stageLabel } = assemblyRigState;
+    if (dom.asmPartCountTag) {
+      dom.asmPartCountTag.textContent = `✂ Sprue → 🔧 ${partCount}-Part Snap-Fit`;
+    }
+    if (dom.asmPlayBtn) {
+      dom.asmPlayBtn.textContent = playing ? "⏸ Pause Assembly" : "🎬 Animate Final Assembly";
+    }
+    if (dom.asmProgressSlider) {
+      dom.asmProgressSlider.value = String(Math.round(progressPct));
+    }
+    if (dom.asmProgressVal) {
+      dom.asmProgressVal.textContent = `${Math.round(progressPct)}%`;
+    }
+    if (dom.asmStageBadge) {
+      dom.asmStageBadge.textContent = stageLabel || "1. Print Plate (Z=0)";
+    }
+  }
+
+  function applyAssemblyPose(progressPct, clockSec = 0) {
+    if (!assemblyRigState || !assemblyRigState.canAnimate) return;
+    assemblyRigState.progressPct = progressPct;
+    const evalState = evaluateAssemblyTimeline(assemblyRigState.movingParts, progressPct, clockSec);
+    assemblyRigState.stageLabel = evalState.stageLabel;
+
+    if (assemblyRigState.sprueMesh) {
+      assemblyRigState.sprueMesh.visible = evalState.sprueVisible;
+    }
+
+    const { scadCenterX, scadCenterY, liftY } = assemblyRigState;
+    for (let i = 0; i < evalState.poses.length; i++) {
+      const pose = evalState.poses[i];
+      const mesh = assemblyRigState.movingMeshes[i];
+      if (!mesh) continue;
+      const [sx, sy, sz] = pose.scadPos;
+      mesh.position.set(sx - scadCenterX, sz + liftY, -(sy - scadCenterY));
+      mesh.rotation.set(
+        THREE.MathUtils.degToRad(pose.tiltXDeg || 0),
+        THREE.MathUtils.degToRad(pose.rotZDeg || 0),
+        0
+      );
+    }
+    syncAssemblyBarUi();
+  }
+
+  function stopAssemblyAnimation() {
+    unregisterFrameTicker("assembly-animator");
+    if (assemblyRigState) {
+      assemblyRigState.playing = false;
+      syncAssemblyBarUi();
+    }
+  }
+
+  function startAssemblyAnimation({ fromProgress = null } = {}) {
+    if (!assemblyRigState || !assemblyRigState.canAnimate) return;
+    if (fromProgress !== null) {
+      assemblyRigState.progressPct = fromProgress;
+    } else if (assemblyRigState.progressPct >= 99) {
+      assemblyRigState.progressPct = 0;
+    }
+    assemblyRigState.playing = true;
+    assemblyRigState.lastTickMs = performance.now();
+    syncAssemblyBarUi();
+
+    registerFrameTicker("assembly-animator", (nowMs) => {
+      if (!assemblyRigState || !assemblyRigState.playing) return;
+      const dtSec = Math.min(0.1, Math.max(0.001, (nowMs - (assemblyRigState.lastTickMs || nowMs)) / 1000));
+      assemblyRigState.lastTickMs = nowMs;
+      assemblyRigState.clockSec = (assemblyRigState.clockSec || 0) + dtSec;
+
+      // Advance progress from 0 -> 100 over ~4.5 seconds, then hold at 100% for 4.5s of live motion before looping
+      if (assemblyRigState.progressPct < 100) {
+        const nextPct = Math.min(100, assemblyRigState.progressPct + dtSec * 22);
+        if (nextPct >= 100) {
+          assemblyRigState.holdAt100StartSec = assemblyRigState.clockSec;
+        }
+        applyAssemblyPose(nextPct, assemblyRigState.clockSec);
+      } else {
+        const heldSec = assemblyRigState.clockSec - (assemblyRigState.holdAt100StartSec || assemblyRigState.clockSec);
+        if (heldSec > 4.5) {
+          assemblyRigState.progressPct = 0;
+          applyAssemblyPose(0, assemblyRigState.clockSec);
+        } else {
+          applyAssemblyPose(100, assemblyRigState.clockSec);
+        }
+      }
+    });
+  }
+
+  function setAssemblyStageProgress(targetPct, { keepLiveMotion = false } = {}) {
+    if (!assemblyRigState || !assemblyRigState.canAnimate) return;
+    if (!keepLiveMotion) {
+      stopAssemblyAnimation();
+      applyAssemblyPose(targetPct, assemblyRigState.clockSec || 0);
+    } else {
+      assemblyRigState.progressPct = targetPct;
+      assemblyRigState.playing = true;
+      assemblyRigState.lastTickMs = performance.now();
+      assemblyRigState.holdAt100StartSec = -1e6;
+      registerFrameTicker("assembly-animator", (nowMs) => {
+        if (!assemblyRigState || !assemblyRigState.playing) return;
+        const dtSec = Math.min(0.1, Math.max(0.001, (nowMs - (assemblyRigState.lastTickMs || nowMs)) / 1000));
+        assemblyRigState.lastTickMs = nowMs;
+        assemblyRigState.clockSec = (assemblyRigState.clockSec || 0) + dtSec;
+        applyAssemblyPose(100, assemblyRigState.clockSec);
+      });
+      applyAssemblyPose(targetPct, assemblyRigState.clockSec || 0);
+    }
+  }
+
+  function applyGeometryToScene(geometry, labelMeta = null, scadCode = null) {
     clearSceneModelObjects();
+
+    const rawPosAttr = geometry.attributes?.position;
+    const rawScadPositions =
+      scadCode && rawPosAttr?.array ? new Float32Array(rawPosAttr.array) : null;
 
     geometry.computeVertexNormals();
     geometry.computeBoundingBox();
@@ -282,6 +437,9 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     box.getCenter(center);
     box.getSize(size);
 
+    const scadCenterX = center.x;
+    const scadCenterY = -center.z;
+
     // Center X/Z horizontally on build plate; keep exact Z=0 bed contact (lift only if min_y < -0.05)
     const liftY = box.min.y < -0.05 ? -box.min.y : 0;
     geometry.translate(-center.x, liftY, -center.z);
@@ -294,8 +452,68 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       modelBounds: { size, maxDim, heightY: finalBox.max.y },
     });
 
-    currentMesh = new THREE.Mesh(geometry, buildMeshMaterial());
-    meshGroup.add(currentMesh);
+    const rig =
+      rawScadPositions && scadCode.includes("st_breakaway_sprue")
+        ? splitMeshIntoAssemblyParts(rawScadPositions, scadCode)
+        : null;
+
+    if (rig && rig.canAnimate) {
+      const group = new THREE.Group();
+      const statorGeo = buildBufferGeoFromScadPositions(rig.statorPositions, [
+        -scadCenterX,
+        liftY,
+        scadCenterY,
+      ]);
+      const statorMesh = new THREE.Mesh(statorGeo, buildMeshMaterial());
+      statorMesh.userData.isStator = true;
+      group.add(statorMesh);
+
+      let sprueMesh = null;
+      if (rig.spruePositions.length > 0) {
+        const sprueGeo = buildBufferGeoFromScadPositions(rig.spruePositions, [
+          -scadCenterX,
+          liftY,
+          scadCenterY,
+        ]);
+        sprueMesh = new THREE.Mesh(
+          sprueGeo,
+          buildAccentMaterial(0x64748b, { roughness: 0.7, metalness: 0.15 })
+        );
+        group.add(sprueMesh);
+      }
+
+      const movingMeshes = rig.movingParts.map((part, idx) => {
+        const partGeo = buildBufferGeoFromScadPositions(part.localPositions, [0, 0, 0]);
+        const accentHex = MOVING_PART_ACCENT_COLORS[idx % MOVING_PART_ACCENT_COLORS.length];
+        const partMesh = new THREE.Mesh(partGeo, buildAccentMaterial(accentHex));
+        group.add(partMesh);
+        return partMesh;
+      });
+
+      currentAssemblyGroup = group;
+      meshGroup.add(group);
+
+      assemblyRigState = {
+        canAnimate: true,
+        partCount: rig.partCount,
+        movingParts: rig.movingParts,
+        statorMesh,
+        sprueMesh,
+        movingMeshes,
+        scadCenterX,
+        scadCenterY,
+        liftY,
+        progressPct: 0,
+        clockSec: 0,
+        playing: false,
+        stageLabel: "1. Print Plate (Z=0)",
+      };
+      applyAssemblyPose(0, 0);
+    } else {
+      currentMesh = new THREE.Mesh(geometry, buildMeshMaterial());
+      meshGroup.add(currentMesh);
+      syncAssemblyBarUi();
+    }
 
     bboxHelper = new THREE.Box3Helper(finalBox, 0x2dd4bf);
     bboxHelper.visible = Boolean(dom.toggleBbox?.checked);
@@ -354,7 +572,10 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       variant.stl_url,
       (geometry) => {
         dom.viewerLoading?.classList.add("hidden");
-        applyGeometryToScene(geometry);
+        const { activeModel } = store.getState();
+        const scadCode =
+          canAnimateModelAssembly(activeModel, variant) ? activeModel?.scad_code || null : null;
+        applyGeometryToScene(geometry, null, scadCode);
         if (typeof onHudSpecs === "function") {
           onHudSpecs(variant.metrics, variant.validation, variant.is_assembly);
         }
@@ -452,6 +673,10 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       currentMesh.material.dispose();
       currentMesh.material = buildMeshMaterial();
     }
+    if (rebuildMesh && assemblyRigState?.statorMesh) {
+      assemblyRigState.statorMesh.material.dispose();
+      assemblyRigState.statorMesh.material = buildMeshMaterial();
+    }
   }
 
   function resetSectionAndProjection() {
@@ -496,6 +721,32 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     });
 
     dom.sectionSlider?.addEventListener("input", () => updateClippingPlane());
+
+    dom.asmPlayBtn?.addEventListener("click", () => {
+      if (!assemblyRigState?.canAnimate) return;
+      if (assemblyRigState.playing) {
+        stopAssemblyAnimation();
+      } else {
+        startAssemblyAnimation();
+      }
+    });
+
+    dom.asmPrintPlateBtn?.addEventListener("click", () => {
+      setAssemblyStageProgress(0, { keepLiveMotion: false });
+    });
+
+    dom.asmExplodedBtn?.addEventListener("click", () => {
+      setAssemblyStageProgress(45, { keepLiveMotion: false });
+    });
+
+    dom.asmAssembledBtn?.addEventListener("click", () => {
+      setAssemblyStageProgress(100, { keepLiveMotion: true });
+    });
+
+    dom.asmProgressSlider?.addEventListener("input", () => {
+      const pct = Number(dom.asmProgressSlider.value ?? 0);
+      setAssemblyStageProgress(pct, { keepLiveMotion: pct >= 98 });
+    });
 
     dom.localStlInput?.addEventListener("change", (e) => {
       loadLocalStlFile(e.target.files?.[0], { onActivateViewerTab });

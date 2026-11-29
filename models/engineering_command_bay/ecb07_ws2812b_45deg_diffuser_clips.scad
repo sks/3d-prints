@@ -12,6 +12,11 @@
 //   breakaway print sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
+// Real-Life Hook: Project a seamless 45° wall-wash halo behind your desk or monitor—6 snap-in corner clips with built-in 0.80 mm frosted lenses eliminate harsh LED dots.
+// Problem Solved: Sticking bare LED strips to the back of a desk creates ugly individual pixel hotspots on the wall and peels off after a week.
+// How to Use at Home: Apply VHB double-sided tape to the rear recesses of the 6 right-triangle clips, press them along the back edge of your desk or monitor, and snap a 10–12 mm WS2812B LED strip into the 45° track. The integrated 0.80 mm translucent lens bridge diffuses the light into a smooth architectural glow.
+// What Fits: 10–12 mm WS2812B / COB LED strip & 0.8 mm 3M VHB adhesive tape.
+// Best Spot at Home: Rear Edge of Desk, Monitor Backlight & Bookshelf Underside
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

@@ -6,6 +6,11 @@
 // General Icelander's Zerokage (Null Shadow), whose reciprocal power levels
 // unite in the secret chamber of Xenos 5 to emit the Great Light. Features
 // twin 12-tooth Tobikage & Zerokage rotary click dials and an AirTag cradle.
+// Real-Life Hook: Pit Tobikage against his dark rival Zerokage on twin interlocking click-ratchet duel dials—with a hidden Apple AirTag & coin vault inside the prophecy pedestal.
+// Problem Solved: Desktop fidgets rarely let you spin two counter-rotating dials at once or hide a tracker/spare key.
+// How to Use at Home: Snap both the crimson Tobikage and violet Zerokage shuriken dials onto the twin split-fork axles and press an Apple AirTag into the 3-claw central pocket. Spin both dials simultaneously with your thumbs for dual-tone ASMR clicking.
+// What Fits: 1× Apple AirTag (31.9 mm), coins/earbuds & 2× 8×3 mm underside magnets.
+// Best Spot at Home: EDC Valet Tray, Anime Shelf & Office Desk
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

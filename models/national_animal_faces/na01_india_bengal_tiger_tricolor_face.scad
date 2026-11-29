@@ -16,6 +16,11 @@
 //   - Tier 3 (z = 7.2..12.4 mm) : Forehead caps, cheek masks, flag stripes & stars
 //   - Tier 4 (z = 7.2..13.6 mm) : 3D pillowed muzzle puffs, roaring mouths, eye irises & blush
 //   - Tier 5 (z = 7.2..15.0 mm) : Protruding 3D tapered beaks/noses, fangs, brows & catchlights
+// Real-Life Hook: A 9-color India Tiranga & Royal Bengal Tiger wall/desk sculpture—slide the brow visor or spin the expression dial to switch between Cute Kawaii and Ferocious Roar!
+// Problem Solved: Cultural flag plaques are usually flat 2D prints with zero interactivity or mechanical life.
+// How to Use at Home: Print the multi-color relief plate on your AMS, snip the breakaway sprue, and snap the expression dial and sliding brow visor into place. Display it on your desk or hang it on the wall—kids and guests can flip the tiger's expression from a friendly smiling mascot to a fierce roaring guardian.
+// What Fits: Rear #8 wall keyhole screw & 8×3 mm magnetic fridge/whiteboard mount.
+// Best Spot at Home: Living Room Wall, Cultural Study Desk & Kids' Room
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

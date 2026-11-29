@@ -4,6 +4,11 @@
 // Durable travel luggage & backpack ID tag modeled after the Starfleet Type-6
 // Shuttlecraft Galileo. Features a sliding cockpit privacy shutter that clicks
 // over your contact details during transit and locks with a compliant detent.
+// Real-Life Hook: Conceal your name and phone number inside a durable 'Type-6 Shuttlecraft Galileo' luggage tag with a captive sliding privacy viewport hatch.
+// Problem Solved: Open luggage tags expose your home address and phone number to everyone standing around you in an airport queue.
+// How to Use at Home: Write your contact details on a standard business card or slip an Apple AirTag / NFC sticker inside the shuttle hull, slide the captive 45° dovetail cockpit shutter closed for privacy, and loop a strap through the reinforced rear thruster lug.
+// What Fits: Standard business/ID card insert or NFC tag + luggage strap loop.
+// Best Spot at Home: Carry-On Suitcase, Laptop Backpack & Camera Case
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>

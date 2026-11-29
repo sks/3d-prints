@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
 //   LCARS Gold (#f59e0b), Borg Emerald (#10b981), Dilithium Violet (#a855f7),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: A Halloween pumpkin candy vault that stays on your desk all October—twist the carved vine stem to click the lid open and reveal one secret treat bay at a time.
+// Problem Solved: Open candy bowls lead to stale treats and mindless snacking, while real carved pumpkins rot after three days.
+// How to Use at Home: Fill the three internal pie compartments with wrapped candies, chocolates, or gaming dice, and snap the carved Jack-O'-Lantern lid onto the top ratchet post. Twist the emerald vine stem with a crisp 12-tooth click to rotate the dispensing window from bay to bay.
+// What Fits: Wrapped Halloween candies, chocolates, tabletop RPG dice & 2× 8×3 mm base magnets.
+// Best Spot at Home: Office Reception Desk, Entryway Treat Table & Game Room
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

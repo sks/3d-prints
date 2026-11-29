@@ -11,6 +11,11 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Borg Emerald (#10b981),
 //   LCARS Gold (#f59e0b), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
+// Real-Life Hook: Welcome Eid guests with a glowing Islamic geometric Fanous lantern, a built-in date & sweet hospitality dish, and a clicky Hijri lunar-phase sighting dial.
+// Problem Solved: Iftar and Eid tables need a warm centerpiece that combines ambient lantern light with a clean serving dish for dates and sweets.
+// How to Use at Home: Fill the front 8-pointed Rub el Hizb bowl with Medjool dates, baklava, or wrapped sweets, and illuminate the 4-arch mashrabiya tower with a warm LED or WLED strip. Click the 12-stop Hijri lunar dial each evening to track the waxing crescent moon from Ramadan through Eid al-Fitr.
+// What Fits: Dates, wrapped Eid sweets/chocolates, WLED/tealight LED & 2× 8×3 mm base magnets.
+// Best Spot at Home: Iftar & Eid Dining Table, Entryway Hospitality Console & Prayer Corner
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>

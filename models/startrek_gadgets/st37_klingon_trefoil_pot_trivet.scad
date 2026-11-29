@@ -4,6 +4,11 @@
 // Kitchen countertop & dining-table hot-pot trivet modeled after the Klingon
 // Empire Trefoil Crest. Uses 3-layer finned convective air channels to isolate
 // heat from table surfaces and 3 side magnets for modular tessellation.
+// Real-Life Hook: Protect your dining table and quartz countertops from scorching hot pans, teapots, and French presses with an air-gapped 'Klingon House of Martok' trivet.
+// Problem Solved: Setting a hot teapot, moka pot, or baking dish directly on a desk or dining table leaves permanent heat rings.
+// How to Use at Home: Print in PETG, ABS, or ASA (or use for warm teapots/mugs in PLA). The elevated 3-blade Klingon Trefoil ribs and deep convective underside air channels isolate hot cookware bases from your table surface.
+// What Fits: Teapots, French presses, moka pots, casserole dishes & 3× 8×3 mm fridge-storage magnets.
+// Best Spot at Home: Dining Table, Kitchen Island & Coffee Bar
 // ============================================================================
 
 include <../../lib/startrek_lcars.scad>
