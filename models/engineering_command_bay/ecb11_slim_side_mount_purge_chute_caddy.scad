@@ -1,0 +1,227 @@
+// ============================================================================
+// ECB11: Slim Side-Mount Filament Purge ("Poop") Chute & Magnetic Tool Caddy
+// ============================================================================
+// Purpose: Fabrication Bay side-mount filament purge hopper (68.0 mm W x
+//   165.0 mm D x 195.0 mm H, 2.0 mm walls) with an internal 40-degree inclined
+//   slide ramp starting at Z = 145.0 mm below the printer's rear chute exit
+//   (52.0 mm W x 58.0 mm H rear intake opening flanked by 4x 8.2 x 3.2 mm
+//   magnet pockets), paired on Z = 0 via breakaway print sprues with a
+//   chamfered Magnetic Tool Holster (110.0 mm W x 28.0 mm D x 65.0 mm H,
+//   4.0 mm edge bevels, 3x 10.3 x 3.2 mm rear magnet pockets, tapered 18x9 ->
+//   6x4 mm flush-cutter wedge slot 48.0 mm deep, 4x 4.5 mm hex key bores
+//   45.0 mm deep, and a 22.0 x 3.2 mm bed scraper slot 40.0 mm deep).
+// Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
+//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Purge Chute & Tool Holster Dimensions] */
+// Purge chute overall width (mm)
+chute_w = 68.0;     // [58:2:84]
+// Purge chute overall depth (mm)
+chute_d = 165.0;    // [140:5:195]
+// Purge chute overall height (mm)
+chute_h = 195.0;    // [165:5:230]
+// Hopper perimeter wall thickness (mm)
+chute_wall = 2.4;   // [2.0:0.2:3.2]
+// Magnetic tool holster width (mm)
+holster_w = 110.0;  // [95:2:135]
+// Magnetic tool holster depth (mm)
+holster_d = 28.0;   // [24:1:36]
+// Magnetic tool holster height (mm)
+holster_h = 65.0;   // [55:2:85]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+/* [Hidden] */
+base_floor_h = 4.6;
+
+// Slim Side-Mount Filament Purge Chute (68.0 x 165.0 x 195.0 mm)
+module ecb11_purge_chute() {
+    difference() {
+        union() {
+            // Color 1: Dark Hull Hopper & 40-Deg Internal Inclined Slide Ramp
+            st_color(ST_HULL_DARK) {
+                linear_extrude(height = chute_h, convexity = 6)
+                    st_chamfer_rect_2d(chute_w, chute_d, 4.0);
+            }
+
+            // Color 2: LCARS Gold Front Catch Basin Header & Level Sight Frame
+            st_color(ST_LCARS_GOLD)
+                translate([0, -chute_d * 0.5 + 0.4, 42.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            union() {
+                                st_lcars_pill_2d(chute_w - 14.0, 8.0);
+                                translate([0, 32.0])
+                                    st_delta_2d(w = 16.0, h = 22.0);
+                            }
+
+            // Color 3: Operations Amber Side Telemetry Rib Strips
+            st_color(ST_LCARS_AMBER)
+                for (sx = [-1, 1])
+                    translate([sx * (chute_w * 0.5 - 0.4), -20.0, 58.0])
+                        rotate([90, 0, sx * 90])
+                            linear_extrude(height = 1.2, convexity = 6)
+                                st_lcars_pill_2d(90.0, 7.0);
+
+            // Color 4: Warp Cyan Lower Basin Beacon Strip
+            st_color(ST_WARP_CYAN)
+                translate([0, -chute_d * 0.5 + 0.4, 24.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(chute_w - 18.0, 5.0);
+        }
+
+        // 1. Open-Top Hopper Interior Cavity with Built-In 40-Deg Solid Rear Slide Ramp Wedge
+        //    (Ramp rises from z = base_floor_h at Y = -10.0 to Z = 145.0 mm at rear wall Y = +chute_d*0.5,
+        //    so the ramp is backed by solid/vaulted geometry with ZERO unsupported underside overhangs!)
+        difference() {
+            translate([0, 0, base_floor_h])
+                linear_extrude(height = chute_h)
+                    st_chamfer_rect_2d(chute_w - 2 * chute_wall, chute_d - 2 * chute_wall, 2.5);
+
+            // Self-supporting 40-deg inclined slide ramp wedge starting at Z = 145.0 mm on rear (+Y) wall
+            translate([0, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = chute_w, center = true, convexity = 4)
+                        polygon([
+                            [-5.0,               base_floor_h - 0.2],
+                            [ chute_d * 0.5,     base_floor_h - 0.2],
+                            [ chute_d * 0.5,     145.0]
+                        ]);
+        }
+
+        // 2. 45-Deg Self-Supporting Vaulted Rear Weight-Reduction Chamber under the 40-Deg Slide Ramp
+        //    (Opens out the rear +Y wall below the intake collar so zero filament is wasted in the ramp wedge!)
+        translate([0, chute_d * 0.28, base_floor_h])
+            rotate([90, 0, 0])
+                linear_extrude(height = chute_d * 0.52, center = true, convexity = 4)
+                    polygon([
+                        [-(chute_w * 0.5 - 8.0), 0.0],
+                        [-(chute_w * 0.5 - 8.0), 55.0],
+                        [  0.0,                  55.0 + (chute_w * 0.5 - 8.0)],
+                        [ (chute_w * 0.5 - 8.0), 55.0],
+                        [ (chute_w * 0.5 - 8.0), 0.0]
+                    ]);
+
+        // 3. Rear Intake Collar Opening (52.0 mm W x 58.0 mm H from Z = 137.0 to open top at Z = 195.0 mm)
+        translate([0, chute_d * 0.5 - chute_wall * 0.5, chute_h - 29.0 + eps])
+            cube([52.0, chute_wall * 3.0, 58.0], center = true);
+
+        // 4. 4x 8.2 x 3.2 mm Rear Magnet Pockets flanking the intake collar on +Y wall (45-deg teardrop roofs)
+        for (sx = [-25.0, 25.0])
+            for (sz = [115.0, 130.0])
+                translate([sx, chute_d * 0.5 - 1.6, sz])
+                    fdm_teardrop_bore_y(len = 3.4, d = 8.2);
+    }
+}
+
+// Magnetic Tool Holster (110.0 mm W x 28.0 mm D x 65.0 mm H with 4.0 mm edge bevels)
+module ecb11_tool_holster() {
+    difference() {
+        union() {
+            // Color 1: Dark Hull Chamfered Block (4.0 mm edge bevels)
+            st_color(ST_HULL_DARK)
+                linear_extrude(height = holster_h, convexity = 6)
+                    st_chamfer_rect_2d(holster_w, holster_d, 4.0);
+
+            // Color 2: LCARS Gold Front Tool Index Bar
+            st_color(ST_LCARS_GOLD)
+                translate([0, -holster_d * 0.5 + 0.4, holster_h - 12.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(holster_w - 14.0, 6.0);
+
+            // Color 3: Operations Amber & Warp Cyan Tool Bay Indicators
+            st_color(ST_LCARS_AMBER)
+                translate([-32.0, -holster_d * 0.5 + 0.4, 24.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(24.0, 8.0);
+
+            st_color(ST_WARP_CYAN)
+                translate([20.0, -holster_d * 0.5 + 0.4, 24.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(54.0, 6.0);
+        }
+
+        // 1. Tapered Wedge Slot (18.0 x 9.0 mm tapering to 6.0 x 4.0 mm, 48.0 mm deep) for Flush Cutters
+        translate([-34.0, 0, 0])
+            hull() {
+                translate([0, 0, holster_h])
+                    linear_extrude(height = 0.2)
+                        st_rounded_rect_2d(18.0, 9.0, 1.5);
+                translate([0, 0, holster_h - 48.0])
+                    linear_extrude(height = 0.2)
+                        st_rounded_rect_2d(6.0, 4.0, 1.0);
+            }
+
+        // 2. 4x 4.5 mm Vertical Bores (45.0 mm deep) for Hex Keys / Drivers
+        for (i = [0 : 3])
+            translate([-11.0 + i * 10.5, 0, holster_h - 45.0])
+                fdm_poly_cylinder(h = 45.0 + 1.0, d = 4.5, n = 20);
+
+        // 3. Flat Slot (22.0 x 3.2 mm, 40.0 mm deep) for Bed Scraper
+        translate([37.0, 0, holster_h - 40.0])
+            linear_extrude(height = 40.0 + 1.0)
+                st_rounded_rect_2d(22.0, 3.2, 0.8);
+
+        // 4. 3x 10.3 x 3.2 mm Rear Magnet Pockets on +Y wall (45-deg teardrop roofs)
+        for (ix = [-36.0, 0.0, 36.0])
+            translate([ix, holster_d * 0.5 - 1.6, holster_h * 0.5])
+                fdm_teardrop_bore_y(len = 3.4, d = 10.3);
+    }
+}
+
+module ecb11_slim_side_mount_purge_chute_caddy() {
+
+    chute_x = -24.0;
+    holster_x = 34.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+    union() {
+        translate([chute_x, 0, 0])
+            ecb11_purge_chute();
+
+        // Rotate Tool Holster 90 deg along Y beside the Purge Chute (total footprint 106 x 165 x 195 mm)
+        translate([holster_x, 0, 0])
+            rotate([0, 0, 90])
+                ecb11_tool_holster();
+
+        // First-Layer Breakaway Print Sprues connecting Purge Chute and Tool Holster on Z = 0
+        st_color(ST_HULL_DARK)
+            for (sy = [-36.0, 36.0])
+                st_breakaway_sprue(
+                    [chute_x + chute_w * 0.5 - 1.5, sy],
+                    [holster_x - holster_d * 0.5 + 1.5, sy],
+                    w = 2.4,
+                    h = 0.8
+                );
+    }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 116.0,
+            d = 165.8,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-24.0, 0.0, 64.0, 154.0], [34.0, 0.0, 24.0, 100.0], [-24.0, 0.0, 58.0, 160.0], [34.0, 0.0, 18.0, 106.0], [-24.0, 0.0, 62.0, 156.0], [-24.0, 0.0, 60.0, 158.0], [34.0, 0.0, 22.0, 102.0], [34.0, 0.0, 20.0, 104.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+ecb11_slim_side_mount_purge_chute_caddy();
+

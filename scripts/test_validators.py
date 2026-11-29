@@ -144,10 +144,12 @@ class MeshValidatorTests(unittest.TestCase):
         self.assertEqual(len(st_files), 50)
         er_files = [p for p in scad_files if p.parent.name == "engineering_room_decor"]
         self.assertEqual(len(er_files), 35)
+        ecb_files = [p for p in scad_files if p.parent.name == "engineering_command_bay"]
+        self.assertEqual(len(ecb_files), 12)
         gt_files = [p for p in scad_files if p.parent.name == "gta6_equipment"]
         self.assertEqual(len(gt_files), 24)
 
-        for p in [*st_files, *er_files, *gt_files]:
+        for p in [*st_files, *er_files, *ecb_files, *gt_files]:
             colors = discover_scad_colors(p)
             self.assertGreaterEqual(
                 len(colors),
@@ -487,11 +489,13 @@ class MeshValidatorTests(unittest.TestCase):
         repo_root = Path(__file__).resolve().parent.parent
         st_files = sorted((repo_root / "models" / "startrek_gadgets").glob("st*.scad"))
         er_files = sorted((repo_root / "models" / "engineering_room_decor").glob("er*.scad"))
+        ecb_files = sorted((repo_root / "models" / "engineering_command_bay").glob("ecb*.scad"))
         gt_files = sorted((repo_root / "models" / "gta6_equipment").glob("gt*.scad"))
         self.assertEqual(len(st_files), 50)
         self.assertEqual(len(er_files), 35)
+        self.assertEqual(len(ecb_files), 12)
         self.assertEqual(len(gt_files), 24)
-        for p in [*st_files, *er_files, *gt_files]:
+        for p in [*st_files, *er_files, *ecb_files, *gt_files]:
             self.assertEqual(audit_sourced_dimensions(p), [], msg=f"Dimension issue in {p.name}")
             self.assertEqual(audit_mechanism_patterns(p), [], msg=f"Mechanism issue in {p.name}")
 

@@ -1,0 +1,180 @@
+// ============================================================================
+// ECB12: Conduit-Style Wall Filament Rack Gusset Bracket
+// ============================================================================
+// Purpose: Heavy-duty Starfleet Engineering wall filament rack bracket
+//   (28.0 mm W x 165.0 mm D x 155.0 mm H) with 6.0 mm perimeter walls, an
+//   internal sci-fi triangular truss web (4.0 mm rib thickness), a
+//   semicircular conduit rod saddle (26.4 mm ID for 1-inch dowel or 3/4"
+//   Schedule 40 PVC) positioned 120.0 mm from the wall face (providing 20.0 mm
+//   rear clearance for 200 mm filament spools) with a 12.0 mm vertical front
+//   retention lip, and a 28.0 x 155.0 x 6.0 mm rear wall mounting flange with
+//   3x 5.2 mm countersunk screw holes (10.0 mm counterbore, 62.0 mm pitch).
+//   Oriented flat on its side face on Z = 0 so perimeter loops wrap
+//   continuously around the gusset and rod saddle with zero supports.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
+//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Filament Rack Bracket Dimensions] */
+// Bracket extrusion width (mm)
+rack_w = 28.0;       // [22:2:38]
+// Bracket wall-to-tip depth (mm)
+rack_d = 165.0;      // [145:5:200]
+// Bracket rear spine height (mm)
+rack_h = 155.0;      // [130:5:190]
+// Perimeter frame & rear flange thickness (mm)
+perimeter_t = 6.0;   // [5.0:0.5:8.0]
+// Internal triangular truss rib thickness (mm)
+truss_t = 4.0;       // [3.2:0.4:6.0]
+// Conduit rod saddle inner diameter (mm)
+saddle_id = 26.4;    // [25.4:0.2:28.0]
+// Wall-face to rod center offset (mm)
+rod_offset = 120.0;  // [110:2:140]
+// Wall screw hole vertical pitch (mm)
+screw_pitch = 62.0;  // [50:2:70]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+/* [Hidden] */
+// Centered on Z = 0:
+// X = [-rack_d*0.5 .. +rack_d*0.5] (165.0 mm: rear wall face at X = -rack_d*0.5 = -82.5, tip at +82.5)
+// Y = [-rack_h*0.5 .. +rack_h*0.5] (155.0 mm: top rail at +77.5, bottom toe at -77.5)
+// Z = [0 .. rack_w] (28.0 mm tall extrusion)
+x_wall = -rack_d * 0.5;
+x_tip  =  rack_d * 0.5;
+y_top  =  rack_h * 0.5;
+y_bot  = -rack_h * 0.5;
+x_rod  = x_wall + rod_offset; // -82.5 + 120.0 = +37.5 mm
+y_rod  = y_top - 4.0;
+
+// 2D Outer Gusset & Saddle Silhouette
+module ecb12_outer_profile_2d() {
+    difference() {
+        union() {
+            // Right-triangle wall gusset with 12.0 mm vertical front retention lip at x_tip
+            offset(r = 3.0) offset(r = -3.0)
+                polygon([
+                    [x_wall,        y_bot],
+                    [x_wall,        y_top],
+                    [x_tip,         y_top + 8.0],
+                    [x_tip,         y_top - 26.0],
+                    [x_wall + 14.0, y_bot]
+                ]);
+            // Semicircular conduit rod saddle boss at (x_rod, y_rod)
+            translate([x_rod, y_rod])
+                circle(d = saddle_id + 14.0, $fn = 48);
+        }
+        // Conduit Rod Saddle Bore (26.4 mm ID) + Top Drop-In Opening ahead of the 12.0 mm front retention lip
+        translate([x_rod, y_rod]) {
+            circle(d = saddle_id, $fn = 48);
+            translate([0, saddle_id * 0.5 + 4.0])
+                square([saddle_id, saddle_id], center = true);
+        }
+    }
+}
+
+// 2D Triangular Truss Web Cutouts (leaving 6.0 mm perimeter walls & 4.0 mm internal sci-fi truss ribs)
+module ecb12_truss_cutouts_2d() {
+    // 3 Triangular Warren-truss windows inside the gusset
+    offset(r = 2.5) offset(r = -2.5)
+        polygon([
+            [x_wall + perimeter_t + 2.0, y_bot + 26.0],
+            [x_wall + perimeter_t + 2.0, y_top - perimeter_t - 28.0],
+            [x_wall + 54.0,              y_top - perimeter_t - 28.0]
+        ]);
+    offset(r = 2.5) offset(r = -2.5)
+        polygon([
+            [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 22.0],
+            [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 2.0],
+            [x_wall + 62.0,              y_top - perimeter_t - 2.0]
+        ]);
+    offset(r = 2.5) offset(r = -2.5)
+        polygon([
+            [x_wall + 62.0,              y_top - perimeter_t - 24.0],
+            [x_wall + 70.0,              y_top - perimeter_t - 2.0],
+            [x_rod - saddle_id * 0.5 - 10.0, y_top - perimeter_t - 2.0]
+        ]);
+}
+
+module ecb12_conduit_style_wall_filament_racks() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+    difference() {
+        union() {
+            // Color 1: Dark Hull Right-Triangle Gusset, Sci-Fi Truss Web & Conduit Rod Saddle
+            // (Solid 4.2 mm Z=0 side backing plate for isogrid lightweighting + full 28.0 mm open truss extrusion above z = 4.2 mm!)
+            st_color(ST_HULL_DARK) {
+                linear_extrude(height = 4.2, convexity = 6)
+                    ecb12_outer_profile_2d();
+                translate([0, 0, 4.0])
+                    linear_extrude(height = rack_w - 4.0, convexity = 8)
+                        difference() {
+                            ecb12_outer_profile_2d();
+                            ecb12_truss_cutouts_2d();
+                        }
+            }
+
+            // Color 2: LCARS Gold Top Perimeter Trim & Saddle Retention Collar
+            st_color(ST_LCARS_GOLD)
+                translate([0, 0, rack_w - 0.6])
+                    linear_extrude(height = 0.8, convexity = 8)
+                        difference() {
+                            offset(r = -1.2) ecb12_outer_profile_2d();
+                            offset(r = -4.2) ecb12_outer_profile_2d();
+                            ecb12_truss_cutouts_2d();
+                        }
+
+            // Color 3: Operations Amber Diagonal Hypotenuse Telemetry Bar
+            st_color(ST_LCARS_AMBER)
+                translate([-14.0, -10.0, rack_w - 0.6])
+                    rotate([0, 0, 40.5])
+                        linear_extrude(height = 0.8, convexity = 6)
+                            st_lcars_pill_2d(96.0, 3.6);
+
+            // Color 4: Warp Cyan Rear Spine Identification Pips
+            st_color(ST_WARP_CYAN)
+                for (sy = [-31.0, 31.0])
+                    translate([x_wall + 3.0, sy, rack_w - 0.6])
+                        linear_extrude(height = 0.8, convexity = 6)
+                            st_lcars_pill_2d(3.2, 22.0);
+        }
+
+        // 3x 5.2 mm Countersunk Screw Holes (10.0 mm counterbore, 62.0 mm pitch) through 6.0 mm Rear Wall Spine
+        // (45-deg teardrop bores oriented along X so horizontal mounting holes print cleanly without supports!)
+        for (iy = [-1, 0, 1]) {
+            hy = iy * screw_pitch;
+            translate([x_wall + perimeter_t * 0.5, hy, rack_w * 0.5]) {
+                rotate([0, 0, -90])
+                    fdm_teardrop_bore_y(len = perimeter_t + 2.0, d = 5.2);
+                // 10.0 mm countersink on inner (+X) face of rear spine
+                translate([perimeter_t * 0.5 + eps, 0, 0])
+                    rotate([0, -90, 0])
+                        cylinder(h = 2.6, d1 = 10.0, d2 = 5.2, $fn = 24);
+            }
+        }
+    }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 165.0,
+            d = 168.0,
+            h = 2.8,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-33.5, 35.0, 93.0, 80.0], [-57.5, 14.5, 45.0, 121.0], [-16.0, 41.5, 128.0, 33.0], [66.5, 67.5, 27.0, 29.0], [-28.5, 27.5, 43.0, 99.0], [6.5, 41.0, 31.0, 76.0], [-67.5, 6.0, 25.0, 138.0], [55.5, 50.0, 15.0, 24.0], [-46.0, 21.0, 50.0, 110.0], [-23.0, 35.5, 114.0, 45.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+ecb12_conduit_style_wall_filament_racks();
+

@@ -1,0 +1,249 @@
+// ============================================================================
+// ECB08: Magnetic LCARS Marker Caddy & 5-Pack Sprint Status Badges
+// ============================================================================
+// Purpose: Center-wall glass-board sprint planning kit combining a two-bay
+//   Magnetic LCARS Marker & Eraser Caddy (165.0 x 42.0 x 75.0 mm, 2.4 mm
+//   walls, 15.0 mm x 45-deg chamfered upper-left LCARS corner, 105.0 x 34.0 x
+//   55.0 mm left eraser bay over a 45-deg vaulted lightweight utility tunnel,
+//   50.0 x 34.0 mm right marker block with 4x 17.5 mm vertical bores 55.0 mm
+//   deep and 8.0 mm bottom tip-relief wells, and 4x 10.3 x 3.2 mm rear magnet
+//   pockets) with 5x classic LCARS pill Sprint Badges (78.0 x 24.0 x 4.8 mm,
+//   R = 12.0 mm left end, 0.6 mm raised multi-color lettering TODO, ACTIVE,
+//   REVIEW, BLOCKED, DEPLOYED, and 2x 8.2 x 2.2 mm rear magnet pockets),
+//   arranged on Z = 0 with breakaway print sprues.
+// Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+// ============================================================================
+
+include <../../lib/engineering_decor_lib.scad>
+
+/* [Marker Caddy & Sprint Badge Dimensions] */
+// Marker caddy overall width (mm)
+caddy_w = 165.0;   // [145:2:190]
+// Marker caddy overall depth (mm)
+caddy_d = 42.0;    // [36:1:54]
+// Marker caddy overall height (mm)
+caddy_h = 75.0;    // [60:2:95]
+// Perimeter wall thickness (mm)
+wall_t = 2.4;      // [2.0:0.2:3.5]
+// Marker vertical bore diameter (mm)
+marker_bore = 17.5; // [16.0:0.5:20.0]
+// Bottom marker tip-relief hole diameter (mm)
+tip_bore = 8.0;    // [6.0:0.5:10.0]
+// Sprint badge width (mm)
+badge_w = 78.0;    // [64:2:96]
+// Sprint badge height (mm)
+badge_h = 24.0;    // [20:1:30]
+// Sprint badge body thickness (mm)
+badge_t = 5.0;     // [4.5:0.1:6.0]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+/* [Hidden] */
+// Classic LCARS half-pill 2D profile (R = h/2 semicircular left end, square right end with 1.5 mm corner radius)
+module ecb08_lcars_half_pill_2d(w, h) {
+    r = h * 0.5;
+    hull() {
+        translate([-w * 0.5 + r, 0])
+            circle(r = r, $fn = 36);
+        translate([w * 0.5 - 2.0, 0])
+            st_rounded_rect_2d(4.0, h, 1.5);
+    }
+}
+
+// Single LCARS Sprint Badge (78.0 x 24.0 x 4.8 mm + 0.6 mm raised lettering)
+module ecb08_sprint_badge(label_txt = "ACTIVE", accent_col = ST_LCARS_AMBER) {
+    difference() {
+        union() {
+            // Color 1: Dark Hull Badge Backing Plate
+            st_color(ST_HULL_DARK)
+                linear_extrude(height = badge_t - 0.8, convexity = 6)
+                    ecb08_lcars_half_pill_2d(badge_w, badge_h);
+
+            // Accent Color Top LCARS Frame & Left Elbow Cap
+            st_color(accent_col)
+                translate([0, 0, badge_t - 1.0])
+                    linear_extrude(height = 1.0, convexity = 6)
+                        difference() {
+                            ecb08_lcars_half_pill_2d(badge_w - 1.2, badge_h - 1.2);
+                            translate([8.0, 0])
+                                st_rounded_rect_2d(badge_w - 22.0, badge_h - 6.0, 2.0);
+                        }
+
+            // Color 2: LCARS Gold 0.6 mm Raised Multi-Color Lettering
+            st_color(ST_LCARS_GOLD)
+                translate([7.5, 0, badge_t - 1.0])
+                    linear_extrude(height = 1.6, convexity = 8)
+                        text(label_txt, size = 7.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+        }
+
+        // 2x 8.28 x 2.2 mm Rear Magnet Pockets on Z = 0 (45-deg roof reaches z = 4.08 mm < 5.0 mm -> 0.92 mm solid septum!)
+        for (sx = [-21.0, 21.0])
+            translate([sx, 0, 0])
+                st_mag_pocket_bottom(8.28, 2.2);
+    }
+}
+
+// Two-Bay Magnetic LCARS Marker & Eraser Caddy (165.0 x 42.0 x 75.0 mm)
+module ecb08_marker_caddy() {
+    eraser_w = 105.0;
+    eraser_d = 34.0;
+    pocket_depth = 55.0; // Floor at z = 75.0 - 55.0 = 20.0 mm
+    eraser_cx = -caddy_w * 0.5 + wall_t + eraser_w * 0.5;
+    marker_cx = caddy_w * 0.5 - wall_t - 25.0;
+
+    difference() {
+        union() {
+            // Color 1: Dark Hull Two-Bay Caddy Body with 15.0 mm x 45-deg Upper-Left LCARS Chamfer
+            st_color(ST_HULL_DARK)
+                rotate([90, 0, 0])
+                    linear_extrude(height = caddy_d, center = true, convexity = 6)
+                        polygon([
+                            [-caddy_w * 0.5, 0.0],
+                            [ caddy_w * 0.5, 0.0],
+                            [ caddy_w * 0.5, caddy_h],
+                            [-caddy_w * 0.5 + 15.0, caddy_h],
+                            [-caddy_w * 0.5, caddy_h - 15.0]
+                        ]);
+
+            // Color 2: LCARS Gold Front Swept Elbow & Marker Bay Frame
+            st_color(ST_LCARS_GOLD)
+                translate([0, -caddy_d * 0.5 + 0.4, 0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 8)
+                            union() {
+                                // Lower LCARS Swept Bar
+                                translate([0, 12.0])
+                                    st_lcars_pill_2d(caddy_w - 16.0, 7.0);
+                                // Left Vertical LCARS Pillar below 45-deg chamfer
+                                translate([-caddy_w * 0.5 + 10.0, 34.0])
+                                    st_rounded_rect_2d(10.0, 44.0, 3.0);
+                            }
+
+            // Color 3: Operations Amber Front Telemetry Blocks
+            st_color(ST_LCARS_AMBER)
+                translate([0, -caddy_d * 0.5 + 0.4, 0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            union() {
+                                translate([-18.0, 46.0])
+                                    st_lcars_pill_2d(74.0, 9.0);
+                                translate([marker_cx, 46.0])
+                                    st_delta_2d(w = 14.0, h = 18.0);
+                            }
+
+            // Color 4: Warp Cyan Subspace Telemetry Strip
+            st_color(ST_WARP_CYAN)
+                translate([-18.0, -caddy_d * 0.5 + 0.4, 31.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(74.0, 5.0);
+        }
+
+        // 1. Left Eraser Bay: 105.0 (W) x 34.0 (D) x 55.0 (H) internal pocket (z = 20.0 .. 75.0 mm)
+        translate([eraser_cx, 0, caddy_h - pocket_depth])
+            linear_extrude(height = pocket_depth + 2.0)
+                st_rounded_rect_2d(eraser_w, eraser_d, 3.0);
+
+        // 2. Right Marker Bay: 50.0 x 34.0 mm block containing 4x 17.5 mm vertical bores (55.0 mm deep)
+        //    with 8.0 mm bottom tip-relief blind wells (z = 6.5 .. 20.0 mm) so felt nibs never crush
+        //    while keeping z = 0..6.5 mm solid for honeycomb lightweighting!
+        for (ix = [-0.5, 0.5])
+            for (iy = [-0.5, 0.5]) {
+                mx = marker_cx + ix * 22.0;
+                my = iy * 17.5;
+                // Main 17.5 mm marker body bore (55.0 mm deep)
+                translate([mx, my, caddy_h - pocket_depth])
+                    fdm_poly_cylinder(h = pocket_depth + 2.0, d = marker_bore, n = 32);
+                // 45-deg self-supporting taper into 8.0 mm tip-relief well
+                translate([mx, my, caddy_h - pocket_depth - 4.8])
+                    cylinder(h = 4.9, d1 = tip_bore, d2 = marker_bore, $fn = 28);
+                // 8.0 mm tip-relief well (down to z = 6.5 mm)
+                translate([mx, my, 6.5])
+                    fdm_poly_cylinder(h = (caddy_h - pocket_depth - 4.8) - 6.5 + 0.2, d = tip_bore, n = 24);
+            }
+
+        // 3. 4x Rear 10.3 x 3.2 mm Magnet Pockets on +Y wall (45-deg teardrop roof for support-free printing)
+        for (sx = [-55.0, -18.0, 18.0, 55.0])
+            for (sz = [26.0, 56.0])
+                translate([sx, caddy_d * 0.5 - 1.6, sz])
+                    fdm_teardrop_bore_y(len = 3.4, d = 10.3);
+    }
+}
+
+module ecb08_magnetic_lcars_marker_sprint_caddy() {
+
+    caddy_y = 36.0;
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
+    union() {
+        // 1. Magnetic LCARS Marker & Eraser Caddy
+        translate([0, caddy_y, 0])
+            ecb08_marker_caddy();
+
+        // 2. 5x LCARS Sprint Badges on Z = 0 connected via breakaway sprues
+        translate([-43.0, -4.0, 0])
+            ecb08_sprint_badge("TODO", ST_SCI_BLUE);
+        translate([43.0, -4.0, 0])
+            ecb08_sprint_badge("ACTIVE", ST_LCARS_AMBER);
+        translate([-43.0, -33.0, 0])
+            ecb08_sprint_badge("REVIEW", ST_WARP_CYAN);
+        translate([43.0, -33.0, 0])
+            ecb08_sprint_badge("BLOCKED", ST_CMD_RED);
+        translate([0.0, -62.0, 0])
+            ecb08_sprint_badge("DEPLOYED", ST_BORG_GREEN);
+
+        // First-Layer Breakaway Print Sprues connecting Caddy & 5 Sprint Badges on Z = 0
+        st_color(ST_HULL_DARK) {
+            for (sx = [-43.0, 43.0]) {
+                st_breakaway_sprue(
+                    [sx, caddy_y - caddy_d * 0.5 + 1.5],
+                    [sx, -4.0 + badge_h * 0.5 - 1.5],
+                    w = 2.2,
+                    h = 0.8
+                );
+                st_breakaway_sprue(
+                    [sx, -4.0 - badge_h * 0.5 + 1.5],
+                    [sx, -33.0 + badge_h * 0.5 - 1.5],
+                    w = 2.2,
+                    h = 0.8
+                );
+            }
+            st_breakaway_sprue(
+                [-18.0, -33.0 - badge_h * 0.5 + 1.5],
+                [-18.0, -62.0 + badge_h * 0.5 - 1.5],
+                w = 2.2,
+                h = 0.8
+            );
+            st_breakaway_sprue(
+                [18.0, -33.0 - badge_h * 0.5 + 1.5],
+                [18.0, -62.0 + badge_h * 0.5 - 1.5],
+                w = 2.2,
+                h = 0.8
+            );
+        }
+    }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 165.0,
+            d = 131.0,
+            h = 3.4,
+            mode = core_pattern,
+            cell_size = 5.4,
+            rib_t = 1.6,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 36.0],
+            zones = [[0.0, 0.0, 160.0, 38.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
+}
+
+ecb08_magnetic_lcars_marker_sprint_caddy();
+
