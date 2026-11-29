@@ -47,10 +47,19 @@ module au02_acorn_cryptex_harvest_pod() {
                     st_color(ST_HULL_DARK)
                         cylinder(h = base_h, r1 = r_vault - 4.0, r2 = r_vault, $fn = 64);
 
-                    // Bajoran Copper Fluted Acorn Nut Shell & Central Axle Column (z = 5.6..vault_h)
+                    // Bajoran Copper Doubly-Curved 16-Fluted Acorn Nut Shell & Central Axle Column (z = 5.6..vault_h)
                     st_color(ST_BAJOR_COPPER)
                         up(base_h - 0.2)
-                            cylinder(h = vault_h - base_h + 0.2, r = r_vault, $fn = 64);
+                            dom_organic_ribbed_vessel_3d(
+                                r = r_vault + 0.6,
+                                h = vault_h - base_h + 0.2,
+                                lobes = 16,
+                                lobe_n1 = 2.4,
+                                lobe_n2 = 2.4,
+                                lobe_n3 = 2.4,
+                                belly_bulge = 1.6,
+                                bands = 5
+                            );
 
                     // LCARS Gold Upper Rim Collar, External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {

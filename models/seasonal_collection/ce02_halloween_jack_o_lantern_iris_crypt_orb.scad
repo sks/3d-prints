@@ -48,15 +48,19 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
                     st_color(ST_HULL_DARK)
                         cylinder(h = base_h, r1 = r_pump - 3.6, r2 = r_pump, $fn = 64);
 
-                    // Operations Amber 12-Ribbed Fluted Pumpkin Shell (z = 5.6..vault_h)
-                    st_color(ST_LCARS_AMBER) {
+                    // Operations Amber Doubly-Curved 12-Lobed Gielis-Superformula Pumpkin Gourd Shell (z = 5.6..vault_h)
+                    st_color(ST_LCARS_AMBER)
                         up(base_h - 0.2)
-                            cylinder(h = vault_h - base_h + 0.2, r = r_pump - 1.2, $fn = 64);
-                        for (ri = [0 : rib_count - 1])
-                            rotate([0, 0, ri * 360 / rib_count])
-                                translate([r_pump - 1.6, 0, base_h])
-                                    cylinder(h = vault_h - base_h - 0.8, r = 3.2, $fn = 20);
-                    }
+                            dom_organic_ribbed_vessel_3d(
+                                r = r_pump + 0.8,
+                                h = vault_h - base_h + 0.2,
+                                lobes = rib_count,
+                                lobe_n1 = 2.1,
+                                lobe_n2 = 2.1,
+                                lobe_n3 = 2.1,
+                                belly_bulge = 1.8,
+                                bands = 5
+                            );
 
                     // Opal Diffuser White Eerie Jack-O'-Lantern Rim WLED Glow Ring (0.80 mm)
                     st_color(ER_DIFFUSER_WHITE)

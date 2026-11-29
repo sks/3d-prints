@@ -50,17 +50,17 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(caddy_w, caddy_d, 10.0);
 
-                    // Bajoran Copper Sculpted Cornucopia Twin Napkin Arch Walls (Rear Zone)
+                    // Bajoran Copper Sculpted S-Curved Cornucopia Twin Napkin Arch Walls (Rear Zone)
                     st_color(ST_BAJOR_COPPER) {
                         for (ny = [8.0, 26.0])
                             translate([-12.0, ny, base_h - 0.2])
-                                hull() {
-                                    linear_extrude(height = 2.0)
-                                        st_rounded_rect_2d(78.0, 5.2, 2.2);
-                                    translate([0, 0, wall_h - 2.0])
-                                        linear_extrude(height = 2.0)
-                                            st_rounded_rect_2d(62.0, 4.2, 1.8);
-                                }
+                                dom_organic_cornucopia_wall_3d(
+                                    span = 78.0,
+                                    thickness = 5.4,
+                                    h = wall_h,
+                                    amp = (ny < 15.0) ? 2.8 : -2.8,
+                                    waves = 1.0
+                                );
                         // Right-wing Gratitude Internal-Ratchet Bezel at (+36, -12)
                         translate([36.0, -12.0, base_h - 0.2])
                             linear_extrude(height = 3.6, convexity = 8)
@@ -73,12 +73,17 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                             linear_extrude(height = 8.4, convexity = 6)
                                 st_rounded_rect_2d(card_bay_w + 5.6, 8.2, 2.8);
 
-                    // LCARS Gold Wheat-Ear Crown Trim, 12 Gratitude Pips & Split-Fork Snap Axle
+                    // LCARS Gold Flowing Sinusoidal Wheat-Ear Crown Trim, 12 Gratitude Pips & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
                         for (ny = [8.0, 26.0])
                             translate([-12.0, ny, base_h + wall_h - 0.4])
-                                linear_extrude(height = 1.6)
-                                    st_lcars_pill_2d(56.0, 4.4);
+                                linear_extrude(height = 1.6, convexity = 6)
+                                    dom_bezier_wave_ribbon_2d(
+                                        span = 60.0,
+                                        thickness = 4.4,
+                                        amp = (ny < 15.0) ? 2.4 : -2.4,
+                                        waves = 1.0
+                                    );
                         for (ti = [0 : gratitude_stops - 1])
                             translate([36.0, -12.0, base_h + 3.2])
                                 rotate([0, 0, ti * 360 / gratitude_stops])
@@ -130,10 +135,11 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                                         st_click_pawl_2d(12.2, 1.5, 1.05, 1.0);
                                 }
 
-                        // Nostromo Olive Harvest Wreath Knob
+                        // Nostromo Olive Gielis-Superformula 12-Leaf Harvest Wreath Knob
                         st_color(ER_NOSTROMO_OLIVE)
                             up(3.0)
-                                cylinder(h = 2.6, r = 8.4, $fn = 32);
+                                linear_extrude(height = 2.6, convexity = 8)
+                                    dom_superformula_2d(r = 8.4, m = 12, n1 = 1.4, n2 = 1.4, n3 = 1.8, steps = 64);
 
                         // LCARS Gold Wheat-Sheaf Pointer Arrow Bar
                         st_color(ST_LCARS_GOLD)

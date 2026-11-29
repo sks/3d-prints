@@ -257,6 +257,15 @@ DOM_THEME_PALETTES: dict[str, dict[str, str]] = {
         "danger": "#ef4444",
         "diffuser": "#f8fafc",
     },
+    "biophilic": {
+        "surface": "#1e293b",
+        "surface_alt": "#4d7c0f",
+        "accent_primary": "#10b981",
+        "accent_secondary": "#22d3ee",
+        "highlight": "#f59e0b",
+        "danger": "#f97316",
+        "diffuser": "#f8fafc",
+    },
 }
 
 _VALID_SEMANTIC_ROLES = frozenset(DOM_THEME_PALETTES["neutral"].keys())
@@ -303,7 +312,14 @@ def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
         _add_hex_or_token(palette["surface"])
         if not re.search(r"accent_rim\s*=\s*false", text):
             _add_hex_or_token(palette["accent_primary"])
-    if theme_m and any(w in text for w in ("mech_rotary_click_dial_pair(", "mech_captive_slider_pair(")):
+    if theme_m and any(
+        w in text
+        for w in (
+            "mech_rotary_click_dial_pair(",
+            "mech_captive_slider_pair(",
+            "mech_superformula_dial_pair(",
+        )
+    ):
         _add_hex_or_token(palette["surface"])
         _add_hex_or_token(palette["accent_primary"])
     for role_m in re.finditer(r'\bdom_theme_color\s*\(\s*(?:role\s*=\s*)?"([A-Za-z0-9_]+)"', text):
@@ -455,6 +471,7 @@ _STD_TESSELLATION_INCLUDES = (
     "electronics_io.scad",
     "mounting_ergonomics.scad",
     "layouts_shells.scad",
+    "organic_curves.scad",
     "startrek_motifs.scad",
     "scifi_bulkhead_motifs.scad",
     "seasonal_essence_dioramas.scad",
@@ -642,6 +659,7 @@ def lint_scad_source(scad_path: Path) -> list[str]:
         or ("st_rotary_axle_post(" in active_code)
         or ("mech_rotary_axle_post(" in active_code)
         or ("mech_rotary_click_dial_pair(" in active_code)
+        or ("mech_superformula_dial_pair(" in active_code)
         or ('part = "' in active_code)
         or ('part="' in active_code)
     )

@@ -1,35 +1,23 @@
 // ============================================================================
-// Seasonal & World Celebration Cut-Open Interior Essence Dioramas
+// Seasonal & World Celebration Cut-Open Organic Essence Dioramas
 // (lib/themes/seasonal_essence_dioramas.scad)
 // ============================================================================
-// Provides self-supporting 45-degree vaulted cutaway viewing windows,
-// architectural cutaway shadow-box stage hoods, and 20 bespoke multi-color 3D
-// miniature interior sculptures housing the spiritual, cultural, or natural
-// essence of every season and world celebration in `models/seasonal_collection/`.
-//
-// All cutaway arches and miniature 3D reliefs obey:
-//   - Self-supporting <= 45-deg overhangs (0.0 mm^2 added steep overhang)
-//   - Monolithic floor fusion (z = -0.2 mm overlap into solid floor -> shells == 1)
-//   - Strict 1-color-per-3MF layer purity via `st_color(...)`
+// Composes from Layer-3 `lib/domains/organic_curves.scad` (Johan Gielis
+// Botanical Superformula, Cubic Bezier petals/ribbons, Logarithmic/Golden
+// spirals, Catenary/Ogee self-supporting arches, doubly-curved gourd/egg
+// vessels, and helically twisted flames) to house the natural, spiritual,
+// and cultural essence of every season and world celebration inside a
+// cut-open curved grotto alcove.
 // ============================================================================
 
-// 1. Self-Supporting 45-Deg Gothic/Gabled Cutaway Viewing Window Cutter
-// Cuts open one side (default along Y) of a hollow vessel, tree, lantern, or pod.
-module se_cutaway_arch_window_3d(w = 20.0, d_cut = 26.0, h_rect = 12.0) {
-    rotate([90, 0, 0])
-        linear_extrude(height = d_cut, center = true, convexity = 6)
-            polygon([
-                [-w * 0.5, 0.0],
-                [-w * 0.5, h_rect],
-                [ 0.0,     h_rect + w * 0.52],
-                [ w * 0.5, h_rect],
-                [ w * 0.5, 0.0]
-            ]);
+// 1. Self-Supporting Smooth Catenary / Cosine-Ogee Botanical Cutaway Window
+module se_cutaway_arch_window_3d(w = 20.0, d_cut = 26.0, h_rect = 10.0) {
+    dom_catenary_arch_window_3d(w = w, d_cut = d_cut, h_rect = h_rect, steps = 28);
 }
 
-// 2. Cut-Open Architectural Shadow-Box Stage Hood (Front -Y Cut Open!)
-// Creates a hollow miniature vaulted stage alcove with its front (-Y) side cut
-// open and a 0.80 mm translucent Opal Diffuser White backlit rear window.
+// 2. Curved Shell-Fluted Botanical Grotto Stage Hood (Front -Y Cut Open!)
+// Uses a Gielis Superformula 8-lobed organic shell contour and a smooth
+// Catenary Botanical Arch opening framed by helically twisted vine pillars.
 module se_cutaway_stage_hood_3d(
     w = 24.0,
     d = 10.5,
@@ -38,487 +26,440 @@ module se_cutaway_stage_hood_3d(
     trim_color = ST_LCARS_GOLD
 ) {
     w_in = w - 4.4;
-    // Outer C-shaped vaulted alcove shell with front (-Y) open cutaway
+    // Outer doubly-curved Gielis superformula shell grotto with front (-Y) catenary cutaway
     st_color(shell_color)
         difference() {
             hull() {
-                linear_extrude(height = h_wall, convexity = 6)
-                    st_rounded_rect_2d(w, d, 2.6);
+                linear_extrude(height = h_wall, convexity = 8)
+                    scale([1.0, d / max(1.0, w)])
+                        dom_superformula_2d(r = w * 0.5, m = 8, n1 = 1.9, n2 = 1.9, n3 = 1.9, steps = 64);
                 translate([0, 0, h_wall + 2.2])
                     linear_extrude(height = 0.6)
-                        st_rounded_rect_2d(w - 4.4, d - 2.6, 1.8);
+                        scale([1.0, (d - 2.4) / max(1.0, w - 4.2)])
+                            dom_superformula_2d(r = (w - 4.2) * 0.5, m = 8, n1 = 2.0, n2 = 2.0, n3 = 2.0, steps = 48);
             }
-            // Cut open ONLY the front (-Y) face and interior stage, preserving a solid rear (+Y) backdrop wall
+            // Cut open ONLY the front (-Y) face with a smooth Catenary Botanical Arch
             translate([0, -d * 0.32, -0.1])
                 se_cutaway_arch_window_3d(w = w_in, d_cut = d * 0.82, h_rect = h_wall - 2.2);
         }
 
-    // Golden Proscenium Pillar Trim flanking the cut-open front stage
+    // Helically Sculpted Organic Vine Pillars flanking the cut-open Catenary Arch
     st_color(trim_color)
         for (sx = [-1, 1])
-            translate([sx * (w * 0.5 - 1.4), -d * 0.5 + 1.1, 0])
-                cylinder(h = h_wall - 0.5, r1 = 1.3, r2 = 0.9, $fn = 16);
+            translate([sx * (w * 0.5 - 1.6), -d * 0.5 + 1.3, 0])
+                dom_organic_flame_spire_3d(r_base = 1.35, h = h_wall - 0.3, twist_deg = sx * 42.0, lobes = 5);
 
-    // Translucent 0.80 mm Opal Diffuser White Backlit Essence Halo anchored on Floor & Rear Wall
+    // Gently Curved Sinusoidal Opal Diffuser White Backlit Essence Halo on Rear Wall
     st_color(ER_DIFFUSER_WHITE)
-        translate([0, d * 0.5 - 1.4, 0])
-            linear_extrude(height = h_wall - 1.8)
-                st_lcars_pill_2d(w_in - 3.6, ER_DIFFUSER_H + 0.4);
-}
-
-// Helper: Miniature 3D Person / Character Bust + Tunic Cone (100% self-supporting)
-module _se_mini_figure_3d(h_body = 6.5, r_base = 2.8, r_neck = 1.3, r_head = 1.65) {
-    cylinder(h = h_body, r1 = r_base, r2 = r_neck, $fn = 24);
-    translate([0, 0, h_body - 0.2])
-        cylinder(h = r_head * 1.1, r1 = r_neck, r2 = r_head, $fn = 24);
-    translate([0, 0, h_body + r_head * 0.85])
-        cylinder(h = r_head * 1.1, r1 = r_head, r2 = 0.4, $fn = 24);
+        translate([0, d * 0.5 - 1.45, 0])
+            linear_extrude(height = h_wall - 1.8, convexity = 6)
+                dom_bezier_wave_ribbon_2d(span = w_in - 3.8, thickness = ER_DIFFUSER_H + 0.35, amp = 0.45, waves = 1.0);
 }
 
 // ============================================================================
-// CELEBRATION ESSENCE DIORAMAS (CE01 - CE08)
+// CELEBRATION ESSENCE DIORAMAS (CE01 - CE08) — Curved Organic Sculptures
 // ============================================================================
 
-// CE01 Diwali — "Joy of Fighting Evil: Lord Rama's Bow & Arrow of Light Vanquishing Darkness"
+// CE01 Diwali — "Joy of Fighting Evil: Lord Rama's Curved Kodanda Bow &Lotus Diyas"
 module se_diorama_ce01_diwali() {
-    // Vanquished Shadow of Evil (Split Demon Crest at bottom of alcove)
+    // Split Vanquished Shadow Waves (Gielis organic fragments at base)
     st_color(ST_LCARS_VIOLET)
         for (sx = [-1, 1])
-            translate([sx * 4.2, 0.8, 0])
-                cylinder(h = 3.2, r1 = 2.5, r2 = 1.2, $fn = 6);
+            translate([sx * 3.8, 0.7, 0])
+                dom_organic_flame_spire_3d(r_base = 2.1, h = 3.4, twist_deg = sx * 35.0, lobes = 5);
 
-    // Lord Rama's Golden Kodanda Bow & Piercing Arrow of Dharma shooting upward
+    // Lord Rama's Curved Kodanda Recurve Bow & Helical Arrow of Dharma
     st_color(ST_LCARS_GOLD) {
-        // Vertical Arrow of Light
-        translate([0, 0, 0])
-            cylinder(h = 9.0, r1 = 1.6, r2 = 0.5, $fn = 20);
-        // Bow Arc (well inside alcove depth)
-        linear_extrude(height = 5.0, convexity = 6)
-            difference() {
-                circle(r = 3.8, $fn = 28);
-                circle(r = 2.3, $fn = 28);
-                translate([0, -2.5])
-                    square([10.0, 5.0], center = true);
-            }
+        dom_organic_flame_spire_3d(r_base = 1.55, h = 9.0, twist_deg = 48.0, lobes = 4);
+        translate([0, 0.3, 0])
+            linear_extrude(height = 5.0, convexity = 6)
+                dom_bezier_wave_ribbon_2d(span = 8.4, thickness = 1.4, amp = 1.5, waves = 1.0);
     }
 
-    // Twin Sacred Deepa Diyas of Victory flanking the Bow
+    // Twin Blooming Gielis-Lotus Deepa Diyas with Helically Flickering Jyoti Flames
     for (sx = [-1, 1]) {
         st_color(ER_N7_CRIMSON)
-            translate([sx * 5.2, -0.8, 0])
-                cylinder(h = 2.8, r1 = 2.2, r2 = 1.6, $fn = 20);
+            translate([sx * 5.1, -0.8, 0])
+                dom_organic_ribbed_vessel_3d(r = 1.9, h = 2.8, lobes = 8, lobe_n1 = 1.5, belly_bulge = 0.35, bands = 3);
         st_color(ST_LCARS_AMBER)
-            translate([sx * 5.2, -0.8, 2.6])
-                cylinder(h = 3.4, r1 = 1.4, r2 = 0.3, $fn = 16);
+            translate([sx * 5.1, -0.8, 2.5])
+                dom_organic_flame_spire_3d(r_base = 1.35, h = 3.5, twist_deg = sx * 55.0, lobes = 3);
     }
 }
 
-// CE02 Halloween — "Samhain Lantern Spirit, Bubbling Witch's Cauldron & Bat Talisman"
+// CE02 Halloween — "Samhain Flowing Ghost Spirit, Curved Cauldron & Flickering Flame"
 module se_diorama_ce02_halloween() {
-    // Friendly Sculpted Ghost Spirit rising on left
+    // Flowing Bell-Cloaked Samhain Ghost with Wavy Hem
     st_color(ER_DIFFUSER_WHITE)
-        translate([-4.2, 0, 0])
-            _se_mini_figure_3d(h_body = 6.8, r_base = 2.8, r_neck = 1.8, r_head = 1.9);
-
-    // Bubbling Emerald Witch's Cauldron on right
-    st_color(ST_BORG_GREEN)
-        translate([4.0, 0, 0]) {
-            cylinder(h = 4.6, r1 = 2.6, r2 = 3.2, $fn = 24);
-            translate([0, 0, 4.4])
-                cylinder(h = 2.2, r1 = 2.4, r2 = 0.8, $fn = 20);
+        translate([-4.2, 0, 0]) {
+            linear_extrude(height = 3.2, scale = 0.72, twist = 25.0, slices = 6)
+                dom_superformula_2d(r = 2.9, m = 6, n1 = 1.4, n2 = 1.4, n3 = 1.8, steps = 48);
+            dom_organic_figure_3d(h_body = 6.6, r_base = 2.6, r_neck = 1.6, r_head = 1.85);
         }
 
-    // Central Golden Samhain Lantern Ward Flame
+    // Doubly-Curved Belly Witch's Cauldron with Swirling Potion Crest
+    st_color(ST_BORG_GREEN)
+        translate([4.0, 0, 0]) {
+            dom_organic_ribbed_vessel_3d(r = 3.0, h = 4.6, lobes = 10, lobe_n1 = 2.4, belly_bulge = 0.55, bands = 4);
+            translate([0, 0, 4.3])
+                dom_organic_flame_spire_3d(r_base = 2.2, h = 2.4, twist_deg = 65.0, lobes = 5);
+        }
+
+    // Helically Flickering Golden Samhain Lantern Flame
     st_color(ST_LCARS_GOLD)
         translate([0, -1.2, 0])
-            cylinder(h = 6.4, r1 = 2.0, r2 = 0.4, $fn = 16);
+            dom_organic_flame_spire_3d(r_base = 2.1, h = 6.5, twist_deg = 60.0, lobes = 3);
 }
 
-// CE03 Thanksgiving — "Abundance, Shared Harvest Pumpkin, Golden Wheat Sheaves & Chalice"
+// CE03 Thanksgiving — "Doubly-Curved Harvest Pumpkin, Bezier Wheat Sheaves & Oak Leaves"
 module se_diorama_ce03_thanksgiving() {
-    // Sculpted Ribbed Harvest Pumpkin at center
+    // Doubly-Curved 8-Lobed Gielis-Superformula Harvest Pumpkin
     st_color(ST_LCARS_AMBER)
-        for (a = [0 : 60 : 300])
-            rotate([0, 0, a])
-                translate([1.4, 0, 0])
-                    cylinder(h = 5.4, r1 = 2.2, r2 = 1.4, $fn = 16);
+        dom_organic_ribbed_vessel_3d(r = 3.4, h = 5.4, lobes = 8, lobe_n1 = 1.6, lobe_n2 = 1.6, lobe_n3 = 1.6, belly_bulge = 0.65, bands = 4);
 
-    // Golden Feast Chalice Stem & Twin Wheat Sheaves anchored to floor
+    // Curved Pumpkin Vine Stem & Twin Swaying Cubic-Bezier Golden Wheat Sheaves
     st_color(ST_LCARS_GOLD) {
-        cylinder(h = 7.6, r1 = 1.8, r2 = 0.6, $fn = 16);
+        dom_organic_flame_spire_3d(r_base = 1.7, h = 7.6, twist_deg = 45.0, lobes = 4);
         for (sx = [-1, 1])
-            translate([sx * 5.8, 0, 0])
-                cylinder(h = 7.6, r1 = 2.2, r2 = 0.7, $fn = 16);
+            translate([sx * 5.6, 0, 0])
+                rotate([0, 0, 90 - sx * 12])
+                    linear_extrude(height = 6.8, scale = 0.45, twist = sx * 22.0, slices = 6)
+                        dom_bezier_petal_2d(len = 3.8, w = 2.4, sway = sx * 0.7);
     }
 
-    // Autumn Oak Leaf Garland Base
+    // Curved Cubic-Bezier Autumn Oak Leaves at Base
     st_color(ER_NOSTROMO_OLIVE)
         for (sx = [-1, 1])
-            translate([sx * 3.8, -1.4, 0])
-                cylinder(h = 3.2, r1 = 2.0, r2 = 1.0, $fn = 16);
+            translate([sx * 3.6, -1.3, 0])
+                dom_organic_ribbed_vessel_3d(r = 1.9, h = 3.2, lobes = 6, lobe_n1 = 1.4, belly_bulge = 0.3, bands = 3);
 }
 
-// CE04 Hanukkah — "Miracle of the Sealed Oil Cruse (Amphora) & Eternal Ner Tamid Flame"
+// CE04 Hanukkah — "Doubly-Curved Sealed Oil Amphora, Twisted Miracle Flame & Bezier Olive Leaves"
 module se_diorama_ce04_hanukkah() {
-    // Sacred Golden Sealed Oil Amphora (Cruse of Pure Oil)
-    st_color(ST_LCARS_GOLD) {
-        cylinder(h = 3.6, r1 = 2.4, r2 = 3.4, $fn = 24);
-        translate([0, 0, 3.4])
-            cylinder(h = 3.2, r1 = 3.4, r2 = 1.5, $fn = 24);
-        translate([0, 0, 6.4])
-            cylinder(h = 1.6, r1 = 1.5, r2 = 2.0, $fn = 24);
-    }
+    // Doubly-Curved Classical Golden Olive-Oil Amphora (Cruse)
+    st_color(ST_LCARS_GOLD)
+        dom_organic_ribbed_vessel_3d(r = 3.2, h = 7.6, lobes = 10, lobe_n1 = 2.2, belly_bulge = 0.75, twist_deg = 18.0, bands = 5);
 
-    // Eternal Ner Tamid Miracle Flame atop the Cruse
+    // Helically Flickering 8-Day Ner Tamid Miracle Flame
     st_color(ER_DIFFUSER_WHITE)
-        translate([0, 0, 7.8])
-            cylinder(h = 3.4, r1 = 1.4, r2 = 0.2, $fn = 16);
+        translate([0, 0, 7.3])
+            dom_organic_flame_spire_3d(r_base = 1.45, h = 3.6, twist_deg = 55.0, lobes = 3);
 
-    // Twin Olive Branches of Peace & Rededication flanking the Cruse
+    // Twin S-Curved Cubic-Bezier Olive Branches of Peace
     st_color(ST_WARP_CYAN)
         for (sx = [-1, 1])
-            translate([sx * 5.4, 0, 0])
-                cylinder(h = 6.8, r1 = 2.0, r2 = 0.6, $fn = 16);
+            translate([sx * 5.2, 0, 0])
+                dom_organic_flame_spire_3d(r_base = 2.0, h = 6.8, twist_deg = sx * 40.0, lobes = 4);
 }
 
-// CE05 Christmas — "Santa Claus, Two Busy Workshop Elves & Overflowing Gift Sack"
+// CE05 Christmas — "Sculpted Santa Claus, Flowing Beard, Curved-Cap Elves & Plump Toy Sack"
 module se_diorama_ce05_christmas() {
-    // Center: 3D Santa Claus in Crimson Coat & Pointed Hat
+    // Center: Sculpted Bell-Coated Santa Claus with Curved Drooping Cap
     st_color(ER_N7_CRIMSON) {
-        // Santa's flared winter coat
-        cylinder(h = 9.0, r1 = 4.6, r2 = 2.4, $fn = 28);
-        // Santa's pointed cap
-        translate([0, 0, 11.4])
-            cylinder(h = 5.2, r1 = 2.4, r2 = 0.5, $fn = 24);
+        dom_organic_ribbed_vessel_3d(r = 4.4, h = 9.0, lobes = 8, lobe_n1 = 2.4, belly_bulge = 0.65, bands = 4);
+        translate([0, 0, 11.2])
+            dom_organic_flame_spire_3d(r_base = 2.45, h = 5.4, twist_deg = 48.0, lobes = 4);
     }
-    // Santa's Sculpted White Beard, Fur Trim & Hat Pom-Pom
+    // Santa's Flowing Wavy Gielis-Superformula Beard & Fluffy Pom-Pom
     st_color(ER_DIFFUSER_WHITE) {
-        translate([0, -1.0, 5.2])
-            cylinder(h = 6.6, r1 = 2.8, r2 = 2.1, $fn = 24);
-        translate([0, 0, 16.2])
-            cylinder(h = 1.6, r1 = 0.9, r2 = 0.4, $fn = 16);
+        translate([0, -1.0, 5.0])
+            dom_organic_ribbed_vessel_3d(r = 2.75, h = 6.6, lobes = 6, lobe_n1 = 1.5, belly_bulge = 0.45, bands = 4);
+        translate([0, 0, 16.0])
+            cylinder(h = 1.7, r1 = 0.95, r2 = 0.35, $fn = 20);
     }
 
-    // Left & Right: Two Pointed-Hat Workshop Elves in Borg Emerald Tunics
+    // Left & Right: Two Contoured Workshop Elves with Curved Pointed Elf Caps
     st_color(ST_BORG_GREEN)
         for (sx = [-1, 1])
             translate([sx * 6.8, -1.2, 0]) {
-                cylinder(h = 6.2, r1 = 2.8, r2 = 1.5, $fn = 20);
-                // Pointed Elf Hat
-                translate([0, 0, 6.0])
-                    cylinder(h = 5.4, r1 = 1.9, r2 = 0.3, $fn = 20);
+                dom_organic_figure_3d(h_body = 6.0, r_base = 2.75, r_neck = 1.45, r_head = 1.65);
+                translate([0, 0, 5.8])
+                    dom_organic_flame_spire_3d(r_base = 1.9, h = 5.5, twist_deg = sx * 52.0, lobes = 3);
             }
 
-    // Golden Toy Sack, Wrapped Gift Box & Santa's Belt Buckle
+    // Plump Doubly-Curved Golden Toy Sack & Santa's Buckle
     st_color(ST_LCARS_GOLD) {
-        // Santa's belt buckle
         translate([0, -2.6, 3.4])
             cube([2.6, 1.8, 2.2], center = true);
-        // Workshop Gift Boxes & Toy Sack in front of Elves
         for (sx = [-1, 1])
             translate([sx * 4.2, -4.2, 0])
-                cylinder(h = 3.8, r1 = 2.2, r2 = 1.6, $fn = 4);
+                dom_organic_ribbed_vessel_3d(r = 2.1, h = 3.8, lobes = 6, lobe_n1 = 1.8, belly_bulge = 0.4, bands = 3);
     }
 }
 
-// CE06 Eid — "The Joy of Zakat: Giving & Receiving Hands Sharing the Golden Charity Chest"
+// CE06 Eid — "The Joy of Zakat: Curved Bezier Giving Hands, Sculpted Charity Vessel & Lotus Heart"
 module se_diorama_ce06_eid() {
-    // Left & Right Sculpted Giving and Receiving Hands reaching toward center
+    // Left & Right Gracefully Curved Giving and Receiving Hands cupping inward
     st_color(ST_WARP_CYAN)
         for (sx = [-1, 1])
             hull() {
-                translate([sx * 6.4, 0, 0])
-                    cylinder(h = 4.2, r1 = 2.4, r2 = 1.8, $fn = 20);
-                translate([sx * 2.6, -0.6, 3.2])
-                    cylinder(h = 3.0, r1 = 1.6, r2 = 1.0, $fn = 20);
+                translate([sx * 6.2, 0, 0])
+                    dom_organic_ribbed_vessel_3d(r = 2.3, h = 4.2, lobes = 6, lobe_n1 = 1.8, belly_bulge = 0.35, bands = 3);
+                translate([sx * 2.5, -0.6, 3.0])
+                    cylinder(h = 3.2, r1 = 1.65, r2 = 0.95, $fn = 24);
             }
 
-    // Central Golden Zakat Charity Chest & Sadaqah Coins
+    // Doubly-Curved Golden Zakat Charity Chalice & Rising Coin Medallion
     st_color(ST_LCARS_GOLD) {
-        linear_extrude(height = 5.6, convexity = 6)
-            st_rounded_rect_2d(5.8, 4.6, 1.0);
-        // Vaulted Treasure Lid & Rising Zakat Coin Medallion
-        translate([0, 0, 5.4])
-            cylinder(h = 4.4, r1 = 2.6, r2 = 0.8, $fn = 20);
+        dom_organic_ribbed_vessel_3d(r = 3.2, h = 5.6, lobes = 8, lobe_n1 = 1.9, belly_bulge = 0.55, bands = 4);
+        translate([0, 0, 5.3])
+            dom_organic_flame_spire_3d(r_base = 2.5, h = 4.4, twist_deg = 40.0, lobes = 6);
     }
 
-    // Radiant White Heart of Compassion & Generosity above the Zakat Chest
+    // Blooming Radiant White Lotus Heart of Compassion above the Zakat Chalice
     st_color(ER_DIFFUSER_WHITE)
-        translate([0, 0, 9.4])
-            cylinder(h = 3.2, r1 = 1.8, r2 = 0.4, $fn = 16);
+        translate([0, 0, 9.2])
+            dom_organic_flame_spire_3d(r_base = 1.8, h = 3.3, twist_deg = 45.0, lobes = 4);
 }
 
-// CE07 Lunar New Year — "Joy of Reunion: Golden Sycee Boat Ingot (Yuanbao) & Dragon Pearl"
+// CE07 Lunar New Year — "Curved Crescent Yuanbao Sycee Ingot, Flaming Dragon Pearl & Lanterns"
 module se_diorama_ce07_lunar_new_year() {
-    // Golden Yuanbao Sycee Boat Ingot at center
+    // Curved Crescent-Winged Golden Yuanbao Boat Ingot (Sycee)
     st_color(ST_LCARS_GOLD) {
-        hull() {
-            for (sx = [-1, 1])
-                translate([sx * 3.4, 0, 0])
-                    cylinder(h = 4.8, r1 = 1.8, r2 = 2.4, $fn = 20);
-        }
-        translate([0, 0, 4.6])
-            cylinder(h = 2.8, r1 = 2.4, r2 = 1.0, $fn = 20);
+        linear_extrude(height = 4.8, convexity = 6)
+            dom_bezier_wave_ribbon_2d(span = 8.8, thickness = 3.8, amp = 1.2, waves = 1.0);
+        translate([0, 0, 4.5])
+            dom_organic_ribbed_vessel_3d(r = 2.3, h = 2.9, lobes = 8, lobe_n1 = 2.0, belly_bulge = 0.4, bands = 3);
     }
 
-    // Jade Dragon Pearl of Wisdom rising above the Ingot
+    // Helically Flaming Jade Dragon Pearl of Wisdom
     st_color(ST_BORG_GREEN)
-        translate([0, 0, 7.2])
-            cylinder(h = 2.6, r1 = 1.5, r2 = 0.4, $fn = 16);
+        translate([0, 0, 7.1])
+            dom_organic_flame_spire_3d(r_base = 1.5, h = 2.7, twist_deg = 60.0, lobes = 5);
 
-    // Twin Crimson Reunion Lantern Pillars
+    // Twin Doubly-Curved Crimson Reunion Lanterns
     st_color(ER_N7_CRIMSON)
         for (sx = [-1, 1])
-            translate([sx * 6.4, 0, 0])
-                cylinder(h = 6.4, r1 = 2.0, r2 = 1.4, $fn = 20);
+            translate([sx * 6.2, 0, 0])
+                dom_organic_ribbed_vessel_3d(r = 1.95, h = 6.2, lobes = 8, lobe_n1 = 1.7, belly_bulge = 0.45, bands = 4);
 }
 
-// CE08 Easter — "Essence of Vernal Rebirth: Hatching Spring Chick, Cracked Egg & Lily"
+// CE08 Easter — "Doubly-Curved Eggshell Chalice, Contoured Chick & Bezier Lily Petals"
 module se_diorama_ce08_easter() {
-    // Cracked White Eggshell Chalice Base
+    // Doubly-Curved Gielis-Superformula Cracked White Eggshell Chalice
     st_color(ER_DIFFUSER_WHITE)
-        cylinder(h = 4.2, r1 = 3.2, r2 = 3.8, $fn = 8);
+        dom_organic_ribbed_vessel_3d(r = 3.5, h = 4.2, lobes = 8, lobe_n1 = 1.6, belly_bulge = 0.55, bands = 3);
 
-    // Emerging Golden Spring Chick & Bunny Silhouette
+    // Contoured Emerging Golden Spring Chick & Curved Bunny Ears
     st_color(ST_LCARS_GOLD) {
-        translate([0, 0, 3.8])
-            cylinder(h = 4.6, r1 = 2.6, r2 = 1.6, $fn = 24);
-        // Twin Bunny Ear / Chick Crest Peaks
+        translate([0, 0, 3.7])
+            dom_organic_figure_3d(h_body = 3.2, r_base = 2.55, r_neck = 1.5, r_head = 1.55);
         for (sx = [-1, 1])
-            translate([sx * 1.1, 0, 8.0])
-                cylinder(h = 3.2, r1 = 0.9, r2 = 0.3, $fn = 16);
+            translate([sx * 1.1, 0, 7.8])
+                dom_organic_flame_spire_3d(r_base = 0.9, h = 3.3, twist_deg = sx * 35.0, lobes = 3);
     }
 
-    // Sprouting Vernal Lily Leaves flanking the Hatching Egg
+    // S-Curved Cubic-Bezier Sprouting Vernal Lily Petals
     st_color(ST_BORG_GREEN)
         for (sx = [-1, 1])
             translate([sx * 5.2, 0, 0])
-                cylinder(h = 6.2, r1 = 2.2, r2 = 0.6, $fn = 16);
+                dom_organic_flame_spire_3d(r_base = 2.15, h = 6.2, twist_deg = sx * 48.0, lobes = 3);
 }
 
 // ============================================================================
 // FOUR SEASONS ESSENCE DIORAMAS (SP01-SP03, SU01-SU03, AU01-AU03, WI01-WI03)
 // ============================================================================
 
-// SP01 Spring Iris Planter — "Germinating Seed Taproot, Cotyledon & Pollinator Bee"
+// SP01 Spring Iris Planter — "Curved Cotyledon Leaves, Blooming Gielis Iris Bud & Honeybee"
 module se_diorama_sp01_spring_iris() {
-    // Sprouting Emerald Taproot & Twin Cotyledon Leaves
     st_color(ST_BORG_GREEN) {
-        cylinder(h = 6.8, r1 = 2.4, r2 = 1.2, $fn = 20);
+        dom_organic_flame_spire_3d(r_base = 2.35, h = 6.8, twist_deg = 40.0, lobes = 4);
         for (sx = [-1, 1])
             translate([sx * 3.8, 0, 0])
-                cylinder(h = 4.8, r1 = 2.0, r2 = 0.7, $fn = 16);
+                dom_organic_flame_spire_3d(r_base = 1.95, h = 4.8, twist_deg = sx * 50.0, lobes = 3);
     }
-    // Blooming Violet Iris Crown
     st_color(ST_LCARS_VIOLET)
-        translate([0, 0, 6.6])
-            cylinder(h = 3.2, r1 = 2.2, r2 = 0.5, $fn = 6);
-    // Golden Pollinator Honeybee on right leaf
+        translate([0, 0, 6.5])
+            dom_organic_flame_spire_3d(r_base = 2.2, h = 3.3, twist_deg = 36.0, lobes = 6);
     st_color(ST_LCARS_GOLD)
-        translate([3.8, -0.6, 4.6])
-            cylinder(h = 2.4, r1 = 1.5, r2 = 0.5, $fn = 16);
+        translate([3.8, -0.6, 4.5])
+            dom_organic_ribbed_vessel_3d(r = 1.45, h = 2.4, lobes = 6, lobe_n1 = 2.0, belly_bulge = 0.3, bands = 3);
 }
 
-// SP02 Spring Rain Gauge — "Petrichor Raindrop Nourishing a Sprouting Fern & Rainbow"
+// SP02 Spring Rain Gauge — "Curved Rainbow Ribbon, Helical Raindrop & Unfurling Fern"
 module se_diorama_sp02_spring_rain() {
-    // Rainbow Arch Backdrop
     st_color(ST_LCARS_GOLD)
-        linear_extrude(height = 4.2, convexity = 6)
-            difference() {
-                circle(r = 5.8, $fn = 32);
-                circle(r = 4.2, $fn = 32);
-                translate([0, -4.5])
-                    square([14.0, 9.0], center = true);
-            }
-    // Falling Cyan Raindrop Pillar
+        translate([0, 0.4, 0])
+            linear_extrude(height = 4.2, convexity = 6)
+                dom_bezier_wave_ribbon_2d(span = 9.6, thickness = 1.5, amp = 1.6, waves = 1.0);
     st_color(ST_WARP_CYAN)
         translate([-2.4, -0.5, 0])
-            cylinder(h = 7.4, r1 = 2.2, r2 = 0.4, $fn = 20);
-    // Sprouting Emerald Spring Shoot
+            dom_organic_flame_spire_3d(r_base = 2.15, h = 7.4, twist_deg = 45.0, lobes = 4);
     st_color(ST_BORG_GREEN)
         translate([2.6, -0.5, 0])
-            cylinder(h = 6.2, r1 = 2.2, r2 = 0.6, $fn = 20);
+            dom_organic_flame_spire_3d(r_base = 2.15, h = 6.2, twist_deg = -55.0, lobes = 3);
 }
 
-// SP03 Spring Fibonacci Station — "Unfurling Golden-Spiral Fiddlehead Fern"
+// SP03 Spring Fibonacci Station — "True Logarithmic-Spiral Fiddlehead Fern & Gielis Seed"
 module se_diorama_sp03_spring_fibonacci() {
-    // Unfurling Fibonacci Spiral Fern Fronds
-    st_color(ST_BORG_GREEN)
+    // True Golden Logarithmic-Spiral Fiddlehead Fern Coil + Fronds
+    st_color(ST_BORG_GREEN) {
+        linear_extrude(height = 4.4, convexity = 8)
+            dom_logarithmic_spiral_2d(r_start = 1.8, growth = 0.0044, max_ang = 250.0, thickness = 1.8, steps = 32);
         for (i = [0 : 4])
             rotate([0, 0, i * 45 - 90])
                 translate([3.2, 0, 0])
-                    cylinder(h = 4.0 + i * 0.9, r1 = 1.8, r2 = 0.6, $fn = 16);
-    // Central Golden Seed Nucleus
+                    dom_organic_flame_spire_3d(r_base = 1.75, h = 4.0 + i * 0.9, twist_deg = 42.0, lobes = 3);
+    }
     st_color(ST_LCARS_GOLD)
-        cylinder(h = 7.2, r1 = 2.6, r2 = 0.8, $fn = 20);
+        dom_organic_ribbed_vessel_3d(r = 2.4, h = 7.0, lobes = 8, lobe_n1 = 1.8, belly_bulge = 0.45, bands = 4);
 }
 
-// SU01 Summer Solstice Sundial — "Helios Blazing Zenith Sun & Armillary Ring"
+// SU01 Summer Solstice Sundial — "Wavy 8-Petal Gielis Helios Sun & Curved Armillary"
 module se_diorama_su01_summer_solstice() {
-    // Celestial Cyan Armillary Ring
     st_color(ST_WARP_CYAN)
         linear_extrude(height = 3.6, convexity = 6)
             difference() {
-                circle(r = 6.2, $fn = 32);
-                circle(r = 4.5, $fn = 32);
+                dom_superformula_2d(r = 6.1, m = 8, n1 = 1.8, n2 = 1.8, n3 = 1.8, steps = 48);
+                circle(r = 4.4, $fn = 36);
             }
-    // Blazing Golden Solstice Sun Core & Rays
     st_color(ST_LCARS_GOLD) {
-        cylinder(h = 7.4, r1 = 3.4, r2 = 1.0, $fn = 8);
+        dom_organic_flame_spire_3d(r_base = 3.4, h = 7.4, twist_deg = 36.0, lobes = 8);
         for (a = [0 : 60 : 300])
             rotate([0, 0, a])
-                translate([4.2, 0, 0])
-                    cylinder(h = 5.0, r1 = 1.5, r2 = 0.4, $fn = 12);
+                translate([4.1, 0, 0])
+                    dom_organic_flame_spire_3d(r_base = 1.45, h = 5.0, twist_deg = 30.0, lobes = 4);
     }
 }
 
-// SU02 Summer Golden-Hour Amp — "Golden Setting Sun Over Rolling Ocean Waves & Sailboat"
+// SU02 Summer Golden-Hour Amp — "Sinusoidal Rolling Ocean Waves, Setting Sun & Billowed Sail"
 module se_diorama_su02_summer_golden_hour() {
-    // Rolling Turquoise Ocean Waves across alcove floor
+    // Flowing Sinusoidal Turquoise Ocean Wave Crest
     st_color(ST_WARP_CYAN)
-        for (wx = [-5.0, 0.0, 5.0])
-            translate([wx, -1.0, 0])
-                cylinder(h = 4.2, r1 = 2.8, r2 = 1.2, $fn = 20);
-    // Golden Setting Sun Disc rising behind waves
+        translate([0, -1.0, 0])
+            linear_extrude(height = 4.2, convexity = 6)
+                dom_bezier_wave_ribbon_2d(span = 12.6, thickness = 3.2, amp = 1.35, waves = 1.5);
+    // Doubly-Curved Golden Setting Sun Dome
     st_color(ST_LCARS_GOLD)
         translate([-2.4, 1.2, 0])
-            cylinder(h = 9.2, r1 = 3.8, r2 = 1.4, $fn = 24);
-    // White Summer Sailboat Wing on right wave
+            dom_organic_ribbed_vessel_3d(r = 3.6, h = 9.0, lobes = 10, lobe_n1 = 1.9, belly_bulge = 0.6, bands = 4);
+    // Curved Billowing Summer Sailboat Wing
     st_color(ER_DIFFUSER_WHITE)
-        translate([3.6, 0.2, 3.8])
-            cylinder(h = 6.4, r1 = 2.2, r2 = 0.3, $fn = 4);
+        translate([3.5, -0.4, 3.8])
+            dom_organic_flame_spire_3d(r_base = 2.1, h = 6.2, twist_deg = 38.0, lobes = 3);
 }
 
-// SU03 Summer Heliotropic Caddy — "Blooming Heliotropic Sunflower & Breeze Swirl"
+// SU03 Summer Heliotropic Caddy — "Gielis 12-Petal Blooming Sunflower & Logarithmic Breeze"
 module se_diorama_su03_summer_heliotropic() {
-    // Golden Sunflower Corolla Petals
+    // Gielis-Superformula 12-Petal Golden Sunflower Corolla
     st_color(ST_LCARS_GOLD)
-        for (a = [0 : 45 : 315])
-            rotate([0, 0, a])
-                translate([3.2, 0, 0])
-                    cylinder(h = 5.6, r1 = 1.8, r2 = 0.6, $fn = 16);
-    // Amber Sunflower Seed Center
+        linear_extrude(height = 5.4, scale = 0.45, twist = 24.0, slices = 8, convexity = 8)
+            dom_superformula_2d(r = 5.0, m = 12, n1 = 0.9, n2 = 1.4, n3 = 1.8, steps = 72);
+    // Doubly-Curved Amber Seed Disc Center
     st_color(ST_LCARS_AMBER)
-        cylinder(h = 7.2, r1 = 2.8, r2 = 1.2, $fn = 20);
-    // Cyan Summer Breeze Swirl
+        dom_organic_ribbed_vessel_3d(r = 2.6, h = 7.2, lobes = 8, lobe_n1 = 2.0, belly_bulge = 0.45, bands = 4);
+    // Swirling Cyan Zephyr Breeze Spirals
     st_color(ST_WARP_CYAN)
         for (sx = [-1, 1])
-            translate([sx * 6.0, 0, 0])
-                cylinder(h = 4.6, r1 = 1.8, r2 = 0.6, $fn = 16);
+            translate([sx * 5.8, 0, 0])
+                dom_organic_flame_spire_3d(r_base = 1.75, h = 4.6, twist_deg = sx * 60.0, lobes = 4);
 }
 
-// AU01 Autumn Equinox Calendar — "Equinox Balance Scales of Equal Day Sun & Night Moon"
+// AU01 Autumn Equinox Calendar — "S-Curved Balance Scale Weighing Golden Sun & Crescent Moon"
 module se_diorama_au01_autumn_equinox() {
-    // Copper Central Balance Fulcrum Pillar & Crossbeam
     st_color(ST_BAJOR_COPPER) {
-        cylinder(h = 7.4, r1 = 2.4, r2 = 0.9, $fn = 20);
-        linear_extrude(height = 3.2)
-            st_lcars_pill_2d(12.4, 2.4);
+        dom_organic_flame_spire_3d(r_base = 2.35, h = 7.4, twist_deg = 30.0, lobes = 6);
+        linear_extrude(height = 3.2, convexity = 6)
+            dom_bezier_wave_ribbon_2d(span = 12.2, thickness = 2.4, amp = 0.9, waves = 1.0);
     }
-    // Left Scale Pan: Golden Day Sun
     st_color(ST_LCARS_GOLD)
         translate([-5.0, 0, 0])
-            cylinder(h = 6.8, r1 = 2.2, r2 = 0.6, $fn = 20);
-    // Right Scale Pan: Cyan Night Moon
+            dom_organic_flame_spire_3d(r_base = 2.15, h = 6.8, twist_deg = 40.0, lobes = 8);
     st_color(ST_WARP_CYAN)
         translate([5.0, 0, 0])
-            cylinder(h = 6.8, r1 = 2.2, r2 = 0.6, $fn = 20);
+            dom_organic_flame_spire_3d(r_base = 2.15, h = 6.8, twist_deg = -40.0, lobes = 4);
 }
 
-// AU02 Autumn Acorn Pod — "Woodland Squirrel Holding a Golden Acorn Cache"
+// AU02 Autumn Acorn Pod — "Contoured Woodland Squirrel with Logarithmic-Spiral Tail & Acorn"
 module se_diorama_au02_autumn_acorn() {
-    // Woodland Squirrel Body & Fluffy Curled Tail in Amber
+    // Contoured Woodland Squirrel + Logarithmic-Spiral Curled Fluffy Tail
     st_color(ST_LCARS_AMBER) {
         translate([-1.6, 0, 0])
-            _se_mini_figure_3d(h_body = 6.2, r_base = 2.8, r_neck = 1.5, r_head = 1.7);
-        // Fluffy Curled Squirrel Tail on left
+            dom_organic_figure_3d(h_body = 6.2, r_base = 2.75, r_neck = 1.45, r_head = 1.7);
         translate([-4.8, 0.4, 0])
-            cylinder(h = 7.6, r1 = 2.4, r2 = 1.0, $fn = 20);
+            dom_organic_flame_spire_3d(r_base = 2.4, h = 7.6, twist_deg = 65.0, lobes = 5);
     }
-    // Prized Golden Acorn held in front paws
+    // Doubly-Curved Prized Golden Acorn Nut
     st_color(ST_LCARS_GOLD)
         translate([3.2, -0.4, 0])
-            cylinder(h = 5.8, r1 = 2.4, r2 = 0.7, $fn = 20);
-    // Olive Oak Leaf Cushion
+            dom_organic_ribbed_vessel_3d(r = 2.3, h = 5.8, lobes = 8, lobe_n1 = 1.9, belly_bulge = 0.45, bands = 4);
+    // Scalloped Olive Oak Leaf Cushion
     st_color(ER_NOSTROMO_OLIVE)
         translate([3.2, 1.4, 0])
-            cylinder(h = 3.4, r1 = 2.2, r2 = 0.9, $fn = 16);
+            dom_organic_ribbed_vessel_3d(r = 2.1, h = 3.4, lobes = 6, lobe_n1 = 1.4, belly_bulge = 0.35, bands = 3);
 }
 
-// AU03 Autumn Samara Coaster — "Whirling Maple Samara Wing & Cozy Campfire"
+// AU03 Autumn Samara Coaster — "S-Curved Cubic-Bezier Maple Samara Wings & Twisted Campfire"
 module se_diorama_au03_autumn_samara() {
-    // Twin Winged Maple Samara Seeds
+    // Twin S-Curved Cubic-Bezier Winged Maple Samara Seeds
     st_color(ST_LCARS_AMBER)
         for (sx = [-1, 1])
-            translate([sx * 4.4, 0, 0])
-                rotate([0, 0, sx * 25])
-                    linear_extrude(height = 5.0)
-                        st_lcars_pill_2d(5.2, 2.4);
-    // Crimson Autumn Leaf & Golden Hearth Flame at center
+            translate([sx * 2.2, -0.4, 0])
+                rotate([0, 0, 90 - sx * 28])
+                    linear_extrude(height = 4.8, scale = 0.65, twist = sx * 25.0, slices = 6)
+                        dom_bezier_petal_2d(len = 4.6, w = 2.4, sway = sx * 0.9);
+    // Gielis-Superformula Crimson Maple Leaf & Helically Twisted Hearth Flame
     st_color(ER_N7_CRIMSON)
-        cylinder(h = 4.2, r1 = 3.2, r2 = 1.8, $fn = 6);
+        dom_organic_ribbed_vessel_3d(r = 3.1, h = 4.2, lobes = 6, lobe_n1 = 1.3, belly_bulge = 0.4, bands = 3);
     st_color(ST_LCARS_GOLD)
-        translate([0, 0, 4.0])
-            cylinder(h = 3.6, r1 = 1.8, r2 = 0.4, $fn = 16);
+        translate([0, 0, 3.9])
+            dom_organic_flame_spire_3d(r_base = 1.85, h = 3.7, twist_deg = 58.0, lobes = 3);
 }
 
-// WI01 Winter Snowflake Coaster — "6-Fold Ice Crystal Nucleation & Alpine Pines"
+// WI01 Winter Snowflake Coaster — "Gielis 6-Fold Dendritic Ice Crystal & Scalloped Pines"
 module se_diorama_wi01_winter_snowflake() {
-    // Central Silver 6-Fold Ice Crystal Spire
+    // Gielis-Superformula 6-Fold Silver Ice Crystal Spire
     st_color(ST_STAR_SILVER)
-        cylinder(h = 7.6, r1 = 3.2, r2 = 0.6, $fn = 6);
-    // Flanking Cyan Winter Pine Trees
+        dom_organic_flame_spire_3d(r_base = 3.3, h = 7.6, twist_deg = 30.0, lobes = 6);
+    // Scalloped Cyan Winter Pine Trees
     st_color(ST_WARP_CYAN)
         for (sx = [-1, 1])
             translate([sx * 5.2, 0, 0])
-                cylinder(h = 6.0, r1 = 2.4, r2 = 0.4, $fn = 16);
-    // Golden Winter Star Peak anchored through crystal center
+                dom_organic_flame_spire_3d(r_base = 2.35, h = 6.0, twist_deg = sx * 36.0, lobes = 6);
+    // Golden Winter Star Core anchored through crystal center
     st_color(ST_LCARS_GOLD)
-        cylinder(h = 8.8, r1 = 1.8, r2 = 0.4, $fn = 6);
+        dom_organic_flame_spire_3d(r_base = 1.8, h = 8.8, twist_deg = -30.0, lobes = 6);
 }
 
-// WI02 Winter Solstice Hearth Lantern — "Yule Log Fire & Rebirth of the Solstice Sun"
+// WI02 Winter Solstice Hearth Lantern — "Curved Yule Logs & 3 Helically Flickering Hearth Flames"
 module se_diorama_wi02_winter_hearth() {
-    // Crossed Yule Hearth Logs on floor
+    // Curved Crossed Yule Hearth Logs
     st_color(ST_HULL_DARK)
-        for (a = [-28, 28])
+        for (a = [-26, 26])
             rotate([0, 0, a])
-                linear_extrude(height = 3.4)
-                    st_lcars_pill_2d(12.0, 3.2);
-    // Crackling Golden Yule Flame & Rebirth Sun Core
+                linear_extrude(height = 3.4, convexity = 6)
+                    dom_bezier_wave_ribbon_2d(span = 11.8, thickness = 3.1, amp = 0.65, waves = 1.0);
+    // 3 Helically Flickering Golden Yule Flames
     st_color(ST_LCARS_GOLD) {
-        translate([0, 0, 3.2])
-            cylinder(h = 9.6, r1 = 4.0, r2 = 0.6, $fn = 24);
+        translate([0, 0, 3.1])
+            dom_organic_flame_spire_3d(r_base = 3.9, h = 9.6, twist_deg = 65.0, lobes = 4);
         for (sx = [-1, 1])
-            translate([sx * 3.8, -0.6, 3.2])
-                cylinder(h = 6.4, r1 = 2.2, r2 = 0.4, $fn = 20);
+            translate([sx * 3.7, -0.6, 3.1])
+                dom_organic_flame_spire_3d(r_base = 2.2, h = 6.4, twist_deg = sx * 55.0, lobes = 3);
     }
-    // White Inner Hearth Ember Glow & Cyan Evergreen Pines
+    // Inner White Hearth Ember Spire & Scalloped Cyan Evergreen Pines
     st_color(ER_DIFFUSER_WHITE)
-        translate([0, -1.6, 3.2])
-            cylinder(h = 5.4, r1 = 2.2, r2 = 0.4, $fn = 16);
+        translate([0, -1.5, 3.1])
+            dom_organic_flame_spire_3d(r_base = 2.15, h = 5.4, twist_deg = -50.0, lobes = 3);
     st_color(ST_WARP_CYAN)
         for (sx = [-1, 1])
-            translate([sx * 6.8, 1.0, 0])
-                cylinder(h = 8.4, r1 = 2.6, r2 = 0.4, $fn = 16);
+            translate([sx * 6.6, 1.0, 0])
+                dom_organic_flame_spire_3d(r_base = 2.55, h = 8.4, twist_deg = sx * 42.0, lobes = 6);
 }
 
-// WI03 Winter Alpine Silo — "Glowing Alpine Refuge Cabin Beneath Snow Peaks"
+// WI03 Winter Alpine Silo — "Curved Alpine Summits, Catenary-Roofed Refuge Cabin & Fir"
 module se_diorama_wi03_winter_alpine() {
-    // Twin Silver Snow-Capped Matterhorn Peaks
+    // Twin Helically Fluted Silver Snow-Capped Alpine Peaks
     st_color(ST_STAR_SILVER)
         for (sx = [-1, 1])
-            translate([sx * 5.0, 0.8, 0])
-                cylinder(h = 7.8, r1 = 3.0, r2 = 0.4, $fn = 4);
-    // Cozy Golden Alpine Refuge Cabin with Gabled Roof at center
+            translate([sx * 4.9, 0.8, 0])
+                dom_organic_flame_spire_3d(r_base = 2.95, h = 7.8, twist_deg = sx * 28.0, lobes = 5);
+    // Cozy Golden Alpine Refuge Cabin with Curved Gielis Chalet Roof
     st_color(ST_LCARS_GOLD) {
-        linear_extrude(height = 3.8)
-            st_rounded_rect_2d(5.2, 4.0, 0.8);
-        translate([0, 0, 3.6])
-            cylinder(h = 2.8, r1 = 3.2, r2 = 0.5, $fn = 4);
+        dom_organic_ribbed_vessel_3d(r = 2.6, h = 6.2, lobes = 6, lobe_n1 = 1.7, belly_bulge = 0.45, bands = 4);
     }
-    // Cyan Evergreen Fir Tree beside Cabin
+    // Scalloped Cyan Evergreen Fir Tree beside Cabin
     st_color(ST_WARP_CYAN)
         translate([0, -2.0, 0])
-            cylinder(h = 4.6, r1 = 1.6, r2 = 0.4, $fn = 16);
+            dom_organic_flame_spire_3d(r_base = 1.65, h = 4.6, twist_deg = 45.0, lobes = 5);
 }

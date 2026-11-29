@@ -48,15 +48,20 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
                     st_color(ST_HULL_DARK)
                         cylinder(h = base_h, r1 = r_egg - 3.6, r2 = r_egg, $fn = 64);
 
-                    // Dilithium Violet 12-Ribbed Guilloche Lower Egg Chalice (z = 5.6..chalice_h)
-                    st_color(ST_LCARS_VIOLET) {
+                    // Dilithium Violet Doubly-Curved 12-Lobed Helical Guilloche Lower Egg Chalice (z = 5.6..chalice_h)
+                    st_color(ST_LCARS_VIOLET)
                         up(base_h - 0.2)
-                            cylinder(h = chalice_h - base_h + 0.2, r = r_egg - 0.8, $fn = 64);
-                        for (fi = [0 : facet_count - 1])
-                            rotate([0, 0, fi * 360 / facet_count])
-                                translate([r_egg - 1.0, 0, base_h])
-                                    cylinder(h = chalice_h - base_h - 1.0, r1 = 2.0, r2 = 2.8, $fn = 16);
-                    }
+                            dom_organic_ribbed_vessel_3d(
+                                r = r_egg + 0.6,
+                                h = chalice_h - base_h + 0.2,
+                                lobes = facet_count,
+                                lobe_n1 = 2.2,
+                                lobe_n2 = 2.2,
+                                lobe_n3 = 2.2,
+                                belly_bulge = 1.8,
+                                twist_deg = 12.0,
+                                bands = 5
+                            );
 
                     // Borg Emerald Vernal Laurel Garland Belt around Egg Equator
                     st_color(ST_BORG_GREEN)

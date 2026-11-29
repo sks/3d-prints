@@ -34,14 +34,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 /* [Hidden] */
 module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
-    hull() {
-        translate([r_base, 0])
-            circle(d = w_petal * 0.65, $fn = 20);
-        translate([(r_base + r_tip) * 0.56, 0])
-            circle(d = w_petal, $fn = 24);
-        translate([r_tip, 0])
-            circle(d = 2.6, $fn = 16);
-    }
+    translate([r_base - 1.5, 0])
+        dom_bezier_petal_2d(len = r_tip - r_base + 1.5, w = w_petal, sway = 1.2, steps = 20);
 }
 
 module ce01_diwali_lotus_diya_rangoli_wled_turret() {

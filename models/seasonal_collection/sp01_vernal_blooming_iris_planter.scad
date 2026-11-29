@@ -36,14 +36,8 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 /* [Hidden] */
 module sp01_iris_petal_2d(r_inner = 6.0, r_tip = 17.5, w_max = 9.6) {
-    hull() {
-        translate([r_inner, 0])
-            circle(d = w_max * 0.55, $fn = 20);
-        translate([(r_inner + r_tip) * 0.54, 0])
-            circle(d = w_max, $fn = 24);
-        translate([r_tip, 0])
-            circle(d = 2.4, $fn = 16);
-    }
+    translate([r_inner - 1.0, 0])
+        dom_bezier_petal_2d(len = r_tip - r_inner + 1.0, w = w_max, sway = 1.0, steps = 20);
 }
 
 module sp01_vernal_blooming_iris_planter() {
@@ -70,15 +64,20 @@ module sp01_vernal_blooming_iris_planter() {
                         }
                     }
 
-                    // Borg Emerald Upper Botanical Fluted Soil Pod & Side Sight-Tube Column
+                    // Borg Emerald Doubly-Curved 6-Petal Gielis-Superformula Botanical Soil Pod & Side Sight-Tube Column
                     st_color(ST_BORG_GREEN) {
                         up(20.8)
-                            cylinder(h = pod_h - 20.8, r = r_out, $fn = 64);
-                        // Sculpted vertical iris-leaf fluting around the upper pod
-                        for (i = [0 : petal_count - 1])
-                            rotate([0, 0, i * 360 / petal_count + 30])
-                                translate([r_out - 0.8, 0, 8.0])
-                                    cylinder(h = pod_h - 10.0, r1 = 2.2, r2 = 3.6, $fn = 24);
+                            dom_organic_ribbed_vessel_3d(
+                                r = r_out + 0.8,
+                                h = pod_h - 20.8,
+                                lobes = petal_count,
+                                lobe_n1 = 2.2,
+                                lobe_n2 = 2.2,
+                                lobe_n3 = 2.2,
+                                belly_bulge = 1.8,
+                                twist_deg = 10.0,
+                                bands = 5
+                            );
                         // Side watering & buoyancy sight-tube column at +X
                         translate([r_out, 0, 0])
                             cylinder(h = pod_h, d = tube_od, $fn = 36);

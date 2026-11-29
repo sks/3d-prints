@@ -16,6 +16,7 @@
 //               - `electronics_io.scad` (`io_*` + Cherry MX matrices, OLED, USB-C)
 //               - `mounting_ergonomics.scad` (`mnt_*` + keyholes, magnets, cradles)
 //               - `layouts_shells.scad` (`dom_enclosure_tray_shell`, `dom_grid_layout`, `dom_print_plate_sprue_row`)
+//               - `organic_curves.scad` (`dom_superformula_2d`, `dom_bezier_petal_2d`, `dom_logarithmic_spiral_2d`, `dom_catenary_arch_2d`, `dom_organic_*_3d`)
 // ============================================================================
 
-include <layouts_shells.scad>
+include <organic_curves.scad>

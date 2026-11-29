@@ -95,19 +95,15 @@ module au03_samara_leaf_thermal_mug_coaster() {
                                         st_lcars_pill_2d(7.0, 3.6);
                                 }
 
-                        // Operations Amber Raised Maple-Samara Leaf-Vein Thermal Air-Gap Trivet Ribs
+                        // Operations Amber Raised S-Curved Cubic-Bezier Maple-Samara Wing Thermal Air-Gap Trivet Ribs
                         st_color(ST_LCARS_AMBER)
                             up(3.0)
                                 linear_extrude(height = 2.0, convexity = 8)
                                     union() {
                                         for (a = [0 : 60 : 300])
-                                            rotate([0, 0, a]) {
-                                                translate([22.5, 0])
-                                                    st_lcars_pill_2d(18.0, 4.2);
-                                                translate([23.0, 5.2])
-                                                    rotate([0, 0, 32])
-                                                        st_lcars_pill_2d(10.0, 2.8);
-                                            }
+                                            rotate([0, 0, a])
+                                                translate([13.0, 0])
+                                                    dom_bezier_petal_2d(len = 20.0, w = 8.4, sway = 2.4, steps = 18);
                                     }
 
                         // Alliance N7 Crimson Samara Seed Accent Pips

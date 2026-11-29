@@ -47,17 +47,20 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
                     st_color(ST_HULL_DARK)
                         cylinder(h = base_h, r = r_base, $fn = 64);
 
-                    // Borg Emerald 3-Tiered 45-Deg Self-Supporting Fluted Evergreen Tree
+                    // Borg Emerald 3-Tiered Helically Scalloped Gielis-Superformula Evergreen Tree
                     st_color(ST_BORG_GREEN) {
                         // Tier 1 Lower Boughs (z = 5.6..26.0 mm)
                         up(base_h - 0.2)
-                            cylinder(h = 20.4, r1 = 34.0, r2 = 22.0, $fn = 8);
+                            linear_extrude(height = 20.4, twist = 14.0, scale = 22.0 / 34.5, slices = 8, convexity = 8)
+                                dom_superformula_2d(r = 34.5, m = bough_count, n1 = 1.6, n2 = 1.5, n3 = 2.0, steps = 80);
                         // Tier 2 Middle Boughs (z = 24.0..46.0 mm)
                         up(24.0)
-                            cylinder(h = 22.0, r1 = 28.0, r2 = 17.5, $fn = 8);
+                            linear_extrude(height = 22.0, twist = -14.0, scale = 17.5 / 28.5, slices = 8, convexity = 8)
+                                dom_superformula_2d(r = 28.5, m = bough_count, n1 = 1.6, n2 = 1.5, n3 = 2.0, steps = 80);
                         // Tier 3 Upper Boughs (z = 44.0..tree_h)
                         up(44.0)
-                            cylinder(h = tree_h - 44.0, r1 = 22.5, r2 = 13.5, $fn = 8);
+                            linear_extrude(height = tree_h - 44.0, twist = 12.0, scale = 13.5 / 23.0, slices = 8, convexity = 8)
+                                dom_superformula_2d(r = 23.0, m = bough_count, n1 = 1.6, n2 = 1.5, n3 = 2.0, steps = 80);
                     }
 
                     // Alliance N7 Crimson 24 Advent Countdown Day Pips & Festive Bauble Bosses

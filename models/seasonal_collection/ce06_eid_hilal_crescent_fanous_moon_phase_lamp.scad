@@ -58,10 +58,19 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(plinth_w, plinth_d, 10.0);
 
-                    // Borg Emerald Sculpted Hilal Crescent Arch Tower at (-22, 12) & Date Bowl Rim at (-22, -14)
+                    // Borg Emerald Doubly-Curved 8-Lobed Moorish Dome Fanous Tower at (-22, 14) & Date Bowl Rim at (-22, -15)
                     st_color(ST_BORG_GREEN) {
                         translate([-22.0, 14.0, base_h - 0.2])
-                            cylinder(h = arch_h - base_h + 0.2, r1 = 22.0, r2 = 16.0, $fn = 8);
+                            dom_organic_ribbed_vessel_3d(
+                                r = 21.0,
+                                h = arch_h - base_h + 0.2,
+                                lobes = 8,
+                                lobe_n1 = 2.1,
+                                lobe_n2 = 2.1,
+                                lobe_n3 = 2.1,
+                                belly_bulge = 2.4,
+                                bands = 6
+                            );
                         // Front Rub el Hizb Date / Sweet Hospitality Dish Rim
                         translate([-22.0, -15.0, base_h - 0.2])
                             linear_extrude(height = 5.2, convexity = 6)
