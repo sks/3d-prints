@@ -3945,6 +3945,10 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     for idx, m in enumerate(models):
         prev_m = models[(idx - 1) % len(models)] if models else None
         next_m = models[(idx + 1) % len(models)] if models else None
+        m_cid, _ = _classify_model_collection(m)
+        same_col_models = [
+            sm for sm in (grouped_collections.get(m_cid, ("", []))[1]) if sm.get("id") != m.get("id")
+        ][:4]
         _write_single_model_seo_page(
             models_dir=models_dir,
             model=m,
@@ -3952,6 +3956,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
             next_model=next_m,
             base_url=base_url,
             repo_url=catalog.get("repo_url"),
+            related_models=same_col_models,
         )
 
     # 4. Generate sitemap.xml (with Google Image Sitemap extension + AI knowledge files)
@@ -4476,6 +4481,7 @@ def _write_single_model_seo_page(
     next_model: dict | None,
     base_url: str,
     repo_url: str | None,
+    related_models: list[dict] | None = None,
 ) -> None:
     m_id = model["id"]
     title = model["title"]
@@ -4536,23 +4542,26 @@ def _write_single_model_seo_page(
     )
     real_life_showcase_html = (
         '<section class="card real-life-pitch-card" data-component="real-life-story">'
-        '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem">'
-        '<h2 style="margin:0;font-size:1.05rem;color:#38bdf8">🏠 Why You\'ll Love Printing &amp; Keeping It at Home</h2>'
-        f'<span class="mono-tag" style="background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 {_esc(story["best_room"])}</span>'
+        '<div class="pitch-card-header">'
+        '<h2 class="pitch-card-title">🏠 Why You\'ll Love Printing &amp; Keeping It at Home</h2>'
+        '<div class="pitch-card-badges">'
+        '<a class="pitch-blog-pill" href="../guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html">🌿 Natural Curves &amp; Math →</a>'
+        f'<span class="pitch-room-pill">📍 {_esc(story["best_room"])}</span>'
         '</div>'
-        f'<p style="margin:0 0 0.7rem;font-size:0.98rem;font-weight:600;color:var(--text)">✨ {_esc(story["tagline"])}</p>'
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.75rem">'
-        '<div class="metric-box" style="text-align:left">'
-        '<div class="m-label" style="color:#fbbf24">🎯 Everyday Problem It Solves</div>'
-        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["problem_solved"])}</div>'
         '</div>'
-        '<div class="metric-box" style="text-align:left">'
-        '<div class="m-label" style="color:#38bdf8">🏠 How to Use It in Real Life</div>'
-        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["how_to_use"])}</div>'
+        f'<p class="pitch-card-tagline">✨ {_esc(story["tagline"])}</p>'
+        '<div class="pitch-bento-grid">'
+        '<div class="pitch-bento-box pitch-bento-box--problem">'
+        '<div class="pitch-bento-label">🎯 Everyday Problem It Solves</div>'
+        f'<div class="pitch-bento-text">{_esc(story["problem_solved"])}</div>'
         '</div>'
-        '<div class="metric-box" style="text-align:left">'
-        '<div class="m-label" style="color:#34d399">🧰 Everyday Items &amp; Hardware That Fit</div>'
-        f'<div style="font-size:0.86rem;line-height:1.45;margin-top:0.25rem;color:var(--text)">{_esc(story["what_fits"])}</div>'
+        '<div class="pitch-bento-box pitch-bento-box--usage">'
+        '<div class="pitch-bento-label">🏠 How to Use It in Real Life</div>'
+        f'<div class="pitch-bento-text">{_esc(story["how_to_use"])}</div>'
+        '</div>'
+        '<div class="pitch-bento-box pitch-bento-box--fits">'
+        '<div class="pitch-bento-label">🧰 Everyday Items &amp; Hardware That Fit</div>'
+        f'<div class="pitch-bento-text">{_esc(story["what_fits"])}</div>'
         '</div>'
         '</div>'
         '</section>'
@@ -4645,7 +4654,7 @@ def _write_single_model_seo_page(
         ],
     }
 
-    # Build download links HTML
+    # Build download links HTML (with grouped color .3MF dropdown for clean hero CTA hierarchy)
     dl_buttons = [
         f'<a class="btn btn-primary" href="{viewer_url}">▶ Launch Interactive 3D Viewer</a>'
     ]
@@ -4665,6 +4674,8 @@ def _write_single_model_seo_page(
         dl_buttons.append(
             f'<a class="btn btn-secondary" href="../{_esc(model["scad_url"])}" download>↓ Download .SCAD</a>'
         )
+    color_dl_buttons: list[str] = []
+    color_dot_swatches: list[str] = []
     for v in model["variants"]:
         v_prefix = f" ({v['label']})" if len(model["variants"]) > 1 else ""
         if v.get("stl_url"):
@@ -4677,11 +4688,24 @@ def _write_single_model_seo_page(
                 f'<a class="btn btn-secondary" href="../{_esc(v["threemf_url"])}" download>↓ .3MF (1-Color Full){_esc(v_prefix)}</a>'
             )
         for c in v.get("color_threemfs", []):
-            dl_buttons.append(
+            color_dot_swatches.append(
+                f'<span class="mini-color-dot" style="background:{_esc(c["hex"])}"></span>'
+            )
+            color_dl_buttons.append(
                 f'<a class="btn btn-secondary" href="../{_esc(c["url"])}" download>'
                 f'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{_esc(c["hex"])};margin-right:5px;vertical-align:middle"></span>'
                 f'↓ .3MF ({_esc(c["label"])})</a>'
             )
+    if len(color_dl_buttons) == 1:
+        dl_buttons.extend(color_dl_buttons)
+    elif len(color_dl_buttons) > 1:
+        dots_str = "".join(color_dot_swatches[:6])
+        dl_buttons.append(
+            f'<details class="dl-color-dropdown">'
+            f'<summary class="btn btn-secondary">{dots_str} <span>{len(color_dl_buttons)} Color .3MFs ▾</span></summary>'
+            f'<div class="dl-color-dropdown-menu">{"".join(color_dl_buttons)}</div>'
+            f'</details>'
+        )
 
     # Build Full Assembly vs. Print Plate showcase card when an assembly variant exists
     asm_var = next((v for v in model["variants"] if v.get("is_assembly") or v.get("id") == "assembly"), None)
@@ -4789,6 +4813,33 @@ def _write_single_model_seo_page(
     else:
         params_html = '<p class="muted-small">No top-level Customizer parameters.</p>'
 
+    related_collection_html = ""
+    if related_models:
+        rel_cards = []
+        for rm in related_models[:4]:
+            rm_thumb = (
+                f'<img src="../{_esc(rm["hero_png"])}" alt="{_esc(rm["title"])}" loading="lazy" />'
+                if rm.get("hero_png")
+                else ""
+            )
+            rm_story = rm.get("real_life_story") or {}
+            rm_hook = rm_story.get("tagline") or (rm.get("description") or "")[:90]
+            rel_cards.append(
+                f'<a class="related-model-card" href="./{_esc(rm["id"])}.html">'
+                f"{rm_thumb}"
+                f'<div style="min-width:0">'
+                f'<div style="font-size:0.86rem;font-weight:700;line-height:1.28">{_esc(rm["title"])}</div>'
+                f'<div class="muted-small" style="margin-top:0.2rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{_esc(rm_hook)}</div>'
+                f"</div>"
+                f"</a>"
+            )
+        related_collection_html = (
+            '<section class="card" data-component="related-collection-models">'
+            f"<h2>More Print-Ready Designs in {_esc(collection_label)}</h2>"
+            f'<div class="related-models-grid">{"".join(rel_cards)}</div>'
+            "</section>"
+        )
+
     prev_next_links = []
     if prev_model:
         prev_next_links.append(
@@ -4879,29 +4930,51 @@ def _write_single_model_seo_page(
       </div>
       <div class="topbar-actions">
         <a class="btn btn-secondary" href="../">← Interactive Catalog</a>
+        <a class="btn btn-secondary" href="../3mf-lab.html">🔬 3MF Wastage Lab</a>
         <a class="btn btn-secondary" href="../guides/">📚 3D Printing Guides</a>
+        <button id="staticThemeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme">☀️ Light Theme</button>
         <a class="btn btn-primary" href="{viewer_url}">▶ Open in 3D Viewer</a>
-        {f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>' if repo_url else ''}
+        {f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub ↗</a>' if repo_url else ''}
       </div>
     </header>
 
-    <main class="main-panel" style="max-width:1280px;margin:0 auto">
+    <main class="main-panel" style="max-width:1320px;margin:0 auto">
       <nav aria-label="Breadcrumb" class="muted-small">
         <a href="../" style="color:var(--accent);text-decoration:none">3D Prints Studio</a> &rsaquo;
+        <a href="{viewer_url}" style="color:var(--text-muted);text-decoration:none">{_esc(collection_label)}</a> &rsaquo;
         <span>{_esc(title)}</span>
       </nav>
 
-      <section class="model-hero-bar">
-        <div class="model-meta">
-          <div class="model-title-row">
-            <h1 style="margin:0;font-size:1.5rem">{_esc(title)}</h1>
-            <span class="mono-tag">{_esc(model["source_path"])}</span>
+      <section class="{ 'static-product-hero-grid' if hero_rel else 'model-hero-bar' }">
+        {f"""<div class="static-hero-visual">
+          <a href="{viewer_url}" title="Open {_esc(title)} in Interactive Three.js 3D CAD Viewer">
+            <img src="{_esc(hero_rel)}" alt="{_esc(title)} — Isometric OpenSCAD 3D Render" />
+          </a>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
+            <span class="pill-ok">✓ Print-Ready · Z=0 Bed</span>
+            <span class="pill-neutral">📐 {sx:.1f} × {sy:.1f} × {sz:.1f} mm</span>
+            <a class="btn btn-primary" href="{viewer_url}" style="padding:0.35rem 0.65rem;font-size:0.75rem">▶ Inspect in 3D</a>
           </div>
-          <p class="model-desc">{_esc(desc)}</p>
-          {share_pills_html}
-        </div>
-        <div class="download-group">
-          {" ".join(dl_buttons)}
+        </div>""" if hero_rel else ""}
+        <div class="static-hero-details">
+          <div class="model-meta">
+            <div class="hero-kicker-row">
+              <span class="hero-collection-crumb">{_esc(collection_label)}</span>
+              <span aria-hidden="true">·</span>
+              <span class="mono-tag">{_esc(model["source_path"])}</span>
+            </div>
+            <div class="model-title-row">
+              <h1 style="margin:0;font-size:1.52rem">{_esc(title)}</h1>
+            </div>
+            <p class="hero-hook-lead">✨ {_esc(story["tagline"])}</p>
+            <p class="model-desc">{_esc(desc)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.65rem">
+            <div class="download-group">
+              {" ".join(dl_buttons)}
+            </div>
+            {share_pills_html}
+          </div>
         </div>
       </section>
 
@@ -4953,6 +5026,8 @@ def _write_single_model_seo_page(
         <pre class="scad-pre"><code>{_esc(model.get("scad_code", ""))}</code></pre>
       </section>
 
+      {related_collection_html}
+
       <section class="card" data-component="model-related-guides">
         <h2>📚 Related 3D Printing &amp; OpenSCAD Engineering Guides</h2>
         <p class="muted-small" style="margin:0.25rem 0 0.65rem">
@@ -4984,8 +5059,16 @@ def _write_single_model_seo_page(
       </div>
     </footer>
     <script type="module">
+      import {{ applyTheme, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
       import {{ renderMarkdownToHtml }} from "../js/core/markdown.js";
       import {{ initStandalonePageAnalytics }} from "../js/domains/analytics/analytics-subscriber.js";
+      const themeBtn = document.getElementById("staticThemeToggleBtn");
+      const syncThemeBtn = (theme) => {{
+        applyTheme(theme);
+        if (themeBtn) themeBtn.textContent = theme === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
+      }};
+      syncThemeBtn(resolveInitialTheme());
+      themeBtn?.addEventListener("click", () => syncThemeBtn(toggleTheme()));
       const rawEl = document.getElementById("rawPrintGuideMd");
       const targetEl = document.getElementById("staticPrintGuide");
       if (rawEl && targetEl) {{

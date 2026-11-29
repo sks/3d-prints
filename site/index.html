@@ -142,31 +142,38 @@
 
       <div class="topbar-actions">
         <div class="stat-pills" id="headerStats"></div>
-        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
-          ☀️ Light Theme
-        </button>
+        <a id="open3mfLabJumpBtn" class="btn btn-primary" href="./3mf-lab.html" title="Upload any .3MF or .STL to reverse-engineer into OpenSCAD, edit with Undo/Redo, and auto-fix filament wastage via openscad-wasm!">
+          🔬 3MF Wastage Lab
+        </a>
         <a id="openGuidesJumpBtn" class="btn btn-secondary" href="./guides/" title="Open self-paced 3D printing starter-to-advanced blog guides and technical glossary (/guides/)">
           📚 3D Printing Guides
         </a>
         <a id="openNaturalMathJumpBtn" class="btn btn-secondary" href="./guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html" title="Interactive Blog &amp; Live 3D Math Playground: Why Nature Doesn't Build with Boxes (The What, Why, How &amp; Simple Math of Natural Curves)">
-          🌿 Natural Design &amp; Math
+          🌿 Natural Math
         </a>
-        <a id="open3mfLabJumpBtn" class="btn btn-primary" href="./3mf-lab.html" title="Upload any .3MF or .STL to reverse-engineer into OpenSCAD, edit with Undo/Redo, and auto-fix filament wastage via openscad-wasm!">
-          🔬 3MF Wastage Lab
-        </a>
-        <button id="openKineticJumpBtn" class="btn btn-primary" title="Design a rotating planetary-geared two-word sign and export .STL + .SCAD">
-          ⚙ Custom Kinetic Sign
+        <details class="topbar-dropdown" id="topbarToolsMenu">
+          <summary class="btn btn-secondary" title="Interactive 3D generators, SVG-to-3D converter, and local .STL viewer">
+            ✦ Create &amp; Tools ▾
+          </summary>
+          <div class="topbar-dropdown-menu">
+            <button id="openKineticJumpBtn" class="btn btn-secondary" type="button" title="Design a rotating planetary-geared two-word sign and export .STL + .SCAD">
+              ⚙ Custom Kinetic Sign
+            </button>
+            <button id="openDesignerJumpBtn" class="btn btn-secondary" type="button" title="Design your own custom 3D ambigram and export .STL + .SCAD">
+              ✦ Custom Ambigram
+            </button>
+            <button id="openSvgStudioBtn" class="btn btn-secondary" type="button" title="Convert any 2D .SVG into a 3D-printable .STL + .SCAD relief plaque">
+              🎨 SVG to 3D Relief
+            </button>
+            <label class="btn btn-secondary file-upload-btn" title="Preview any local binary or ASCII .stl file on the 256mm build plate">
+              <input type="file" id="localStlInput" accept=".stl" hidden />
+              <span>📂 Open Local .STL</span>
+            </label>
+          </div>
+        </details>
+        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
+          ☀️ Light Theme
         </button>
-        <button id="openDesignerJumpBtn" class="btn btn-secondary" title="Design your own custom 3D ambigram and export .STL + .SCAD">
-          ✦ Custom Ambigram
-        </button>
-        <button id="openSvgStudioBtn" class="btn btn-secondary" title="Convert any 2D .SVG into a 3D-printable .STL + .SCAD relief plaque">
-          🎨 SVG to 3D
-        </button>
-        <label class="btn btn-secondary file-upload-btn" title="Preview any local binary or ASCII .stl file on the 256mm build plate">
-          <input type="file" id="localStlInput" accept=".stl" hidden />
-          <span>Open Local .STL</span>
-        </label>
         <button
           id="openShortcutsBtn"
           class="btn btn-ghost"
@@ -174,9 +181,9 @@
           title="Keyboard shortcuts &amp; navigation help (?)"
           aria-haspopup="dialog"
         >
-          ⌨ Shortcuts <kbd class="kbd-hint">?</kbd>
+          ⌨ <kbd class="kbd-hint">?</kbd>
         </button>
-        <a id="repoLink" class="btn btn-ghost hidden" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+        <a id="repoLink" class="btn btn-ghost hidden" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </header>
 
@@ -217,71 +224,77 @@
             <button class="cat-chip" data-cat="gadgets" type="button">Gadgets</button>
           </div>
 
-          <div class="catalog-filter-grid" id="catalogFilterControls" aria-label="Filter and sort catalog">
-            <label class="filter-field">
-              <span class="filter-label">Category</span>
-              <select id="filterCategorySelect" class="filter-select" aria-label="Filter by category">
-                <option value="all">All Categories</option>
-                <option value="featured">✦ Featured Generators &amp; Boxes</option>
-                <option value="seasonal">🌦 Four Seasons &amp; Celebrations (20)</option>
-                <option value="biomimetic">🌿 Biomimetic Gielis &amp; Nature Fidgets (6)</option>
-                <option value="command_bay">🛸 Engineering Command Bay (12)</option>
-                <option value="animals">🦁 National Animal Faces (5)</option>
-                <option value="gta6">🌴 GTA 6 &amp; PS5 Game Room</option>
-                <option value="retro">🕹 90s/2000s Retro &amp; Tobikage</option>
-                <option value="decor">🛠 Engineering Room Decor</option>
-                <option value="gadgets">🖖 Star Trek Everyday Gadgets</option>
-              </select>
-            </label>
+          <details class="sidebar-filters-details" id="sidebarFiltersDetails">
+            <summary class="sidebar-filters-summary">
+              <span>⚙ Advanced Filters &amp; Sort</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div class="catalog-filter-grid" id="catalogFilterControls" aria-label="Filter and sort catalog">
+              <label class="filter-field">
+                <span class="filter-label">Category</span>
+                <select id="filterCategorySelect" class="filter-select" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                  <option value="featured">✦ Featured Generators &amp; Boxes</option>
+                  <option value="seasonal">🌦 Four Seasons &amp; Celebrations (20)</option>
+                  <option value="biomimetic">🌿 Biomimetic Gielis &amp; Nature Fidgets (6)</option>
+                  <option value="command_bay">🛸 Engineering Command Bay (12)</option>
+                  <option value="animals">🦁 National Animal Faces (5)</option>
+                  <option value="gta6">🌴 GTA 6 &amp; PS5 Game Room</option>
+                  <option value="retro">🕹 90s/2000s Retro &amp; Tobikage</option>
+                  <option value="decor">🛠 Engineering Room Decor</option>
+                  <option value="gadgets">🖖 Star Trek Everyday Gadgets</option>
+                </select>
+              </label>
 
-            <label class="filter-field">
-              <span class="filter-label">Created By</span>
-              <select id="filterCreatorSelect" class="filter-select" aria-label="Filter by creator">
-                <option value="all">All Creators</option>
-                <option value="sabith + Copilot">sabith + Copilot</option>
-                <option value="sabith">sabith</option>
-                <option value="Copilot">Copilot</option>
-              </select>
-            </label>
+              <label class="filter-field">
+                <span class="filter-label">Created By</span>
+                <select id="filterCreatorSelect" class="filter-select" aria-label="Filter by creator">
+                  <option value="all">All Creators</option>
+                  <option value="sabith + Copilot">sabith + Copilot</option>
+                  <option value="sabith">sabith</option>
+                  <option value="Copilot">Copilot</option>
+                </select>
+              </label>
 
-            <label class="filter-field">
-              <span class="filter-label">Mechanism</span>
-              <select id="filterMechanismSelect" class="filter-select" aria-label="Filter by mechanical feature">
-                <option value="all">All Mechanisms</option>
-                <option value="rotary">⚙ Rotary / Ratchet Dial</option>
-                <option value="slider">↔ Captive Dovetail Slider</option>
-                <option value="magnetic">🧲 Neodymium Magnetic</option>
-                <option value="compliant">〰 Compliant Spring / Jaw</option>
-                <option value="wled">💡 WLED / Diffuser</option>
-                <option value="cherry_mx">⌨ Cherry MX Switch</option>
-                <option value="sprue">✂ Breakaway Print Sprue</option>
-              </select>
-            </label>
+              <label class="filter-field">
+                <span class="filter-label">Mechanism</span>
+                <select id="filterMechanismSelect" class="filter-select" aria-label="Filter by mechanical feature">
+                  <option value="all">All Mechanisms</option>
+                  <option value="rotary">⚙ Rotary / Ratchet Dial</option>
+                  <option value="slider">↔ Captive Dovetail Slider</option>
+                  <option value="magnetic">🧲 Neodymium Magnetic</option>
+                  <option value="compliant">〰 Compliant Spring / Jaw</option>
+                  <option value="wled">💡 WLED / Diffuser</option>
+                  <option value="cherry_mx">⌨ Cherry MX Switch</option>
+                  <option value="sprue">✂ Breakaway Print Sprue</option>
+                </select>
+              </label>
 
-            <label class="filter-field">
-              <span class="filter-label">Use Case</span>
-              <select id="filterUtilitySelect" class="filter-select" aria-label="Filter by utility or use case">
-                <option value="all">All Use Cases</option>
-                <option value="ps5_gaming">🎮 PS5 &amp; Game Room</option>
-                <option value="asmr_fidget">🔊 ASMR &amp; Tactile Fidget</option>
-                <option value="desk_cable">🔌 Cable, Phone &amp; MagSafe</option>
-                <option value="wall_wled">🖼 Wall Mount &amp; WLED Decor</option>
-                <option value="tools_hardware">🔧 Maker Tools &amp; Storage</option>
-                <option value="home_everyday">🏠 Home, Coaster &amp; Planter</option>
-              </select>
-            </label>
+              <label class="filter-field">
+                <span class="filter-label">Use Case</span>
+                <select id="filterUtilitySelect" class="filter-select" aria-label="Filter by utility or use case">
+                  <option value="all">All Use Cases</option>
+                  <option value="ps5_gaming">🎮 PS5 &amp; Game Room</option>
+                  <option value="asmr_fidget">🔊 ASMR &amp; Tactile Fidget</option>
+                  <option value="desk_cable">🔌 Cable, Phone &amp; MagSafe</option>
+                  <option value="wall_wled">🖼 Wall Mount &amp; WLED Decor</option>
+                  <option value="tools_hardware">🔧 Maker Tools &amp; Storage</option>
+                  <option value="home_everyday">🏠 Home, Coaster &amp; Planter</option>
+                </select>
+              </label>
 
-            <label class="filter-field filter-field-wide">
-              <span class="filter-label">Sort By</span>
-              <select id="filterSortSelect" class="filter-select" aria-label="Sort catalog models">
-                <option value="newest">Newest Updated First</option>
-                <option value="title_asc">Title (A → Z)</option>
-                <option value="size_asc">Compact Footprint First</option>
-                <option value="colors_desc">Most Filament Colors</option>
-                <option value="tris_desc">Highest Mesh Detail (Triangles)</option>
-              </select>
-            </label>
-          </div>
+              <label class="filter-field filter-field-wide">
+                <span class="filter-label">Sort By</span>
+                <select id="filterSortSelect" class="filter-select" aria-label="Sort catalog models">
+                  <option value="newest">Newest Updated First</option>
+                  <option value="title_asc">Title (A → Z)</option>
+                  <option value="size_asc">Compact Footprint First</option>
+                  <option value="colors_desc">Most Filament Colors</option>
+                  <option value="tris_desc">Highest Mesh Detail (Triangles)</option>
+                </select>
+              </label>
+            </div>
+          </details>
 
           <div id="activeFiltersBar" class="active-filters-bar hidden" aria-live="polite">
             <span id="activeFiltersSummary" class="muted-small"></span>
@@ -309,15 +322,16 @@
 
         <section class="model-hero-bar">
           <div class="model-meta">
-            <div class="model-title-row">
-              <h2 id="activeModelTitle">Loading showcase…</h2>
-              <span id="activeModelPath" class="mono-tag"></span>
+            <div class="hero-kicker-row">
+              <span id="activeModelCollectionCrumb" class="hero-collection-crumb">3D Prints Catalog</span>
+              <span aria-hidden="true">·</span>
               <span id="activeModelUpdated" class="muted-tag"></span>
             </div>
+            <div class="model-title-row">
+              <h2 id="activeModelTitle">Loading showcase…</h2>
+            </div>
+            <p id="activeModelHook" class="hero-hook-lead"></p>
             <div id="activeModelMetaStrip" class="model-meta-strip" aria-label="Model metadata and quick filters"></div>
-            <p id="activeModelDesc" class="model-desc"></p>
-            <div id="realLifePitchCard" class="real-life-pitch-card hidden" aria-label="Why print this and how to use it in real life at home"></div>
-            <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
           </div>
           <div class="download-group" id="downloadActions"></div>
         </section>
@@ -682,6 +696,21 @@
               <button class="link-btn" id="openAllPngsBtn">View full gallery →</button>
             </div>
             <div id="pngFilmstrip" class="png-filmstrip"></div>
+          </div>
+
+          <!-- Below-the-Viewer Product Story, Technical CAD Overview & Social Share Bento -->
+          <div class="model-overview-bento" aria-label="Product story and technical specifications">
+            <div id="realLifePitchCard" class="real-life-pitch-card hidden" aria-label="Why print this and how to use it in real life at home"></div>
+            <div class="tech-overview-card">
+              <div>
+                <div class="tech-overview-title">
+                  <span>📐 Engineering &amp; Parametric CAD Architecture</span>
+                  <span id="activeModelPath" class="mono-tag"></span>
+                </div>
+                <p id="activeModelDesc" class="model-desc"></p>
+              </div>
+              <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
+            </div>
           </div>
         </section>
 

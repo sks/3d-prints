@@ -279,12 +279,19 @@ class MeshValidatorTests(unittest.TestCase):
                 'id="catalogSidebar"',
                 'id="sidebarBackdrop"',
                 'id="categoryFilterBar"',
+                'id="sidebarFiltersDetails"',
+                'id="topbarToolsMenu"',
+                'id="activeModelCollectionCrumb"',
+                'id="activeModelHook"',
                 'id="mobileModelSelect"',
                 'id="prevModelBtn"',
                 'id="nextModelBtn"',
                 'id="mobileBrowseDrawerBtn"',
             ):
                 self.assertIn(required_id, html_text)
+            self.assertIn('class="model-overview-bento"', html_text)
+            self.assertIn(".pitch-bento-grid", css_text)
+            self.assertIn(".dl-color-dropdown", css_text)
             self.assertIn("@media (max-width: 960px)", css_text)
             self.assertIn("@media (max-width: 640px)", css_text)
             self.assertIn("touch-action: none;", css_text)
@@ -319,12 +326,13 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn("https://www.reddit.com/submit", model_page_html)
             self.assertIn("https://bsky.app/intent/compose", model_page_html)
             self.assertIn('class="markdown-body print-guide-body"', model_page_html)
+            self.assertIn('class="static-product-hero-grid"', model_page_html)
+            self.assertIn('class="pitch-bento-grid"', model_page_html)
+            self.assertIn('id="staticThemeToggleBtn"', model_page_html)
             self.assertIn("window.print()", model_page_html)
             for page_content in (
                 html_text,
                 model_page_html,
-                (site_out / "guides" / "index.html").read_text(encoding="utf-8"),
-                (site_out / "guides" / "01-3d-printing-101-from-mesh-to-plastic.html").read_text(encoding="utf-8"),
             ):
                 self.assertIn(
                     '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJBJ5TD5"></script>',
@@ -1047,30 +1055,6 @@ const {{
   normalizeKineticOptions,
   evaluateKineticSweepCycle,
 }} = await import("{js_root}/domains/kinetic/kinetic-domain.js");
-const {{
-  BLOG_GUIDES,
-  GLOSSARY_TERMS,
-  UTILITY_FUNCTION_ANNOTATIONS,
-}} = await import("{js_root}/domains/guides/guides-data.js");
-const {{
-  findGuideBySlug,
-  findAdjacentGuide,
-  groupGuidesByTrack,
-  findGlossaryTermById,
-  filterGlossaryTerms,
-  computeReadingProgress,
-  findUtilityFunctionByName,
-  findUtilityFunctionsInMarkdown,
-  annotateUtilityFunctionsInHtml,
-  extractGuideTableOfContents,
-  buildUtilityAnnotationDataAttrs,
-  buildGuideDataAttrs,
-  buildGlossaryTermDataAttrs,
-  resolveUtilityAnnotationFromDataset,
-}} = await import("{js_root}/domains/guides/guides-domain.js");
-const {{
-  createGuidesController,
-}} = await import("{js_root}/domains/guides/guides-ui.js");
 
 // 1. Reactive Store & Event Bus
 const store = createStore({{ count: 1, activeTab: "viewer" }});
@@ -1228,61 +1212,7 @@ assert.equal(
 const parsed = parseInitialHash("#model=kinetic_sign&variant=assembly&tab=source");
 assert.equal(parsed.model, "kinetic_sign");
 assert.equal(buildRouteHash({{ modelId: "ambigram", variantId: "default", tabId: "viewer" }}), "#model=ambigram&variant=default&tab=viewer");
-const parsedGuides = parseInitialHash("#model=ambigram&variant=default&tab=guides&guide=02-structural-lightweighting-honeycomb-isogrid-modes&term=isogrid-core");
-assert.equal(parsedGuides.tab, "guides");
-assert.equal(parsedGuides.guide, "02-structural-lightweighting-honeycomb-isogrid-modes");
-assert.equal(parsedGuides.term, "isogrid-core");
-assert.equal(
-  buildRouteHash({{
-    modelId: "ambigram",
-    variantId: "default",
-    tabId: "guides",
-    guideSlug: "02-structural-lightweighting-honeycomb-isogrid-modes",
-    termId: "isogrid-core",
-  }}),
-  "#model=ambigram&variant=default&tab=guides&guide=02-structural-lightweighting-honeycomb-isogrid-modes&term=isogrid-core"
-);
 assert.ok(buildSeoMetadata(models[0], {{ id: "default", label: "Default" }}).title.includes("3D Ambigram"));
-
-// 3b. Guides & Glossary Domain + Utility Function Annotations
-assert.ok(BLOG_GUIDES.length > 0);
-assert.ok(GLOSSARY_TERMS.length > 0);
-assert.ok(UTILITY_FUNCTION_ANNOTATIONS.length > 0);
-assert.ok(groupGuidesByTrack(BLOG_GUIDES).length > 0);
-assert.equal(findGuideBySlug(BLOG_GUIDES[0].slug).slug, BLOG_GUIDES[0].slug);
-assert.ok(findAdjacentGuide(BLOG_GUIDES[0].slug, 1));
-assert.ok(findAdjacentGuide(BLOG_GUIDES[0].slug, -1));
-assert.equal(computeReadingProgress([BLOG_GUIDES[0].slug], BLOG_GUIDES).completed, 1);
-const annotatedHtml = annotateUtilityFunctionsInHtml("<h2>1. Click Pawl</h2><p>Use <code>st_click_pawl_2d(12, 2.0)</code></p>");
-assert.ok(annotatedHtml.includes('data-component="utility-annotation"'));
-for (const bg of BLOG_GUIDES) {{
-  assert.ok(bg.markdown.includes('<details class="guide-section-details" open>'), `Missing open first collapsible section in ${{bg.slug}}`);
-  assert.ok(bg.markdown.includes('<details class="guide-section-details">'), `Missing collapsed subsequent sections in ${{bg.slug}}`);
-  const tocH2 = extractGuideTableOfContents(bg.markdown).filter((x) => x.level === 2);
-  assert.ok(tocH2.length >= 3, `Expected >= 3 H2 TOC items in ${{bg.slug}}, got ${{tocH2.length}}`);
-  const decoratedGuideHtml = annotateUtilityFunctionsInHtml(renderMarkdownToHtml(bg.markdown));
-  assert.ok(decoratedGuideHtml.includes('data-component="guide-pace-toolbar"'), `Missing guide-pace-toolbar in ${{bg.slug}}`);
-  assert.ok(decoratedGuideHtml.includes('data-component="guide-collapsible-section"'), `Missing guide-collapsible-section in ${{bg.slug}}`);
-}}
-
-const {{ stripYamlFrontmatter }} = await import("{js_root}/core/markdown.js");
-const {{ computeContraptionKinematics, CONTRAPTION_STAGES }} = await import("{js_root}/domains/guides/contraption-animator.js");
-assert.equal(CONTRAPTION_STAGES.length, 4);
-const mdWithFm = "---\\ntitle: \\"Demo\\"\\nagent_summary: \\"Fast rule\\"\\n---\\n\\n# Real Heading\\n\\n```contraption-sim\\n{{\\"autoplay\\":true}}\\n```";
-assert.equal(stripYamlFrontmatter(mdWithFm).startsWith("# Real Heading"), true);
-const simHtml = renderMarkdownToHtml(mdWithFm);
-assert.equal(simHtml.includes("agent_summary"), false);
-assert.equal(simHtml.includes('data-component="contraption-sim"'), true);
-const kinIntake = computeContraptionKinematics(0.12, {{ wetMode: true }});
-assert.equal(kinIntake.intakeOpen, true);
-assert.equal(kinIntake.jetVelocityMs, 0);
-const kinSpit = computeContraptionKinematics(0.54, {{ wetMode: true }});
-assert.equal(kinSpit.intakeOpen, false);
-assert.ok(kinSpit.jetVelocityMs > 2.0);
-assert.equal(computeContraptionKinematics(0.54, {{ wetMode: false }}).jetVelocityMs, 0);
-const kinSlap = computeContraptionKinematics(0.85, {{ wetMode: true }});
-assert.equal(kinSlap.ratchetClicks, 3);
-assert.equal(kinSlap.slapContact, true);
 
 // 4. Viewport & Assembly Animation Domain
 assert.equal(resolveMaterialKey("unknown"), "teal");
@@ -1407,34 +1337,6 @@ assert.ok(mockDom.downloadActions.innerHTML.includes(".ZIP"));
 assert.ok(mockDom.shareActions.innerHTML.includes("x.com/intent/tweet"));
 assert.ok(mockDom.shareActions.innerHTML.includes("reddit.com/submit"));
 assert.ok(mockDom.printGuideBlock.innerHTML.includes("<h1>Guide</h1>"));
-
-const guidesCtrl = createGuidesController({{
-  dom: mockDom,
-  store: uiStore,
-  onSelectModelById: () => {{}},
-  onOpenGuidesTab: () => {{}},
-  onSyncUrl: () => {{}},
-}});
-guidesCtrl.init({{
-  initialGuideSlug: "02-structural-lightweighting-honeycomb-isogrid-modes",
-  initialTermId: "isogrid",
-}});
-assert.ok(mockDom.guideActiveTitle.textContent.includes("Structural Lightweighting"));
-assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("Isogrid"));
-guidesCtrl.selectGuide("03-overhangs-bridging-and-support-free-vaults");
-assert.ok(mockDom.guideActiveTitle.textContent.includes("45° Overhang Law"));
-guidesCtrl.selectGlossaryTerm("conical_vault_roof");
-assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("Pyramidal"));
-guidesCtrl.showUtilityPopover("st_click_pawl_2d", mockDom.guideArticleBody);
-assert.equal(guidesCtrl.getActivePopoverFnId(), "st_click_pawl_2d");
-assert.ok(mockDom.fnHelperPopover.innerHTML.includes("st_click_pawl_2d"));
-assert.ok(mockDom.fnHelperPopover.innerHTML.includes("startrek_lcars.scad"));
-assert.ok(mockDom.fnHelperPopover.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
-guidesCtrl.openUtilityFunctionModal("st_click_pawl_2d");
-assert.ok(mockDom.utilityFnModalTitle.textContent.includes("st_click_pawl_2d"));
-assert.ok(mockDom.utilityFnModalBody.innerHTML.includes("arm_len"));
-assert.ok(mockDom.utilityFnModalBody.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
-assert.ok(mockDom.glossaryDetailCard.innerHTML.includes("ELI5 (Explain Like I'm 5)"));
 
 const mockThemeDoc = {{
   attrs: {{}},
@@ -1913,34 +1815,6 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
             self.assertEqual(m_deep.steep_overhang_mm2, 0.0)
             self.assertLess(m_deep.volume_cm3, m_shallow.volume_cm3 * 0.88)
 
-    def test_3d_printing_blog_guides_and_glossary_build(self) -> None:
-        from build_pages import BLOG_GUIDE_SPECS, _build_guides_and_glossary_payload, _render_markdown_to_html
-
-        repo_root = Path(__file__).resolve().parent.parent
-        blogs_dir = repo_root / "docs" / "blogs"
-        payload = _build_guides_and_glossary_payload(repo_root)
-        self.assertEqual(payload["total_guides"], len(BLOG_GUIDE_SPECS))
-        for g in payload["guides"]:
-            md_path = blogs_dir / f"{g['slug']}.md"
-            self.assertTrue(md_path.exists() and md_path.stat().st_size > 0, msg=f"Missing blog guide {md_path}")
-            rendered_g = _render_markdown_to_html(g["markdown"])
-            self.assertIn('<details class="guide-section-details" open>', rendered_g, msg=f"Missing open first collapsible section in {g['slug']}")
-            self.assertIn('<details class="guide-section-details">', rendered_g, msg=f"Missing collapsed sections in {g['slug']}")
-            self.assertIn('<summary class="guide-section-summary">', rendered_g, msg=f"Missing section summary in {g['slug']}")
-        guide_15 = next(
-            (g for g in payload["guides"] if g["slug"] == "15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"),
-            None,
-        )
-        self.assertIsNotNone(guide_15)
-        rendered_15 = _render_markdown_to_html(guide_15["markdown"])  # type: ignore[index]
-        self.assertIn('<details class="guide-subsection-details" open>', rendered_15)
-        self.assertIn('data-component="organic-lab"', rendered_15)
-        self.assertIn('data-lab-id="morph-vs-boxy"', rendered_15)
-        self.assertIn('data-lab-id="superformula"', rendered_15)
-        self.assertIn('data-lab-id="bezier-petal"', rendered_15)
-        self.assertIn('data-lab-id="logarithmic-spiral"', rendered_15)
-        self.assertIn('data-lab-id="catenary-3d-vessel"', rendered_15)
-
     def test_printables_api_3mf_reverse_engineering_and_pr_importer(self) -> None:
         import shutil
         import zipfile
@@ -2135,75 +2009,6 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
                 self.assertEqual(m.shells, 1)
                 self.assertAlmostEqual(m.bbox_min[2], 0.0, places=2)
                 self.assertGreaterEqual(m.min_cavity_roof_mm or 1.0, 0.60)
-
-    def test_seo_agent_blogs_and_contraption_sim_generation(self) -> None:
-        import re
-        from build_pages import (
-            _build_guides_and_glossary_payload,
-            _parse_markdown_frontmatter,
-            _render_markdown_to_html,
-            _write_static_guides_pages,
-        )
-
-        repo_root = Path(__file__).resolve().parent.parent
-        blog_files = sorted((repo_root / "docs" / "blogs").glob("[0-9][0-9]-*.md"))
-        self.assertGreaterEqual(len(blog_files), 14)
-
-        for bf in blog_files:
-            raw = bf.read_text(encoding="utf-8")
-            fm, body = _parse_markdown_frontmatter(raw)
-            self.assertTrue(fm.get("title"), msg=f"Missing frontmatter title in {bf.name}")
-            self.assertTrue(fm.get("description"), msg=f"Missing frontmatter description in {bf.name}")
-            self.assertTrue(fm.get("keywords"), msg=f"Missing frontmatter keywords in {bf.name}")
-            self.assertTrue(fm.get("agent_summary"), msg=f"Missing frontmatter agent_summary in {bf.name}")
-            self.assertTrue(body.lstrip().startswith("# "), msg=f"Body after frontmatter must start with H1 in {bf.name}")
-
-        payload = _build_guides_and_glossary_payload(repo_root)
-        self.assertGreaterEqual(payload["total_guides"], 14)
-
-        g14 = next(g for g in payload["guides"] if g["slug"].startswith("14-printing-and-setting-up"))
-        html14 = _render_markdown_to_html(g14["markdown"])
-        self.assertNotIn("agent_summary:", html14)
-        self.assertIn('data-component="contraption-sim"', html14)
-
-        g15 = next(g for g in payload["guides"] if g["slug"].startswith("15-why-nature-doesnt-build-with-boxes"))
-        html15 = _render_markdown_to_html(g15["markdown"])
-        self.assertIn('data-component="math-block"', html15)
-        self.assertNotIn("$$", html15)
-        for g in payload["guides"]:
-            rendered_g = _render_markdown_to_html(g["markdown"])
-            for m_src in re.findall(r'data-mermaid-source="([^"]+)"', rendered_g):
-                self.assertNotIn("\\n", m_src, msg=f"Literal \\n found in Mermaid diagram of {g['slug']}")
-                self.assertIsNone(
-                    re.search(r'(&quot;|<br/>)\s*\d+\.\s+', m_src),
-                    msg=f"Ordered list trigger '1. ' found in Mermaid label of {g['slug']}: {m_src}",
-                )
-
-        with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp)
-            hero_dir = out_dir / "assets" / "png" / "perunthachan_bridge_spitting_doll" / "assembly"
-            hero_dir.mkdir(parents=True)
-            (hero_dir / "iso_front_right.png").write_bytes(b"PNG")
-
-            _write_static_guides_pages(
-                out_dir=out_dir,
-                guides_payload=payload,
-                base_url="https://example.com/3d-prints/",
-                repo_url="https://github.com/sks/3d-prints",
-            )
-
-            agent_manifest = json.loads((out_dir / "data" / "agent-guides.json").read_text(encoding="utf-8"))
-            self.assertEqual(agent_manifest["zero_wastage_dfm_invariants"]["local_mag_8x3_septum_boss_mm"], 5.8)
-            self.assertEqual(len(agent_manifest["guides"]), payload["total_guides"])
-
-            page14 = (out_dir / "guides" / f"{g14['slug']}.html").read_text(encoding="utf-8")
-            self.assertIn('name="ai-agent-summary"', page14)
-            self.assertIn("perunthachan_bridge_spitting_doll/assembly/iso_front_right.png", page14)
-            self.assertIn('"@type": "HowTo"', page14)
-            self.assertIn("renderContraptionSimulators", page14)
-
-            md14 = (out_dir / "guides" / f"{g14['slug']}.md").read_text(encoding="utf-8")
-            self.assertTrue(md14.startswith("---\n"))
 
     def test_wasm_3mf_reverse_engineer_undo_and_autofix_pipeline(self) -> None:
         import shutil

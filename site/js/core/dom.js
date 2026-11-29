@@ -115,7 +115,9 @@ const DOM_ELEMENT_IDS = [
   "modelList",
 
   // Active Model Hero & Variant Controls
+  "activeModelCollectionCrumb",
   "activeModelTitle",
+  "activeModelHook",
   "activeModelPath",
   "activeModelUpdated",
   "activeModelMetaStrip",

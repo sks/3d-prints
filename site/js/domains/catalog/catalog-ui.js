@@ -228,9 +228,7 @@ export function createCatalogController({
   function renderHeaderStats(catalog) {
     if (dom.headerStats && catalog) {
       dom.headerStats.innerHTML = `
-        <span class="stat-pill"><strong>${catalog.total_models}</strong> Models</span>
-        <span class="stat-pill"><strong>${catalog.total_variants}</strong> Variants</span>
-        <span class="stat-pill">OpenSCAD <strong>${escapeHtml(catalog.openscad_version)}</strong></span>
+        <span class="stat-pill" title="OpenSCAD ${escapeHtml(catalog.openscad_version)} · ${catalog.total_variants} print-ready variants"><strong>${catalog.total_models}</strong> Models · <strong>${catalog.total_variants}</strong> Variants</span>
       `;
     }
     if (dom.modelSearch && catalog?.total_models) {
@@ -336,12 +334,11 @@ export function createCatalogController({
         const sizeBadge = meta.sizeLabel
           ? `<span class="pill-neutral" title="Bounding box dimensions">${escapeHtml(meta.sizeLabel)}</span>`
           : "";
-        const creatorBadge = `<span class="pill-neutral pill-creator" title="Created by ${escapeHtml(meta.createdBy)}">👤 ${escapeHtml(meta.createdBy)}</span>`;
-        const featureBadges = meta.badges
-          .map((b) => `<span class="pill-feature">${escapeHtml(b)}</span>`)
-          .join("");
+        const featureBadge = meta.badges[0]
+          ? `<span class="pill-feature">${escapeHtml(meta.badges[0])}</span>`
+          : "";
         const hookHtml = meta.realLifeTagline
-          ? `<div class="model-card-sub" style="color:var(--text);font-size:0.74rem;line-height:1.32;margin:0.18rem 0 0.22rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">✨ ${escapeHtml(meta.realLifeTagline)}</div>`
+          ? `<div class="model-card-sub" style="color:var(--text-muted);font-family:var(--font-sans);font-size:0.74rem;line-height:1.34;margin:0.2rem 0 0.28rem;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(meta.realLifeTagline)}</div>`
           : "";
 
         return `
@@ -349,16 +346,11 @@ export function createCatalogController({
             ${thumb}
             <div class="model-card-body">
               <h3 class="model-card-title">${escapeHtml(m.title)}</h3>
-              <div class="model-card-sub">${escapeHtml(m.source_path)}</div>
               ${hookHtml}
               <div class="model-card-tags">
                 ${dfmBadge}
                 ${colorBadge}
-                ${sizeBadge}
-              </div>
-              <div class="model-card-tags model-card-tags-sub">
-                ${creatorBadge}
-                ${featureBadges}
+                ${sizeBadge || featureBadge}
               </div>
             </div>
           </button>
@@ -423,28 +415,26 @@ export function createCatalogController({
     }
     dom.realLifePitchCard.classList.remove("hidden");
     dom.realLifePitchCard.innerHTML = `
-      <div style="margin:0.55rem 0 0.35rem;padding:0.7rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.58);border:1px solid rgba(56,189,248,0.28)">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.35rem">
-          <strong style="font-size:0.84rem;color:#38bdf8;letter-spacing:0.01em">🏠 Why You'll Love Printing &amp; Keeping It at Home</strong>
-          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">
-            <a class="mono-tag" href="./guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html" style="font-size:0.72rem;background:rgba(45,212,191,0.14);color:#2dd4bf;border:1px solid rgba(45,212,191,0.35);text-decoration:none" title="Play with the interactive math &amp; 3D curves behind our organic seasonal designs">🌿 Interactive Blog: Natural Curves &amp; Math →</a>
-            <span class="mono-tag" style="font-size:0.72rem;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 ${escapeHtml(story.best_room)}</span>
-          </div>
+      <div class="pitch-card-header">
+        <h3 class="pitch-card-title">🏠 Why You'll Love Printing &amp; Keeping It at Home</h3>
+        <div class="pitch-card-badges">
+          <a class="pitch-blog-pill" href="./guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html" title="Play with the interactive math &amp; 3D curves behind our organic seasonal designs">🌿 Natural Curves &amp; Math →</a>
+          <span class="pitch-room-pill">📍 ${escapeHtml(story.best_room)}</span>
         </div>
-        <div style="font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:0.5rem">✨ ${escapeHtml(story.tagline)}</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;font-size:0.79rem;line-height:1.42">
-          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(251,191,36,0.22)">
-            <div style="font-weight:600;color:#fbbf24;margin-bottom:0.15rem">🎯 Everyday Problem It Solves</div>
-            <div style="color:var(--text)">${escapeHtml(story.problem_solved)}</div>
-          </div>
-          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(56,189,248,0.22)">
-            <div style="font-weight:600;color:#38bdf8;margin-bottom:0.15rem">🏠 How to Use It in Real Life</div>
-            <div style="color:var(--text)">${escapeHtml(story.how_to_use)}</div>
-          </div>
-          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(52,211,153,0.22)">
-            <div style="font-weight:600;color:#34d399;margin-bottom:0.15rem">🧰 What Fits Inside</div>
-            <div style="color:var(--text)">${escapeHtml(story.what_fits)}</div>
-          </div>
+      </div>
+      <p class="pitch-card-tagline">✨ ${escapeHtml(story.tagline)}</p>
+      <div class="pitch-bento-grid">
+        <div class="pitch-bento-box pitch-bento-box--problem">
+          <div class="pitch-bento-label">🎯 Everyday Problem It Solves</div>
+          <div class="pitch-bento-text">${escapeHtml(story.problem_solved)}</div>
+        </div>
+        <div class="pitch-bento-box pitch-bento-box--usage">
+          <div class="pitch-bento-label">🏠 How to Use It in Real Life</div>
+          <div class="pitch-bento-text">${escapeHtml(story.how_to_use)}</div>
+        </div>
+        <div class="pitch-bento-box pitch-bento-box--fits">
+          <div class="pitch-bento-label">🧰 What Fits Inside</div>
+          <div class="pitch-bento-text">${escapeHtml(story.what_fits)}</div>
         </div>
       </div>
     `;
@@ -455,7 +445,14 @@ export function createCatalogController({
     if (dom.mobileModelSelect) {
       dom.mobileModelSelect.value = model.id;
     }
+    const story = resolveModelRealLifeStory(model);
+    if (dom.activeModelCollectionCrumb) {
+      dom.activeModelCollectionCrumb.textContent = model.collection_label || "Parametric OpenSCAD Collection";
+    }
     if (dom.activeModelTitle) dom.activeModelTitle.textContent = model.title;
+    if (dom.activeModelHook) {
+      dom.activeModelHook.textContent = story?.tagline ? `✨ ${story.tagline}` : "";
+    }
     if (dom.activeModelPath) dom.activeModelPath.textContent = model.source_path;
     if (dom.activeModelUpdated) dom.activeModelUpdated.textContent = formatModelUpdatedBadge(model);
     if (dom.activeModelDesc) dom.activeModelDesc.textContent = model.description || "";
@@ -542,16 +539,42 @@ export function createCatalogController({
     renderSocialShareBar(model, variant);
     if (!dom.downloadActions) return;
     const specs = buildVariantDownloadSpecs(model, variant);
-    dom.downloadActions.innerHTML = specs
-      .map((spec) => {
-        const dlAttr = spec.download ? " download" : "";
-        const titleAttr = spec.title ? ` title="${escapeHtml(spec.title)}"` : "";
-        const swatchHtml = spec.swatchHex
-          ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${escapeHtml(spec.swatchHex)};margin-right:5px;vertical-align:middle;border:1px solid rgba(255,255,255,0.35)"></span>`
-          : "";
-        return `<a class="${spec.className}" href="${escapeHtml(spec.href)}"${dlAttr}${titleAttr}>${swatchHtml}${escapeHtml(spec.label)}</a>`;
-      })
-      .join("");
+    const renderBtn = (spec) => {
+      const dlAttr = spec.download ? " download" : "";
+      const titleAttr = spec.title ? ` title="${escapeHtml(spec.title)}"` : "";
+      const swatchHtml = spec.swatchHex
+        ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${escapeHtml(spec.swatchHex)};margin-right:5px;vertical-align:middle;border:1px solid rgba(148,163,184,0.45)"></span>`
+        : "";
+      return `<a class="${spec.className}" href="${escapeHtml(spec.href)}"${dlAttr}${titleAttr}>${swatchHtml}${escapeHtml(spec.label)}</a>`;
+    };
+
+    const primarySpecs = specs.filter((s) => s.kind !== "threemf_color");
+    const colorSpecs = specs.filter((s) => s.kind === "threemf_color");
+    let html = primarySpecs.map(renderBtn).join("");
+
+    if (colorSpecs.length === 1) {
+      html += renderBtn(colorSpecs[0]);
+    } else if (colorSpecs.length > 1) {
+      const dots = colorSpecs
+        .slice(0, 6)
+        .map(
+          (c) =>
+            `<span class="mini-color-dot" style="background:${escapeHtml(c.swatchHex || "#94a3b8")}"></span>`
+        )
+        .join("");
+      html += `
+        <details class="dl-color-dropdown">
+          <summary class="btn btn-secondary" title="Download individual single-color .3MF layer files for Bambu Studio / AMS">
+            ${dots} <span>${colorSpecs.length} Color .3MFs ▾</span>
+          </summary>
+          <div class="dl-color-dropdown-menu">
+            ${colorSpecs.map(renderBtn).join("")}
+          </div>
+        </details>
+      `;
+    }
+
+    dom.downloadActions.innerHTML = html;
 
     if (dom.printGuideBlock) {
       const rawGuideMd =
@@ -954,6 +977,15 @@ export function createCatalogController({
     dom.shortcutsCloseBtn?.addEventListener("click", () => toggleShortcutsDialog(false));
     dom.shortcutsDialog?.addEventListener("click", (e) => {
       if (e.target === dom.shortcutsDialog) toggleShortcutsDialog(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      const target = e.target;
+      document.querySelectorAll?.("details.topbar-dropdown[open], details.dl-color-dropdown[open]").forEach((det) => {
+        if (!det.contains?.(target) || target?.closest?.(".topbar-dropdown-menu .btn, .dl-color-dropdown-menu .btn")) {
+          det.removeAttribute?.("open");
+        }
+      });
     });
 
     dom.categoryFilterBar?.addEventListener("keydown", (e) => {
