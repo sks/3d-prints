@@ -13,7 +13,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Protect your wood desk from scorching hot mugs while timing your tea steep to the exact minute with the outer click-detent bezel.
 // Problem Solved: Hot ceramic mugs leave white heat rings on wooden desks, and forgetting a steeping tea bag for two extra minutes makes your cup bitter.
-// How to Use at Home: Set your hot mug of tea, coffee, or apple cider onto the raised maple-samara leaf veins—the convective air gap keeps your desk cool. Rotate the outer copper bezel through its 10 tactile click stops (1–10 minutes) to mark when your tea finishes steeping.
+// How to Use at Home: Set your hot mug of tea, coffee, or apple cider onto the raised maple-samara leaf veins—the convective air gap keeps your desk cool. Rotate the outer copper bezel through its 10 tactile click stops (1–10 minutes) to mark when your tea finishes steeping. (Cut-Open Essence Inside: Whirling Autumn Flight — twin 3D winged maple samara seeds spiraling around a glowing golden hearth flame inside the cut-open coaster alcove.)
 // What Fits: Standard coffee/tea mugs (up to 78 mm base) & 2× 8×3 mm magnetic stacking magnets.
 // Best Spot at Home: Work Desk, Living Room Coffee Table & Reading Nook
 // ============================================================================
@@ -65,6 +65,18 @@ module au03_samara_leaf_thermal_mug_coaster() {
                 for (mx = [-22.0, 22.0])
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Autumn Samara & Campfire Alcove ("Whirling Maple Samara Wing & Cozy Campfire")
+            translate([0, -24.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.0,
+                    shell_color = ST_HULL_DARK,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_au03_autumn_samara();
             }
 
             // PART B: Rotary Maple-Samara Steep-Timer Pad with 4 J-Loop Click Pawls & Leaf-Vein Trivet

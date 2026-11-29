@@ -11,7 +11,7 @@
 //   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Boost your phone's music by +8–10 dB at the patio table with zero batteries or Bluetooth pairing—while keeping your phone cool in the summer sun.
 // Problem Solved: Phone speakers sound tinny outdoors, Bluetooth speakers run out of battery right when guests arrive, and charging phones overheat in warm rooms.
-// How to Use at Home: Snap your Apple MagSafe charger puck into the angled backrest and drop your cased smartphone into the wide cradle. The folded exponential horns naturally amplify both bottom stereo speakers toward the room, while the rear solar-chimney cooling slots draw a convective breeze behind your phone.
+// How to Use at Home: Snap your Apple MagSafe charger puck into the angled backrest and drop your cased smartphone into the wide cradle. The folded exponential horns naturally amplify both bottom stereo speakers toward the room, while the rear solar-chimney cooling slots draw a convective breeze behind your phone. (Cut-Open Essence Inside: Golden-Hour Horizon — a 3D golden setting sun sinking into rolling turquoise ocean waves beside a white summer sailboat inside the cut-open front amphitheatre.)
 // What Fits: Any cased iPhone/Android phone (up to 86 × 13.5 mm) + Apple MagSafe charger puck.
 // Best Spot at Home: Outdoor Patio Table, Kitchen Counter & Bedside Nightstand
 // ============================================================================
@@ -158,11 +158,19 @@ module su02_golden_hour_acoustic_phone_amp() {
                         linear_extrude(height = 38.0)
                             st_lcars_pill_2d(5.2, 12.0);
 
+                // Cut-Open Front (-Y) 45-Deg Sunset Amphitheatre Alcove between the Twin Acoustic Horns
+                translate([0, -37.0, base_h])
+                    se_cutaway_arch_window_3d(w = 20.0, d_cut = 22.0, h_rect = 8.5);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
                 for (mx = [-38.0, 38.0])
                     translate([mx, 14.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Summer Golden-Hour Diorama inside Cut-Open Front Amphitheatre (Setting Sun, Ocean Waves & Sailboat)
+            translate([0, -34.0, base_h - 0.2])
+                se_diorama_su02_summer_golden_hour();
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(

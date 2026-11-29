@@ -12,7 +12,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Count down all 24 days to Christmas by clicking the Bethlehem star crown one notch each morning atop a glowing 3-tier WLED evergreen tree.
 // Problem Solved: Disposable chocolate Advent calendars are gone by December 25th, and full-size Christmas trees don't fit on an office desk or nightstand.
-// How to Use at Home: Feed a USB-C WLED pixel string into the vented hollow tree trunk so warm light shines through the frosted base halo, and snap the 8-pointed Bethlehem star onto the top ratchet axle. Every morning from December 1st to 24th, rotate the star one tactile click around the 24 crimson Advent pips.
+// How to Use at Home: Feed a USB-C WLED pixel string into the vented hollow tree trunk so warm light shines through the frosted base halo, and snap the 8-pointed Bethlehem star onto the top ratchet axle. Every morning from December 1st to 24th, rotate the star one tactile click around the 24 crimson Advent pips. (Cut-Open Essence Inside: Santa & Workshop Elves — a 3D Santa Claus in his crimson coat and white beard flanked by two pointed-hat workshop elves and golden gift boxes inside the cut-open front boughs of the tree.)
 // What Fits: USB-C WS2812B WLED LED strip/ESP32-C3, 2× 8×3 mm base magnets & #8 wall keyhole screw.
 // Best Spot at Home: Work Desk, Fireplace Mantel, Kids' Nightstand & Entryway
 // ============================================================================
@@ -110,6 +110,10 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
                                 [ 5.2, 0.0]
                             ]);
 
+                // Cut-Open Front (-Y) 45-Deg North Pole Workshop Theatre Window into Hollow Christmas Tree
+                translate([0, -24.0, base_h + 0.2])
+                    se_cutaway_arch_window_3d(w = 22.0, d_cut = 32.0, h_rect = 15.0);
+
                 // Rear Straight-Bridged Wall/Door Keyhole at (0, -34) (disjoint from magnets & tunnel)
                 translate([0, -35.0, 0])
                     er_keyhole_thru(plate_h = base_h, head_d = 8.8, shaft_d = 4.6, slot_len = 7.5);
@@ -119,6 +123,10 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Christmas Essence Diorama inside Cut-Open Tree (Santa Claus, Two Workshop Elves & Gift Boxes)
+            translate([0, -10.5, base_h - 0.2])
+                se_diorama_ce05_christmas();
 
             // PART B: Right-Side-Up 8-Pointed Bethlehem Advent Star Rotary Crown on Z = 0
             translate([star_cx, 0, 0]) {

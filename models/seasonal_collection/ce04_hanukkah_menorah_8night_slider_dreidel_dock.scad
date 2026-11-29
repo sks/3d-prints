@@ -12,7 +12,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Track all 8 nights of Hanukkah with a captive Star-of-David dovetail slider, 9 glowing WLED/LED candle branches, and a snap-on spinning Dreidel top.
 // Problem Solved: Wax drips from traditional candles can damage windowsills or dorm desks, and plastic dreidels get lost between holidays.
-// How to Use at Home: Place 7.8 mm LED candles (or wire a 9-pixel WLED strip) behind the nine 0.80 mm frosted flame rings. Each evening of Hanukkah, slide the captive Star-of-David pointer one click further along the 8-Night dovetail track (Nights 1–8), and pull the 4-sided Hebrew Dreidel (נ ג ה פ) off its side ratchet post for a tabletop spin game.
+// How to Use at Home: Place 7.8 mm LED candles (or wire a 9-pixel WLED strip) behind the nine 0.80 mm frosted flame rings. Each evening of Hanukkah, slide the captive Star-of-David pointer one click further along the 8-Night dovetail track (Nights 1–8), and pull the 4-sided Hebrew Dreidel (נ ג ה פ) off its side ratchet post for a tabletop spin game. (Cut-Open Essence Inside: Miracle of the One-Day Oil — the sacred sealed golden olive-oil amphora (cruse), 8-day Ner Tamid eternal flame, and twin olive branches inside the cut-open Shamash sanctuary.)
 // What Fits: 9× 7.8 mm LED candles (or WS2812B pixels), removable spinning Dreidel & 2× 8×3 mm magnets.
 // Best Spot at Home: Front Windowsill, Family Dining Table & Kids' Room Desk
 // ============================================================================
@@ -124,10 +124,26 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
                         cylinder(h = 12.0, d = 7.8, $fn = 28);
                 }
 
+                // Cut-Open Front Sanctuary Arch into Central Shamash Pedestal
+                translate([0, branch_y - 3.0, base_h])
+                    se_cutaway_arch_window_3d(w = 16.0, d_cut = 8.0, h_rect = 6.5);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
                 for (mx = [-39.0, 39.0])
                     translate([mx, 14.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Hanukkah Miracle Alcove ("Sealed Oil Cruse, Ner Tamid Flame & Olive Branches")
+            translate([0, 2.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 20.0,
+                    d = 9.0,
+                    h_wall = 9.2,
+                    shell_color = ST_SCI_BLUE,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_ce04_hanukkah();
             }
 
             // PART B: Captive 45-Deg Dovetail Star-of-David 8-Night Counter Slider on Z = 0

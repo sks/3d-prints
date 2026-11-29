@@ -13,7 +13,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Welcome Eid guests with a glowing Islamic geometric Fanous lantern, a built-in date & sweet hospitality dish, and a clicky Hijri lunar-phase sighting dial.
 // Problem Solved: Iftar and Eid tables need a warm centerpiece that combines ambient lantern light with a clean serving dish for dates and sweets.
-// How to Use at Home: Fill the front 8-pointed Rub el Hizb bowl with Medjool dates, baklava, or wrapped sweets, and illuminate the 4-arch mashrabiya tower with a warm LED or WLED strip. Click the 12-stop Hijri lunar dial each evening to track the waxing crescent moon from Ramadan through Eid al-Fitr.
+// How to Use at Home: Fill the front 8-pointed Rub el Hizb bowl with Medjool dates, baklava, or wrapped sweets, and illuminate the 4-arch mashrabiya tower with a warm LED or WLED strip. Click the 12-stop Hijri lunar dial each evening to track the waxing crescent moon from Ramadan through Eid al-Fitr. (Cut-Open Essence Inside: The Joy of Zakat — two sculpted giving and receiving hands sharing a golden Zakat charity chest, Sadaqah coins, and radiant heart of generosity inside the cut-open Fanous lantern Mihrab arch.)
 // What Fits: Dates, wrapped Eid sweets/chocolates, WLED/tealight LED & 2× 8×3 mm base magnets.
 // Best Spot at Home: Iftar & Eid Dining Table, Entryway Hospitality Console & Prayer Corner
 // ============================================================================
@@ -120,11 +120,19 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
                                         [ 5.5, 0.0]
                                     ]);
 
+                // Cut-Open Front (-Y) 45-Deg Islamic Mihrab Cutaway Window into Hollow Fanous Lantern Tower
+                translate([-22.0, 1.0, base_h + 0.2])
+                    se_cutaway_arch_window_3d(w = 18.5, d_cut = 24.0, h_rect = 18.0);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
                 for (mx = [-22.0, 32.0])
                     translate([mx, -15.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Eid Essence Diorama inside Cut-Open Fanous Tower ("The Joy of Zakat: Giving Hands & Golden Charity Chest")
+            translate([-22.0, 11.5, base_h - 0.2])
+                se_diorama_ce06_eid();
 
             // PART B: Click-Detent Hijri Lunar Phase Sighting Rotor on Z = 0
             translate([dial_cx, 0, 0]) {

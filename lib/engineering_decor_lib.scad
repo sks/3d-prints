@@ -11,6 +11,7 @@
 
 include <startrek_lcars.scad>
 include <themes/scifi_bulkhead_motifs.scad>
+include <themes/seasonal_essence_dioramas.scad>
 
 // Convenience 2D pill & chamfered-rectangle aliases
 module st_pill_2d(w, h) {

@@ -11,7 +11,7 @@
 //   Borg Emerald (#10b981), LCARS Gold (#f59e0b), and Starfleet Grey (#64748b).
 // Real-Life Hook: Root plant cuttings, sort seeds in a golden-angle spiral dish, and punch exact 10–40 mm planting holes with the captive sliding depth caliper.
 // Problem Solved: Planting seeds too deep or too shallow ruins germination, and glass propagation cuttings tip over on narrow windowsills.
-// How to Use at Home: Snap three 16 mm glass propagation tubes into the open-throat C-spring cradles to root pothos or herb cuttings, pour seeds into the 13-well Fibonacci spiral dish so they never roll away, and slide the captive 45° dovetail dibbler out of the front rail to punch calibrated 10, 20, 30, or 40 mm holes in your potting soil.
+// How to Use at Home: Snap three 16 mm glass propagation tubes into the open-throat C-spring cradles to root pothos or herb cuttings, pour seeds into the 13-well Fibonacci spiral dish so they never roll away, and slide the captive 45° dovetail dibbler out of the front rail to punch calibrated 10, 20, 30, or 40 mm holes in your potting soil. (Cut-Open Essence Inside: The Golden Spiral of Growth — an unfurling 3D Fibonacci fern fiddlehead spiral around a golden seed nucleus inside the cut-open botanical nursery alcove.)
 // What Fits: 3× 16 mm propagation vials/test tubes, garden seeds, plant label stakes & 8×3 mm magnets.
 // Best Spot at Home: Potting Bench, Greenhouse Shelf & Kitchen Windowsill
 // ============================================================================
@@ -123,6 +123,18 @@ module sp03_fibonacci_seed_propagation_station() {
                 for (mx = [-42.0, 38.0])
                     translate([mx, 8.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Spring Fibonacci Essence Alcove ("Unfurling Golden-Spiral Fiddlehead Fern & Seed Nucleus")
+            translate([38.0, -18.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.0,
+                    shell_color = ST_BORG_GREEN,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_sp03_spring_fibonacci();
             }
 
             // PART B: Captive 45-Deg Dovetail Seed-Depth Caliper Dibbler on Z = 0

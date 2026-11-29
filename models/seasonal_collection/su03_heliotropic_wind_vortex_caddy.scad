@@ -12,7 +12,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: Tame your camera SD cards, USB drives, and charging cable under a breezy helical wind turbine that spins with a satisfying ratchet click.
 // Problem Solved: Tiny MicroSD cards, full-size camera SD cards, and USB-C adapters vanish into desk clutter the moment you unpack from a trip.
-// How to Use at Home: Park 3 SD cards, 3 MicroSD cards, 2 USB-A flash drives, and 2 USB-C dongles in the precision-calibrated coastal slots, and snap your daily charging cord into the front pinch jaw. Give the 6-blade helical Savonius turbine a spin during video renders for instant tactile ASMR relief—or let a desk fan spin it.
+// How to Use at Home: Park 3 SD cards, 3 MicroSD cards, 2 USB-A flash drives, and 2 USB-C dongles in the precision-calibrated coastal slots, and snap your daily charging cord into the front pinch jaw. Give the 6-blade helical Savonius turbine a spin during video renders for instant tactile ASMR relief—or let a desk fan spin it. (Cut-Open Essence Inside: Heliotropic Bloom — a 3D golden sunflower blossom turning toward a swirling cyan summer breeze ribbon inside the cut-open coastal wind alcove.)
 // What Fits: 3× SD cards, 3× MicroSD cards, 2× USB-A drives, 2× USB-C dongles & 4.4 mm USB-C cable.
 // Best Spot at Home: Photographer / Creator Desk & Travel Unpacking Station
 // ============================================================================
@@ -113,6 +113,18 @@ module su03_heliotropic_wind_vortex_caddy() {
                 for (mx = [-22.0, 22.0])
                     translate([mx, 18.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Summer Heliotropic Sunflower Alcove ("Blooming Sunflower & Zephyr Breeze Swirl")
+            translate([0, 24.5, deck_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.0,
+                    shell_color = ST_SCI_BLUE,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_su03_summer_heliotropic();
             }
 
             // PART B: Heliotropic 6-Blade Helical Wind-Vortex Turbine Rotor on Z = 0

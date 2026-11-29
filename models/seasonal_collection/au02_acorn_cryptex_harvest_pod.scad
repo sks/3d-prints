@@ -12,7 +12,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: Store loose tea bags, autumn spices, or daily vitamins inside a sculpted acorn vault—rotate the oak-cap ratchet lid to dispense one compartment at a time.
 // Problem Solved: Cardboard tea boxes look messy on the counter, and small spice packets or supplements spill open in kitchen drawers.
-// How to Use at Home: Load four different tea varieties, mulling spices, or daily supplements into the 4 internal pie bays and snap the knurled oak-cap lid onto the split-fork axle. Twist the lid with a crisp 12-tooth ratchet click to align the 64° dispensing window over the bay you want, and tap your phone to the bottom NFC tag to start a 4-minute steep timer.
+// How to Use at Home: Load four different tea varieties, mulling spices, or daily supplements into the 4 internal pie bays and snap the knurled oak-cap lid onto the split-fork axle. Twist the lid with a crisp 12-tooth ratchet click to align the 64° dispensing window over the bay you want, and tap your phone to the bottom NFC tag to start a 4-minute steep timer. (Cut-Open Essence Inside: Woodland Harvest Cache — a 3D curled-tail woodland squirrel holding a prized golden acorn beneath an oak leaf inside the cut-open front acorn wall.)
 // What Fits: Tea bags/sachets, whole mulling spices, vitamins, 19 mm NTAG215 NFC sticker & 2× 8×3 mm magnets.
 // Best Spot at Home: Kitchen Tea & Coffee Bar, Dining Table & Autumn Desk
 // ============================================================================
@@ -80,6 +80,10 @@ module au02_acorn_cryptex_harvest_pod() {
                                 cube([r_vault, 2.8, vault_h], center = true);
                 }
 
+                // Cut-Open Front (-Y) 45-Deg Hollow-Oak Cutaway Window into Acorn Harvest Pod
+                translate([0, -26.0, base_h])
+                    se_cutaway_arch_window_3d(w = 20.0, d_cut = 28.0, h_rect = 10.5);
+
                 // Underside NTAG215 NFC Brew-Timer Tag Recess (19.0 x 0.55 mm = 0.0 mm^2 steep overhang)
                 st_ntag215_sticker_recess(d = 19.0, depth = 0.55);
 
@@ -88,6 +92,10 @@ module au02_acorn_cryptex_harvest_pod() {
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Autumn Essence Diorama inside Cut-Open Acorn Pod (Woodland Squirrel Holding Golden Acorn)
+            translate([0, -22.5, base_h - 0.2])
+                se_diorama_au02_autumn_acorn();
 
             // PART B: Right-Side-Up Oak-Cap Rotary Dispenser Lid on Z = 0
             translate([lid_cx, 0, 0]) {

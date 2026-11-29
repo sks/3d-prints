@@ -12,7 +12,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Display lucky Hongbao red envelopes in an octagonal Ba-Gua stand while family and guests spin the 12-Zodiac Lucky Cash Coin wheel for New Year fortune.
 // Problem Solved: Red envelopes get stacked in messy piles during Lunar New Year visits, and festive table decor rarely offers an interactive game for guests.
-// How to Use at Home: Stand your lucky Hongbao red envelopes upright in the tilted 94 mm crimson arch (topped with a glowing 0.80 mm lantern diffuser bar), and snap the golden Lucky Cash Coin rotor onto the center ratchet post. Spin the wheel with a satisfying click to land on one of the 12 Earthly Branch Zodiac animals.
+// How to Use at Home: Stand your lucky Hongbao red envelopes upright in the tilted 94 mm crimson arch (topped with a glowing 0.80 mm lantern diffuser bar), and snap the golden Lucky Cash Coin rotor onto the center ratchet post. Spin the wheel with a satisfying click to land on one of the 12 Earthly Branch Zodiac animals. (Cut-Open Essence Inside: Joy of Family Reunion — a 3D golden Yuanbao boat ingot (Sycee), spinning jade Dragon Pearl of wisdom, and twin crimson reunion lanterns inside the cut-open Moon-Gate pavilion.)
 // What Fits: Standard Hongbao red envelopes / greeting cards (up to 94 mm wide), NTAG215 NFC sticker & 2× 8×3 mm magnets.
 // Best Spot at Home: Lunar New Year Entryway Table, Living Room Tea Table & Office Desk
 // ============================================================================
@@ -93,6 +93,18 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
                 for (mx = [-28.0, 28.0])
                     translate([mx, -6.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Lunar New Year Reunion Pavilion Alcove (3D Yuanbao Gold Ingot, Dragon Pearl & Reunion Lanterns)
+            translate([0, 12.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.2,
+                    shell_color = ER_N7_CRIMSON,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_ce07_lunar_new_year();
             }
 
             // PART B: Right-Side-Up Lucky Coin 12-Zodiac Fortune Wheel Rotor on Z = 0

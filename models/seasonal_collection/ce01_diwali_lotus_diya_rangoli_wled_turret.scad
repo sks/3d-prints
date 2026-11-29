@@ -11,9 +11,9 @@
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Dilithium Violet (#a855f7), Alliance N7 Crimson (#dc2626),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
-// Real-Life Hook: Celebrate Diwali with a kinetic blooming lotus diya and 16-petal Rangoli mandala that clicks as it spins and glows with a warm Jyoti flame halo.
-// Problem Solved: Traditional clay diyas can drip oil onto furniture, and static plastic LED holders lack the festive artistry of a handmade Rangoli centerpiece.
-// How to Use at Home: Drop a standard 38 mm LED tealight (or WLED pixel) into the 8-petal crimson lotus cradle and snap the lotus turret onto the 16-petal Rangoli mandala base. Spin the lotus crown through its 12 tactile ratchet stops to align the golden flame beak, and tap your phone to the underside NFC tag to trigger your room's festive Diwali lighting scene.
+// Real-Life Hook: Celebrate Diwali with a kinetic blooming lotus diya and 16-petal Rangoli mandala featuring a cut-open Deepavali victory alcove showing Lord Rama's golden bow & diyas triumphing over darkness.
+// Problem Solved: Traditional clay diyas can drip oil onto furniture, and static plastic LED holders lack the festive storytelling and artistry of a handmade Rangoli centerpiece.
+// How to Use at Home: Drop a standard 38 mm LED tealight (or WLED pixel) into the 8-petal crimson lotus cradle, admire the cut-open front alcove housing Lord Rama's Kodanda bow & twin victory diyas (the joy of light conquering evil), and snap the lotus turret onto the 16-petal Rangoli mandala base. Spin the lotus crown through its 12 tactile ratchet stops to align the golden flame beak. (Cut-Open Essence Inside: Joy of Fighting Evil — Lord Rama's golden Kodanda bow & piercing arrow of light vanquishing the split shadow of darkness between twin victory diyas.)
 // What Fits: Standard 38 mm LED tealight candle, 19 mm NTAG215 NFC sticker & 2× 8×3 mm magnets.
 // Best Spot at Home: Diwali Puja Altar, Entryway Console & Dining Table Centerpiece
 // ============================================================================
@@ -85,6 +85,18 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                 for (mx = [-24.0, 24.0])
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Deepavali Victory Alcove ("Joy of Fighting Evil: Rama's Bow & Diyas Conquering Darkness")
+            translate([0, -24.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.2,
+                    shell_color = ST_HULL_DARK,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_ce01_diwali();
             }
 
             // PART B: Right-Side-Up 8-Petal Blooming Lotus Diya Turret & LED Tealight Cradle on Z = 0

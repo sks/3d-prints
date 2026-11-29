@@ -12,7 +12,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Bring Scandinavian Hygge warmth to the longest winter nights—twist the top starlight crown to shift the glowing WLED diffuser from cozy ember to crisp starlight.
 // Problem Solved: Harsh overhead room lights ruin evening relaxation, and cheap plastic nightlights have zero physical dimming feel.
-// How to Use at Home: Slide a 5V WS2812B LED strip or ESP32-C3 into the vented base pedestal and snap the 6-ray starlight crown onto the top ratchet axle. The 0.80 mm translucent inner core turns raw LEDs into a warm hearth glow through the six Gothic crystal arches, and rotating the top crown gives you tactile click feedback.
+// How to Use at Home: Slide a 5V WS2812B LED strip or ESP32-C3 into the vented base pedestal and snap the 6-ray starlight crown onto the top ratchet axle. The 0.80 mm translucent inner core turns raw LEDs into a warm hearth glow through the six Gothic crystal arches, and rotating the top crown gives you tactile click feedback. (Cut-Open Essence Inside: Yule Hearth Rebirth — crossed 3D Yule logs, a triple-tongue crackling golden hearth flame, and winter pines inside the cut-open front Gothic arch of the lantern.)
 // What Fits: WS2812B WLED strip, ESP32-C3 SuperMini, EC11 rotary dimmer encoder, INMP441 mic & 2× 8×3 mm magnets.
 // Best Spot at Home: Bedside Nightstand, Living Room Mantel & Cozy Desk Corner
 // ============================================================================
@@ -117,10 +117,23 @@ module wi02_solstice_wled_hearth_lantern() {
                 translate([14.0, -r_base * 0.5, 13.0])
                     fdm_teardrop_bore_y(len = r_base, d = 3.2, truncate = true, center = true);
 
+                // Cut-Open Front (-Y) 45-Deg Winter Yule Hearth Theatre Window into Hollow Lantern Tower
+                translate([0, -22.0, ped_h + 0.2])
+                    se_cutaway_arch_window_3d(w = 22.0, d_cut = 30.0, h_rect = 18.0);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z = 5.8 mm)
                 for (mx = [-24.0, 24.0])
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Internal 3D Winter Solstice Diorama inside Cut-Open Hearth Lantern (Crossed Yule Logs, Crackling Flame & Pines)
+            translate([0, -14.0, ped_h - 0.2]) {
+                st_color(ST_HULL_DARK)
+                    linear_extrude(height = 1.6)
+                        st_rounded_rect_2d(18.0, 9.0, 2.0);
+                up(1.4)
+                    se_diorama_wi02_winter_hearth();
             }
 
             // PART B: Right-Side-Up Rotary Solstice Starlight Dimmer Crown on Z = 0

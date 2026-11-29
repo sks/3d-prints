@@ -12,7 +12,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: Keep dinner napkins and place cards organized on the Thanksgiving table—then pass the centerpiece around and spin the 12-stop Gratitude Wheel to spark family stories.
 // Problem Solved: Thanksgiving tables get cluttered with loose napkins, and holiday table conversation can stall without an engaging icebreaker for kids and grandparents.
-// How to Use at Home: Stack folded dinner napkins inside the sculpted Horn-of-Plenty (Cornucopia) arch, slide your printed menu or guest place cards into the tilted 94 mm front ledge, and let each guest spin the clicky 12-stop harvest wheel before dessert to land on a gratitude prompt (Family, Health, Travel, Memory, Kindness, etc.).
+// How to Use at Home: Stack folded dinner napkins inside the sculpted Horn-of-Plenty (Cornucopia) arch, slide your printed menu or guest place cards into the tilted 94 mm front ledge, and let each guest spin the clicky 12-stop harvest wheel before dessert to land on a gratitude prompt (Family, Health, Travel, Memory, Kindness, etc.). (Cut-Open Essence Inside: Joy of Shared Harvest — a 3D ribbed autumn pumpkin, twin golden wheat sheaves, and family feast chalice nestled inside the cut-open cornucopia horn alcove.)
 // What Fits: Folded dinner napkins, 3.5×2" place cards or recipe cards & 2× 8×3 mm underside magnets.
 // Best Spot at Home: Thanksgiving Dining Table, Kitchen Island & Buffet Sideboard
 // ============================================================================
@@ -103,6 +103,18 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                 for (mx = [-38.0, 14.0])
                     translate([mx, 17.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Thanksgiving Cornucopia Harvest Alcove (3D Pumpkin, Wheat Sheaves & Feast Chalice)
+            translate([-12.0, -9.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 24.0,
+                    d = 10.0,
+                    h_wall = 9.5,
+                    shell_color = ST_BAJOR_COPPER,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_ce03_thanksgiving();
             }
 
             // PART B: Click-Detent Thanksgiving Gratitude Spinner Wheel on Z = 0

@@ -12,7 +12,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: A battery-free perpetual calendar you will never throw away—click the three harvest rings each morning to set the Month and Day.
 // Problem Solved: Paper desk calendars create waste every January, and digital widgets lack the grounding morning ritual of physically turning the date.
-// How to Use at Home: Keep it flat on your desk or hang it on the wall via the rear keyhole. Every morning with your coffee, click the three compliant J-loop ratchet dials (Month 01–12, Day Tens 0–3, Day Ones 0–9) to today's date, and slide the captive Equinox horizon shutter as autumn days shift toward winter nights.
+// How to Use at Home: Keep it flat on your desk or hang it on the wall via the rear keyhole. Every morning with your coffee, click the three compliant J-loop ratchet dials (Month 01–12, Day Tens 0–3, Day Ones 0–9) to today's date, and slide the captive Equinox horizon shutter as autumn days shift toward winter nights. (Cut-Open Essence Inside: Autumnal Equilibrium — a 3D copper balance scale weighing the golden Day Sun in equal measure with the cyan Night Moon inside the cut-open equinox alcove.)
 // What Fits: 2× 8×3 mm fridge/whiteboard magnets or #8 wall screw.
 // Best Spot at Home: Home Office Desk, Kitchen Command Wall & Classroom
 // ============================================================================
@@ -95,6 +95,18 @@ module au01_equinox_perpetual_ring_calendar() {
                 for (mx = [-38.0, 38.0])
                     translate([mx, 16.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Autumn Equinox Balance Alcove ("Equinox Balance Scales of Equal Day Sun & Night Moon")
+            translate([-20.0, -22.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 18.5,
+                    d = 8.5,
+                    h_wall = 8.5,
+                    shell_color = ST_BAJOR_COPPER,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_au01_autumn_equinox();
             }
 
             // PART B: 3 Click-Detent Rotary Date Dials (Month, Day-Tens, Day-Ones) on Z = 0

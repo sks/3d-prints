@@ -13,7 +13,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: A Halloween pumpkin candy vault that stays on your desk all October—twist the carved vine stem to click the lid open and reveal one secret treat bay at a time.
 // Problem Solved: Open candy bowls lead to stale treats and mindless snacking, while real carved pumpkins rot after three days.
-// How to Use at Home: Fill the three internal pie compartments with wrapped candies, chocolates, or gaming dice, and snap the carved Jack-O'-Lantern lid onto the top ratchet post. Twist the emerald vine stem with a crisp 12-tooth click to rotate the dispensing window from bay to bay.
+// How to Use at Home: Fill the three internal pie compartments with wrapped candies, chocolates, or gaming dice, and snap the carved Jack-O'-Lantern lid onto the top ratchet post. Twist the emerald vine stem with a crisp 12-tooth click to rotate the dispensing window from bay to bay. (Cut-Open Essence Inside: Samhain Hearth Spirit — a miniature 3D friendly lantern ghost, bubbling emerald witch's cauldron, and golden ward flame revealed inside the cut-open front pumpkin rib.)
 // What Fits: Wrapped Halloween candies, chocolates, tabletop RPG dice & 2× 8×3 mm base magnets.
 // Best Spot at Home: Office Reception Desk, Entryway Treat Table & Game Room
 // ============================================================================
@@ -88,11 +88,19 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
                                 cube([r_pump, 2.8, vault_h], center = true);
                 }
 
+                // Cut-Open Front (-Y) 45-Deg Gothic Crypt Cutaway Window into Hollow Pumpkin Interior
+                translate([0, -27.0, base_h])
+                    se_cutaway_arch_window_3d(w = 20.0, d_cut = 28.0, h_rect = 9.5);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z = 5.8 mm)
                 for (mx = [-22.0, 22.0])
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Halloween Essence Diorama inside Cut-Open Front Chamber (Ghost, Cauldron & Ward Flame)
+            translate([0, -22.5, base_h - 0.2])
+                se_diorama_ce02_halloween();
 
             // PART B: Right-Side-Up Carved Jack-O'-Lantern Rotary Shutter Lid on Z = 0
             translate([lid_cx, 0, 0]) {

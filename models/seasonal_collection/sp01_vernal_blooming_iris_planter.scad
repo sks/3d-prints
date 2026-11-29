@@ -13,7 +13,7 @@
 //   and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Never kill a desk herb or succulent again—the buoyant float gauge physically rises to tell you when to water, and the blooming iris dial tracks your watering day.
 // Problem Solved: Houseplants either die of thirst or suffer root rot because you cannot see how much water is left at the bottom of the pot or remember when you last watered.
-// How to Use at Home: Plant basil, mint, or a succulent in the upper aerated soil cup and pour water down the side sight-tube. The hollow Archimedes PLA float rises to show the exact reservoir level at a glance, capillary channels wick moisture up to the roots all week, and you click the 6-petal iris crown to mark the day you watered.
+// How to Use at Home: Plant basil, mint, or a succulent in the upper aerated soil cup and pour water down the side sight-tube. The hollow Archimedes PLA float rises to show the exact reservoir level at a glance, capillary channels wick moisture up to the roots all week, and you click the 6-petal iris crown to mark the day you watered. (Cut-Open Essence Inside: Awakening Spring Life — a 3D germinating seed taproot, unfurling cotyledon leaves, blooming violet iris bud, and golden pollinator honeybee inside the cut-open front planter alcove.)
 // What Fits: Desk herbs/succulents, water reservoir float, optional capacitive soil probe & WLED halo strip.
 // Best Spot at Home: Sunny Kitchen Windowsill & Biophilic Work Desk
 // ============================================================================
@@ -162,9 +162,17 @@ module sp01_vernal_blooming_iris_planter() {
                         rotate([0, 0, 45])
                             cylinder(h = r_out + 4.0, d = 8.8, center = true, $fn = 4);
 
+                // Cut-Open Front (-Y) 45-Deg Botanical Cutaway Window into Upper Planter Wall
+                translate([0, -r_out + 4.0, 22.2])
+                    se_cutaway_arch_window_3d(w = 20.0, d_cut = 14.0, h_rect = 14.0);
+
                 // Underside 8x3 mm Neodymium Magnet Pocket (z = 0..5.08 mm; floor above is z = 5.8 mm)
                 st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Spring Essence Diorama inside Cut-Open Planter Alcove (Sprouting Seed, Iris Bud & Honeybee)
+            translate([0, -r_out + 6.2, 22.0])
+                se_diorama_sp01_spring_iris();
 
             // PART B: Positive-Buoyancy Open-Top Displacement Float Cup & Pollen-Gold Indicator Mast
             translate([float_cx, 0, 0]) {

@@ -12,7 +12,7 @@
 //   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Starfleet Grey (#64748b).
 // Real-Life Hook: Tell solar time without batteries—slide the captive 45° latitude gnomon to your city's latitude and watch the sun cast a razor-sharp noon beam.
 // Problem Solved: Digital clocks hide the astronomy of the seasons and the sun's daily arc across the sky.
-// How to Use at Home: Drop a 20 mm pocket compass into the magnetic alignment well to point the plinth True North, click the sliding dovetail gnomon fin to your local latitude (15°–60°), and place it on a sunny patio or windowsill. The teardrop pinhole projects a bright solar dot across the raised hour rays from 6 AM to 6 PM.
+// How to Use at Home: Drop a 20 mm pocket compass into the magnetic alignment well to point the plinth True North, click the sliding dovetail gnomon fin to your local latitude (15°–60°), and place it on a sunny patio or windowsill. The teardrop pinhole projects a bright solar dot across the raised hour rays from 6 AM to 6 PM. (Cut-Open Essence Inside: Midsummer Zenith — a blazing 3D 8-ray Helios Solstice sun encircled by a cyan celestial armillary ring inside the cut-open observatory alcove.)
 // What Fits: 20 mm pocket compass, 2× 8×3 mm neodymium magnets & #8 wall display screw.
 // Best Spot at Home: Sunny Patio Table, Garden Plinth & STEM Study Desk
 // ============================================================================
@@ -112,6 +112,18 @@ module su01_solstice_shadow_sundial_compass() {
                     st_mag_pocket_bottom(8.28, 3.2);
                 translate([0, -34.0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Summer Solstice Zenith Alcove ("Helios Blazing Sun & Celestial Armillary Ring")
+            translate([0, 31.0, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.0,
+                    shell_color = ST_HULL_DARK,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_su01_summer_solstice();
             }
 
             // PART B: Captive 45-Deg Dovetail Solstice Gnomon & Solar-Noon Collimation Slit on Z = 0

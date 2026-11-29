@@ -13,7 +13,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: Be ready for winter storms and dry air—dispense fresh AA/AAA batteries, grab your ChapStick with one thumb push, and keep 4 magnetized screwdriver bits at the ready.
 // Problem Solved: When a flashlight or remote dies in winter, loose batteries are scattered across junk drawers, and lip balm tubes roll under the couch.
-// How to Use at Home: Load AA and AAA batteries into the top of the compliant C-clip towers—pull one out from the bottom front throat and the next battery drops into place. Keep your daily ChapStick in the open-front thumb-push silo, park 4常用 1/4" hex bits in the magnetized right wing, and slide the front dovetail shutter from CLEAR to STORM.
+// How to Use at Home: Load AA and AAA batteries into the top of the compliant C-clip towers—pull one out from the bottom front throat and the next battery drops into place. Keep your daily ChapStick in the open-front thumb-push silo, park 4常用 1/4" hex bits in the magnetized right wing, and slide the front dovetail shutter from CLEAR to STORM. (Cut-Open Essence Inside: Alpine Sanctuary — a warm golden mountain refuge cabin glowing between twin snow-peaked silver summits and an evergreen fir inside the cut-open front alcove.)
 // What Fits: 2× AA batteries, 2× AAA batteries, 16 mm ChapStick/lip balm tube, 4× 1/4" hex bits & 2× 8×3 mm magnets.
 // Best Spot at Home: Entryway Mudroom Counter, Workbench & Home Office Desk
 // ============================================================================
@@ -139,6 +139,18 @@ module wi03_alpine_frost_battery_desk_silo() {
                 for (mx = [-35.0, 53.0])
                     translate([mx, 8.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Winter Alpine Refuge Alcove ("Snow-Peaked Mountains, Glowing Alpine Cabin & Fir")
+            translate([35.0, -17.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 19.0,
+                    d = 9.0,
+                    h_wall = 9.0,
+                    shell_color = ST_SCI_BLUE,
+                    trim_color = ST_STAR_SILVER
+                );
+                se_diorama_wi03_winter_alpine();
             }
 
             // PART B: Captive 45-Deg Dovetail Alpine Storm-Readiness Slider on Z = 0

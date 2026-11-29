@@ -457,6 +457,7 @@ _STD_TESSELLATION_INCLUDES = (
     "layouts_shells.scad",
     "startrek_motifs.scad",
     "scifi_bulkhead_motifs.scad",
+    "seasonal_essence_dioramas.scad",
     "vice_and_retro_palettes.scad",
     "startrek_lcars.scad",
     "engineering_decor_lib.scad",

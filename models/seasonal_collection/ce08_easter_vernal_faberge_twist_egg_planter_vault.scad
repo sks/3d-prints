@@ -13,7 +13,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: A jewel-like guilloché Fabergé egg chalice for your spring table—twist the crowned top dome to click from one hidden chocolate or jewelry bay to the next.
 // Problem Solved: Plastic disposable Easter eggs crack and end up in landfills every spring.
-// How to Use at Home: Hide foil-wrapped chocolate eggs, jellybeans, or rings inside the three internal compartments of the 12-ribbed violet chalice, and snap the crowned cyan dome onto the central split-fork axle. Rotate the dome through its 12 tactile ratchet detents to reveal one secret compartment at a time.
+// How to Use at Home: Hide foil-wrapped chocolate eggs, jellybeans, or rings inside the three internal compartments of the 12-ribbed violet chalice, and snap the crowned cyan dome onto the central split-fork axle. Rotate the dome through its 12 tactile ratchet detents to reveal one secret compartment at a time. (Cut-Open Essence Inside: Vernal Rebirth — an emerging 3D golden spring chick & bunny silhouette rising from a cracked white eggshell beside sprouting lily leaves inside the cut-open Fabergé egg chalice.)
 // What Fits: Mini chocolate eggs, candies, rings/earrings & 2× 8×3 mm underside magnets.
 // Best Spot at Home: Easter Brunch Table, Spring Mantel & Dresser Jewelry Stand
 // ============================================================================
@@ -94,11 +94,19 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
                                 cube([r_egg, 2.8, chalice_h], center = true);
                 }
 
+                // Cut-Open Front (-Y) 45-Deg Imperial Egg Cutaway Showcase Window into Hollow Egg Chalice
+                translate([0, -26.0, base_h])
+                    se_cutaway_arch_window_3d(w = 20.0, d_cut = 28.0, h_rect = 10.5);
+
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z = 5.8 mm)
                 for (mx = [-22.0, 22.0])
                     translate([mx, 0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
             }
+
+            // Internal 3D Easter Essence Diorama inside Cut-Open Egg Chalice (Hatching Chick, Cracked Egg & Vernal Lily)
+            translate([0, -22.5, base_h - 0.2])
+                se_diorama_ce08_easter();
 
             // PART B: Right-Side-Up Crowned Faberge Rotary Egg Lid on Z = 0
             translate([lid_cx, 0, 0]) {

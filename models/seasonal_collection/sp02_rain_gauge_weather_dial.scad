@@ -12,7 +12,7 @@
 //   and Starfleet Grey (#64748b).
 // Real-Life Hook: Reconnect with the weather outside your window—measure real spring rainfall with a mechanical tipping-bucket rocker and log barometric trends by hand.
 // Problem Solved: Checking weather apps on your phone adds screen fatigue and disconnects you from real atmospheric changes happening right outside your patio.
-// How to Use at Home: Set the station on a balcony table or garden post during a rain shower to watch the graduated funnel feed the self-dumping twin tipping bucket (or wire a KY-003 Hall sensor to count every 2 mm tip in Home Assistant). Indoors, click the 12-stop barometric bezel to track shifting storm vs. fair-weather pressure.
+// How to Use at Home: Set the station on a balcony table or garden post during a rain shower to watch the graduated funnel feed the self-dumping twin tipping bucket (or wire a KY-003 Hall sensor to count every 2 mm tip in Home Assistant). Indoors, click the 12-stop barometric bezel to track shifting storm vs. fair-weather pressure. (Cut-Open Essence Inside: Petrichor Renewal — a 3D falling raindrop pillar nourishing a sprouting green fern shoot beneath a golden rainbow arch inside the cut-open weather sanctuary.)
 // What Fits: Rainwater collection, optional KY-003 Hall sensor & 2× 8×3 mm base magnets.
 // Best Spot at Home: Patio Table, Garden Balcony & Weather Enthusiast Desk
 // ============================================================================
@@ -128,6 +128,18 @@ module sp02_rain_gauge_weather_dial() {
                 for (my = [-22.0, 22.0])
                     translate([-10.0, my, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Spring Rain Essence Alcove ("Petrichor Raindrop, Sprouting Fern & Rainbow Arc")
+            translate([-15.0, 21.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 20.0,
+                    d = 9.0,
+                    h_wall = 9.0,
+                    shell_color = ST_SCI_BLUE,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_sp02_spring_rain();
             }
 
             // PART B: Click-Detent Barometric Weather-Trend Rotor Disc on Z = 0

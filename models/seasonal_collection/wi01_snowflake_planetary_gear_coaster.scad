@@ -11,7 +11,7 @@
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
 // Real-Life Hook: Experience real 6-fold snow-crystal physics under your winter mug—turning the frosted outer ring orbits six dendritic snowflake gears in unison.
 // Problem Solved: Ordinary coasters are boring flat discs that stick to wet glasses and offer zero tactile interaction.
-// How to Use at Home: Snip the breakaway print sprue and snap the 6-branch dendritic snowflake carrier onto the central sun gear post. Use it as an anti-vacuum drink coaster on your desk, spin the planetary crystal ring as a soothing winter ASMR fidget during calls, or hang it on the wall as a kinetic solstice medallion.
+// How to Use at Home: Snip the breakaway print sprue and snap the 6-branch dendritic snowflake carrier onto the central sun gear post. Use it as an anti-vacuum drink coaster on your desk, spin the planetary crystal ring as a soothing winter ASMR fidget during calls, or hang it on the wall as a kinetic solstice medallion. (Cut-Open Essence Inside: Glacial Crystal Nucleation — a 3D 6-fold silver ice crystal spire flanked by snow-capped alpine pines inside the cut-open winter grotto alcove.)
 // What Fits: Hot or cold drink mugs/glasses, 2× 8×3 mm stacking magnets & #8 wall keyhole screw.
 // Best Spot at Home: Winter Desk, Coffee Table & Holiday Wall Display
 // ============================================================================
@@ -86,6 +86,18 @@ module wi01_snowflake_planetary_gear_coaster() {
                 for (mx = [-24.0, 24.0])
                     translate([mx, -6.0, 0])
                         st_mag_pocket_bottom(8.28, 3.2);
+            }
+
+            // Cut-Open Winter Glacial Grotto Alcove ("6-Fold Ice Crystal Nucleation & Alpine Pines")
+            translate([0, -24.5, base_h - 0.2]) {
+                se_cutaway_stage_hood_3d(
+                    w = 22.0,
+                    d = 9.5,
+                    h_wall = 9.0,
+                    shell_color = ST_SCI_BLUE,
+                    trim_color = ST_LCARS_GOLD
+                );
+                se_diorama_wi01_winter_snowflake();
             }
 
             // PART B: Right-Side-Up 6-Planet Dendritic Snowflake Rotary Carrier & Trivet Crown on Z = 0
