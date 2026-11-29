@@ -8,8 +8,17 @@ import { marked } from "marked";
 import DOMPurify from "dompurify";
 
 const HEX_CODE_TAG_RE = /<code>(#[0-9A-Fa-f]{6})<\/code>/g;
+const YAML_FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n+/;
 const MERMAID_PRE_RE =
   /<pre(?:\s+class="md-code-block")?(?:\s+data-lang="mermaid")?>\s*<code(?:\s+class="language-mermaid")?>([\s\S]*?)<\/code>\s*<\/pre>/gi;
+const CONTRAPTION_SIM_PRE_RE =
+  /<pre(?:\s+class="md-code-block")?(?:\s+data-lang="contraption-sim")?>\s*<code(?:\s+class="language-contraption-sim")?>([\s\S]*?)<\/code>\s*<\/pre>/gi;
+
+export function stripYamlFrontmatter(markdownText) {
+  return String(markdownText || "").replace(YAML_FRONTMATTER_RE, "");
+}
+const ORGANIC_LAB_PRE_RE =
+  /<pre(?:\s+class="md-code-block")?(?:\s+data-lang="organic-lab")?>\s*<code(?:\s+class="language-organic-lab")?>([\s\S]*?)<\/code>\s*<\/pre>/gi;
 
 function unescapeHtmlEntities(str) {
   return String(str || "")
@@ -55,13 +64,49 @@ export function decorateMermaidBlocks(html) {
   });
 }
 
+export function decorateOrganicLabBlocks(html) {
+  return String(html || "").replace(ORGANIC_LAB_PRE_RE, (full, innerCode) => {
+    const isLab =
+      /language-organic-lab/i.test(full) || /data-lang="organic-lab"/i.test(full);
+    if (!isLab) return full;
+    const raw = unescapeHtmlEntities(innerCode).trim();
+    const m = raw.match(/lab\s*:\s*([A-Za-z0-9_-]+)/i);
+    const labId = m ? m[1].trim() : raw.split(/\s+/)[0] || "morph-vs-boxy";
+    const safeId = escapeAttrValue(labId);
+    return (
+      `<div class="organic-lab-card" data-component="organic-lab" data-lab-id="${safeId}" data-lab-mounted="false">` +
+      `<div class="organic-lab-header"><span class="designer-kicker">🌿 Interactive Natural Curves &amp; Math Playground (${safeId})</span></div>` +
+      `</div>`
+    );
+  });
+}
+
+export function decorateContraptionSimBlocks(html) {
+  let idx = 0;
+  return String(html || "").replace(CONTRAPTION_SIM_PRE_RE, (full, innerCode) => {
+    const isSim =
+      /language-contraption-sim/i.test(full) || /data-lang="contraption-sim"/i.test(full);
+    if (!isSim) return full;
+    idx += 1;
+    const rawJson = unescapeHtmlEntities(innerCode).trim() || "{}";
+    const safeCfg = escapeAttrValue(rawJson);
+    return (
+      `<div class="contraption-sim-card" data-component="contraption-sim" data-sim-idx="${idx}" data-sim-rendered="false" data-sim-config="${safeCfg}">` +
+      `<div class="contraption-sim-header"><span class="designer-kicker">⚙ Loading Interactive 3D + Hydraulic X-Ray Contraption Simulator…</span></div>` +
+      `</div>`
+    );
+  });
+}
+
 export function renderMarkdownToHtml(markdownText) {
-  const src = String(markdownText || "").trim();
+  const src = stripYamlFrontmatter(markdownText).trim();
   if (!src) return "";
   const rawHtml = marked.parse(src, { gfm: true, breaks: false });
   const safeHtml =
     typeof DOMPurify?.sanitize === "function" ? DOMPurify.sanitize(rawHtml) : rawHtml;
-  return decorateMermaidBlocks(decorateHexColorChips(safeHtml));
+  return decorateContraptionSimBlocks(
+    decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
+  );
 }
 
 let cachedMermaid = null;

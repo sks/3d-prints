@@ -838,6 +838,8 @@ export async function resolve(specifier, context, nextResolve) {
           parse(src) {
             return String(src || "")
               .replace(/\\\`\\\`\\\`mermaid\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-mermaid">$1</code></pre>')
+              .replace(/\\\`\\\`\\\`contraption-sim\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-contraption-sim">$1</code></pre>')
+              .replace(/\\\`\\\`\\\`organic-lab\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-organic-lab">$1</code></pre>')
               .replace(/^# (.+)$/gm, "<h1>$1</h1>")
               .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
               .replace(/\\| (.+) \\|/g, "<table><tr><td>$1</td></tr></table>")
@@ -933,10 +935,15 @@ export async function resolve(specifier, context, nextResolve) {
           dispose(){}
         }
         export const Vector3 = Vec3;
+        export const Color = class { constructor(){} };
         export const Scene = Obj3D;
-        export const Group = Obj3D;
-        export const Mesh = class extends Obj3D { constructor(g,m){super();this.isMesh=true;this.geometry=g;this.material=m;} };
+        export const Group = class extends Obj3D { clear(){ this.children = []; } };
+        export const Mesh = class extends Obj3D { constructor(g,m){super();this.isMesh=true;this.geometry=g;this.material=m;this.scale={setScalar(){}}; } lookAt(){} };
         export const BoxGeometry = Obj3D;
+        export const CylinderGeometry = Obj3D;
+        export const ConeGeometry = Obj3D;
+        export const SphereGeometry = Obj3D;
+        export const RingGeometry = Obj3D;
         export const BufferGeometry = class extends Obj3D {
           constructor(){super();this.attributes={position:{count:36}};this.boundingBox={min:new Vec3(-10,0,-10),max:new Vec3(10,20,10),getCenter:(v)=>v.set(0,10,0),getSize:(v)=>v.set(20,20,20)};}
           setAttribute(k,v){this.attributes[k]=v;}
@@ -947,6 +954,8 @@ export async function resolve(specifier, context, nextResolve) {
         };
         export const BufferAttribute = class { constructor(arr,itemSize){this.array=arr;this.itemSize=itemSize;this.count=arr.length/itemSize;} };
         export const MeshStandardMaterial = class { constructor(o){Object.assign(this,o);} dispose(){} };
+        export const MeshBasicMaterial = class { constructor(o){Object.assign(this,o);} dispose(){} };
+        export const SRGBColorSpace = "srgb";
         export const GridHelper = class extends Obj3D { constructor(){super();this.material={};} };
         export const ArrowHelper = Obj3D;
         export const Box3 = class { constructor(min,max){this.min=min;this.max=max;} };
@@ -1234,6 +1243,25 @@ assert.equal(computeReadingProgress([BLOG_GUIDES[0].slug], BLOG_GUIDES).complete
 const annotatedHtml = annotateUtilityFunctionsInHtml("<h2>1. Click Pawl</h2><p>Use <code>st_click_pawl_2d(12, 2.0)</code></p>");
 assert.ok(annotatedHtml.includes('data-component="utility-annotation"'));
 
+const {{ stripYamlFrontmatter }} = await import("{js_root}/core/markdown.js");
+const {{ computeContraptionKinematics, CONTRAPTION_STAGES }} = await import("{js_root}/domains/guides/contraption-animator.js");
+assert.equal(CONTRAPTION_STAGES.length, 4);
+const mdWithFm = "---\\ntitle: \\"Demo\\"\\nagent_summary: \\"Fast rule\\"\\n---\\n\\n# Real Heading\\n\\n```contraption-sim\\n{{\\"autoplay\\":true}}\\n```";
+assert.equal(stripYamlFrontmatter(mdWithFm).startsWith("# Real Heading"), true);
+const simHtml = renderMarkdownToHtml(mdWithFm);
+assert.equal(simHtml.includes("agent_summary"), false);
+assert.equal(simHtml.includes('data-component="contraption-sim"'), true);
+const kinIntake = computeContraptionKinematics(0.12, {{ wetMode: true }});
+assert.equal(kinIntake.intakeOpen, true);
+assert.equal(kinIntake.jetVelocityMs, 0);
+const kinSpit = computeContraptionKinematics(0.54, {{ wetMode: true }});
+assert.equal(kinSpit.intakeOpen, false);
+assert.ok(kinSpit.jetVelocityMs > 2.0);
+assert.equal(computeContraptionKinematics(0.54, {{ wetMode: false }}).jetVelocityMs, 0);
+const kinSlap = computeContraptionKinematics(0.85, {{ wetMode: true }});
+assert.equal(kinSlap.ratchetClicks, 3);
+assert.equal(kinSlap.slapContact, true);
+
 // 4. Viewport & Assembly Animation Domain
 assert.equal(resolveMaterialKey("unknown"), "teal");
 assert.equal(resolveMaterialKey("gold"), "gold");
@@ -1429,6 +1457,43 @@ assert.equal(renderedCount, 1);
 assert.equal(mockMermaidCard.attrs["data-diagram-rendered"], "true");
 assert.equal(mockMermaidCard.attrs["data-diagram-theme"], "default");
 assert.ok(mockPreEl.innerHTML.includes('data-mermaid-svg="true"'));
+
+// Verify Interactive Natural Curves & Math Playgrounds (organic-math-interactive.js)
+const {{
+  evalSuperformulaRadius,
+  sampleSuperformulaPoints,
+  evalDeCasteljauLevels,
+  sampleBezierPetalOutline,
+  sampleLogarithmicSpiralRibbon,
+  sampleCatenaryArchProfile,
+  buildOrganicVesselMeshGeometry,
+}} = await import("{js_root}/domains/guides/organic-math-interactive.js");
+
+// When n1=n2=n3=2, Gielis Superformula collapses to a constant circle of radius r
+assert.ok(Math.abs(evalSuperformulaRadius(37, {{ r: 30, m: 4, n1: 2, n2: 2, n3: 2 }}) - 30) < 1e-6);
+const sfPts = sampleSuperformulaPoints({{ r: 36, m: 8, n1: 3.5, n2: 5, n3: 5, steps: 64 }});
+assert.equal(sfPts.length, 64);
+
+const dc = evalDeCasteljauLevels(0.5, {{ x: 0, y: 0 }}, {{ x: 10, y: 10 }}, {{ x: 10, y: 20 }}, {{ x: 0, y: 30 }});
+assert.ok(dc.point.x > 5 && Math.abs(dc.point.y - 15) < 1e-6);
+const petal = sampleBezierPetalOutline({{ len: 30, w: 14, sway: 4, tipPinch: 0.24, steps: 20 }});
+assert.ok(petal.polygon.length > 30);
+
+const spiral = sampleLogarithmicSpiralRibbon({{ rStart: 1.6, growth: 0.17, maxAng: 540, steps: 40 }});
+assert.ok(spiral.rEndLog > spiral.rStart * 3);
+assert.equal(spiral.logPoints.length, 41);
+
+const arch = sampleCatenaryArchProfile({{ w: 52, hRect: 8, crownRatio: 0.54 }});
+assert.ok(arch.maxCatenaryOverhangDeg <= 46.5);
+assert.ok(arch.maxCircleOverhangDeg > 80);
+
+const vessel3d = buildOrganicVesselMeshGeometry({{ kind: "gourd", r: 26, h: 36, lobes: 8 }});
+assert.ok(vessel3d.triangleCount > 500);
+assert.ok(vessel3d.scadSnippet.includes("dom_organic_ribbed_vessel_3d"));
+
+const labMdHtml = renderMarkdownToHtml("```organic-lab\\nlab: superformula\\n```");
+assert.ok(labMdHtml.includes('data-component="organic-lab"'));
+assert.ok(labMdHtml.includes('data-lab-id="superformula"'));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
@@ -1741,7 +1806,7 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
             self.assertLess(m_deep.volume_cm3, m_shallow.volume_cm3 * 0.88)
 
     def test_3d_printing_blog_guides_and_glossary_build(self) -> None:
-        from build_pages import BLOG_GUIDE_SPECS, _build_guides_and_glossary_payload
+        from build_pages import BLOG_GUIDE_SPECS, _build_guides_and_glossary_payload, _render_markdown_to_html
 
         repo_root = Path(__file__).resolve().parent.parent
         blogs_dir = repo_root / "docs" / "blogs"
@@ -1750,6 +1815,18 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
         for g in payload["guides"]:
             md_path = blogs_dir / f"{g['slug']}.md"
             self.assertTrue(md_path.exists() and md_path.stat().st_size > 0, msg=f"Missing blog guide {md_path}")
+        guide_15 = next(
+            (g for g in payload["guides"] if g["slug"] == "15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"),
+            None,
+        )
+        self.assertIsNotNone(guide_15)
+        rendered_15 = _render_markdown_to_html(guide_15["markdown"])  # type: ignore[index]
+        self.assertIn('data-component="organic-lab"', rendered_15)
+        self.assertIn('data-lab-id="morph-vs-boxy"', rendered_15)
+        self.assertIn('data-lab-id="superformula"', rendered_15)
+        self.assertIn('data-lab-id="bezier-petal"', rendered_15)
+        self.assertIn('data-lab-id="logarithmic-spiral"', rendered_15)
+        self.assertIn('data-lab-id="catenary-3d-vessel"', rendered_15)
 
     def test_printables_api_3mf_reverse_engineering_and_pr_importer(self) -> None:
         import shutil
@@ -1945,6 +2022,61 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
                 self.assertEqual(m.shells, 1)
                 self.assertAlmostEqual(m.bbox_min[2], 0.0, places=2)
                 self.assertGreaterEqual(m.min_cavity_roof_mm or 1.0, 0.60)
+
+    def test_seo_agent_blogs_and_contraption_sim_generation(self) -> None:
+        from build_pages import (
+            _build_guides_and_glossary_payload,
+            _parse_markdown_frontmatter,
+            _render_markdown_to_html,
+            _write_static_guides_pages,
+        )
+
+        repo_root = Path(__file__).resolve().parent.parent
+        blog_files = sorted((repo_root / "docs" / "blogs").glob("[0-9][0-9]-*.md"))
+        self.assertGreaterEqual(len(blog_files), 14)
+
+        for bf in blog_files:
+            raw = bf.read_text(encoding="utf-8")
+            fm, body = _parse_markdown_frontmatter(raw)
+            self.assertTrue(fm.get("title"), msg=f"Missing frontmatter title in {bf.name}")
+            self.assertTrue(fm.get("description"), msg=f"Missing frontmatter description in {bf.name}")
+            self.assertTrue(fm.get("keywords"), msg=f"Missing frontmatter keywords in {bf.name}")
+            self.assertTrue(fm.get("agent_summary"), msg=f"Missing frontmatter agent_summary in {bf.name}")
+            self.assertTrue(body.lstrip().startswith("# "), msg=f"Body after frontmatter must start with H1 in {bf.name}")
+
+        payload = _build_guides_and_glossary_payload(repo_root)
+        self.assertGreaterEqual(payload["total_guides"], 14)
+
+        g14 = next(g for g in payload["guides"] if g["slug"].startswith("14-printing-and-setting-up"))
+        html14 = _render_markdown_to_html(g14["markdown"])
+        self.assertNotIn("agent_summary:", html14)
+        self.assertIn('data-component="contraption-sim"', html14)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            hero_dir = out_dir / "assets" / "png" / "perunthachan_bridge_spitting_doll" / "assembly"
+            hero_dir.mkdir(parents=True)
+            (hero_dir / "iso_front_right.png").write_bytes(b"PNG")
+
+            _write_static_guides_pages(
+                out_dir=out_dir,
+                guides_payload=payload,
+                base_url="https://example.com/3d-prints/",
+                repo_url="https://github.com/sks/3d-prints",
+            )
+
+            agent_manifest = json.loads((out_dir / "data" / "agent-guides.json").read_text(encoding="utf-8"))
+            self.assertEqual(agent_manifest["zero_wastage_dfm_invariants"]["local_mag_8x3_septum_boss_mm"], 5.8)
+            self.assertEqual(len(agent_manifest["guides"]), payload["total_guides"])
+
+            page14 = (out_dir / "guides" / f"{g14['slug']}.html").read_text(encoding="utf-8")
+            self.assertIn('name="ai-agent-summary"', page14)
+            self.assertIn("perunthachan_bridge_spitting_doll/assembly/iso_front_right.png", page14)
+            self.assertIn('"@type": "HowTo"', page14)
+            self.assertIn("renderContraptionSimulators", page14)
+
+            md14 = (out_dir / "guides" / f"{g14['slug']}.md").read_text(encoding="utf-8")
+            self.assertTrue(md14.startswith("---\n"))
 
 
 

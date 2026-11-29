@@ -604,6 +604,58 @@ export const GLOSSARY_TERMS = [
     scad_primitive: "zones = [[0, 0, 60, 40, 8.0], [75, 0, 32, 32, 1.7]]",
     example_models: ["ecb01_lcars_desktop_control_deck", "ecb09_wall_mounted_tablet_telemetry_frame", "st14_borg_alcove_mag_parts_tray"],
   },
+  {
+    id: "gielis_superformula",
+    term: "Johan Gielis's Botanical Superformula (dom_superformula_2d)",
+    aliases: ["superformula", "Gielis superformula", "dom_superformula_2d"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "A generalization of the circle equation that generates flowers, pumpkins, acorns, snowflakes, and scalloped shells using symmetry m and curvature exponents n1, n2, n3.",
+    eli5: "A magic circle formula with three dials: one dial picks how many petals or pumpkin ribs you want, and the other dials puff the lobes outward or pinch them into a star.",
+    technical_explanation:
+      "Proposed by botanist Johan Gielis in 2003: rho(theta) = (|cos(m*theta/4)/a|^n2 + |sin(m*theta/4)/b|^n3)^(-1/n1). When n1 = n2 = n3 = 2, it reduces to a circle; varying m and n1..n3 produces smooth, curvature-continuous organic cross-sections.",
+    scad_primitive: "dom_superformula_2d(r = 36, m = 8, n1 = 3.5, n2 = 5.0, n3 = 5.0);",
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce02_halloween_jack_o_lantern_planetary_treat_vault", "ce06_eid_crescent_fanous_charity_coin_lantern"],
+  },
+  {
+    id: "cubic_bezier_curve",
+    term: "Cubic Bézier & Ogee Petal Curve (dom_bezier_petal_2d)",
+    aliases: ["Bezier curve", "cubic bezier", "dom_bezier_petal_2d", "ogee curve"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "A smooth S-curved line steered by 4 points (start, end, and two invisible magnet control handles) evaluated via De Casteljau's string-art algorithm.",
+    eli5: "Like pinning both ends of a thin wooden ruler and placing two magnets beside it to bend it into a smooth lotus petal or swaying blade of wheat.",
+    technical_explanation:
+      "Evaluated as B(t) = (1-t)^3*P0 + 3*(1-t)^2*t*P1 + 3*(1-t)*t^2*P2 + t^3*P3 for t in [0..1]. Pulling P1 outward and P2 inward creates a double-inflection ogee curve ideal for lotus petals, maple samara wings, and ocean waves.",
+    scad_primitive: "dom_bezier_petal_2d(len = 28, w = 13, sway = 3.5, tip_pinch = 0.24);",
+    example_models: ["ce01_diwali_rangoli_floating_lotus_diya_coaster", "sp01_vernal_bloom_seed_starter", "au03_autumn_maple_samara_coaster_set"],
+  },
+  {
+    id: "logarithmic_spiral",
+    term: "Logarithmic / Golden Growth Spiral (dom_logarithmic_spiral_2d)",
+    aliases: ["logarithmic spiral", "golden spiral", "dom_logarithmic_spiral_2d", "nautilus spiral"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Nature's self-similar growth spiral r(theta) = r0 * e^(b*theta) where each turn expands by a percentage rather than a fixed tape gap.",
+    eli5: "Unlike a roll of masking tape where every loop adds the same gap, a fern sprout or snail shell grows by a percentage on every turn so it sweeps open gracefully.",
+    technical_explanation:
+      "In an equiangular logarithmic spiral r(theta) = r0 * exp(b*theta), the tangent angle stays constant and each turn scales self-similarly (at b ~ 0.17, matching the Golden Ratio Fibonacci spiral).",
+    scad_primitive: "dom_logarithmic_spiral_2d(r_start = 1.6, growth = 0.17, max_ang = 540, thickness = 1.6);",
+    example_models: ["sp01_vernal_bloom_seed_starter", "au02_autumn_harvest_acorn_seed_bird_feeder", "su03_summer_tide_clock_lunar_coaster"],
+  },
+  {
+    id: "catenary_arch",
+    term: "Self-Supporting Catenary / Cosine-Ogee Arch (dom_catenary_arch_2d)",
+    aliases: ["catenary arch", "dom_catenary_arch_2d", "dom_catenary_arch_window_3d", "hanging chain arch"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "An upside-down hanging-chain archway whose crown slope stays <= 44° from vertical so cut-open diorama windows print in mid-air with zero supports.",
+    eli5: "Hold a necklace by both ends, freeze the curve, and flip it upside down—that natural stone-cave arch lets a 3D printer close an open front window in mid-air without sagging!",
+    technical_explanation:
+      "Shapes the arch crown via z = h_rect + 0.54*w*(0.62*sin(ang) + 0.38*sin^2(ang)), keeping every facet normal above the 45° FDM overhang threshold (0.0 mm² steep overhang) across all 20 cut-open seasonal dioramas.",
+    scad_primitive: "dom_catenary_arch_window_3d(w = 52, d_cut = 38, h_rect = 8.0);",
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce05_christmas_hearth_advent_countdown_tea_light_carousel", "ce01_diwali_rangoli_floating_lotus_diya_coaster"],
+  },
 ];
 
 export const UTILITY_FUNCTION_ANNOTATIONS = [
@@ -1960,6 +2012,192 @@ assert len(colors) == 1`,
     ],
     code_example: `md = generate_3mf_guide_markdown(scad_path, model_id, title, desc, "default", "Default", ...)`,
     example_models: ["ecb01_lcars_desktop_control_deck", "er15_daystrom_raspberry_pi_lcars_server_bay", "st09_hailing_frequency_mute_button"],
+  },
+  {
+    id: "dom_superformula_2d",
+    name: "dom_superformula_2d",
+    kind: "OpenSCAD 2D Botanical Superformula Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_superformula_2d(r = 20.0, m = 6, n1 = 2.5, n2 = 4.0, n3 = 4.0, a = 1.0, b = 1.0, steps = 96)",
+    short_summary:
+      "Evaluates Johan Gielis's Botanical Superformula to draw smooth flowers, pumpkins, acorns, snowflakes, and scalloped grotto shells.",
+    eli5:
+      "A circle recipe with three simple knobs: m picks how many petals or pumpkin ribs you want, n1 pinches or puffs the sides, and n2/n3 rounds or sharpens the tips.",
+    detailed_explanation:
+      "Computes polar radius rho(theta) = r * (|cos(m*theta/4)/a|^n2 + |sin(m*theta/4)/b|^n3)^(-1/n1) around 360 degrees. Used directly for 2D medallions and stacked in 3D inside dom_organic_ribbed_vessel_3d.",
+    parameters: [
+      { name: "r", default_val: "20.0 mm", purpose: "Nominal base radius of the botanical shape." },
+      { name: "m", default_val: "6", purpose: "Rotational symmetry / number of petals, lobes, or ribs." },
+      { name: "n1", default_val: "2.5", purpose: "Pinch vs. puff exponent (small = spiky star, large = plump gourd)." },
+      { name: "n2, n3", default_val: "4.0, 4.0", purpose: "Cosine/sine tip fullness exponents." },
+    ],
+    code_example: `linear_extrude(height = 3.0)\n    dom_superformula_2d(r = 36.0, m = 8, n1 = 3.5, n2 = 5.0, n3 = 5.0);`,
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce02_halloween_jack_o_lantern_planetary_treat_vault", "ce06_eid_crescent_fanous_charity_coin_lantern"],
+  },
+  {
+    id: "dom_bezier_petal_2d",
+    name: "dom_bezier_petal_2d",
+    kind: "OpenSCAD 2D Cubic Bézier Petal & Leaf Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_bezier_petal_2d(len = 24.0, w = 12.0, sway = 0.0, tip_pinch = 0.25, steps = 20)",
+    short_summary:
+      "Draws a closed 2D botanical petal, leaf, maple samara wing, or swaying wheat blade using paired 4-point Cubic Bézier S-curves.",
+    eli5:
+      "Bends two smooth lines from a wide leaf base to a pointed tip using invisible magnet handles—and adds optional wind sway so leaves curve gracefully.",
+    detailed_explanation:
+      "Constructs left and right Cubic Bézier splines from [0, 0] to [sway, len] with wide belly control points and narrow tip-pinch handles.",
+    parameters: [
+      { name: "len, w", default_val: "24.0, 12.0 mm", purpose: "Total petal length and maximum belly width." },
+      { name: "sway", default_val: "0.0 mm", purpose: "Lateral tip deflection for wind-blown S-curves." },
+      { name: "tip_pinch", default_val: "0.25", purpose: "Upper control-handle narrowing ratio." },
+    ],
+    code_example: `linear_extrude(height = 2.4)\n    dom_bezier_petal_2d(len = 28.0, w = 13.0, sway = 3.5, tip_pinch = 0.24);`,
+    example_models: ["ce01_diwali_rangoli_floating_lotus_diya_coaster", "sp01_vernal_bloom_seed_starter", "au03_autumn_maple_samara_coaster_set"],
+  },
+  {
+    id: "dom_bezier_wave_ribbon_2d",
+    name: "dom_bezier_wave_ribbon_2d",
+    kind: "OpenSCAD 2D Sinusoidal Ogee Wave Ribbon Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_bezier_wave_ribbon_2d(span = 40.0, thickness = 3.2, amp = 3.5, waves = 1.5, steps = 36)",
+    short_summary:
+      "Generates an undulating 2D wave, vine, or aurora ribbon with rounded endcaps.",
+    eli5:
+      "Draws a smooth, wavy ribbon—like a rippling river current, aurora borealis curtain, or woven basket vine—instead of a stiff straight bar.",
+    detailed_explanation:
+      "Hulls consecutive circles along a sinusoidal centerline y(x) = amp * sin(u * waves * 360) for smooth constant-thickness curves.",
+    parameters: [
+      { name: "span, thickness", default_val: "40.0, 3.2 mm", purpose: "Horizontal span and ribbon stroke width." },
+      { name: "amp, waves", default_val: "3.5 mm, 1.5", purpose: "Wave crest amplitude and number of full wave cycles." },
+    ],
+    code_example: `linear_extrude(height = 2.2)\n    dom_bezier_wave_ribbon_2d(span = 46.0, thickness = 3.0, amp = 3.2, waves = 1.5);`,
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "wi01_winter_solstice_aurora_tea_light_luminary", "su03_summer_tide_clock_lunar_coaster"],
+  },
+  {
+    id: "dom_logarithmic_spiral_2d",
+    name: "dom_logarithmic_spiral_2d",
+    kind: "OpenSCAD 2D Golden / Logarithmic Growth Spiral Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_logarithmic_spiral_2d(r_start = 1.5, growth = 0.17, max_ang = 540, thickness = 1.6, steps = 42)",
+    short_summary:
+      "Draws nature's self-similar exponential growth spiral r(theta) = r0 * e^(b*theta) for fern fiddleheads, nautilus shells, and curling squirrel tails.",
+    eli5:
+      "Grows a spiral by a percentage on every turn (instead of a fixed roll-of-tape gap) so inner coils nest tightly and outer turns sweep wide open.",
+    detailed_explanation:
+      "Converts growth factor b to base-10 pow(10, b * 0.434294 * rad) with tapering stroke width from core to outer tip.",
+    parameters: [
+      { name: "r_start", default_val: "1.5 mm", purpose: "Inner starting radius at theta = 0." },
+      { name: "growth", default_val: "0.17", purpose: "Exponential growth rate b (0.17 ≈ Golden Ratio Fibonacci spiral)." },
+      { name: "max_ang", default_val: "540°", purpose: "Total angular sweep in degrees." },
+    ],
+    code_example: `linear_extrude(height = 3.0)\n    dom_logarithmic_spiral_2d(r_start = 1.6, growth = 0.17, max_ang = 540, thickness = 1.6);`,
+    example_models: ["sp01_vernal_bloom_seed_starter", "au02_autumn_harvest_acorn_seed_bird_feeder", "su03_summer_tide_clock_lunar_coaster"],
+  },
+  {
+    id: "dom_catenary_arch_2d",
+    name: "dom_catenary_arch_2d",
+    kind: "OpenSCAD 2D Self-Supporting Catenary Arch Profile",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_catenary_arch_2d(w = 40.0, h_rect = 8.0, steps = 28)",
+    short_summary:
+      "2D upside-down hanging-chain / cosine-ogee archway profile whose local crown overhang stays <= 44° from vertical.",
+    eli5:
+      "A natural cave archway shaped like an upside-down hanging necklace chain so a 3D printer can build the roof in mid-air without any support pillars.",
+    detailed_explanation:
+      "Shapes the arch crown via z = h_rect + 0.54*w*(0.62*sin(ang) + 0.38*sin^2(ang)), guaranteeing 0.0 mm² of steep overhang.",
+    parameters: [
+      { name: "w", default_val: "40.0 mm", purpose: "Horizontal opening width of the archway." },
+      { name: "h_rect", default_val: "8.0 mm", purpose: "Vertical sidewall height before the catenary arch curves inward." },
+    ],
+    code_example: `dom_catenary_arch_2d(w = 48.0, h_rect = 8.0);`,
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce01_diwali_rangoli_floating_lotus_diya_coaster"],
+  },
+  {
+    id: "dom_catenary_arch_window_3d",
+    name: "dom_catenary_arch_window_3d",
+    kind: "OpenSCAD 3D Support-Free Cutaway Window Cutter",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid/cutter",
+    signature: "module dom_catenary_arch_window_3d(w = 44.0, d_cut = 40.0, h_rect = 8.0, flare = 1.08)",
+    short_summary:
+      "3D negative boolean cutter that opens the front (-Y) wall of a hollow vessel with a flared catenary archway to reveal an internal diorama.",
+    eli5:
+      "Carves a curved cave window into the front of a hollow seasonal print so you can see the miniature story inside—with zero sagging plastic at the top.",
+    detailed_explanation:
+      "Extrudes dom_catenary_arch_2d along the Y axis with an optional outward entrance flare so light reaches the interior miniature sculpture.",
+    parameters: [
+      { name: "w, d_cut", default_val: "44.0, 40.0 mm", purpose: "Archway width and Y-axis cut depth." },
+      { name: "h_rect", default_val: "8.0 mm", purpose: "Vertical lower wall height before the catenary crown." },
+    ],
+    code_example: `difference() {\n    outer_vessel();\n    translate([0, -30, 4.8]) dom_catenary_arch_window_3d(w = 52, d_cut = 38, h_rect = 8.0);\n}`,
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce02_halloween_jack_o_lantern_planetary_treat_vault", "ce05_christmas_hearth_advent_countdown_tea_light_carousel"],
+  },
+  {
+    id: "dom_organic_ribbed_vessel_3d",
+    name: "dom_organic_ribbed_vessel_3d",
+    kind: "OpenSCAD 3D Doubly-Curved Gourd / Egg / Chalice Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid",
+    signature: "module dom_organic_ribbed_vessel_3d(r = 36.0, h = 28.0, lobes = 12, n1 = 3.0, n2 = 4.5, belly_bulge = 5.0, flare = 0.78, twist = 18.0, bands = 6)",
+    short_summary:
+      "Constructs a 3D doubly-curved ribbed vessel by stacking Gielis superformula bands along a sinusoidal vertical meridian bulge with helical twist.",
+    eli5:
+      "Stacks and twists flower-shaped rings from bottom to top while puffing out the middle belly—turning flat code into a real ribbed pumpkin, acorn, lantern dome, or Easter egg.",
+    detailed_explanation:
+      "Overlaps bands of linear_extrude(..., twist, scale) over dom_superformula_2d where radius follows r - belly_bulge*(1 - sin(u*165 + 15)), yielding a single watertight 2-manifold shell (shells == 1) with zero steep overhang.",
+    parameters: [
+      { name: "r, h", default_val: "36.0, 28.0 mm", purpose: "Maximum equator radius and total vertical height." },
+      { name: "lobes", default_val: "12", purpose: "Number of Gielis ribs/flutes around the perimeter." },
+      { name: "belly_bulge", default_val: "5.0 mm", purpose: "Radial sinusoidal meridian swell from base to waist." },
+      { name: "twist", default_val: "18.0°", purpose: "Total helical twist angle from Z = 0 to z = h." },
+    ],
+    code_example: `dom_organic_ribbed_vessel_3d(r = 52.0, h = 38.0, lobes = 12, n1 = 3.2, n2 = 4.8, belly_bulge = 6.5, flare = 0.68, twist = 10.0);`,
+    example_models: ["ce02_halloween_jack_o_lantern_planetary_treat_vault", "ce06_eid_crescent_fanous_charity_coin_lantern", "ce08_easter_blooming_egg_petal_planter_vault", "au02_autumn_harvest_acorn_seed_bird_feeder"],
+  },
+  {
+    id: "dom_organic_cornucopia_wall_3d",
+    name: "dom_organic_cornucopia_wall_3d",
+    kind: "OpenSCAD 3D S-Curved Horn-of-Plenty Wall Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid",
+    signature: "module dom_organic_cornucopia_wall_3d(len = 96.0, h = 42.0, wall_t = 7.8, arch_rise = 14.0, sway = 5.5, twist = 10.0, lobes = 10)",
+    short_summary:
+      "Sculpts a curved Horn-of-Plenty side wall by sweeping Gielis-ribbed ovoid arches along a rising, swaying S-curve spline.",
+    eli5:
+      "Sweeps ribbed oval rings along a rising S-curve to form a natural woven Horn-of-Plenty wall instead of a flat rectangular napkin slab.",
+    detailed_explanation:
+      "Replaces boxy rectangular caddy walls with 5 hulled Gielis superformula segments that rise in Z and sway in Y while tapering toward the horn tail.",
+    parameters: [
+      { name: "len, h, wall_t", default_val: "96.0, 42.0, 7.8 mm", purpose: "Wall span, base height, and woven rib thickness." },
+      { name: "arch_rise, sway", default_val: "14.0, 5.5 mm", purpose: "Central vertical arch rise and lateral S-curve sway." },
+    ],
+    code_example: `dom_organic_cornucopia_wall_3d(len = 100.0, h = 40.0, wall_t = 7.8, arch_rise = 14.0, sway = 5.6, twist = 10.0);`,
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy"],
+  },
+  {
+    id: "dom_organic_flame_spire_3d",
+    name: "dom_organic_flame_spire_3d",
+    kind: "OpenSCAD 3D Helical Flame & Botanical Sprout Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid",
+    signature: "module dom_organic_flame_spire_3d(r_base = 5.5, h = 16.0, twist = 54.0, lobes = 4)",
+    short_summary:
+      "Extrudes a 4-lobed Gielis superformula profile with a 54° helical twist and tapered tip to form a flickering candle flame or curling leaf sprout.",
+    eli5:
+      "Twists a 4-petal flower profile as it climbs to a point so a 3D-printed candle flame or plant sprout looks like it's flickering in the breeze instead of sitting like a traffic cone.",
+    detailed_explanation:
+      "Stacks a flared base cushion and a twisted linear_extrude(..., twist = twist, scale = 0.12) over dom_superformula_2d(m = lobes).",
+    parameters: [
+      { name: "r_base, h", default_val: "5.5, 16.0 mm", purpose: "Flame base radius and vertical height." },
+      { name: "twist, lobes", default_val: "54.0°, 4", purpose: "Helical twist angle and flame tongue count." },
+    ],
+    code_example: `dom_organic_flame_spire_3d(r_base = 5.5, h = 17.5, twist = 58.0, lobes = 4);`,
+    example_models: ["ce01_diwali_rangoli_floating_lotus_diya_coaster", "ce04_hanukkah_menorah_dreidel_carousel_luminary", "sp01_vernal_bloom_seed_starter"],
   },
 ];
 
@@ -3386,5 +3624,295 @@ flowchart TB
 2. **Radix Headless vs. Shadcn Styled Tiers**: Headless physics cutters (\`io_cherry_mx_socket\`, \`mnt_keyhole_thru\`) stay separate from theme-aware composite sub-aggregates (\`mech_rotary_click_dial_pair\`, \`mech_captive_slider_pair\`).
 3. **CAD App Shells, Indexed Slots & Container Queries**: \`dom_enclosure_tray_shell()\` exposes \`children(0)\` (positive deck features), \`children(1)\` (negative masks), and \`$shell_*\` bounds while co-locating magnet/keyhole cutouts with \`fdm_structural_core_cutter()\` keepouts automatically.
 4. **CSS Grid & Print-Plate Flexbox**: \`dom_grid_layout()\` and \`dom_print_plate_sprue_row()\` position arrays and \`Z = 0\` sprue-linked parts declaratively.`,
+  },
+  {
+    slug: "13-cutting-filament-waste-by-60-percent-thin-shells-and-arches",
+    number: 13,
+    track_id: "structural",
+    level: "Starter → Intermediate",
+    reading_minutes: 8,
+    title: "Cutting 3D-Print Filament Waste by 60%: Thin Walls, Open Arches & Localized Floor Thickness",
+    subtitle:
+      "How we trimmed Perunthachan's Bridge Doll from 137.59 cm³ (170.6 g PLA) down to 54.78 cm³ (67.9 g PLA) using everyday structural rules—with exact metrics, why, what, and how.",
+    doc_path: "docs/blogs/13-cutting-filament-waste-by-60-percent-thin-shells-and-arches.md",
+    example_models: ["perunthachan_bridge_spitting_doll"],
+    glossary_ids: ["arachne", "perimeter_wall_loops", "build_plate_z0", "watertight_manifold"],
+    markdown: `# Cutting 3D-Print Filament Waste by 60%: Thin Walls, Open Arches & Localized Floor Thickness
+
+- **Track**: Track 2 — Structural Mechanics & Multi-Mode Lightweighting
+- **Difficulty**: Starter → Intermediate (Plain-English Structural & Filament Optimization)
+- **Reading Pace**: ~8 minutes
+- **Real-World Catalog Example**: \`perunthachan_bridge_spitting_doll\`
+
+---
+
+## 1. The Numbers: Where \`102.7 g\` of Wasted Plastic Was Hiding
+
+Our first working prototype of **Perunthachan's Water-Spitting Bridge Doll** passed every manifold check, yet consumed **\`137.59 cm³\` (\`170.6 g\` of PLA)**. After measuring each part individually and replacing solid border bricks with thin **Arachne** shells, \`45°\` arches, localized magnet bosses, and bottom-open \`51°\` cones, total filament dropped to **\`54.78 cm³\` (\`67.9 g\` of PLA — \`-60.2%\`)**:
+
+| Part ID & Name | Before (\`cm³\`) | After (\`cm³\`) | Plastic Saved | Real-World Result |
+| :--- | ---: | ---: | ---: | :--- |
+| **\`[A]\` Bridge & River Basin** | \`125.09\` | \`47.85\` | **\`-61.7%\`** | Holds *more* water (\`~35 mL\` vs \`~18 mL\`); \`3\` open \`45°\` arches |
+| **\`[B]\` Perunthachan Spitting Doll** | \`5.68\` | \`3.13\` | **\`-44.9%\`** | Sculpted human torso/head + \`3×\` larger water shot chamber |
+| **\`[C]\` Son's Slapping Doll** | \`6.15\` | \`3.17\` | **\`-48.5%\`** | Blind \`51°\` conical vault + \`1.8 mm\` \`43°\` pierced sash arch |
+| **\`[D]\` Traveler + Sprues** | \`0.67\` | \`0.63\` | **\`-6.0%\`** | Striding human figurine in palm-leaf *Thoppikkuda* sun hat |
+| **Full Print Plate** | **\`137.59\`** | **\`54.78\`** | **\`-60.2%\`** | **\`102.7 g\` less PLA per print, zero supports** |
+
+---
+
+## 2. Why Lowering Infill to \`10%\` Doesn't Fix Thick CAD Walls
+
+Modeling a \`20–26 mm\` thick border brick forces the slicer to print \`4–5\` solid top layers, \`4\` bottom layers, inner/outer walls, and porous infill that traps water if a single pinhole forms. Modeling a **\`1.85 mm\` shell** (\`fdm_shape_wall_t\`) lets **Arachne** lay down \`4\` tightly fused perimeter loops with **\`0%\` infill travel** and complete waterproofing.
+
+---
+
+## 3. The 5 Zero-Wastage Techniques (For Every New Design)
+
+1. **Shell the Container (\`1.85 mm\` Flat Walls)**: Think of a kitchen Tupperware tub, not a bowl carved out of a cutting board. Extrude only the ring between outer and inner \`dom_rounded_rect_2d\` profiles.
+2. **Slim Cylindrical Hoops (\`1.60 mm\` via \`fdm_shape_wall_t\`)**: Like an aluminum soda can vs. a flat strip, round wells and pen silos resist pressure by hoop tension ($\\sigma_\\theta = p r / t$) and need \`18%\` thinner walls than flat plates.
+3. **Punch \`45°\` Pointed Arches Under Raised Bridges**: Like a Roman stone aqueduct, three \`45°\` arches (\`0.0 mm²\` steep overhang) let water circulate freely while cutting \`~14 cm³\` of dead dam plastic.
+4. **Localize \`5.8 mm\` Magnet Floors Strictly Over Magnets**: Keep \`5.8 mm\` (\`vit_min_septum_z\`) *only* beneath the corner pillars housing \`8×3 mm\` magnets (\`st_mag_pocket_bottom\`), dropping the rest of the wide basin slab to **\`3.8 mm\`** above a \`2.45 mm\` \`fdm_structural_core_cutter\` honeycomb grid.
+5. **Hollow Figurines from Below with \`51°\` Cones (\`shells == 1\`)**: Never trap an enclosed bubble (\`shells == 2\`). Connect hollow cores to bottom bores/sockets, cap \`mech_rotary_ratchet_socket\` with a blind \`51°\` cone, and keep outer skirts **\`>= h_ratchet + 1.7 mm\`** tall so spring-relief slits keep a \`5\`-layer solid roof.`,
+  },
+  {
+    slug: "14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll",
+    number: 14,
+    track_id: "starter",
+    level: "Starter · Interactive Lab",
+    reading_minutes: 9,
+    title: "How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
+    subtitle:
+      "Interactive 3D + hydraulic X-ray contraption simulator, waterproof Arachne slicer settings, 60-second [A/B/C/D] labeled assembly, and water-priming guide.",
+    doc_path: "docs/blogs/14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll.md",
+    example_models: ["perunthachan_bridge_spitting_doll"],
+    glossary_ids: ["fdm", "arachne", "threemf_format", "build_plate_z0"],
+    markdown: `# How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll
+
+- **Track**: Track 1 — Starter Essentials & Interactive Contraption Guide
+- **Difficulty**: Beginner-Friendly (Zero Supports, Zero Glue, \`60\`-Second Labeled Assembly)
+- **Print Time & Material**: \`~1 hr 45 min\` · \`~68 g\` of PLA or PETG (\`54.78 cm³\`)
+- **Real-World Catalog Example**: \`perunthachan_bridge_spitting_doll\`
+
+---
+
+## 1. Interactive 3D & Hydraulic X-Ray Contraption Simulator: How It Works
+
+In Kerala's *Aithihyamala* folklore, master carpenter **Perunthachan** hid a wooden doll beneath the Uliyannoor bridge that rose and spat water whenever travelers crossed—until his son added a second doll on the bank that swung around and **slapped Perunthachan's doll across the cheek** the instant it spat.
+
+Explore the real printable parts (\`[A]\`, \`[B]\`, \`[C]\`, \`[D]\`) and internal water/ratchet physics interactively below:
+
+\`\`\`contraption-sim
+{
+  "model": "perunthachan_bridge_spitting_doll",
+  "title": "Perunthachan's Bridge Automaton — Live Three.js 3D Mesh & Hydraulic X-Ray",
+  "defaultMode": "wet",
+  "xray": true,
+  "autoplay": true
+}
+\`\`\`
+
+1. **Gravity Priming**: When Doll \`[B]\` floats high, basin water enters the \`Ø16.4 mm\` well through two submerged \`3.2 × 2.8 mm\` bottom ports.
+2. **Skirt-Valve Cut-Off**: Pressing the red turban pushes the \`Ø15.95 mm\` piston past \`z = 6.8 mm\`, sealing the ports with zero rubber O-rings.
+3. **\`83×\` Mouth-Nozzle Squeeze**: Water forced from \`Ø16.4 mm\` through the \`Ø4.0 mm\` neck riser out the \`Ø1.8 mm\` \`45°\` pursed-lip nozzle accelerates \`83×\` in a clean arc onto Traveler \`[D]\`.
+4. **\`12\`-Tooth Ratchet Slap**: Twisting Son \`[C]\` snaps \`3\` clicks (\`90°\`) on \`st_rotary_axle_post\`, sweeping his \`5\`-fingered palm squarely across \`[B]\`'s puffed cheek!
+
+---
+
+## 2. Slicer Settings for Waterproof Thin Walls (Supports OFF!)
+
+| Setting | Recommended Value | Why |
+| :--- | :--- | :--- |
+| **Layer Height & Nozzle** | \`0.20 mm\` (\`0.40 mm\` nozzle) | Matches riverbed skin, ratchet teeth, and molded \`[A/B/C/D]\` badges |
+| **Wall Generator & Loops** | **\`Arachne\`** · **\`4\` loops** | Fuses \`1.85 mm\` basin walls & \`1.60 mm\` cylinder into waterproof solid perimeters |
+| **Top / Bottom Shells** | **\`5\` Top · \`4\` Bottom** | Seals the \`1.35 mm\` riverbed roof above the underside honeycomb vault |
+| **Supports** | **\`OFF\`** | All arches & cones are \`45°–51°\`; auto-supports would clog the neck water channel! |
+
+---
+
+## 3. 60-Second Labeled \`[A/B/C/D]\` Assembly & Water Priming
+
+1. **Snip \`3\` Sprues (\`st_breakaway_sprue\`)**: Trim the bottom edge of \`[B]\` completely flush so the piston glides smoothly.
+2. **Match Molded Badges**: Drop **Doll \`[B]\`** into **Pump Well \`[B]\`** (facing the bridge), press **Son \`[C]\`** onto **Ratchet Post \`[C]\`** until it snap-clicks, and slide **Traveler \`[D]\`** into **Bridge Track \`[D]\`**.
+3. **Prime with \`30 mL\` of Water**: Pour \`2\` tablespoons of tap water into **Basin \`[A]\`**, lift & press Perunthachan's red turban \`[B]\` \`2–3\` times to purge air bubbles, then fire the water jet and click Son \`[C]\` counter-clockwise to slap his cheek!`,
+  },
+  {
+    slug: "15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves",
+    number: 15,
+    track_id: "starter",
+    level: "Starter · Interactive Lab",
+    reading_minutes: 9,
+    title: "Why Nature Doesn't Build with Boxes: The What, Why, How & Simple Math of Natural 3D Prints",
+    subtitle:
+      "An interactive, plain-English playground exploring how we replaced stiff CAD boxes with Johan Gielis's flower & pumpkin formula, bent-ruler Bézier petals, growing shells, and upside-down hanging-chain arches.",
+    doc_path: "docs/blogs/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.md",
+    example_models: [
+      "ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy",
+      "ce01_diwali_rangoli_floating_lotus_diya_coaster",
+      "ce02_halloween_jack_o_lantern_planetary_treat_vault",
+      "ce06_eid_crescent_fanous_charity_coin_lantern",
+      "ce08_easter_blooming_egg_petal_planter_vault",
+      "sp01_vernal_bloom_seed_starter",
+    ],
+    glossary_ids: [
+      "gielis_superformula",
+      "cubic_bezier_curve",
+      "logarithmic_spiral",
+      "catenary_arch",
+      "fdm",
+      "build_plate_z0",
+    ],
+    markdown: `# Why Nature Doesn't Build with Boxes: The What, Why, How & Simple Math of Natural 3D Prints
+
+- **Track**: Track 1 — Starter Essentials & Hands-On Interactive Math
+- **Difficulty**: Starter-Friendly (Plain English + 5 Live Interactive JavaScript & 3D Playgrounds)
+- **Reading Pace**: ~9 minutes
+- **Real-World Catalog Examples**: \`ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy\`, \`ce01_diwali_rangoli_floating_lotus_diya_coaster\`, \`ce02_halloween_jack_o_lantern_planetary_treat_vault\`, \`ce06_eid_crescent_fanous_charity_coin_lantern\`, \`ce08_easter_blooming_egg_petal_planter_vault\`, \`sp01_vernal_bloom_seed_starter\`
+
+> **Hands-On Interactive Guide**: Every section below has a **live interactive playground** where you can drag sliders, bend petals, coil spirals, and rotate a live **Three.js 3D mesh** right in your browser. Every OpenSCAD function name (like \`dom_superformula_2d\` or \`dom_bezier_petal_2d\`) is also clickable if you want to see its exact parameters.
+
+---
+
+## 1. The What: What We Are Trying to Achieve
+
+When we first built our **20 Four-Seasons & World-Celebration 3D prints**—a Thanksgiving cornucopia napkin holder, a Diwali lotus lamp, a Halloween pumpkin candy vault, an Eid lantern, a spring seed planter—we hit a wall that almost every 3D designer runs into:
+
+**Our models worked mechanically, but they looked like they were built out of LEGO bricks and plumbing pipes.**
+
+Why? Because traditional CAD programs (including **OpenSCAD**) give you three basic building blocks:
+- \`cube()\` — a flat-sided box
+- \`cylinder()\` — a straight tube or cone
+- \`sphere()\` — a plain ball
+
+If you try to build a **Thanksgiving Horn of Plenty (\`ce03\`)** out of two straight rectangular walls, or a **Diwali Lotus Petal (\`ce01\`)** out of a pointed triangle, your brain immediately says: *"That's not a plant or a horn—that's a plastic box trying to dress up as one."*
+
+Even worse, we wanted to **cut open the front side** of all 20 seasonal designs so you could peek inside the hollow interior and see a miniature 3D scene capturing the heart of that season (Santa and his elves in the Christmas wreath, Rama's arrow of light in the Diwali lotus, the charity coffer inside the Eid lantern, a pumpkin and swaying wheat inside the Thanksgiving cornucopia).
+
+We needed a way to make code-driven 3D models bend, swell, twist, and arch the way real leaves, gourds, shells, and stone caves do—while still printing cleanly on a home 3D printer with **zero disposable support plastic**.
+
+Drag the **Natural Curve Blend** slider below from \`0%\` to \`100%\` (and switch between the **Pumpkin Bowl**, **Lotus Petal**, and **Cut-Open Diorama Window**) to feel the difference immediately:
+
+\`\`\`organic-lab
+lab: morph-vs-boxy
+\`\`\`
+
+---
+
+## 2. The Why: Why Boxy Shapes Feel "Dead"—and Why Curves Print Stronger
+
+There are two reasons we replaced flat boxes and straight cylinders with natural curves: one is **visual**, and the other is **pure 3D-printing physics**.
+
+### Why #1: Nature grows under tension, pressure, and wind—never with a straightedge
+Look closely at a pumpkin, an acorn, a flower petal, or a seashell on your kitchen table:
+1. **Nothing has a single flat direction.** A pumpkin doesn't just curve around its waist like a tin can; it also swells out and tucks back in from bottom to top (**double curvature**), while 8 or 10 vertical ribs pull the skin inward like segments of an orange.
+2. **Leaves and petals bend in an S-curve.** A lotus petal swells wide near the stem to catch sunlight, then pinches inward and curls at the tip.
+3. **Growing things spiral outward by percentages, not fixed steps.** A fern sprout or snail shell gets wider with every turn because the creature growing inside it is getting bigger.
+
+### Why #2: Curved shells and hanging-chain arches are stronger on a 3D printer
+In **Fused Deposition Modeling (FDM)** 3D printing, a nozzle squeezes out a \`0.40 mm\` thread of melted plastic layer by layer from the bottom plate (\`Z = 0\`) upward:
+- **The Eggshell Effect (Hoop Strength)**: Push your thumb against the flat side of a thin plastic box and it flexes inward easily. Push against a curved gourd or dome of the exact same thickness and it barely budges—because a curved wall turns a sideways push into compression along the curve (just like an eggshell or a stone arch by \`fdm_shape_wall_t\`).
+- **The 45° Gravity Limit on Cut-Open Windows**: If you cut a square doorway or a round circle into the side of a hollow 3D print, the top roof of that window is flat horizontal air (\`90°\` overhang). When the printer tries to lay melted plastic across empty air, it droops into spaghetti unless you fill the whole diorama with throwaway support pillars. By curving the window like an **upside-down hanging chain** (\`dom_catenary_arch_window_3d\`), every layer steps inward at less than **\`44°\`**—so the printer builds the open cave roof in mid-air with **zero supports**.
+
+---
+
+## 3. The How: How We Built a 1-Line "Nature Curve Toolkit" (\`lib/domains/organic_curves.scad\`)
+
+In OpenSCAD, you shouldn't have to write 80 lines of trigonometry every time you want a petal or a pumpkin.
+
+So we added a shared Layer-3 building-block file—**\`lib/domains/organic_curves.scad\`** (loaded automatically whenever a model writes \`include <domains/std_domains.scad>\`). It gives every model **four simple curve recipes** that can be mixed, extruded, and twisted like building blocks:
+
+\`\`\`mermaid
+flowchart LR
+  SF["1. Gielis Superformula\\ndom_superformula_2d()\\nFlowers, Pumpkins, Shells, Snowflakes"] --> V3D["3D Doubly-Curved Vessels\\ndom_organic_ribbed_vessel_3d()\\ndom_organic_cornucopia_wall_3d()"]
+  BZ["2. Cubic Bézier S-Curves\\ndom_bezier_petal_2d()\\nLotus Petals, Maple Wings, Wheat"] --> V3D
+  SP["3. Logarithmic Growth Spiral\\ndom_logarithmic_spiral_2d()\\nFern Sprouts, Squirrel Tails, Waves"] --> DIO["20 Cut-Open Seasonal Dioramas\\nse_cutaway_stage_hood_3d()"]
+  CA["4. Catenary Hanging-Chain Arch\\ndom_catenary_arch_window_3d()\\nSupport-Free <=44° Cutaway Windows"] --> DIO
+\`\`\`
+
+Let's open the hood on each of the four math recipes—with zero dense textbook jargon—and play with them live.
+
+---
+
+## 4. The Math Behind It (Explained Simply with Live Playgrounds)
+
+### Recipe #1: The "One Circle Rule for Plants & Shells" — Johan Gielis's Superformula (\`dom_superformula_2d\`)
+
+Everyone learns the equation of a circle in school: as you walk around \`360°\`, the distance from the center stays constant at radius $R$.
+
+In 1997, a Belgian botanist named **Johan Gielis** asked a simple question:
+> *"What if we let the radius pulse gently in and out $m$ times as we walk around the circle, and use two knobs to control how pinched or puffy each pulse is?"*
+
+Here is all those three knobs in \`dom_superformula_2d(r, m, n1, n2, n3)\` actually do:
+1. **\`m\` (How many petals or ribs)**: Setting \`m = 5\` gives you a 5-petal cherry blossom; \`m = 6\` gives you a 6-point snowflake; \`m = 8\` gives you an 8-ribbed pumpkin; \`m = 10\` gives you our scalloped diorama grotto shell.
+2. **\`n1\` (Pinch vs. Puff)**:
+   - Make \`n1\` **small** (like \`0.65\`) and the walls between the tips suck inward like a starfish or ice crystal.
+   - Make \`n1\` **large** (like \`3.5\`) and the lobes puff outward like a plump pumpkin or acorn.
+3. **\`n2\` and \`n3\` (Pointy vs. Rounded Tips)**: Controls whether each lobe ends in a sharp point or a soft, rounded curve. (When \`n1 = n2 = n3 = 2\`, the formula collapses right back into a plain circle!)
+
+**Try it yourself below**—click the presets or drag the three sliders, and hit **🌱 Watch Polar Arm Draw** to watch the radius arm sweep around \`360°\`:
+
+\`\`\`organic-lab
+lab: superformula
+\`\`\`
+
+---
+
+### Recipe #2: The "Bent Wooden Ruler" — S-Curved Leaves & Petals (\`dom_bezier_petal_2d\`)
+
+The Superformula is great for round things centered on a hub, but what about a single **Diwali lotus petal (\`ce01\`)**, an **autumn maple seed wing (\`au03\`)**, or a **blade of Thanksgiving wheat (\`ce03\`)** swaying in the breeze?
+
+Before computers existed, wooden boatbuilders drew smooth hull curves by pinning a thin flexible strip of wood at two points and resting heavy lead weights against the side of the strip to bend it into an S-curve.
+
+In the 1960s, engineer **Pierre Bézier** turned that bent wooden ruler into a simple 4-point recipe called a **Cubic Bézier Curve** (\`dom_bezier_petal_2d\` and \`dom_bezier_wave_ribbon_2d\`):
+- **Pin 0 (\`P0\`)** is the base of the petal, and **Pin 3 (\`P3\`)** is the tip.
+- **Magnet 1 (\`P1\`)** and **Magnet 2 (\`P2\`)** are two invisible handles off to the sides that pull the line toward them.
+
+And how does the computer draw the curve between those 4 points? Using **string art** (*De Casteljau's algorithm*): slide a percentage \`t\` from \`0%\` to \`100%\` along the three straight lines connecting the 4 pins, connect those dots, and mark the same percentage again. That moving dot traces a silk-smooth curve using nothing but basic multiplication!
+
+**Try it below**—drag **Wind Sway** to bend the petal into an S-curve, and drag **Slide Along Curve (\`t\`)** to watch the orange and red string-art lines trace the exact leaf outline:
+
+\`\`\`organic-lab
+lab: bezier-petal
+\`\`\`
+
+---
+
+### Recipe #3: "Roll of Tape vs. Growing Shell" — The Logarithmic Spiral (\`dom_logarithmic_spiral_2d\`)
+
+If you ask someone to draw a spiral in CAD, they almost always draw an **Archimedean spiral**: every loop around the center adds the exact same millimeter gap ($r = a + b\\theta$). That is how a **roll of masking tape** works.
+
+**Living things do not grow like a roll of tape.** When a spring fern fiddlehead (\`sp01\`), a nautilus shell, or a curling squirrel tail (\`au02\`) grows, each new chamber or section is a **percentage larger** than the one before it ($r = r_0 \\cdot e^{b\\theta}$ in \`dom_logarithmic_spiral_2d\`). Near the center, the coils nest tightly; on the outer turn, the curve sweeps wide open.
+
+Toggle the **Red Dashed "Roll-of-Tape" Spiral** against the **Teal Logarithmic Growth Spiral** below and adjust the **Growth Rate (\`b\`)** to see why one looks mechanical and the other looks alive:
+
+\`\`\`organic-lab
+lab: logarithmic-spiral
+\`\`\`
+
+---
+
+### Recipe #4: The Upside-Down Hanging Chain & Live 3D Vessel Sculptor (\`dom_catenary_arch_2d\` & \`dom_organic_ribbed_vessel_3d\`)
+
+Finally, how do we go from flat 2D curves to our **3D seasonal centerpieces with cut-open diorama windows**? We combine two tricks:
+
+1. **The Upside-Down Hanging Chain (\`dom_catenary_arch_2d\` & \`dom_catenary_arch_window_3d\`)**: Hold a necklace chain by both ends and let gravity pull it down, then freeze it and flip it upside down. By setting the arch crown height to \`0.54 * w\`, the steepest slope anywhere along the cutaway window ceiling is **\`43.8°\` from vertical**—staying safely inside a 3D printer's **\`45°\` support-free overhang limit** (\`0.0 mm²\` steep overhang).
+2. **Stacking & Twisting Superformula Rings into Doubly-Curved 3D Vessels (\`dom_organic_ribbed_vessel_3d\`, \`dom_organic_cornucopia_wall_3d\` & \`dom_organic_flame_spire_3d\`)**: We stack horizontal slices of \`dom_superformula_2d()\` from \`Z = 0\` upward while swelling the waist along a vertical sine wave and twisting each band into a natural spiral flute.
+
+**Play with the live Three.js 3D Sculptor below**—drag across the 3D model to orbit, switch between the **Ribbed Gourd**, **Twisted Easter Egg**, **Moorish Fanous Dome**, **Cornucopia Horn**, and **Flame Spire**, and click **⬇ Download Custom \`.SCAD\`**:
+
+\`\`\`organic-lab
+lab: catenary-3d-vessel
+\`\`\`
+
+---
+
+## 5. Quick Reference: Where Each Natural Curve Lives in Our Seasonal Collection
+
+| OpenSCAD Module (\`lib/domains/organic_curves.scad\`) | Simple Math Recipe Inside | Where You Can See & Print It in the Catalog |
+| :--- | :--- | :--- |
+| \`dom_superformula_2d\` | Johan Gielis's Botanical Superformula with \`m\` lobes and \`n1, n2, n3\` pinch/puff dials | Scalloped grotto stage floor & hood across all 20 seasonal dioramas, 12-leaf harvest wreath knob (\`ce03\`), snowflake & Menorah star medallions (\`wi01\`, \`ce04\`) |
+| \`dom_bezier_petal_2d\` & \`dom_bezier_wave_ribbon_2d\` | 4-Point Cubic Bézier ogee curves & sinusoidal wave ribbons | Diwali floating lotus petals (\`ce01\`), Spring iris petals (\`sp01\`), Autumn maple samara wings (\`au03\`), swaying Thanksgiving wheat sheaves & woven rim ribbon (\`ce03\`) |
+| \`dom_logarithmic_spiral_2d\` | Nature's exponential growth spiral $r(\\theta) = r_0 e^{b\\theta}$ | Spring unfurling fern fiddlehead (\`sp01\`), curled autumn squirrel tail (\`au02\`), ocean tide wave scroll (\`su03\`) |
+| \`dom_catenary_arch_2d\` & \`dom_catenary_arch_window_3d\` | Upside-down hanging-chain / cosine-ogee arch ($\\le 44^\\circ$ slope, \`0.0 mm²\` overhang) | Front cut-open diorama viewing windows on all 20 models in \`models/seasonal_collection/\` |
+| \`dom_organic_ribbed_vessel_3d\`, \`dom_organic_cornucopia_wall_3d\` & \`dom_organic_flame_spire_3d\` | Stacked Gielis superformula slices with vertical sine belly swell and helical twist | Halloween Jack-O'-Lantern pumpkin gourd (\`ce02\`), Thanksgiving Horn-of-Plenty walls & mini pumpkin (\`ce03\`), Eid Moorish Fanous dome (\`ce06\`), Easter guilloché egg chalice (\`ce08\`), Autumn acorn nut (\`au02\`), twisted Diwali/Hanukkah flame spires (\`ce01\`, \`ce04\`) |`,
   },
 ];

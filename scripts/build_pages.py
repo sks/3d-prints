@@ -1104,8 +1104,43 @@ def _parse_md_table_alignments(sep_line: str) -> list[str]:
     return alignments
 
 
+def _parse_markdown_frontmatter(markdown_text: str) -> tuple[dict, str]:
+    """Extract leading YAML frontmatter (`--- ... ---`) without requiring PyYAML."""
+    src = str(markdown_text or "").replace("\r\n", "\n")
+    m = re.match(r"^---\n([\s\S]*?)\n---\n+", src)
+    if not m:
+        return {}, src
+    raw_fm = m.group(1)
+    body = src[m.end() :]
+    meta: dict = {}
+    cur_list_key: str | None = None
+    for line in raw_fm.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        list_m = re.match(r"^\s*-\s+(.+)$", line)
+        if list_m and cur_list_key:
+            val = list_m.group(1).strip().strip('"').strip("'")
+            meta.setdefault(cur_list_key, []).append(val)
+            continue
+        kv_m = re.match(r"^([A-Za-z0-9_]+)\s*:\s*(.*)$", line)
+        if kv_m:
+            k, v = kv_m.group(1), kv_m.group(2).strip()
+            if not v:
+                cur_list_key = k
+                meta[k] = []
+            else:
+                cur_list_key = None
+                unq = v.strip('"').strip("'")
+                if unq.isdigit():
+                    meta[k] = int(unq)
+                else:
+                    meta[k] = unq
+    return meta, body
+
+
 def _render_markdown_to_html(markdown_text: str) -> str:
-    src = str(markdown_text or "").replace("\r\n", "\n").strip()
+    _, stripped_md = _parse_markdown_frontmatter(markdown_text)
+    src = stripped_md.strip()
     if not src:
         return '<p class="md-p">No 3MF guide available for this target.</p>'
 
@@ -1114,6 +1149,7 @@ def _render_markdown_to_html(markdown_text: str) -> str:
     i = 0
     n = len(lines)
     mermaid_idx = 0
+    contraption_idx = 0
 
     while i < n:
         raw_line = lines[i]
@@ -1144,6 +1180,30 @@ def _render_markdown_to_html(markdown_text: str) -> str:
                     f'<span class="mono-tag">Mermaid SVG</span></div>'
                     f'<pre class="mermaid" data-mermaid-graph="true">{_esc(raw_graph)}</pre>'
                     f'</div>'
+                )
+                continue
+            if lang.lower() == "contraption-sim":
+                contraption_idx += 1
+                raw_sim = "\n".join(code_lines).strip() or "{}"
+                out.append(
+                    f'<div class="contraption-sim-card" data-component="contraption-sim" '
+                    f'data-sim-idx="{contraption_idx}" data-sim-rendered="false" '
+                    f'data-sim-config="{_esc(raw_sim)}">'
+                    f'<div class="contraption-sim-header">'
+                    f'<span class="designer-kicker">⚙ Loading Interactive 3D + Hydraulic X-Ray Contraption Simulator…</span>'
+                    f'</div></div>'
+                )
+                continue
+            if lang.lower() == "organic-lab":
+                raw_lab = "\n".join(code_lines).strip()
+                m_lab = re.search(r"lab\s*:\s*([A-Za-z0-9_-]+)", raw_lab, re.IGNORECASE)
+                lab_id = m_lab.group(1).strip() if m_lab else (raw_lab.split()[0] if raw_lab else "morph-vs-boxy")
+                out.append(
+                    f'<div class="organic-lab-card" data-component="organic-lab" '
+                    f'data-lab-id="{_esc(lab_id)}" data-lab-mounted="false">'
+                    f'<div class="organic-lab-header">'
+                    f'<span class="designer-kicker">🌿 Interactive Natural Curves &amp; Math Playground ({_esc(lab_id)})</span>'
+                    f'</div></div>'
                 )
                 continue
             lang_attr = f' data-lang="{_esc(lang)}"' if lang else ""
@@ -1673,6 +1733,92 @@ BLOG_GUIDE_SPECS: list[dict] = [
             },
         ],
     },
+    {
+        "id": "guide-13",
+        "slug": "13-cutting-filament-waste-by-60-percent-thin-shells-and-arches",
+        "order": 13,
+        "track": "structural",
+        "trackLabel": "Structural Mechanics & Fit",
+        "readingTimeMin": 8,
+        "title": "Cutting 3D-Print Filament Waste by 60%: Thin Walls, Open Arches & Localized Floor Thickness",
+        "subtitle": "How we trimmed Perunthachan's Bridge Doll from 137.59 cm³ (170.6 g PLA) down to 54.78 cm³ (67.9 g PLA) using everyday structural rules—with exact metrics, why, what, and how.",
+        "summary": "A plain-English engineering breakdown of 5 real-world plastic-saving techniques: 1.85 mm Arachne container shells, 1.60 mm cylindrical hoop walls, 45° open bridge arches, localizing 5.8 mm magnet septums instead of thickening the whole slab, and hollowing figurines with bottom-open 51° cones.",
+        "exampleModels": [
+            {"id": "perunthachan_bridge_spitting_doll", "title": "Perunthachan Water-Spitting & Son's Slapping Bridge Doll"},
+        ],
+        "glossaryTerms": [
+            "arachne", "structural-lightweighting", "magnet-septum", "overhang-angle", "manifold"
+        ],
+        "faqs": [
+            {
+                "q": "Why doesn't lowering slicer infill to 10% save as much plastic (or seal water) as thinning thick CAD borders to 1.85 mm?",
+                "a": "A 20-26 mm solid CAD border still forces the slicer to print 4-5 solid top layers, 4 bottom layers, inner/outer walls, and porous infill across the whole width. Modeling a 1.85 mm wall lets Arachne print 4 continuous, fused waterproof perimeter loops with zero infill travel and 60% less plastic.",
+            },
+            {
+                "q": "How do you keep an 8x3 mm magnet pocket from forcing an entire wide tray floor to be 5.8 mm thick?",
+                "a": "Place the 8x3 mm underside magnets strictly beneath thick corner pillars or bosses (mag_floor_z = 5.8 mm for >= 0.72 mm septum), allowing the rest of the wide floor slab to slim down to 3.8 mm with 2.45 mm 45°-vaulted honeycomb cells underneath.",
+            },
+        ],
+    },
+    {
+        "id": "guide-14",
+        "slug": "14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll",
+        "order": 14,
+        "track": "starter",
+        "trackLabel": "Starter Essentials",
+        "readingTimeMin": 7,
+        "title": "How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
+        "subtitle": "Slicer settings for waterproof walls, 60-second A/B/C/D labeled assembly, priming the river pump, and aiming the water-spit & cheek-slap folklore scene.",
+        "summary": "Complete hands-on printing and setup guide for the Kerala folklore bridge automaton: single-color vs. multi-color AMS .3MF setup, Arachne waterproof wall settings (supports OFF), snipping the 3 sprues, matching the molded [A]/[B]/[C]/[D] badges, and priming the mouth squirt pump in 30 mL of water.",
+        "exampleModels": [
+            {"id": "perunthachan_bridge_spitting_doll", "title": "Perunthachan Water-Spitting & Son's Slapping Bridge Doll"},
+        ],
+        "glossaryTerms": [
+            "fdm", "breakaway-sprue", "arachne", "3mf", "overhang-angle"
+        ],
+        "faqs": [
+            {
+                "q": "Why must slicer supports stay OFF when printing Perunthachan's water-spitting doll?",
+                "a": "Every external overhang and internal chamber roof is angled at 45°-51° so it prints cleanly in mid-air without supports. Enabling auto-supports can generate unremovable support material inside Perunthachan's narrow neck water riser.",
+            },
+            {
+                "q": "How do you assemble the 4 printed pieces and prime the water jet?",
+                "a": "Snip the 3 sprues flush, drop Doll [B] into Pump Well [B] facing the bridge, snap Doll [C] onto Ratchet Post [C] until it clicks, and slide Traveler [D] into Bridge Track [D]. Pour 25-35 mL of water into Basin [A], then lift and press Perunthachan's red turban [B] 2-3 times to purge air and shoot water onto the bridge.",
+            },
+        ],
+    },
+    {
+        "id": "guide-15",
+        "slug": "15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves",
+        "order": 15,
+        "track": "starter",
+        "trackLabel": "Starter Essentials & Interactive Math",
+        "readingTimeMin": 9,
+        "title": "Why Nature Doesn't Build with Boxes: The What, Why, How & Simple Math of Natural 3D Prints",
+        "subtitle": "An interactive, plain-English playground exploring how we replaced stiff CAD boxes with Johan Gielis's flower & pumpkin formula, bent-ruler Bézier petals, growing shells, and upside-down hanging-chain arches.",
+        "summary": "Explore the What, Why, How, and simple math behind our natural seasonal designs using 5 live interactive JavaScript & Three.js 3D playgrounds: Johan Gielis's Botanical Superformula (dom_superformula_2d), Cubic Bézier ogee petals (dom_bezier_petal_2d), Logarithmic growth spirals (dom_logarithmic_spiral_2d), support-free Catenary cutaway arches (dom_catenary_arch_window_3d), and doubly-curved 3D gourds & cornucopias (dom_organic_ribbed_vessel_3d).",
+        "exampleModels": [
+            {"id": "ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "title": "CE03: Thanksgiving Cornucopia Gratitude Wheel & Napkin Caddy"},
+            {"id": "ce01_diwali_rangoli_floating_lotus_diya_coaster", "title": "CE01: Diwali Rangoli Floating Lotus Diya & Coaster"},
+            {"id": "ce02_halloween_jack_o_lantern_planetary_treat_vault", "title": "CE02: Halloween Jack-O'-Lantern Planetary Treat Vault"},
+            {"id": "ce06_eid_crescent_fanous_charity_coin_lantern", "title": "CE06: Eid Crescent Fanous Charity Coin Lantern"},
+            {"id": "ce08_easter_blooming_egg_petal_planter_vault", "title": "CE08: Easter Blooming Egg Petal Planter Vault"},
+            {"id": "sp01_vernal_bloom_seed_starter", "title": "SP01: Vernal Bloom Self-Watering Seed Starter"},
+        ],
+        "glossaryTerms": [
+            "gielis-superformula", "cubic-bezier-curve", "logarithmic-spiral", "catenary-arch", "overhang-angle", "fdm"
+        ],
+        "faqs": [
+            {
+                "q": "How does Johan Gielis's Superformula draw pumpkins, flowers, shells, and snowflakes with one equation?",
+                "a": "Gielis's Superformula starts with a plain circle and adds a symmetry knob m (how many petals or ribs pulse in and out around 360 degrees) plus three curvature dials n1, n2, and n3 that control whether the lobes puff outward like an 8-ribbed pumpkin or pinch inward like a 6-point snowflake.",
+            },
+            {
+                "q": "How do you cut open one side of a hollow 3D print to show an internal diorama without needing slicer supports?",
+                "a": "Instead of cutting a flat rectangular or circular window (which leaves a 90-degree horizontal ceiling in mid-air), we shape the opening as an upside-down hanging-chain (catenary / cosine-ogee) archway (dom_catenary_arch_window_3d) with crown height h_crown = 0.54 * w so every layer steps inward at <= 44 degrees from vertical (0.0 mm² steep overhang).",
+            },
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [
@@ -2170,6 +2316,58 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "exampleModels": ["ecb01_lcars_desktop_control_deck", "ecb09_wall_mounted_tablet_telemetry_frame", "st14_borg_alcove_mag_parts_tray"],
         "relatedGuides": ["02-structural-lightweighting-honeycomb-isogrid-modes", "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases"],
     },
+    {
+        "id": "gielis-superformula",
+        "term": "Johan Gielis's Botanical Superformula (dom_superformula_2d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "A generalization of the circle equation that generates flowers, pumpkins, acorns, snowflakes, and scalloped shells using symmetry m and curvature exponents n1, n2, n3.",
+        "eli5": "A magic circle formula with three dials: one dial picks how many petals or pumpkin ribs you want, and the other dials puff the lobes outward or pinch them into a star.",
+        "explanation": "Proposed by botanist Johan Gielis in 2003: rho(theta) = (|cos(m*theta/4)/a|^n2 + |sin(m*theta/4)/b|^n3)^(-1/n1). When n1 = n2 = n3 = 2, it reduces to a circle; varying m and n1..n3 produces smooth organic cross-sections.",
+        "formulaOrRule": "rho(theta) = (|cos(m*theta/4)|^n2 + |sin(m*theta/4)|^n3)^(-1/n1)",
+        "openscadHint": "dom_superformula_2d(r = 36, m = 8, n1 = 3.5, n2 = 5.0, n3 = 5.0);",
+        "exampleModels": ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce02_halloween_jack_o_lantern_planetary_treat_vault"],
+        "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"],
+    },
+    {
+        "id": "cubic-bezier-curve",
+        "term": "Cubic Bézier & Ogee Petal Curve (dom_bezier_petal_2d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "A smooth S-curved line steered by 4 points (start, end, and two invisible magnet control handles) evaluated via De Casteljau's string-art algorithm.",
+        "eli5": "Like pinning both ends of a thin wooden ruler and placing two magnets beside it to bend it into a smooth lotus petal or swaying blade of wheat.",
+        "explanation": "Evaluated as B(t) = (1-t)^3*P0 + 3*(1-t)^2*t*P1 + 3*(1-t)*t^2*P2 + t^3*P3 for t in [0..1]. Pulling P1 outward and P2 inward creates a double-inflection ogee curve ideal for lotus petals, maple samara wings, and ocean waves.",
+        "formulaOrRule": "B(t) = (1-t)^3*P0 + 3*(1-t)^2*t*P1 + 3*(1-t)*t^2*P2 + t^3*P3",
+        "openscadHint": "dom_bezier_petal_2d(len = 28, w = 13, sway = 3.5, tip_pinch = 0.24);",
+        "exampleModels": ["ce01_diwali_rangoli_floating_lotus_diya_coaster", "sp01_vernal_bloom_seed_starter"],
+        "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"],
+    },
+    {
+        "id": "logarithmic-spiral",
+        "term": "Logarithmic / Golden Growth Spiral (dom_logarithmic_spiral_2d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "Nature's self-similar growth spiral r(theta) = r0 * e^(b*theta) where each turn expands by a percentage rather than a fixed tape gap.",
+        "eli5": "Unlike a roll of masking tape where every loop adds the same gap, a fern sprout or snail shell grows by a percentage on every turn so it sweeps open gracefully.",
+        "explanation": "In an equiangular logarithmic spiral r(theta) = r0 * exp(b*theta), the tangent angle stays constant and each turn scales self-similarly (at b ~ 0.17, matching the Golden Ratio Fibonacci spiral).",
+        "formulaOrRule": "r(theta) = r_start * exp(growth * theta_rad)",
+        "openscadHint": "dom_logarithmic_spiral_2d(r_start = 1.6, growth = 0.17, max_ang = 540, thickness = 1.6);",
+        "exampleModels": ["sp01_vernal_bloom_seed_starter", "au02_autumn_harvest_acorn_seed_bird_feeder"],
+        "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"],
+    },
+    {
+        "id": "catenary-arch",
+        "term": "Self-Supporting Catenary / Cosine-Ogee Arch (dom_catenary_arch_2d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "An upside-down hanging-chain archway whose crown slope stays <= 44 degrees from vertical so cut-open diorama windows print in mid-air with zero supports.",
+        "eli5": "Hold a necklace by both ends, freeze the curve, and flip it upside down—that natural stone-cave arch lets a 3D printer close an open front window in mid-air without sagging!",
+        "explanation": "Shapes the arch crown via z = h_rect + 0.54*w*(0.62*sin(ang) + 0.38*sin^2(ang)), keeping every facet normal above the 45-degree FDM overhang threshold (0.0 mm² steep overhang) across all 20 cut-open seasonal dioramas.",
+        "formulaOrRule": "h_crown = 0.54 * w -> max overhang slope <= 43.8 deg (0.0 mm² steep overhang)",
+        "openscadHint": "dom_catenary_arch_window_3d(w = 52, d_cut = 38, h_rect = 8.0);",
+        "exampleModels": ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce05_christmas_hearth_advent_countdown_tea_light_carousel"],
+        "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"],
+    },
 ]
 
 
@@ -2269,10 +2467,21 @@ def _build_guides_and_glossary_payload(repo_root: Path | None = None) -> dict:
         item = dict(spec)
         md_path = blogs_dir / f"{spec['slug']}.md"
         if md_path.exists():
-            item["markdown"] = md_path.read_text(encoding="utf-8")
+            raw_md = md_path.read_text(encoding="utf-8")
+            fm, _ = _parse_markdown_frontmatter(raw_md)
+            item["markdown"] = raw_md
+            if fm.get("keywords"):
+                item["keywords"] = fm["keywords"]
+            if fm.get("description"):
+                item["metaDescription"] = fm["description"]
+            if fm.get("agent_summary"):
+                item["agentSummary"] = fm["agent_summary"]
+            if fm.get("related_skills"):
+                item["relatedSkills"] = fm["related_skills"]
         else:
             item["markdown"] = f"# {spec['title']}\n\n{spec['summary']}\n"
         item["source_path"] = f"docs/blogs/{spec['slug']}.md"
+        item["raw_markdown_url"] = f"guides/{spec['slug']}.md"
         guides.append(item)
     return {
         "total_guides": len(guides),
@@ -2280,6 +2489,26 @@ def _build_guides_and_glossary_payload(repo_root: Path | None = None) -> dict:
         "guides": guides,
         "glossary": GLOSSARY_TERM_SPECS,
     }
+
+
+def _resolve_guide_hero_png(out_dir: Path, guide: dict, base_url: str) -> str:
+    for ex in guide.get("exampleModels") or []:
+        m_id = ex["id"] if isinstance(ex, dict) else str(ex)
+        model_png_dir = out_dir / "assets" / "png" / m_id
+        if model_png_dir.exists():
+            for candidate in (
+                model_png_dir / "assembly" / "iso_front_right.png",
+                model_png_dir / "print_plate" / "iso_front_right.png",
+                model_png_dir / "default" / "iso_front_right.png",
+            ):
+                if candidate.exists():
+                    rel = candidate.relative_to(out_dir).as_posix()
+                    return f"{base_url}{rel}"
+            any_iso = sorted(model_png_dir.glob("*/iso_front_right.png"))
+            if any_iso:
+                rel = any_iso[0].relative_to(out_dir).as_posix()
+                return f"{base_url}{rel}"
+    return f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png"
 
 
 def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: str, repo_url: str) -> None:
@@ -2294,6 +2523,44 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     guides_dir.mkdir(parents=True, exist_ok=True)
     guides: list[dict] = guides_payload.get("guides", [])
     glossary: list[dict] = guides_payload.get("glossary", [])
+
+    # Write token-compact AI-Agent Guide & DFM Invariants manifest (data/agent-guides.json)
+    agent_guides_manifest = {
+        "schema_version": "1.0",
+        "site_url": base_url,
+        "llms_txt_url": f"{base_url}llms.txt",
+        "llms_full_txt_url": f"{base_url}llms-full.txt",
+        "zero_wastage_dfm_invariants": {
+            "flat_watertight_wall_mm": [1.80, 1.95],
+            "cylindrical_hoop_wall_mm": [1.45, 1.65],
+            "global_floor_slab_mm": [3.40, 3.80],
+            "local_mag_8x3_septum_boss_mm": 5.80,
+            "max_support_free_overhang_deg": 45.0,
+            "hollow_figurine_cone_min_deg": 51.0,
+            "ratchet_skirt_min_height_rule": "h_ratchet + 1.7 mm",
+        },
+        "guides": [
+            {
+                "order": g["order"],
+                "slug": g["slug"],
+                "title": g["title"],
+                "track": g.get("track"),
+                "reading_time_min": g.get("readingTimeMin", 8),
+                "description": g.get("metaDescription") or g.get("subtitle") or g.get("summary") or "",
+                "agent_summary": g.get("agentSummary") or g.get("summary") or "",
+                "keywords": g.get("keywords") or g.get("glossaryTerms") or [],
+                "related_skills": g.get("relatedSkills") or [],
+                "example_models": [m["id"] for m in g.get("exampleModels", [])],
+                "html_url": f"{base_url}guides/{g['slug']}.html",
+                "raw_markdown_url": f"{base_url}guides/{g['slug']}.md",
+            }
+            for g in guides
+        ],
+    }
+    (data_dir / "agent-guides.json").write_text(
+        json.dumps(agent_guides_manifest, indent=2),
+        encoding="utf-8",
+    )
 
     # 1. Write standalone HTML page and raw .md mirror for each blog guide (out_dir/guides/<slug>.html and <slug>.md)
     today_iso = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y-%m-%d")
@@ -2397,15 +2664,70 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
                 }
             )
 
+        hero_img_abs = _resolve_guide_hero_png(out_dir, g, base_url)
+        meta_desc = g.get("metaDescription") or subtitle
+        agent_sum = g.get("agentSummary") or g.get("summary") or subtitle
+        kw_items = list(
+            dict.fromkeys(
+                [
+                    *(g.get("keywords") or []),
+                    "3D printing guide",
+                    "Fused Deposition Modeling (FDM)",
+                    "OpenSCAD",
+                    "Bambu Lab",
+                    g.get("trackLabel", ""),
+                    *g.get("glossaryTerms", []),
+                ]
+            )
+        )
+        keywords_str = ", ".join(k for k in kw_items if k)
+        graph_nodes[1]["image"] = hero_img_abs
+        graph_nodes[1]["description"] = meta_desc
+        graph_nodes[1]["keywords"] = keywords_str
+
+        if slug.startswith("14-printing-and-setting-up"):
+            graph_nodes.append(
+                {
+                    "@type": "HowTo",
+                    "@id": f"{page_url}#howto",
+                    "name": title,
+                    "description": meta_desc,
+                    "totalTime": "PT1H45M",
+                    "supply": [
+                        {"@type": "HowToSupply", "name": "~68 g PLA or PETG filament"},
+                        {"@type": "HowToSupply", "name": "25-35 mL clean tap water (optional for wet mode)"},
+                    ],
+                    "tool": [
+                        {"@type": "HowToTool", "name": "FDM 3D Printer (0.40 mm nozzle)"},
+                        {"@type": "HowToTool", "name": "Flush side-cutters"},
+                    ],
+                    "step": [
+                        {
+                            "@type": "HowToStep",
+                            "position": 1,
+                            "name": "Slice with Arachne & Supports OFF",
+                            "text": "Slice perunthachan_bridge_spitting_doll_print_plate.3mf at 0.20 mm layer height, Arachne wall generator, 3-4 wall loops, and Supports OFF.",
+                        },
+                        {
+                            "@type": "HowToStep",
+                            "position": 2,
+                            "name": "Snip Sprues & Match [A/B/C/D] Labels",
+                            "text": "Clip the 3 first-layer sprues flush, drop Doll [B] into Pump Well [B], snap Doll [C] onto Ratchet Post [C], and slide Traveler [D] into Bridge Track [D].",
+                        },
+                        {
+                            "@type": "HowToStep",
+                            "position": 3,
+                            "name": "Prime River Basin & Actuate",
+                            "text": "Pour 30 mL water into Basin [A], pump Perunthachan's turban [B] 2-3 times to shoot water onto the bridge, and click Son [C] counter-clockwise to slap [B]'s cheek.",
+                        },
+                    ],
+                }
+            )
+
         guide_json_ld = {
             "@context": "https://schema.org",
             "@graph": graph_nodes,
         }
-
-        hero_img_abs = f"{base_url}assets/png/golden_snitch/assembly/iso_front_right.png"
-        keywords_str = ", ".join(
-            ["3D printing guide", "Fused Deposition Modeling (FDM)", "OpenSCAD", "Bambu Lab", g.get("trackLabel", ""), *g.get("glossaryTerms", [])]
-        )
 
         models_links_html = " ".join(
             f'<a class="btn btn-primary" href="../#model={_esc(m["id"])}">▶ {_esc(m["title"])} (3D Viewer)</a> '
@@ -2488,8 +2810,9 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{_esc(title)} — 3D Printing Technical Guide | 3D Prints Studio</title>
-    <meta name="description" content="{_esc(subtitle)}" />
+    <meta name="description" content="{_esc(meta_desc)}" />
     <meta name="keywords" content="{_esc(keywords_str)}" />
+    <meta name="ai-agent-summary" content="{_esc(agent_sum)}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b0f17" />
     <link rel="canonical" href="{_esc(page_url)}" />{prev_head_link}{next_head_link}
@@ -2497,21 +2820,24 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed" href="../feed.xml" />
     <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed" href="../rss.xml" />
     <link rel="alternate" type="text/markdown" title="{_esc(title)} (Raw Markdown)" href="{_esc(md_url)}" />
+    <link rel="alternate" type="application/json" title="AI Agent Guides Manifest" href="../data/agent-guides.json" />
     <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Index" href="../llms.txt" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="3D Prints Studio" />
     <meta property="og:title" content="{_esc(title)} — 3D Printing Technical Guide" />
-    <meta property="og:description" content="{_esc(subtitle)}" />
+    <meta property="og:description" content="{_esc(meta_desc)}" />
     <meta property="og:url" content="{_esc(page_url)}" />
     <meta property="og:image" content="{_esc(hero_img_abs)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{_esc(title)} — 3D Printing Technical Guide" />
-    <meta name="twitter:description" content="{_esc(subtitle)}" />
+    <meta name="twitter:description" content="{_esc(meta_desc)}" />
     <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="importmap">
       {{
         "imports": {{
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
           "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
           "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
@@ -2597,6 +2923,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <script type="module">
       import {{ applyTheme, escapeHtml, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
       import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
+      import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
+      import {{ mountOrganicMathLabs }} from "../js/domains/guides/organic-math-interactive.js";
       import {{
         UTILITY_FUNCTION_ANNOTATIONS,
         annotateUtilityFunctionsInHtml,
@@ -2647,6 +2975,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       if (articleEl) {{
         articleEl.innerHTML = annotateUtilityFunctionsInHtml(articleEl.innerHTML, UTILITY_FUNCTION_ANNOTATIONS);
         renderMermaidDiagrams(articleEl);
+        renderContraptionSimulators(articleEl);
+        mountOrganicMathLabs(articleEl);
       }}
 
       let hideTimer = null;
@@ -2813,6 +3143,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <script type="importmap">
       {{
         "imports": {{
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
           "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
           "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
@@ -3371,6 +3703,12 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}data/agent-guides.json</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>""",
     ]
     for g in guides_list:
         url_entries.append(
@@ -3735,13 +4073,15 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         f"- **Interactive Guides & Glossary Studio**: {base_url}guides/",
         f"- **Static Guides & Glossary Directory**: {base_url}guides/index.html",
         f"- **Guides & Glossary JSON API**: {base_url}data/guides.json",
+        f"- **Compact AI-Agent Guides & DFM Invariants JSON**: {base_url}data/agent-guides.json",
         "",
     ]
     for g in guides_list:
         g_url = f"{base_url}guides/{g['slug']}.html"
         g_md_url = f"{base_url}guides/{g['slug']}.md"
+        agent_note = f" [Agent Rule: {g['agentSummary']}]" if g.get("agentSummary") else ""
         guides_and_glossary_lines.append(
-            f"- **Guide {g['order']} ({g['trackLabel']}, {g['readingTimeMin']} min)**: [{g['title']}]({g_url}) ([Raw .MD]({g_md_url})) — {g['summary']}"
+            f"- **Guide {g['order']} ({g['trackLabel']}, {g['readingTimeMin']} min)**: [{g['title']}]({g_url}) ([Raw .MD]({g_md_url})) — {g['summary']}{agent_note}"
         )
     guides_and_glossary_lines.extend(
         [

@@ -425,7 +425,10 @@ export function createCatalogController({
       <div style="margin:0.55rem 0 0.35rem;padding:0.7rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.58);border:1px solid rgba(56,189,248,0.28)">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.35rem">
           <strong style="font-size:0.84rem;color:#38bdf8;letter-spacing:0.01em">🏠 Why You'll Love Printing &amp; Keeping It at Home</strong>
-          <span class="mono-tag" style="font-size:0.72rem;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 ${escapeHtml(story.best_room)}</span>
+          <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">
+            <a class="mono-tag" href="./guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html" style="font-size:0.72rem;background:rgba(45,212,191,0.14);color:#2dd4bf;border:1px solid rgba(45,212,191,0.35);text-decoration:none" title="Play with the interactive math &amp; 3D curves behind our organic seasonal designs">🌿 Interactive Blog: Natural Curves &amp; Math →</a>
+            <span class="mono-tag" style="font-size:0.72rem;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 ${escapeHtml(story.best_room)}</span>
+          </div>
         </div>
         <div style="font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:0.5rem">✨ ${escapeHtml(story.tagline)}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;font-size:0.79rem;line-height:1.42">
