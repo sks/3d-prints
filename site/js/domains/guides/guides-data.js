@@ -654,7 +654,46 @@ export const GLOSSARY_TERMS = [
     technical_explanation:
       "Shapes the arch crown via z = h_rect + 0.54*w*(0.62*sin(ang) + 0.38*sin^2(ang)), keeping every facet normal above the 45° FDM overhang threshold (0.0 mm² steep overhang) across all 20 cut-open seasonal dioramas.",
     scad_primitive: "dom_catenary_arch_window_3d(w = 52, d_cut = 38, h_rect = 8.0);",
-    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce05_christmas_hearth_advent_countdown_tea_light_carousel", "ce01_diwali_rangoli_floating_lotus_diya_coaster"],
+    example_models: ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce05_christmas_hearth_advent_countdown_tea_light_carousel", "ce01_diwali_lotus_diya_rangoli_wled_turret"],
+  },
+  {
+    id: "phyllotaxis_golden_angle",
+    term: "Sunflower Golden-Angle Phyllotaxis (137.508° · dom_phyllotaxis_acupressure_pad_3d)",
+    aliases: ["phyllotaxis", "golden angle", "137.508", "dom_phyllotaxis_acupressure_pad_3d", "dom_phyllotaxis_layout"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Helmut Vogel's sunflower seed-packing law r_n = c*sqrt(n), theta_n = n * 137.508° that fills a round disc with evenly spaced thumb bumps and zero empty spokes.",
+    eli5: "How a sunflower packs hundreds of seeds without leaving bald spots: turning by 137.5 degrees after every seed guarantees no new bump ever lands behind an old one!",
+    technical_explanation:
+      "Because 137.50776° = 360° / phi^2 is derived from the irrational Golden Ratio, successive bumps never align onto radial spokes and automatically weave 8, 13, and 21 intersecting Fibonacci spirals.",
+    scad_primitive: "dom_phyllotaxis_acupressure_pad_3d(count = 34, r_max = 31.0, bump_r = 2.3, bump_h = 1.8);",
+    example_models: ["bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", "sp03_fibonacci_seed_propagation_station"],
+  },
+  {
+    id: "spiral_torsion_spring",
+    term: "Nautilus Logarithmic Spiral Return Spring (mech_spiral_torsion_spring_2d)",
+    aliases: ["spiral torsion spring", "mech_spiral_torsion_spring_2d", "nautilus spring", "dom_nautilus_chamber_tray_2d"],
+    category: "mechanisms_hardware",
+    level: "Starter",
+    short_def: "Multi-arm logarithmic spiral flexure that connects a center hub to an outer thumb wheel so twisting the wheel bends the entire spiral arm evenly and springs it back to center.",
+    eli5: "Three curved seashell arms that act like a watch hairspring—when you twist the fidget wheel and let go, the curved arms flex gently and bounce right back without snapping.",
+    technical_explanation:
+      "Distributes bending strain evenly over a 235° logarithmic spiral arc r(theta) = r_inner * exp(b*theta), avoiding the root stress concentration that snaps straight plastic beams.",
+    scad_primitive: "mech_spiral_torsion_spring_2d(r_inner = 7.0, r_outer = 32.0, arms = 3, turns = 0.65, arm_w = 2.0);",
+    example_models: ["bf03_nautilus_golden_spiral_torsion_vault"],
+  },
+  {
+    id: "turing_cymatic_ridges",
+    term: "Brain-Coral & Cymatic Sound-Wave Tactile Ridges (dom_turing_coral_labyrinth_2d / dom_cymatic_wave_pad_3d)",
+    aliases: ["Turing coral", "cymatic wave", "dom_turing_coral_labyrinth_2d", "dom_cymatic_wave_pad_3d"],
+    category: "geometry_overhangs",
+    level: "Starter",
+    short_def: "Continuous Turing reaction-diffusion coral labyrinths and Chladni standing-wave coaster surfaces designed for fingertip tracing and anti-suction mug support.",
+    eli5: "Winding brain-coral grooves for your thumb to trace like a worry stone, and frozen sound-wave ripples on a drink coaster so a wet glass never sticks to the bottom.",
+    technical_explanation:
+      "Combines phase-coupled harmonic meanders (dom_turing_coral_labyrinth_2d) with polar standing-wave height fields z = A * cos(n*pi*r/R) * cos(m*theta) (dom_cymatic_wave_pad_3d).",
+    scad_primitive: "dom_cymatic_wave_pad_3d(r = 36, h_base = 1.4, wave_amp = 1.1, n_radial = 3, m_angular = 6);",
+    example_models: ["bf04_turing_coral_labyrinth_worry_slider_pad", "bf06_cymatic_lotus_harmonic_throttle_coaster"],
   },
 ];
 
@@ -2197,7 +2236,167 @@ assert len(colors) == 1`,
       { name: "twist, lobes", default_val: "54.0°, 4", purpose: "Helical twist angle and flame tongue count." },
     ],
     code_example: `dom_organic_flame_spire_3d(r_base = 5.5, h = 17.5, twist = 58.0, lobes = 4);`,
-    example_models: ["ce01_diwali_rangoli_floating_lotus_diya_coaster", "ce04_hanukkah_menorah_dreidel_carousel_luminary", "sp01_vernal_bloom_seed_starter"],
+    example_models: ["ce01_diwali_lotus_diya_rangoli_wled_turret", "ce04_hanukkah_menorah_dreidel_carousel_luminary", "sp01_vernal_blooming_iris_planter"],
+  },
+  {
+    id: "dom_superformula_preset_2d",
+    name: "dom_superformula_preset_2d",
+    kind: "OpenSCAD Named Superformula Preset Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: 'module dom_superformula_preset_2d(preset = "starfish", r = 24.0, steps = 96)',
+    short_summary:
+      "Draws a 2D Johan Gielis Superformula profile by human-friendly preset name ('starfish', 'diatom', 'orchid', 'lotus', 'scallop', 'pumpkin', 'snowflake').",
+    eli5:
+      "Instead of memorizing math exponents, you just type a word like 'starfish' or 'orchid' and it draws that exact natural curve at your chosen size.",
+    detailed_explanation:
+      "Looks up calibrated (m, n1, n2, n3, a, b) tuples via dom_superformula_spec(preset) and delegates to dom_superformula_2d.",
+    parameters: [
+      { name: "preset", default_val: '"starfish"', purpose: "Named botanical or marine preset ID." },
+      { name: "r", default_val: "24.0 mm", purpose: "Outer scaling radius in millimeters." },
+    ],
+    code_example: `linear_extrude(height = 4.0)\n    dom_superformula_preset_2d(preset = "starfish", r = 34.0);`,
+    example_models: ["bf01_gielis_starfish_planetary_spinner_bit_dock", "bf04_turing_coral_labyrinth_worry_slider_pad", "bf05_radiolarian_diatom_superformula_macro_dial"],
+  },
+  {
+    id: "mech_superformula_dial_pair",
+    name: "mech_superformula_dial_pair",
+    kind: "OpenSCAD 2-Part Snap-Fit Superformula Click-Wheel Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "mech_ = Layer-3 Compliant Mechanism Composite",
+    signature: "module mech_superformula_dial_pair(rotor_cx = 80.0, base_z = 5.8, rotor_r = 35.0, rotor_h = 4.6, ratchet_teeth = 18, m = 5, n1 = 0.72, n2 = 1.7, n3 = 1.7)",
+    short_summary:
+      "Generates a complete 2-part snap-fit Gielis Superformula click-wheel assembly: stationary split-fork axle + J-loop click pawls at (0,0), breakaway sprue, and side-by-side superformula rotor at (rotor_cx, 0, 0).",
+    eli5:
+      "A 1-line click-wheel builder: it prints the base axle and the starfish/flower thumb wheel side-by-side on the bed with a tiny breakaway tab so you just snip, snap together, and spin!",
+    detailed_explanation:
+      "Follows Law #1 of Functional Gadget Verification: Part A houses st_rotary_axle_post and 3 tangential st_click_pawl_2d flexures, while Part B sits on Z = 0 at x = rotor_cx with an internal ratchet ring and 45° snap-catch counterbore.",
+    parameters: [
+      { name: "rotor_cx", default_val: "80.0 mm", purpose: "X coordinate of the side-by-side Part B rotor on Z = 0." },
+      { name: "rotor_r, ratchet_teeth", default_val: "35.0 mm, 18", purpose: "Outer superformula wheel radius and click teeth per revolution." },
+      { name: "m, n1, n2, n3", default_val: "5, 0.72, 1.7, 1.7", purpose: "Johan Gielis Superformula lobe count and pinch/puff exponents." },
+    ],
+    code_example: `mech_superformula_dial_pair(rotor_cx = 84.0, base_z = 5.8, rotor_r = 35.0, ratchet_teeth = 18, m = 5, n1 = 0.72);`,
+    example_models: ["bf01_gielis_starfish_planetary_spinner_bit_dock", "bf05_radiolarian_diatom_superformula_macro_dial", "rf05_hero_morph_dial_desk_spinner"],
+  },
+  {
+    id: "dom_phyllotaxis_layout",
+    name: "dom_phyllotaxis_layout",
+    kind: "OpenSCAD 137.5° Sunflower Golden-Angle Layout Operator",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Layout Operator",
+    signature: "module dom_phyllotaxis_layout(count = 34, r_max = 30.0, r_start = 4.0, divergence_deg = 137.50776)",
+    short_summary:
+      "Places child geometry at Helmut Vogel's 137.508° Golden-Angle sunflower spiral coordinates (r_n = c * sqrt(n), theta_n = n * 137.508°).",
+    eli5:
+      "Arranges any shape (like seed cups, air vents, or massage bumps) in the exact spiral pattern of a sunflower so everything packs evenly with zero empty spokes.",
+    detailed_explanation:
+      "Iterates i = 0..count-1 and translates child modules to dom_phyllotaxis_pts(count, r_max, r_start, divergence_deg).",
+    parameters: [
+      { name: "count, r_max", default_val: "34, 30.0 mm", purpose: "Total number of spiral nodes and outer boundary radius." },
+      { name: "divergence_deg", default_val: "137.50776°", purpose: "Golden Angle (360° / phi^2) turn step between nodes." },
+    ],
+    code_example: `dom_phyllotaxis_layout(count = 21, r_max = 28.0) sphere(r = 2.0, $fn = 20);`,
+    example_models: ["bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", "sp03_fibonacci_seed_propagation_station"],
+  },
+  {
+    id: "dom_phyllotaxis_acupressure_pad_3d",
+    name: "dom_phyllotaxis_acupressure_pad_3d",
+    kind: "OpenSCAD 3D Sunflower Acupressure Thumb Pad Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid",
+    signature: "module dom_phyllotaxis_acupressure_pad_3d(count = 34, r_max = 31.0, bump_r = 2.3, bump_h = 1.8, divergence_deg = 137.50776)",
+    short_summary:
+      "Builds a 3D sunflower acupressure massage array of self-supporting rounded domes arranged along the 137.508° Golden-Angle spiral.",
+    eli5:
+      "Covers a thumb wheel with 34 smooth, rounded massage bumps packed like sunflower seeds—giving your thumb a soothing textured roller with zero sharp points.",
+    detailed_explanation:
+      "Places truncated conical/domed bosses at Vogel phyllotaxis coordinates with <=45° flank slopes so every bump prints cleanly without supports.",
+    parameters: [
+      { name: "count, r_max", default_val: "34, 31.0 mm", purpose: "Number of acupressure domes and outer array radius." },
+      { name: "bump_r, bump_h", default_val: "2.3, 1.8 mm", purpose: "Base radius and height of each tactile massage dome." },
+    ],
+    code_example: `dom_phyllotaxis_acupressure_pad_3d(count = 34, r_max = 31.0, bump_r = 2.3, bump_h = 1.8);`,
+    example_models: ["bf02_phyllotaxis_sunflower_acupressure_gyro_caddy"],
+  },
+  {
+    id: "dom_nautilus_chamber_tray_2d",
+    name: "dom_nautilus_chamber_tray_2d",
+    kind: "OpenSCAD 2D Nautilus Golden-Spiral Chamber Tray Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_nautilus_chamber_tray_2d(r_outer = 38.0, chambers = 7, wall_t = 1.8)",
+    short_summary:
+      "Partitions a circular or spiral tray into Golden-Ratio chambered nautilus pockets separated by curved septa walls.",
+    eli5:
+      "Divides a round storage tray into curved seashell rooms that grow progressively bigger—perfect for sorting tiny screws in the small rooms and SD cards in the big rooms.",
+    detailed_explanation:
+      "Generates logarithmic spiral outer walls and curved radial septa walls for biomimetic parts vaults and desk organizers.",
+    parameters: [
+      { name: "r_outer, chambers", default_val: "38.0 mm, 7", purpose: "Outer tray radius and number of proportional shell chambers." },
+    ],
+    code_example: `linear_extrude(height = 8.0) dom_nautilus_chamber_tray_2d(r_outer = 38.0, chambers = 7);`,
+    example_models: ["bf03_nautilus_golden_spiral_torsion_vault"],
+  },
+  {
+    id: "mech_spiral_torsion_spring_2d",
+    name: "mech_spiral_torsion_spring_2d",
+    kind: "OpenSCAD 2D Logarithmic Spiral Return-Spring Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "mech_ = Layer-3 Compliant Mechanism Component",
+    signature: "module mech_spiral_torsion_spring_2d(r_inner = 7.0, r_outer = 32.0, arms = 3, turns = 0.65, arm_w = 2.0)",
+    short_summary:
+      "Draws a multi-arm logarithmic spiral flexure spring that twists smoothly and returns a thumb wheel to its center rest position.",
+    eli5:
+      "Three curved seashell arms that connect the center hub to the outer wheel—when you twist the wheel and let go, the curved arms bend gently and bounce right back like a watch spring.",
+    detailed_explanation:
+      "Spreads flexural strain evenly along a 235° logarithmic spiral arc per arm so PLA/PETG can twist repeatedly without yielding or snapping at the root.",
+    parameters: [
+      { name: "r_inner, r_outer", default_val: "7.0, 32.0 mm", purpose: "Inner anchor hub radius and outer rim attachment radius." },
+      { name: "arms, arm_w", default_val: "3, 2.0 mm", purpose: "Number of spiral spring arms and Arachne flexure beam width." },
+    ],
+    code_example: `linear_extrude(height = 4.2) mech_spiral_torsion_spring_2d(r_inner = 7.0, r_outer = 32.0, arms = 3);`,
+    example_models: ["bf03_nautilus_golden_spiral_torsion_vault"],
+  },
+  {
+    id: "dom_turing_coral_labyrinth_2d",
+    name: "dom_turing_coral_labyrinth_2d",
+    kind: "OpenSCAD 2D Brain-Coral Finger Maze Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _2d = Two-Dimensional profile",
+    signature: "module dom_turing_coral_labyrinth_2d(w = 68.0, d = 44.0, ridge_w = 2.2, freq = 3)",
+    short_summary:
+      "Generates continuous Turing reaction-diffusion brain-coral meandering ridges for silent fingertip tracing and worry stones.",
+    eli5:
+      "Draws smooth, winding brain-coral ridges across a palm pebble so your thumb can trace a continuous wavy path during meetings without making a sound.",
+    detailed_explanation:
+      "Evaluates phase-coupled harmonic meanders across a rounded footprint to mimic biological Turing reaction-diffusion stripes.",
+    parameters: [
+      { name: "w, d", default_val: "68.0, 44.0 mm", purpose: "Width and depth of the coral ridge field." },
+      { name: "ridge_w, freq", default_val: "2.2 mm, 3", purpose: "Tactile ridge stroke width and wave fold frequency." },
+    ],
+    code_example: `linear_extrude(height = 1.5, scale = 0.92) dom_turing_coral_labyrinth_2d(w = 68.0, d = 44.0, ridge_w = 2.2, freq = 3);`,
+    example_models: ["bf04_turing_coral_labyrinth_worry_slider_pad"],
+  },
+  {
+    id: "dom_cymatic_wave_pad_3d",
+    name: "dom_cymatic_wave_pad_3d",
+    kind: "OpenSCAD 3D Chladni Standing-Wave Surface Module",
+    library: "lib/domains/organic_curves.scad",
+    prefix_meaning: "dom_ = Layer-3 Domain Component; _3d = Three-Dimensional solid",
+    signature: "module dom_cymatic_wave_pad_3d(r = 36.0, h_base = 1.4, wave_amp = 1.1, n_radial = 3, m_angular = 6)",
+    short_summary:
+      "Sculpts a 3D Chladni cymatic standing-wave surface z = A * cos(n*pi*r/R) * cos(m*theta) for tactile fingertip ripples and anti-suction drink coasters.",
+    eli5:
+      "Freezes a vibrating sound-wave ripple pattern into 3D plastic—giving your fingers smooth wave hills to trace and keeping wet drink glasses from sticking to the coaster.",
+    detailed_explanation:
+      "Combines concentric radial standing-wave rings with angular harmonic petal nodes at <38° slope for support-free printing.",
+    parameters: [
+      { name: "r, wave_amp", default_val: "36.0, 1.1 mm", purpose: "Pad radius and peak-to-valley standing-wave height." },
+      { name: "n_radial, m_angular", default_val: "3, 6", purpose: "Number of radial node rings and angular wave petals." },
+    ],
+    code_example: `dom_cymatic_wave_pad_3d(r = 36.0, h_base = 1.4, wave_amp = 1.1, n_radial = 3, m_angular = 6);`,
+    example_models: ["bf06_cymatic_lotus_harmonic_throttle_coaster"],
   },
 ];
 
@@ -4824,18 +5023,221 @@ lab: catenary-3d-vessel
 
 </details>
 
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>Recipe #5: Why Sunflowers Turn by Exactly <code>137.5°</code> — Packing Thumb Bumps &amp; Seeds Without Empty Spokes (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</strong></summary>
+
+Look at the center of a sunflower or a pinecone. How does a plant pack hundreds of seeds into a round disc so tightly that there are **zero empty pie slices** and **zero crowded spokes**?
+
+Instead of turning by a simple fraction like \`90°\` (which stacks bumps into 4 straight lines), nature turns each new seed by the **Golden Angle**:
+
+$$\\theta = \\frac{360^\\circ}{\\varphi^2} \\approx 137.508^\\circ$$
+
+Every new seed (or acupressure massage dome on our \`bf02_phyllotaxis_sunflower_acupressure_gyro_caddy\` and \`sp03_fibonacci_seed_propagation_station\`) drops cleanly into the widest open gap, automatically weaving **8, 13, and 21 intersecting Fibonacci spirals**.
+
+\`\`\`organic-lab
+lab: phyllotaxis-fidget
+\`\`\`
+
+</details>
+
 </details>
 
 <details class="guide-section-details">
-<summary class="guide-section-summary"><strong>5. Quick Reference: Where Each Natural Curve Lives in Our Seasonal Collection</strong></summary>
+<summary class="guide-section-summary"><strong>5. Quick Reference: Where Each Natural Curve Lives in Our Fidgets &amp; Seasonal Collection</strong></summary>
 
 | OpenSCAD Module (\`lib/domains/organic_curves.scad\`) | Simple Math Recipe Inside | Where You Can See & Print It in the Catalog |
 | :--- | :--- | :--- |
-| \`dom_superformula_2d\` | Johan Gielis's Botanical Superformula $\\rho(\\theta)$ with \`m\` lobes and \`n1, n2, n3\` pinch/puff dials | Scalloped grotto stage floor & hood across all 20 seasonal dioramas (\`se_cutaway_stage_hood_3d\`), 12-leaf harvest wreath knob (\`ce03\`), snowflake & Menorah star medallions (\`wi01\`, \`ce04\`) |
-| \`dom_bezier_petal_2d\` & \`dom_bezier_wave_ribbon_2d\` | 4-Point Cubic Bézier ogee curves & sinusoidal wave ribbons | Diwali floating lotus petals (\`ce01\`), Spring iris petals (\`sp01\`), Autumn maple samara wings (\`au03\`), swaying Thanksgiving wheat sheaves & woven rim ribbon (\`ce03\`) |
-| \`dom_logarithmic_spiral_2d\` | Nature's exponential growth spiral $r(\\theta) = r_0 e^{b\\theta}$ | Spring unfurling fern fiddlehead (\`sp01\`), curled autumn squirrel tail (\`au02\`), ocean tide wave scroll (\`su03\`) |
+| \`dom_superformula_2d\` & \`mech_superformula_dial_pair\` | Johan Gielis's Botanical Superformula $\\rho(\\theta)$ with \`m\` lobes and \`n1, n2, n3\` pinch/puff dials + snap-fit click wheel | 5-arm starfish spinner (\`bf01_gielis_starfish_planetary_spinner_bit_dock\`), 12-spoke sea-diatom macro dial (\`bf05_radiolarian_diatom_superformula_macro_dial\`), 5-petal orchid slider (\`bf04_turing_coral_labyrinth_worry_slider_pad\`), Hero morph dial (\`rf05_hero_morph_dial_desk_spinner\`), scalloped grotto floor across all 20 seasonal dioramas |
+| \`dom_phyllotaxis_layout\` & \`dom_phyllotaxis_acupressure_pad_3d\` | Helmut Vogel's $137.508^\\circ$ Golden-Angle sunflower spiral $r_n = c\\sqrt{n}$ | Sunflower acupressure thumb gyro (\`bf02_phyllotaxis_sunflower_acupressure_gyro_caddy\`) and Fibonacci seed propagation station (\`sp03_fibonacci_seed_propagation_station\`) |
+| \`dom_bezier_petal_2d\` & \`dom_bezier_wave_ribbon_2d\` | 4-Point Cubic Bézier ogee curves & sinusoidal wave ribbons | Diwali floating lotus petals (\`ce01_diwali_lotus_diya_rangoli_wled_turret\`), Spring iris petals (\`sp01\`), Autumn maple samara wings (\`au03\`), swaying Thanksgiving wheat (\`ce03\`) |
+| \`dom_logarithmic_spiral_2d\`, \`dom_nautilus_chamber_tray_2d\` & \`mech_spiral_torsion_spring_2d\` | Nature's exponential growth spiral $r(\\theta) = r_0 e^{b\\theta}$ & 3-arm spiral return spring | Nautilus golden-spiral torsion spring vault (\`bf03_nautilus_golden_spiral_torsion_vault\`), Spring unfurling fern fiddlehead (\`sp01\`), curled autumn squirrel tail (\`au02\`) |
+| \`dom_turing_coral_labyrinth_2d\` & \`dom_cymatic_wave_pad_3d\` | Turing reaction-diffusion brain-coral ridges & Chladni standing sound-wave surfaces | Brain-coral finger maze & worry slider (\`bf04_turing_coral_labyrinth_worry_slider_pad\`), Cymatic lotus harmonic coaster (\`bf06_cymatic_lotus_harmonic_throttle_coaster\`), Battle-spin epicycloid gyro top (\`rf03_battle_spin_launcher_gyro_top\`) |
 | \`dom_catenary_arch_2d\` & \`dom_catenary_arch_window_3d\` | Upside-down hanging-chain / cosine-ogee arch ($\\le 44^\\circ$ slope, \`0.0 mm²\` overhang) | Front cut-open diorama viewing windows on all 20 models in \`models/seasonal_collection/\` |
-| \`dom_organic_ribbed_vessel_3d\`, \`dom_organic_cornucopia_wall_3d\` & \`dom_organic_flame_spire_3d\` | Stacked Gielis superformula slices with vertical sine belly swell and helical twist | Halloween Jack-O'-Lantern pumpkin gourd (\`ce02\`), Thanksgiving Horn-of-Plenty walls & mini pumpkin (\`ce03\`), Eid Moorish Fanous dome (\`ce06\`), Easter guilloché egg chalice (\`ce08\`), Autumn acorn nut (\`au02\`), twisted Diwali/Hanukkah flame spires (\`ce01\`, \`ce04\`) |
+| \`dom_organic_ribbed_vessel_3d\`, \`dom_organic_cornucopia_wall_3d\` & \`dom_organic_flame_spire_3d\` | Stacked Gielis superformula slices with vertical sine belly swell and helical twist | Halloween Jack-O'-Lantern pumpkin gourd (\`ce02\`), Thanksgiving Horn-of-Plenty walls & mini pumpkin (\`ce03\`), Eid Moorish Fanous dome (\`ce06\`), Easter guilloché egg chalice (\`ce08\`), Autumn acorn nut (\`au02\`) |
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. What You Can Do Next: Print a Nature Fidget Tonight or Generate Your Own 10-Line <code>.SCAD</code> Recipe</strong></summary>
+
+Ready to turn these natural curves into something you can hold on your desk? Pick a ready-to-print model below to inspect it in 3D, or use the **10-Line OpenSCAD Starter Generator** at the bottom of the card to copy or download your own custom \`.scad\` file (and check out **Guide #17** next for our full hands-on Nature Fidget Mechanism Sandbox!):
+
+\`\`\`organic-lab
+lab: nature-fidget-next-actions
+\`\`\`
+
+</details>`,
+  },
+  {
+    slug: "16-reverse-engineering-3mf-files-and-cutting-filament-waste-in-browser",
+    number: 16,
+    track_id: "structural",
+    level: "Starter → Advanced · WASM Lab",
+    reading_minutes: 8,
+    title: "Reverse-Engineering Any .3MF in Your Browser: Live OpenSCAD WASM Editing, Undo/Redo & Automated Filament Wastage Fixes",
+    subtitle:
+      "Upload any .3MF or .STL locally in your browser to unpack meshes inside a Dedicated Web Worker, edit OpenSCAD with IndexedDB Undo/Redo, and auto-fix wasted PLA via OpenSCAD Manifold WASM.",
+    doc_path: "docs/blogs/16-reverse-engineering-3mf-files-and-cutting-filament-waste-in-browser.md",
+    example_models: ["perunthachan_bridge_spitting_doll", "ecb11_slim_side_mount_purge_chute_caddy"],
+    glossary_ids: ["threemf_format", "arachne", "perimeter_wall_loops", "watertight_manifold"],
+    markdown: `# Reverse-Engineering Any \`.3MF\` in Your Browser: Live OpenSCAD WASM Editing, Undo/Redo & Automated Filament Wastage Fixes
+
+- **Track**: Track 2 — Structural Mechanics, Filament Optimization & Browser **WebAssembly (\`WASM\`)** Tooling
+- **Standalone Studio**: **[🔬 Launch the \`.3MF\` Reverse-Engineer & Filament Wastage Lab (\`3mf-lab.html\`)](../3mf-lab.html)**
+
+---
+
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Non-Blocking Browser Architecture (<code>Web Worker</code> + <code>IndexedDB</code> + <code>openscad-wasm</code>)</strong></summary>
+
+\`\`\`mermaid
+flowchart LR
+  UI["Main Thread (/3mf-lab.html)\\nThree.js 256×256mm Viewport + Undo/Redo"] -->|"Zero-Copy Transferable ArrayBuffer"| WW["Dedicated ES Module Web Worker\\n(openscad-worker.js + Manifold WASM)"]
+  WW <-->|"Caches openscad.wasm (11 MB) + openscad-libs.zip (1.3 MB)\\n+ 50-Step Session Undo History"| IDB["IndexedDB\\n(3d_prints_openscad_lab_v1)"]
+\`\`\`
+
+1. **Zero Blog Load**: Keeping the studio on \`/3mf-lab.html\` ensures blog pages download \`0 KB\` of WebAssembly.
+2. **Direct \`.3MF\` Mesh Surgery vs. Pure Parametric Shell**: Either keep \`100%\` of your uploaded silhouette (\`import("/work/uploaded_mesh.stl")\` + \`fdm_structural_core_cutter\` + \`51.3°\` bottom-open hollow cones + \`45°\` side arches) or reconstruct standalone \`std_domains.scad\` thin-shell code.
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Direct <code>.3MF</code> Mesh Surgery vs. Pure Parametric Shell</strong></summary>
+
+1. **🔪 Direct \`.3MF\` Mesh Surgery** *(Default)*: Mounts \`/work/uploaded_mesh.stl\` inside \`openscad-worker.js\` and subtracts \`fdm_structural_core_cutter\`, bottom-open \`51.3°\` conical vaults, and \`45°\` pointed relief arches while keeping \`100%\` of the outer silhouette.
+2. **📐 Pure Parametric Shell (\`.SCAD\`)**: Reconstructs clean standalone \`std_domains.scad\` code (\`1.85 mm\` Arachne walls, \`3.8 mm\` slim floor + \`5.8 mm\` local magnet bosses).
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. 1-Click Wastage Doctor &amp; 50-Step Undo/Redo</strong></summary>
+
+Quantifies recoverable PLA grams and applies undoable fixes (\`core_pattern\`, \`1.85 mm\` Arachne walls, \`3.8 mm\` slim floor + \`5.8 mm\` local magnet bosses, hollow cones, and clean 1-color \`.3MF\` Prime-Tower bleed removal).
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Exporting Watertight <code>.STL</code>, Clean 1-Color <code>.3MF</code> &amp; <code>.SCAD</code></strong></summary>
+
+Inspect underside \`Z = 0\` cells and internal cavities with the live Z-Section Cutaway slider on **[3mf-lab.html](../3mf-lab.html)**, then export watertight binary \`.STL\`, normalized 1-color \`.3MF\` (zero \`#9DCB51\` bleed), or parametric \`.SCAD\`.
+
+</details>`,
+  },
+  {
+    slug: "17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes",
+    number: 17,
+    track_id: "starter",
+    level: "Starter-Friendly · Interactive Playground",
+    reading_minutes: 10,
+    title: "The Nature Fidget Playground: How Starfish, Sunflowers, Seashells & Sound Waves Turn into Clicky 3D-Printed Desk Toys",
+    subtitle:
+      "A hands-on, zero-jargon interactive playground where you can spin a Gielis starfish click wheel, nudge a 137.5° sunflower thumb disc, twist a Nautilus spiral return spring, and generate your own 10-line OpenSCAD fidget.",
+    doc_path: "docs/blogs/17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes.md",
+    example_models: [
+      "bf01_gielis_starfish_planetary_spinner_bit_dock",
+      "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy",
+      "bf03_nautilus_golden_spiral_torsion_vault",
+      "bf04_turing_coral_labyrinth_worry_slider_pad",
+      "bf05_radiolarian_diatom_superformula_macro_dial",
+      "bf06_cymatic_lotus_harmonic_throttle_coaster",
+    ],
+    glossary_ids: [
+      "gielis_superformula",
+      "phyllotaxis_golden_angle",
+      "spiral_torsion_spring",
+      "turing_cymatic_ridges",
+      "logarithmic_spiral",
+    ],
+    markdown: `# The Nature Fidget Playground: How Starfish, Sunflowers, Seashells & Sound Waves Turn into Clicky 3D-Printed Desk Toys
+
+- **Track**: Track 1 — Starter Essentials & Hands-On Interactive Playgrounds
+- **Difficulty**: Starter-Friendly (Zero Jargon + 4 Live Interactive Canvas Sandboxes)
+- **Reading Pace**: ~10 minutes
+- **Real-World Catalog Examples**: \`bf01_gielis_starfish_planetary_spinner_bit_dock\`, \`bf02_phyllotaxis_sunflower_acupressure_gyro_caddy\`, \`bf03_nautilus_golden_spiral_torsion_vault\`, \`bf04_turing_coral_labyrinth_worry_slider_pad\`, \`bf05_radiolarian_diatom_superformula_macro_dial\`, \`bf06_cymatic_lotus_harmonic_throttle_coaster\`, \`rf03_battle_spin_launcher_gyro_top\`, \`rf05_hero_morph_dial_desk_spinner\`, \`sp03_fibonacci_seed_propagation_station\`, \`ce01_diwali_lotus_diya_rangoli_wled_turret\`
+
+> **How to Use This Page Like a Playground**: You do not need to know calculus or 3D CAD to enjoy this guide. Every section below has a **live interactive sandbox**—spin the starfish wheel, twist and release the nautilus spring, nudge the sunflower angle by \`0.5°\`, or generate a ready-to-print OpenSCAD file at the bottom. Every code block name (like \`mech_superformula_dial_pair\` or \`dom_phyllotaxis_acupressure_pad_3d\`) can also be clicked if you want to see its parameters.
+
+---
+
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Why Nature Makes the Best Fidgets (Touch &amp; Test All 4 Mechanisms Live)</strong></summary>
+
+Most 3D-printed fidget toys are built out of plain boxes and straight gear teeth because boxes and circles are easy to draw in CAD software. The problem? Sharp 90-degree corners dig into your fingers after two minutes, and straight plastic spring bars snap if you bend them too far.
+
+Nature solved both problems millions of years ago:
+1. **Curved lobes fit human fingertips** without sharp pressure points.
+2. **Spiral arms spread bending force evenly** along their whole curve instead of concentrating stress at one corner and snapping.
+3. **Golden-angle spirals pack massage bumps evenly** from center to edge with zero bald spots.
+
+Before reading how the math works, **play with all four nature mechanisms in the sandbox below**—switch across the 4 tabs at the top of the card, drag the sliders, and click the action button to see each mechanism move:
+
+\`\`\`organic-lab
+lab: biomimetic-fidget-workshop
+\`\`\`
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Starfish Spinners &amp; Sea-Diatom Dials: Johan Gielis's "One Circle Rule" (<code>dom_superformula_2d</code>)</strong></summary>
+
+How do you draw a **5-arm starfish spinner** (\`bf01_gielis_starfish_planetary_spinner_bit_dock\`), a **12-spoke microscopic sea-diatom wheel** (\`bf05_radiolarian_diatom_superformula_macro_dial\`), a **5-petal orchid slider puck** (\`bf04_turing_coral_labyrinth_worry_slider_pad\`), and a **6-point hero morph dial** (\`rf05_hero_morph_dial_desk_spinner\`) without drawing four separate shapes by hand?
+
+You use one recipe discovered in 1997 by botanist **Johan Gielis**, called the **Superformula**:
+
+$$\\rho(\\theta) = R \\cdot \\left( \\left|\\cos\\left(\\frac{m \\cdot \\theta}{4}\\right)\\right|^{n_2} + \\left|\\sin\\left(\\frac{m \\cdot \\theta}{4}\\right)\\right|^{n_3} \\right)^{-1/n_1}$$
+
+- **Dial 1 — \`m\` (How many finger catches around the wheel)**: Set \`m = 5\` for **5 deep starfish coves** (\`bf01\`) or \`m = 12\` for **12 fine sea-diatom flutes** (\`bf05\`).
+- **Dial 2 — \`n1\` (Deep Thumb Hook vs. Plump Pebble)**: Below \`1.0\` pulls the walls between arms inward into a grippy finger cove; above \`2.0\` puffs them outward.
+- **Dial 3 — \`mech_superformula_dial_pair\`**: Automatically places Part A (split-fork axle \`st_rotary_axle_post\` + 3 J-loop leaf-spring click arms \`st_click_pawl_2d\`) at \`(0,0)\` and Part B (the Superformula wheel with internal ratchet teeth \`st_internal_ratchet_2d\`) side-by-side on \`Z = 0\` connected by a \`1.0 mm\` breakaway tab (\`st_breakaway_sprue\`).
+
+\`\`\`organic-lab
+lab: superformula
+\`\`\`
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Why Sunflowers Turn by Exactly <code>137.5°</code>: Acupressure Thumb Discs &amp; Seed Bowls (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</strong></summary>
+
+If you turn by \`90.0°\` (a quarter circle) between bumps, every 4th bump lands on the exact same line—creating 4 crowded spokes and 4 empty pie wedges. Only when you turn by **\`137.508°\`** (Nature's **Golden Angle**, $360^\\circ / \\varphi^2$) does **no bump ever line up behind an older one**, weaving **13 clockwise and 21 counter-clockwise spirals** across \`bf02_phyllotaxis_sunflower_acupressure_gyro_caddy\` and \`sp03_fibonacci_seed_propagation_station\`.
+
+\`\`\`organic-lab
+lab: phyllotaxis-fidget
+\`\`\`
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Nautilus Spiral Springs, Brain-Coral Mazes &amp; Sound-Wave Coasters</strong></summary>
+
+1. **Nautilus Shell Return Springs & Golden Chambers (\`mech_spiral_torsion_spring_2d\` & \`dom_nautilus_chamber_tray_2d\` in \`bf03_nautilus_golden_spiral_torsion_vault\`)**: Three logarithmic spiral arms ($r(\\theta) = r_0 e^{b\\theta}$) spread bending strain over \`235°\` of arc so you can twist the wheel and feel it spring smoothly back to center, above 7 Golden-Ratio storage chambers.
+2. **Brain-Coral Finger Mazes & Captive Dovetail Sliders (\`dom_turing_coral_labyrinth_2d\` in \`bf04_turing_coral_labyrinth_worry_slider_pad\`)**: Continuous Turing reaction-diffusion coral ridges surround a captive \`45°\` dovetail track (\`st_dovetail_rail_pair\`) with a 5-petal orchid slider puck.
+3. **Cymatic Sound-Wave Coasters (\`dom_cymatic_wave_pad_3d\` in \`bf06_cymatic_lotus_harmonic_throttle_coaster\`)**: Chladni standing-wave peaks ($z = A \\cos(n \\pi r / R) \\cos(m \\theta)$) support wet mugs without vacuum suction inside a 20-click rotating lotus bezel.
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. How to Use These Building Blocks in OpenSCAD (Without Hitting a Blank Screen)</strong></summary>
+
+\`\`\`mermaid
+flowchart LR
+  INC["1. Relative Include (No Blank Screen!)\\ninclude <../../lib/domains/std_domains.scad>"] --> THM["2. Pick a Color Theme\\nwith_theme(\\"biophilic\\")"]
+  THM --> PRIM["3. Drop in Any Nature Fidget Block\\nmech_superformula_dial_pair()\\ndom_phyllotaxis_acupressure_pad_3d()\\nmech_spiral_torsion_spring_2d()"]
+  PRIM --> OUT["4. Slice & Print Support-Free\\nWatertight, Z = 0 Bed Contact,\\n1-Color-Per-.3MF AMS Ready"]
+\`\`\`
+
+Always use the relative path \`include <../../lib/domains/std_domains.scad>\` inside \`models/<section>/*.scad\` so opening the file directly in the OpenSCAD Desktop app finds \`lib/\` immediately without showing a blank screen (enforced automatically by \`lint_scad_source\`).
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. What You Can Do Next: Print a Fidget Tonight, Tweak Sliders, or Generate a 10-Line <code>.SCAD</code> File</strong></summary>
+
+Filter the 10 nature fidgets below to inspect or print one tonight, or use the **Interactive 10-Line OpenSCAD Starter Generator** at the bottom of the card to copy or download your own ready-to-run \`.scad\` file:
+
+\`\`\`organic-lab
+lab: nature-fidget-next-actions
+\`\`\`
 
 </details>`,
   },

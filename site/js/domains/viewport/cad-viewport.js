@@ -455,7 +455,7 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     });
 
     const rig =
-      rawScadPositions && scadCode.includes("st_breakaway_sprue")
+      rawScadPositions && canAnimateModelAssembly({ scad_code: scadCode })
         ? splitMeshIntoAssemblyParts(rawScadPositions, scadCode)
         : null;
 
@@ -650,6 +650,13 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     applyGeometryToScene(geometry, file.name);
   }
 
+  function loadStlBuffer(arrayBuffer, labelMeta = "Live WASM Render") {
+    if (!arrayBuffer || !stlLoader) return;
+    const geometry = stlLoader.parse(arrayBuffer);
+    dom.viewerLoading?.classList.add("hidden");
+    applyGeometryToScene(geometry, labelMeta);
+  }
+
   function flyCameraTo(preset, opts = {}) {
     if (!activeCamera || !controls) return;
     const { modelBounds } = store.getState();
@@ -819,6 +826,7 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     getClipPlanesForCurrentSlider,
     loadVariantMesh,
     loadLocalStlFile,
+    loadStlBuffer,
     flyCameraTo,
     updateClippingPlane,
     setActiveMaterial,

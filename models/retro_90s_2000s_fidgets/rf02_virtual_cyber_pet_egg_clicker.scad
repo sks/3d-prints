@@ -29,7 +29,10 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module rf02_virtual_cyber_pet_egg_clicker() {
+
 
 
     base_h = 6.2;

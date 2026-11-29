@@ -31,18 +31,20 @@ sled_w = 210.0;    // [180:2:246]
 sled_d = 145.0;    // [120:2:180]
 // Overall sled height (mm)
 sled_h = 52.0;     // [42:1:68]
-// Floor and wall thickness (mm)
-wall_t = 3.0;      // [2.4:0.2:4.0]
+// Floor and wall thickness (mm; 5 Arachne loops via fdm_shape_wall_t)
+wall_t = 2.0;      // [1.8:0.2:4.0]
 // Outward top mounting flange width (mm)
 flange_w = 20.0;   // [16:1:24]
 // Center divider rib thickness (mm)
-rib_w = 3.0;       // [2.4:0.2:4.5]
+rib_w = 1.9;       // [1.6:0.1:4.5]
 // Screw hole longitudinal pitch (mm)
 screw_pitch = 60.0; // [50:2:80]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -98,14 +100,26 @@ module ecb03_under_desk_orange_pi_sled() {
                     translate([sx * (tray_in_w * 0.5 + wall_t * 0.5), 0, sled_h * 0.5])
                         cube([wall_t, sled_d, sled_h], center = true);
 
-                    // Support-free 45-deg tapered outer gusset wall rising to outward 20.0 mm top flange
-                    hull() {
-                        translate([sx * (tray_in_w * 0.5 + wall_t * 0.5), 0, sled_h - flange_w])
-                            cube([wall_t, sled_d, 0.2], center = true);
-                        translate([sx * (sled_w * 0.5 - flange_w * 0.5), 0, sled_h - wall_t])
-                            cube([flange_w, sled_d, 0.2], center = true);
+                    // Thin 2.2 mm inclined 45-deg self-supporting flange shell + 5 discrete structural gusset ribs
+                    // (Cutouts open cleanly out the exterior +/-X face so shells == 1 & 0.0 mm^2 steep overhang!)
+                    difference() {
+                        hull() {
+                            translate([sx * (tray_in_w * 0.5 + wall_t * 0.5), 0, sled_h - flange_w])
+                                cube([wall_t, sled_d, 0.2], center = true);
+                            translate([sx * (sled_w * 0.5 - flange_w * 0.5), 0, sled_h - wall_t])
+                                cube([flange_w, sled_d, 0.2], center = true);
+                        }
+                        for (bay_y = [-sled_d * 0.34, -sled_d * 0.12, sled_d * 0.12, sled_d * 0.34])
+                            hull() {
+                                translate([sx * (tray_in_w * 0.5 + wall_t + 1.8), bay_y, sled_h - flange_w + 2.4])
+                                    cube([0.4, 24.0, 0.2], center = true);
+                                translate([sx * (sled_w * 0.5 + 1.0), bay_y, sled_h - wall_t - 0.1])
+                                    cube([0.4, 24.0, 0.2], center = true);
+                                translate([sx * (sled_w * 0.5 + 1.0), bay_y, sled_h - flange_w + 2.4])
+                                    cube([0.4, 24.0, 0.2], center = true);
+                            }
                     }
-                    // Top 3.0 mm mounting flange flat deck
+                    // Top mounting flange flat deck
                     translate([sx * (sled_w * 0.5 - flange_w * 0.5), 0, sled_h - wall_t * 0.5])
                         cube([flange_w, sled_d, wall_t], center = true);
                 }
@@ -216,13 +230,13 @@ module ecb03_under_desk_orange_pi_sled() {
         fdm_structural_core_cutter(
             w = 210.0,
             d = 146.0,
-            h = 2.2,
+            h = 1.3,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -60.0, 162.0, 22.0], [0.0, 60.0, 162.0, 22.0], [79.0, 0.0, 14.0, 134.0], [-82.5, 0.0, 7.0, 134.0], [-5.0, 0.0, 6.0, 142.0], [-76.5, 0.0, 19.0, 38.0], [45.0, -51.5, 16.0, 39.0], [45.0, 51.5, 16.0, 39.0], [-75.0, -49.5, 16.0, 39.0], [-75.0, 49.5, 16.0, 39.0], [45.0, 0.0, 16.0, 6.0], [-10.0, -17.0, 26.0, 4.0], [-10.0, 17.0, 26.0, 4.0], [45.0, -56.0, 26.0, 30.0]]
+            zones = [[0.0, -60.0, 160.0, 22.0], [0.0, 60.0, 160.0, 22.0], [78.0, 0.0, 14.0, 132.0], [-81.5, 0.0, 7.0, 132.0], [-5.0, 0.0, 8.0, 142.0], [-75.5, 0.0, 19.0, 40.0], [45.0, -51.5, 18.0, 39.0], [45.0, 51.5, 18.0, 39.0], [-74.5, -48.5, 17.0, 39.0], [-74.5, 48.5, 17.0, 39.0], [-10.0, -17.0, 28.0, 6.0], [-10.0, 17.0, 28.0, 6.0], [45.0, 0.0, 18.0, 6.0], [45.0, -55.5, 28.0, 31.0], [45.0, 55.5, 28.0, 31.0], [-5.0, -35.0, 18.0, 6.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

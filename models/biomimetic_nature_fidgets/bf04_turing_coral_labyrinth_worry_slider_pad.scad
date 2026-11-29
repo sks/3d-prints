@@ -31,6 +31,8 @@ card_bay_w = 94.0; // [92.0:0.5:96.5]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h    = 5.8;
 mx_z_top  = 16.2;
@@ -44,12 +46,13 @@ shutter_y = -console_d * 0.5 - 20.0;
 cap_x     = console_w * 0.5 + 17.5;
 
 module bf04_turing_coral_labyrinth_worry_slider_pad() {
+
     vit_assert_range(key_pitch, "cherry_mx_1u", "key_pitch");
     vit_assert_range(card_bay_w, "business_card", "card_bay_w");
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: Console Deck, Turing Coral Worry Pad, 2x Cherry MX Tower & Rear Card Stand
                 difference() {
                     union() {
@@ -168,21 +171,22 @@ module bf04_turing_coral_labyrinth_worry_slider_pad() {
                     cap_colors   = [CLR_EMERALD, CLR_ACCENT_AMBER],
                     sprue_color  = CLR_OLIVE
                 );
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w            = console_w,
-                d            = console_d,
-                h            = 4.4,
-                mode         = core_pattern,
-                corner_r     = 9.0,
-                keepouts     = [[-34.0, 0.0, 6.8], [34.0, 0.0, 6.8]],
-                target_color = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 140.2,
+            d = 95.2,
+            h = 4.0,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 56.0, 62.0], [0.0, -18.0, 104.0, 24.0], [0.0, 18.0, 104.0, 24.0], [-47.5, 0.0, 15.0, 52.0], [47.5, 0.0, 15.0, 52.0], [0.0, -18.5, 100.0, 25.0], [0.0, 18.5, 100.0, 25.0], [0.0, -17.0, 108.0, 22.0], [0.0, 17.0, 108.0, 22.0], [0.0, -17.5, 60.0, 27.0], [0.0, 17.5, 60.0, 27.0], [-45.5, -16.5, 15.0, 25.0], [45.5, -16.5, 15.0, 25.0], [-45.5, 16.5, 15.0, 25.0], [45.5, 16.5, 15.0, 25.0], [0.0, 0.0, 56.0, 62.0, 4.8], [0.0, -18.0, 104.0, 24.0, 4.8], [0.0, 18.0, 104.0, 24.0, 4.8], [-47.5, 0.0, 15.0, 52.0, 4.8], [47.5, 0.0, 15.0, 52.0, 4.8], [0.0, -18.5, 100.0, 25.0, 4.8], [0.0, 18.5, 100.0, 25.0, 4.8], [0.0, -17.0, 108.0, 22.0, 4.8], [0.0, 17.0, 108.0, 22.0, 4.8], [0.0, -17.0, 58.0, 28.0, 4.8]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf04_turing_coral_labyrinth_worry_slider_pad();

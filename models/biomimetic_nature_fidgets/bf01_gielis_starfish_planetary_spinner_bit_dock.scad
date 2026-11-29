@@ -30,6 +30,8 @@ cable_slot_d = 4.4; // [3.0:0.2:6.5]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 r_base   = star_dock_d * 0.5;
@@ -39,9 +41,9 @@ jaw_x    = r_hub + 3.5;
 rotor_cx = jaw_x + 9.0 + wheel_r + 8.0;
 
 module bf01_gielis_starfish_planetary_spinner_bit_dock() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: 5-Ray Gielis Superformula Starfish Chassis, 5x Hex-Bit Turrets & 2x USB-C Cable Jaws
                 difference() {
                     union() {
@@ -135,22 +137,22 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
                     teeth     = 12,
                     phyl_pips = 10
                 );
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w            = star_dock_d,
-                d            = star_dock_d,
-                h            = 4.4,
-                mode         = core_pattern,
-                shape        = "circle",
-                keepout_r    = 10.5,
-                keepouts     = [[-18.0, 0.0, 6.8], [18.0, 0.0, 6.8]],
-                target_color = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 160.0,
+            d = 80.1,
+            h = 4.0,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -0.5, 24.0, 71.0], [0.0, -17.5, 54.0, 23.0], [0.0, 14.5, 58.0, 17.0], [0.0, 18.0, 42.0, 24.0], [0.0, -20.0, 42.0, 28.0], [57.0, 0.0, 4.0, 16.0], [-26.0, -1.5, 4.0, 51.0], [26.0, -1.5, 4.0, 51.0], [0.0, 1.0, 16.0, 74.0], [0.0, -19.0, 60.0, 8.0], [72.5, -12.5, 5.0, 5.0], [72.5, 12.5, 5.0, 5.0], [0.0, 19.5, 30.0, 29.0], [0.0, 16.5, 50.0, 21.0], [0.0, -19.0, 48.0, 26.0], [76.0, -10.0, 4.0, 4.0], [0.0, 0.0, 24.0, 70.0, 4.8], [0.0, -16.5, 56.0, 21.0, 4.8], [0.0, 14.5, 58.0, 17.0, 4.8], [0.0, -19.5, 46.0, 27.0, 4.8], [0.0, 17.5, 44.0, 23.0, 4.8], [0.0, 1.0, 14.0, 74.0, 4.8], [0.0, 19.0, 36.0, 26.0, 4.8], [0.0, -19.0, 60.0, 8.0, 4.8], [0.0, 16.0, 52.0, 20.0, 4.8], [0.0, -20.5, 34.0, 29.0, 4.8], [-33.5, 0.5, 7.0, 29.0, 1.7], [33.5, 0.5, 7.0, 29.0, 1.7], [-34.0, -5.5, 10.0, 15.0, 1.7], [34.0, -5.5, 10.0, 15.0, 1.7]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf01_gielis_starfish_planetary_spinner_bit_dock();

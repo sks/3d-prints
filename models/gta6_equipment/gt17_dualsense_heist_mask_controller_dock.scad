@@ -31,9 +31,13 @@ cap_well_d = 23.0; // [20.0:0.5:26.0]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt17_dualsense_heist_mask_controller_dock() {
 
-    base_h = 6.2;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
     dial_pos = [0.0, -dock_depth * 0.5 + 20.0];
     rotor_pos = [dock_width * 0.5 + 18.0, -dock_depth * 0.5 + 20.0];
 
@@ -48,26 +52,31 @@ module gt17_dualsense_heist_mask_controller_dock() {
                     linear_extrude(height = base_h, convexity = 8)
                         st_chamfer_rect_2d(dock_width, dock_depth, 12.0);
 
-                    // Twin Contoured PS5 DualSense Grip-Horn Cradle Pillars at x = +-55.0 mm
+                    // Localized 5.8 mm septum bosses strictly over the 2 underside 8x3 mm magnets
+                    for (mx = [-44.0, 44.0])
+                        translate([mx, -6.0, 0])
+                            cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
+
+                    // Twin Contoured PS5 DualSense Grip-Horn Cradle Pillars at x = +-55.0 mm (slimmed 30 x 36 mm)
                     for (sx = [-1, 1])
                         translate([sx * (horn_pitch * 0.5), -6.0, base_h - 0.2])
                             linear_extrude(height = 22.0, convexity = 8)
-                                st_rounded_rect_2d(34.0, 42.0, 8.0);
+                                st_rounded_rect_2d(30.0, 36.0, 8.0);
 
-                    // Central Angled DualSense Touchpad / Chassis Backrest Pylon (with front anti-slip lip)
+                    // Central Angled DualSense Touchpad / Chassis Backrest Pylon (with open 45-deg relief arch below)
                     translate([0, 4.0, base_h - 0.2])
                         hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(62.0, 34.0, 6.0);
+                                st_rounded_rect_2d(54.0, 28.0, 6.0);
                             translate([0, 14.0, 42.0])
                                 linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(54.0, 16.0, 5.0);
+                                    st_rounded_rect_2d(48.0, 14.0, 5.0);
                         }
 
-                    // Rear Spare Thumbstick Cap / KontrolFreek Storage Bosses at y = +24.0
+                    // Rear Spare Thumbstick Cap / KontrolFreek Storage Bosses at y = +24.0 (thin 1.8 mm hoop walls!)
                     for (sx = [-1, 1])
                         translate([sx * 44.0, 24.0, base_h - 0.2])
-                            cylinder(h = 12.0, d = cap_well_d + 5.0, $fn = 44);
+                            cylinder(h = 12.0, d = cap_well_d + 3.6, $fn = 44);
                 }
 
                 // 2. PlayStation / Vice Ocean Cyan Horn Rim Trim & 12-Tooth Internal Ratchet Ring
@@ -98,6 +107,18 @@ module gt17_dualsense_heist_mask_controller_dock() {
                 translate([sx * (horn_pitch * 0.5), -6.0, base_h + 21.0])
                     rotate([78, 0, 0])
                         cylinder(h = 52.0, d = 26.0, center = true, $fn = 44);
+
+            // Self-Supporting 45-Deg Open Relief Arch through Central Backrest Pylon (0.0 mm^2 steep overhang!)
+            translate([0, 8.0, base_h])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 40.0, center = true, convexity = 4)
+                        polygon([
+                            [-14.0,  0.0],
+                            [ 14.0,  0.0],
+                            [ 14.0,  6.0],
+                            [  0.0, 20.0],
+                            [-14.0,  6.0]
+                        ]);
 
             // Central USB-C Charging Cable Routing Trench Through Backrest Crown
             translate([0, 14.0, base_h + 16.0])
@@ -153,13 +174,13 @@ module gt17_dualsense_heist_mask_controller_dock() {
         fdm_structural_core_cutter(
             w = 174.2,
             d = 86.0,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 74.0, 82.0], [0.0, 16.5, 138.0, 31.0], [0.0, -25.5, 126.0, 25.0], [-61.0, 0.0, 20.0, 60.0], [61.0, 0.0, 20.0, 60.0], [0.0, 21.0, 120.0, 40.0], [0.0, -27.0, 120.0, 28.0], [0.0, 19.0, 128.0, 36.0], [0.0, -23.5, 134.0, 21.0], [0.0, 18.0, 132.0, 34.0]]
+            zones = [[0.0, 0.0, 76.0, 82.0], [0.0, 16.0, 140.0, 32.0], [0.0, -25.0, 128.0, 26.0], [0.0, 20.5, 122.0, 41.0], [-60.5, 0.0, 21.0, 62.0], [60.5, 0.0, 21.0, 62.0], [0.0, -26.5, 122.0, 29.0], [0.0, 18.5, 130.0, 37.0], [0.0, -23.5, 134.0, 23.0], [0.0, 17.5, 134.0, 35.0], [0.0, 19.5, 126.0, 39.0], [0.0, 19.5, 80.0, 43.0], [0.0, -22.5, 138.0, 21.0], [0.0, -25.5, 80.0, 31.0], [0.0, 17.0, 136.0, 34.0], [0.0, -26.0, 124.0, 28.0], [-19.0, 11.5, 6.0, 9.0, 32.0], [19.0, 11.5, 6.0, 9.0, 32.0], [-19.5, 11.5, 7.0, 7.0, 32.0], [19.5, 11.5, 7.0, 7.0, 32.0], [-18.5, 11.0, 5.0, 10.0, 32.0], [18.5, 11.0, 5.0, 10.0, 32.0], [-19.0, 2.0, 6.0, 6.0, 18.0], [19.0, 2.0, 6.0, 6.0, 18.0], [-19.5, 2.5, 7.0, 5.0, 18.0], [19.5, 2.5, 7.0, 5.0, 18.0], [-58.0, -14.5, 16.0, 13.0, 10.5], [58.5, -8.0, 17.0, 24.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -29,11 +29,16 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module rf10_duel_deck_card_box_life_counter() {
 
 
-    base_h = 6.4;
-    dock_w = card_bay_w + 18.0;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
+    wall_t = fdm_shape_wall_t("rect", card_bay_w + 8.0, "structural"); // ~1.85 mm Arachne shell
+    dock_w = card_bay_w + 10.0;
     dock_d = 84.0;
     dial_y = -18.0;
     dial_xs = [-22.0, 22.0];
@@ -53,13 +58,18 @@ module rf10_duel_deck_card_box_life_counter() {
                             // Swept Duel-Blade Wing Fins on Left & Right
                             for (sx = [-1, 1])
                                 translate([sx * (dock_w * 0.5 - 2.0), -6.0])
-                                    st_rounded_rect_2d(12.0, 48.0, 4.0);
+                                    st_rounded_rect_2d(10.0, 48.0, 4.0);
                         }
 
-                    // Rear & Side Trading-Card Backstop & 45-Deg Retaining Frame (y = +4..+38, z = 6.2..28.0)
+                    // Localized 5.8 mm septum bosses strictly over the 2 underside 8x3 mm magnets
+                    for (mx = [-28.0, 28.0])
+                        translate([mx, 14.0, 0])
+                            cylinder(h = mag_boss_h, d = 15.6, $fn = 36);
+
+                    // Rear & Side Trading-Card Backstop & 45-Deg Retaining Frame (slimmed 2.2 mm side walls!)
                     translate([0, 15.0, base_h - 0.2])
                         linear_extrude(height = 21.8, convexity = 8)
-                            st_rounded_rect_2d(dock_w - 6.0, 46.0, 8.0);
+                            st_rounded_rect_2d(card_bay_w + 2.0 * wall_t + 0.8, 46.0, 6.0);
                 }
 
                 // 2. Crimson Duelist Trim Crest & Twin 10-Tooth (0-9) Internal Ratchet Counter Rings
@@ -147,15 +157,15 @@ module rf10_duel_deck_card_box_life_counter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 120.0,
+            w = 110.0,
             d = 111.0,
-            h = 4.0,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 6.4,
-            rib_t = 1.35,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -15.0, 104.0, 46.0], [0.0, 30.0, 96.0, 20.0], [0.0, 0.0, 44.0, 80.0], [0.0, -9.5, 116.0, 35.0], [-44.0, 0.0, 20.0, 68.0], [44.0, 0.0, 20.0, 68.0], [0.0, -16.0, 96.0, 48.0], [0.0, 29.0, 104.0, 18.0], [-46.0, -6.0, 24.0, 42.0], [46.0, -6.0, 24.0, 42.0], [0.0, -15.0, 48.0, 50.0], [0.0, 29.0, 48.0, 22.0], [0.0, -15.5, 100.0, 47.0], [0.0, -14.0, 106.0, 44.0], [-42.5, 27.0, 21.0, 18.0], [42.5, 27.0, 21.0, 18.0], [-31.5, 1.0, 31.0, 14.0, 8.0], [31.5, 1.0, 31.0, 14.0, 8.0], [-42.5, 6.5, 17.0, 17.0, 8.0], [42.5, 6.5, 17.0, 17.0, 8.0], [-16.5, 12.5, 11.0, 7.0, 8.0], [16.5, 12.5, 11.0, 7.0, 8.0], [-40.0, 5.0, 12.0, 22.0, 8.0], [40.0, 5.0, 12.0, 22.0, 8.0], [-15.5, 13.5, 13.0, 5.0, 8.0], [15.5, 13.5, 13.0, 5.0, 8.0], [0.0, 24.5, 102.0, 9.0, 6.0], [0.0, -23.0, 100.0, 32.0, 4.8]]
+            zones = [[0.0, -15.0, 96.0, 46.0], [0.0, 30.0, 90.0, 20.0], [0.0, 0.0, 44.0, 80.0], [0.0, -9.5, 106.0, 35.0], [-42.0, 0.0, 16.0, 70.0], [42.0, 0.0, 16.0, 70.0], [0.0, -16.0, 90.0, 48.0], [-43.5, -6.0, 19.0, 42.0], [43.5, -6.0, 19.0, 42.0], [0.0, 29.0, 96.0, 18.0], [0.0, -15.0, 48.0, 50.0], [0.0, 29.0, 48.0, 22.0], [-40.5, -13.0, 17.0, 46.0], [40.5, -13.0, 17.0, 46.0], [-40.5, 27.0, 17.0, 18.0], [40.5, 27.0, 17.0, 18.0], [-30.0, 1.0, 28.0, 14.0, 6.0], [30.0, 1.0, 28.0, 14.0, 6.0], [-39.5, 3.0, 13.0, 16.0, 6.0], [39.5, 3.0, 13.0, 16.0, 6.0], [-18.5, 8.0, 9.0, 6.0, 6.0], [18.5, 8.0, 9.0, 6.0, 6.0], [-39.0, 2.5, 16.0, 13.0, 6.0], [39.0, 2.5, 16.0, 13.0, 6.0], [-20.0, 6.0, 10.0, 6.0, 6.0], [20.0, 6.0, 10.0, 6.0, 6.0], [0.0, 17.0, 44.0, 6.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -19,9 +19,9 @@ include <../../lib/engineering_decor_lib.scad>
 // Overall amplifier dock width in mm
 amp_width = 116.0; // [96:2:152]
 // Overall amplifier dock depth in mm
-amp_depth = 74.0; // [58:2:102]
+amp_depth = 66.0; // [54:2:102]
 // Amplifier body height in mm
-amp_h = 36.0; // [28:2:52]
+amp_h = 30.0; // [26:2:52]
 // Smartphone cradle slot width in mm (>= 84.0 mm fits phones with cases)
 phone_slot_w = 85.0; // [84.0:0.5:94.0]
 // Smartphone cradle slot thickness in mm
@@ -32,7 +32,10 @@ phone_slot_t = 13.5; // [12.5:0.5:15.5]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt15_waink_horn_phone_scanner_amp() {
+
 
     base_h = 6.2;
     dial_pos = [0.0, 2.0];
@@ -49,10 +52,10 @@ module gt15_waink_horn_phone_scanner_amp() {
                     linear_extrude(height = amp_h, convexity = 8)
                         st_rounded_rect_2d(amp_width, amp_depth, 12.0);
 
-                    // Elevated Rear Phone Backrest Wall at +Y
+                    // Slim Elevated Rear Phone Backrest Wall at +Y (5.5 mm instead of 12 mm solid slab!)
                     translate([0, 20.0, amp_h - 0.2])
-                        linear_extrude(height = 18.0, convexity = 6)
-                            st_rounded_rect_2d(phone_slot_w + 10.0, 12.0, 4.0);
+                        linear_extrude(height = 16.0, convexity = 6)
+                            st_rounded_rect_2d(phone_slot_w + 8.0, 5.5, 2.5);
                 }
 
                 // 2. Ocean Beach Cyan Twin Exponential Horn Mouth Bezels & 12-Tooth Scanner Ratchet
@@ -152,14 +155,14 @@ module gt15_waink_horn_phone_scanner_amp() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 143.8,
-            d = 74.0,
-            h = 3.4,
+            d = 66.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -14.5, 102.0, 37.0], [0.0, 0.0, 50.0, 70.0], [0.0, 25.5, 102.0, 15.0], [-47.5, 0.0, 17.0, 48.0], [47.5, 0.0, 17.0, 48.0], [0.0, -15.5, 90.0, 39.0], [0.0, 26.5, 90.0, 17.0], [0.0, -13.0, 108.0, 34.0], [0.0, 24.0, 108.0, 12.0], [0.0, -14.5, 56.0, 41.0]]
+            zones = [[0.0, -12.5, 102.0, 35.0], [0.0, 24.0, 98.0, 14.0], [0.0, 0.0, 52.0, 62.0], [-47.0, 0.0, 18.0, 48.0], [47.0, 0.0, 18.0, 48.0], [0.0, -13.0, 98.0, 36.0], [0.0, 22.5, 106.0, 11.0], [0.0, -11.0, 108.0, 32.0], [0.0, -12.0, 56.0, 38.0], [0.0, 23.5, 102.0, 13.0], [0.0, 21.5, 110.0, 9.0], [0.0, 23.0, 56.0, 16.0], [0.0, -12.0, 104.0, 34.0], [0.0, -10.5, 110.0, 31.0], [-44.5, -10.5, 17.0, 35.0], [44.5, -10.5, 17.0, 35.0], [0.0, 25.5, 96.0, 11.0, 24.0], [0.0, -14.5, 22.0, 33.0, 24.0], [-50.5, 0.0, 11.0, 46.0, 24.0], [50.5, 0.0, 11.0, 46.0, 24.0], [-48.0, -5.5, 16.0, 15.0, 24.0], [48.0, -5.5, 16.0, 15.0, 24.0], [0.0, -22.5, 26.0, 17.0, 24.0], [-50.0, 0.0, 6.0, 56.0, 24.0], [50.0, 0.0, 6.0, 56.0, 24.0], [-46.0, -1.0, 20.0, 6.0, 24.0], [-41.0, 11.0, 6.0, 16.0, 10.5], [41.0, 11.0, 6.0, 16.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

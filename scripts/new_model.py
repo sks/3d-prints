@@ -24,12 +24,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 THEMES: dict[str, tuple[str, str, str]] = {
-    "neutral": ("include <domains/std_domains.scad>", "CLR_HULL_DARK", "CLR_ACCENT_GOLD"),
-    "startrek": ("include <themes/startrek_motifs.scad>", "ST_HULL_DARK", "ST_LCARS_GOLD"),
-    "scifi": ("include <themes/scifi_bulkhead_motifs.scad>", "ER_EXPANSE_SLATE", "ER_TRON_CYAN"),
-    "vice": ("include <themes/vice_and_retro_palettes.scad>", "VICE_ARMOR_DARK", "VICE_OCEAN_CYAN"),
-    "retro": ("include <themes/vice_and_retro_palettes.scad>", "RETRO_SHELL_DARK", "RETRO_LCD_GREEN"),
-    "biophilic": ("include <domains/std_domains.scad>", "CLR_HULL_DARK", "CLR_EMERALD"),
+    "neutral": ("include <../../lib/domains/std_domains.scad>", "CLR_HULL_DARK", "CLR_ACCENT_GOLD"),
+    "startrek": ("include <../../lib/themes/startrek_motifs.scad>", "ST_HULL_DARK", "ST_LCARS_GOLD"),
+    "scifi": ("include <../../lib/themes/scifi_bulkhead_motifs.scad>", "ER_EXPANSE_SLATE", "ER_TRON_CYAN"),
+    "vice": ("include <../../lib/themes/vice_and_retro_palettes.scad>", "VICE_ARMOR_DARK", "VICE_OCEAN_CYAN"),
+    "retro": ("include <../../lib/themes/vice_and_retro_palettes.scad>", "RETRO_SHELL_DARK", "RETRO_LCD_GREEN"),
+    "biophilic": ("include <../../lib/domains/std_domains.scad>", "CLR_HULL_DARK", "CLR_EMERALD"),
 }
 
 ARCHETYPE_CORE_MODES: dict[str, str] = {
@@ -88,7 +88,7 @@ def render_model_scad(
 // {summary}
 // ============================================================================
 
-include <domains/std_domains.scad>
+include <../../lib/domains/std_domains.scad>
 
 /* [App-Shell Dimensions] */
 // Enclosure width in mm

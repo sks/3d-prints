@@ -767,6 +767,7 @@ def _has_breakaway_sprue_call(text: str) -> bool:
             "st_breakaway_sprue(",
             "mech_breakaway_sprue(",
             "mech_rotary_click_dial_pair(",
+            "mech_superformula_dial_pair(",
             "mech_captive_slider_pair(",
             "dom_print_plate_sprue_row(",
             "sprue_from_x",

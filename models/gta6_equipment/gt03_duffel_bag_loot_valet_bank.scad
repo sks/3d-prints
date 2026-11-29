@@ -32,9 +32,14 @@ card_inner_l = 86.8; // [86.0:0.2:88.5]
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt03_duffel_bag_loot_valet_bank() {
 
-    base_h = 6.2;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
+    wall_t = fdm_shape_wall_t("rect", bag_length, "structural"); // ~1.85 mm Arachne shell
     rail_y = bag_depth * 0.5 - 9.0;
     rail_h = 3.0;
     shutter_y = bag_depth * 0.5 + 22.0;
@@ -70,17 +75,17 @@ module gt03_duffel_bag_loot_valet_bank() {
                                 st_rounded_rect_2d(9.0, 24.0, 3.5);
                 }
 
-                // 2. Fleeca Emerald "Marked Cash Bricks" Relief Stack on Tray Floor (z = base_h..base_h+1.6)
+                // 2. Fleeca Emerald "Marked Cash Bricks" Relief Stack on Tray Floor (z = base_h..base_h+2.4, also doubles as localized magnet septum!)
                 st_color(ST_BORG_GREEN)
                     for (bx = [-26.0, 0.0, 26.0])
                         translate([bx, -8.0, base_h - 0.2])
-                            linear_extrude(height = 1.6, convexity = 6)
+                            linear_extrude(height = 2.4, convexity = 6)
                                 st_rounded_rect_2d(22.0, 32.0, 2.5);
 
                 // 3. Leonida Gold Currency Wrapper Bands & Captive 45-Deg Dovetail Zipper Track Rails
                 st_color(ST_LCARS_GOLD) {
                     for (bx = [-26.0, 0.0, 26.0])
-                        translate([bx, -8.0, base_h + 1.2])
+                        translate([bx, -8.0, base_h + 2.0])
                             linear_extrude(height = 0.8)
                                 st_rounded_rect_2d(22.4, 7.0, 1.2);
 
@@ -97,15 +102,21 @@ module gt03_duffel_bag_loot_valet_bank() {
                 }
             }
 
-            // Main EDC Valet Basin & ISO Credit/Keycard Well (floor at z = base_h = 6.2 mm -> >= 1.1 mm magnet septum!)
-            translate([0, -9.0, base_h])
-                hull() {
-                    linear_extrude(height = 0.5)
-                        st_rounded_rect_2d(max(card_inner_l, bag_length - 26.0), max(card_inner_w - 14.0, 38.0), 8.0);
-                    up(bag_h - base_h + 1.0)
+            // Main EDC Valet Basin & ISO Credit/Keycard Well (thin 2.0 mm Arachne walls instead of 13 mm solid borders!)
+            difference() {
+                translate([0, -9.0, base_h])
+                    hull() {
                         linear_extrude(height = 0.5)
-                            st_rounded_rect_2d(max(card_inner_l + 6.0, bag_length - 18.0), 44.0, 10.0);
-                }
+                            st_rounded_rect_2d(max(card_inner_l, bag_length - 6.0 - 2.0 * wall_t), max(card_inner_w - 10.0, 44.0), 10.0);
+                        up(bag_h - base_h + 1.0)
+                            linear_extrude(height = 0.5)
+                                st_rounded_rect_2d(max(card_inner_l + 6.0, bag_length - 2.0 * wall_t - 0.8), 49.0, 12.0);
+                    }
+                // Preserve localized 5.8 mm septum pads strictly over the 2 underside 8x3 mm magnets (x = +-34, y = -8)
+                for (mx = [-34.0, 34.0])
+                    translate([mx, -8.0, -eps])
+                        cylinder(h = mag_boss_h + eps, d = 16.0, $fn = 36);
+            }
 
             // Upright Rear ISO Credit Card / Hotel Keycard Stand Slot (86.8 x 4.5 mm at y = +15.5, z >= base_h)
             translate([0, 15.5, base_h])
@@ -169,13 +180,13 @@ module gt03_duffel_bag_loot_valet_bank() {
         fdm_structural_core_cutter(
             w = 142.0,
             d = 112.2,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 54.0, 68.0], [0.0, 13.5, 114.0, 29.0], [0.0, -23.5, 106.0, 17.0], [-50.0, 0.0, 18.0, 42.0], [50.0, 0.0, 18.0, 42.0], [0.0, 16.0, 100.0, 34.0], [-66.5, 0.0, 5.0, 14.0], [66.5, 0.0, 5.0, 14.0], [0.0, -24.5, 92.0, 19.0], [0.0, -21.5, 114.0, 13.0]]
+            zones = [[0.0, 0.0, 56.0, 68.0], [0.0, 13.0, 116.0, 30.0], [0.0, -23.5, 106.0, 19.0], [-49.5, 0.0, 19.0, 50.0], [49.5, 0.0, 19.0, 50.0], [0.0, 16.0, 100.0, 36.0], [-66.5, 0.0, 5.0, 18.0], [66.5, 0.0, 5.0, 18.0], [0.0, -24.0, 100.0, 20.0], [0.0, 15.0, 108.0, 34.0], [0.0, -21.5, 114.0, 15.0], [0.0, 14.0, 112.0, 32.0], [0.0, 15.0, 60.0, 38.0], [0.0, -22.5, 110.0, 17.0], [0.0, 15.5, 106.0, 35.0], [0.0, -23.0, 60.0, 22.0], [0.0, 27.0, 100.0, 14.0, 18.0], [0.0, 24.5, 114.0, 9.0, 18.0], [-52.0, 21.0, 14.0, 8.0, 18.0], [52.0, 21.0, 14.0, 8.0, 18.0], [0.0, 26.0, 108.0, 12.0, 18.0], [-56.5, 20.5, 5.0, 9.0, 18.0], [56.5, 20.5, 5.0, 9.0, 18.0], [0.0, 26.5, 104.0, 13.0, 18.0], [0.0, 25.5, 110.0, 11.0, 18.0], [0.0, 23.5, 116.0, 7.0, 18.0], [-66.5, 0.0, 5.0, 18.0, 6.0], [66.5, 0.0, 5.0, 18.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

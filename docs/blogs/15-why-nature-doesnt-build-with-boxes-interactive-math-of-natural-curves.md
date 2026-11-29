@@ -15,20 +15,23 @@ keywords:
 canonical_path: "/guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.html"
 raw_markdown_path: "/guides/15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves.md"
 example_models:
+  - "bf01_gielis_starfish_planetary_spinner_bit_dock"
+  - "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy"
+  - "bf03_nautilus_golden_spiral_torsion_vault"
   - "ce01_diwali_lotus_diya_rangoli_wled_turret"
   - "sp03_fibonacci_seed_propagation_station"
 related_skills:
   - "domain-driven-openscad-design"
   - "material-strength-and-lightweighting"
-agent_summary: "Use lib/domains/organic_curves.scad (dom_superformula_2d, dom_bezier_petal_2d, dom_logarithmic_spiral_2d, dom_catenary_arch_window_3d, dom_organic_ribbed_vessel_3d) for doubly-curved hoop-stiffened shells and <=44-deg support-free cutaway windows."
+agent_summary: "Use lib/domains/organic_curves.scad (dom_superformula_2d, mech_superformula_dial_pair, dom_phyllotaxis_acupressure_pad_3d, dom_bezier_petal_2d, dom_logarithmic_spiral_2d, dom_catenary_arch_window_3d, dom_organic_ribbed_vessel_3d) for nature-inspired fidgets, doubly-curved hoop-stiffened shells, and <=44-deg support-free cutaway windows."
 ---
 
 # Why Nature Doesn't Build with Boxes: The What, Why, How & Simple Math of Natural 3D Prints
 
 - **Track**: Track 1 — Starter Essentials & Hands-On Interactive Math
-- **Difficulty**: Starter-Friendly (Plain English + 5 Live Interactive JavaScript & 3D Playgrounds)
+- **Difficulty**: Starter-Friendly (Plain English + 7 Live Interactive JavaScript & 3D Playgrounds)
 - **Reading Pace**: ~9 minutes
-- **Real-World Catalog Examples**: `ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy`, `ce01_diwali_rangoli_floating_lotus_diya_coaster`, `ce02_halloween_jack_o_lantern_planetary_treat_vault`, `ce06_eid_crescent_fanous_charity_coin_lantern`, `ce08_easter_blooming_egg_petal_planter_vault`, `sp01_vernal_bloom_seed_starter`
+- **Real-World Catalog Examples**: `bf01_gielis_starfish_planetary_spinner_bit_dock`, `bf02_phyllotaxis_sunflower_acupressure_gyro_caddy`, `bf03_nautilus_golden_spiral_torsion_vault`, `ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy`, `ce01_diwali_lotus_diya_rangoli_wled_turret`, `sp03_fibonacci_seed_propagation_station`
 
 > **Hands-On Interactive Guide**: Every section below has a **live interactive playground** where you can drag sliders, bend petals, coil spirals, and rotate a live **Three.js 3D mesh** right in your browser. Section 1 starts open below—expand each next section (or math recipe) whenever you are ready so you can explore at your own pace. Every OpenSCAD function name (like `dom_superformula_2d` or `dom_bezier_petal_2d`) is also clickable if you want to see its exact parameters.
 
@@ -214,17 +217,51 @@ lab: catenary-3d-vessel
 
 </details>
 
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>Recipe #5: Why Sunflowers Turn by Exactly <code>137.5°</code> — Packing Thumb Bumps &amp; Seeds Without Empty Spokes (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</strong></summary>
+
+Look at the center of a sunflower or a pinecone. How does a plant pack hundreds of seeds into a round disc so tightly that there are **zero empty pie slices** and **zero crowded spokes**?
+
+If a plant placed each new seed **$90^\circ$** (a quarter turn) after the last one, every 4th seed would land on the exact same line—leaving 4 crowded lines and 4 huge empty gaps.
+
+Instead, nature turns each new seed by the **Golden Angle**:
+
+$$\theta = \frac{360^\circ}{\varphi^2} \approx 137.508^\circ$$
+
+Because $\varphi = \frac{1+\sqrt{5}}{2}$ is the most irrational number in mathematics, a turn of $137.508^\circ$ **never repeats a spoke**! Every new seed (or acupressure massage dome on our `bf02_phyllotaxis_sunflower_acupressure_gyro_caddy` and `sp03_fibonacci_seed_propagation_station`) drops cleanly into the widest open gap, automatically weaving **8, 13, and 21 intersecting Fibonacci spirals**.
+
+**Try it below**—nudge the turn angle by just half a degree from `137.51°` to `137.00°` or `138.00°` and watch the sunflower pattern suddenly collapse into pinwheel spokes:
+
+```organic-lab
+lab: phyllotaxis-fidget
+```
+
+</details>
+
 </details>
 
 <details class="guide-section-details">
-<summary class="guide-section-summary"><strong>5. Quick Reference: Where Each Natural Curve Lives in Our Seasonal Collection</strong></summary>
+<summary class="guide-section-summary"><strong>5. Quick Reference: Where Each Natural Curve Lives in Our Fidgets &amp; Seasonal Collection</strong></summary>
 
 | OpenSCAD Module (`lib/domains/organic_curves.scad`) | Simple Math Recipe Inside | Where You Can See & Print It in the Catalog |
 | :--- | :--- | :--- |
-| `dom_superformula_2d` | Johan Gielis's Botanical Superformula $\rho(\theta)$ with `m` lobes and `n1, n2, n3` pinch/puff dials | Scalloped grotto stage floor & hood across all 20 seasonal dioramas (`se_cutaway_stage_hood_3d`), 12-leaf harvest wreath knob (`ce03`), snowflake & Menorah star medallions (`wi01`, `ce04`) |
-| `dom_bezier_petal_2d` & `dom_bezier_wave_ribbon_2d` | 4-Point Cubic Bézier ogee curves & sinusoidal wave ribbons | Diwali floating lotus petals (`ce01`), Spring iris petals (`sp01`), Autumn maple samara wings (`au03`), swaying Thanksgiving wheat sheaves & woven rim ribbon (`ce03`) |
-| `dom_logarithmic_spiral_2d` | Nature's exponential growth spiral $r(\theta) = r_0 e^{b\theta}$ | Spring unfurling fern fiddlehead (`sp01`), curled autumn squirrel tail (`au02`), ocean tide wave scroll (`su03`) |
+| `dom_superformula_2d` & `mech_superformula_dial_pair` | Johan Gielis's Botanical Superformula $\rho(\theta)$ with `m` lobes and `n1, n2, n3` pinch/puff dials + snap-fit click wheel | 5-arm starfish spinner (`bf01_gielis_starfish_planetary_spinner_bit_dock`), 12-spoke sea-diatom macro dial (`bf05_radiolarian_diatom_superformula_macro_dial`), 5-petal orchid slider (`bf04_turing_coral_labyrinth_worry_slider_pad`), Hero morph dial (`rf05_hero_morph_dial_desk_spinner`), scalloped grotto floor across all 20 seasonal dioramas |
+| `dom_phyllotaxis_layout` & `dom_phyllotaxis_acupressure_pad_3d` | Helmut Vogel's $137.508^\circ$ Golden-Angle sunflower spiral $r_n = c\sqrt{n}$ | Sunflower acupressure thumb gyro (`bf02_phyllotaxis_sunflower_acupressure_gyro_caddy`) and Fibonacci seed propagation station (`sp03_fibonacci_seed_propagation_station`) |
+| `dom_bezier_petal_2d` & `dom_bezier_wave_ribbon_2d` | 4-Point Cubic Bézier ogee curves & sinusoidal wave ribbons | Diwali floating lotus petals (`ce01_diwali_lotus_diya_rangoli_wled_turret`), Spring iris petals (`sp01`), Autumn maple samara wings (`au03`), swaying Thanksgiving wheat (`ce03`) |
+| `dom_logarithmic_spiral_2d`, `dom_nautilus_chamber_tray_2d` & `mech_spiral_torsion_spring_2d` | Nature's exponential growth spiral $r(\theta) = r_0 e^{b\theta}$ & 3-arm spiral return spring | Nautilus golden-spiral torsion spring vault (`bf03_nautilus_golden_spiral_torsion_vault`), Spring unfurling fern fiddlehead (`sp01`), curled autumn squirrel tail (`au02`) |
+| `dom_turing_coral_labyrinth_2d` & `dom_cymatic_wave_pad_3d` | Turing reaction-diffusion brain-coral ridges & Chladni standing sound-wave surfaces | Brain-coral finger maze & worry slider (`bf04_turing_coral_labyrinth_worry_slider_pad`), Cymatic lotus harmonic coaster (`bf06_cymatic_lotus_harmonic_throttle_coaster`), Battle-spin epicycloid gyro top (`rf03_battle_spin_launcher_gyro_top`) |
 | `dom_catenary_arch_2d` & `dom_catenary_arch_window_3d` | Upside-down hanging-chain / cosine-ogee arch ($\le 44^\circ$ slope, `0.0 mm²` overhang) | Front cut-open diorama viewing windows on all 20 models in `models/seasonal_collection/` |
-| `dom_organic_ribbed_vessel_3d`, `dom_organic_cornucopia_wall_3d` & `dom_organic_flame_spire_3d` | Stacked Gielis superformula slices with vertical sine belly swell and helical twist | Halloween Jack-O'-Lantern pumpkin gourd (`ce02`), Thanksgiving Horn-of-Plenty walls & mini pumpkin (`ce03`), Eid Moorish Fanous dome (`ce06`), Easter guilloché egg chalice (`ce08`), Autumn acorn nut (`au02`), twisted Diwali/Hanukkah flame spires (`ce01`, `ce04`) |
+| `dom_organic_ribbed_vessel_3d`, `dom_organic_cornucopia_wall_3d` & `dom_organic_flame_spire_3d` | Stacked Gielis superformula slices with vertical sine belly swell and helical twist | Halloween Jack-O'-Lantern pumpkin gourd (`ce02`), Thanksgiving Horn-of-Plenty walls (`ce03`), Eid Moorish Fanous dome (`ce06`), Easter guilloché egg chalice (`ce08`), Autumn acorn nut (`au02`) |
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. What You Can Do Next: Print a Nature Fidget Tonight or Generate Your Own 10-Line <code>.SCAD</code> Recipe</strong></summary>
+
+Ready to turn these natural curves into something you can hold on your desk? Pick a ready-to-print model below to inspect it in 3D, or use the **10-Line OpenSCAD Starter Generator** at the bottom of the card to copy or download your own custom `.scad` file (and check out **Guide #17** next for our full hands-on Nature Fidget Mechanism Sandbox!):
+
+```organic-lab
+lab: nature-fidget-next-actions
+```
 
 </details>

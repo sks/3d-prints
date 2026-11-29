@@ -30,7 +30,10 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module rf15_zerokage_vs_tobikage_prophecy_duel_gyro() {
+
 
 
     base_h = 6.2;

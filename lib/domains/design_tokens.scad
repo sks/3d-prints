@@ -21,7 +21,7 @@ include <vitamins_specs.scad>
 // Default dynamic theme context variable (overridden down the call tree by with_theme())
 $dom_theme = is_undef($dom_theme) ? undef : $dom_theme;
 
-function dom_theme_ids() = ["neutral", "startrek", "scifi", "vice", "retro"];
+function dom_theme_ids() = ["neutral", "startrek", "scifi", "vice", "retro", "biophilic"];
 
 function dom_semantic_color_roles() = [
     "surface",
@@ -102,6 +102,19 @@ function dom_theme(id = "neutral") =
         "diffuser", CLR_DIFFUSER_WHITE,
         "corner_r", 8.0,
         "chamfer", 4.0,
+        "inlay_h", 1.0
+    ]) :
+    (id == "biophilic") ? struct_set([], [
+        "id", "biophilic",
+        "surface", CLR_HULL_DARK,
+        "surface_alt", CLR_OLIVE,
+        "accent_primary", CLR_EMERALD,
+        "accent_secondary", CLR_ACCENT_CYAN,
+        "highlight", CLR_ACCENT_GOLD,
+        "danger", CLR_ACCENT_AMBER,
+        "diffuser", CLR_DIFFUSER_WHITE,
+        "corner_r", 8.0,
+        "chamfer", 3.5,
         "inlay_h", 1.0
     ]) :
     assert(false, str("Unknown dom_theme id '", id, "'. Valid themes: ", dom_theme_ids()));

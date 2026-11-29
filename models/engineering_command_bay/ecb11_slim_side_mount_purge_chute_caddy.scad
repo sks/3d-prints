@@ -32,14 +32,14 @@ chute_w = 68.0;     // [58:2:84]
 chute_d = 165.0;    // [140:5:195]
 // Purge chute overall height (mm)
 chute_h = 195.0;    // [165:5:230]
-// Hopper perimeter wall thickness (mm)
-chute_wall = 2.4;   // [2.0:0.2:3.2]
+// Hopper perimeter wall thickness (mm; 4.6 Arachne loops via fdm_shape_wall_t)
+chute_wall = 1.85;  // [1.60:0.05:3.20]
 // Magnetic tool holster width (mm)
-holster_w = 110.0;  // [95:2:135]
+holster_w = 104.0;  // [90:2:135]
 // Magnetic tool holster depth (mm)
-holster_d = 28.0;   // [24:1:36]
+holster_d = 21.0;   // [18:1:36]
 // Magnetic tool holster height (mm)
-holster_h = 65.0;   // [55:2:85]
+holster_h = 56.0;   // [48:2:85]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -51,8 +51,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
-base_floor_h = 4.6;
+base_floor_h = 3.6;
 
 // Slim Side-Mount Filament Purge Chute (68.0 x 165.0 x 195.0 mm)
 module ecb11_purge_chute() {
@@ -148,18 +150,30 @@ module ecb11_purge_chute() {
                         ]);
         }
 
-        // 2. 45-Deg Self-Supporting Vaulted Rear Weight-Reduction Chamber under the 40-Deg Slide Ramp
-        //    (Opens out the rear +Y wall below the intake collar so zero filament is wasted in the ramp wedge!)
-        translate([0, chute_d * 0.28, base_floor_h])
-            rotate([90, 0, 0])
-                linear_extrude(height = chute_d * 0.52, center = true, convexity = 4)
-                    polygon([
-                        [-(chute_w * 0.5 - 8.0), 0.0],
-                        [-(chute_w * 0.5 - 8.0), 55.0],
-                        [  0.0,                  55.0 + (chute_w * 0.5 - 8.0)],
-                        [ (chute_w * 0.5 - 8.0), 55.0],
-                        [ (chute_w * 0.5 - 8.0), 0.0]
-                    ]);
+        // 2. Full-Height Self-Supporting Rear Weight-Reduction Chamber hugging 2.6 mm under the 40-Deg Slide Ramp
+        //    (Leaves slim 2.4 mm side walls instead of 8 mm bricks & eliminates the solid upper ramp triangle!)
+        intersection() {
+            translate([0, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = chute_w - 4.8, center = true, convexity = 4)
+                        polygon([
+                            [ 1.5,              base_floor_h - eps],
+                            [ chute_d * 0.5 + 2.0, base_floor_h - eps],
+                            [ chute_d * 0.5 + 2.0, 108.0],
+                            [ chute_d * 0.5 - 6.0, 132.0]
+                        ]);
+            // Self-supporting 45-deg vaulted ceiling roof across X so zero overhang occurs
+            translate([0, chute_d * 0.25, base_floor_h - eps])
+                rotate([90, 0, 0])
+                    linear_extrude(height = chute_d * 0.60, center = true, convexity = 4)
+                        polygon([
+                            [-(chute_w * 0.5 - 2.4), 0.0],
+                            [-(chute_w * 0.5 - 2.4), 104.0],
+                            [  0.0,                  104.0 + (chute_w * 0.5 - 2.4)],
+                            [ (chute_w * 0.5 - 2.4), 104.0],
+                            [ (chute_w * 0.5 - 2.4), 0.0]
+                        ]);
+        }
 
         // 3. Rear Intake Collar Opening (52.0 mm W x 58.0 mm H from Z = 137.0 to open top at Z = 195.0 mm)
         translate([0, chute_d * 0.5 - chute_wall * 0.5, chute_h - 29.0 + eps])
@@ -245,6 +259,7 @@ module ecb11_slim_side_mount_purge_chute_caddy() {
 
 
 
+
     chute_x = -24.0;
     holster_x = 34.0;
 
@@ -273,14 +288,14 @@ module ecb11_slim_side_mount_purge_chute_caddy() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 116.0,
-            d = 165.8,
-            h = 3.4,
+            d = 166.0,
+            h = 2.2,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-24.0, 0.0, 64.0, 156.0], [34.0, 0.0, 24.0, 100.0], [-24.0, 0.0, 60.0, 160.0], [34.0, 0.0, 18.0, 106.0], [-24.0, 0.0, 62.0, 158.0], [34.0, 0.0, 22.0, 102.0], [34.0, 0.0, 20.0, 104.0], [34.0, 0.0, 24.0, 100.0, 10.5], [34.0, 0.0, 18.0, 106.0, 10.5], [34.0, 0.0, 22.0, 102.0, 10.5], [34.0, 0.0, 20.0, 104.0, 10.5]]
+            zones = [[-24.0, 0.0, 64.0, 156.0], [34.0, 0.0, 18.0, 94.0], [-24.0, 0.0, 58.0, 162.0], [34.0, 0.0, 12.0, 100.0], [-24.0, 0.0, 62.0, 158.0], [-24.0, 0.0, 60.0, 160.0], [34.0, 0.0, 16.0, 96.0], [34.0, 0.0, 14.0, 98.0], [33.5, -20.5, 15.0, 11.0, 32.0], [34.5, -46.0, 11.0, 8.0, 32.0], [39.5, 4.5, 5.0, 5.0, 32.0], [28.5, 15.5, 5.0, 5.0, 32.0], [39.5, 15.5, 5.0, 5.0, 32.0], [33.5, -45.5, 15.0, 5.0, 32.0], [39.5, -16.5, 5.0, 5.0, 32.0], [34.0, -23.5, 16.0, 5.0, 32.0], [28.5, -20.0, 5.0, 12.0, 32.0], [28.5, -5.5, 5.0, 5.0, 18.0], [34.0, 36.5, 16.0, 23.0, 14.0], [39.5, -5.5, 5.0, 5.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

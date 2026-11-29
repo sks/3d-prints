@@ -23,7 +23,7 @@
 // Best Spot at Home: Standing Desk Battlestation & Homelab Command Console
 // ============================================================================
 
-include <themes/startrek_motifs.scad>
+include <../../lib/themes/startrek_motifs.scad>
 
 /* [Control Deck Dimensions] */
 // Overall console width (mm)
@@ -34,8 +34,8 @@ deck_d = 110.0;      // [90:2:140]
 front_h = 15.0;      // [12:0.5:22]
 // Top control plane slope angle (deg)
 slope_deg = 30.0;    // [20:1:35]
-// Perimeter wall thickness (mm)
-wall_t = 2.4;        // [2.0:0.2:3.6]
+// Perimeter wall thickness (mm; 4-5 Arachne perimeter loops via fdm_shape_wall_t)
+wall_t = 1.85;       // [1.60:0.05:3.20]
 // Vertical corner fillet radius (mm)
 corner_r = 6.0;      // [4.0:0.5:10.0]
 // Switch center-to-center pitch (mm)
@@ -53,10 +53,14 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 /* [Hidden] */
 rear_h = front_h + deck_d * tan(slope_deg); // 78.51 mm
 slant_len = deck_d / cos(slope_deg);        // 127.02 mm
-base_floor_h = max(6.2, vit_min_septum_z("mag_8x3")); // >= 5.8 mm above 8x3 mm underside magnet pockets
+deck_floor_h = 3.8;                         // Slim global floor above vaulted core
+mag_boss_h = max(5.8, vit_min_septum_z("mag_8x3")); // Localized 5.8 mm septum strictly over 8x3 mm magnets
+base_floor_h = deck_floor_h;
 
 // Exact right-trapezoidal wedge with planar 30-deg top control surface
 module ecb01_wedge_hull(w, d, hf, hr, r) {
@@ -71,7 +75,9 @@ module ecb01_wedge_hull(w, d, hf, hr, r) {
 }
 
 module ecb01_lcars_desktop_control_deck() {
+
     fdm_assert_wall(wall_t, name = "wall_t");
+
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
@@ -248,12 +254,12 @@ module ecb01_lcars_desktop_control_deck() {
                             cylinder(h = 2.9, d1 = 0.4, d2 = 5.3, $fn = 20);
                     }
 
-        // 3. Rear 45-Deg Self-Supporting Vaulted Electronics Bay & Wire-Routing Tunnels
-        //    (Uses domain `io_vaulted_wire_tunnel` while preserving 360-deg switch posts!)
+        // 3. Full-Span 45-Deg Self-Supporting Vaulted Electronics Bay & Wire-Routing Tunnels
+        //    (Hollows the thick rear trapezoidal wedge while preserving 360-deg switch posts & 5.8 mm magnet bosses!)
         difference() {
             union() {
-                translate([0, 24.0, 0])
-                    io_vaulted_wire_tunnel(len = deck_w - 36.0, w = 42.0, h_rect = 18.0, z_base = base_floor_h, axis = "x");
+                translate([0, 26.5, 0])
+                    io_vaulted_wire_tunnel(len = deck_w - 24.0, w = 46.0, h_rect = 24.0, z_base = base_floor_h, axis = "x");
 
                 for (col = [-1.5, -0.5, 0.5, 1.5])
                     translate([col * switch_pitch - 4.0, 2.0, 0])
@@ -261,8 +267,14 @@ module ecb01_lcars_desktop_control_deck() {
 
                 for (sy = [-22.0, -3.0])
                     translate([-4.0, sy, 0])
-                        io_vaulted_wire_tunnel(len = deck_w - 38.0, w = 8.4, h_rect = 4.5, z_base = base_floor_h + 0.10, axis = "x");
+                        io_vaulted_wire_tunnel(len = deck_w - 30.0, w = 8.4, h_rect = 4.5, z_base = base_floor_h + 0.10, axis = "x");
             }
+
+            // Preserve localized 5.8 mm septum bosses strictly over the 4 underside 8x3 mm magnets
+            for (sx = [-deck_w * 0.36, deck_w * 0.36])
+                for (sy = [-deck_d * 0.32, deck_d * 0.32])
+                    translate([sx, sy, -eps])
+                        cylinder(h = mag_boss_h + eps, d = 16.4, $fn = 36);
 
             // Solid ESP32 Standoff Bosses inside Rear Vaulted Bay (48.0 x 25.4 mm M2.5 grid)
             for (sx = [-24.0, 24.0])
@@ -293,24 +305,24 @@ module ecb01_lcars_desktop_control_deck() {
         translate([0, deck_d * 0.5 - 12.0, 15.2])
             io_usbc_port_mask(port_w = vit_val("usbc_port", "port_w"), port_h = 3.5, depth = 32.0);
 
-        // 7. 4x Underside 8x3 mm Neodymium Magnet Pockets on Z = 0 with septum verification
+        // 7. 4x Underside 8x3 mm Neodymium Magnet Pockets on Z = 0 with localized 5.8 mm septum verification
         for (sx = [-deck_w * 0.36, deck_w * 0.36])
             for (sy = [-deck_d * 0.32, deck_d * 0.32])
                 translate([sx, sy, 0])
-                    mnt_mag_pocket_bottom(floor_z = base_floor_h);
+                    mnt_mag_pocket_bottom(floor_z = mag_boss_h);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 181.2,
             d = 110.8,
-            h = 4.6,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.5, 116.0, 105.0], [0.0, 0.0, 176.0, 58.0], [-79.5, 0.0, 17.0, 84.0], [79.5, 0.0, 17.0, 84.0], [0.0, 47.5, 154.0, 11.0], [0.0, -47.0, 154.0, 10.0], [0.0, 0.0, 94.0, 106.0], [-63.0, -47.5, 28.0, 11.0], [63.0, -47.5, 28.0, 11.0], [0.0, 0.0, 120.0, 62.0], [0.0, 0.0, 118.0, 64.0], [0.0, 0.0, 122.0, 60.0], [0.0, 45.5, 118.0, 15.0], [0.0, -45.0, 118.0, 14.0], [0.0, -43.0, 116.0, 12.0, 10.5], [81.5, 0.0, 13.0, 84.0, 10.5], [-82.5, 0.0, 11.0, 84.0, 10.5], [-40.0, 50.0, 62.0, 6.0, 10.5], [40.0, 50.0, 62.0, 6.0, 10.5], [0.0, -45.5, 154.0, 7.0, 10.5], [-58.5, -12.5, 31.0, 7.0, 8.0], [50.5, -12.5, 31.0, 7.0, 6.0]]
+            zones = [[0.0, 0.0, 118.0, 106.0], [0.0, 0.0, 176.0, 58.0], [-79.5, 0.0, 17.0, 86.0], [79.5, 0.0, 17.0, 86.0], [0.0, -47.0, 156.0, 12.0], [0.0, 47.0, 156.0, 12.0], [0.0, 0.0, 122.0, 62.0], [0.0, 0.0, 126.0, 60.0], [0.0, 0.0, 120.0, 64.0], [-77.5, 0.0, 21.0, 60.0], [77.5, 0.0, 21.0, 60.0], [0.0, -45.5, 120.0, 15.0], [0.0, 45.5, 120.0, 15.0], [-79.0, 0.0, 18.0, 66.0], [79.0, 0.0, 18.0, 66.0], [-74.5, -41.0, 9.0, 8.0], [84.0, 9.0, 8.0, 60.0, 32.0], [-84.5, 9.0, 7.0, 60.0, 32.0], [-62.0, -12.5, 32.0, 7.0, 32.0], [54.0, -12.5, 32.0, 7.0, 32.0], [80.5, -10.5, 15.0, 21.0, 32.0], [-83.5, 23.0, 7.0, 40.0, 32.0], [83.5, 11.0, 7.0, 64.0, 32.0], [63.0, -12.5, 50.0, 5.0, 32.0], [-67.0, -12.5, 42.0, 5.0, 32.0], [82.0, -10.0, 6.0, 24.0, 32.0], [47.5, -32.0, 23.0, 8.0, 24.0], [0.0, -41.5, 118.0, 9.0, 18.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

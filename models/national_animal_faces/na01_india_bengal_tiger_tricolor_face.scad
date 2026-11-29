@@ -34,16 +34,20 @@ part = "print_plate"; // ["assembly", "print_plate"]
 face_width = 166.0; // [130:2:200]
 // Overall plaque height from ribbon banner to ear/crest tips in mm
 face_height = 104.0; // [86:2:136]
-// Structural base plate thickness in mm (>= 6.8 mm for underside magnet septum)
-base_h = 7.2; // [6.8:0.2:10.0]
+// Structural base plate thickness in mm (slim 4.6 mm slab; 3D relief above magnets adds +3.5..7.6 mm septum)
+base_h = 4.6; // [4.2:0.2:8.0]
 // Vertical Z-relief scale multiplier for the 3D sculpted facial tiers
 relief_scale = 1.0; // [0.6:0.1:1.6]
 // Display mode: Both Cute & Ferocious SVG Faces (Twin Mascot Duo), Cute Kawaii Face Only, or Ferocious Face Only
 expression_style = "both"; // ["both", "cute", "ferocious"]
 
 /* [Structural Lightweighting] */
-// 45-degree vaulted underside structural lightweighting core pattern
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
+
+
 
 
 /* [Hidden] */
@@ -595,6 +599,8 @@ module na01_heraldic_ribbon_banner_3d(bw = 56.0) {
 }
 
 module na01_india_bengal_tiger_tricolor_face() {
+
+
     show_cute = (expression_style != "ferocious");
     show_fero = (expression_style != "cute");
     cute_cx = (show_cute && show_fero) ? -42.0 : 0.0;
@@ -603,12 +609,12 @@ module na01_india_bengal_tiger_tricolor_face() {
 
     dial_pos = [0.0, -16.5];
     rotor_pos = [0.0, -61.0];
-
-    difference() { // [STRUCTURAL_WRAP_START]
-        union() {
             // ================================================================
             // PART A: 3D Sculpted Kawaii & Ferocious SVG Face Plaque + "INDIA" Ribbon
             // ================================================================
+
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
             difference() {
                 union() {
                     // 1. TIER 0 (z = 0..base_h): Stepped Bezel Die-Cut Sticker Base Plate
@@ -747,22 +753,17 @@ module na01_india_bengal_tiger_tricolor_face() {
                 st_color(ST_HULL_DARK)
                     st_breakaway_sprue([0.0, -43.5], [0.0, rotor_pos[1] + 10.8], 2.4, 1.0);
         } // [STRUCTURAL_WRAP_BODY_END]
-
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 152.0,
-            d = 92.0,
+            w = 159.3,
+            d = 117.3,
             h = 3.4,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [
-                [-42.0, 9.0, 26.0, 14.0],
-                [ 42.0, 9.0, 26.0, 14.0],
-                [  0.0, -35.0, 44.0, 9.0]
-            ]
+            zones = [[0.0, -12.0, 66.0, 60.0], [0.0, 8.0, 140.0, 12.0], [0.0, -15.5, 114.0, 11.0], [-61.0, 11.0, 14.0, 46.0], [61.0, 11.0, 14.0, 46.0], [-20.0, 29.0, 16.0, 16.0], [20.0, 29.0, 16.0, 16.0], [-65.0, 30.0, 16.0, 16.0], [65.0, 30.0, 16.0, 16.0], [-56.5, 3.5, 13.0, 41.0], [56.5, 3.5, 13.0, 41.0], [0.0, -36.5, 74.0, 11.0], [0.0, -3.5, 72.0, 39.0], [-24.0, -1.0, 20.0, 50.0], [24.0, -1.0, 20.0, 50.0], [0.0, -16.5, 102.0, 13.0], [-30.0, 6.5, 6.0, 5.0, 10.5], [-29.5, 7.0, 5.0, 6.0, 10.5], [-54.0, 6.5, 6.0, 5.0, 8.0], [-54.5, 7.0, 5.0, 6.0, 8.0], [0.0, -35.0, 50.0, 10.0, 4.8], [0.0, -36.0, 68.0, 6.0, 4.8], [-31.0, -37.0, 6.0, 8.0, 4.8], [31.0, -37.0, 6.0, 8.0, 4.8], [0.0, -34.5, 52.0, 9.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

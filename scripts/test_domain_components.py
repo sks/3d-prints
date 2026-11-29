@@ -62,6 +62,27 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
             slugs = [c["slug"] for c in colors]
             self.assertEqual(slugs, ["hull_dark", "warp_cyan", "borg_green"])
 
+            # Verify bare include <domains/...> inside models/<section>/ is caught to prevent blank screen in OpenSCAD GUI
+            nested_models_dir = Path(tmp) / "models" / "demo_sec"
+            nested_models_dir.mkdir(parents=True)
+            nested_lib_dir = Path(tmp) / "lib" / "domains"
+            nested_lib_dir.mkdir(parents=True)
+            (nested_lib_dir / "std_domains.scad").write_text("// stub\n", encoding="utf-8")
+            bare_inc_scad = nested_models_dir / "bare_inc.scad"
+            bare_inc_scad.write_text(
+                "// Bare Include Demo\n"
+                "// Demonstrates linting of bare include without ../../lib/ in models/<section>/.\n"
+                "include <domains/std_domains.scad>\n"
+                "w = 40.0; // [20:1:60]\n"
+                "cube([w, w, 5]);\n",
+                encoding="utf-8",
+            )
+            bare_issues = lint_scad_source(bare_inc_scad)
+            self.assertTrue(
+                any("include <../../lib/domains/std_domains.scad>" in x for x in bare_issues),
+                msg=f"Expected bare-include blank-screen lint error, got: {bare_issues}",
+            )
+
     def test_scaffolder_archetypes_lint_and_section_generator(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -96,15 +117,18 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         runner = OpenSCADRunner(workspace_root=REPO_ROOT)
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
-            for arch in ("app_shell", "rotary_dial", "slider", "cherry_mx_pad", "wall_plaque"):
-                scad_path = tmp_dir / f"widget_{arch}.scad"
+            (tmp_dir / "lib").symlink_to(REPO_ROOT / "lib", target_is_directory=True)
+            widgets_dir = tmp_dir / "models" / "widgets"
+            widgets_dir.mkdir(parents=True, exist_ok=True)
+            for arch in ("app_shell", "rotary_dial", "superformula_dial", "slider", "cherry_mx_pad", "wall_plaque"):
+                scad_path = widgets_dir / f"widget_{arch}.scad"
                 scad_path.write_text(
                     render_model_scad(
                         model_id=f"widget_{arch}",
                         title=f"Widget {arch}",
                         summary=f"3D mesh test for {arch}.",
                         archetype=arch,
-                        theme="vice" if arch == "rotary_dial" else "retro",
+                        theme="biophilic" if arch == "superformula_dial" else ("vice" if arch == "rotary_dial" else "retro"),
                     ),
                     encoding="utf-8",
                 )
@@ -122,7 +146,7 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
                 self.assertTrue(dfm_ok, msg=f"{arch} DFM failed: {dfm_issues}")
                 self.assertEqual(res.metrics.degenerate_tris, 0, msg=f"{arch} had degenerate triangles")
 
-                if arch in ("rotary_dial", "slider", "cherry_mx_pad"):
+                if arch in ("rotary_dial", "superformula_dial", "slider", "cherry_mx_pad"):
                     snip_ok, snip_shells, snip_msg = verify_virtual_sprue_snip_per_part(
                         runner, scad_path, tmp_dir
                     )
@@ -133,6 +157,23 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
                     kh_ok, kh_valid, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
                     self.assertTrue(kh_ok, msg=f"{arch} keyhole lip failed: {kh_msg}")
                     self.assertGreaterEqual(kh_valid, 12.0)
+
+            # Verify biomimetic_nature_fidgets models compile with OPENSCADPATH unset (OpenSCAD Desktop GUI mode)
+            import os
+            import subprocess
+
+            gui_env = {k: v for k, v in os.environ.items() if k != "OPENSCADPATH"}
+            bf01_scad = REPO_ROOT / "models" / "biomimetic_nature_fidgets" / "bf01_gielis_starfish_planetary_spinner_bit_dock.scad"
+            gui_stl = tmp_dir / "gui_bf01.stl"
+            gui_proc = subprocess.run(
+                [shutil.which("openscad") or "openscad", "--export-format=binstl", "-o", str(gui_stl), str(bf01_scad)],
+                env=gui_env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(gui_proc.returncode, 0, msg=f"No-OPENSCADPATH GUI compile failed: {gui_proc.stderr}")
+            self.assertNotIn("WARNING: Can't find include file", gui_proc.stderr)
+            self.assertTrue(gui_stl.exists() and gui_stl.stat().st_size > 1000)
 
             # Verify React-style with_theme() + dom_theme_color() semantic color discovery & linting
             themed_scad = tmp_dir / "themed_shell.scad"
@@ -229,9 +270,17 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
             },
         ]
         payload = _build_domain_components_payload(repo_root=REPO_ROOT, models=sample_models)
-        self.assertGreaterEqual(payload["total_components"], 40)
+        self.assertGreaterEqual(payload["total_components"], 50)
         by_id = {c["id"]: c for c in payload["components"]}
         self.assertIn("mech_rotary_click_dial_pair", by_id)
+        self.assertIn("mech_superformula_dial_pair", by_id)
+        self.assertIn("dom_superformula_spec", by_id)
+        self.assertIn("dom_superformula_2d", by_id)
+        self.assertIn("dom_phyllotaxis_layout", by_id)
+        self.assertIn("dom_nautilus_chamber_tray_2d", by_id)
+        self.assertIn("mech_spiral_torsion_spring_2d", by_id)
+        self.assertIn("dom_turing_coral_labyrinth_2d", by_id)
+        self.assertIn("dom_cymatic_wave_pad_3d", by_id)
         self.assertIn("io_cherry_mx_cluster_mount", by_id)
         self.assertIn("mnt_keyhole_thru", by_id)
         self.assertIn("dom_superformula_2d", by_id)
@@ -398,6 +447,16 @@ const asm = extractScadAssemblyTargets(dddModel.scad_code);
 assert.equal(asm.sprues.length, 1);
 assert.equal(asm.targets.length, 1);
 assert.equal(asm.targets[0].kind, "rotary");
+
+const bfModel = {{
+  id: "bf01",
+  scad_code: 'base_h = 6.2; mech_superformula_dial_pair(dial_pos = [0.0, 0.0], rotor_pos = [70.0, 0.0], sprue_p1 = [40.0, 0.0], base_z = base_h, wheel_r = 18.0, preset = "starfish");',
+}};
+assert.equal(canAnimateModelAssembly(bfModel), true);
+const bfAsm = extractScadAssemblyTargets(bfModel.scad_code);
+assert.equal(bfAsm.sprues.length, 1);
+assert.equal(bfAsm.targets.length, 1);
+assert.equal(bfAsm.targets[0].kind, "rotary");
 """
         res = subprocess.run([shutil.which("node"), "--input-type=module", "-e", node_script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)

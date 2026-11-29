@@ -28,11 +28,15 @@ gauge_tube_d = 20.0; // [18.0:0.5:26.0]
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt13_vice_flamingo_buoyancy_planter() {
 
+
     r_out = pod_d * 0.5;
+    hoop_t = max(2.0, fdm_shape_wall_t("cyl", pod_d, "structural")); // Waterproof cylindrical hoop shell
     float_d = gauge_tube_d - 2.4;
-    float_cx = r_out + (gauge_tube_d + 7.0) * 0.5 + float_d * 0.5 + 8.0;
+    float_cx = r_out + (gauge_tube_d + 4.0) * 0.5 + float_d * 0.5 + 8.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -49,7 +53,7 @@ module gt13_vice_flamingo_buoyancy_planter() {
                     up(21.8)
                         cylinder(h = pod_h - 21.8, r = r_out, $fn = 64);
                     translate([r_out, 0, 0])
-                        cylinder(h = pod_h, d = gauge_tube_d + 7.0, $fn = 36);
+                        cylinder(h = pod_h, d = gauge_tube_d + 4.0, $fn = 36);
                 }
 
                 // 3. Vice Crimson/Pink Flamingo Wing Relief Badges & Gold Rim Collar
@@ -57,24 +61,24 @@ module gt13_vice_flamingo_buoyancy_planter() {
                     for (sy = [-1, 1])
                         translate([0, sy * (r_out - 0.5), 36.0])
                             linear_extrude(height = 14.0, convexity = 6)
-                                st_rounded_rect_2d(24.0, 3.6, 1.5);
+                                st_rounded_rect_2d(24.0, 2.8, 1.2);
 
                 st_color(ST_LCARS_GOLD)
                     up(pod_h - 0.2)
-                        linear_extrude(height = 2.2)
+                        linear_extrude(height = 2.0)
                             difference() {
                                 union() {
                                     circle(r = r_out, $fn = 64);
-                                    translate([r_out, 0]) circle(d = gauge_tube_d + 7.0, $fn = 36);
+                                    translate([r_out, 0]) circle(d = gauge_tube_d + 4.0, $fn = 36);
                                 }
-                                circle(r = r_out - 4.5, $fn = 64);
+                                circle(r = r_out - hoop_t, $fn = 64);
                                 translate([r_out, 0]) circle(d = gauge_tube_d, $fn = 36);
                             }
             }
 
-            // Upper Soil Chamber (z = 23.0..pod_h, resting on the perforated sub-irrigation deck at z = 23.0!)
+            // Upper Soil Chamber (z = 23.0..pod_h, thin 2.0 mm waterproof hoop shell instead of 4.2 mm!)
             up(23.0)
-                cylinder(h = pod_h + 4.0, r = r_out - 4.2, $fn = 64);
+                cylinder(h = pod_h + 4.0, r = r_out - hoop_t, $fn = 64);
 
             // Central Capillary Soil Wicking Well (extends down to z = 6.0 mm reservoir floor!)
             up(6.0)
@@ -140,15 +144,15 @@ module gt13_vice_flamingo_buoyancy_planter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 127.1,
-            d = 90.6,
-            h = 3.4,
+            w = 125.6,
+            d = 89.8,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -18.0, 50.0, 22.0], [0.0, 18.0, 50.0, 22.0], [-20.5, 0.0, 27.0, 34.0], [20.5, 0.0, 27.0, 34.0], [0.0, -21.0, 30.0, 28.0], [0.0, 21.0, 30.0, 28.0], [-18.0, 0.0, 22.0, 50.0], [18.0, 0.0, 22.0, 50.0], [-22.0, 0.0, 30.0, 18.0], [22.0, 0.0, 30.0, 18.0]]
+            zones = [[0.0, -17.5, 52.0, 23.0], [0.0, 17.5, 52.0, 23.0], [-20.5, 0.0, 29.0, 34.0], [20.5, 0.0, 29.0, 34.0], [0.0, -21.0, 30.0, 30.0], [0.0, 21.0, 30.0, 30.0], [-18.5, 0.0, 25.0, 46.0], [18.5, 0.0, 25.0, 46.0], [-22.0, 0.0, 32.0, 16.0], [22.0, 0.0, 32.0, 16.0], [0.0, -19.0, 44.0, 26.0], [0.0, 19.0, 44.0, 26.0], [0.0, -22.0, 16.0, 32.0], [0.0, 22.0, 16.0, 32.0], [-17.5, 0.0, 23.0, 52.0], [17.5, 0.0, 23.0, 52.0], [-12.5, -31.5, 9.0, 7.0, 18.0], [12.5, -31.5, 9.0, 7.0, 18.0], [-31.5, -12.5, 7.0, 9.0, 18.0], [31.5, -12.5, 7.0, 9.0, 18.0], [-31.5, 12.5, 7.0, 9.0, 18.0], [31.5, 12.5, 7.0, 9.0, 18.0], [-12.5, 31.5, 9.0, 7.0, 18.0], [12.5, 31.5, 9.0, 7.0, 18.0], [-14.5, -30.5, 7.0, 7.0, 18.0], [14.5, -30.5, 7.0, 7.0, 18.0], [0.0, 16.5, 54.0, 21.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

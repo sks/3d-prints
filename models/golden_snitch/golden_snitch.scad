@@ -17,8 +17,8 @@ part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
 /* [Main Proportions (mm)] */
 // Golden Snitch outer sphere radius (mm)
 r_outer = 58.0;            // [45.0:1.0:75.0]
-// Robust structural shell thickness (mm)
-wall_t = 4.2;              // [2.4:0.2:6.0]
+// Curvature-adaptive structural shell thickness (mm; doubly-curved sphere membrane hoop)
+wall_t = 2.4;              // [1.8:0.2:5.0]
 // Pedestal collar height meeting sphere tangentially at 45 deg (mm)
 pedestal_h = 29.5;         // [22.0:0.5:40.0]
 // Sphere center Z above build plate (mm)
@@ -154,15 +154,23 @@ module snitch_body_and_pedestal() {
         wing_socket_cutout(side = 1);
         wing_socket_cutout(side = -1);
 
-        // 6. 45-Deg Vaulted Structural Lightweighting Core in Ornate Pedestal Base (Z = 0..6.2 mm)
+        // 6. Self-Supporting 51.3-Deg Bottom-Open Conical Pedestal Vault + Outer Radial Web Core
+        //    Eliminates solid pedestal brick (Z = 0..27 mm) with 0.0 mm^2 overhang & shells == 1!
+        color("#DAA520") {
+            down(eps)
+                cylinder(h = 5.5 + eps, r = 21.5, $fn = 48);
+            up(5.5 - eps)
+                cylinder(h = 27.0 + eps, r1 = 21.5, r2 = 0.0, $fn = 48);
+        }
         fdm_structural_core_cutter(
-            w = 70.0,
-            d = 70.0,
-            h = 6.2,
+            w = 74.0,
+            d = 74.0,
+            h = 4.8,
             mode = core_pattern,
-            cell_size = 6.4,
-            rib_t = 1.8,
-            rim_w = 4.6,
+            cell_size = 5.4,
+            rib_t = 1.35,
+            rim_w = 2.6,
+            keepout_r = 22.8,
             shape = "circle",
             target_color = "#DAA520"
         );
@@ -279,32 +287,49 @@ module upper_ring_alcove_cutout() {
 }
 
 module secret_chamber_cutout() {
-    // Roomy lower/central secret chamber accessed through the right-side hinged round door.
-    // Uses a flat floor + 45-deg conical ceiling vault -> ZERO internal supports required!
-    r_chamber = 39.5;
-    z_floor = 34.0;
-    z_wall_top = 64.0;
+    // Thin-shelled lower/central secret chamber accessed through the right-side hinged round door.
+    // Follows the doubly-curved sphere membrane wall concentrically (r_in = r_outer - wall_t - 1.2)
+    // capped by a self-supporting 46-deg conical ceiling vault -> ZERO internal supports & >50% less filament!
+    shell_eff = max(fdm_shape_wall_t("sphere", r_outer * 2.0, "structural"), wall_t);
+    r_in = r_outer - shell_eff - 1.2; // 54.4 mm at default wall_t=2.4 -> >= 2.7 mm even under 0.9 mm seam grooves
+    z_floor = 33.5;
+    z_cone = sphere_z - 1.0;          // 69.0 mm
+    h_vault = (sphere_z + r_outer - shell_eff - 0.8) - z_cone; // ~55.8 mm -> atan(55.8/54.4) = 45.7 deg!
 
     difference() {
-        union() {
-            // Main cylindrical chamber with small bottom fillet bevel
-            up(z_floor)
-                cylinder(h = 4.0, r1 = r_chamber - 4.0, r2 = r_chamber, $fn = 72);
-            up(z_floor + 4.0 - eps)
-                cylinder(h = z_wall_top - (z_floor + 4.0) + 2 * eps, r = r_chamber, $fn = 72);
-            // 45-deg self-supporting conical dome vault (peaks safely at Z = 99.5 < 123.8)
-            up(z_wall_top)
-                cylinder(h = r_chamber - 4.0, r1 = r_chamber, r2 = 4.0, $fn = 72);
+        // Concentric thin-shell lower sphere + self-supporting 45.7-deg upper conical vault above flat floor
+        intersection() {
+            up(sphere_z)
+                sphere(r = r_in, $fn = 72);
+            union() {
+                up(z_floor)
+                    cylinder(h = z_cone - z_floor + eps, r = r_in + 2.0, $fn = 72);
+                up(z_cone)
+                    cylinder(h = h_vault, r1 = r_in, r2 = 0.0, $fn = 72);
+            }
         }
 
-        // Guarantee >= 4.5 mm solid partition wall beneath & behind the upper ring alcove
-        // anchored all the way to the chamber floor with a 45-deg sloped inner wall (zero overhang!)
+        // Preserve annular doorway seating collar around the circular rebated door (x >= 48.0)
+        up(sphere_z)
+            rotate([0, 0, door_az])
+                rotate([0, 90, 0])
+                    up(47.2)
+                        cylinder(h = 14.0, r = r_door_cap + 3.5, $fn = 48);
+
+        // Preserve solid backing pads behind left & right angled wing sockets so sockets remain blind
+        for (side = [-1, 1])
+            wing_world_transform(side = side)
+                translate([side * (6.2 - socket_depth * 0.5 - 1.0), 0, 0])
+                    cube([socket_depth + 4.4, socket_h + 4.8, socket_w + 4.8], center = true);
+
+        // Slim 2.6 mm solid partition wall beneath & behind the upper ring alcove
+        // anchored at a 45-deg self-supporting taper (zero overhang, zero solid brick!)
         rotate([0, 0, -48])
             hull() {
-                translate([12.0, -21.5, sphere_z + 7.0])
-                    cube([55, 43.0, 45.0]);
-                translate([32.0, -14.0, z_floor - 1.0])
-                    cube([35, 28.0, sphere_z - 13.0 - (z_floor - 1.0) + 20.0]);
+                translate([13.8, -19.2, sphere_z + 8.6])
+                    cube([52, 38.4, 42.0]);
+                translate([34.0, -13.0, z_floor - 1.0])
+                    cube([32, 26.0, sphere_z - 12.0 - (z_floor - 1.0) + 18.0]);
             }
     }
 }

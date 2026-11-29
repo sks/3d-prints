@@ -33,7 +33,10 @@ airtag_d = 32.35; // [32.0:0.05:32.8]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt11_key_cloner_magsafe_rfid_dock() {
+
 
     base_h = 6.2;
     dial_pos = [-22.0, -stand_depth * 0.5 + 21.0];
@@ -55,10 +58,10 @@ module gt11_key_cloner_magsafe_rfid_dock() {
                     translate([0, -2.0, base_h - 0.2])
                         hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(stand_width - 8.0, 44.0, 6.0);
+                                st_rounded_rect_2d(stand_width - 8.0, 38.0, 6.0);
                             translate([0, 24.0, 66.0])
                                 linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(stand_width - 12.0, 18.0, 5.0);
+                                    st_rounded_rect_2d(stand_width - 12.0, 14.0, 5.0);
                         }
 
                     // Front Phone Anti-Slip Cradle Lip with USB-C Pass-Through Notch
@@ -106,6 +109,19 @@ module gt11_key_cloner_magsafe_rfid_dock() {
                         linear_extrude(height = 5.5)
                             square([6.5, 48.0], center = true);
                 }
+
+            // Self-Supporting 45-Deg Open Rear Weight-Reduction Arch under the MagSafe Backrest Tower
+            // (Removes solid core brick while preserving >= 4.0 mm wall behind MagSafe puck & rear RFID card slot!)
+            translate([0, 10.0, base_h])
+                rotate([90, 0, 90])
+                    linear_extrude(height = stand_width + 4.0, center = true, convexity = 4)
+                        polygon([
+                            [-8.0,  0.0],
+                            [ 8.0,  0.0],
+                            [14.0, 14.0],
+                            [ 4.0, 24.0],
+                            [-8.0, 12.0]
+                        ]);
 
             // Rear Vertical 4-Card ISO Credit / RFID Keycard Vault Slot (width = card_inner_w = 55.2 mm, z >= 6.2 mm!)
             translate([0, 32.0, base_h])
@@ -167,13 +183,13 @@ module gt11_key_cloner_magsafe_rfid_dock() {
         fdm_structural_core_cutter(
             w = 124.2,
             d = 98.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 14.0, 38.0, 66.0], [-25.5, -18.5, 39.0, 47.0], [25.5, -18.5, 39.0, 47.0], [0.0, 31.0, 88.0, 24.0], [0.0, -39.5, 74.0, 15.0], [-39.5, 0.0, 13.0, 76.0], [39.5, 0.0, 13.0, 76.0], [0.0, 33.0, 74.0, 28.0], [0.0, -39.0, 82.0, 14.0], [0.0, 32.5, 82.0, 27.0]]
+            zones = [[0.0, 14.0, 40.0, 66.0], [-24.5, -19.5, 39.0, 51.0], [24.5, -19.5, 39.0, 51.0], [0.0, 31.5, 88.0, 27.0], [-39.0, 0.0, 14.0, 82.0], [39.0, 0.0, 14.0, 82.0], [0.0, -39.5, 80.0, 15.0], [0.0, 32.5, 80.0, 29.0], [0.0, 31.5, 44.0, 31.0], [0.0, -5.5, 44.0, 27.0], [-37.5, -17.5, 15.0, 51.0], [37.5, -17.5, 15.0, 51.0], [0.0, 32.0, 84.0, 28.0], [-37.5, 29.5, 15.0, 27.0], [37.5, 29.5, 15.0, 27.0], [0.0, -39.0, 84.0, 14.0], [-34.5, -2.5, 11.0, 5.0, 32.0], [34.5, -2.5, 11.0, 5.0, 32.0], [0.0, -3.0, 56.0, 6.0, 24.0], [-6.0, -3.5, 44.0, 7.0, 24.0], [23.5, -3.5, 9.0, 7.0, 24.0], [-29.0, -10.5, 20.0, 5.0, 18.0], [35.5, -8.5, 11.0, 5.0, 18.0], [-35.0, -9.0, 12.0, 6.0, 18.0], [36.0, -9.5, 6.0, 7.0, 18.0], [-25.0, -42.5, 28.0, 5.0, 14.0], [-6.0, -11.5, 24.0, 7.0, 10.5], [-29.0, -16.5, 20.0, 5.0, 6.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

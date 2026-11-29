@@ -22,7 +22,7 @@ Whenever creating a **new** `.scad` design or extending shared OpenSCAD librarie
    - **`electronics_io.scad`**: Synchronized `mount() + mask()` pairs (`io_cherry_mx_cluster_mount` / `_mask`, `io_cherry_mx_keycap_bank_z0`, `io_vaulted_wire_tunnel`, `io_oled_096_bezel` / `_mask`, `io_usbc_port_mask`, `io_ec11_encoder_mask`, `io_esp32_standoffs`, `io_sd_slot_bank_mask`, `io_led_strip_channel`, `io_wled_channel_vaulted`).
    - **`mounting_ergonomics.scad`**: `mnt_keyhole_thru`, `mnt_command_strip_recess`, septum-guarded `mnt_mag_pocket_bottom(..., floor_z=...)`, BOSL2 `attachable()` `mnt_magsafe_puck_recess`, `mnt_pass_through_cable_jaw_2d`, `mnt_eyeglass_nose_saddle`, `mnt_pen_silo_bore`, `mnt_hex_bit_rack_mask`, `mnt_battery_silo_bank_mask`, `mnt_card_bay_mask`.
    - **`layouts_shells.scad`**: Slotted CAD App Shell (`dom_enclosure_tray_shell`), CSS-Grid distributor (`dom_grid_layout`), and Flexbox-like `Z = 0` sprue row (`dom_print_plate_sprue_row`).
-   - **`organic_curves.scad`**: Natural & biomimetic mathematical curves (`dom_superformula_2d` Johan Gielis Botanical Superformula, `dom_bezier_petal_2d` & `dom_bezier_wave_ribbon_2d` Cubic Bézier petals/leaves/ribbons, `dom_logarithmic_spiral_2d` Golden/Nautilus spiral, `dom_catenary_arch_2d` & `dom_catenary_arch_window_3d` self-supporting $\le 44^\circ$ catenary/ogee archways, `dom_organic_ribbed_vessel_3d` doubly-curved gourd/egg/chalice shells, `dom_organic_cornucopia_wall_3d` S-curved horn-of-plenty walls, `dom_organic_flame_spire_3d` helically twisted flame/sprout spires, and `dom_organic_figure_3d` contoured 3D figures).
+   - **`organic_curves.scad`**: Natural & biomimetic mathematical curves and composite Gielis superformula fidget sub-aggregates (`dom_superformula_spec` / `dom_superformula_2d` / `dom_superformula_preset_2d` / `dom_superformula_ring_2d` Johan Gielis Botanical Superformula, `mech_superformula_click_rotor` & `mech_superformula_dial_pair`, `dom_phyllotaxis_pts` / `dom_phyllotaxis_layout` / `dom_phyllotaxis_acupressure_pad_3d` Vogel $137.508^\circ$ golden-angle phyllotaxis, `dom_bezier_petal_2d` & `dom_bezier_wave_ribbon_2d` Cubic Bézier petals/leaves/ribbons, `dom_logarithmic_spiral_2d` / `dom_nautilus_chamber_tray_2d` / `mech_spiral_torsion_spring_2d` Golden/Nautilus spirals & torsion flexures, `dom_epicycloid_lobe_2d` / `dom_turing_coral_labyrinth_2d` / `dom_cymatic_wave_pad_3d`, `dom_catenary_arch_2d` & `dom_catenary_arch_window_3d`, and `dom_organic_*_3d`).
 4. **Layer 4 — Aesthetic Motif Packs (`lib/themes/`) & Anti-Corruption Legacy Facades**:
    - `lib/themes/{startrek_motifs,scifi_bulkhead_motifs,vice_and_retro_palettes}.scad`.
    - `lib/startrek_lcars.scad` and `lib/engineering_decor_lib.scad` exist strictly as 100% backward-compatible facades for legacy models—do **not** import them in new non-Star-Trek designs.
@@ -33,10 +33,12 @@ Whenever creating a **new** `.scad` design or extending shared OpenSCAD librarie
 
 ## 2. Mandatory Rules for All New `.scad` Designs
 
-1. **Always `include <domains/std_domains.scad>` (Never `use <...>`)**:
-   - OpenSCAD's `use <...>` isolates dynamic variables, silently breaking BOSL2 `$parent_geom` / `$tag` attachments, `$dom_theme` Context Providers, `$shell_*` container variables, and `-D render_color` / `-D disable_sprues` CLI exports. `make lint` rejects `use <...>` on any BOSL2, domain, or theme file.
+1. **Always Use Relative `include <../../lib/domains/std_domains.scad>` in `models/<section>/` (Never Bare `include <domains/...>` or `use <...>`)**:
+   - **Blank-Screen Prevention Law**: Every `.scad` file under `models/<section_dir>/<model_slug>.scad` **must** use the relative path `include <../../lib/domains/std_domains.scad>` (or `include <../../lib/themes/...>`).
+   - **Why**: Python CLI runners (`validate_scad.py`, `render_scad.py`) inject `OPENSCADPATH=lib`, which masks a bare `include <domains/std_domains.scad>`. However, when a user opens the `.scad` file directly in the **OpenSCAD Desktop GUI**, **VS Code OpenSCAD Preview**, or **`openscad-render` without `OPENSCADPATH`**, a bare `include <domains/std_domains.scad>` fails with `WARNING: Can't find include file 'domains/std_domains.scad'` and `WARNING: Ignoring unknown module 'with_theme'`, outputting `Current top level object is empty.` and rendering a **100% BLANK SCREEN**!
+   - OpenSCAD's `use <...>` isolates dynamic variables, silently breaking BOSL2 `$parent_geom` / `$tag` attachments, `$dom_theme` Context Providers, `$shell_*` container variables, and `-D render_color` / `-D disable_sprues` CLI exports. `make lint` rejects both `use <...>` and bare `include <domains/...>` / `include <themes/...>` paths without `../../lib/`.
 2. **Use `with_theme("<theme>")` + `dom_theme_color("<role>")` to Eliminate Color Prop-Drilling**:
-   - Wrap new designs in `with_theme("neutral" | "startrek" | "scifi" | "vice" | "retro")` so nested composite widgets (`mech_rotary_click_dial_pair`, `mech_captive_slider_pair`, `dom_enclosure_tray_shell`, `dom_print_plate_sprue_row`) inherit semantic filament colors automatically while staying 100% compatible with `discover_scad_colors()` single-color `.3MF` slicing.
+   - Wrap new designs in `with_theme("neutral" | "startrek" | "scifi" | "vice" | "retro" | "biophilic")` so nested composite widgets (`mech_rotary_click_dial_pair`, `mech_superformula_dial_pair`, `mech_captive_slider_pair`, `dom_enclosure_tray_shell`, `dom_print_plate_sprue_row`) inherit semantic filament colors automatically while staying 100% compatible with `discover_scad_colors()` single-color `.3MF` slicing.
 3. **Choose the Right Component Tier (Headless vs. Styled vs. App Shell)**:
    - **Standard Enclosures, Trays, Caddies & Plaques**: Use `dom_enclosure_tray_shell(...)` with **Slot 0 (`children(0)`)** for positive deck features (reading `$shell_deck_z`, `$shell_inner_w`, `$shell_inner_d`) and **Slot 1 (`children(1)`)** for negative port/silo masks. Hardware cutouts (`magnets`, `keyholes`, `command_strips`) automatically register their keepout envelopes in `fdm_structural_core_cutter()`.
    - **Multi-Part `Z = 0` Mechanisms**: Use Tier-2 composite sub-aggregates (`mech_rotary_click_dial_pair`, `mech_captive_slider_pair`, `io_cherry_mx_keycap_bank_z0`, or `dom_print_plate_sprue_row`) so breakaway sprues and ratchet-nub boolean ordering are correct by construction.
@@ -58,11 +60,13 @@ make new-model SECTION=<section_dir> ID=<model_slug> TITLE="<Title>" ARCHETYPE=a
 # 2. Run static linter (checks BOSL2 include/use, Customizer ranges, and theme/color tokens):
 make lint
 
-# 3. Validate 3D manifoldness, septum thickness, keyhole lips, lightweighting, and sprue-snip separation:
+# 3. Validate 3D manifoldness, no-OPENSCADPATH GUI rendering, septum thickness, keyhole lips, lightweighting, and sprue-snip separation:
+env -u OPENSCADPATH openscad --summary=geometry -o /tmp/gui_check.stl models/<section_dir>/<model_slug>.scad && rm -f /tmp/gui_check.stl
 python3 scripts/validate_scad.py models/<section_dir>/<model_slug>.scad --discover-modes
 python3 scripts/audit_gadget_usability.py models/<section_dir>/<model_slug>.scad
 python3 scripts/audit_and_fix_mechanisms.py models/<section_dir>/<model_slug>.scad
 
-# 4. Run full unit & domain-component 3D test suite:
+# 4. Render full 10-angle PNGs + STL + 3MF into build/site/ and run full test suite:
+make site-section SCAD_FILES=models/<section_dir>
 make test
 ```

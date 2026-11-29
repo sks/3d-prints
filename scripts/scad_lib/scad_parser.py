@@ -526,6 +526,7 @@ def lint_scad_source(scad_path: Path) -> list[str]:
     theme_call_re = re.compile(r'\bwith_theme\s*\(\s*(?:theme_or_id\s*=\s*)?"([^"]*)"')
     theme_color_re = re.compile(r'\bdom_theme_color\s*\(\s*(?:role\s*=\s*)?"([^"]*)"')
     use_stmt_re = re.compile(r"^\s*use\s*<\s*([^>]+?)\s*>")
+    inc_stmt_re = re.compile(r"^\s*include\s*<\s*([^>]+?)\s*>")
 
     in_customizer = True
     current_group = "Parameters"
@@ -566,6 +567,19 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                     f"Line {lineno}: 'use <{used_path}>' drops BOSL2 $parent_geom/$tag attachments and "
                     f"dynamic render_color state; use 'include <{used_path}>' instead"
                 )
+
+        inc_m = inc_stmt_re.match(code_part)
+        if inc_m:
+            inc_path = inc_m.group(1).strip()
+            if not (scad_path.parent / inc_path).exists():
+                for rel_prefix in ("../../lib", "../lib"):
+                    if (scad_path.parent / rel_prefix / inc_path).exists():
+                        issues.append(
+                            f"Line {lineno}: 'include <{inc_path}>' does not resolve relative to "
+                            f"'{scad_path.parent.name}/' (renders a blank screen in OpenSCAD GUI when "
+                            f"OPENSCADPATH is unset); use 'include <{rel_prefix}/{inc_path}>' instead"
+                        )
+                        break
 
         if stop_re.match(code_part) or "{" in code_part:
             in_customizer = False

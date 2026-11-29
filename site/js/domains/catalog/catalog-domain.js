@@ -34,6 +34,12 @@ export const COLLECTION_DEFINITIONS = {
     label: "🌦 Four Seasons, Celebrations & Celestial (20)",
     matchPath: (sp) => sp.includes("seasonal_collection/"),
   },
+  biomimetic: {
+    id: "biomimetic",
+    chipLabel: "Biomimetic",
+    label: "🌿 Biomimetic Gielis & Nature Fidgets (6)",
+    matchPath: (sp) => sp.includes("biomimetic_nature_fidgets/"),
+  },
   command_bay: {
     id: "command_bay",
     chipLabel: "Command Bay",

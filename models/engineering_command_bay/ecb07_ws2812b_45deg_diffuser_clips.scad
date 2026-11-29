@@ -43,6 +43,8 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 // 2D cross-section of a single 18 x 18 mm right-isosceles 45-deg clip
 // Lying on its 20 mm length along Y, or standing with one 18 x 20 mm leg on Z = 0:
@@ -117,6 +119,7 @@ module ecb07_single_clip(idx = 0) {
 }
 
 module ecb07_ws2812b_45deg_diffuser_clips() {
+
 
 
 

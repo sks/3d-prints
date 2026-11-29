@@ -11,6 +11,7 @@ export const COMPONENT_DOMAINS = [
   { id: "all", label: "All Domains" },
   { id: "Design Tokens & Layouts", label: "🎨 Design Tokens & App Shells" },
   { id: "Mechanisms", label: "⚙ Mechanisms & Sub-Aggregates" },
+  { id: "Organic Curves", label: "🌿 Organic & Nature Curves" },
   { id: "Electronics & I/O", label: "⌨ Electronics & Maker I/O" },
   { id: "Mounting & Ergonomics", label: "🧲 Mounting & Ergonomics" },
   { id: "Shapes 2D", label: "📐 Shapes 2D" },
@@ -153,6 +154,54 @@ export const DEFAULT_DOMAIN_COMPONENTS = [
     used_by_models: [
       { id: "st02_tricorder_magsafe_stand", title: "ST02: Tricorder MagSafe Stand" },
       { id: "gt11_key_cloner_magsafe_rfid_dock", title: "GT11: Key Cloner MagSafe Dock" },
+    ],
+  },
+  {
+    id: "mech_superformula_dial_pair",
+    domain: "Mechanisms",
+    source_path: "lib/domains/organic_curves.scad",
+    legacy_alias: "",
+    summary:
+      "One-call composite Gielis Superformula rotary click-dial assembly: mounts split-fork axle + ratchet gear on Part A, places Gielis superformula rotor (with optional Fibonacci phyllotaxis pips) on Z=0, and links via breakaway sprue.",
+    snippet_z0:
+      'with_theme("biophilic") mech_superformula_dial_pair(dial_pos=[0, 0], rotor_pos=[68, 0], sprue_p1=[44, 0], base_z=6.0, preset="starfish", wheel_r=16.5);',
+    snippet_bosl2:
+      'with_theme("biophilic") mech_superformula_dial_pair(dial_pos=[0, 0], rotor_pos=[68, 0], sprue_p1=[44, 0], base_z=6.0, preset="diatom", phyl_pips=12);',
+    used_by_models: [
+      { id: "bf01_gielis_starfish_planetary_spinner_bit_dock", title: "BF01: Gielis Starfish Planetary Spinner & Hex-Bit Dock" },
+      { id: "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", title: "BF02: Phyllotaxis Sunflower Acupressure Gyro Caddy" },
+    ],
+  },
+  {
+    id: "dom_superformula_2d",
+    domain: "Organic Curves",
+    source_path: "lib/domains/organic_curves.scad",
+    legacy_alias: "",
+    summary:
+      "Johan Gielis 2D Botanical Superformula profile r(theta) = (|cos(m1*theta/4)/a|^n2 + |sin(m2*theta/4)/b|^n3)^(-1/n1) for natural flower corollas, starfish, diatoms, snowflakes, and organic bases.",
+    snippet_z0:
+      "linear_extrude(height = 3.2) dom_superformula_2d(r = 28.0, m = 8, n1 = 1.4, n2 = 1.1, n3 = 2.2);",
+    snippet_bosl2:
+      'linear_extrude(height = 3.2) dom_superformula_preset_2d(preset = "starfish", r = 26.0);',
+    used_by_models: [
+      { id: "bf01_gielis_starfish_planetary_spinner_bit_dock", title: "BF01: Gielis Starfish Planetary Spinner & Hex-Bit Dock" },
+      { id: "ce01_diwali_lotus_diya_rangoli_wled_turret", title: "CE01: Diwali Blooming Lotus Diya & Rangoli Mandala" },
+    ],
+  },
+  {
+    id: "dom_phyllotaxis_layout",
+    domain: "Organic Curves",
+    source_path: "lib/domains/organic_curves.scad",
+    legacy_alias: "",
+    summary:
+      "Fibonacci golden-angle (137.508 deg) Vogel phyllotaxis spiral distributor positioning child geometry and exposing $phyl_idx, $phyl_r, $phyl_ang, $phyl_x, and $phyl_y.",
+    snippet_z0:
+      "dom_phyllotaxis_layout(count = 13, c_scale = 3.2) cylinder(h = 2.4, r1 = 1.2, r2 = 2.0, $fn = 16);",
+    snippet_bosl2:
+      "dom_phyllotaxis_acupressure_pad_3d(count = 21, c_scale = 2.4, pip_r = 1.35, pip_h = 1.2);",
+    used_by_models: [
+      { id: "sp03_fibonacci_seed_propagation_station", title: "SP03: Fibonacci Seed-Depth Dibbler & Propagation Station" },
+      { id: "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", title: "BF02: Phyllotaxis Sunflower Acupressure Gyro Caddy" },
     ],
   },
   {

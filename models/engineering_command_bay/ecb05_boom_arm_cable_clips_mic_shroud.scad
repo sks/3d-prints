@@ -24,8 +24,8 @@
 include <../../lib/engineering_decor_lib.scad>
 
 /* [Mic Shroud & Clip Dimensions] */
-// Mic collar shroud outer diameter across corners (mm)
-shroud_od = 68.0;  // [58:2:82]
+// Mic collar shroud outer diameter across corners (mm; slim octagonal shell)
+shroud_od = 62.0;  // [56:2:82]
 // Mic collar shroud inner bore diameter (mm)
 shroud_id = 52.4;  // [44:1:64]
 // Mic collar shroud height (mm)
@@ -38,12 +38,14 @@ boom_id = 15.2;    // [12.0:0.5:20.0]
 cable_id = 7.5;    // [5.5:0.5:10.0]
 // Cable clip extrusion height (mm)
 clip_h = 22.0;     // [16:1:30]
-// Clip wall thickness (mm)
-clip_wall = 2.2;   // [1.8:0.2:3.2]
+// Clip wall thickness (mm; 4.6 Arachne loops via fdm_shape_wall_t)
+clip_wall = 1.85;  // [1.60:0.05:3.20]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -218,11 +220,11 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
             d = 64.5,
             h = 3.4,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-23.5, 0.0, 11.0, 26.0], [23.5, 0.0, 11.0, 26.0], [0.0, 23.5, 26.0, 11.0], [-13.5, -20.0, 9.0, 8.0], [13.0, -20.5, 8.0, 9.0], [-17.0, 16.5, 8.0, 9.0], [16.5, 17.0, 9.0, 8.0], [18.5, -15.0, 9.0, 8.0], [-18.5, -15.0, 9.0, 8.0], [0.0, 21.5, 34.0, 7.0], [20.5, 12.5, 9.0, 9.0], [-11.0, -22.5, 4.0, 13.0], [-22.0, 0.0, 8.0, 32.0], [11.0, -22.5, 4.0, 13.0]]
+            zones = [[-24.0, 0.0, 12.0, 24.0], [24.0, 0.0, 12.0, 24.0], [0.0, 24.0, 24.0, 12.0], [-13.5, -19.5, 9.0, 9.0], [13.5, -19.5, 9.0, 9.0], [-17.0, 16.5, 8.0, 9.0], [16.5, 17.0, 9.0, 8.0], [-21.5, 0.0, 7.0, 34.0], [21.5, 0.0, 7.0, 34.0], [0.0, 22.0, 32.0, 8.0], [-18.5, -14.5, 7.0, 11.0], [18.5, -14.5, 7.0, 11.0], [-11.0, -22.0, 4.0, 14.0], [11.0, -22.0, 4.0, 14.0], [21.5, 11.0, 11.0, 8.0], [-12.5, 20.0, 11.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

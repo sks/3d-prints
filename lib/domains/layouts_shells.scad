@@ -94,7 +94,7 @@ module dom_enclosure_tray_shell(
     wall_t = undef,
     corner_r = undef,
     core_mode = "honeycomb",
-    core_h = 3.2,
+    core_h = 2.5,
     magnets = 2,
     command_strips = false,
     keyholes = false,
@@ -105,14 +105,16 @@ module dom_enclosure_tray_shell(
     extra_keepout_boxes = []
 ) {
     assert(magnets == 0 || magnets == 2 || magnets == 4, "magnets must be 0, 2, or 4");
-    wt      = is_undef(wall_t) ? fdm_shape_wall_t("rect", max(w, d), "structural") : wall_t;
-    cr      = is_undef(corner_r) ? dom_token("corner_r", 6.0) : corner_r;
-    inlay_h = dom_token("inlay_h", 1.0);
-    floor_z = (magnets > 0) ? max(5.8, vit_min_septum_z("mag_8x3")) : max(4.8, core_h + 1.4);
-    surf_c  = is_undef(surface_color) ? dom_token("surface") : surface_color;
+    wt         = is_undef(wall_t) ? fdm_shape_wall_t("rect", max(w, d), "structural") : wall_t;
+    cr         = is_undef(corner_r) ? dom_token("corner_r", 6.0) : corner_r;
+    inlay_h    = dom_token("inlay_h", 1.0);
+    deck_z     = max(3.8, core_h + 1.2);
+    mag_boss_h = max(5.8, vit_min_septum_z("mag_8x3"));
+    kh_boss_h  = 5.8;
+    surf_c     = is_undef(surface_color) ? dom_token("surface") : surface_color;
 
     fdm_assert_wall(wt, name = "wall_t");
-    assert(h >= floor_z + 2.0, str("Shell height h (", h, " mm) must exceed floor_z (", floor_z, " mm) + 2.0 mm"));
+    assert(h >= mag_boss_h + 2.0, str("Shell height h (", h, " mm) must exceed boss height (", mag_boss_h, " mm) + 2.0 mm"));
 
     // Co-located hardware placement + automatic structural core keepout registration
     mag_pts = (magnets == 2) ? [[-w * 0.28, 0.0], [w * 0.28, 0.0]] :
@@ -124,11 +126,11 @@ module dom_enclosure_tray_shell(
     cmd_pts = command_strips ? [[-w * 0.30, -d * 0.16], [w * 0.30, -d * 0.16]] : [];
 
     auto_keepouts = concat(
-        [for (p = mag_pts) [p[0], p[1], 6.4]],
+        [for (p = mag_pts) [p[0], p[1], 8.2]],
         extra_keepouts
     );
     auto_keepout_boxes = concat(
-        [for (p = kh_pts)  [p[0], p[1] + 4.0, 14.0, 20.0]],
+        [for (p = kh_pts)  [p[0], p[1] + 4.0, 16.0, 22.0]],
         [for (p = cmd_pts) [p[0], p[1], 21.0, 40.0]],
         extra_keepout_boxes
     );
@@ -138,7 +140,7 @@ module dom_enclosure_tray_shell(
     $shell_d       = d;
     $shell_h       = h;
     $shell_wall_t  = wt;
-    $shell_deck_z  = floor_z;
+    $shell_deck_z  = deck_z;
     $shell_inner_w = w - 2.0 * wt;
     $shell_inner_d = d - 2.0 * wt;
 
@@ -147,10 +149,18 @@ module dom_enclosure_tray_shell(
             difference() {
                 union() {
                     dom_theme_color("surface", override = surface_color) {
-                        linear_extrude(height = floor_z, convexity = 6)
+                        linear_extrude(height = deck_z, convexity = 6)
                             dom_rounded_rect_2d(w, d, cr);
-                        up(floor_z - 0.2)
-                            linear_extrude(height = h - floor_z + 0.2, convexity = 6)
+                        // Localized 5.8 mm septum bosses strictly over underside 8x3 mm magnets & keyholes
+                        for (p = mag_pts)
+                            translate([p[0], p[1], 0.0])
+                                cylinder(h = mag_boss_h, d = 15.6, $fn = 40);
+                        for (p = kh_pts)
+                            translate([p[0], p[1] + 4.0, 0.0])
+                                linear_extrude(height = kh_boss_h, convexity = 4)
+                                    dom_rounded_rect_2d(15.0, 21.0, 4.0);
+                        up(deck_z - 0.2)
+                            linear_extrude(height = h - deck_z + 0.2, convexity = 6)
                                 difference() {
                                     dom_rounded_rect_2d(w, d, cr);
                                     dom_rounded_rect_2d($shell_inner_w, $shell_inner_d, max(1.6, cr - wt));
@@ -161,7 +171,7 @@ module dom_enclosure_tray_shell(
                             up(h - 0.2)
                                 linear_extrude(height = inlay_h, convexity = 6)
                                     difference() {
-                                        dom_rounded_rect_2d(w - 0.8, d - 0.8, max(1.2, cr - 0.4));
+                                        dom_rounded_rect_2d(w - 0.6, d - 0.6, max(1.2, cr - 0.3));
                                         dom_rounded_rect_2d($shell_inner_w + 0.4, $shell_inner_d + 0.4, max(1.4, cr - wt));
                                     }
                     }
@@ -175,12 +185,12 @@ module dom_enclosure_tray_shell(
                         mnt_mag_pocket_bottom(
                             d = vit_val("mag_8x3", "recommended"),
                             h = vit_val("mag_8x3", "pocket_h"),
-                            floor_z = floor_z
+                            floor_z = mag_boss_h
                         );
 
                 for (p = kh_pts)
                     translate([p[0], p[1], 0.0])
-                        mnt_keyhole_thru(plate_h = floor_z);
+                        mnt_keyhole_thru(plate_h = kh_boss_h);
 
                 for (p = cmd_pts)
                     translate([p[0], p[1], 0.0])
@@ -195,11 +205,11 @@ module dom_enclosure_tray_shell(
         fdm_structural_core_cutter(
             w = w,
             d = d,
-            h = min(core_h, floor_z - 1.4),
+            h = min(core_h, deck_z - 1.2),
             mode = core_mode,
             cell_size = 5.2,
-            rib_t = 1.5,
-            rim_w = max(3.0, wt + 1.0),
+            rib_t = 1.35,
+            rim_w = max(2.4, wt + 0.6),
             corner_r = cr,
             keepouts = auto_keepouts,
             keepout_boxes = auto_keepout_boxes,

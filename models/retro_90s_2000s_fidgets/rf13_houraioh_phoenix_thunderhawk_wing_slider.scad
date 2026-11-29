@@ -32,13 +32,18 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
 
 
-    base_h = 6.4;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
     cannon_dx = 38.0;
     cannon_y = 8.0;
-    cannon_r = 18.5;
+    cannon_r = 16.5;
+    cannon_wall = max(1.85, fdm_shape_wall_t("cyl", cannon_r * 2.0, "structural")); // Thin cylindrical hoop shell!
     dial_pos = [0.0, -4.0];
     rail_y = 18.0;
     rail_h = 2.8;
@@ -62,16 +67,27 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                                     circle(r = cannon_r + 2.0, $fn = 56);
                         }
 
-                    // Left & Right Phoenix Wing-Cannon Pen Silo Towers with Swept Feather Fins
+                    // Localized 5.8 mm septum bosses strictly over the 2 underside 8x3 mm magnets
+                    for (sx = [-1, 1])
+                        translate([sx * cannon_dx, cannon_y, 0])
+                            cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
+
+                    // Left & Right Thin-Walled Phoenix Wing-Cannon Pen Silo Towers with Swept Feather Fins
                     for (sx = [-1, 1])
                         translate([sx * cannon_dx, cannon_y, base_h - 0.2])
                             linear_extrude(height = cannon_h - base_h + 0.2, convexity = 8)
                                 union() {
-                                    circle(r = cannon_r, $fn = 56);
+                                    difference() {
+                                        circle(r = cannon_r, $fn = 56);
+                                        circle(r = cannon_r - cannon_wall, $fn = 48);
+                                    }
+                                    // Slim 1.6 mm diagonal divider rib splitting the twin pen & stylus chambers
+                                    rotate([0, 0, sx * 32])
+                                        square([cannon_r * 2.0 - 1.6, 1.6], center = true);
                                     for (a = [-35, 0, 35])
                                         rotate([0, 0, sx > 0 ? a : 180 + a])
                                             translate([cannon_r - 0.5, 0])
-                                                st_rounded_rect_2d(4.0, 5.0, 1.2);
+                                                st_rounded_rect_2d(3.4, 4.6, 1.2);
                                 }
 
                     // Contoured Phoenix Beak Eyeglass Nose-Bridge Saddle & Forward Temple Retaining Lip at -Y
@@ -80,7 +96,7 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                             st_rounded_rect_2d(30.0, 14.0, 4.5);
                     translate([0, -chassis_d * 0.5 + 5.5, base_h - 0.2])
                         linear_extrude(height = 8.0, convexity = 6)
-                            st_rounded_rect_2d(wingspan_w - 32.0, 6.5, 2.8);
+                            st_rounded_rect_2d(wingspan_w - 32.0, 4.2, 2.0);
                 }
 
                 // 2. Solar Amber Flame-Wing Plume Bars & 12-Tooth Internal Ratchet Ring
@@ -91,10 +107,10 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
 
                     for (sx = [-1, 1])
                         translate([sx * cannon_dx, cannon_y, cannon_h - 0.2])
-                            linear_extrude(height = 2.2, convexity = 6)
+                            linear_extrude(height = 2.0, convexity = 6)
                                 difference() {
                                     circle(r = cannon_r, $fn = 56);
-                                    circle(r = cannon_r - 4.0, $fn = 48);
+                                    circle(r = cannon_r - cannon_wall - 0.2, $fn = 48);
                                 }
                 }
 
@@ -115,11 +131,11 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                 }
             }
 
-            // Dual Pen / Marker / Stylus Silos inside Each Wing Cannon (floor at z = base_h = 6.4 mm!)
+            // Dual Pen / Marker / Stylus Silos inside Each Wing Cannon (floor at mag_boss_h = 5.8 mm!)
             for (sx = [-1, 1]) {
-                translate([sx * cannon_dx - sx * 3.5, cannon_y + 2.0, base_h])
+                translate([sx * cannon_dx - sx * 3.5, cannon_y + 2.0, mag_boss_h])
                     cylinder(h = cannon_h + 6.0, d = pen_bore_d, $fn = 36);
-                translate([sx * cannon_dx + sx * 5.5, cannon_y - 4.5, base_h])
+                translate([sx * cannon_dx + sx * 5.5, cannon_y - 4.5, mag_boss_h])
                     cylinder(h = cannon_h + 6.0, d = pen_bore_d - 1.5, $fn = 32);
             }
 
@@ -211,13 +227,13 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
         fdm_structural_core_cutter(
             w = 122.0,
             d = 97.6,
-            h = 4.0,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 6.4,
-            rib_t = 1.35,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_CMD_RED,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 64.0, 68.0], [0.0, -13.5, 114.0, 31.0], [0.0, 23.0, 108.0, 18.0], [-51.5, 0.0, 15.0, 50.0], [51.5, 0.0, 15.0, 50.0], [0.0, -16.0, 100.0, 36.0], [0.0, 24.0, 100.0, 20.0], [0.0, -15.0, 108.0, 34.0], [0.0, 21.5, 114.0, 15.0], [0.0, -15.0, 68.0, 38.0], [0.0, 23.0, 68.0, 22.0], [0.0, -15.5, 104.0, 35.0], [0.0, -14.5, 110.0, 33.0], [0.0, -12.5, 116.0, 29.0], [-49.0, 21.0, 14.0, 18.0], [49.0, 21.0, 14.0, 18.0], [-47.5, 15.5, 9.0, 7.0, 32.0], [47.5, 15.5, 9.0, 7.0, 32.0], [-38.0, 21.5, 10.0, 5.0, 32.0], [38.0, 21.5, 10.0, 5.0, 32.0], [-32.5, -2.5, 7.0, 7.0, 32.0], [32.5, -2.5, 7.0, 7.0, 32.0], [-27.5, 0.5, 5.0, 5.0, 32.0], [27.5, 0.5, 5.0, 5.0, 32.0], [-36.0, -5.5, 6.0, 5.0, 32.0], [36.0, -5.5, 6.0, 5.0, 32.0], [-9.5, -21.0, 5.0, 10.0, 14.0], [2.5, -24.0, 17.0, 16.0, 10.5]]
+            zones = [[0.0, 0.0, 64.0, 68.0], [0.0, -13.0, 116.0, 30.0], [0.0, 23.5, 106.0, 19.0], [-51.5, 0.0, 15.0, 50.0], [51.5, 0.0, 15.0, 50.0], [0.0, -16.0, 100.0, 36.0], [0.0, 24.0, 100.0, 20.0], [0.0, -15.0, 108.0, 34.0], [0.0, 21.5, 114.0, 15.0], [0.0, -14.0, 112.0, 32.0], [0.0, -15.0, 68.0, 38.0], [0.0, 22.5, 110.0, 17.0], [0.0, -15.5, 106.0, 35.0], [0.0, 23.0, 68.0, 22.0], [0.0, 21.0, 116.0, 14.0], [-49.5, -12.5, 15.0, 33.0], [-9.0, -21.0, 6.0, 10.0, 10.5], [9.0, -21.0, 6.0, 10.0, 10.5], [-9.5, -21.0, 7.0, 8.0, 10.5], [9.5, -21.0, 7.0, 8.0, 10.5], [0.0, -21.0, 10.0, 10.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

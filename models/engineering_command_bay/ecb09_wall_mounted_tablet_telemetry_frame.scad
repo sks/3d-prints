@@ -33,7 +33,7 @@ frame_w = 296.0;   // [260:4:310]
 // Assembled frame total height (mm)
 frame_h = 215.0;   // [190:2:230]
 // Frame thickness / depth (mm)
-frame_d = 13.4;    // [12.0:0.5:18.0]
+frame_d = 12.6;    // [11.6:0.2:18.0]
 // Internal tablet pocket width (mm)
 pkt_w = 251.0;     // [220:2:265]
 // Internal tablet pocket height (mm)
@@ -46,6 +46,8 @@ lip_w = 3.5;       // [2.5:0.5:5.0]
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -69,10 +71,10 @@ module ecb09_dovetail_key_2d(clearance = 0.0) {
         ]);
 }
 
-// Full assembled 296 x 215 x 14.5 mm frame in centered coordinates (split plane at X = 0)
+// Full assembled 296 x 215 x 12.6 mm frame in centered coordinates (split plane at X = 0)
 module ecb09_assembled_frame() {
-    z_pkt_bot = 2.6;
-    z_pkt_top = z_pkt_bot + pkt_d; // 11.4 mm (leaving 2.0 mm front retention bezel)
+    z_pkt_bot = 2.0;
+    z_pkt_top = z_pkt_bot + pkt_d; // 10.8 mm (leaving 1.8 mm front retention bezel)
 
     difference() {
         union() {
@@ -251,17 +253,18 @@ module ecb09_slide_end_cap() {
     difference() {
         union() {
             st_color(ST_HULL_DARK)
-                linear_extrude(height = 5.2, convexity = 6)
-                    st_rounded_rect_2d(14.0, cap_len, 2.5);
+                linear_extrude(height = 3.8, convexity = 6)
+                    st_rounded_rect_2d(13.0, cap_len, 2.5);
             st_color(ST_LCARS_GOLD)
-                translate([0, 0, 5.0])
-                    linear_extrude(height = 1.2, convexity = 6)
-                        st_lcars_pill_2d(8.5, cap_len - 16.0);
+                translate([0, 0, 3.6])
+                    linear_extrude(height = 1.0, convexity = 6)
+                        st_lcars_pill_2d(8.0, cap_len - 16.0);
         }
     }
 }
 
 module ecb09_wall_mounted_tablet_telemetry_frame() {
+
 
 
 
@@ -314,11 +317,11 @@ module ecb09_wall_mounted_tablet_telemetry_frame() {
             d = 247.0,
             h = 4.6,
             mode = core_pattern,
-            cell_size = 2.6,
-            rib_t = 1.2,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[47.0, -81.5, 134.0, 15.0], [-114.5, -16.0, 9.0, 200.0], [-37.0, -113.5, 124.0, 15.0], [-12.0, 81.5, 74.0, 15.0], [9.5, 113.5, 59.0, 15.0], [85.5, 113.5, 57.0, 15.0], [-94.0, 40.5, 8.0, 97.0], [-94.5, -72.5, 9.0, 97.0], [-90.5, 83.0, 47.0, 12.0], [-44.5, -115.0, 139.0, 12.0], [-113.0, -57.5, 8.0, 121.0], [-113.0, 47.5, 8.0, 77.0], [-83.0, 81.5, 32.0, 15.0], [-94.5, 49.0, 9.0, 80.0], [47.0, -81.5, 134.0, 15.0, 10.5], [-114.5, -16.0, 9.0, 200.0, 10.5], [-37.0, -113.5, 124.0, 15.0, 10.5], [-12.0, 81.5, 74.0, 15.0, 10.5], [9.5, 113.5, 59.0, 15.0, 10.5], [85.5, 113.5, 57.0, 15.0, 10.5], [-94.0, 40.5, 8.0, 97.0, 8.0], [-94.5, -64.5, 9.0, 81.0, 6.0], [110.0, 16.0, 18.0, 178.0, 1.7], [-84.0, -16.0, 10.0, 170.0, 1.7], [-104.0, -16.0, 8.0, 180.0, 1.7], [10.0, 0.0, 136.0, 10.0, 1.7]]
+            zones = [[47.0, -81.5, 136.0, 15.0], [-114.5, -16.0, 9.0, 202.0], [-37.0, -113.5, 124.0, 15.0], [-12.0, 81.5, 74.0, 15.0], [9.0, 113.5, 60.0, 15.0], [86.0, 113.5, 58.0, 15.0], [-94.0, 40.5, 8.0, 97.0], [-94.5, -72.5, 9.0, 97.0], [-91.0, 82.5, 48.0, 13.0], [-45.0, -114.5, 140.0, 13.0], [-113.0, -58.0, 8.0, 122.0], [-113.0, 48.0, 8.0, 78.0], [-94.5, 49.0, 9.0, 80.0], [49.0, -79.5, 140.0, 11.0], [88.0, 111.5, 62.0, 11.0], [-83.0, 81.5, 32.0, 15.0], [47.0, -81.5, 136.0, 15.0, 10.5], [-114.5, -16.0, 9.0, 202.0, 10.5], [-37.0, -113.5, 124.0, 15.0, 10.5], [-12.0, 81.5, 74.0, 15.0, 10.5], [9.0, 113.5, 60.0, 15.0, 10.5], [86.0, 113.5, 58.0, 15.0, 10.5], [-94.0, 40.5, 8.0, 97.0, 10.5], [-94.5, -72.5, 9.0, 97.0, 10.5], [-91.0, 83.0, 48.0, 12.0, 10.5], [-45.0, -115.0, 140.0, 12.0, 10.5], [10.0, 0.0, 134.0, 10.0, 1.7], [10.0, 0.0, 136.0, 8.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

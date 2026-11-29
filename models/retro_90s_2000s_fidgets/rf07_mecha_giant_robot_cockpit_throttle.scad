@@ -28,7 +28,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module rf07_mecha_giant_robot_cockpit_throttle() {
+
 
 
     base_h = 6.4;

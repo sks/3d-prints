@@ -27,6 +27,8 @@ spiral_chambers = 6; // [4:1:8]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 bowl_h   = 18.0;
@@ -36,11 +38,12 @@ at_y     = -r_vault - 15.0;
 rotor_cx = r_vault + r_lid + 8.0;
 
 module bf03_nautilus_golden_spiral_torsion_vault() {
+
     vit_assert_range(airtag_d, "airtag", "airtag_d");
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: 6-Chamber Nautilus Logarithmic-Spiral Bowl, Central Ratchet Column & Front AirTag Dock
                 difference() {
                     union() {
@@ -205,22 +208,22 @@ module bf03_nautilus_golden_spiral_torsion_vault() {
                         w  = 2.4,
                         h  = 0.8
                     );
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w            = vault_d,
-                d            = vault_d,
-                h            = 4.4,
-                mode         = core_pattern,
-                shape        = "circle",
-                keepout_r    = 9.5,
-                keepouts     = [[-20.0, 0.0, 6.8], [20.0, 0.0, 6.8]],
-                target_color = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 224.0,
+            d = 140.0,
+            h = 4.0,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -33.5, 34.0, 51.0], [0.0, 18.5, 44.0, 21.0], [0.0, -14.5, 60.0, 13.0], [0.0, 14.5, 60.0, 13.0], [0.0, -38.0, 20.0, 60.0], [-30.0, 0.0, 8.0, 26.0], [30.0, 0.0, 8.0, 26.0], [-11.0, -15.5, 6.0, 97.0], [11.0, -15.5, 6.0, 97.0], [0.0, 21.5, 24.0, 27.0], [0.0, -18.0, 46.0, 20.0], [0.0, -32.0, 36.0, 48.0], [-15.5, 15.5, 21.0, 19.0], [15.5, 15.5, 21.0, 19.0], [-15.5, -15.5, 21.0, 19.0], [15.5, -15.5, 21.0, 19.0], [0.0, -22.0, 36.0, 28.0, 4.8], [0.0, 18.5, 44.0, 21.0, 4.8], [0.0, -57.5, 30.0, 11.0, 4.8], [0.0, -14.5, 60.0, 13.0, 4.8], [0.0, 14.5, 60.0, 13.0, 4.8], [0.0, -35.5, 12.0, 55.0, 4.8], [-30.0, 0.0, 8.0, 26.0, 4.8], [30.0, 0.0, 8.0, 26.0, 4.8], [0.0, 21.5, 22.0, 27.0, 4.8], [-11.0, -1.5, 6.0, 69.0, 4.8], [62.0, 0.0, 16.0, 40.0, 1.7], [102.0, 0.0, 16.0, 40.0, 1.7], [82.0, -22.0, 22.0, 20.0, 1.7], [82.0, 22.0, 22.0, 20.0, 1.7]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf03_nautilus_golden_spiral_torsion_vault();

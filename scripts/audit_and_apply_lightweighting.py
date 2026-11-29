@@ -214,6 +214,13 @@ MODEL_CORE_MODES: dict[str, str] = {
     "ce06_eid_hilal_crescent_fanous_moon_phase_lamp": "isogrid",
     "ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock": "radial_web",
     "ce08_easter_vernal_faberge_twist_egg_planter_vault": "diamond_truss",
+    # Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (bf01..bf06)
+    "bf01_gielis_starfish_planetary_spinner_bit_dock": "radial_web",
+    "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy": "radial_web",
+    "bf03_nautilus_golden_spiral_torsion_vault": "honeycomb",
+    "bf04_turing_coral_labyrinth_worry_slider_pad": "ortho_rib",
+    "bf05_radiolarian_diatom_superformula_macro_dial": "isogrid",
+    "bf06_cymatic_lotus_harmonic_throttle_coaster": "radial_web",
     # Standalone Hero Generators
     "ambigram": "isogrid",
     "golden_snitch": "radial_web",
@@ -742,15 +749,20 @@ def solve_model_core_params(
     best_cfg: tuple[float, float, float, float, float, tuple[float, float], list[list[float]], int] | None = None
     best_base_grid: tuple[list[list[bool]], list[float], list[float], float, float, float] | None = None
 
+    all_zs = [v[2] for t in full_tris for v in t]
+    z_span_model = (max(all_zs) - min(all_zs)) if all_zs else 0.0
+
     for h_cand, roof_m, wall_m, rim_m in (
-        (4.6, 0.95, 1.65, 2.25),
-        (4.0, 0.90, 1.60, 2.20),
-        (3.4, 0.90, 1.55, 2.15),
-        (2.8, 0.85, 1.50, 2.05),
-        (2.2, 0.80, 1.45, 1.95),
-        (1.7, 0.75, 1.35, 1.85),
-        (1.3, 0.65, 1.25, 1.70),
+        (4.6, 0.90, 1.50, 1.95),
+        (4.0, 0.85, 1.45, 1.90),
+        (3.4, 0.85, 1.40, 1.85),
+        (2.8, 0.80, 1.35, 1.80),
+        (2.2, 0.75, 1.35, 1.75),
+        (1.7, 0.75, 1.30, 1.70),
+        (1.3, 0.65, 1.25, 1.65),
     ):
+        if h_cand > z_span_model - 0.8:
+            continue
         safe, gx_vals, gy_vals, w_span, d_span = compute_safe_grid_for_mesh(
             full_tris=full_tris,
             primary_tris=primary_tris,
@@ -760,7 +772,7 @@ def solve_model_core_params(
             rim_margin=rim_m,
             step=1.0,
         )
-        raw_zones = extract_safe_zones(safe, gx_vals, gy_vals, min_dim=3.2, max_zones=14)
+        raw_zones = extract_safe_zones(safe, gx_vals, gy_vals, min_dim=3.2, max_zones=16)
         if not raw_zones:
             continue
 
@@ -779,7 +791,7 @@ def solve_model_core_params(
         w_eff = round(max(w_span, max_x_loc * 2.0 + 4.0), 1)
         d_eff = round(max(d_span, max_y_loc * 2.0 + 4.0), 1)
 
-        for cell_sz, rib_t in ((5.4, 1.4), (4.4, 1.35), (3.4, 1.25), (2.6, 1.20)):
+        for cell_sz, rib_t in ((6.4, 1.35), (5.4, 1.35), (4.4, 1.30), (3.4, 1.25), (2.6, 1.20)):
             n_cells = count_emitted_cells(w_eff, d_eff, h_cand, mode, cell_sz, rib_t, zones_local)
             if n_cells == 0:
                 continue
@@ -797,20 +809,23 @@ def solve_model_core_params(
         base_safe, gx_vals, gy_vals, _, _, _ = best_base_grid
         nx, ny = len(gx_vals), len(gy_vals)
 
-        # Add multi-tier deep-core upgrade zones [zx, zy, zw, zd, h_deep] for thicker base/plinth sections
-        deep_tiers = [ht for ht in (10.5, 8.0, 6.0, 4.8) if ht >= h_base + 0.8]
+        # Add multi-tier deep-core upgrade zones [zx, zy, zw, zd, h_deep] for thicker base/plinth/block sections
+        deep_tiers = [
+            ht for ht in (32.0, 24.0, 18.0, 14.0, 10.5, 8.0, 6.0, 4.8)
+            if ht >= h_base + 0.8 and ht <= z_span_model - 1.15
+        ]
         deep_covered = [[False] * ny for _ in range(nx)]
         deep_zones_added = 0
         for h_deep in deep_tiers:
-            if deep_zones_added >= 8:
+            if deep_zones_added >= 12:
                 break
             d_safe, _, _, _, _ = compute_safe_grid_for_mesh(
                 full_tris=full_tris,
                 primary_tris=primary_tris,
                 h_core=h_deep,
                 roof_margin=0.95,
-                wall_margin=1.65,
-                rim_margin=2.25,
+                wall_margin=1.55,
+                rim_margin=1.95,
                 step=1.0,
             )
             if len(d_safe) != nx or (nx > 0 and len(d_safe[0]) != ny):
@@ -820,7 +835,7 @@ def solve_model_core_params(
                 [bool(base_safe[ix][iy] and d_safe[ix][iy] and not deep_covered[ix][iy]) for iy in range(ny)]
                 for ix in range(nx)
             ]
-            d_rects = extract_safe_zones(rem_deep, gx_vals, gy_vals, min_dim=4.4, max_zones=max(1, 6 - deep_zones_added))
+            d_rects = extract_safe_zones(rem_deep, gx_vals, gy_vals, min_dim=4.2, max_zones=max(1, 10 - deep_zones_added))
             for z in d_rects:
                 z_loc = [round(z[0] - ox, 1), round(z[1] - oy, 1), z[2], z[3], round(h_deep, 1)]
                 zones_local.append(z_loc)
@@ -985,7 +1000,7 @@ def inject_standard_module_core_cutter(
     geom_re = re.compile(
         r"^\s*(?:difference|union|intersection|hull|translate|rotate|scale|mirror|"
         r"up|down|left|right|fwd|back|xrot|yrot|zrot|zrot_copies|xcopies|ycopies|zcopies|"
-        r"linear_extrude|rotate_extrude|st_color|color|for|if|cylinder|cube|sphere|cyl|cuboid)\b"
+        r"linear_extrude|rotate_extrude|st_color|fdm_color|dom_theme_color|with_theme|color|for|if|cylinder|cube|sphere|cyl|cuboid)\b"
     )
     for idx, ln in enumerate(inner_lines):
         s = ln.strip()
@@ -1032,18 +1047,29 @@ def inject_standard_module_core_cutter(
 
 
 def determine_primary_color_expr(scad_path: Path, text: str) -> tuple[str, str]:
-    """Return (scad_color_expr, hex_color) for the primary structural base of a model."""
+    """Return (scad_color_expr, hex_color) for the primary Z=0 structural base of a model."""
     from scad_utils import KNOWN_SCAD_COLORS
 
-    # Match the first st_color(TOKEN) / fdm_color(TOKEN) call used in geometry so array literals like zone_colors=[...] don't mislead
-    for m_tok in re.finditer(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)", text):
-        tok = m_tok.group(1).strip()
-        raw_tok = tok.strip('"')
-        key = raw_tok.lower() if raw_tok.startswith("#") else raw_tok
-        if key in KNOWN_SCAD_COLORS:
-            return tok, KNOWN_SCAD_COLORS[key][2]
-        if raw_tok.startswith("#") and len(raw_tok) == 7:
-            return tok, raw_tok
+    # Prefer the main entry module (called at bottom of file) so elevated helper-module colors
+    # (e.g. SVG Tier 1 relief fills above Z=0) don't shadow the Z=0 base slab color.
+    search_text = text
+    called_matches = list(re.finditer(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\)\s*;\s*$", text, re.MULTILINE))
+    for cm in reversed(called_matches):
+        cand_name = cm.group(1)
+        m_cand = re.search(rf"^\s*module\s+{re.escape(cand_name)}\s*\([^)]*\)\s*\{{", text, re.MULTILINE)
+        if m_cand:
+            search_text = text[m_cand.start():]
+            break
+
+    for blob in (search_text, text):
+        for m_tok in re.finditer(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)", blob):
+            tok = m_tok.group(1).strip()
+            raw_tok = tok.strip('"')
+            key = raw_tok.lower() if raw_tok.startswith("#") else raw_tok
+            if key in KNOWN_SCAD_COLORS:
+                return tok, KNOWN_SCAD_COLORS[key][2]
+            if raw_tok.startswith("#") and len(raw_tok) == 7:
+                return tok, raw_tok
 
     colors = discover_scad_colors(scad_path)
     if colors:
@@ -1065,7 +1091,7 @@ def apply_lightweighting_to_model(
     raw_text = scad_path.read_text(encoding="utf-8")
 
     # Standalone multi-part / multi-mode hero models have tailored per-module core integration
-    if stem in {"ambigram", "golden_snitch", "kinetic_sign"}:
+    if stem in {"ambigram", "golden_snitch", "kinetic_sign", "perunthachan_bridge_spitting_doll"}:
         return True, f"{stem}: uses tailored multi-variant structural core ({mode})", {"mode": mode}
 
     clean_text = strip_existing_lightweighting(raw_text)

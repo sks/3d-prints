@@ -31,6 +31,8 @@ key_pitch = 19.05; // [18.5:0.05:19.5]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 mx_z_top = 16.2;
@@ -44,11 +46,12 @@ rotor_cx = -console_w * 0.5 - wheel_r - 8.0;
 cap_x    = console_w * 0.5 + 17.5;
 
 module bf05_radiolarian_diatom_superformula_macro_dial() {
+
     vit_assert_range(key_pitch, "cherry_mx_1u", "key_pitch");
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: Radiolarian Diatom Plinth, Contoured Eyeglass Nose Saddle & 2x Cherry MX Wing
                 difference() {
                     union() {
@@ -180,21 +183,22 @@ module bf05_radiolarian_diatom_superformula_macro_dial() {
                         translate([cap_x, ky, 7.4])
                             linear_extrude(height = 0.8, convexity = 6)
                                 dom_superformula_preset_2d(preset = "diatom", r = 4.8, steps = 48);
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w            = console_w,
-                d            = console_d,
-                h            = 4.4,
-                mode         = core_pattern,
-                corner_r     = 10.0,
-                keepouts     = [[-34.0, 0.0, 10.5], [34.0, 0.0, 6.8]],
-                target_color = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 200.0,
+            d = 62.0,
+            h = 4.6,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 56.0, 58.0], [0.0, -17.0, 106.0, 22.0], [0.0, 17.0, 106.0, 22.0], [-48.5, 0.0, 17.0, 46.0], [48.5, 0.0, 17.0, 46.0], [-96.0, 0.0, 4.0, 10.0], [0.0, -17.5, 102.0, 23.0], [0.0, 17.5, 102.0, 23.0], [-82.0, -12.0, 4.0, 4.0], [-79.0, 11.0, 4.0, 4.0], [-79.0, -11.0, 4.0, 4.0], [-82.0, 12.0, 4.0, 4.0], [0.0, -16.0, 110.0, 20.0], [0.0, 16.0, 110.0, 20.0], [0.0, -16.0, 58.0, 26.0], [0.0, 16.0, 58.0, 26.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf05_radiolarian_diatom_superformula_macro_dial();

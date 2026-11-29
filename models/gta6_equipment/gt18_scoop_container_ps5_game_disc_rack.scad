@@ -28,11 +28,16 @@ rack_h = 38.0; // [28:2:56]
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt18_scoop_container_ps5_game_disc_rack() {
 
-    base_h = 6.2;
-    pitch_x = disc_slot_w + 4.4;
-    rack_w = pitch_x * 6 + 10.0;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
+    div_t = max(1.9, fdm_shape_wall_t("rect", rack_depth, "structural")); // ~1.90 mm Arachne divider walls
+    pitch_x = disc_slot_w + div_t + 0.3;
+    rack_w = pitch_x * 6 + 6.0;
     dial_pos = [0.0, -rack_depth * 0.5 - 14.0];
     dial_r = 18.0;
     rotor_pos = [rack_w * 0.5 + dial_r + 8.0, 0.0];
@@ -44,35 +49,53 @@ module gt18_scoop_container_ps5_game_disc_rack() {
         difference() {
             union() {
                 // 1. Matte Charcoal Container Floor Plinth & Front Cut-Off Saw Turret Deck
-                st_color(ST_HULL_DARK)
+                st_color(ST_HULL_DARK) {
                     linear_extrude(height = base_h, convexity = 8)
                         union() {
                             st_rounded_rect_2d(rack_w, rack_depth, 8.0);
                             translate(dial_pos)
                                 st_rounded_rect_2d(44.0, 32.0, 8.0);
                         }
+                    // Localized 5.8 mm septum bosses strictly over the 2 underside 8x3 mm magnets
+                    for (mx = [-38.0, 38.0])
+                        translate([mx, 0, 0])
+                            cylinder(h = mag_boss_h, d = 15.6, $fn = 36);
+                }
 
-                // 2. SCOOP Container Safety Orange Corrugated Divider Ribs (7 walls forming 6x 15.2 mm PS5 bays!)
+                // 2. SCOOP Container Safety Orange Corrugated Divider Ribs (7 slim 2.2->1.85 mm Arachne walls with 45-deg open arches!)
                 st_color(ST_LCARS_AMBER)
                     up(base_h - 0.2)
                         for (i = [0 : 6]) {
                             wx = -3.0 * pitch_x + i * pitch_x;
                             translate([wx, 0, 0])
-                                hull() {
-                                    linear_extrude(height = 2.0)
-                                        st_rounded_rect_2d(4.4, rack_depth - 6.0, 2.0);
-                                    up(rack_h - base_h)
-                                        linear_extrude(height = 1.0)
-                                            st_rounded_rect_2d(3.6, rack_depth - 20.0, 1.8);
+                                difference() {
+                                    hull() {
+                                        linear_extrude(height = 2.0)
+                                            st_rounded_rect_2d(div_t + 0.3, rack_depth - 6.0, 1.0);
+                                        up(rack_h - base_h)
+                                            linear_extrude(height = 1.0)
+                                                st_rounded_rect_2d(div_t, rack_depth - 20.0, 0.9);
+                                    }
+                                    // Self-supporting 45-deg open truss arch in each divider rib (0.0 mm^2 overhang!)
+                                    translate([0, 0, 4.0])
+                                        rotate([90, 0, 90])
+                                            linear_extrude(height = 8.0, center = true, convexity = 4)
+                                                polygon([
+                                                    [-16.0,  0.0],
+                                                    [ 16.0,  0.0],
+                                                    [ 16.0,  4.0],
+                                                    [  0.0, 20.0],
+                                                    [-16.0,  4.0]
+                                                ]);
                                 }
                         }
 
                 // 3. Leonida Gold Container Corner Locks, 16-Tooth Ratchet Hub & Split-Fork Axle Post
                 st_color(ST_LCARS_GOLD) {
                     for (sx = [-1, 1])
-                        translate([sx * (rack_w * 0.5 - 3.5), 0, base_h - 0.2])
-                            linear_extrude(height = 4.0)
-                                st_rounded_rect_2d(6.0, rack_depth - 4.0, 2.0);
+                        translate([sx * (rack_w * 0.5 - 2.2), 0, base_h - 0.2])
+                            linear_extrude(height = 3.2)
+                                st_rounded_rect_2d(3.6, rack_depth - 6.0, 1.5);
 
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.0, convexity = 8)
@@ -83,7 +106,7 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                 }
             }
 
-            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under localized 5.8 mm septum bosses!)
             for (mx = [-38.0, 38.0])
                 translate([mx, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
@@ -131,15 +154,15 @@ module gt18_scoop_container_ps5_game_disc_rack() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 171.6,
-            d = 150.0,
-            h = 3.4,
+            w = 154.4,
+            d = 152.0,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 62.0, 88.0], [0.0, -24.5, 120.0, 35.0], [0.0, 24.5, 120.0, 35.0], [0.0, -14.5, 32.0, 117.0], [-53.0, 0.0, 16.0, 80.0], [53.0, 0.0, 16.0, 80.0], [0.0, -60.0, 38.0, 20.0], [0.0, -25.5, 108.0, 37.0], [0.0, 25.5, 108.0, 37.0], [0.0, -60.0, 40.0, 14.0]]
+            zones = [[0.0, 0.0, 64.0, 88.0], [0.0, -23.5, 106.0, 35.0], [0.0, 23.5, 106.0, 35.0], [0.0, -60.0, 36.0, 26.0], [-47.5, 0.0, 7.0, 86.0], [47.5, 0.0, 7.0, 86.0], [0.0, -15.0, 32.0, 118.0], [0.0, -60.0, 40.0, 20.0], [0.0, -25.0, 100.0, 38.0], [0.0, 25.0, 100.0, 38.0], [-48.5, 0.0, 9.0, 82.0], [48.5, 0.0, 9.0, 82.0], [0.0, -24.0, 68.0, 40.0], [0.0, 24.0, 68.0, 40.0], [0.0, -60.0, 38.0, 24.0], [0.0, -0.5, 36.0, 89.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

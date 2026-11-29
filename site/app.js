@@ -115,6 +115,50 @@ function handleViewportKeyboardShortcut(e) {
   }
 }
 
+let lazyWasmWorker = null;
+
+async function handleLiveCompileCustomizer({ defines, statusEl, compileBtn }) {
+  const { activeModel } = store.getState();
+  if (!activeModel) return;
+  try {
+    if (compileBtn) compileBtn.disabled = true;
+    if (statusEl) statusEl.textContent = "Starting OpenSCAD WASM Worker…";
+
+    let scadCode = activeModel.scad_code || "";
+    if (!scadCode && activeModel.scad_url) {
+      const resp = await fetch(activeModel.scad_url);
+      if (resp.ok) scadCode = await resp.text();
+    }
+    if (!scadCode) throw new Error("No .scad source found for this model.");
+
+    if (!lazyWasmWorker) {
+      const { createOpenScadWorkerClient } = await import("./js/domains/wasm-lab/worker-client.js");
+      lazyWasmWorker = createOpenScadWorkerClient({
+        libsZipUrl: "./assets/openscad-libs.zip",
+        onStatus: ({ detail }) => {
+          if (statusEl && detail) statusEl.textContent = detail;
+        },
+      });
+    }
+
+    const res = await lazyWasmWorker.compileScad({ scadCode, defines });
+    if (res?.superseded) return;
+
+    viewport.loadStlBuffer(
+      res.stlBuffer,
+      `${activeModel.id} · ${res.analysis.plaGrams}g PLA (${res.elapsedMs}ms WASM)`
+    );
+    setActiveTab("viewer");
+    if (statusEl) {
+      statusEl.textContent = `✓ Compiled in ${res.elapsedMs} ms (${res.analysis.plaGrams} g PLA · ${res.analysis.volumeCm3} cm³)`;
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `⚠ ${err?.message || err}`;
+  } finally {
+    if (compileBtn) compileBtn.disabled = false;
+  }
+}
+
 const catalogController = createCatalogController({
   dom,
   store,
@@ -123,6 +167,7 @@ const catalogController = createCatalogController({
   onSelectOpticalPreset: (preset) => viewport.flyCameraTo(preset),
   onSelectTab: (tabId) => setActiveTab(tabId),
   onViewportShortcut: (e) => handleViewportKeyboardShortcut(e),
+  onLiveCompileCustomizer: (args) => handleLiveCompileCustomizer(args),
 });
 
 const viewport = createCadViewport({

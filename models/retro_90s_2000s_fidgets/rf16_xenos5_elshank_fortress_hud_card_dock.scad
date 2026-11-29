@@ -34,7 +34,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module rf16_xenos5_elshank_fortress_hud_card_dock() {
+
 
 
     base_h = 6.4;

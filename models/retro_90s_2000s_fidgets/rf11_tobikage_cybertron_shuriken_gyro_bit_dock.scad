@@ -30,7 +30,10 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
+
 
 
     base_h = 6.2;

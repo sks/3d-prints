@@ -15,8 +15,46 @@ const RAD_TO_DEG = 180 / Math.PI;
 
 export const SUPERFORMULA_PRESETS = [
   {
+    id: "starfish",
+    label: "⭐ 5-Arm Starfish Click-Spinner (bf01)",
+    presetKey: "starfish",
+    modelId: "bf01_gielis_starfish_planetary_spinner_bit_dock",
+    r: 36,
+    m: 5,
+    n1: 0.72,
+    n2: 1.7,
+    n3: 1.7,
+    story: "5 deep finger coves and rounded arm tips—your thumb hooks into an arm valley and clicks the 18-tooth planetary spinner one notch at a time (bf01).",
+  },
+  {
+    id: "diatom",
+    label: "🦠 12-Spoke Sea Diatom Macro Dial (bf05)",
+    presetKey: "diatom",
+    modelId: "bf05_radiolarian_diatom_superformula_macro_dial",
+    r: 36,
+    m: 12,
+    n1: 1.25,
+    n2: 2.3,
+    n3: 2.3,
+    story: "12 crisp thumb flutes modeled after microscopic ocean plankton shells—giving you non-slip fingertip grip around 4 Cherry MX mechanical switches (bf05).",
+  },
+  {
+    id: "orchid",
+    label: "🌺 5-Petal Orchid Worry-Slider (bf04)",
+    presetKey: "orchid",
+    modelId: "bf04_turing_coral_labyrinth_worry_slider_pad",
+    r: 35,
+    m: 5,
+    n1: 1.45,
+    n2: 2.4,
+    n3: 2.4,
+    story: "Soft 5-petal botanical slider puck that glides along a captive 45° dovetail track without ever falling out (bf04).",
+  },
+  {
     id: "pumpkin",
     label: "🎃 8-Rib Harvest Pumpkin (ce02 / ce03)",
+    presetKey: "pumpkin",
+    modelId: "ce02_halloween_jack_o_lantern_candy_trick_vault",
     r: 36,
     m: 8,
     n1: 3.5,
@@ -27,6 +65,8 @@ export const SUPERFORMULA_PRESETS = [
   {
     id: "sakura",
     label: "🌸 5-Petal Cherry Blossom (sp01)",
+    presetKey: "sakura",
+    modelId: "sp01_vernal_blooming_iris_planter",
     r: 36,
     m: 5,
     n1: 1.7,
@@ -36,27 +76,33 @@ export const SUPERFORMULA_PRESETS = [
   },
   {
     id: "snowflake",
-    label: "❄️ 6-Point Winter Snowflake (wi01 / ce04)",
+    label: "❄️ 6-Point Winter Snowflake (wi01 / rf05)",
+    presetKey: "snowflake",
+    modelId: "rf05_hero_morph_dial_desk_spinner",
     r: 38,
     m: 6,
     n1: 0.65,
     n2: 1.7,
     n3: 1.7,
-    story: "Dropping n1 below 1.0 pulls the sides inward into a crisp 6-fold ice crystal star.",
+    story: "Dropping n1 below 1.0 pulls the sides inward into a crisp 6-point star or hero morph dial.",
   },
   {
     id: "shell",
-    label: "🐚 10-Lobe Scallop Grotto Shell (All 20 Dioramas)",
+    label: "🐚 10-Lobe Scallop Grotto Shell (bf03 / Dioramas)",
+    presetKey: "grotto_shell",
+    modelId: "bf03_nautilus_golden_spiral_torsion_vault",
     r: 36,
     m: 10,
     n1: 3.2,
     n2: 4.5,
     n3: 4.5,
-    story: "The exact scalloped shell floor and canopy framing our 20 cut-open seasonal miniature dioramas.",
+    story: "The scalloped shell bezel framing our Nautilus Torsion Vault (bf03) and all 20 cut-open seasonal miniature dioramas.",
   },
   {
     id: "acorn",
     label: "🌰 16-Rib Autumn Acorn Nut (au02)",
+    presetKey: "acorn",
+    modelId: "au02_harvest_acorn_squirrel_stash_vault",
     r: 35,
     m: 16,
     n1: 4.5,
@@ -67,6 +113,8 @@ export const SUPERFORMULA_PRESETS = [
   {
     id: "circle",
     label: "⭕ Plain CAD Circle (m=4, n=2)",
+    presetKey: "circle",
+    modelId: "bf06_cymatic_lotus_harmonic_throttle_coaster",
     r: 34,
     m: 4,
     n1: 2.0,
@@ -926,12 +974,13 @@ function mountMorphVsBoxyLab(card, { onSelectModelById } = {}) {
 /**
  * Playground 2: Johan Gielis's Botanical Superformula (`dom_superformula_2d`)
  */
-function mountSuperformulaLab(card) {
+function mountSuperformulaLab(card, { onSelectModelById } = {}) {
+  let activePreset = SUPERFORMULA_PRESETS[0];
   card.innerHTML = `
     <div class="organic-lab-header">
       <div>
         <span class="designer-kicker">🌸 Interactive Playground #2 · Johan Gielis's Botanical Superformula</span>
-        <h4 class="organic-lab-title">One Circle Recipe for Pumpkins, Flowers, Shells &amp; Snowflakes (<code>dom_superformula_2d</code>)</h4>
+        <h4 class="organic-lab-title">One Circle Recipe for Starfish Spinners, Sea Diatoms, Flowers &amp; Pumpkins (<code>dom_superformula_2d</code>)</h4>
       </div>
       <button type="button" class="btn btn-secondary" data-sf-animate style="font-size:0.76rem">🌱 Watch Polar Arm Draw (0° → 360°)</button>
     </div>
@@ -948,27 +997,31 @@ function mountSuperformulaLab(card) {
       <div class="organic-controls-col">
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Petals / Ribs (<code>m</code>)</strong> — How many lobes around 360°</span>
-            <strong data-sf-m-val>8</strong>
+            <span><strong>Petals / Arms / Ribs (<code>m</code>)</strong> — How many lobes around 360°</span>
+            <strong data-sf-m-val>${activePreset.m}</strong>
           </div>
-          <input type="range" min="3" max="20" step="1" value="8" data-sf-m />
+          <input type="range" min="3" max="20" step="1" value="${activePreset.m}" data-sf-m />
         </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Pinch vs. Puff (<code>n1</code>)</strong> — Small = spiky star, Large = plump gourd</span>
-            <strong data-sf-n1-val>3.50</strong>
+            <span><strong>Pinch vs. Puff (<code>n1</code>)</strong> — Small = grippy starfish, Large = plump gourd</span>
+            <strong data-sf-n1-val>${activePreset.n1.toFixed(2)}</strong>
           </div>
-          <input type="range" min="0.45" max="6.0" step="0.05" value="3.5" data-sf-n1 />
+          <input type="range" min="0.45" max="6.0" step="0.05" value="${activePreset.n1}" data-sf-n1 />
         </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Tip Fullness (<code>n2 = n3</code>)</strong> — Sharp tips vs. rounded clover lobes</span>
-            <strong data-sf-n2-val>5.00</strong>
+            <span><strong>Tip Fullness (<code>n2 = n3</code>)</strong> — Sharp tips vs. rounded thumb lobes</span>
+            <strong data-sf-n2-val>${activePreset.n2.toFixed(2)}</strong>
           </div>
-          <input type="range" min="0.8" max="8.0" step="0.1" value="5.0" data-sf-n2 />
+          <input type="range" min="0.8" max="8.0" step="0.1" value="${activePreset.n2}" data-sf-n2 />
         </div>
-        <div class="organic-story-callout" data-sf-story>${SUPERFORMULA_PRESETS[0].story}</div>
+        <div class="organic-story-callout" data-sf-story>${activePreset.story}</div>
         <div class="organic-scad-box"><code data-sf-scad></code></div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.15rem">
+          <button type="button" class="btn btn-primary" data-sf-open-model style="font-size:0.76rem">🚀 Open Matching 3D Model in Studio →</button>
+          <button type="button" class="btn btn-secondary" data-sf-copy-scad style="font-size:0.76rem">📋 Copy 1-Line OpenSCAD</button>
+        </div>
       </div>
     </div>
   `;
@@ -983,14 +1036,16 @@ function mountSuperformulaLab(card) {
   const storyEl = card.querySelector("[data-sf-story]");
   const scadEl = card.querySelector("[data-sf-scad]");
   const animBtn = card.querySelector("[data-sf-animate]");
+  const openModelBtn = card.querySelector("[data-sf-open-model]");
+  const copyScadBtn = card.querySelector("[data-sf-copy-scad]");
 
   let sweepProgress = 1.0;
   let animFrameId = null;
 
   const draw = () => {
-    const m = Number(mSlider?.value ?? 8);
-    const n1 = Number(n1Slider?.value ?? 3.5);
-    const n2 = Number(n2Slider?.value ?? 5.0);
+    const m = Number(mSlider?.value ?? activePreset.m);
+    const n1 = Number(n1Slider?.value ?? activePreset.n1);
+    const n2 = Number(n2Slider?.value ?? activePreset.n2);
     if (mVal) mVal.textContent = String(m);
     if (n1Val) n1Val.textContent = n1.toFixed(2);
     if (n2Val) n2Val.textContent = n2.toFixed(2);
@@ -1045,7 +1100,10 @@ function mountSuperformulaLab(card) {
     }
 
     if (scadEl) {
-      scadEl.textContent = `include <domains/std_domains.scad>\n\nlinear_extrude(height = 4.0)\n    dom_superformula_2d(r = 36.0, m = ${m}, n1 = ${n1.toFixed(2)}, n2 = ${n2.toFixed(2)}, n3 = ${n2.toFixed(2)});`;
+      scadEl.textContent = `include <../../lib/domains/std_domains.scad>\n\nlinear_extrude(height = 4.0)\n    dom_superformula_2d(r = 36.0, m = ${m}, n1 = ${n1.toFixed(2)}, n2 = ${n2.toFixed(2)}, n3 = ${n2.toFixed(2)});`;
+    }
+    if (openModelBtn && activePreset?.modelId) {
+      openModelBtn.textContent = `🚀 Open ${activePreset.modelId.split("_")[0].toUpperCase()} in 3D Studio →`;
     }
   };
 
@@ -1061,6 +1119,7 @@ function mountSuperformulaLab(card) {
       const pid = btn.getAttribute("data-sf-preset");
       const preset = SUPERFORMULA_PRESETS.find((p) => p.id === pid);
       if (!preset) return;
+      activePreset = preset;
       for (const b of card.querySelectorAll("[data-sf-preset]")) {
         b.classList.toggle("active", b === btn);
       }
@@ -1072,6 +1131,25 @@ function mountSuperformulaLab(card) {
       draw();
     });
   }
+
+  openModelBtn?.addEventListener("click", () => {
+    const mId = activePreset?.modelId || "bf01_gielis_starfish_planetary_spinner_bit_dock";
+    if (typeof onSelectModelById === "function") {
+      onSelectModelById(mId);
+    } else if (typeof window !== "undefined") {
+      window.location.href = `../#model=${encodeURIComponent(mId)}`;
+    }
+  });
+
+  copyScadBtn?.addEventListener("click", () => {
+    const txt = scadEl?.textContent || "";
+    if (!txt) return;
+    navigator?.clipboard?.writeText?.(txt);
+    copyScadBtn.textContent = "✅ Copied to Clipboard!";
+    setTimeout(() => {
+      copyScadBtn.textContent = "📋 Copy 1-Line OpenSCAD";
+    }, 1600);
+  });
 
   animBtn?.addEventListener("click", () => {
     if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -1718,6 +1796,1226 @@ function mountCatenaryAnd3DVesselLab(card, { onSelectModelById } = {}) {
 }
 
 /**
+ * Sample Helmut Vogel's Sunflower Phyllotaxis coordinates:
+ *   r_n = c * sqrt(n + 0.5), theta_n = n * divergenceDeg
+ * Mirrors `dom_phyllotaxis_pts()` in `lib/domains/organic_curves.scad`.
+ */
+export function samplePhyllotaxisPoints({
+  count = 42,
+  rMax = 115,
+  divergenceDeg = 137.508,
+  rStart = 12,
+} = {}) {
+  const nTotal = Math.max(4, Math.min(140, Math.round(Number(count) || 42)));
+  const r0 = Math.max(0, Number(rStart) || 0);
+  const rSpan = Math.max(10, (Number(rMax) || 115) - r0);
+  const angStep = Number(divergenceDeg) || 137.508;
+  const pts = [];
+  for (let i = 0; i < nTotal; i += 1) {
+    const frac = Math.sqrt((i + 0.5) / nTotal);
+    const r = r0 + rSpan * frac;
+    const deg = i * angStep;
+    const rad = deg * DEG_TO_RAD;
+    pts.push({
+      index: i,
+      r,
+      thetaDeg: deg % 360,
+      x: r * Math.cos(rad),
+      y: r * Math.sin(rad),
+    });
+  }
+  return pts;
+}
+
+/**
+ * Compute an intuitive 0..100 "Packing Evenness Score" for a phyllotaxis layout
+ * by measuring how evenly spaced nearest-neighbor distances are across the disc.
+ */
+export function computePhyllotaxisPackingScore({
+  count = 42,
+  rMax = 115,
+  divergenceDeg = 137.508,
+} = {}) {
+  const pts = samplePhyllotaxisPoints({ count, rMax, divergenceDeg, rStart: 12 });
+  if (pts.length < 4) return { score: 100, minGap: rMax, avgGap: rMax };
+  const nearest = [];
+  for (let i = 0; i < pts.length; i += 1) {
+    let best = Infinity;
+    for (let j = 0; j < pts.length; j += 1) {
+      if (i === j) continue;
+      const dx = pts[i].x - pts[j].x;
+      const dy = pts[i].y - pts[j].y;
+      const d = Math.hypot(dx, dy);
+      if (d < best) best = d;
+    }
+    nearest.push(best);
+  }
+  const minGap = Math.min(...nearest);
+  const avgGap = nearest.reduce((a, b) => a + b, 0) / nearest.length;
+  const idealSpacing = rMax / Math.sqrt(pts.length) * 1.32;
+  const ratio = Math.min(1, minGap / Math.max(1, idealSpacing));
+  const score = Math.max(12, Math.min(100, Math.round(ratio * 100)));
+  return { score, minGap, avgGap };
+}
+
+/**
+ * Sample a continuous Turing reaction-diffusion brain-coral ridge path.
+ * Mirrors `dom_turing_coral_labyrinth_2d()` in `lib/domains/organic_curves.scad`.
+ */
+export function sampleTuringCoralMaze({
+  w = 340,
+  d = 180,
+  freq = 3,
+  bands = 4,
+  steps = 90,
+} = {}) {
+  const nBands = Math.max(2, Math.min(7, Math.round(Number(bands) || 4)));
+  const f = Math.max(1, Math.min(8, Number(freq) || 3));
+  const halfW = w * 0.44;
+  const halfD = d * 0.38;
+  const paths = [];
+  for (let b = 0; b < nBands; b += 1) {
+    const v = nBands === 1 ? 0 : (b / (nBands - 1)) * 2 - 1;
+    const baseY = v * halfD;
+    const pts = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const u = i / steps;
+      const x = -halfW + u * (2 * halfW);
+      const wave1 = Math.sin(u * Math.PI * 2 * f + b * 1.35) * (d * 0.085);
+      const wave2 = Math.cos(u * Math.PI * 2 * (f * 1.5) - b * 0.9) * (d * 0.045);
+      pts.push({ x, y: baseY + wave1 + wave2 });
+    }
+    paths.push(pts);
+  }
+  return paths;
+}
+
+/**
+ * Sample a Chladni / cymatic standing-wave height field:
+ *   z(r, theta) = A * cos(n_radial * pi * r / R) * cos(m_angular * theta)
+ * Mirrors `dom_cymatic_wave_pad_3d()` in `lib/domains/organic_curves.scad`.
+ */
+export function sampleCymaticWaveField({
+  r = 115,
+  nRadial = 3,
+  mAngular = 6,
+  rings = 18,
+  sectors = 72,
+} = {}) {
+  const nR = Math.max(1, Math.min(6, Number(nRadial) || 3));
+  const mA = Math.max(2, Math.min(16, Number(mAngular) || 6));
+  const cells = [];
+  for (let ir = 0; ir < rings; ir += 1) {
+    const r0 = (ir / rings) * r;
+    const r1 = ((ir + 1) / rings) * r;
+    const rMid = (r0 + r1) * 0.5;
+    for (let is = 0; is < sectors; is += 1) {
+      const a0 = (is / sectors) * Math.PI * 2;
+      const a1 = ((is + 1) / sectors) * Math.PI * 2;
+      const aMid = (a0 + a1) * 0.5;
+      const amp =
+        Math.cos((nR * Math.PI * rMid) / r) * Math.cos(mA * aMid);
+      cells.push({ r0, r1, a0, a1, amp });
+    }
+  }
+  return cells;
+}
+
+export const NATURE_FIDGET_CATALOG_CARDS = [
+  {
+    id: "bf01_gielis_starfish_planetary_spinner_bit_dock",
+    code: "BF01",
+    group: "click_wheel",
+    title: "5-Arm Starfish Planetary Click-Spinner & Bit Dock",
+    algorithm: "Gielis Superformula (m = 5, n1 = 0.72) + 18-Tooth Ratchet",
+    feel: "Crisp one-handed thumb clicks + stores 5 magnetic 1/4\" hex screwdriver bits",
+    printTime: "1h 18m · ~24g PLA · Zero Supports",
+  },
+  {
+    id: "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy",
+    code: "BF02",
+    group: "phyllotaxis",
+    title: "Sunflower 137.5° Golden-Angle Acupressure Gyro Caddy",
+    algorithm: "Helmut Vogel Phyllotaxis (137.508° Golden Angle, 34 Domes)",
+    feel: "Spiky-yet-soothing palm & thumb massage wheel over a secret coin/AirTag vault",
+    printTime: "1h 25m · ~27g PLA · Zero Supports",
+  },
+  {
+    id: "bf03_nautilus_golden_spiral_torsion_vault",
+    code: "BF03",
+    group: "spiral_spring",
+    title: "Nautilus Golden-Spiral Spring Wheel & 7-Chamber Vault",
+    algorithm: "Logarithmic Growth Spiral (r = r0·e^(bθ)) + 3-Arm Torsion Spring",
+    feel: "Twist the wheel and feel the 3 spiral arms spring right back to center",
+    printTime: "1h 32m · ~29g PLA · Zero Supports",
+  },
+  {
+    id: "bf04_turing_coral_labyrinth_worry_slider_pad",
+    code: "BF04",
+    group: "coral_waves",
+    title: "Brain-Coral Finger Maze & Orchid Captive Worry-Slider",
+    algorithm: "Turing Reaction-Diffusion Coral Ridges + 5-Petal Orchid Slider",
+    feel: "Silent captive 3-click linear slider on top + raised coral finger-tracing maze",
+    printTime: "1h 05m · ~21g PLA · Zero Supports",
+  },
+  {
+    id: "bf05_radiolarian_diatom_superformula_macro_dial",
+    code: "BF05",
+    group: "click_wheel",
+    title: "Sea-Diatom 12-Spoke Click Dial & 4-Key Cherry MX Pad",
+    algorithm: "Gielis Superformula (m = 12, n1 = 1.25) + 4× Cherry MX Sockets",
+    feel: "16-click rotary outer wheel + 4 real mechanical keyboard switch sockets",
+    printTime: "1h 35m · ~31g PLA · Zero Supports",
+  },
+  {
+    id: "bf06_cymatic_lotus_harmonic_throttle_coaster",
+    code: "BF06",
+    group: "coral_waves",
+    title: "Cymatic Sound-Wave Lotus Mug Coaster & Click Bezel",
+    algorithm: "Chladni Standing-Wave Ridges + 20-Tooth Outer Ratchet Ring",
+    feel: "Rotate the outer lotus ring around your coffee mug while wave peaks prevent vacuum stick",
+    printTime: "1h 40m · ~34g PLA · Zero Supports",
+  },
+  {
+    id: "rf03_battle_spin_launcher_gyro_top",
+    code: "RF03",
+    group: "click_wheel",
+    title: "90s Battle-Spin Epicycloid Gyro Top & Bit Caddy",
+    algorithm: "Harmonic Epicycloid Lobes + Gielis Superformula Whip-Cord Rotor",
+    feel: "Snap-fit click rotor that spins on your desk and parks 1/4\" driver bits",
+    printTime: "1h 20m · ~26g PLA · Zero Supports",
+  },
+  {
+    id: "rf05_hero_morph_dial_desk_spinner",
+    code: "RF05",
+    group: "click_wheel",
+    title: "Saturday-Morning Hero Morph Dial Desk Spinner",
+    algorithm: "Gielis Superformula Click Rotor + 10-Hourglass Core Emblem",
+    feel: "Chunky wrist-watch style click bezel with SD/MicroSD & USB-C slots",
+    printTime: "1h 22m · ~25g PLA · Zero Supports",
+  },
+  {
+    id: "sp03_fibonacci_seed_propagation_station",
+    code: "SP03",
+    group: "phyllotaxis",
+    title: "Fibonacci 137.5° Spiral Seed & Cutting Propagation Station",
+    algorithm: "Vogel 137.508° Phyllotaxis Seed Tray + Cutaway Sprout Diorama",
+    feel: "Rotating golden-angle botanical lid over a self-supporting catenary archway",
+    printTime: "1h 45m · ~36g PLA · Zero Supports",
+  },
+  {
+    id: "ce01_diwali_lotus_diya_rangoli_wled_turret",
+    code: "CE01",
+    group: "coral_waves",
+    title: "Diwali Floating Lotus Rangoli Turret & WLED Coaster",
+    algorithm: "Gielis Superformula Rangoli Rim + Cubic Bézier Lotus Petals",
+    feel: "24-click rotating lotus mandala turret with WLED diffuser channel",
+    printTime: "1h 50m · ~38g PLA · Zero Supports",
+  },
+];
+
+export const NATURE_FIDGET_RECIPE_TEMPLATES = {
+  starfish_wheel: {
+    label: "⭐ Gielis Starfish / Diatom Click-Wheel Fidget",
+    buildScad: ({ theme = "biophilic", m = 5, teeth = 18, r = 34 }) => `// 10-Line Nature Fidget Recipe: Gielis Superformula Click-Wheel
+// Open directly in OpenSCAD Desktop (F5 Preview / F6 Render) — zero supports!
+include <../../lib/domains/std_domains.scad>
+
+with_theme("${theme}") {
+    // Prints Base (Part A) + Click Rotor (Part B) side-by-side with a 1 mm breakaway tab:
+    mech_superformula_dial_pair(
+        rotor_cx      = ${(r * 2 + 18).toFixed(1)},
+        base_z        = 4.8,
+        rotor_r       = ${r.toFixed(1)},
+        rotor_h       = 4.6,
+        ratchet_teeth = ${teeth},
+        m             = ${m},
+        n1            = ${m <= 6 ? "0.75" : "1.25"},
+        n2            = ${m <= 6 ? "1.75" : "2.30"},
+        n3            = ${m <= 6 ? "1.75" : "2.30"}
+    );
+}`,
+  },
+  sunflower_pad: {
+    label: "🌻 137.5° Sunflower Acupressure Thumb Disc",
+    buildScad: ({ theme = "biophilic", m = 34, r = 34 }) => `// 10-Line Nature Fidget Recipe: 137.508° Sunflower Acupressure Pad
+// Open directly in OpenSCAD Desktop (F5 Preview / F6 Render) — zero supports!
+include <../../lib/domains/std_domains.scad>
+
+with_theme("${theme}") {
+    dom_themed_part("hull")
+        cylinder(h = 4.0, r = ${r.toFixed(1)}, $fn = 72);
+    // Packs ${m} rounded massage domes at Nature's 137.508° Golden Angle:
+    dom_themed_part("accent")
+        translate([0, 0, 3.98])
+            dom_phyllotaxis_acupressure_pad_3d(
+                count          = ${m},
+                r_max          = ${(r - 4).toFixed(1)},
+                bump_r         = 2.3,
+                bump_h         = 1.8,
+                divergence_deg = 137.508
+            );
+}`,
+  },
+  nautilus_spring: {
+    label: "🐚 Nautilus Spiral Return-Spring & Chamber Tray",
+    buildScad: ({ theme = "biophilic", m = 3, r = 36 }) => `// 10-Line Nature Fidget Recipe: Nautilus Logarithmic Spiral Torsion Spring
+// Open directly in OpenSCAD Desktop (F5 Preview / F6 Render) — zero supports!
+include <../../lib/domains/std_domains.scad>
+
+with_theme("${theme}") {
+    dom_themed_part("accent")
+        linear_extrude(height = 4.2, convexity = 8)
+            mech_spiral_torsion_spring_2d(
+                r_inner = 7.0,
+                r_outer = ${r.toFixed(1)},
+                arms    = ${Math.max(2, Math.min(6, m))},
+                turns   = 0.65,
+                arm_w   = 2.1
+            );
+}`,
+  },
+  coral_maze: {
+    label: "🪸 Brain-Coral Finger-Tracing Worry Stone",
+    buildScad: ({ theme = "biophilic", m = 4, r = 38 }) => `// 10-Line Nature Fidget Recipe: Turing Brain-Coral Finger Maze Stone
+// Open directly in OpenSCAD Desktop (F5 Preview / F6 Render) — zero supports!
+include <../../lib/domains/std_domains.scad>
+
+with_theme("${theme}") {
+    dom_themed_part("hull")
+        linear_extrude(height = 3.6)
+            dom_superformula_2d(r = ${r.toFixed(1)}, m = 8, n1 = 3.5, n2 = 5.0, n3 = 5.0);
+    dom_themed_part("accent")
+        translate([0, 0, 3.58])
+            linear_extrude(height = 1.4, scale = 0.92)
+                dom_turing_coral_labyrinth_2d(w = ${(r * 1.45).toFixed(1)}, d = ${(r * 1.1).toFixed(1)}, ridge_w = 2.2, freq = ${Math.max(2, Math.min(6, m))});
+}`,
+  },
+  cymatic_coaster: {
+    label: "🌊 Cymatic Sound-Wave Anti-Stick Mug Coaster",
+    buildScad: ({ theme = "biophilic", m = 6, r = 44 }) => `// 10-Line Nature Fidget Recipe: Cymatic Standing-Wave Coaster Pad
+// Open directly in OpenSCAD Desktop (F5 Preview / F6 Render) — zero supports!
+include <../../lib/domains/std_domains.scad>
+
+with_theme("${theme}") {
+    dom_themed_part("hull")
+        cylinder(h = 3.6, r = ${(r + 4).toFixed(1)}, $fn = 72);
+    dom_themed_part("accent")
+        translate([0, 0, 3.58])
+            dom_cymatic_wave_pad_3d(r = ${r.toFixed(1)}, h_base = 1.2, wave_amp = 1.1, n_radial = 3, m_angular = ${Math.max(3, Math.min(12, m))});
+}`,
+  },
+};
+
+/**
+ * Playground 6: The 137.5° Sunflower Seed & Acupressure Spiral Playground (`lab: phyllotaxis-fidget`)
+ */
+function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
+  card.innerHTML = `
+    <div class="organic-lab-header">
+      <div>
+        <span class="designer-kicker">🌻 Interactive Playground · Sunflower Golden-Angle Packing (137.508°)</span>
+        <h4 class="organic-lab-title">Why Nudge an Angle by 0.5°? Drag the Turn Angle to Pack Thumb Bumps Like a Sunflower (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</h4>
+      </div>
+      <label class="toggle-chip" style="font-size:0.76rem">
+        <input type="checkbox" checked data-phy-show-spirals />
+        <span>Highlight 13 &amp; 21 Fibonacci Spiral Families</span>
+      </label>
+    </div>
+    <div class="organic-presets-bar">
+      <button type="button" class="preset-chip active" data-phy-angle-preset="137.508">✨ 137.51° Nature's Golden Angle (Perfect Packing)</button>
+      <button type="button" class="preset-chip" data-phy-angle-preset="137.000">🌀 137.00° (Off by 0.5° → Collapses into 13 Pinwheel Spokes)</button>
+      <button type="button" class="preset-chip" data-phy-angle-preset="138.000">🔄 138.00° (Off by 0.5° → Collapses into 8 Reverse Spokes)</button>
+      <button type="button" class="preset-chip" data-phy-angle-preset="90.000">➕ 90.00° (Quarter Turn → 4 Straight Lines &amp; Huge Empty Gaps)</button>
+    </div>
+    <div class="organic-lab-grid" style="margin-top:0.65rem">
+      <div class="organic-canvas-wrap">
+        <canvas width="420" height="320" aria-label="Sunflower Phyllotaxis 137.5 Degree Interactive Canvas"></canvas>
+      </div>
+      <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Turn Angle Between Bumps</strong> — Try <code>137.0°</code> vs. <code>137.51°</code>!</span>
+            <strong data-phy-ang-val>137.508°</strong>
+          </div>
+          <input type="range" min="135.5" max="139.5" step="0.01" value="137.508" data-phy-ang />
+        </div>
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Acupressure Thumb Domes (<code>count</code>)</strong> — Number of massage bumps</span>
+            <strong data-phy-count-val>42 domes</strong>
+          </div>
+          <input type="range" min="16" max="80" step="1" value="42" data-phy-count />
+        </div>
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Dome Radius (<code>bump_r</code>)</strong> — Rounded fingertip feel</span>
+            <strong data-phy-bumpr-val>4.8 px</strong>
+          </div>
+          <input type="range" min="3.0" max="7.5" step="0.2" value="4.8" data-phy-bumpr />
+        </div>
+        <div class="organic-metrics-strip" data-phy-metrics></div>
+        <div class="organic-story-callout" data-phy-story></div>
+        <div class="organic-scad-box"><code data-phy-scad></code></div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-phy-open="bf02_phyllotaxis_sunflower_acupressure_gyro_caddy" style="font-size:0.76rem">🌻 Open BF02 Sunflower Gyro in 3D →</button>
+          <button type="button" class="btn btn-secondary" data-phy-open="sp03_fibonacci_seed_propagation_station" style="font-size:0.76rem">🌱 Open SP03 Seed Planter →</button>
+          <button type="button" class="btn btn-secondary" data-phy-dl style="font-size:0.76rem">⬇ Download Custom .SCAD</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const canvas = card.querySelector("canvas");
+  const angSlider = card.querySelector("[data-phy-ang]");
+  const countSlider = card.querySelector("[data-phy-count]");
+  const bumpSlider = card.querySelector("[data-phy-bumpr]");
+  const showSpiralsToggle = card.querySelector("[data-phy-show-spirals]");
+  const angVal = card.querySelector("[data-phy-ang-val]");
+  const countVal = card.querySelector("[data-phy-count-val]");
+  const bumpVal = card.querySelector("[data-phy-bumpr-val]");
+  const metricsEl = card.querySelector("[data-phy-metrics]");
+  const storyEl = card.querySelector("[data-phy-story]");
+  const scadEl = card.querySelector("[data-phy-scad]");
+  const dlBtn = card.querySelector("[data-phy-dl]");
+
+  let overrideAngle = null;
+  let currentScad = "";
+
+  const draw = () => {
+    const ang = overrideAngle !== null ? overrideAngle : Number(angSlider?.value ?? 137.508);
+    const count = Number(countSlider?.value ?? 42);
+    const bumpR = Number(bumpSlider?.value ?? 4.8);
+    const showSpirals = Boolean(showSpiralsToggle?.checked ?? true);
+
+    if (angVal) angVal.textContent = `${ang.toFixed(3)}°`;
+    if (countVal) countVal.textContent = `${count} domes`;
+    if (bumpVal) bumpVal.textContent = `${(bumpR * 0.48).toFixed(1)} mm`;
+
+    const pts = samplePhyllotaxisPoints({ count, rMax: 122, divergenceDeg: ang, rStart: 14 });
+    const stats = computePhyllotaxisPackingScore({ count, rMax: 122, divergenceDeg: ang });
+    const isGolden = Math.abs(ang - 137.508) <= 0.08;
+
+    const ctx = canvas?.getContext?.("2d");
+    if (ctx && canvas) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      ctx.clearRect(0, 0, W, H);
+
+      // Outer sunflower rotor disc
+      ctx.beginPath();
+      ctx.arc(cx, cy, 136, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isGolden ? "#2dd4bf" : "#f59e0b";
+      ctx.stroke();
+
+      // Highlight Fibonacci parastichy spiral arms (step +13 and step +21)
+      if (showSpirals && pts.length >= 22) {
+        for (let i = 0; i + 8 < pts.length; i += 1) {
+          ctx.beginPath();
+          ctx.moveTo(cx + pts[i].x, cy - pts[i].y);
+          ctx.lineTo(cx + pts[i + 8].x, cy - pts[i + 8].y);
+          ctx.strokeStyle = "rgba(45, 212, 191, 0.32)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        for (let i = 0; i + 13 < pts.length; i += 1) {
+          ctx.beginPath();
+          ctx.moveTo(cx + pts[i].x, cy - pts[i].y);
+          ctx.lineTo(cx + pts[i + 13].x, cy - pts[i + 13].y);
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+
+      // Draw each acupressure dome / seed socket
+      for (const p of pts) {
+        const px = cx + p.x;
+        const py = cy - p.y;
+        ctx.beginPath();
+        ctx.arc(px, py, bumpR, 0, Math.PI * 2);
+        ctx.fillStyle = isGolden ? "#2dd4bf" : "#f59e0b";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+      }
+    }
+
+    if (metricsEl) {
+      metricsEl.innerHTML = `
+        <span class="organic-metric-pill">Even Packing Score: <strong>${stats.score}% ${isGolden ? "✅ Golden Sweet-Spot" : "⚠️ Clumped Spokes"}</strong></span>
+        <span class="organic-metric-pill">Visible Spiral Families: <strong>8, 13 &amp; 21 (Fibonacci Numbers!)</strong></span>
+      `;
+    }
+    if (storyEl) {
+      if (Math.abs(ang - 90) < 1) {
+        storyEl.textContent =
+          "At 90° (a quarter turn), every 4th bump lands on the exact same line—leaving 4 crowded spokes and 4 huge empty pie slices!";
+      } else if (isGolden) {
+        storyEl.textContent =
+          "At 137.508° (360° ÷ φ²), no new bump ever lines up behind an older one! Every dome fills the widest remaining gap—giving your thumb an evenly textured massage disc from center to rim.";
+      } else if (ang < 137.508) {
+        storyEl.textContent =
+          `At ${ang.toFixed(2)}° (just ${(137.508 - ang).toFixed(2)}° below the Golden Angle), the domes start lining up into 13 pinwheel spokes with empty trenches between them.`;
+      } else {
+        storyEl.textContent =
+          `At ${ang.toFixed(2)}° (just ${(ang - 137.508).toFixed(2)}° above the Golden Angle), the spiral winds the other way and clumps into 8 curved arms.`;
+      }
+    }
+
+    currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    dom_phyllotaxis_acupressure_pad_3d(\n        count = ${count}, r_max = 31.0, bump_r = ${(bumpR * 0.48).toFixed(2)}, bump_h = 1.80, divergence_deg = ${ang.toFixed(3)}\n    );\n}`;
+    if (scadEl) scadEl.textContent = currentScad;
+  };
+
+  angSlider?.addEventListener("input", () => {
+    overrideAngle = null;
+    for (const b of card.querySelectorAll("[data-phy-angle-preset]")) {
+      b.classList.remove("active");
+    }
+    draw();
+  });
+  for (const s of [countSlider, bumpSlider, showSpiralsToggle]) {
+    s?.addEventListener("input", draw);
+    s?.addEventListener("change", draw);
+  }
+
+  for (const btn of card.querySelectorAll("[data-phy-angle-preset]")) {
+    btn.addEventListener("click", () => {
+      const val = Number(btn.getAttribute("data-phy-angle-preset") || 137.508);
+      for (const b of card.querySelectorAll("[data-phy-angle-preset]")) {
+        b.classList.toggle("active", b === btn);
+      }
+      if (val >= 135.5 && val <= 139.5) {
+        overrideAngle = null;
+        if (angSlider) angSlider.value = String(val);
+      } else {
+        overrideAngle = val;
+      }
+      draw();
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-phy-open]")) {
+    btn.addEventListener("click", () => {
+      const mId = btn.getAttribute("data-phy-open");
+      if (mId && typeof onSelectModelById === "function") {
+        onSelectModelById(mId);
+      } else if (mId && typeof window !== "undefined") {
+        window.location.href = `../#model=${encodeURIComponent(mId)}`;
+      }
+    });
+  }
+
+  dlBtn?.addEventListener("click", () => {
+    if (!currentScad || typeof Blob === "undefined") return;
+    const blob = new Blob([currentScad + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "custom_sunflower_acupressure_pad.scad";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  draw();
+}
+
+/**
+ * Playground 7: Hands-On Nature Fidget Mechanism Sandbox (`lab: biomimetic-fidget-workshop`)
+ */
+function mountBiomimeticFidgetWorkshopLab(card, { onSelectModelById } = {}) {
+  let activeTab = "ratchet"; // "ratchet" | "spring" | "coral" | "cymatic"
+  let wheelAngleDeg = 0;
+  let clickCount = 0;
+  let springAnimId = null;
+
+  card.innerHTML = `
+    <div class="organic-lab-header">
+      <div>
+        <span class="designer-kicker">⚙️ Interactive Playground · Touch &amp; Test the 4 Nature Fidget Mechanisms</span>
+        <h4 class="organic-lab-title">Spin the Starfish Click-Wheel, Twist the Nautilus Spring, Slide the Coral Maze &amp; Tune Sound Waves</h4>
+      </div>
+      <div class="organic-presets-bar">
+        <button type="button" class="preset-chip active" data-bfw-tab="ratchet">⭐ 1. Starfish &amp; Diatom Click-Wheel</button>
+        <button type="button" class="preset-chip" data-bfw-tab="spring">🐚 2. Nautilus Spiral Return Spring</button>
+        <button type="button" class="preset-chip" data-bfw-tab="coral">🪸 3. Brain-Coral Maze &amp; Orchid Slider</button>
+        <button type="button" class="preset-chip" data-bfw-tab="cymatic">🌊 4. Cymatic Sound-Wave Coaster</button>
+      </div>
+    </div>
+    <div class="organic-lab-grid" style="margin-top:0.65rem">
+      <div class="organic-canvas-wrap">
+        <canvas width="420" height="320" aria-label="Interactive Nature Fidget Mechanism Simulator Canvas"></canvas>
+      </div>
+      <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span data-bfw-s1-label><strong>Starfish Arms / Lobes (<code>m</code>)</strong></span>
+            <strong data-bfw-s1-val>5 arms</strong>
+          </div>
+          <input type="range" min="3" max="16" step="1" value="5" data-bfw-s1 />
+        </div>
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span data-bfw-s2-label><strong>Internal Click Teeth (<code>ratchet_teeth</code>)</strong></span>
+            <strong data-bfw-s2-val>18 clicks/turn</strong>
+          </div>
+          <input type="range" min="8" max="24" step="1" value="18" data-bfw-s2 />
+        </div>
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span data-bfw-s3-label><strong>Rotate / Twist / Slide Position</strong></span>
+            <strong data-bfw-s3-val>0°</strong>
+          </div>
+          <input type="range" min="-40" max="40" step="1" value="0" data-bfw-s3 />
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-bfw-action style="font-size:0.76rem">🔄 Click +1 Tooth (Feel the Snap!)</button>
+          <button type="button" class="btn btn-secondary" data-bfw-open-model style="font-size:0.76rem">🚀 Open BF01 Starfish in 3D Studio →</button>
+          <button type="button" class="btn btn-secondary" data-bfw-dl style="font-size:0.76rem">⬇ Download .SCAD</button>
+        </div>
+        <div class="organic-metrics-strip" data-bfw-metrics></div>
+        <div class="organic-story-callout" data-bfw-story></div>
+        <div class="organic-scad-box"><code data-bfw-scad></code></div>
+      </div>
+    </div>
+  `;
+
+  const canvas = card.querySelector("canvas");
+  const s1 = card.querySelector("[data-bfw-s1]");
+  const s2 = card.querySelector("[data-bfw-s2]");
+  const s3 = card.querySelector("[data-bfw-s3]");
+  const s1Label = card.querySelector("[data-bfw-s1-label]");
+  const s2Label = card.querySelector("[data-bfw-s2-label]");
+  const s3Label = card.querySelector("[data-bfw-s3-label]");
+  const s1Val = card.querySelector("[data-bfw-s1-val]");
+  const s2Val = card.querySelector("[data-bfw-s2-val]");
+  const s3Val = card.querySelector("[data-bfw-s3-val]");
+  const actionBtn = card.querySelector("[data-bfw-action]");
+  const openBtn = card.querySelector("[data-bfw-open-model]");
+  const dlBtn = card.querySelector("[data-bfw-dl]");
+  const metricsEl = card.querySelector("[data-bfw-metrics]");
+  const storyEl = card.querySelector("[data-bfw-story]");
+  const scadEl = card.querySelector("[data-bfw-scad]");
+
+  let currentModelId = "bf01_gielis_starfish_planetary_spinner_bit_dock";
+  let currentScad = "";
+
+  const configureSlidersForTab = () => {
+    if (springAnimId) {
+      cancelAnimationFrame(springAnimId);
+      springAnimId = null;
+    }
+    if (activeTab === "ratchet") {
+      if (s1Label) s1Label.innerHTML = "<strong>Starfish / Diatom Lobes (<code>m</code>)</strong>";
+      if (s2Label) s2Label.innerHTML = "<strong>Click Teeth Around Ring (<code>ratchet_teeth</code>)</strong>";
+      if (s3Label) s3Label.innerHTML = "<strong>Thumb Spin Angle</strong>";
+      if (s1) { s1.min = "3"; s1.max = "16"; s1.step = "1"; s1.value = "5"; }
+      if (s2) { s2.min = "10"; s2.max = "24"; s2.step = "1"; s2.value = "18"; }
+      if (s3) { s3.min = "0"; s3.max = "360"; s3.step = "2"; s3.value = String(Math.round(wheelAngleDeg) % 360); }
+      if (actionBtn) actionBtn.textContent = "🔄 Spin +1 Click Tooth!";
+      currentModelId = "bf01_gielis_starfish_planetary_spinner_bit_dock";
+      if (openBtn) openBtn.textContent = "🚀 Open BF01 Starfish in 3D Studio →";
+    } else if (activeTab === "spring") {
+      if (s1Label) s1Label.innerHTML = "<strong>Spiral Spring Arms (<code>arms</code>)</strong>";
+      if (s2Label) s2Label.innerHTML = "<strong>Golden Nautilus Chambers (<code>chambers</code>)</strong>";
+      if (s3Label) s3Label.innerHTML = "<strong>Twist &amp; Release Angle (<code>-35° .. +35°</code>)</strong>";
+      if (s1) { s1.min = "2"; s1.max = "6"; s1.step = "1"; s1.value = "3"; }
+      if (s2) { s2.min = "4"; s2.max = "9"; s2.step = "1"; s2.value = "7"; }
+      if (s3) { s3.min = "-35"; s3.max = "35"; s3.step = "1"; s3.value = "24"; }
+      if (actionBtn) actionBtn.textContent = "⚡ Release & Watch It Spring Back!";
+      currentModelId = "bf03_nautilus_golden_spiral_torsion_vault";
+      if (openBtn) openBtn.textContent = "🚀 Open BF03 Nautilus Vault in 3D →";
+    } else if (activeTab === "coral") {
+      if (s1Label) s1Label.innerHTML = "<strong>Coral Labyrinth Wave Frequency (<code>freq</code>)</strong>";
+      if (s2Label) s2Label.innerHTML = "<strong>Orchid Slider Petals (<code>m</code>)</strong>";
+      if (s3Label) s3Label.innerHTML = "<strong>Slide Orchid Puck Left / Right (<code>mm</code>)</strong>";
+      if (s1) { s1.min = "2"; s1.max = "6"; s1.step = "1"; s1.value = "3"; }
+      if (s2) { s2.min = "4"; s2.max = "8"; s2.step = "1"; s2.value = "5"; }
+      if (s3) { s3.min = "-28"; s3.max = "28"; s3.step = "1"; s3.value = "0"; }
+      if (actionBtn) actionBtn.textContent = "↔️ Snap Slider to Next Detent Click";
+      currentModelId = "bf04_turing_coral_labyrinth_worry_slider_pad";
+      if (openBtn) openBtn.textContent = "🚀 Open BF04 Coral Slider in 3D →";
+    } else {
+      if (s1Label) s1Label.innerHTML = "<strong>Concentric Wave Rings (<code>n_radial</code>)</strong>";
+      if (s2Label) s2Label.innerHTML = "<strong>Harmonic Lotus Wave Petals (<code>m_angular</code>)</strong>";
+      if (s3Label) s3Label.innerHTML = "<strong>Outer Throttle Ring Rotation</strong>";
+      if (s1) { s1.min = "1"; s1.max = "5"; s1.step = "1"; s1.value = "3"; }
+      if (s2) { s2.min = "3"; s2.max = "12"; s2.step = "1"; s2.value = "6"; }
+      if (s3) { s3.min = "0"; s3.max = "360"; s3.step = "3"; s3.value = "18"; }
+      if (actionBtn) actionBtn.textContent = "🎵 Cycle Next Harmonic Resonance Mode";
+      currentModelId = "bf06_cymatic_lotus_harmonic_throttle_coaster";
+      if (openBtn) openBtn.textContent = "🚀 Open BF06 Cymatic Coaster in 3D →";
+    }
+  };
+
+  const draw = () => {
+    const v1 = Number(s1?.value ?? 5);
+    const v2 = Number(s2?.value ?? 18);
+    const v3 = Number(s3?.value ?? 0);
+
+    const ctx = canvas?.getContext?.("2d");
+    if (!ctx || !canvas) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    const cx = W * 0.5;
+    const cy = H * 0.5;
+    ctx.clearRect(0, 0, W, H);
+
+    if (activeTab === "ratchet") {
+      const m = v1;
+      const teeth = v2;
+      const rotDeg = v3;
+      if (s1Val) s1Val.textContent = `${m} lobes`;
+      if (s2Val) s2Val.textContent = `${teeth} clicks/turn`;
+      if (s3Val) s3Val.textContent = `${rotDeg}°`;
+
+      const toothPitchDeg = 360 / teeth;
+      const phase = ((rotDeg % toothPitchDeg) + toothPitchDeg) % toothPitchDeg / toothPitchDeg;
+      const pawlFlexMm = Math.sin(phase * Math.PI) * 0.85;
+
+      // Outer Superformula rotor body rotated by rotDeg
+      const n1 = m <= 6 ? 0.72 : 1.25;
+      const n2 = m <= 6 ? 1.7 : 2.3;
+      const pts = sampleSuperformulaPoints({ r: 124, m, n1, n2, n3: n2, steps: 160 });
+      const rotRad = rotDeg * DEG_TO_RAD;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const rx = p.x * Math.cos(rotRad) - p.y * Math.sin(rotRad);
+        const ry = p.x * Math.sin(rotRad) + p.y * Math.cos(rotRad);
+        if (idx === 0) ctx.moveTo(cx + rx, cy - ry);
+        else ctx.lineTo(cx + rx, cy - ry);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(45, 212, 191, 0.24)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.stroke();
+
+      // Internal ratchet tooth ring
+      const rRatchet = 54;
+      ctx.beginPath();
+      for (let i = 0; i <= teeth * 4; i += 1) {
+        const a = (i / (teeth * 4)) * Math.PI * 2 + rotRad;
+        const toothWave = Math.cos(i * 0.5 * Math.PI) * 3.2;
+        const rr = rRatchet + toothWave;
+        const px = cx + rr * Math.cos(a);
+        const py = cy - rr * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.stroke();
+
+      // 3 stationary J-loop tangential click pawls flexing against the teeth
+      for (let k = 0; k < 3; k += 1) {
+        const baseA = (k * 120) * DEG_TO_RAD;
+        const rTip = rRatchet - 1.5 - pawlFlexMm * 3.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, baseA - 0.25, baseA + 0.25);
+        ctx.lineTo(cx + rTip * Math.cos(baseA + 0.22), cy - rTip * Math.sin(baseA + 0.22));
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+      }
+
+      if (metricsEl) {
+        metricsEl.innerHTML = `
+          <span class="organic-metric-pill">Click Angle: <strong>${toothPitchDeg.toFixed(1)}° per click</strong></span>
+          <span class="organic-metric-pill">J-Loop Spring Flex: <strong>${pawlFlexMm.toFixed(2)} mm</strong></span>
+          <span class="organic-metric-pill">Total Clicks Tested: <strong>${clickCount} clicks</strong></span>
+        `;
+      }
+      if (storyEl) {
+        storyEl.textContent =
+          "What your fingers feel: Your thumb hooks into a curved Gielis valley while 3 J-shaped leaf springs inside the hub bend sideways into open air and snap into each tooth valley—so it clicks crisply without ever jamming.";
+      }
+      currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    mech_superformula_dial_pair(\n        rotor_cx = 84.0, base_z = 5.8, rotor_r = 35.0, rotor_h = 4.6,\n        ratchet_teeth = ${teeth}, m = ${m}, n1 = ${n1}, n2 = ${n2}, n3 = ${n2}\n    );\n}`;
+    } else if (activeTab === "spring") {
+      const arms = v1;
+      const chambers = v2;
+      const twistDeg = v3;
+      if (s1Val) s1Val.textContent = `${arms} spiral arms`;
+      if (s2Val) s2Val.textContent = `${chambers} chambers`;
+      if (s3Val) s3Val.textContent = `${twistDeg > 0 ? "+" : ""}${twistDeg}°`;
+
+      // Outer nautilus chamber ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, 126, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.stroke();
+
+      // Golden spiral chamber dividers
+      for (let c = 0; c < chambers; c += 1) {
+        const a = (c / chambers) * Math.PI * 2 + (twistDeg * 0.25) * DEG_TO_RAD;
+        ctx.beginPath();
+        ctx.moveTo(cx + 62 * Math.cos(a), cy - 62 * Math.sin(a));
+        ctx.lineTo(cx + 124 * Math.cos(a + 0.32), cy - 124 * Math.sin(a + 0.32));
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // 3-arm logarithmic spiral torsion spring flexing under twistDeg
+      for (let aIdx = 0; aIdx < arms; aIdx += 1) {
+        const startAng = (aIdx * 360) / arms;
+        ctx.beginPath();
+        const steps = 48;
+        for (let i = 0; i <= steps; i += 1) {
+          const u = i / steps;
+          const r = 18 * Math.exp(u * Math.log(62 / 18));
+          const theta = (startAng + u * (235 + twistDeg * 1.15)) * DEG_TO_RAD;
+          const px = cx + r * Math.cos(theta);
+          const py = cy - r * Math.sin(theta);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+      }
+
+      // Center anchor hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fill();
+
+      const returnTorqueNmm = (Math.abs(twistDeg) * arms * 0.42).toFixed(1);
+      if (metricsEl) {
+        metricsEl.innerHTML = `
+          <span class="organic-metric-pill">Spring Return Force: <strong>${returnTorqueNmm} N·mm</strong></span>
+          <span class="organic-metric-pill">Peak Plastic Strain: <strong>${(Math.abs(twistDeg) * 0.038).toFixed(2)}% ✅ Safe in PLA</strong></span>
+        `;
+      }
+      if (storyEl) {
+        storyEl.textContent =
+          "What your fingers feel: Instead of a stiff straight plastic bar that snaps when bent, each curved spiral arm spreads the bend evenly over a long curve—giving you a buttery spring-back twist!";
+      }
+      currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    linear_extrude(height = 4.2)\n        mech_spiral_torsion_spring_2d(r_inner = 7.0, r_outer = 32.0, arms = ${arms}, turns = 0.65, arm_w = 2.0);\n}`;
+    } else if (activeTab === "coral") {
+      const freq = v1;
+      const petals = v2;
+      const slideMm = v3;
+      if (s1Val) s1Val.textContent = `${freq} waves`;
+      if (s2Val) s2Val.textContent = `${petals} petals`;
+      if (s3Val) s3Val.textContent = `${slideMm > 0 ? "+" : ""}${slideMm} mm`;
+
+      // Pebble base outline
+      ctx.beginPath();
+      ctx.roundRect?.(cx - 175, cy - 110, 350, 220, 46);
+      if (!ctx.roundRect) ctx.rect(cx - 175, cy - 110, 350, 220);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.stroke();
+
+      // Turing coral labyrinth ridges
+      const paths = sampleTuringCoralMaze({ w: 330, d: 180, freq, bands: 4 });
+      for (const path of paths) {
+        ctx.beginPath();
+        path.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(cx + pt.x, cy + pt.y);
+          else ctx.lineTo(cx + pt.x, cy + pt.y);
+        });
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.55)";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      // Captive 45-degree dovetail track + 3 detent notches
+      ctx.fillStyle = "rgba(2, 6, 23, 0.88)";
+      ctx.fillRect(cx - 118, cy - 22, 236, 44);
+      for (const detentX of [-75, 0, 75]) {
+        ctx.beginPath();
+        ctx.arc(cx + detentX, cy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(245, 158, 11, 0.45)";
+        ctx.fill();
+      }
+
+      // Sliding Gielis orchid puck at slideMm
+      const puckX = cx + slideMm * 2.65;
+      const orchidPts = sampleSuperformulaPoints({ r: 34, m: petals, n1: 1.45, n2: 2.4, n3: 2.4, steps: 96 });
+      ctx.beginPath();
+      orchidPts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(puckX + p.x, cy - p.y);
+        else ctx.lineTo(puckX + p.x, cy - p.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fff7ed";
+      ctx.stroke();
+
+      const nearestDetent = Math.min(Math.abs(slideMm + 28), Math.abs(slideMm), Math.abs(slideMm - 28));
+      if (metricsEl) {
+        metricsEl.innerHTML = `
+          <span class="organic-metric-pill">Dovetail Rail: <strong>45° Captive (Cannot Fall Out)</strong></span>
+          <span class="organic-metric-pill">Detent Click Status: <strong>${nearestDetent <= 2 ? "✅ Locked in Detent Notch" : "↔️ Gliding Along Track"}</strong></span>
+        `;
+      }
+      if (storyEl) {
+        storyEl.textContent =
+          "What your fingers feel: Your thumb glides the 5-petal orchid puck between 3 quiet click notches in the center track, or traces the smooth raised brain-coral ridges around the outer pebble during long calls.";
+      }
+      currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    linear_extrude(height = 1.6, scale = 0.92)\n        dom_turing_coral_labyrinth_2d(w = 68.0, d = 44.0, ridge_w = 2.2, freq = ${freq});\n}`;
+    } else {
+      const nRadial = v1;
+      const mAngular = v2;
+      const rotDeg = v3;
+      if (s1Val) s1Val.textContent = `${nRadial} radial rings`;
+      if (s2Val) s2Val.textContent = `${mAngular} wave petals`;
+      if (s3Val) s3Val.textContent = `${rotDeg}°`;
+
+      const cells = sampleCymaticWaveField({ r: 118, nRadial, mAngular, rings: 16, sectors: 64 });
+      for (const c of cells) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, c.r1, c.a0, c.a1);
+        ctx.arc(cx, cy, c.r0, c.a1, c.a0, true);
+        ctx.closePath();
+        const norm = (c.amp + 1) * 0.5;
+        const rCol = Math.round(15 + norm * 30);
+        const gCol = Math.round(40 + norm * 172);
+        const bCol = Math.round(75 + norm * 116);
+        ctx.fillStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
+        ctx.fill();
+      }
+
+      // Outer 12-petal lotus throttle bezel rotated by rotDeg
+      const lotusPts = sampleSuperformulaPoints({ r: 134, m: 12, n1: 1.6, n2: 2.5, n3: 2.5, steps: 144 });
+      const rotRad = rotDeg * DEG_TO_RAD;
+      ctx.beginPath();
+      lotusPts.forEach((p, idx) => {
+        const rx = p.x * Math.cos(rotRad) - p.y * Math.sin(rotRad);
+        const ry = p.x * Math.sin(rotRad) + p.y * Math.cos(rotRad);
+        if (idx === 0) ctx.moveTo(cx + rx, cy - ry);
+        else ctx.lineTo(cx + rx, cy - ry);
+      });
+      ctx.closePath();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.stroke();
+
+      if (metricsEl) {
+        metricsEl.innerHTML = `
+          <span class="organic-metric-pill">Anti-Suction Wave Peaks: <strong>${nRadial * mAngular} contact crests</strong></span>
+          <span class="organic-metric-pill">Drip Trough Capacity: <strong>~4.2 mL condensation</strong></span>
+        `;
+      }
+      if (storyEl) {
+        storyEl.textContent =
+          "What your fingers feel: When you set an iced glass or hot mug down, the standing-wave peaks keep the bottom from sticking while your fingers can idly click-spin the outer lotus ring around the coaster!";
+      }
+      currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    dom_cymatic_wave_pad_3d(r = 36.0, h_base = 1.4, wave_amp = 1.1, n_radial = ${nRadial}, m_angular = ${mAngular});\n}`;
+    }
+
+    if (scadEl) scadEl.textContent = currentScad;
+  };
+
+  for (const btn of card.querySelectorAll("[data-bfw-tab]")) {
+    btn.addEventListener("click", () => {
+      activeTab = btn.getAttribute("data-bfw-tab") || "ratchet";
+      for (const b of card.querySelectorAll("[data-bfw-tab]")) {
+        b.classList.toggle("active", b === btn);
+      }
+      configureSlidersForTab();
+      draw();
+    });
+  }
+
+  for (const s of [s1, s2, s3]) {
+    s?.addEventListener("input", draw);
+  }
+
+  actionBtn?.addEventListener("click", () => {
+    if (activeTab === "ratchet") {
+      const teeth = Number(s2?.value ?? 18);
+      wheelAngleDeg = (Number(s3?.value ?? 0) + 360 / teeth) % 360;
+      clickCount += 1;
+      if (s3) s3.value = String(Math.round(wheelAngleDeg));
+      draw();
+    } else if (activeTab === "spring") {
+      if (springAnimId) cancelAnimationFrame(springAnimId);
+      let angle = Number(s3?.value ?? 28);
+      if (Math.abs(angle) < 4) angle = 30;
+      let vel = 0;
+      const step = () => {
+        const force = -0.18 * angle;
+        vel = (vel + force) * 0.82;
+        angle += vel;
+        if (s3) s3.value = String(Math.round(angle));
+        draw();
+        if (Math.abs(angle) > 0.6 || Math.abs(vel) > 0.4) {
+          springAnimId = requestAnimationFrame(step);
+        } else {
+          if (s3) s3.value = "0";
+          draw();
+        }
+      };
+      springAnimId = requestAnimationFrame(step);
+    } else if (activeTab === "coral") {
+      const curr = Number(s3?.value ?? 0);
+      const next = curr < -10 ? 0 : curr < 10 ? 28 : -28;
+      if (s3) s3.value = String(next);
+      draw();
+    } else {
+      const nextN = (Number(s1?.value ?? 3) % 5) + 1;
+      const nextM = ((Number(s2?.value ?? 6) + 2 - 3) % 10) + 3;
+      if (s1) s1.value = String(nextN);
+      if (s2) s2.value = String(nextM);
+      draw();
+    }
+  });
+
+  openBtn?.addEventListener("click", () => {
+    if (currentModelId && typeof onSelectModelById === "function") {
+      onSelectModelById(currentModelId);
+    } else if (currentModelId && typeof window !== "undefined") {
+      window.location.href = `../#model=${encodeURIComponent(currentModelId)}`;
+    }
+  });
+
+  dlBtn?.addEventListener("click", () => {
+    if (!currentScad || typeof Blob === "undefined") return;
+    const blob = new Blob([currentScad + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `nature_fidget_${activeTab}.scad`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  configureSlidersForTab();
+  draw();
+}
+
+/**
+ * Playground 8: Interactive "What You Can Do Next" Explorer & 10-Line OpenSCAD Recipe Builder (`lab: nature-fidget-next-actions`)
+ */
+function mountNatureFidgetNextActionsLab(card, { onSelectModelById } = {}) {
+  let activeFilter = "all";
+  let activeRecipeKey = "starfish_wheel";
+
+  card.innerHTML = `
+    <div class="organic-lab-header">
+      <div>
+        <span class="designer-kicker">🚀 Interactive Next-Action Launchpad · Pick Your Next Step</span>
+        <h4 class="organic-lab-title">Print a Ready-Made Nature Fidget Tonight, or Generate Your Own 10-Line OpenSCAD Recipe</h4>
+      </div>
+      <div class="organic-presets-bar" data-nfna-filters>
+        <button type="button" class="preset-chip active" data-nfna-filter="all">All 10 Nature Models</button>
+        <button type="button" class="preset-chip" data-nfna-filter="click_wheel">⭐ Superformula Click-Wheels</button>
+        <button type="button" class="preset-chip" data-nfna-filter="phyllotaxis">🌻 137.5° Sunflower Spirals</button>
+        <button type="button" class="preset-chip" data-nfna-filter="spiral_spring">🐚 Nautilus Spiral Spring</button>
+        <button type="button" class="preset-chip" data-nfna-filter="coral_waves">🪸 Coral Mazes &amp; Sound Waves</button>
+      </div>
+    </div>
+    <div data-nfna-cards style="display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:0.65rem;margin-top:0.65rem"></div>
+    <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(148,163,184,0.22)">
+      <div class="organic-lab-header" style="margin-bottom:0.45rem">
+        <div>
+          <span class="designer-kicker">💻 Want to Build Your Own? · Interactive 10-Line OpenSCAD Starter Generator</span>
+          <h4 class="organic-lab-title">Pick a Mechanism + Color Theme → Copy or Download a Complete, Blank-Screen-Proof <code>.scad</code> File</h4>
+        </div>
+      </div>
+      <div class="organic-presets-bar" data-nfna-recipes>
+        ${Object.entries(NATURE_FIDGET_RECIPE_TEMPLATES)
+          .map(
+            ([k, tpl], idx) =>
+              `<button type="button" class="preset-chip ${idx === 0 ? "active" : ""}" data-nfna-recipe="${k}">${tpl.label}</button>`
+          )
+          .join("")}
+      </div>
+      <div class="organic-lab-grid" style="margin-top:0.6rem">
+        <div class="organic-controls-col">
+          <div class="organic-slider-row">
+            <div class="organic-slider-label">
+              <span><strong>Color Palette Theme (<code>with_theme</code>)</strong></span>
+              <strong data-nfna-theme-val>"biophilic"</strong>
+            </div>
+            <div class="organic-presets-bar">
+              <button type="button" class="preset-chip active" data-nfna-theme="biophilic">🌿 biophilic (Moss &amp; Coral)</button>
+              <button type="button" class="preset-chip" data-nfna-theme="retro_90s">🕹️ retro_90s (Atomic Purple)</button>
+              <button type="button" class="preset-chip" data-nfna-theme="seasonal">🍁 seasonal (Harvest Gold)</button>
+              <button type="button" class="preset-chip" data-nfna-theme="lcars">🖖 lcars (Starfleet Gold)</button>
+            </div>
+          </div>
+          <div class="organic-slider-row">
+            <div class="organic-slider-label">
+              <span><strong>Lobes / Bumps / Arms Count</strong></span>
+              <strong data-nfna-m-val>5</strong>
+            </div>
+            <input type="range" min="3" max="36" step="1" value="5" data-nfna-m />
+          </div>
+          <div class="organic-slider-row">
+            <div class="organic-slider-label">
+              <span><strong>Outer Radius (<code>mm</code>)</strong></span>
+              <strong data-nfna-r-val>34 mm</strong>
+            </div>
+            <input type="range" min="22" max="52" step="1" value="34" data-nfna-r />
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" data-nfna-copy style="font-size:0.76rem">📋 Copy Complete .SCAD File</button>
+            <button type="button" class="btn btn-secondary" data-nfna-dl style="font-size:0.76rem">⬇ Download Ready-to-Open .SCAD</button>
+          </div>
+        </div>
+        <div class="organic-controls-col">
+          <div class="organic-scad-box" style="margin-top:0"><code data-nfna-scad></code></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const cardsWrap = card.querySelector("[data-nfna-cards]");
+  const mSlider = card.querySelector("[data-nfna-m]");
+  const rSlider = card.querySelector("[data-nfna-r]");
+  const mVal = card.querySelector("[data-nfna-m-val]");
+  const rVal = card.querySelector("[data-nfna-r-val]");
+  const themeVal = card.querySelector("[data-nfna-theme-val]");
+  const scadEl = card.querySelector("[data-nfna-scad]");
+  const copyBtn = card.querySelector("[data-nfna-copy]");
+  const dlBtn = card.querySelector("[data-nfna-dl]");
+
+  let selectedTheme = "biophilic";
+  let generatedScad = "";
+
+  const renderCards = () => {
+    if (!cardsWrap) return;
+    const filtered = NATURE_FIDGET_CATALOG_CARDS.filter(
+      (item) => activeFilter === "all" || item.group === activeFilter
+    );
+    cardsWrap.innerHTML = filtered
+      .map(
+        (item) => `
+        <div style="padding:0.7rem 0.8rem;border-radius:10px;background:rgba(15,23,42,0.68);border:1px solid rgba(45,212,191,0.24);display:flex;flex-direction:column;justify-content:space-between;gap:0.45rem">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem">
+              <span class="organic-metric-pill" style="font-weight:700;color:#2dd4bf">${item.code}</span>
+              <span style="font-size:0.7rem;color:#94a3b8">${item.printTime}</span>
+            </div>
+            <div style="font-weight:700;font-size:0.86rem;margin-top:0.35rem;color:#f8fafc">${item.title}</div>
+            <div style="font-size:0.74rem;color:#5eead4;margin-top:0.2rem">${item.algorithm}</div>
+            <div style="font-size:0.76rem;color:#cbd5e1;margin-top:0.25rem">${item.feel}</div>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.3rem">
+            <button type="button" class="btn btn-primary" data-nfna-launch="${item.id}" style="font-size:0.73rem;padding:0.28rem 0.55rem">🔍 Open 3D Model &amp; Print Files →</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    for (const btn of cardsWrap.querySelectorAll("[data-nfna-launch]")) {
+      btn.addEventListener("click", () => {
+        const mId = btn.getAttribute("data-nfna-launch");
+        if (mId && typeof onSelectModelById === "function") {
+          onSelectModelById(mId);
+        } else if (mId && typeof window !== "undefined") {
+          window.location.href = `../#model=${encodeURIComponent(mId)}`;
+        }
+      });
+    }
+  };
+
+  const renderRecipe = () => {
+    const tpl =
+      NATURE_FIDGET_RECIPE_TEMPLATES[activeRecipeKey] ||
+      NATURE_FIDGET_RECIPE_TEMPLATES.starfish_wheel;
+    const m = Number(mSlider?.value ?? 5);
+    const r = Number(rSlider?.value ?? 34);
+    if (mVal) mVal.textContent = String(m);
+    if (rVal) rVal.textContent = `${r} mm`;
+    if (themeVal) themeVal.textContent = `"${selectedTheme}"`;
+    generatedScad = tpl.buildScad({ theme: selectedTheme, m, teeth: 18, r });
+    if (scadEl) scadEl.textContent = generatedScad;
+  };
+
+  for (const btn of card.querySelectorAll("[data-nfna-filter]")) {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.getAttribute("data-nfna-filter") || "all";
+      for (const b of card.querySelectorAll("[data-nfna-filter]")) {
+        b.classList.toggle("active", b === btn);
+      }
+      renderCards();
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-nfna-recipe]")) {
+    btn.addEventListener("click", () => {
+      activeRecipeKey = btn.getAttribute("data-nfna-recipe") || "starfish_wheel";
+      for (const b of card.querySelectorAll("[data-nfna-recipe]")) {
+        b.classList.toggle("active", b === btn);
+      }
+      if (mSlider) {
+        mSlider.value =
+          activeRecipeKey === "sunflower_pad"
+            ? "34"
+            : activeRecipeKey === "nautilus_spring"
+            ? "3"
+            : activeRecipeKey === "cymatic_coaster"
+            ? "6"
+            : "5";
+      }
+      renderRecipe();
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-nfna-theme]")) {
+    btn.addEventListener("click", () => {
+      selectedTheme = btn.getAttribute("data-nfna-theme") || "biophilic";
+      for (const b of card.querySelectorAll("[data-nfna-theme]")) {
+        b.classList.toggle("active", b === btn);
+      }
+      renderRecipe();
+    });
+  }
+
+  for (const s of [mSlider, rSlider]) {
+    s?.addEventListener("input", renderRecipe);
+  }
+
+  copyBtn?.addEventListener("click", () => {
+    if (!generatedScad) return;
+    navigator?.clipboard?.writeText?.(generatedScad);
+    copyBtn.textContent = "✅ Copied Complete .SCAD!";
+    setTimeout(() => {
+      copyBtn.textContent = "📋 Copy Complete .SCAD File";
+    }, 1600);
+  });
+
+  dlBtn?.addEventListener("click", () => {
+    if (!generatedScad || typeof Blob === "undefined") return;
+    const blob = new Blob([generatedScad + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `my_${activeRecipeKey}.scad`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  renderCards();
+  renderRecipe();
+}
+
+/**
  * Hydrate all `[data-component="organic-lab"]` blocks inside a guide article container.
  */
 export function mountOrganicMathLabs(
@@ -1744,7 +3042,7 @@ export function mountOrganicMathLabs(
       mountMorphVsBoxyLab(card, { onSelectModelById });
       mountedCount += 1;
     } else if (labId === "superformula") {
-      mountSuperformulaLab(card);
+      mountSuperformulaLab(card, { onSelectModelById });
       mountedCount += 1;
     } else if (labId === "bezier-petal") {
       mountBezierPetalLab(card);
@@ -1754,6 +3052,15 @@ export function mountOrganicMathLabs(
       mountedCount += 1;
     } else if (labId === "catenary-3d-vessel") {
       mountCatenaryAnd3DVesselLab(card, { onSelectModelById });
+      mountedCount += 1;
+    } else if (labId === "phyllotaxis-fidget") {
+      mountPhyllotaxisFidgetLab(card, { onSelectModelById });
+      mountedCount += 1;
+    } else if (labId === "biomimetic-fidget-workshop") {
+      mountBiomimeticFidgetWorkshopLab(card, { onSelectModelById });
+      mountedCount += 1;
+    } else if (labId === "nature-fidget-next-actions") {
+      mountNatureFidgetNextActionsLab(card, { onSelectModelById });
       mountedCount += 1;
     }
     card.setAttribute?.("data-lab-mounted", "true");

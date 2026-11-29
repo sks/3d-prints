@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -535,6 +536,8 @@ def _classify_model_collection(model: dict, repo_root: Path | None = None) -> tu
     sp = sp_raw.lower()
     if "seasonal_collection/" in sp:
         return ("seasonal", "Four Seasons, World Celebrations & Celestial Engineering (20)")
+    if "biomimetic_nature_fidgets/" in sp:
+        return ("biomimetic", "Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (6)")
     if "engineering_command_bay/" in sp:
         return ("command_bay", "Starfleet LCARS Engineering Command Bay & Battlestation (12)")
     if "national_animal_faces/" in sp:
@@ -566,6 +569,20 @@ def _classify_model_collection(model: dict, repo_root: Path | None = None) -> tu
             return (folder_low, label)
 
     return ("featured", "Featured Interactive 3D Generators & Keepsake Boxes")
+
+
+def _write_openscad_libs_zip(repo_root: Path, out_zip_path: Path) -> None:
+    """Pack lib/ .scad files (BOSL2, MCAD, fdm_std, domains, themes) for browser openscad-wasm."""
+    lib_dir = repo_root / "lib"
+    if not lib_dir.exists():
+        return
+    out_zip_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for p in sorted(lib_dir.rglob("*.scad")):
+            if any(skip in p.parts for skip in ("tests", "examples", "scripts", ".git")):
+                continue
+            rel = p.relative_to(lib_dir).as_posix()
+            zf.write(p, arcname=rel)
 
 
 def build_site_catalog(
@@ -700,6 +717,7 @@ def build_site_catalog(
     # Copy static frontend template files and subdirectories (e.g. site/js/)
     shutil.copytree(site_template_dir, out_dir, dirs_exist_ok=True)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+    _write_openscad_libs_zip(repo_root, assets_dir / "openscad-libs.zip")
 
     models_catalog: list[dict] = list(preserved_models)
     resolved_repo_url = _detect_repo_url(repo_root, repo_url)
@@ -1813,24 +1831,84 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "subtitle": "An interactive, plain-English playground exploring how we replaced stiff CAD boxes with Johan Gielis's flower & pumpkin formula, bent-ruler Bézier petals, growing shells, and upside-down hanging-chain arches.",
         "summary": "Explore the What, Why, How, and simple math behind our natural seasonal designs using 5 live interactive JavaScript & Three.js 3D playgrounds: Johan Gielis's Botanical Superformula (dom_superformula_2d), Cubic Bézier ogee petals (dom_bezier_petal_2d), Logarithmic growth spirals (dom_logarithmic_spiral_2d), support-free Catenary cutaway arches (dom_catenary_arch_window_3d), and doubly-curved 3D gourds & cornucopias (dom_organic_ribbed_vessel_3d).",
         "exampleModels": [
+            {"id": "bf01_gielis_starfish_planetary_spinner_bit_dock", "title": "BF01: Gielis Starfish Planetary Spinner & Hex Bit Dock"},
+            {"id": "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", "title": "BF02: Phyllotaxis Sunflower Acupressure Gyro Caddy"},
+            {"id": "bf03_nautilus_golden_spiral_torsion_vault", "title": "BF03: Nautilus Golden Spiral Torsion Spring Vault"},
             {"id": "ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "title": "CE03: Thanksgiving Cornucopia Gratitude Wheel & Napkin Caddy"},
-            {"id": "ce01_diwali_rangoli_floating_lotus_diya_coaster", "title": "CE01: Diwali Rangoli Floating Lotus Diya & Coaster"},
-            {"id": "ce02_halloween_jack_o_lantern_planetary_treat_vault", "title": "CE02: Halloween Jack-O'-Lantern Planetary Treat Vault"},
-            {"id": "ce06_eid_crescent_fanous_charity_coin_lantern", "title": "CE06: Eid Crescent Fanous Charity Coin Lantern"},
-            {"id": "ce08_easter_blooming_egg_petal_planter_vault", "title": "CE08: Easter Blooming Egg Petal Planter Vault"},
-            {"id": "sp01_vernal_bloom_seed_starter", "title": "SP01: Vernal Bloom Self-Watering Seed Starter"},
+            {"id": "ce01_diwali_lotus_diya_rangoli_wled_turret", "title": "CE01: Diwali Lotus Diya Rangoli WLED Turret"},
+            {"id": "sp03_fibonacci_seed_propagation_station", "title": "SP03: Fibonacci Seed Propagation Station"},
         ],
         "glossaryTerms": [
-            "gielis-superformula", "cubic-bezier-curve", "logarithmic-spiral", "catenary-arch", "overhang-angle", "fdm"
+            "gielis-superformula", "phyllotaxis-golden-angle", "cubic-bezier-curve", "logarithmic-spiral", "catenary-arch", "overhang-angle", "fdm"
         ],
         "faqs": [
             {
                 "q": "How does Johan Gielis's Superformula draw pumpkins, flowers, shells, and snowflakes with one equation?",
-                "a": "Gielis's Superformula starts with a plain circle and adds a symmetry knob m (how many petals or ribs pulse in and out around 360 degrees) plus three curvature dials n1, n2, and n3 that control whether the lobes puff outward like an 8-ribbed pumpkin or pinch inward like a 6-point snowflake.",
+                "a": "Gielis's Superformula starts with a plain circle and adds a symmetry knob m (how many petals or ribs pulse in and out around 360 degrees) plus three curvature dials n1, n2, and n3 that control whether the lobes puff outward like an 8-ribbed pumpkin or pinch inward like a 5-arm starfish spinner.",
             },
             {
                 "q": "How do you cut open one side of a hollow 3D print to show an internal diorama without needing slicer supports?",
                 "a": "Instead of cutting a flat rectangular or circular window (which leaves a 90-degree horizontal ceiling in mid-air), we shape the opening as an upside-down hanging-chain (catenary / cosine-ogee) archway (dom_catenary_arch_window_3d) with crown height h_crown = 0.54 * w so every layer steps inward at <= 44 degrees from vertical (0.0 mm² steep overhang).",
+            },
+        ],
+    },
+    {
+        "id": "guide-16",
+        "slug": "16-reverse-engineering-3mf-files-and-cutting-filament-waste-in-browser",
+        "order": 16,
+        "track": "structural",
+        "trackLabel": "Structural Mechanics & Browser WASM",
+        "readingTimeMin": 8,
+        "title": "Reverse-Engineering Any .3MF in Your Browser: Live OpenSCAD WASM Editing, Undo/Redo & Automated Filament Wastage Fixes",
+        "subtitle": "How our standalone /3mf-lab.html workbench unpacks .3MF archives in a Dedicated Web Worker, caches OpenSCAD 2026 Manifold WASM in IndexedDB, and applies 1-click 51° honeycomb & hollow-cone wastage fixes.",
+        "summary": "Upload any .3MF or .STL file locally in your browser to unpack its meshes off the main thread, audit filament wastage and color bleed, edit synthesized OpenSCAD code with a 50-step Undo/Redo stack persisted in IndexedDB, and compile live via WebAssembly Manifold.",
+        "exampleModels": [
+            {"id": "perunthachan_bridge_spitting_doll", "title": "Perunthachan Water-Spitting & Son's Slapping Bridge Doll"},
+            {"id": "ecb11_slim_side_mount_purge_chute_caddy", "title": "ECB11: Slim Side-Mount Purge Chute & Poop Caddy"},
+        ],
+        "glossaryTerms": [
+            "3mf", "manifold", "structural-lightweighting", "arachne", "overhang-angle"
+        ],
+        "faqs": [
+            {
+                "q": "Why doesn't compiling OpenSCAD in the browser freeze the page or slow down blog guides?",
+                "a": "The .3MF Reverse-Engineer & Wastage Lab runs on an independent page (/3mf-lab.html) so blog pages load zero WASM bytes. Inside the lab, .3MF decompression, mesh analysis, and @kreijstal/openscad-wasm Manifold compilation run inside a Dedicated ES Module Web Worker using Transferable ArrayBuffers, while IndexedDB caches the 11 MB WASM binary and BOSL2 library pack for <40 ms warm reloads.",
+            },
+            {
+                "q": "How can OpenSCAD remove filament waste from an uploaded .3MF file that has no parametric source code?",
+                "a": "Direct .3MF Mesh Surgery mounts the extracted .STL at /work/uploaded_mesh.stl inside the Web Worker's virtual filesystem and subtracts fdm_structural_core_cutter (51-deg honeycomb/isogrid cells), bottom-open 51.3-deg conical vaults, and 45-deg side arches while preserving 100% of the outer silhouette.",
+            },
+        ],
+    },
+    {
+        "id": "guide-17",
+        "slug": "17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes",
+        "order": 17,
+        "track": "starter",
+        "trackLabel": "Starter Essentials",
+        "readingTimeMin": 10,
+        "title": "The Nature Fidget Playground: How Starfish, Sunflowers, Seashells & Sound Waves Turn into Clicky 3D-Printed Desk Toys",
+        "subtitle": "A hands-on, zero-jargon interactive playground where you can spin a Gielis starfish click wheel, nudge a 137.5° sunflower thumb disc, twist a Nautilus spiral return spring, and generate your own 10-line OpenSCAD fidget.",
+        "summary": "Touch and test four nature-inspired 3D-printable fidget mechanisms live in your browser: Gielis Superformula starfish & sea-diatom click wheels (mech_superformula_dial_pair), 137.508° sunflower golden-angle acupressure discs (dom_phyllotaxis_acupressure_pad_3d), 3-arm Nautilus spiral torsion springs (mech_spiral_torsion_spring_2d), and Turing brain-coral finger mazes & Chladni cymatic sound-wave coasters (dom_turing_coral_labyrinth_2d, dom_cymatic_wave_pad_3d).",
+        "exampleModels": [
+            {"id": "bf01_gielis_starfish_planetary_spinner_bit_dock", "title": "BF01: Gielis Starfish Planetary Spinner & Hex Bit Dock"},
+            {"id": "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", "title": "BF02: Phyllotaxis Sunflower Acupressure Gyro Caddy"},
+            {"id": "bf03_nautilus_golden_spiral_torsion_vault", "title": "BF03: Nautilus Golden Spiral Torsion Spring Vault"},
+            {"id": "bf04_turing_coral_labyrinth_worry_slider_pad", "title": "BF04: Turing Coral Labyrinth & Orchid Worry Slider Pad"},
+            {"id": "bf05_radiolarian_diatom_superformula_macro_dial", "title": "BF05: Radiolarian Diatom Superformula Macro Dial"},
+            {"id": "bf06_cymatic_lotus_harmonic_throttle_coaster", "title": "BF06: Cymatic Lotus Harmonic Throttle Coaster"},
+        ],
+        "glossaryTerms": [
+            "gielis-superformula", "phyllotaxis-golden-angle", "spiral-torsion-spring", "turing-cymatic-ridges", "logarithmic-spiral"
+        ],
+        "faqs": [
+            {
+                "q": "Why do sunflowers and our acupressure thumb gyro turn by 137.508 degrees between each bump?",
+                "a": "Because 137.508 degrees is Nature's Golden Angle (360 degrees divided by the square of the Golden Ratio). Unlike rational angles such as 90 or 120 degrees (which stack bumps into straight spokes with empty gaps between them), turning by 137.508 degrees guarantees that no bump ever lines up behind an older one, packing every dome evenly across the disc.",
+            },
+            {
+                "q": "Why should models in subfolders use include <../../lib/domains/std_domains.scad> instead of include <domains/std_domains.scad>?",
+                "a": "Opening a .scad file directly in the OpenSCAD Desktop app resolves include paths relative to the .scad file's own folder unless OPENSCADPATH is configured. Using the relative ../../lib/ prefix ensures the model renders immediately with zero blank-screen warnings in OpenSCAD Desktop, VS Code, and CLI scripts alike.",
             },
         ],
     },
@@ -2383,6 +2461,45 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "exampleModels": ["ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy", "ce05_christmas_hearth_advent_countdown_tea_light_carousel"],
         "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"],
     },
+    {
+        "id": "phyllotaxis-golden-angle",
+        "term": "Sunflower Golden-Angle Phyllotaxis (137.508° · dom_phyllotaxis_acupressure_pad_3d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "Helmut Vogel's sunflower seed-packing law r_n = c*sqrt(n), theta_n = n * 137.508° that fills a circular disc with evenly spaced domes and zero empty spokes.",
+        "eli5": "How a sunflower packs hundreds of seeds without leaving bald spots: turning by 137.5 degrees after every seed guarantees no new bump ever lands behind an old one!",
+        "explanation": "Because 137.508 degrees = 360 / phi^2 is derived from the Golden Ratio, successive points never align onto radial spokes and automatically weave 8, 13, and 21 intersecting Fibonacci spirals.",
+        "formulaOrRule": "r_n = c * sqrt(n + 0.5); theta_n = n * 137.50776 deg",
+        "openscadHint": "dom_phyllotaxis_acupressure_pad_3d(count = 34, r_max = 31.0, bump_r = 2.3, bump_h = 1.8);",
+        "exampleModels": ["bf02_phyllotaxis_sunflower_acupressure_gyro_caddy", "sp03_fibonacci_seed_propagation_station"],
+        "relatedGuides": ["15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves", "17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes"],
+    },
+    {
+        "id": "spiral-torsion-spring",
+        "term": "Nautilus Logarithmic Spiral Return Spring (mech_spiral_torsion_spring_2d)",
+        "category": "mechanisms",
+        "categoryLabel": "Compliant Mechanisms",
+        "shortDef": "Multi-arm logarithmic spiral flexure that connects a center hub to an outer thumb wheel so twisting the wheel bends the entire spiral arm evenly and springs it back to center.",
+        "eli5": "Three curved seashell arms that act like a watch hairspring—when you twist the fidget wheel and let go, the curved arms flex gently and bounce right back without snapping.",
+        "explanation": "Distributes bending strain evenly over a 235-degree logarithmic spiral arc r(theta) = r_inner * exp(b*theta), avoiding the root stress concentration that snaps straight plastic beams.",
+        "formulaOrRule": "r(u) = r_inner * exp(u * ln(r_outer / r_inner)), u in [0..1]",
+        "openscadHint": "mech_spiral_torsion_spring_2d(r_inner = 7.0, r_outer = 32.0, arms = 3, turns = 0.65, arm_w = 2.0);",
+        "exampleModels": ["bf03_nautilus_golden_spiral_torsion_vault"],
+        "relatedGuides": ["17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes"],
+    },
+    {
+        "id": "turing-cymatic-ridges",
+        "term": "Brain-Coral & Cymatic Sound-Wave Tactile Ridges (dom_turing_coral_labyrinth_2d / dom_cymatic_wave_pad_3d)",
+        "category": "cad",
+        "categoryLabel": "Parametric OpenSCAD",
+        "shortDef": "Continuous Turing reaction-diffusion coral labyrinths and Chladni standing-wave coaster surfaces designed for fingertip tracing and anti-suction mug support.",
+        "eli5": "Winding brain-coral grooves for your thumb to trace like a worry stone, and frozen sound-wave ripples on a drink coaster so a wet glass never sticks to the bottom.",
+        "explanation": "Combines phase-coupled harmonic meanders (dom_turing_coral_labyrinth_2d) with polar standing-wave height fields z = A * cos(n*pi*r/R) * cos(m*theta) (dom_cymatic_wave_pad_3d).",
+        "formulaOrRule": "z(r, theta) = wave_amp * cos(n_radial * pi * r / R) * cos(m_angular * theta)",
+        "openscadHint": "dom_cymatic_wave_pad_3d(r = 36, h_base = 1.4, wave_amp = 1.1, n_radial = 3, m_angular = 6);",
+        "exampleModels": ["bf04_turing_coral_labyrinth_worry_slider_pad", "bf06_cymatic_lotus_harmonic_throttle_coaster"],
+        "relatedGuides": ["17-nature-fidget-playground-starfish-wheels-sunflower-spirals-and-coral-mazes"],
+    },
 ]
 
 
@@ -2877,6 +2994,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
           ☀️ Light Theme
         </button>
+        <a class="btn btn-secondary" href="../3mf-lab.html">🔬 3MF Wastage Lab</a>
         <a class="btn btn-secondary" href="./index.html">📚 Guides &amp; Glossary Index</a>
         <a class="btn btn-primary" href="{app_url}">▶ Open Interactive Studio &amp; Glossary</a>
         <a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
@@ -3722,6 +3840,12 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
   </url>""",
         f"""  <url>
     <loc>{_esc(base_url)}rss.xml</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
+    <loc>{_esc(base_url)}3mf-lab.html</loc>
     <lastmod>{today_iso}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

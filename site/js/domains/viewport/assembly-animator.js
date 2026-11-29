@@ -29,7 +29,10 @@ export function canAnimateModelAssembly(model, variant = null) {
     code.includes("st_breakaway_sprue(") ||
     code.includes("mech_breakaway_sprue(") ||
     code.includes("mech_rotary_click_dial_pair(") ||
-    code.includes("mech_captive_slider_pair(")
+    code.includes("mech_superformula_dial_pair(") ||
+    code.includes("mech_captive_slider_pair(") ||
+    code.includes("io_cherry_mx_keycap_bank_z0(") ||
+    code.includes("dom_print_plate_sprue_row(")
   ) {
     return true;
   }
@@ -206,6 +209,101 @@ export function extractScadAssemblyTargets(scadCode = "") {
       z: (scope.base_h ?? 5.8) + 2.5,
       swingDeg: 16,
     });
+  }
+
+  // 6. Parse Tier-2 composite rotary dial pairs: mech_rotary_click_dial_pair / mech_superformula_dial_pair(...)
+  const dialPairRe = /mech_(?:rotary_click|superformula)_dial_pair\s*\(([\s\S]*?)\)\s*;/g;
+  for (const m of code.matchAll(dialPairRe)) {
+    const body = m[1] || "";
+    const dpMatch = body.match(/dial_pos\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const rpMatch = body.match(/rotor_pos\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const spMatch = body.match(/sprue_p1\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const bzMatch = body.match(/base_z\s*=\s*([^,)\s]+)/);
+    const wrMatch = body.match(/wheel_r\s*=\s*([^,)\s]+)/);
+    const dx = dpMatch ? num(dpMatch[1], 0) : 0;
+    const dy = dpMatch ? num(dpMatch[2], 0) : 0;
+    const rx = rpMatch ? num(rpMatch[1], 66) : 66;
+    const ry = rpMatch ? num(rpMatch[2], 0) : 0;
+    const sx = spMatch ? num(spMatch[1], 44) : 44;
+    const sy = spMatch ? num(spMatch[2], 0) : 0;
+    const baseZ = bzMatch ? num(bzMatch[1], scope.base_h ?? 6.2) : scope.base_h ?? 6.2;
+    const wheelR = wrMatch ? num(wrMatch[1], 16) : 16;
+    const dirX = rx - sx;
+    const dirY = ry - sy;
+    const dirLen = Math.max(0.001, Math.hypot(dirX, dirY));
+    const p2x = rx - (dirX / dirLen) * (wheelR - 1.2);
+    const p2y = ry - (dirY / dirLen) * (wheelR - 1.2);
+    sprues.push({ p1: [sx, sy], p2: [p2x, p2y], w: 2.6, h: 1.0 });
+    targets.push({
+      kind: "rotary",
+      x: dx,
+      y: dy,
+      z: baseZ,
+      rpm: 20,
+    });
+  }
+
+  // 7. Parse Tier-2 composite captive slider pairs: mech_captive_slider_pair(...)
+  const sliderPairRe = /mech_captive_slider_pair\s*\(([\s\S]*?)\)\s*;/g;
+  for (const m of code.matchAll(sliderPairRe)) {
+    const body = m[1] || "";
+    const tpMatch = body.match(/track_pos\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const shpMatch = body.match(/shutter_pos\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const spMatch = body.match(/sprue_p1\s*=\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]/);
+    const bzMatch = body.match(/base_z\s*=\s*([^,)\s]+)/);
+    const rlMatch = body.match(/rail_len\s*=\s*([^,)\s]+)/);
+    const ryMatch = body.match(/rail_y\s*=\s*([^,)\s]+)/);
+    const tx = tpMatch ? num(tpMatch[1], 0) : 0;
+    const ty = tpMatch ? num(tpMatch[2], 0) : 0;
+    const shx = shpMatch ? num(shpMatch[1], 0) : 0;
+    const shy = shpMatch ? num(shpMatch[2], 44) : 44;
+    const sx = spMatch ? num(spMatch[1], 0) : 0;
+    const sy = spMatch ? num(spMatch[2], 24) : 24;
+    const baseZ = bzMatch ? num(bzMatch[1], scope.base_h ?? 5.0) : scope.base_h ?? 5.0;
+    const railLen = rlMatch ? num(rlMatch[1], 56) : 56;
+    const railY = ryMatch ? num(ryMatch[1], 14) : 14;
+    const shHalf = Math.max(6, railY - 2.5);
+    const dirX = shx - sx;
+    const dirY = shy - sy;
+    const dirLen = Math.max(0.001, Math.hypot(dirX, dirY));
+    const p2x = shx - (dirX / dirLen) * (shHalf - 1.0);
+    const p2y = shy - (dirY / dirLen) * (shHalf - 1.0);
+    sprues.push({ p1: [sx, sy], p2: [p2x, p2y], w: 2.6, h: 1.0 });
+    targets.push({
+      kind: "slider",
+      x: tx,
+      y: ty,
+      z: baseZ,
+      travel: Math.min(20, Math.max(8, railLen * 0.22)),
+    });
+  }
+
+  // 8. Parse Z=0 Cherry MX keycap bank sprues: io_cherry_mx_keycap_bank_z0(...)
+  const keycapBankRe = /io_cherry_mx_keycap_bank_z0\s*\(([\s\S]*?)\)\s*;/g;
+  for (const m of code.matchAll(keycapBankRe)) {
+    const body = m[1] || "";
+    const cntMatch = body.match(/count\s*=\s*([^,)\s]+)/);
+    const cxMatch = body.match(/cap_x\s*=\s*([^,)\s]+)/);
+    const syMatch = body.match(/start_y\s*=\s*([^,)\s]+)/);
+    const pyMatch = body.match(/pitch_y\s*=\s*([^,)\s]+)/);
+    const sfxMatch = body.match(/sprue_from_x\s*=\s*([^,)\s]+)/);
+    if (sfxMatch) {
+      const count = Math.max(1, Math.round(cntMatch ? num(cntMatch[1], 2) : 2));
+      const capX = cxMatch ? num(cxMatch[1], 56) : 56;
+      const startY = syMatch ? num(syMatch[1], 0) : 0;
+      const pitchY = pyMatch ? num(pyMatch[1], 21) : 21;
+      const sprueFromX = num(sfxMatch[1], 38);
+      const sSign = capX >= sprueFromX ? -1 : 1;
+      for (let i = 0; i < count; i++) {
+        const cy = startY - i * pitchY;
+        sprues.push({
+          p1: [sprueFromX, cy],
+          p2: [capX + sSign * 7.8, cy],
+          w: 2.5,
+          h: 1.0,
+        });
+      }
+    }
   }
 
   return { sprues, targets, scope };

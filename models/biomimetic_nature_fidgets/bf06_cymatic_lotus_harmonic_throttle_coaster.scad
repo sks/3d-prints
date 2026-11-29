@@ -30,6 +30,8 @@ lotus_lobes = 8; // [6:2:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 r_out    = coaster_d * 0.5;
@@ -37,9 +39,9 @@ rotor_r  = r_out - 8.5;
 rotor_cx = r_out + rotor_r + 8.5;
 
 module bf06_cymatic_lotus_harmonic_throttle_coaster() {
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: 8-Petal Gielis Lotus Stator Base, 12-Stop Outer Ring Ratchet, Sun Ratchet & Snap Axle
                 difference() {
                     union() {
@@ -203,23 +205,22 @@ module bf06_cymatic_lotus_harmonic_throttle_coaster() {
                         w  = 2.4,
                         h  = 0.8
                     );
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w             = coaster_d,
-                d             = coaster_d,
-                h             = 4.4,
-                mode          = core_pattern,
-                shape         = "circle",
-                keepout_r     = 11.0,
-                keepouts      = [[-24.0, -4.0, 7.5], [24.0, -4.0, 7.5], [0.0, -22.0, 11.5]],
-                keepout_boxes = [[0.0, 23.5, 14.0, 18.0]],
-                target_color  = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 192.7,
+            d = 100.0,
+            h = 4.6,
+            mode = core_pattern,
+            cell_size = 3.4,
+            rib_t = 1.25,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 8.0, 90.0, 12.0], [-23.0, -22.0, 22.0, 24.0], [23.0, -22.0, 22.0, 24.0], [-21.0, 18.0, 26.0, 32.0], [21.0, 18.0, 26.0, 32.0], [0.0, 2.0, 36.0, 24.0], [0.0, 38.0, 40.0, 10.0], [0.0, -38.5, 40.0, 9.0], [-36.0, 0.0, 12.0, 44.0], [36.0, 0.0, 12.0, 44.0], [0.0, 36.0, 54.0, 6.0], [0.0, -36.5, 54.0, 5.0], [0.0, 39.5, 22.0, 13.0], [0.0, -40.0, 22.0, 12.0], [-38.0, 0.0, 16.0, 22.0], [38.0, 0.0, 16.0, 22.0]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf06_cymatic_lotus_harmonic_throttle_coaster();

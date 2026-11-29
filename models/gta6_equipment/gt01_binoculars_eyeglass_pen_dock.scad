@@ -13,7 +13,7 @@
 // Best Spot at Home: Work Desk, Nightstand & Entryway Console
 // ============================================================================
 
-include <themes/vice_and_retro_palettes.scad>
+include <../../lib/themes/vice_and_retro_palettes.scad>
 
 /* [Binocular Dock Parameters] */
 // Overall binocular dock width in mm
@@ -29,6 +29,8 @@ pen_bore_d = 13.5; // [11.0:0.5:15.0]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 // Compass-arrow rangefinder pointer 2D motif (decoupled from sci-fi themes)
 module gt01_compass_pointer_2d(w = 7.5, h = 9.5) {
@@ -41,11 +43,14 @@ module gt01_compass_pointer_2d(w = 7.5, h = 9.5) {
 }
 
 module gt01_binoculars_eyeglass_pen_dock() {
+
     vit_assert_range(pen_bore_d, "pen_silo", "pen_bore_d");
 
-    base_h = max(6.2, vit_min_septum_z("mag_8x3"));
-    barrel_r = 21.0;
-    barrel_dx = 31.0;
+    base_h = 3.8;
+    mag_boss_h = max(5.8, vit_min_septum_z("mag_8x3"));
+    barrel_r = 16.5;
+    barrel_wall = fdm_shape_wall_t("cyl", barrel_r * 2.0, "structural"); // ~1.45 mm hoop shell
+    barrel_dx = 30.0;
     barrel_y = 6.0;
     focus_pos = [0.0, 12.0];
     rotor_pos = [dock_width * 0.5 + 18.0, 12.0];
@@ -63,19 +68,31 @@ module gt01_binoculars_eyeglass_pen_dock() {
                             dom_rounded_rect_2d(dock_width, dock_depth, 12.0);
                             for (sx = [-1, 1])
                                 translate([sx * barrel_dx, barrel_y])
-                                    circle(r = barrel_r + 2.5, $fn = 56);
+                                    circle(r = barrel_r + 2.0, $fn = 56);
                         }
 
-                    // Left & Right Armored Objective Barrels with Side Grip Ribs
+                    // Localized 5.8 mm septum bosses strictly over the underside 8x3 mm magnets
+                    for (sx = [-1, 1])
+                        translate([sx * barrel_dx, barrel_y, 0])
+                            cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
+
+                    // Left & Right Thin-Walled Armored Objective Barrels with Side Grip Ribs
                     for (sx = [-1, 1])
                         translate([sx * barrel_dx, barrel_y, base_h - 0.2])
                             linear_extrude(height = barrel_h - base_h + 0.2, convexity = 8)
                                 union() {
-                                    circle(r = barrel_r, $fn = 56);
+                                    difference() {
+                                        circle(r = barrel_r, $fn = 56);
+                                        // Thin 1.85 mm cylindrical hoop shell (saves ~60% barrel plastic & holds 2+ pens cleanly!)
+                                        circle(r = barrel_r - max(1.85, barrel_wall), $fn = 48);
+                                    }
+                                    // Central 1.6 mm diagonal divider rib separating the twin pen & stylus chambers
+                                    rotate([0, 0, sx * 32])
+                                        square([barrel_r * 2.0 - 1.6, 1.6], center = true);
                                     for (a = [-40, 0, 40])
                                         rotate([0, 0, sx > 0 ? a : 180 + a])
                                             translate([barrel_r - 0.8, 0])
-                                                dom_rounded_rect_2d(3.4, 5.2, 1.2);
+                                                dom_rounded_rect_2d(3.0, 4.8, 1.2);
                                 }
 
                     // Central Hinged Binocular Bridge & Contoured Eyeglass Nose-Pad Cradle at Front (-Y)
@@ -85,17 +102,17 @@ module gt01_binoculars_eyeglass_pen_dock() {
                     // Forward Eyeglass Temple Retaining Lip at y = -dock_depth*0.5 + 6.5
                     translate([0, -dock_depth * 0.5 + 6.5, base_h - 0.2])
                         linear_extrude(height = 8.5, convexity = 6)
-                            dom_rounded_rect_2d(dock_width - 24.0, 7.0, 3.0);
+                            dom_rounded_rect_2d(dock_width - 24.0, 4.2, 2.0);
                 }
 
                 // 2. Ocean Beach Cyan Objective Lens Bezels & Rangefinder Scale Bars
                 fdm_color(VICE_OCEAN_CYAN) {
                     for (sx = [-1, 1])
                         translate([sx * barrel_dx, barrel_y, barrel_h - 0.2])
-                            linear_extrude(height = 2.4, convexity = 8)
+                            linear_extrude(height = 2.0, convexity = 8)
                                 difference() {
                                     circle(r = barrel_r, $fn = 56);
-                                    circle(r = barrel_r - 4.2, $fn = 48);
+                                    circle(r = barrel_r - 2.2, $fn = 48);
                                 }
 
                     // Central 12-Tooth Internal Ratchet Focus Housing
@@ -116,11 +133,11 @@ module gt01_binoculars_eyeglass_pen_dock() {
                 }
             }
 
-            // Dual Pen / Marker / Hobby-Knife Silos + Secondary Stylus Wells inside Each Barrel
+            // Dual Pen / Marker / Hobby-Knife Silos + Secondary Stylus Wells inside Each Barrel (floor at mag_boss_h = 5.8 mm!)
             for (sx = [-1, 1]) {
                 translate([sx * barrel_dx - sx * 4.2, barrel_y + 2.5, 0])
-                    mnt_pen_silo_bore(z_floor = base_h, z_top = barrel_h + 2.4, bore_d = pen_bore_d, mouth_chamfer = 0.8);
-                translate([sx * barrel_dx + sx * 6.5, barrel_y - 4.5, base_h])
+                    mnt_pen_silo_bore(z_floor = mag_boss_h, z_top = barrel_h + 2.4, bore_d = pen_bore_d, mouth_chamfer = 0.8);
+                translate([sx * barrel_dx + sx * 6.5, barrel_y - 4.5, mag_boss_h])
                     fdm_poly_cylinder(h = barrel_h + 6.0, d = pen_bore_d - 1.5, n = 32);
             }
 
@@ -129,13 +146,13 @@ module gt01_binoculars_eyeglass_pen_dock() {
                 rotate([90, 0, 0])
                     cylinder(h = 20.0, d = 14.0, center = true, $fn = 36);
 
-            // 2x Underside 8x3 mm Neodymium Magnet Pockets with compile-time septum guard
+            // 2x Underside 8x3 mm Neodymium Magnet Pockets with compile-time localized 5.8 mm septum guard
             for (mx = [-barrel_dx, barrel_dx])
                 translate([mx, barrel_y, 0])
                     mnt_mag_pocket_bottom(
                         d = vit_val("mag_8x3", "recommended"),
                         h = vit_val("mag_8x3", "pocket_h"),
-                        floor_z = base_h
+                        floor_z = mag_boss_h
                     );
         }
 
@@ -185,13 +202,13 @@ module gt01_binoculars_eyeglass_pen_dock() {
         fdm_structural_core_cutter(
             w = 140.2,
             d = 68.0,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = VICE_ARMOR_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 48.0, 64.0], [0.0, -14.5, 102.0, 27.0], [0.0, 21.5, 98.0, 17.0], [-46.0, 0.0, 16.0, 42.0], [46.0, 0.0, 16.0, 42.0], [0.0, -16.5, 86.0, 31.0], [0.0, 22.5, 86.0, 19.0], [0.0, 20.0, 104.0, 14.0], [0.0, -15.5, 98.0, 29.0], [0.0, -13.0, 106.0, 24.0]]
+            zones = [[0.0, 0.0, 48.0, 64.0], [0.0, -14.0, 104.0, 28.0], [0.0, 21.5, 98.0, 19.0], [-45.0, 0.0, 18.0, 50.0], [45.0, 0.0, 18.0, 50.0], [0.0, -16.0, 94.0, 32.0], [0.0, 22.0, 94.0, 20.0], [0.0, 20.0, 104.0, 16.0], [0.0, -15.5, 98.0, 31.0], [0.0, -15.0, 52.0, 34.0], [0.0, 21.0, 52.0, 22.0], [0.0, -15.0, 100.0, 30.0], [0.0, -13.5, 106.0, 27.0], [-43.5, 18.5, 19.0, 17.0], [43.5, 18.5, 19.0, 17.0], [0.0, 21.0, 100.0, 18.0], [-11.5, -14.0, 5.0, 10.0, 14.0], [11.5, -14.0, 5.0, 10.0, 14.0], [-12.0, -14.0, 6.0, 8.0, 14.0], [12.0, -14.0, 6.0, 8.0, 14.0], [0.0, -14.0, 16.0, 12.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

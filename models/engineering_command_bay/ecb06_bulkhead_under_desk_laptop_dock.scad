@@ -25,19 +25,19 @@ include <../../lib/engineering_decor_lib.scad>
 
 /* [Laptop Dock Bracket Dimensions] */
 // Bracket width / top mounting flange span (mm)
-brkt_w = 45.0;      // [38:1:55]
+brkt_w = 38.0;      // [32:1:55]
 // Bracket total depth (mm)
 brkt_d = 245.0;     // [210:5:250]
 // Bracket total vertical height (mm)
-brkt_h = 42.0;      // [36:1:52]
+brkt_h = 37.5;      // [34:0.5:52]
 // Top mounting flange thickness (mm)
-flange_t = 4.0;     // [3.5:0.5:6.0]
+flange_t = 3.2;     // [2.6:0.2:6.0]
 // Internal laptop vertical clearance slot (mm)
 slot_h = 28.0;      // [22:1:34]
 // Lower support lip width (mm)
-lip_w = 32.0;       // [26:1:40]
+lip_w = 28.0;       // [24:1:40]
 // Rear backstop wall thickness (mm)
-backstop_d = 12.0;  // [8:1:16]
+backstop_d = 8.0;   // [6:1:16]
 // Screw hole pitch along top flange (mm)
 screw_pitch = 65.0; // [50:5:75]
 
@@ -51,9 +51,11 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 /* [Hidden] */
-spine_t = 7.5; // Side wall thickness on Z = 0
-lip_t = brkt_h - flange_t - slot_h; // 10.0 mm lower support lip thickness
+spine_t = 5.2; // Slim Arachne side spine wall on Z = 0
+lip_t = brkt_h - flange_t - slot_h; // 6.3 mm lower support lip thickness (stiff & lightweight)
 
 // Single J-profile bracket oriented flat on its outer spine wall on Z = 0
 // X = depth [-brkt_d/2 .. +brkt_d/2] (245.0 mm)
@@ -77,16 +79,17 @@ module ecb06_single_j_bracket() {
                 translate([0, y_top - flange_t * 0.5, brkt_w * 0.5])
                     cube([brkt_d - 6.0, flange_t, brkt_w], center = true);
 
-                // 3. Lower Support Lip (32.0 mm tall in Z x 245.0 mm in X x 10.0 mm thick in Y)
-                //    with 5.0 mm x 45-deg front entry bevel at x_front
+                // 3. Lower Support Lip (lip_w tall in Z x brkt_d in X x lip_t thick in Y)
+                //    with 3.0 mm x 45-deg front entry bevel at x_front (strictly non-self-intersecting!)
                 translate([0, y_bot + lip_t * 0.5, 0])
                     linear_extrude(height = lip_w, convexity = 6)
                         polygon([
-                            [x_front + 5.0, -lip_t * 0.5],
+                            [x_front + 3.0, -lip_t * 0.5],
                             [x_rear - 3.0,  -lip_t * 0.5],
                             [x_rear - 3.0,   lip_t * 0.5],
-                            [x_front,        lip_t * 0.5 - 5.0],
-                            [x_front,       -lip_t * 0.5 + 3.0]
+                            [x_front + 3.0,  lip_t * 0.5],
+                            [x_front,        lip_t * 0.5 - 3.0],
+                            [x_front,       -lip_t * 0.5 + 1.5]
                         ]);
 
                 // 4. Rear Backstop Wall (12.0 mm thick at x_rear closing the 235 mm laptop slot)
@@ -120,7 +123,7 @@ module ecb06_single_j_bracket() {
             st_color(ER_DIFFUSER_WHITE)
                 for (i = [-2 : 1]) {
                     tx = (i + 0.5) * 32.0 - 4.0;
-                    translate([tx, -1.0, 3.6])
+                    translate([tx, -1.0, 2.4])
                         linear_extrude(height = ER_DIFFUSER_H, convexity = 4)
                             offset(r = 1.0) offset(r = -1.0)
                                 polygon([[-9.5, -6.5], [9.5, -6.5], [0.0, 7.0]]);
@@ -132,29 +135,29 @@ module ecb06_single_j_bracket() {
         translate([x_rear - backstop_d - 0.5, -2.0, spine_t + 10.0])
             cube([6.5, 20.0, 10.5], center = true);
 
-        // 1. Triangular Warren-Truss Side Cutouts (3.5 mm strut width) in Spine Web (z = 4.2 .. spine_t+2)
-        //    leaving z = 0..4.2 mm solid on the bed for isogrid lightweighting + maximum structural rigidity!
+        // 1. Triangular Warren-Truss Side Cutouts (3.5 mm strut width) in Spine Web (z = 2.8 .. spine_t+2)
+        //    leaving z = 0..2.8 mm solid on the bed for isogrid lightweighting + maximum structural rigidity!
         for (i = [-3 : 2]) {
             tx = (i + 0.5) * 32.0 - 4.0;
             // Upward triangle pocket
-            translate([tx, -1.0, 4.2])
+            translate([tx, -1.0, 2.8])
                 linear_extrude(height = spine_t)
                     offset(r = 1.2) offset(r = -1.2)
                         polygon([[-11.0, -7.5], [11.0, -7.5], [0.0, 8.5]]);
             // Downward alternating Warren-truss triangle pocket
-            translate([tx + 16.0, -1.0, 4.2])
+            translate([tx + 16.0, -1.0, 2.8])
                 linear_extrude(height = spine_t)
                     offset(r = 1.2) offset(r = -1.2)
                         polygon([[-11.0, 8.5], [11.0, 8.5], [0.0, -7.5]]);
         }
 
-        // 2. Lower Support Lip Felt/Silicone Anti-Scratch Recess (1.5 mm deep, 28 mm Z x 225 mm X)
+        // 2. Lower Support Lip Felt/Silicone Anti-Scratch Recess (1.5 mm deep, 22 mm Z x 225 mm X)
         //    with 45-deg self-supporting lower/upper Z edges
-        translate([-6.0, y_bot + lip_t, spine_t + 14.5])
+        translate([-6.0, y_bot + lip_t, spine_t + (lip_w - spine_t) * 0.5])
             hull() {
-                cube([225.0, 0.1, 28.0], center = true);
+                cube([225.0, 0.1, lip_w - spine_t - 2.0], center = true);
                 translate([0, -1.5, 0])
-                    cube([222.0, 0.1, 25.0], center = true);
+                    cube([222.0, 0.1, lip_w - spine_t - 5.0], center = true);
             }
 
         // 3. 4x 4.5 mm Countersunk Screw Holes (65.0 mm pitch) through 4.0 mm Top Mounting Flange
@@ -174,6 +177,7 @@ module ecb06_single_j_bracket() {
 }
 
 module ecb06_bulkhead_under_desk_laptop_dock() {
+
 
 
 
@@ -202,15 +206,15 @@ module ecb06_bulkhead_under_desk_laptop_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 245.0,
-            d = 92.0,
-            h = 2.8,
+            w = 246.0,
+            d = 88.0,
+            h = 1.7,
             mode = core_pattern,
             cell_size = 4.4,
-            rib_t = 1.35,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -25.0, 238.0, 38.0], [0.0, 25.0, 238.0, 38.0], [0.0, -25.0, 240.0, 36.0], [0.0, 25.0, 240.0, 36.0], [115.5, -25.0, 7.0, 36.0, 10.5], [115.5, 25.0, 7.0, 36.0, 10.5], [112.0, -41.5, 12.0, 5.0, 10.5], [112.0, 41.5, 12.0, 5.0, 10.5], [115.0, -28.5, 8.0, 29.0, 10.5], [115.0, 28.5, 8.0, 29.0, 10.5], [80.0, -41.5, 50.0, 5.0, 8.0], [-4.0, -10.5, 228.0, 9.0, 6.0]]
+            zones = [[0.0, -25.0, 238.0, 34.0], [0.0, 25.0, 238.0, 34.0], [0.0, -25.0, 242.0, 28.0], [0.0, 25.0, 242.0, 28.0], [-0.5, -25.5, 241.0, 31.0], [-0.5, 25.5, 241.0, 31.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

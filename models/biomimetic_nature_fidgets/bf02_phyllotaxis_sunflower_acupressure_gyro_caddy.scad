@@ -31,6 +31,8 @@ wheel_r = 18.5; // [15.5:0.5:24.0]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 dial_x   = -32.0;
@@ -44,11 +46,12 @@ sd_y     = 20.0;
 rotor_cx = caddy_w * 0.5 + wheel_r + 8.0;
 
 module bf02_phyllotaxis_sunflower_acupressure_gyro_caddy() {
+
     vit_assert_range(pen_bore_d, "pen_silo", "pen_bore_d");
 
+    difference() { // [STRUCTURAL_WRAP_START]
+        union() {
     with_theme("biophilic") {
-        difference() { // [STRUCTURAL_WRAP_START]
-            union() {
                 // PART A: Botanical Plinth, 13-Well Phyllotaxis Basin, Pen Silo & SD/MicroSD Bank
                 difference() {
                     union() {
@@ -142,21 +145,22 @@ module bf02_phyllotaxis_sunflower_acupressure_gyro_caddy() {
                     teeth     = 12,
                     phyl_pips = 21
                 );
-            } // [STRUCTURAL_WRAP_BODY_END]
-
-            // [STRUCTURAL_CORE_START]
-            fdm_structural_core_cutter(
-                w            = caddy_w,
-                d            = caddy_d,
-                h            = 4.4,
-                mode         = core_pattern,
-                corner_r     = 10.0,
-                keepouts     = [[-36.0, 0.0, 6.8], [36.0, 0.0, 6.8], [dial_x, dial_y, 10.5]],
-                target_color = CLR_HULL_DARK
-            );
-            // [STRUCTURAL_CORE_END]
-        } // [STRUCTURAL_WRAP_END]
     }
+        } // [STRUCTURAL_WRAP_BODY_END]
+        // [STRUCTURAL_CORE_START]
+        fdm_structural_core_cutter(
+            w = 210.0,
+            d = 66.0,
+            h = 4.0,
+            mode = core_pattern,
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = "#1e293b",
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 60.0, 62.0], [0.0, -17.5, 114.0, 23.0], [0.0, 17.5, 114.0, 23.0], [-50.5, 0.0, 17.0, 50.0], [50.5, 0.0, 17.0, 50.0], [0.0, -18.5, 106.0, 25.0], [0.0, 18.5, 106.0, 25.0], [76.0, 0.0, 4.0, 10.0], [92.0, -12.0, 8.0, 4.0], [92.0, 12.0, 8.0, 4.0], [101.0, 0.0, 4.0, 4.0], [96.0, -9.0, 4.0, 4.0], [96.0, 9.0, 4.0, 4.0], [75.0, 0.0, 6.0, 4.0], [0.0, -17.5, 64.0, 27.0], [0.0, 17.5, 64.0, 27.0], [75.5, 0.0, 5.0, 6.0, 6.0], [93.5, -11.5, 5.0, 5.0, 6.0], [93.5, 11.5, 5.0, 5.0, 6.0], [0.0, 0.0, 60.0, 62.0, 4.8], [0.0, -18.0, 110.0, 24.0, 4.8], [0.0, 18.0, 110.0, 24.0, 4.8], [-50.5, 0.0, 17.0, 50.0, 4.8], [50.5, 0.0, 17.0, 50.0, 4.8], [0.0, -18.5, 106.0, 25.0, 4.8], [0.0, 18.5, 106.0, 25.0, 4.8]]
+        );
+        // [STRUCTURAL_CORE_END]
+    } // [STRUCTURAL_WRAP_END]
 }
 
 bf02_phyllotaxis_sunflower_acupressure_gyro_caddy();

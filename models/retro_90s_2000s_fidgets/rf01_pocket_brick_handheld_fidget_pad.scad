@@ -28,8 +28,11 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 /* [Hidden] */
 module rf01_pocket_brick_handheld_fidget_pad() {
+
 
     vit_assert_range(key_pitch, "cherry_mx_1u", "key_pitch");
 

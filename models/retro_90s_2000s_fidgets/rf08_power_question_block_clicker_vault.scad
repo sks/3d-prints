@@ -31,7 +31,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module rf08_power_question_block_clicker_vault() {
+
 
 
     base_h = 6.2;

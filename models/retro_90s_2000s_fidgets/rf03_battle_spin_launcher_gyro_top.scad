@@ -29,7 +29,10 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module rf03_battle_spin_launcher_gyro_top() {
+
 
 
     base_h = 6.2;

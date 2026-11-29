@@ -46,6 +46,7 @@ export function createCatalogController({
   onSelectOpticalPreset,
   onSelectTab,
   onViewportShortcut,
+  onLiveCompileCustomizer,
 }) {
   let currentLightboxIndex = 0;
   function setMobileSidebarOpen(open) {
@@ -747,16 +748,71 @@ export function createCatalogController({
     }
   }
 
+  function renderCustomizerInputControl(p) {
+    const rawDef = String(p.default ?? "").trim();
+    const unqDef = rawDef.replace(/^"|"$/g, "");
+    const opts = String(p.options ?? "").trim().replace(/^\[|\]$/g, "");
+    const rangeParts = opts ? opts.split(":").map((s) => Number(s.trim())) : [];
+
+    if (
+      (rangeParts.length === 2 || rangeParts.length === 3) &&
+      rangeParts.every((n) => Number.isFinite(n)) &&
+      Number.isFinite(Number(unqDef))
+    ) {
+      const min = rangeParts[0];
+      const max = rangeParts.length === 3 ? rangeParts[2] : rangeParts[1];
+      const step = rangeParts.length === 3 ? rangeParts[1] : 1;
+      return `<div style="display:flex;align-items:center;gap:0.4rem">
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${escapeHtml(unqDef)}" data-customizer-param="${escapeHtml(p.name)}" class="contraption-range-input" style="max-width:120px" />
+        <code data-customizer-val="${escapeHtml(p.name)}">${escapeHtml(unqDef)}</code>
+      </div>`;
+    }
+    if (opts && (opts.includes(",") || opts.includes('"'))) {
+      const choices = opts
+        .split(",")
+        .map((c) => c.trim().replace(/^"|"$/g, "").split(":")[0].trim())
+        .filter(Boolean);
+      if (choices.length) {
+        return `<select class="filter-select" data-customizer-param="${escapeHtml(p.name)}" style="max-width:155px">
+          ${choices
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c)}"${c === unqDef ? " selected" : ""}>${escapeHtml(c)}</option>`
+            )
+            .join("")}
+        </select>`;
+      }
+    }
+    return `<input type="text" value="${escapeHtml(unqDef)}" data-customizer-param="${escapeHtml(p.name)}" class="search-input" style="max-width:110px;padding:0.2rem 0.4rem;font-family:var(--font-mono);font-size:0.74rem" />`;
+  }
+
   function renderCustomizerParams(params) {
     if (!dom.customizerPanel) return;
+    const activeModel = store.getState().activeModel;
+    const labHref = activeModel?.id
+      ? `./3mf-lab.html?model=${encodeURIComponent(activeModel.id)}`
+      : "./3mf-lab.html";
     if (!params?.length) {
-      dom.customizerPanel.innerHTML = `<p class="muted-small">No Customizer parameters declared.</p>`;
+      dom.customizerPanel.innerHTML = `
+        <p class="muted-small">No Customizer parameters declared.</p>
+        <a class="btn btn-secondary" href="${escapeHtml(labHref)}" style="margin-top:0.45rem;display:inline-flex">🔬 Open in 3MF &amp; Wastage Lab ↗</a>
+      `;
       return;
     }
     const groups = groupCustomizerParams(params);
-    dom.customizerPanel.innerHTML = groups
-      .map(
-        ({ group, items }) => `
+    dom.customizerPanel.innerHTML =
+      `<div class="wasm-inline-bar" style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.65rem">
+        <button type="button" class="btn btn-primary" data-action="wasm-live-compile" title="Lazy-load OpenSCAD 2026 Manifold WASM in a Web Worker (cached in IndexedDB) and compile your slider tweaks!">
+          ⚡ Live Compile Customizer (WASM)
+        </button>
+        <a class="btn btn-secondary" href="${escapeHtml(labHref)}" title="Edit full OpenSCAD source with Undo/Redo &amp; Filament Wastage Doctor">
+          🔬 Edit in 3MF &amp; Wastage Lab ↗
+        </a>
+        <span class="muted-small" data-role="wasm-compile-status"></span>
+      </div>` +
+      groups
+        .map(
+          ({ group, items }) => `
         <div>
           <div class="param-group-title">${escapeHtml(group)}</div>
           <table class="param-table">
@@ -766,7 +822,7 @@ export function createCatalogController({
                   (p) => `
                 <tr>
                   <td class="param-name">${escapeHtml(p.name)}</td>
-                  <td class="param-default">${escapeHtml(p.default)}</td>
+                  <td class="param-default">${renderCustomizerInputControl(p)}</td>
                   <td>${escapeHtml(p.description)}${p.options ? ` <code>${escapeHtml(p.options)}</code>` : ""}</td>
                 </tr>
               `
@@ -776,8 +832,28 @@ export function createCatalogController({
           </table>
         </div>
       `
-      )
-      .join("");
+        )
+        .join("");
+
+    for (const rng of dom.customizerPanel.querySelectorAll?.('input[type="range"][data-customizer-param]') || []) {
+      rng.addEventListener("input", () => {
+        const pName = rng.getAttribute("data-customizer-param");
+        const valEl = dom.customizerPanel.querySelector?.(`[data-customizer-val="${pName}"]`);
+        if (valEl) valEl.textContent = rng.value;
+      });
+    }
+
+    const compileBtn = dom.customizerPanel.querySelector?.('[data-action="wasm-live-compile"]');
+    const statusEl = dom.customizerPanel.querySelector?.('[data-role="wasm-compile-status"]');
+    compileBtn?.addEventListener("click", () => {
+      if (typeof onLiveCompileCustomizer !== "function") return;
+      const defines = {};
+      for (const inp of dom.customizerPanel.querySelectorAll?.("[data-customizer-param]") || []) {
+        const key = inp.getAttribute("data-customizer-param");
+        if (key) defines[key] = inp.value;
+      }
+      onLiveCompileCustomizer({ defines, statusEl, compileBtn });
+    });
   }
 
   function renderHudSpecs(metrics, validation = null, isAssembly = false) {

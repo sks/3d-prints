@@ -29,7 +29,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module rf06_trident_64_analog_thumbstick_fidget() {
+
 
 
     base_h = 6.2;

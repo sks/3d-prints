@@ -220,8 +220,8 @@ part = "print_plate"; // ["assembly", "print_plate"]
 face_width = 166.0; // [130:2:200]
 // Overall plaque height from ribbon banner to ear/crest tips in mm
 face_height = 104.0; // [86:2:136]
-// Structural base plate thickness in mm (>= 6.8 mm for underside magnet septum)
-base_h = 7.2; // [6.8:0.2:10.0]
+// Structural base plate thickness in mm (slim 4.6 mm slab; 3D relief above magnets adds +3.5..7.6 mm septum)
+base_h = 4.6; // [4.2:0.2:8.0]
 // Vertical Z-relief scale multiplier for the 3D sculpted facial tiers
 relief_scale = 1.0; // [0.6:0.1:1.6]
 // Display mode: Both Cute & Ferocious SVG Faces (Twin Mascot Duo), Cute Kawaii Face Only, or Ferocious Face Only

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-page-kind="3mf-wasm-lab">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3MF Reverse-Engineer, OpenSCAD WASM Editor &amp; Filament Wastage Auto-Fixer | 3D Prints Studio</title>
+    <meta
+      name="description"
+      content="Upload any .3MF or .STL file in your browser to reverse-engineer into editable OpenSCAD code, audit filament wastage, apply 1-click thin-shell &amp; 51-degree honeycomb auto-fixes with full Undo/Redo, and compile live via Web Worker OpenSCAD Manifold WASM + IndexedDB."
+    />
+    <meta
+      name="keywords"
+      content="3MF to OpenSCAD converter, reverse engineer 3MF online, OpenSCAD WASM live customizer, reduce 3D print filament waste, 3MF analyzer browser, Bambu Studio filament optimizer"
+    />
+    <meta name="ai-agent-summary" content="Browser-native .3MF/.STL reverse-engineering and OpenSCAD 2026 Manifold WASM studio powered by Dedicated Web Workers and IndexedDB caching, with multi-step Undo/Redo, filament wastage scoring, and 1-click structural core / hollow cone / 45-deg arch auto-fixes." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="canonical" href="https://productionnotes.dev/3d-prints/3mf-lab.html" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "3D Prints Studio — .3MF Reverse-Engineer, OpenSCAD WASM Editor & Filament Wastage Auto-Fixer",
+        "url": "https://productionnotes.dev/3d-prints/3mf-lab.html",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (WebAssembly + Web Workers + IndexedDB + WebGL)",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "Client-side .3MF and .STL reverse-engineering inside a Dedicated Web Worker",
+          "Lazy-loaded OpenSCAD 2026 Manifold WASM compiler cached in IndexedDB",
+          "Interactive Customizer sliders and .SCAD code editor with 50-step Undo/Redo history",
+          "Automated filament wastage audit and 1-click 51-degree honeycomb, thin-shell, and hollow-cone auto-fixes",
+          "Watertight binary .STL, normalized 1-color .3MF, and parametric .SCAD export"
+        ]
+      }
+    </script>
+  </head>
+  <body data-theme="dark" data-page-kind="3mf-wasm-lab">
+    <header class="topbar" data-component="topbar">
+      <div class="brand-row">
+        <a class="brand" href="./" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">3MF Reverse-Engineer &amp; Filament Wastage Lab</h1>
+            <p class="brand-subtitle">Dedicated Web Worker `openscad-wasm` (Manifold) · IndexedDB Cache · Undo/Redo &amp; 1-Click Auto-Fixes</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="labWorkerBadge" class="pill-ok" title="All mesh parsing and WASM CSG runs off the main thread">⚡ Worker Idle · IndexedDB Ready</span>
+        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme">
+          ☀️ Light Theme
+        </button>
+        <a class="btn btn-secondary" href="./guides/16-reverse-engineering-3mf-files-and-cutting-filament-waste-in-browser.html">
+          📖 How It Works (Blog #16)
+        </a>
+        <a class="btn btn-secondary" href="./guides/">📚 All Guides</a>
+        <a class="btn btn-primary" href="./">← 3D Models Catalog</a>
+      </div>
+    </header>
+
+    <main class="wasm-lab-shell">
+      <!-- Top Dropzone, Catalog Loader & Undo/Redo Toolbar -->
+      <section class="card wasm-lab-toolbar" aria-label="Upload 3MF/STL and History Controls">
+        <div class="wasm-dropzone" id="labDropzone" tabindex="0" role="button" aria-label="Drop a .3MF, .STL, or .SCAD file here or click to browse">
+          <input type="file" id="labFileInput" accept=".3mf,.stl,.scad" hidden />
+          <div>
+            <strong>📥 Drop any <code>.3MF</code>, <code>.STL</code>, or <code>.SCAD</code> here</strong>
+            <span class="muted-small">or click to browse — unpacked &amp; analyzed 100% locally in a Web Worker (never uploaded to a server)</span>
+          </div>
+        </div>
+
+        <div class="wasm-toolbar-controls">
+          <button id="labTrySampleBtn" class="btn btn-primary" type="button" title="Load a bloated 198 g solid .3MF with color bleed and auto-fix it live!">
+            🧪 Load Bloated <code>.3MF</code> Demo (198 g)
+          </button>
+
+          <select id="labCatalogSelect" class="filter-select wasm-catalog-select" aria-label="Or load a catalog OpenSCAD model">
+            <option value="">📂 Or pick a Catalog Model…</option>
+          </select>
+
+          <div class="wasm-undo-group" role="group" aria-label="Undo and Redo">
+            <button id="labUndoBtn" class="btn btn-secondary" type="button" disabled title="Undo (Ctrl+Z / ⌘Z)">
+              ↶ Undo
+            </button>
+            <button id="labRedoBtn" class="btn btn-secondary" type="button" disabled title="Redo (Ctrl+Y / ⌘⇧Z)">
+              ↷ Redo
+            </button>
+            <button id="labResetBtn" class="btn btn-ghost" type="button" title="Reset to initial uploaded state">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Worker Progress Banner (hidden when idle) -->
+      <div id="labProgressBanner" class="wasm-progress-banner hidden" role="status" aria-live="polite">
+        <span class="wasm-spinner" aria-hidden="true"></span>
+        <span id="labProgressText">Preparing OpenSCAD Manifold Web Worker…</span>
+      </div>
+
+      <!-- 3-Column Studio Workbench -->
+      <div class="wasm-workbench-grid">
+        <!-- LEFT PANE: Reverse-Engineering Mode, Live Customizer Sliders, .SCAD Editor & History -->
+        <section class="card wasm-pane wasm-editor-pane" aria-label="OpenSCAD Customizer and Source Editor">
+          <div class="wasm-pane-header">
+            <div>
+              <span class="designer-kicker">1. Reverse-Engineered OpenSCAD &amp; Customizer</span>
+              <h2 id="labActiveFileTitle" class="wasm-pane-title">Ready for .3MF / .STL Upload</h2>
+            </div>
+            <button id="labCompileBtn" class="btn btn-primary" type="button" title="Compile .SCAD in Web Worker via openscad-wasm (Ctrl+Enter)">
+              ⚡ Compile WASM
+            </button>
+          </div>
+
+          <div id="labSynthModeBar" class="wasm-mode-switch hidden" role="group" aria-label="Reverse-engineering synthesis strategy">
+            <button type="button" class="cat-chip active" data-synth-mode="mesh_surgery" title="Wraps your exact uploaded .3MF mesh in non-destructive OpenSCAD CSG cutters">
+              🔪 Direct .3MF Mesh Surgery (Exact Shape)
+            </button>
+            <button type="button" class="cat-chip" data-synth-mode="parametric_shell" title="Reconstructs pure standalone std_domains.scad thin-walled code">
+              📐 Pure Parametric Shell (.SCAD)
+            </button>
+          </div>
+
+          <div class="wasm-subpanel">
+            <div class="wasm-subpanel-header">
+              <strong>🎛 Live Customizer Controls</strong>
+              <span class="muted-small">Auto-syncs code &amp; Undo stack</span>
+            </div>
+            <div id="labCustomizerList" class="wasm-customizer-list">
+              <p class="muted-small">Upload a <code>.3mf</code> / <code>.stl</code> or load the bloated demo above to generate interactive parameters.</p>
+            </div>
+          </div>
+
+          <div class="wasm-subpanel">
+            <div class="wasm-subpanel-header">
+              <label for="labScadTextarea"><strong>📝 Editable OpenSCAD (<code>.scad</code>)</strong></label>
+              <span class="muted-small"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to compile</span>
+            </div>
+            <textarea
+              id="labScadTextarea"
+              class="wasm-scad-editor"
+              rows="14"
+              spellcheck="false"
+              aria-label="Editable OpenSCAD source code"
+            ></textarea>
+          </div>
+
+          <div class="wasm-subpanel">
+            <div class="wasm-subpanel-header">
+              <strong>🕒 Undo / Redo History Timeline (IndexedDB Persisted)</strong>
+              <span id="labHistoryCount" class="badge">0</span>
+            </div>
+            <div id="labHistoryStrip" class="wasm-history-strip"></div>
+          </div>
+
+          <details class="wasm-console-details">
+            <summary class="muted-small">🖥 OpenSCAD WASM Worker Console &amp; Timing</summary>
+            <pre id="labConsolePre" class="md-code-block wasm-console-pre">No compilation run yet.</pre>
+          </details>
+        </section>
+
+        <!-- CENTER PANE: Live Three.js 256x256mm Bambu Build Plate + Z-Section Slicer + Exports -->
+        <section class="card wasm-pane wasm-viewport-pane" aria-label="3D Mesh Inspection Viewport">
+          <div class="wasm-pane-header">
+            <div>
+              <span class="designer-kicker">2. Live 3D Bambu 256×256 mm Build Plate</span>
+              <h2 class="wasm-pane-title">Interactive Mesh &amp; Internal Cavity Slicer</h2>
+            </div>
+            <div class="wasm-cam-btns">
+              <button type="button" class="btn btn-secondary cam-chip" data-lab-cam="iso">Iso</button>
+              <button type="button" class="btn btn-secondary cam-chip" data-lab-cam="front">Front</button>
+              <button type="button" class="btn btn-secondary cam-chip" data-lab-cam="top">Top</button>
+              <button type="button" class="btn btn-secondary cam-chip" data-lab-cam="bottom" title="Inspect underside 51-degree honeycomb &amp; conical vaults on Z=0!">🔍 Underside (Z=0)</button>
+            </div>
+          </div>
+
+          <div id="labViewportHost" class="wasm-viewport-canvas" aria-label="Three.js 3D CAD canvas"></div>
+
+          <div class="wasm-slicer-bar">
+            <label for="labSectionRange" class="muted-small">
+              <strong>🔪 Z-Section Cutaway:</strong> <span id="labSectionVal">100%</span>
+            </label>
+            <input id="labSectionRange" type="range" min="3" max="100" value="100" class="contraption-range-input" />
+            <label class="muted-small" style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer">
+              <input type="checkbox" id="labWireframeToggle" /> Wireframe
+            </label>
+          </div>
+
+          <div class="wasm-export-bar">
+            <button id="labExportStlBtn" class="btn btn-primary" type="button" disabled>
+              ⬇ Download Optimized <code>.STL</code>
+            </button>
+            <button id="labExport3mfBtn" class="btn btn-secondary" type="button" disabled title="Normalized strictly 1-color .3MF — zero bogus Bambu Prime Tower!">
+              ⬇ Download Clean 1-Color <code>.3MF</code>
+            </button>
+            <button id="labExportScadBtn" class="btn btn-secondary" type="button" disabled>
+              ⬇ Download <code>.SCAD</code> Source
+            </button>
+          </div>
+        </section>
+
+        <!-- RIGHT PANE: Filament Wastage Score, Before/After Savings & 1-Click Auto-Fixes -->
+        <section class="card wasm-pane wasm-audit-pane" aria-label="Filament Wastage Audit and Auto-Fixes">
+          <div class="wasm-pane-header">
+            <div>
+              <span class="designer-kicker">3. Filament Wastage &amp; DFM Doctor</span>
+              <h2 class="wasm-pane-title">Metrics &amp; 1-Click Auto-Fixes</h2>
+            </div>
+            <button id="labApplyAllFixesBtn" class="btn btn-primary hidden" type="button">
+              ✨ Auto-Fix All &amp; Compile
+            </button>
+          </div>
+
+          <div id="labSavingsBanner" class="wasm-savings-banner">
+            <div class="muted-small">Upload a <code>.3MF</code> or click <strong>Load Bloated .3MF Demo</strong> to measure baseline vs. optimized PLA mass.</div>
+          </div>
+
+          <div id="labMetricsGrid" class="wasm-metrics-grid"></div>
+
+          <div class="wasm-subpanel">
+            <div class="wasm-subpanel-header">
+              <strong>💡 Auto-Suggested Wastage &amp; DFM Fixes</strong>
+              <span id="labSuggestionsBadge" class="badge">0</span>
+            </div>
+            <div id="labSuggestionsList" class="wasm-suggestions-list">
+              <p class="muted-small">Suggestions appear automatically after analyzing your mesh.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./js/3mf-lab-app.js"></script>
+  </body>
+</html>

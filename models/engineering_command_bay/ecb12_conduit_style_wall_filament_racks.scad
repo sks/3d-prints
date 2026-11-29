@@ -25,15 +25,15 @@ include <../../lib/engineering_decor_lib.scad>
 
 /* [Filament Rack Bracket Dimensions] */
 // Bracket extrusion width (mm)
-rack_w = 28.0;       // [22:2:38]
+rack_w = 22.0;       // [18:2:38]
 // Bracket wall-to-tip depth (mm)
 rack_d = 165.0;      // [145:5:200]
 // Bracket rear spine height (mm)
 rack_h = 155.0;      // [130:5:190]
 // Perimeter frame & rear flange thickness (mm)
-perimeter_t = 6.0;   // [5.0:0.5:8.0]
+perimeter_t = 4.6;   // [4.0:0.2:8.0]
 // Internal triangular truss rib thickness (mm)
-truss_t = 4.0;       // [3.2:0.4:6.0]
+truss_t = 3.2;       // [2.6:0.2:6.0]
 // Conduit rod saddle inner diameter (mm)
 saddle_id = 26.4;    // [25.4:0.2:28.0]
 // Wall-face to rod center offset (mm)
@@ -44,6 +44,8 @@ screw_pitch = 62.0;  // [50:2:70]
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -89,26 +91,33 @@ module ecb12_outer_profile_2d() {
     }
 }
 
-// 2D Triangular Truss Web Cutouts (leaving 6.0 mm perimeter walls & 4.0 mm internal sci-fi truss ribs)
+// 2D Triangular Truss Web Cutouts (leaving slim perimeter walls & internal sci-fi Warren-truss ribs)
 module ecb12_truss_cutouts_2d() {
-    // 3 Triangular Warren-truss windows inside the gusset
-    offset(r = 2.5) offset(r = -2.5)
+    // 4 Open Triangular Warren-truss windows across the entire gusset web
+    offset(r = 2.2) offset(r = -2.2)
         polygon([
-            [x_wall + perimeter_t + 2.0, y_bot + 26.0],
-            [x_wall + perimeter_t + 2.0, y_top - perimeter_t - 28.0],
-            [x_wall + 54.0,              y_top - perimeter_t - 28.0]
+            [x_wall + perimeter_t + 2.0, y_bot + 16.0],
+            [x_wall + perimeter_t + 2.0, y_top - perimeter_t - 26.0],
+            [x_wall + 62.0,              y_top - perimeter_t - 26.0]
         ]);
-    offset(r = 2.5) offset(r = -2.5)
+    offset(r = 2.2) offset(r = -2.2)
         polygon([
-            [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 22.0],
-            [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 2.0],
-            [x_wall + 62.0,              y_top - perimeter_t - 2.0]
+            [x_wall + perimeter_t + 4.0, y_top - perimeter_t - 21.0],
+            [x_wall + perimeter_t + 4.0, y_top - perimeter_t - 1.5],
+            [x_wall + 66.0,              y_top - perimeter_t - 1.5]
         ]);
-    offset(r = 2.5) offset(r = -2.5)
+    offset(r = 2.2) offset(r = -2.2)
         polygon([
-            [x_wall + 62.0,              y_top - perimeter_t - 24.0],
-            [x_wall + 70.0,              y_top - perimeter_t - 2.0],
-            [x_rod - saddle_id * 0.5 - 10.0, y_top - perimeter_t - 2.0]
+            [x_wall + 62.0,                   y_top - perimeter_t - 22.0],
+            [x_wall + 71.0,                   y_top - perimeter_t - 1.5],
+            [x_rod - saddle_id * 0.5 - 7.0,   y_top - perimeter_t - 1.5]
+        ]);
+    // Front lower truss pocket beneath the saddle & front tip
+    offset(r = 2.0) offset(r = -2.0)
+        polygon([
+            [x_wall + 66.0,                   y_top - perimeter_t - 25.0],
+            [x_rod - saddle_id * 0.5 - 8.0,   y_top - perimeter_t - 25.0],
+            [x_rod - saddle_id * 0.5 - 8.0,   y_top - perimeter_t - 54.0]
         ]);
 }
 
@@ -118,12 +127,12 @@ module ecb12_conduit_style_wall_filament_racks() {
     difference() {
         union() {
             // Color 1: Dark Hull Right-Triangle Gusset, Sci-Fi Truss Web & Conduit Rod Saddle
-            // (Solid 4.2 mm Z=0 side backing plate for isogrid lightweighting + full 28.0 mm open truss extrusion above z = 4.2 mm!)
+            // (Slim 3.2 mm Z=0 side backing plate for isogrid lightweighting + open truss extrusion above z = 3.0 mm!)
             st_color(ST_HULL_DARK) {
-                linear_extrude(height = 4.2, convexity = 6)
+                linear_extrude(height = 3.2, convexity = 6)
                     ecb12_outer_profile_2d();
-                translate([0, 0, 4.0])
-                    linear_extrude(height = rack_w - 4.0, convexity = 8)
+                translate([0, 0, 3.0])
+                    linear_extrude(height = rack_w - 3.0, convexity = 8)
                         difference() {
                             ecb12_outer_profile_2d();
                             ecb12_truss_cutouts_2d();
@@ -156,7 +165,7 @@ module ecb12_conduit_style_wall_filament_racks() {
 
             // Color 5: Translucent Diffuser White (0.8 mm) Backlit WLED Spool-Status Truss Window & NFC Reader Ring
             st_color(ER_DIFFUSER_WHITE) {
-                translate([0, 0, 3.6])
+                translate([0, 0, 2.6])
                     linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                         offset(r = -1.5)
                             polygon([
@@ -197,15 +206,15 @@ module ecb12_conduit_style_wall_filament_racks() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 165.0,
-            d = 168.0,
-            h = 2.8,
+            w = 166.0,
+            d = 170.0,
+            h = 2.2,
             mode = core_pattern,
             cell_size = 4.4,
-            rib_t = 1.35,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-33.0, 35.0, 94.0, 80.0], [-57.0, 14.5, 46.0, 121.0], [-15.5, 41.5, 129.0, 33.0], [66.5, 67.0, 27.0, 30.0], [-28.5, 27.5, 45.0, 99.0], [-69.5, 4.0, 21.0, 142.0], [6.0, 40.5, 32.0, 77.0], [56.0, 50.5, 16.0, 25.0], [-46.0, 21.0, 52.0, 110.0], [-22.5, 35.5, 115.0, 45.0], [-63.5, 9.0, 33.0, 132.0], [-74.0, 0.0, 12.0, 150.0], [-13.5, 32.0, 33.0, 92.0], [-26.0, 34.5, 108.0, 55.0], [-0.5, 28.0, 55.0, 42.0, 10.5], [-25.0, -6.5, 36.0, 31.0, 10.5], [25.0, 43.0, 60.0, 24.0, 10.5], [66.5, 67.5, 27.0, 29.0, 10.5], [-41.0, -26.5, 26.0, 27.0, 10.5], [-14.0, 74.5, 72.0, 5.0, 10.5], [-67.5, -54.0, 25.0, 18.0, 8.0], [-42.0, 50.0, 26.0, 8.0, 6.0]]
+            zones = [[-33.5, 35.0, 93.0, 82.0], [-58.0, 14.0, 46.0, 122.0], [-16.5, 41.0, 129.0, 34.0], [67.0, 67.5, 28.0, 29.0], [-25.5, 27.5, 37.0, 101.0], [-0.5, 40.5, 45.0, 77.0], [-70.5, 3.5, 21.0, 143.0], [58.0, 52.0, 20.0, 22.0], [-42.5, 21.0, 43.0, 112.0], [-23.5, 35.5, 115.0, 47.0], [-64.5, 8.5, 33.0, 133.0], [-74.5, 0.0, 13.0, 150.0], [50.0, 46.0, 14.0, 28.0], [-39.5, 30.0, 83.0, 90.0], [67.0, 65.0, 16.0, 36.0], [-27.0, 34.5, 108.0, 57.0], [-12.5, 7.0, 31.0, 42.0, 18.0], [33.5, 40.0, 31.0, 30.0, 18.0], [66.5, 67.0, 27.0, 30.0, 18.0], [-32.0, -18.5, 24.0, 31.0, 18.0], [-6.0, 10.0, 54.0, 18.0, 18.0], [-48.0, -38.5, 16.0, 25.0, 18.0], [-9.0, 75.5, 62.0, 5.0, 18.0], [-35.5, 53.5, 31.0, 9.0, 18.0], [-15.5, 7.5, 15.0, 61.0, 18.0], [15.5, 55.0, 31.0, 10.0, 18.0], [56.5, 44.0, 13.0, 14.0, 14.0], [-61.5, -55.5, 9.0, 19.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

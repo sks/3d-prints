@@ -361,6 +361,7 @@ def generate_3mf_guide_markdown(
             "st_breakaway_sprue(",
             "mech_breakaway_sprue(",
             "mech_rotary_click_dial_pair(",
+            "mech_superformula_dial_pair(",
             "mech_captive_slider_pair(",
             "sprue_from_x",
         )

@@ -30,11 +30,15 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module st19_transporter_pad_nozzle_dock() {
 
 
 
-    base_h = 8.4;
+
+    base_h = 6.6;
+    cup_wall = max(1.8, fdm_shape_wall_t("cyl", center_cup_d, "structural")); // Thin cylindrical cup hoop
     pad_r = 32.0;
     allen_diams = [2.2, 2.7, 3.2, 3.7, 4.2, 5.2];
 
@@ -46,7 +50,7 @@ module st19_transporter_pad_nozzle_dock() {
             st_color(ST_HULL_DARK) {
                 cylinder(h = base_h, d = platform_d, $fn = 72);
                 up(base_h - 0.2)
-                    cylinder(h = 10.0, d = center_cup_d + 7.0, $fn = 48);
+                    cylinder(h = 10.0, d = center_cup_d + 2.0 * cup_wall, $fn = 48);
             }
 
             // 2. Warp Plasma Cyan 6-Pad Concentric Hexagonal Transporter Pads
@@ -60,15 +64,15 @@ module st19_transporter_pad_nozzle_dock() {
             // 3. LCARS Gold Transporter Console Rim & Pad Rings
             st_color(ST_LCARS_GOLD) {
                 up(base_h - 0.2)
-                    linear_extrude(height = 1.8)
+                    linear_extrude(height = 1.6)
                         difference() {
                             circle(d = platform_d - 3.0, $fn = 72);
-                            circle(d = platform_d - 9.0, $fn = 72);
+                            circle(d = platform_d - 8.0, $fn = 72);
                         }
                 up(base_h + 9.6)
-                    linear_extrude(height = 1.8)
+                    linear_extrude(height = 1.6)
                         difference() {
-                            circle(d = center_cup_d + 7.0, $fn = 48);
+                            circle(d = center_cup_d + 2.0 * cup_wall, $fn = 48);
                             circle(d = center_cup_d, $fn = 48);
                         }
             }
@@ -108,7 +112,7 @@ module st19_transporter_pad_nozzle_dock() {
             rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -40.0, 46.0, 12.0], [0.0, 40.0, 46.0, 12.0], [-32.5, 18.5, 17.0, 25.0], [32.5, 18.5, 17.0, 25.0], [-33.0, -18.5, 16.0, 25.0], [33.0, -18.5, 16.0, 25.0], [-43.0, 0.0, 10.0, 36.0], [43.0, 0.0, 10.0, 36.0], [0.0, 19.0, 92.0, 4.0], [0.0, 38.5, 20.0, 23.0], [0.0, -39.0, 20.0, 22.0], [-25.0, -19.0, 42.0, 6.0], [-21.5, 0.0, 9.0, 16.0], [21.5, 1.0, 9.0, 16.0], [25.0, -19.5, 42.0, 5.0], [0.0, -37.5, 62.0, 7.0], [0.0, -39.5, 48.0, 11.0, 6.0], [0.0, 39.5, 48.0, 11.0, 6.0], [-32.5, 18.5, 17.0, 25.0, 6.0], [32.5, 18.5, 17.0, 25.0, 6.0], [-33.0, -18.5, 16.0, 25.0, 6.0], [33.0, -18.5, 16.0, 25.0, 6.0], [-43.0, 0.0, 10.0, 36.0, 6.0], [43.0, 0.0, 10.0, 36.0, 6.0], [0.0, 38.5, 20.0, 23.0, 6.0], [0.0, -39.0, 20.0, 22.0, 6.0], [0.0, 0.0, 22.0, 22.0, 1.7], [0.0, 0.0, 30.0, 12.0, 1.7], [0.0, 0.0, 12.0, 30.0, 1.7], [20.5, -12.0, 5.0, 6.0, 1.7]]
+            zones = [[0.0, -40.0, 46.0, 12.0], [0.0, 40.0, 46.0, 12.0], [-32.5, 18.5, 17.0, 25.0], [32.5, 18.5, 17.0, 25.0], [-33.0, -18.5, 16.0, 25.0], [33.0, -18.5, 16.0, 25.0], [-43.0, 0.0, 10.0, 36.0], [43.0, 0.0, 10.0, 36.0], [0.0, 19.0, 92.0, 4.0], [0.0, 38.5, 20.0, 23.0], [0.0, -39.0, 20.0, 22.0], [-25.0, -19.0, 42.0, 6.0], [-21.5, 0.0, 9.0, 16.0], [21.5, 1.0, 9.0, 16.0], [25.0, -19.5, 42.0, 5.0], [0.0, -37.5, 62.0, 7.0], [0.0, 0.0, 22.0, 22.0, 1.7], [0.0, 0.0, 30.0, 12.0, 1.7], [0.0, 0.0, 12.0, 30.0, 1.7], [20.5, -12.0, 5.0, 6.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

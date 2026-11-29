@@ -30,7 +30,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module rf14_bakuryu_burst_dragon_lightning_throttle() {
+
 
 
     base_h = 6.4;

@@ -3621,5 +3621,315 @@ html[data-theme="light"] .kbd-hint {
   }
 }
 
+/* ============================================================================
+   Standalone 3MF Reverse-Engineer, OpenSCAD WASM Editor & Wastage Lab (/3mf-lab.html)
+   ============================================================================ */
+
+.wasm-lab-shell {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.wasm-lab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 1rem;
+}
+
+.wasm-dropzone {
+  flex: 1 1 360px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  border: 1.5px dashed var(--border-bright);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wasm-dropzone:hover,
+.wasm-dropzone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.wasm-dropzone div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.wasm-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wasm-catalog-select {
+  width: auto !important;
+  min-width: 220px;
+  max-width: 280px;
+}
+
+.wasm-undo-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wasm-progress-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  color: var(--text-main);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.wasm-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(45, 212, 191, 0.3);
+  border-top-color: var(--accent);
+  animation: wasmSpin 0.75s linear infinite;
+}
+
+@keyframes wasmSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wasm-workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1.25fr) minmax(320px, 0.95fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.wasm-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  min-width: 0;
+}
+
+.wasm-pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wasm-pane-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.02rem;
+}
+
+.wasm-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wasm-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.wasm-subpanel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.wasm-customizer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.wasm-param-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.wasm-param-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.wasm-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 155px;
+}
+
+.wasm-param-val {
+  min-width: 40px;
+  text-align: right;
+  font-size: 0.74rem;
+}
+
+.wasm-scad-editor {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  background: #090e17;
+  color: #e2e8f0;
+  border: 1px solid var(--border);
+}
+
+.wasm-history-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-height: 92px;
+  overflow-y: auto;
+}
+
+.wasm-console-pre {
+  margin-top: 0.4rem;
+  max-height: 130px;
+  overflow: auto;
+  font-size: 0.73rem;
+}
+
+.wasm-viewport-canvas {
+  width: 100%;
+  height: 440px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #090e17;
+}
+
+.wasm-viewport-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.wasm-cam-btns,
+.wasm-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wasm-slicer-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.wasm-savings-banner {
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-bright);
+  font-size: 0.83rem;
+}
+
+.wasm-savings-highlight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wasm-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.wasm-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 410px;
+  overflow-y: auto;
+}
+
+.wasm-suggestion-card {
+  padding: 0.65rem;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+}
+
+.wasm-suggestion-card[data-sug-severity="high"] {
+  border-left: 3px solid var(--gold);
+}
+
+.wasm-suggestion-card[data-sug-severity="dfm"] {
+  border-left: 3px solid var(--accent);
+}
+
+.wasm-sug-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+}
+
+.wasm-sug-btn {
+  width: 100%;
+  justify-content: center;
+  font-size: 0.77rem;
+}
+
+@media (max-width: 1220px) {
+  .wasm-workbench-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 

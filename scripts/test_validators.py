@@ -1476,12 +1476,31 @@ const {{
   sampleLogarithmicSpiralRibbon,
   sampleCatenaryArchProfile,
   buildOrganicVesselMeshGeometry,
+  samplePhyllotaxisPoints,
+  computePhyllotaxisPackingScore,
+  sampleTuringCoralMaze,
+  sampleCymaticWaveField,
+  NATURE_FIDGET_CATALOG_CARDS,
+  NATURE_FIDGET_RECIPE_TEMPLATES,
 }} = await import("{js_root}/domains/guides/organic-math-interactive.js");
 
 // When n1=n2=n3=2, Gielis Superformula collapses to a constant circle of radius r
 assert.ok(Math.abs(evalSuperformulaRadius(37, {{ r: 30, m: 4, n1: 2, n2: 2, n3: 2 }}) - 30) < 1e-6);
 const sfPts = sampleSuperformulaPoints({{ r: 36, m: 8, n1: 3.5, n2: 5, n3: 5, steps: 64 }});
 assert.equal(sfPts.length, 64);
+
+const phyPts = samplePhyllotaxisPoints({{ count: 34, rMax: 100, divergenceDeg: 137.508 }});
+assert.equal(phyPts.length, 34);
+const goldenScore = computePhyllotaxisPackingScore({{ count: 42, rMax: 115, divergenceDeg: 137.508 }});
+const spokeScore = computePhyllotaxisPackingScore({{ count: 42, rMax: 115, divergenceDeg: 90.0 }});
+assert.ok(goldenScore.score > spokeScore.score);
+
+const coralPaths = sampleTuringCoralMaze({{ w: 300, d: 160, freq: 3, bands: 4 }});
+assert.equal(coralPaths.length, 4);
+const cymaticCells = sampleCymaticWaveField({{ r: 100, nRadial: 3, mAngular: 6, rings: 8, sectors: 16 }});
+assert.equal(cymaticCells.length, 128);
+assert.ok(NATURE_FIDGET_CATALOG_CARDS.length >= 10);
+assert.ok(NATURE_FIDGET_RECIPE_TEMPLATES.starfish_wheel.buildScad({{ theme: "biophilic", m: 5, teeth: 18, r: 34 }}).includes("include <../../lib/domains/std_domains.scad>"));
 
 const dc = evalDeCasteljauLevels(0.5, {{ x: 0, y: 0 }}, {{ x: 10, y: 10 }}, {{ x: 10, y: 20 }}, {{ x: 0, y: 30 }});
 assert.ok(dc.point.x > 5 && Math.abs(dc.point.y - 15) < 1e-6);
@@ -1503,6 +1522,8 @@ assert.ok(vessel3d.scadSnippet.includes("dom_organic_ribbed_vessel_3d"));
 const labMdHtml = renderMarkdownToHtml("```organic-lab\\nlab: superformula\\n```");
 assert.ok(labMdHtml.includes('data-component="organic-lab"'));
 assert.ok(labMdHtml.includes('data-lab-id="superformula"'));
+const workshopLabHtml = renderMarkdownToHtml("```organic-lab\\nlab: biomimetic-fidget-workshop\\n```");
+assert.ok(workshopLabHtml.includes('data-lab-id="biomimetic-fidget-workshop"'));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
@@ -2091,6 +2112,119 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
 
             md14 = (out_dir / "guides" / f"{g14['slug']}.md").read_text(encoding="utf-8")
             self.assertTrue(md14.startswith("---\n"))
+
+    def test_wasm_3mf_reverse_engineer_undo_and_autofix_pipeline(self) -> None:
+        import shutil
+        import subprocess
+        from build_pages import _write_openscad_libs_zip
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node not installed")
+
+        repo_root = Path(__file__).resolve().parent.parent
+        wasm_lab_dir = (repo_root / "site" / "js" / "domains" / "wasm-lab").as_posix()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            libs_zip = tmp_dir / "openscad-libs.zip"
+            _write_openscad_libs_zip(repo_root, libs_zip)
+            self.assertTrue(libs_zip.exists())
+            self.assertGreater(libs_zip.stat().st_size, 100_000)
+
+            before_scad = tmp_dir / "before.scad"
+            after_scad = tmp_dir / "after.scad"
+
+            node_script = f"""
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {{ unzipArchive, zipArchive }} from "{wasm_lab_dir}/zip-lite.js";
+import {{ getCachedBinary, setCachedBinary, saveLabSession, loadLabSession }} from "{wasm_lab_dir}/idb-store.js";
+import {{
+  createHistoryStack,
+  pushSnapshot,
+  undoSnapshot,
+  redoSnapshot,
+  jumpToSnapshot,
+  getCurrentSnapshot,
+  parseCustomizerParamsFromScad,
+}} from "{wasm_lab_dir}/history-stack.js";
+import {{
+  buildSampleBloated3mfBytes,
+  parseUploadedMeshBuffer,
+  analyzeMeshWastageAndDfm,
+  synthesizeEditableScad,
+  diagnoseWastageAndSuggestFixes,
+  applyWastageSuggestion,
+  trianglesToSingleColor3mf,
+}} from "{wasm_lab_dir}/threemf-reverse-engineer.js";
+
+// 1. Verify openscad-libs.zip unpacks cleanly via worker-safe zip-lite.js
+const libEntries = await unzipArchive(fs.readFileSync({json.dumps(libs_zip.as_posix())}));
+assert.equal(libEntries.has("fdm_std.scad"), true);
+assert.equal(libEntries.has("domains/std_domains.scad"), true);
+assert.equal(libEntries.has("BOSL2/std.scad"), true);
+
+const rtZip = await zipArchive({{ "hello.txt": "world" }});
+const rtMap = await unzipArchive(rtZip);
+assert.equal(new TextDecoder().decode(rtMap.get("hello.txt")), "world");
+
+// 2. Verify IndexedDB fallback persistence
+await setCachedBinary("test_bin", "v1", new Uint8Array([1, 2, 3]));
+assert.equal((await getCachedBinary("test_bin", "v1")).length, 3);
+assert.equal(await getCachedBinary("test_bin", "v2"), null);
+await saveLabSession("active", {{ activeFileName: "demo.3mf" }});
+assert.equal((await loadLabSession("active")).activeFileName, "demo.3mf");
+
+// 3. Reverse-engineer bloated .3MF, test Undo/Redo, and generate before/after .SCAD
+const bloated = await buildSampleBloated3mfBytes();
+const parsed = await parseUploadedMeshBuffer(bloated, "bloated_pedestal.3mf");
+assert.equal(parsed.hasOpenScadColorBleed, true);
+const stats = analyzeMeshWastageAndDfm(parsed.triangles, parsed);
+assert.equal(stats.isWatertight, true);
+assert.equal(stats.shells, 1);
+assert.ok(stats.plaGrams > 180);
+
+const beforeCode = synthesizeEditableScad(stats, {{ mode: "parametric_shell", fileName: "bloated_pedestal.3mf" }});
+assert.ok(parseCustomizerParamsFromScad(beforeCode).length >= 6);
+const suggestions = diagnoseWastageAndSuggestFixes(stats, beforeCode);
+assert.ok(suggestions.some((s) => s.id === "enable_vaulted_core"));
+assert.ok(suggestions.some((s) => s.id === "slim_arachne_walls"));
+assert.ok(suggestions.some((s) => s.id === "localize_magnet_floor"));
+
+let hist = createHistoryStack({{ scadCode: beforeCode, label: "Initial" }});
+const fixed = applyWastageSuggestion(beforeCode, "all", stats);
+hist = pushSnapshot(hist, {{ scadCode: fixed.scadCode, label: "Auto-Fix All" }});
+assert.equal(hist.index, 1);
+hist = undoSnapshot(hist);
+assert.equal(getCurrentSnapshot(hist).scadCode, beforeCode);
+hist = redoSnapshot(hist);
+assert.equal(getCurrentSnapshot(hist).scadCode, fixed.scadCode);
+hist = jumpToSnapshot(hist, 0);
+assert.equal(hist.index, 0);
+
+const clean3mf = await trianglesToSingleColor3mf(parsed.triangles, {{ objectName: "Cleaned" }});
+const cleanParsed = await parseUploadedMeshBuffer(clean3mf, "cleaned.3mf");
+assert.equal(cleanParsed.hasOpenScadColorBleed, false);
+
+fs.writeFileSync({json.dumps(before_scad.as_posix())}, beforeCode.replace("../../lib/", ""));
+fs.writeFileSync({json.dumps(after_scad.as_posix())}, fixed.scadCode.replace("../../lib/", ""));
+"""
+            res = subprocess.run([node_bin, "--input-type=module", "-e", node_script], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+            runner = OpenSCADRunner(workspace_root=repo_root)
+            if shutil.which(runner.openscad_bin):
+                b_stl = tmp_dir / "before.stl"
+                a_stl = tmp_dir / "after.stl"
+                self.assertEqual(runner.run(["-o", str(b_stl), str(before_scad)]).returncode, 0)
+                self.assertEqual(runner.run(["-o", str(a_stl), str(after_scad)]).returncode, 0)
+                m_before = analyze_mesh(parse_stl(b_stl))
+                m_after = analyze_mesh(parse_stl(a_stl))
+                self.assertTrue(m_after.is_watertight)
+                self.assertEqual(m_after.shells, 1)
+                self.assertAlmostEqual(m_after.bbox_min[2], 0.0, places=2)
+                self.assertLess(m_after.volume_cm3, m_before.volume_cm3 * 0.65)
 
 
 

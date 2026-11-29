@@ -31,8 +31,8 @@ caddy_w = 165.0;   // [145:2:190]
 caddy_d = 42.0;    // [36:1:54]
 // Marker caddy overall height (mm)
 caddy_h = 75.0;    // [60:2:95]
-// Perimeter wall thickness (mm)
-wall_t = 2.4;      // [2.0:0.2:3.5]
+// Perimeter wall thickness (mm; 4.6 Arachne loops via fdm_shape_wall_t)
+wall_t = 1.85;     // [1.60:0.05:3.50]
 // Marker vertical bore diameter (mm)
 marker_bore = 17.5; // [16.0:0.5:20.0]
 // Bottom marker tip-relief hole diameter (mm)
@@ -47,6 +47,8 @@ badge_t = 4.4;     // [4.0:0.1:6.0]
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -220,6 +222,7 @@ module ecb08_marker_caddy() {
 module ecb08_magnetic_lcars_marker_sprint_caddy() {
 
 
+
     caddy_y = 36.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -274,15 +277,15 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 165.0,
+            w = 166.0,
             d = 148.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 36.0, 160.0, 38.0], [-20.5, 20.5, 119.0, 7.0, 10.5], [-7.5, 51.5, 93.0, 7.0, 10.5], [28.0, 36.0, 20.0, 38.0, 10.5], [55.0, 36.0, 10.0, 38.0, 10.5], [76.0, 36.0, 8.0, 38.0, 10.5], [-76.5, 36.0, 7.0, 38.0, 10.5], [44.0, 36.0, 10.0, 6.0, 8.0], [-67.5, 51.5, 9.0, 7.0, 6.0], [32.0, -62.0, 10.0, 20.0, 1.7], [-11.0, -33.0, 10.0, 20.0, 1.7], [75.0, -33.0, 10.0, 20.0, 1.7], [-11.0, -4.0, 10.0, 20.0, 1.7]]
+            zones = [[0.0, 36.0, 162.0, 38.0], [30.0, 36.0, 8.0, 38.0, 32.0], [31.0, 36.0, 10.0, 6.0, 32.0], [30.5, 20.0, 9.0, 6.0, 32.0], [30.5, 52.0, 9.0, 6.0, 32.0], [30.5, 36.0, 9.0, 10.0, 32.0], [-27.5, 20.5, 105.0, 7.0, 18.0], [-15.0, 51.5, 80.0, 7.0, 18.0], [-76.5, 36.0, 7.0, 38.0, 18.0], [21.0, 36.0, 8.0, 38.0, 18.0], [-72.5, 51.5, 15.0, 7.0, 18.0], [56.0, 36.0, 10.0, 38.0, 14.0], [76.5, 36.0, 7.0, 38.0, 10.5], [32.0, -62.0, 10.0, 20.0, 1.7], [-11.0, -33.0, 10.0, 20.0, 1.7], [75.0, -33.0, 10.0, 20.0, 1.7], [-11.0, -4.0, 10.0, 20.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

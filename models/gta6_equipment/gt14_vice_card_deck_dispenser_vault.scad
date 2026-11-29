@@ -28,10 +28,15 @@ vault_h = 34.0; // [24:2:48]
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module gt14_vice_card_deck_dispenser_vault() {
 
-    base_h = 6.2;
-    vault_w = card_bay_w + 12.0;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
+    wall_t = fdm_shape_wall_t("rect", card_bay_w + 6.0, "structural"); // ~1.85 mm Arachne shell
+    vault_w = card_bay_w + 2.0 * wall_t + 0.8;
     dial_pos = [0.0, vault_depth * 0.5 - 12.0];
     rotor_pos = [vault_w * 0.5 + 18.0, 0.0];
 
@@ -41,21 +46,31 @@ module gt14_vice_card_deck_dispenser_vault() {
         // PART A: Backward-Tilted Gravity Card Dispenser Bay, Front Thumb Scoop & 12-Tooth Star Ratchet
         difference() {
             union() {
-                // 1. Matte Charcoal Card Vault Base, Side Retaining Walls & Rear Backstop Deck
+                // 1. Matte Charcoal Card Vault Base, Slim Arachne Side Retaining Walls & Rear Medallion Pier
                 st_color(ST_HULL_DARK) {
                     linear_extrude(height = base_h, convexity = 8)
-                        st_rounded_rect_2d(vault_w, vault_depth, 10.0);
+                        st_rounded_rect_2d(vault_w, vault_depth, 8.0);
 
-                    // Left, Right & Rear Card-Stack Retaining Walls + Top Medallion Deck
+                    // Localized 5.8 mm septum bosses strictly over the 2 underside 8x3 mm magnets
+                    for (mx = [-28.0, 28.0])
+                        translate([mx, 0, 0])
+                            cylinder(h = mag_boss_h, d = 15.6, $fn = 36);
+
+                    // Left, Right & Rear Card-Stack Retaining Walls (slim 2.2 mm Arachne walls!) + Central Dial Crown
                     up(base_h - 0.2)
                         linear_extrude(height = vault_h - base_h + 0.2, convexity = 8)
-                            difference() {
-                                st_rounded_rect_2d(vault_w, vault_depth, 10.0);
-                                translate([0, -10.0])
-                                    st_rounded_rect_2d(card_bay_w, vault_depth - 14.0, 4.0);
+                            union() {
+                                difference() {
+                                    st_rounded_rect_2d(vault_w, vault_depth, 8.0);
+                                    translate([0, -2.0])
+                                        st_rounded_rect_2d(card_bay_w, vault_depth - 2.0 * wall_t - 4.0, 4.0);
+                                }
+                                // Compact rear dial turret pier (only 32 mm wide instead of full-width 14 mm solid wall!)
+                                translate(dial_pos)
+                                    st_rounded_rect_2d(32.0, 24.0, 6.0);
                             }
 
-                    // Backward-Tilted Gravity Ramp Floor inside Card Bay (slopes down from front z=9.5 to rear z=6.2!)
+                    // Backward-Tilted Gravity Ramp Floor inside Card Bay (slopes down from front z=7.0 to rear z=3.8!)
                     hull() {
                         translate([0, -vault_depth * 0.5 + 8.0, base_h - 0.2])
                             linear_extrude(height = 3.2)
@@ -73,9 +88,9 @@ module gt14_vice_card_deck_dispenser_vault() {
                             st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
 
                     for (sx = [-1, 1])
-                        translate([sx * (vault_w * 0.5 - 3.0), -6.0, vault_h - 0.2])
-                            linear_extrude(height = 1.8)
-                                st_lcars_pill_2d(3.4, 34.0);
+                        translate([sx * (vault_w * 0.5 - 1.2), -6.0, vault_h - 0.2])
+                            linear_extrude(height = 1.6)
+                                st_lcars_pill_2d(2.0, 34.0);
                 }
 
                 // 3. Leonida Gold Split-Fork Axle Post (on elevated z = vault_h deck with flange_h = 0!)
@@ -84,9 +99,21 @@ module gt14_vice_card_deck_dispenser_vault() {
                         st_rotary_axle_post(vault_h, 4.2, 6.2, 5.8, flange_h = 0.0);
             }
 
-            // Front Easy-Grab Thumb Scoop Cutout (z >= 6.2 mm so bottom floor remains solid!)
-            translate([0, -vault_depth * 0.5, 6.2])
+            // Front Easy-Grab Thumb Scoop Cutout (z >= base_h so bottom floor remains solid!)
+            translate([0, -vault_depth * 0.5, base_h])
                 cylinder(h = vault_h + 6.0, d = 28.0, $fn = 44);
+
+            // Side 45-Deg Open Relief Arches in Left & Right Card Vault Walls (0.0 mm^2 steep overhang!)
+            translate([0, -4.0, base_h + 5.0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = vault_w + 4.0, center = true, convexity = 4)
+                        polygon([
+                            [-14.0,  0.0],
+                            [ 14.0,  0.0],
+                            [ 14.0,  8.0],
+                            [  0.0, 22.0],
+                            [-14.0,  8.0]
+                        ]);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z >= 6.2 mm solid floor!)
             for (mx = [-28.0, 28.0])
@@ -130,15 +157,15 @@ module gt14_vice_card_deck_dispenser_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 133.7,
+            w = 125.8,
             d = 69.5,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 42.0, 64.0], [0.0, -19.0, 92.0, 24.0], [0.0, 19.0, 92.0, 24.0], [-43.0, 0.0, 16.0, 46.0], [43.0, 0.0, 16.0, 46.0], [0.0, -19.5, 84.0, 25.0], [0.0, 19.5, 84.0, 25.0], [0.0, -17.0, 100.0, 20.0], [0.0, 17.0, 100.0, 20.0], [0.0, -18.5, 48.0, 27.0]]
+            zones = [[0.0, -0.5, 44.0, 63.0], [1.0, 17.0, 92.0, 22.0], [-0.5, -18.5, 85.0, 25.0], [-40.5, -1.0, 13.0, 52.0], [40.5, 1.5, 13.0, 53.0], [0.5, 18.5, 85.0, 25.0], [2.0, -19.0, 80.0, 26.0], [38.5, -16.5, 13.0, 25.0], [0.0, -18.0, 48.0, 28.0], [0.0, 17.5, 48.0, 27.0], [-38.5, 16.5, 13.0, 25.0], [-38.0, -16.0, 12.0, 24.0], [39.5, 16.0, 15.0, 24.0], [0.0, 22.0, 26.0, 18.0, 32.0], [0.0, 23.0, 28.0, 16.0, 32.0], [0.0, 21.5, 22.0, 19.0, 32.0], [0.0, -15.5, 88.0, 5.0, 4.8], [-29.0, -20.0, 30.0, 14.0, 4.8], [29.0, -20.0, 30.0, 14.0, 4.8], [-27.0, -17.5, 34.0, 9.0, 4.8], [27.0, -17.5, 34.0, 9.0, 4.8], [-25.5, -16.5, 37.0, 7.0, 4.8], [25.5, -16.5, 37.0, 7.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

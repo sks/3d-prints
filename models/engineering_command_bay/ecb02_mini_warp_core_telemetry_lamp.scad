@@ -30,15 +30,15 @@ include <../../lib/engineering_decor_lib.scad>
 
 /* [Warp Core Lamp Dimensions] */
 // Lower base flange outer diameter (mm)
-base_od = 96.0;    // [84:2:120]
+base_od = 92.0;    // [80:2:120]
 // Upper pedestal body outer diameter (mm)
-body_od = 82.0;    // [72:2:104]
+body_od = 78.0;    // [68:2:104]
 // Base pedestal height (mm)
-base_h = 32.0;     // [28:1:42]
+base_h = 28.0;     // [24:1:42]
 // Translucent diffuser tube outer diameter (mm)
 diff_od = 46.0;    // [40:1:54]
-// Translucent diffuser tube inner diameter (mm)
-diff_id = 40.0;    // [34:1:48]
+// Translucent diffuser tube inner diameter (mm; 1.7 mm cylindrical hoop via fdm_shape_wall_t)
+diff_id = 42.6;    // [34:0.2:48]
 // Translucent diffuser tube height (mm)
 diff_h = 175.0;    // [140:5:190]
 // Internal square WS2812B LED spine width (mm)
@@ -46,25 +46,27 @@ spine_w = 16.0;    // [14:1:20]
 // Internal LED spine height (mm)
 spine_h = 170.0;   // [135:5:185]
 // Bulkhead constriction ring outer diameter (mm)
-ring_od = 76.0;    // [68:2:90]
+ring_od = 70.0;    // [62:2:90]
 // Bulkhead constriction ring thickness (mm)
-ring_t = 8.0;      // [6:0.5:12]
+ring_t = 5.4;      // [4.5:0.5:12]
 // Center-to-center ring pitch within upper/lower stacks (mm)
 ring_pitch = 20.0; // [18:1:28]
 // Central Dilithium Reaction Chamber (M/ARA) outer diameter (mm)
-mara_od = 84.0;    // [76:2:92]
+mara_od = 78.0;    // [70:2:92]
 // Tie-rod bolt circle diameter (mm)
-rod_bc = 63.0;     // [56:1:72]
+rod_bc = 59.0;     // [52:1:72]
 // Tie-rod outer diameter (mm)
-rod_d = 6.0;       // [5.0:0.5:8.0]
+rod_d = 4.6;       // [4.0:0.2:8.0]
 // Stepped top cap outer diameter (mm)
-cap_od = 82.0;     // [72:2:96]
+cap_od = 74.0;     // [66:2:96]
 // Stepped top cap height (mm)
-cap_h = 15.0;      // [12:1:22]
+cap_h = 12.0;      // [10:1:22]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -142,6 +144,7 @@ module ecb02_mara_hull_chamber() {
 }
 
 module ecb02_mini_warp_core_telemetry_lamp() {
+
 
 
 
@@ -240,11 +243,14 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                         linear_extrude(height = 1.6)
                             text("NCC-1701-D", size = 4.6, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 
-                // Internal Square LED Spine (16.0 x 16.0 x 170.0 mm with four 12.0 mm flat 10mm-WS2812B faces)
+                // Internal Hollow Square LED Spine (16.0 x 16.0 x 170.0 mm with 1.8 mm Arachne hoop walls)
                 // Joined to the diffuser inner wall by 4 thin radial fin webs for single-shell rigidity
                 translate([0, 0, base_h]) {
-                    translate([0, 0, spine_h * 0.5])
-                        cube([spine_w, spine_w, spine_h], center = true);
+                    linear_extrude(height = spine_h, convexity = 6)
+                        difference() {
+                            square([spine_w, spine_w], center = true);
+                            square([spine_w - 3.6, spine_w - 3.6], center = true);
+                        }
                     for (a = [45, 135, 225, 315])
                         rotate([0, 0, a])
                             translate([diff_id * 0.25, 0, spine_h * 0.5])
@@ -299,24 +305,40 @@ module ecb02_mini_warp_core_telemetry_lamp() {
         translate([22.0, -body_od * 0.35, 22.0])
             fdm_teardrop_bore_y(len = body_od * 0.45, d = 3.2);
 
-        // 1. Hollow Electronics Cavity in Base Pedestal (74.0 mm ID, 24.0 mm tall zone above z = 6.2 mm
-        //    with 45-deg self-supporting conical vault so underside magnet pockets have >= 1.1 mm solid septum!)
+        // 1. Hollow Electronics Cavity in Base Pedestal (thin 3.0 mm cylindrical hoop wall above 3.8 mm slim floor
+        //    with localized 5.8 mm magnet bosses + 48-deg self-supporting coaxial vault inside top cap!)
         difference() {
             union() {
-                translate([0, 0, 6.2])
-                    cylinder(h = 6.0, d = 74.0, $fn = 64);
-                translate([0, 0, 12.2 - eps])
-                    cylinder(h = 18.0, d1 = 74.0, d2 = 24.0, $fn = 64);
-                // 4 Vertical WS2812B LED Strip Wire Pass-Through Flutes linking the base electronics cavity
-                // into the 4 quadrants around the 16 x 16 mm LED spine (so zero trapped air pockets exist!)
+                translate([0, 0, 3.8])
+                    cylinder(h = 6.5, d = base_od - 6.0, $fn = 64);
+                translate([0, 0, 10.2 - eps])
+                    cylinder(h = base_h - 11.6, d1 = body_od - 4.4, d2 = 24.0, $fn = 64);
+                // 4 Vertical WS2812B LED Strip Wire Pass-Through Flutes + Spine Core Vent (zero trapped air!)
+                translate([0, 0, 8.0])
+                    cylinder(h = base_h + 4.0, d = spine_w - 4.0, $fn = 24);
                 for (a = [0, 90, 180, 270])
                     rotate([0, 0, a])
-                        translate([13.5, 0, 16.0])
+                        translate([13.5, 0, 14.0])
                             cylinder(h = 22.0, d = 7.0, $fn = 20);
             }
-            // Keep central LED spine anchor pedestal solid down to Z = 0
-            translate([0, 0, 6.0])
-                cylinder(h = 26.0, d = spine_w, $fn = 32);
+            // Keep central LED spine anchor ring & localized 5.8 mm magnet septum bosses solid
+            difference() {
+                translate([0, 0, 3.6])
+                    cylinder(h = base_h - 3.6, d = spine_w + 1.6, $fn = 32);
+                translate([0, 0, 3.4])
+                    cylinder(h = base_h, d = spine_w - 4.0, $fn = 24);
+            }
+            for (a = [0, 90, 180, 270])
+                rotate([0, 0, a])
+                    translate([base_od * 0.32, 0, 0])
+                        cylinder(h = 5.8, d = 15.6, $fn = 32);
+        }
+
+        // 1b. Hollow Self-Supporting 48-Deg Conical Vault inside the Stepped Top Cap (open to diffuser bore -> shells == 1!)
+        translate([0, 0, total_h - cap_h - (cap_od - diff_od) * 0.5 - 1.0]) {
+            cylinder(h = (cap_od - diff_od) * 0.5 + 1.2, d1 = diff_id, d2 = cap_od - 7.0, $fn = 56);
+            translate([0, 0, (cap_od - diff_od) * 0.5 + 1.0])
+                cylinder(h = cap_h - 3.0, d1 = cap_od - 7.0, d2 = 0.0, $fn = 56);
         }
 
         // 3. Rear 8.0 mm Power-Jack / USB-C Cable Bore (45-deg self-supporting teardrop profile)
@@ -332,15 +354,15 @@ module ecb02_mini_warp_core_telemetry_lamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
-            d = 96.0,
-            h = 4.6,
+            w = 92.0,
+            d = 92.0,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -1.5, 38.0, 85.0], [0.0, 0.0, 82.0, 38.0], [0.0, 0.0, 88.0, 24.0], [0.0, -34.0, 56.0, 4.0], [-34.0, 0.0, 4.0, 56.0], [34.0, 0.0, 4.0, 56.0], [0.0, 34.0, 56.0, 4.0], [0.0, 0.0, 16.0, 90.0], [0.0, -37.5, 44.0, 13.0], [0.0, 0.0, 90.0, 16.0], [0.0, -0.5, 30.0, 87.0], [-35.5, 0.0, 9.0, 44.0], [35.5, 0.0, 9.0, 44.0], [0.0, 35.5, 44.0, 9.0], [0.0, -41.5, 44.0, 5.0, 10.5], [-41.5, 0.0, 5.0, 16.0, 10.5], [41.5, 0.0, 5.0, 16.0, 10.5], [0.0, -0.5, 10.0, 5.0, 10.5], [-9.5, 40.5, 5.0, 5.0, 10.5], [9.5, 40.5, 5.0, 5.0, 10.5], [-38.5, -17.0, 5.0, 6.0, 8.0], [38.5, -17.0, 5.0, 6.0, 6.0]]
+            zones = [[0.0, -1.5, 38.0, 83.0], [0.0, 0.0, 80.0, 38.0], [0.0, 0.0, 86.0, 22.0], [0.0, -36.5, 44.0, 13.0], [-33.5, 0.0, 5.0, 52.0], [33.5, 0.0, 5.0, 52.0], [0.0, 33.5, 52.0, 5.0], [0.0, 0.0, 14.0, 88.0], [0.0, -33.0, 54.0, 4.0], [0.0, 0.0, 88.0, 14.0], [0.0, -0.5, 28.0, 85.0], [0.0, 0.0, 82.0, 34.0], [-34.0, 0.0, 8.0, 46.0], [34.0, 0.0, 8.0, 46.0], [0.0, 34.0, 46.0, 8.0], [0.0, 0.0, 84.0, 28.0], [0.0, -29.5, 8.0, 9.0, 4.8], [-29.5, 0.0, 9.0, 8.0, 4.8], [29.5, 0.0, 9.0, 8.0, 4.8], [0.0, 29.5, 8.0, 9.0, 4.8], [0.0, -29.5, 10.0, 7.0, 4.8], [-29.5, 0.0, 7.0, 10.0, 4.8], [29.5, 0.0, 7.0, 10.0, 4.8], [0.0, 29.5, 10.0, 7.0, 4.8], [0.0, -29.0, 6.0, 10.0, 4.8], [-29.0, 0.0, 10.0, 6.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
