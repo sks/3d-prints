@@ -10,23 +10,23 @@
  *   - Guides & Glossary Domain (`./js/domains/guides/`): Self-paced 3D printing blog guides & technical lookup glossary
  */
 
-import { queryDomRegistry } from "./js/core/dom.js";
-import { createStore } from "./js/core/store.js";
-import { createAmbigramStudio } from "./js/domains/ambigram/ambigram-studio.js";
-import { createAnalyticsSubscriber } from "./js/domains/analytics/analytics-subscriber.js";
+import { queryDomRegistry } from "./js/core/dom.js?v=20261129c";
+import { createStore } from "./js/core/store.js?v=20261129c";
+import { createAmbigramStudio } from "./js/domains/ambigram/ambigram-studio.js?v=20261129c";
+import { createAnalyticsSubscriber } from "./js/domains/analytics/analytics-subscriber.js?v=20261129c";
 import {
   findModelById,
   rebaseCatalogAssetUrls,
   resolveVariant,
-} from "./js/domains/catalog/catalog-domain.js";
-import { createCatalogController } from "./js/domains/catalog/catalog-ui.js";
+} from "./js/domains/catalog/catalog-domain.js?v=20261129c";
+import { createCatalogController } from "./js/domains/catalog/catalog-ui.js?v=20261129c";
 import {
   isValidTab,
   parseInitialHash,
   syncUrlHash,
   updateDocumentSeo,
   updateGuideDocumentSeo,
-} from "./js/domains/catalog/url-seo-service.js";
+} from "./js/domains/catalog/url-seo-service.js?v=20261129c";
 import { findGuideBySlug } from "./js/domains/guides/guides-domain.js";
 import { createGuidesController } from "./js/domains/guides/guides-ui.js";
 import { createComponentsController } from "./js/domains/components/components-ui.js";

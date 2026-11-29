@@ -598,17 +598,16 @@ body {
 
 /* Below-the-Viewer Product Story, CAD Architecture & Social Share Bento */
 .model-overview-bento {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr);
-  gap: 0.9rem;
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .real-life-pitch-card {
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 0.95rem 1.1rem;
+  padding: 0.95rem 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -729,24 +728,53 @@ body {
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 0.95rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.65rem;
+  padding: 0.65rem 1rem;
   box-shadow: var(--shadow-card);
 }
 
-.tech-overview-title {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 750;
-  color: var(--text-main);
+.tech-share-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
+}
+
+.tech-specs-details {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.tech-specs-summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  padding: 0.15rem 0;
+}
+
+.tech-specs-summary::-webkit-details-marker {
+  display: none;
+}
+
+.tech-specs-summary:hover {
+  color: var(--accent);
+}
+
+.tech-specs-details[open] .model-desc {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.tech-share-row .share-bar {
+  margin-top: 0;
 }
 
 /* Static Model SEO Page Split Hero & Related Collection Grid */
@@ -1648,47 +1676,73 @@ body {
 .site-footer {
   background: var(--bg-panel);
   border-top: 1px solid var(--border);
-  padding: 1.25rem 1.5rem;
+  padding: 0.9rem 1.5rem;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .site-footer-inner {
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 0.6rem;
+}
+
+.site-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
 }
 
 .site-footer a {
-  color: var(--accent);
+  color: var(--text-muted);
   text-decoration: none;
+  transition: color 0.14s ease;
 }
 
 .site-footer a:hover {
+  color: var(--accent);
   text-decoration: underline;
 }
 
 .seo-directory-details {
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-app);
-  padding: 0.65rem 0.9rem;
+  padding: 0.45rem 0.8rem;
 }
 
 .seo-directory-details summary {
   cursor: pointer;
   font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  user-select: none;
+}
+
+.seo-directory-details summary:hover {
   color: var(--text-main);
-  font-size: 0.82rem;
+}
+
+.seo-directory-details[open] {
+  padding: 0.75rem 1rem;
 }
 
 .seo-directory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.45rem 0.85rem;
-  margin-top: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
   list-style: none;
   padding: 0;
 }
@@ -1697,6 +1751,11 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 0.78rem;
+}
+
+.seo-directory-grid li a {
+  color: var(--accent);
 }
 
 /* Tablet Landscape (iPad / Android Tablet 961px–1200px) */
@@ -4409,6 +4468,71 @@ html[data-theme="light"] .kbd-hint {
   background: var(--bg-app);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+.wasm-compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.65rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.wasm-byte-compare-banner {
+  padding: 0.52rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  font-size: 0.8rem;
+}
+
+.wasm-compressor-panel {
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.wasm-unit-alert {
+  padding: 0.5rem 0.65rem;
+  margin-bottom: 0.45rem;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.wasm-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  margin-top: 0.35rem;
+}
+
+.wasm-comp-locks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
+}
+
+.wasm-comp-locks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.wasm-comp-result-box {
+  margin-top: 0.5rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  line-height: 1.45;
 }
 
 .wasm-savings-banner {

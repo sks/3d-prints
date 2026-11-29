@@ -90,7 +90,7 @@
       href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261129c" />
     <script id="seoJsonLd" type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -698,18 +698,21 @@
             <div id="pngFilmstrip" class="png-filmstrip"></div>
           </div>
 
-          <!-- Below-the-Viewer Product Story, Technical CAD Overview & Social Share Bento -->
+          <!-- Below-the-Viewer Product Story, Collapsible Technical CAD Specs & Social Share -->
           <div class="model-overview-bento" aria-label="Product story and technical specifications">
             <div id="realLifePitchCard" class="real-life-pitch-card hidden" aria-label="Why print this and how to use it in real life at home"></div>
             <div class="tech-overview-card">
-              <div>
-                <div class="tech-overview-title">
-                  <span>📐 Engineering &amp; Parametric CAD Architecture</span>
-                  <span id="activeModelPath" class="mono-tag"></span>
-                </div>
-                <p id="activeModelDesc" class="model-desc"></p>
+              <div class="tech-share-row">
+                <details class="tech-specs-details">
+                  <summary class="tech-specs-summary">
+                    <span>📐 Engineering &amp; Parametric CAD Specs</span>
+                    <span id="activeModelPath" class="mono-tag"></span>
+                    <span class="muted-small">Show details ▾</span>
+                  </summary>
+                  <p id="activeModelDesc" class="model-desc"></p>
+                </details>
+                <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
               </div>
-              <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
             </div>
           </div>
         </section>
@@ -882,8 +885,10 @@
     <footer class="site-footer" id="seoCatalogFooter">
       <div class="site-footer-inner">
         <div class="site-footer-meta">
-          <strong>3D Prints Studio</strong> · Parametric OpenSCAD (<code>.scad</code>), Watertight <code>.STL</code> &amp; Multi-Color <code>.3MF</code> Models for Bambu Lab 3D Printers ·
-          <a href="./sitemap.xml">sitemap.xml</a> · <a href="./feed.xml">feed.xml</a> · <a href="./rss.xml">rss.xml</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">catalog.json</a> · <a href="./data/components.json">components.json</a> · <a href="./data/guides.json">guides.json</a>
+          <span><strong>3D Prints Studio</strong> · Parametric OpenSCAD (<code>.scad</code>), Watertight <code>.STL</code> &amp; Multi-Color <code>.3MF</code> Models</span>
+          <span class="site-footer-links">
+            <a href="./sitemap.xml">Sitemap</a> · <a href="./feed.xml">Atom</a> · <a href="./rss.xml">RSS</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">Catalog API</a> · <a href="./data/components.json">Components</a> · <a href="./data/guides.json">Guides API</a>
+          </span>
         </div>
         <!-- SEO_STATIC_CATALOG_INDEX -->
       </div>
@@ -970,6 +975,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=20261129c"></script>
   </body>
 </html>

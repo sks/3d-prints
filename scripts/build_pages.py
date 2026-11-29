@@ -537,7 +537,7 @@ def _classify_model_collection(model: dict, repo_root: Path | None = None) -> tu
     if "seasonal_collection/" in sp:
         return ("seasonal", "Four Seasons, World Celebrations & Celestial Engineering (20)")
     if "biomimetic_nature_fidgets/" in sp:
-        return ("biomimetic", "Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (6)")
+        return ("biomimetic", "Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (7)")
     if "engineering_command_bay/" in sp:
         return ("command_bay", "Starfleet LCARS Engineering Command Bay & Battlestation (12)")
     if "national_animal_faces/" in sp:
@@ -3909,8 +3909,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         )
         section_blocks = []
         guides_items_html = "\n".join(
-            f'              <li><a href="./guides/{_esc(g["slug"])}.html"><strong>Guide {g["order"]}: {_esc(g["title"])}</strong></a> '
-            f'<span class="muted-small">({_esc(g["trackLabel"])} · {g["readingTimeMin"]} min) — {_esc(g["summary"])}</span></li>'
+            f'              <li><a href="./guides/{_esc(g["slug"])}.html" title="{_esc(g["summary"])}">Guide {g["order"]}: {_esc(g["title"])}</a></li>'
             for g in guides_list
         )
         section_blocks.append(
@@ -3922,8 +3921,7 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         for cid in ordered_collection_keys:
             clabel, cmodels = grouped_collections[cid]
             items_html = "\n".join(
-                f'              <li><a href="./models/{_esc(m["id"])}.html"><strong>{_esc(m["title"])}</strong></a> '
-                f'<span class="muted-small">({_esc(m["source_path"])}) — {_esc((m.get("description") or "")[:140])}</span></li>'
+                f'              <li><a href="./models/{_esc(m["id"])}.html" title="{_esc((m.get("description") or "")[:160])}">{_esc(m["title"])}</a></li>'
                 for m in cmodels
             )
             section_blocks.append(
@@ -3933,8 +3931,8 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
                 f'            </section>'
             )
         static_directory_html = (
-            '<details class="seo-directory-details" open>\n'
-            f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models &amp; {len(guides_list)} Technical 3D Printing Guides (Static SEO &amp; AI Search Directory)</summary>\n"
+            '<details class="seo-directory-details">\n'
+            f"          <summary>Browse All {len(models)} Parametric OpenSCAD 3D Models &amp; {len(guides_list)} Technical 3D Printing Guides (Full Site Index)</summary>\n"
             + "\n".join(section_blocks)
             + "\n        </details>"
         )

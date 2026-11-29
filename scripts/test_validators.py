@@ -310,7 +310,7 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn('href="./llms.txt"', html_text)
             self.assertIn('href="./LLM.txt"', html_text)
             self.assertIn('href="./llms-full.txt"', html_text)
-            self.assertIn('<details class="seo-directory-details" open>', html_text)
+            self.assertIn('<details class="seo-directory-details">', html_text)
             self.assertIn('href="./models/golden_snitch.html"', html_text)
             self.assertTrue((site_out / "models" / "golden_snitch.html").exists())
             model_page_html = (site_out / "models" / "golden_snitch.html").read_text(encoding="utf-8")
