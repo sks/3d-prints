@@ -81,6 +81,8 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
   let clipPlane = null;
   let cameraTween = null;
   let assemblyRigState = null;
+  let activeMeshLoad = null;
+  let meshLoadSeq = 0;
 
   const MOVING_PART_ACCENT_COLORS = [0xf59e0b, 0x22d3ee, 0xf97316, 0xa855f7, 0x10b981];
 
@@ -555,6 +557,18 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
   }
 
   function loadVariantMesh(variant) {
+    if (activeMeshLoad && !activeMeshLoad.settled) {
+      activeMeshLoad.settled = true;
+      const waitMs = performance.now() - activeMeshLoad.startMs;
+      store?.emit?.("telemetry:mesh_load", {
+        model: activeMeshLoad.model,
+        variant: activeMeshLoad.variant,
+        stlUrl: activeMeshLoad.stlUrl,
+        durationMs: waitMs,
+        status: "abandoned",
+      });
+    }
+
     if (!variant?.stl_url) {
       if (dom.viewerLoading) {
         dom.viewerLoading.textContent = "No 3D STL mesh available for this variant.";
@@ -568,9 +582,22 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       dom.viewerLoading.classList.remove("hidden");
     }
 
+    const loadContext = {
+      token: ++meshLoadSeq,
+      model: store.getState().activeModel,
+      variant,
+      stlUrl: variant.stl_url,
+      startMs: performance.now(),
+      settled: false,
+    };
+    activeMeshLoad = loadContext;
+
     stlLoader.load(
       variant.stl_url,
       (geometry) => {
+        if (loadContext.settled) return;
+        loadContext.settled = true;
+        const durationMs = performance.now() - loadContext.startMs;
         dom.viewerLoading?.classList.add("hidden");
         const { activeModel } = store.getState();
         const scadCode =
@@ -579,13 +606,31 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
         if (typeof onHudSpecs === "function") {
           onHudSpecs(variant.metrics, variant.validation, variant.is_assembly);
         }
+        store?.emit?.("telemetry:mesh_load", {
+          model: loadContext.model || activeModel,
+          variant,
+          stlUrl: variant.stl_url,
+          durationMs,
+          status: "ok",
+        });
       },
       undefined,
       (err) => {
+        if (loadContext.settled) return;
+        loadContext.settled = true;
+        const durationMs = performance.now() - loadContext.startMs;
         console.error("Failed to load STL:", err);
         if (dom.viewerLoading) {
           dom.viewerLoading.textContent = "Could not load STL mesh.";
         }
+        store?.emit?.("telemetry:mesh_load", {
+          model: loadContext.model || store.getState().activeModel,
+          variant,
+          stlUrl: variant.stl_url,
+          durationMs,
+          status: "error",
+          errorMessage: String(err?.message || err || "STL load failed"),
+        });
       }
     );
   }

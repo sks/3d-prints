@@ -682,6 +682,7 @@ export function createGuidesController({
     if (!found) return;
     activeGuideSlug = found.slug;
     store?.setState?.({ activeGuideSlug, activeGlossaryTermId: selectedGlossaryId });
+    store?.emit?.("telemetry:guide_view", { guide: found, source: "guides_studio" });
     renderGuidesTrackSidebar();
     renderActiveGuideArticle();
     onSyncHash?.({ guideSlug: activeGuideSlug, termId: selectedGlossaryId });
@@ -693,6 +694,11 @@ export function createGuidesController({
     if (!found) return;
     selectedGlossaryId = found.id;
     store?.setState?.({ activeGuideSlug, activeGlossaryTermId: selectedGlossaryId });
+    store?.emit?.("telemetry:glossary_lookup", {
+      termId: found.id,
+      category: found.category,
+      source: "guides_studio",
+    });
     if (activeGlossaryCategory !== "all" && activeGlossaryCategory !== found.category) {
       activeGlossaryCategory = "all";
       renderGlossaryCategoryChips();

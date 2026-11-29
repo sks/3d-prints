@@ -11,7 +11,18 @@ export function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
-export function triggerBlobDownload(blob, filename) {
+let domTelemetryObserver = null;
+
+export function registerDomTelemetryObserver(observerFn) {
+  domTelemetryObserver = typeof observerFn === "function" ? observerFn : null;
+  return () => {
+    if (domTelemetryObserver === observerFn) {
+      domTelemetryObserver = null;
+    }
+  };
+}
+
+export function triggerBlobDownload(blob, filename, meta = {}) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -20,9 +31,21 @@ export function triggerBlobDownload(blob, filename) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
+  if (domTelemetryObserver) {
+    domTelemetryObserver({
+      type: "blob_download",
+      filename,
+      sizeBytes: blob?.size ?? 0,
+      ...meta,
+    });
+  }
 }
 
-export function bindCopyButton(buttonEl, getText, { copiedLabel = "Copied!", durationMs = 1500 } = {}) {
+export function bindCopyButton(
+  buttonEl,
+  getText,
+  { copiedLabel = "Copied!", durationMs = 1500, contentType = null } = {}
+) {
   if (!buttonEl) return;
   buttonEl.addEventListener("click", async () => {
     const text = typeof getText === "function" ? getText() : getText;
@@ -33,6 +56,12 @@ export function bindCopyButton(buttonEl, getText, { copiedLabel = "Copied!", dur
     setTimeout(() => {
       buttonEl.textContent = originalLabel;
     }, durationMs);
+    if (domTelemetryObserver) {
+      domTelemetryObserver({
+        type: "code_copy",
+        contentType: contentType || buttonEl.id || "clipboard_copy",
+      });
+    }
   });
 }
 

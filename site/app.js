@@ -13,6 +13,7 @@
 import { queryDomRegistry } from "./js/core/dom.js";
 import { createStore } from "./js/core/store.js";
 import { createAmbigramStudio } from "./js/domains/ambigram/ambigram-studio.js";
+import { createAnalyticsSubscriber } from "./js/domains/analytics/analytics-subscriber.js";
 import {
   findModelById,
   rebaseCatalogAssetUrls,
@@ -160,9 +161,15 @@ const kineticStudio = createKineticStudio({
 
 const svgStudio = createSvgStudio({
   viewport,
+  store,
   setStatus: (msg) => {
     if (dom.viewerStatus) dom.viewerStatus.textContent = msg;
   },
+});
+
+createAnalyticsSubscriber({
+  store,
+  dom,
 });
 
 const guidesController = createGuidesController({

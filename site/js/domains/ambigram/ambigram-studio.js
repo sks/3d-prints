@@ -202,6 +202,14 @@ export function createAmbigramStudio({
       if (typeof onUpdateOpticalPresets === "function") {
         onUpdateOpticalPresets(presets);
       }
+      store?.emit?.("telemetry:generator", {
+        generatorKind: "ambigram",
+        action: "preview_built",
+        status: "ok",
+        durationMs: dtMs,
+        tris: result.tris,
+        metadata: { ambigram_mode: opts.ambigramMode },
+      });
     });
   }
 
@@ -303,7 +311,10 @@ export function createAmbigramStudio({
         store.setState({ customStlBuffer, customOpts, customScadCode });
       }
       const fname = buildSafeFilename(customOpts || collectDesignerOptions(), "stl");
-      triggerBlobDownload(new Blob([customStlBuffer], { type: "model/stl" }), fname);
+      triggerBlobDownload(new Blob([customStlBuffer], { type: "model/stl" }), fname, {
+        generatorKind: "ambigram",
+        format: "stl",
+      });
     });
 
     dom.downloadCustomScadBtn?.addEventListener("click", () => {
@@ -311,7 +322,10 @@ export function createAmbigramStudio({
       const opts = customOpts || collectDesignerOptions();
       const scadText = generateCustomScadSource(activeModel?.scad_code || "", opts);
       const fname = buildSafeFilename(opts, "scad");
-      triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname);
+      triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname, {
+        generatorKind: "ambigram",
+        format: "scad",
+      });
     });
   }
 

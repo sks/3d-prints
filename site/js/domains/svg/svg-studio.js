@@ -3,6 +3,7 @@
  * Mirrors scripts/svg_to_scad.py with live Three.js 3D relief preview & instant .STL / .SCAD download.
  */
 import * as THREE from "three";
+import { triggerBlobDownload } from "../../core/dom.js";
 
 const SAMPLE_KAWAII_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
   <circle cx="52" cy="54" r="22" fill="#FF9933" stroke="#1E1E24" stroke-width="5"/>
@@ -233,7 +234,7 @@ function generateScadText(shapes, baseH, maxRelief) {
   return `// Generated in browser by 3D Prints Studio SVG-to-OpenSCAD Utility\nbase_h = ${baseH.toFixed(1)};\nmodule custom_svg_3d_plaque() {\n  union() {\n    color("#1e293b") linear_extrude(height = base_h) offset(r = 2.4, $fn = 24) hull() {\n      ${shapes.slice(0, 3).map((s) => `polygon(points = [${s.pts.map(([x, y]) => `[${x.toFixed(2)}, ${y.toFixed(2)}]`).join(", ")}]);`).join("\n      ")}\n    }\n${layers}\n  }\n}\ncustom_svg_3d_plaque();\n`;
 }
 
-export function createSvgStudio({ viewport, setStatus }) {
+export function createSvgStudio({ viewport, store = null, setStatus }) {
   let lastGroup = null;
   let lastShapes = [];
 
@@ -251,6 +252,12 @@ export function createSvgStudio({ viewport, setStatus }) {
     lastShapes = shapes;
     if (!shapes.length) {
       setStatus?.("No valid SVG shapes found. Paste an SVG with <path>, <circle>, <rect>, or <polygon>.");
+      store?.emit?.("telemetry:generator", {
+        generatorKind: "svg_relief",
+        action: "svg_parse",
+        status: "friction",
+        frictionReason: "no_valid_svg_shapes",
+      });
       return;
     }
 
@@ -284,6 +291,12 @@ export function createSvgStudio({ viewport, setStatus }) {
     lastGroup = group;
     viewport.setCustomGroup?.(group, `SVG 3D Relief (${shapes.length} layers)`);
     setStatus?.(`SVG-to-3D ready (${shapes.length} stepped Z-relief layers, max Z=${(baseH + maxRelief).toFixed(1)} mm)`);
+    store?.emit?.("telemetry:generator", {
+      generatorKind: "svg_relief",
+      action: "preview_built",
+      status: "ok",
+      metadata: { layer_count: shapes.length },
+    });
   }
 
   function bindEvents() {
@@ -312,20 +325,20 @@ export function createSvgStudio({ viewport, setStatus }) {
       if (!lastGroup) rebuild();
       if (!lastGroup) return;
       const blob = buildBinaryStlFromGroup(lastGroup);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "custom_svg_3d_plaque.stl";
-      a.click();
+      triggerBlobDownload(blob, "custom_svg_3d_plaque.stl", {
+        generatorKind: "svg_relief",
+        format: "stl",
+      });
     });
     dlScadBtn?.addEventListener("click", () => {
       if (!lastShapes.length) rebuild();
       const baseH = parseFloat(document.getElementById("svgBaseHInput")?.value || "7.2");
       const maxRelief = parseFloat(document.getElementById("svgReliefInput")?.value || "7.6");
       const scad = generateScadText(lastShapes, baseH, maxRelief);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([scad], { type: "text/plain" }));
-      a.download = "custom_svg_3d_plaque.scad";
-      a.click();
+      triggerBlobDownload(new Blob([scad], { type: "text/plain" }), "custom_svg_3d_plaque.scad", {
+        generatorKind: "svg_relief",
+        format: "scad",
+      });
     });
   }
 

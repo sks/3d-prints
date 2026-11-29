@@ -166,6 +166,50 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
             bad_issues = lint_scad_source(bad_theme_scad)
             self.assertEqual(len(bad_issues), 2, msg=f"Expected 2 theme lint errors, got: {bad_issues}")
 
+            # Verify Organic & Biomimetic Mathematical Curves Domain (lib/domains/organic_curves.scad)
+            organic_scad = tmp_dir / "organic_curves_demo.scad"
+            organic_scad.write_text(
+                "// Organic Curves Domain 3D Test\n"
+                "// Validates Gielis superformula, Bezier petals/ribbons, logarithmic spiral, catenary arch, and doubly-curved vessel.\n"
+                "include <domains/std_domains.scad>\n"
+                "r_vessel = 32.0; // [24:2:48]\n"
+                'with_theme("vice") {\n'
+                "    difference() {\n"
+                "        union() {\n"
+                '            dom_theme_color("surface")\n'
+                "                linear_extrude(height = 4.8, convexity = 6)\n"
+                "                    dom_superformula_2d(r = r_vessel + 4.0, m = 8, n1 = 1.9, n2 = 1.9, n3 = 1.9);\n"
+                '            dom_theme_color("accent_primary")\n'
+                "                up(4.6)\n"
+                "                    dom_organic_ribbed_vessel_3d(r = r_vessel, h = 18.0, lobes = 12, belly_bulge = 1.8);\n"
+                '            dom_theme_color("highlight")\n'
+                "                up(4.6)\n"
+                "                    dom_organic_flame_spire_3d(r_base = 3.2, h = 10.0, twist_deg = 45.0);\n"
+                "        }\n"
+                "        translate([0, 0, 4.8])\n"
+                "            cylinder(h = 20.0, r = r_vessel - 4.2, $fn = 48);\n"
+                "        translate([0, -r_vessel * 0.7, 4.8])\n"
+                "            dom_catenary_arch_window_3d(w = 16.0, d_cut = 18.0, h_rect = 7.5);\n"
+                "    }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(lint_scad_source(organic_scad), [])
+            organic_stl = tmp_dir / "organic_curves_demo.stl"
+            org_res = export_and_validate_scad(
+                runner=runner,
+                scad_path=organic_scad,
+                stl_out=organic_stl,
+                variant="default",
+                defines=[],
+                bed_xyz=(256.0, 256.0, 256.0),
+            )
+            self.assertTrue(org_res.compile_ok, msg=f"organic_curves compile failed: {org_res.errors}")
+            org_dfm_ok, org_dfm_issues, _ = evaluate_dfm(org_res.metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertTrue(org_dfm_ok, msg=f"organic_curves DFM failed: {org_dfm_issues}")
+            self.assertTrue(org_res.metrics.is_watertight)
+            self.assertEqual(org_res.metrics.shells, 1)
+
 
     @unittest.skipUnless(shutil.which("node") is not None, "Node.js required for frontend components domain test")
     def test_components_payload_and_frontend_explorer(self) -> None:
@@ -190,6 +234,9 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         self.assertIn("mech_rotary_click_dial_pair", by_id)
         self.assertIn("io_cherry_mx_cluster_mount", by_id)
         self.assertIn("mnt_keyhole_thru", by_id)
+        self.assertIn("dom_superformula_2d", by_id)
+        self.assertIn("dom_organic_ribbed_vessel_3d", by_id)
+        self.assertIn("dom_organic_cornucopia_wall_3d", by_id)
         self.assertIn("pen_bore_d", by_id)
         # Facade alias cross-reference: st21 uses st_rotary_axle_post -> resolves to mech_rotary_axle_post
         axle_models = [m["id"] for m in by_id["mech_rotary_axle_post"]["used_by_models"]]
@@ -198,9 +245,129 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         js_root = (REPO_ROOT / "site" / "js").as_posix()
         node_script = f"""
 import assert from "node:assert/strict";
+import {{ createStore }} from "{js_root}/core/store.js";
+import {{
+  ANALYTICS_EVENTS,
+  inferFileExtension,
+  isTrackableDownloadUrl,
+  pushAnalyticsEvent,
+}} from "{js_root}/core/analytics.js";
+import {{
+  buildDownloadPayloads,
+  buildGeneratorTelemetryEvent,
+  buildModelViewPayload,
+  buildSearchZeroResultsPayload,
+  evaluateMeshLoadTelemetry,
+}} from "{js_root}/domains/analytics/analytics-domain.js";
+import {{ createAnalyticsSubscriber }} from "{js_root}/domains/analytics/analytics-subscriber.js";
 import {{ filterDomainComponents, resolveComponentSnippet, normalizeComponentsPayload }} from "{js_root}/domains/components/components-domain.js";
 import {{ createComponentsController }} from "{js_root}/domains/components/components-ui.js";
 import {{ canAnimateModelAssembly, extractScadAssemblyTargets }} from "{js_root}/domains/viewport/assembly-animator.js";
+
+// 1. Core analytics transport & extension detection
+assert.equal(inferFileExtension("assets/stl/gt01/gt01.stl"), "stl");
+assert.equal(inferFileExtension("assets/3mf/gt01/gt01_all_3mf.zip"), "3mf_zip");
+assert.equal(inferFileExtension("assets/scad/gt01/gt01.scad"), "scad");
+assert.equal(isTrackableDownloadUrl("assets/3mf/gt01/gt01.3mf"), true);
+assert.equal(isTrackableDownloadUrl("https://example.com/about.html"), false);
+
+const mockWin = {{ location: {{ pathname: "/3d-prints/", hash: "#model=gt01" }}, dataLayer: [] }};
+const mockDoc = {{ title: "GT01 Test", documentElement: {{ getAttribute: () => "studio-catalog" }} }};
+pushAnalyticsEvent(ANALYTICS_EVENTS.MODEL_VIEW, {{ model_id: "gt01", tags: ["rotary", "magnetic"] }}, {{
+  targetWindow: mockWin,
+  targetDocument: mockDoc,
+}});
+assert.equal(mockWin.dataLayer.length, 1);
+assert.equal(mockWin.dataLayer[0].event, "model_view");
+assert.equal(mockWin.dataLayer[0].tags, "rotary,magnetic");
+
+// 2. Pure analytics domain rules & friction classifiers
+const zeroPayload = buildSearchZeroResultsPayload({{
+  query: "warp core",
+  activeCategory: "decor",
+  totalCatalogModels: 165,
+}});
+assert.equal(zeroPayload.search_query, "warp core");
+assert.equal(zeroPayload.filter_count, 2);
+assert.equal(buildSearchZeroResultsPayload({{ query: "", activeCategory: "all" }}), null);
+
+const slowMesh = evaluateMeshLoadTelemetry({{
+  model: {{ id: "gt01" }},
+  variant: {{ id: "assembly" }},
+  durationMs: 3200,
+  status: "ok",
+}});
+assert.equal(slowMesh.eventName, ANALYTICS_EVENTS.MESH_LOAD_SLOW);
+assert.equal(slowMesh.payload.friction_type, "slow_3d_mesh_load");
+
+const abandonedMesh = evaluateMeshLoadTelemetry({{
+  model: {{ id: "gt01" }},
+  variant: {{ id: "assembly" }},
+  durationMs: 410,
+  status: "abandoned",
+}});
+assert.equal(abandonedMesh.eventName, ANALYTICS_EVENTS.MESH_LOAD_ABANDONED);
+
+const genFriction = buildGeneratorTelemetryEvent({{
+  generatorKind: "svg_relief",
+  action: "svg_parse",
+  status: "friction",
+  frictionReason: "no_valid_svg_shapes",
+}});
+assert.equal(genFriction.eventName, ANALYTICS_EVENTS.GENERATOR_FRICTION);
+
+const dlPayloads = buildDownloadPayloads({{
+  model: {{ id: "ambigram", title: "3D Ambigram", collection_id: "featured" }},
+  filename: "custom_ambigram.stl",
+  isCustomGenerated: true,
+  generatorKind: "ambigram",
+}});
+assert.equal(dlPayloads.modelDownload.payload.file_extension, "stl");
+assert.equal(dlPayloads.modelDownload.payload.is_custom_generated, true);
+
+// 3. Reactive store analytics subscriber
+const subWin = {{ location: {{ pathname: "/3d-prints/", hash: "" }}, dataLayer: [] }};
+const subStore = createStore({{
+  catalog: {{ models: [{{ id: "ambigram", title: "Ambigram" }}] }},
+  activeModel: null,
+  activeVariant: null,
+  activeTab: "viewer",
+  filteredModels: [{{ id: "ambigram" }}],
+  calCandidates: null,
+}});
+const subDom = {{
+  desText1: {{ value: "HELLO" }},
+  desText2: {{ value: "WORLD!" }},
+  modelSearch: {{ value: "" }},
+}};
+const subscriber = createAnalyticsSubscriber({{
+  store: subStore,
+  dom: subDom,
+  targetWindow: subWin,
+  targetDocument: mockDoc,
+}});
+subStore.setState({{
+  activeModel: {{ id: "ambigram", title: "Ambigram", collection_id: "featured" }},
+  activeVariant: {{ id: "calligraphic_180" }},
+  calCandidates: [],
+}});
+subStore.emit("telemetry:blob_download", {{
+  filename: "hello_world.stl",
+  format: "stl",
+  generatorKind: "ambigram",
+}});
+subStore.emit("telemetry:mesh_load", {{
+  durationMs: 120,
+  status: "ok",
+}});
+const firedEvents = subWin.dataLayer.map((e) => e.event);
+assert.ok(firedEvents.includes("virtual_page_view"));
+assert.ok(firedEvents.includes("model_view"));
+assert.ok(firedEvents.includes("generator_friction"));
+assert.ok(firedEvents.includes("file_download"));
+assert.ok(firedEvents.includes("model_download"));
+assert.ok(firedEvents.includes("mesh_load_complete"));
+subscriber.dispose();
 
 const comps = normalizeComponentsPayload(null);
 assert.ok(comps.length >= 8);

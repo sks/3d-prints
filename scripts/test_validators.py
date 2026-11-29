@@ -1520,6 +1520,9 @@ globalThis.fetch = async () => ({{
 await import("{app_js_url}");
 assert.equal(elements.get("activeModelTitle")?.textContent, "Combadge Dock");
 assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
+assert.ok(Array.isArray(globalThis.window.dataLayer));
+assert.ok(globalThis.window.dataLayer.some((e) => e.event === "virtual_page_view" && e.model_id === "st01"));
+assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.model_id === "st01"));
 """
         res_boot = subprocess.run([node_bin, "--input-type=module", "-e", boot_script], capture_output=True, text=True)
         self.assertEqual(res_boot.returncode, 0, msg=res_boot.stderr)

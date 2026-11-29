@@ -7,7 +7,7 @@
  * direct jump links to catalog models built with each component.
  */
 
-import { escapeHtml } from "../../core/dom.js";
+import { bindCopyButton, escapeHtml } from "../../core/dom.js";
 import {
   COMPONENT_DOMAINS,
   DEFAULT_DOMAIN_COMPONENTS,
@@ -122,18 +122,12 @@ export function createComponentsController({
       .join("");
 
     dom.componentsGrid.querySelectorAll?.("[data-comp-copy-idx]")?.forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const comp = filtered[Number(btn.dataset.compCopyIdx)];
-        if (!comp) return;
-        const text = resolveComponentSnippet(comp, apiMode);
-        if (typeof navigator !== "undefined" && navigator.clipboard) {
-          await navigator.clipboard.writeText(text);
-        }
-        const orig = btn.textContent;
-        btn.textContent = "✓ Copied!";
-        setTimeout(() => {
-          btn.textContent = orig;
-        }, 1400);
+      const comp = filtered[Number(btn.dataset.compCopyIdx)];
+      if (!comp) return;
+      bindCopyButton(btn, () => resolveComponentSnippet(comp, apiMode), {
+        copiedLabel: "✓ Copied!",
+        durationMs: 1400,
+        contentType: `component_${comp.id}_${apiMode}`,
       });
     });
 

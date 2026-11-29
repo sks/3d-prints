@@ -263,6 +263,13 @@ export function createKineticStudio({
       } else {
         viewport.flyCameraTo({ azimuth_deg: 16, elevation_deg: 14, orthographic: false });
       }
+      store?.emit?.("telemetry:generator", {
+        generatorKind: "kinetic_sign",
+        action: "preview_built",
+        status: "ok",
+        durationMs: dtMs,
+        tris: totalTris,
+      });
     });
   }
 
@@ -365,7 +372,10 @@ export function createKineticStudio({
       requestAnimationFrame(() => {
         const built = generateKineticExportMesh(opts.exportPart, opts);
         const fname = buildKineticFilename(opts, "stl");
-        triggerBlobDownload(new Blob([built.stlBuffer], { type: "model/stl" }), fname);
+        triggerBlobDownload(new Blob([built.stlBuffer], { type: "model/stl" }), fname, {
+          generatorKind: "kinetic_sign",
+          format: "stl",
+        });
         const kb = (built.stlBuffer.byteLength / 1024).toFixed(0);
         dom.downloadKineticStlBtn.textContent = `↓ Download .STL (${kb} KB)`;
         setTimeout(() => {
@@ -379,7 +389,10 @@ export function createKineticStudio({
       const { activeModel } = store.getState();
       const scadText = generateCustomKineticScadSource(activeModel?.scad_code || "", opts);
       const fname = buildKineticFilename(opts, "scad");
-      triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname);
+      triggerBlobDownload(new Blob([scadText], { type: "text/plain;charset=utf-8" }), fname, {
+        generatorKind: "kinetic_sign",
+        format: "scad",
+      });
     });
   }
 

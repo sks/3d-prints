@@ -2719,6 +2719,9 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       popEl?.addEventListener("mouseleave", () => {{ hideTimer = setTimeout(hidePop, 160); }});
       document.getElementById("utilityFnModalCloseBtn")?.addEventListener("click", () => dialogEl?.close?.());
       dialogEl?.addEventListener("click", (e) => {{ if (e.target === dialogEl) dialogEl.close?.(); }});
+      import("../js/domains/analytics/analytics-subscriber.js").then(({{ initStandalonePageAnalytics }}) => {{
+        initStandalonePageAnalytics({{ guideSlug: {json.dumps(slug)} }});
+      }});
     </script>
   </body>
 </html>
@@ -2991,6 +2994,9 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
             window.scrollTo({{ top: 0, behavior: "smooth" }});
           }}
         }});
+      }});
+      import("../js/domains/analytics/analytics-subscriber.js").then(({{ initStandalonePageAnalytics }}) => {{
+        initStandalonePageAnalytics({{ guideSlug: guidesCtrl.getActiveGuideSlug() || "guides_index" }});
       }});
     </script>
   </body>
@@ -4331,12 +4337,18 @@ def _write_single_model_seo_page(
     </footer>
     <script type="module">
       import {{ renderMarkdownToHtml }} from "../js/core/markdown.js";
+      import {{ initStandalonePageAnalytics }} from "../js/domains/analytics/analytics-subscriber.js";
       const rawEl = document.getElementById("rawPrintGuideMd");
       const targetEl = document.getElementById("staticPrintGuide");
       if (rawEl && targetEl) {{
         const md = JSON.parse(rawEl.textContent || '""');
         if (md) targetEl.innerHTML = renderMarkdownToHtml(md);
       }}
+      initStandalonePageAnalytics({{
+        modelId: {json.dumps(m_id)},
+        modelTitle: {json.dumps(title)},
+        collectionId: {json.dumps(model.get("collection_id", "featured"))},
+      }});
     </script>
   </body>
 </html>

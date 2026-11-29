@@ -1038,9 +1038,13 @@ export function createCatalogController({
 
     dom.openAllPngsBtn?.addEventListener("click", () => onSelectTab("gallery"));
 
-    bindCopyButton(dom.copyGuideBtn, () => {
-      return store.getState().activeVariant?.threemf_guide_md || dom.printGuideBlock?.textContent;
-    });
+    bindCopyButton(
+      dom.copyGuideBtn,
+      () => {
+        return store.getState().activeVariant?.threemf_guide_md || dom.printGuideBlock?.textContent;
+      },
+      { contentType: "print_guide_md" }
+    );
 
     dom.printGuideBtn?.addEventListener("click", () => {
       if (typeof window !== "undefined" && typeof window.print === "function") {
@@ -1048,9 +1052,13 @@ export function createCatalogController({
       }
     });
 
-    bindCopyButton(dom.copyScadBtn, () => {
-      return dom.scadCodeBlock?.textContent || store.getState().activeModel?.scad_code;
-    });
+    bindCopyButton(
+      dom.copyScadBtn,
+      () => {
+        return dom.scadCodeBlock?.textContent || store.getState().activeModel?.scad_code;
+      },
+      { contentType: "scad_source" }
+    );
 
     dom.lightboxPrevBtn?.addEventListener("click", () => stepLightboxAngle(-1));
     dom.lightboxNextBtn?.addEventListener("click", () => stepLightboxAngle(1));
