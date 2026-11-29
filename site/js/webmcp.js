@@ -144,7 +144,7 @@ export function registerWebMcpTools({
     {
       name: "list_blog_guides",
       description:
-        "List all 3D printing, DFM, and OpenSCAD engineering blog guides available on the site.",
+        "List all 3D printing, DFM, zero-wastage filament optimization, and OpenSCAD engineering blog guides available on the site, with raw Markdown URLs for AI agent consumption.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -154,23 +154,31 @@ export function registerWebMcpTools({
           number: g.number,
           slug: g.slug,
           title: g.title,
-          summary: g.summary,
-          readTime: g.readTime,
-          tags: g.tags,
+          summary: g.summary || g.subtitle || "",
+          readingMinutes: g.reading_minutes || g.readTime || 8,
+          track: g.track_id || g.track || "",
+          level: g.level || "",
+          exampleModels: g.example_models || [],
+          htmlUrl: `./guides/${g.slug}.html`,
+          rawMarkdownUrl: `./guides/${g.slug}.md`,
         }));
-        return textResult({ count: guides.length, guides });
+        return textResult({
+          count: guides.length,
+          agentManifestUrl: "./data/agent-guides.json",
+          guides,
+        });
       },
     },
     {
       name: "read_blog_guide",
       description:
-        "Read the full markdown content of a 3D printing or OpenSCAD blog guide by its slug, and optionally display it in the Guides tab.",
+        "Read the full markdown content (including YAML frontmatter and Agent Quick-Reference invariants) of a 3D printing or OpenSCAD blog guide by its slug, and optionally display it in the Guides tab.",
       inputSchema: {
         type: "object",
         properties: {
           slug: {
             type: "string",
-            description: "Guide slug (e.g. '01-3d-printing-101-from-mesh-to-plastic')",
+            description: "Guide slug (e.g. '13-cutting-filament-waste-by-60-percent-thin-shells-and-arches')",
           },
           openInUi: {
             type: "boolean",
@@ -191,20 +199,23 @@ export function registerWebMcpTools({
           if (typeof setActiveTab === "function") setActiveTab("guides");
           if (typeof selectGuide === "function") selectGuide(slug);
         }
-        let markdown = null;
-        if (typeof fetch === "function" && guide.url) {
+        let markdown = guide.markdown || null;
+        const mdUrl = guide.url || `./guides/${guide.slug}.md`;
+        if (typeof fetch === "function") {
           try {
-            const resp = await fetch(guide.url);
+            const resp = await fetch(mdUrl);
             if (resp.ok) markdown = await resp.text();
           } catch {
-            // Fallback to metadata if fetch is unavailable
+            // Fallback to embedded guide.markdown
           }
         }
         return textResult({
           slug: guide.slug,
+          number: guide.number,
           title: guide.title,
-          summary: guide.summary,
-          tags: guide.tags,
+          summary: guide.summary || guide.subtitle || "",
+          exampleModels: guide.example_models || [],
+          rawMarkdownUrl: mdUrl,
           markdown,
         });
       },
@@ -245,7 +256,7 @@ export function registerWebMcpTools({
     {
       name: "get_dfm_guidelines",
       description:
-        "Get the Bambu Lab FDM 3D printing and OpenSCAD Design-for-Manufacturability (DFM) engineering guidelines.",
+        "Get the Bambu Lab FDM 3D printing, zero-wastage filament optimization, and OpenSCAD Design-for-Manufacturability (DFM) engineering guidelines.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -255,10 +266,11 @@ export function registerWebMcpTools({
           printerBedMm: { x: 256, y: 256, z: 256 },
           rules: [
             "Every printable part must sit flush on Z = 0.00 mm (within +/-0.05 mm).",
-            "Exported meshes must be watertight 2-manifold single shells (unless multi-part assembly).",
-            "Keep unsupported overhangs <= 45 degrees; use vaulted lattices or chamfers.",
-            "Standard FDM clearances: 0.20-0.25 mm sliding fit, 0.15 mm press fit, 0.30 mm loose fit.",
-            "Minimum wall thickness: >= 1.2 mm (3 perimeters at 0.4 mm nozzle).",
+            "Exported meshes must be watertight 2-manifold single shells (shells == 1; never trap sealed internal voids).",
+            "Keep unsupported overhangs <= 45 degrees; punch <= 45-deg open arches in vertical elevations and >= 51-deg bottom-open cones inside figurines.",
+            "Zero-wastage thin shells (fdm_shape_wall_t): 1.80-1.95 mm flat watertight Arachne walls (4 loops), 1.45-1.65 mm cylindrical hoops; never use 4-14 mm solid border bricks.",
+            "Localize 5.80 mm magnet septums strictly over 8x3 mm magnets while keeping wide floor slabs at 3.4-3.8 mm above vaulted structural cores.",
+            "Standard FDM clearances: 0.20-0.25 mm sliding fit, 0.12-0.15 mm press fit, 0.30-0.35 mm rotary fit.",
           ],
         });
       },
@@ -266,7 +278,7 @@ export function registerWebMcpTools({
     {
       name: "list_openscad_libraries",
       description:
-        "List the OpenSCAD libraries (fdm_std.scad, engineering_decor_lib.scad, startrek_lcars.scad, BOSL2, MCAD) available in this repository with raw GitHub URLs.",
+        "List the OpenSCAD libraries (std_domains.scad, fdm_std.scad, organic_curves.scad, engineering_decor_lib.scad, startrek_lcars.scad, BOSL2, MCAD) available in this repository with raw GitHub URLs.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -276,10 +288,16 @@ export function registerWebMcpTools({
         return textResult({
           libraries: [
             {
+              name: "std_domains.scad",
+              path: "lib/domains/std_domains.scad",
+              rawUrl: `${rawBase}lib/domains/std_domains.scad`,
+              description: "Canonical 5-Layer DDD OpenSCAD entry point: design tokens, with_theme, vitamins_specs, mechanisms, electronics_io, mounting_ergonomics, layouts_shells, and organic_curves.",
+            },
+            {
               name: "fdm_std.scad",
               path: "lib/fdm_std.scad",
               rawUrl: `${rawBase}lib/fdm_std.scad`,
-              description: "FDM 3D printing standards, clearances, heat-set inserts, teardrops, and DFM helpers.",
+              description: "FDM 3D printing standards, shape-adaptive thin walls (fdm_shape_wall_t), 5-mode vaulted core lightweighting, polyholes, and teardrops.",
             },
             {
               name: "engineering_decor_lib.scad",
@@ -357,19 +375,24 @@ export function registerWebMcpTools({
       async execute({ skillName } = {}) {
         const skills = [
           {
+            name: "domain-driven-openscad-design",
+            rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/domain-driven-openscad-design/SKILL.md",
+            summary: "5-Layer DDD & Web-Framework Design System architecture for OpenSCAD (design tokens, with_theme, dom_enclosure_tray_shell, vit_spec, organic_curves, zero-wastage shells, and make new-model).",
+          },
+          {
             name: "openscad-bambu-printing",
             rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/openscad-bambu-printing/SKILL.md",
-            summary: "Fast-rendering, manifold, 3D-printable OpenSCAD (.scad) standards, STL/3MF export, and Bambu Studio support minimization.",
+            summary: "Fast-rendering, manifold, 3D-printable OpenSCAD (.scad) standards, STL/3MF export, thin Arachne shells, and Bambu Studio support minimization.",
           },
           {
             name: "material-strength-and-lightweighting",
             rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/material-strength-and-lightweighting/SKILL.md",
-            summary: "Gibson-Ashby cellular solids, 45-degree vaulted lattice lightweighting (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web), and filament reduction.",
+            summary: "Gibson-Ashby cellular solids, 5-mode 45-degree vaulted cores, and up to 60% zero-wastage filament reduction via thin shells, open arches, localized magnet septums, and 51-degree figurine cones.",
           },
           {
             name: "mechanical-assembly-and-hardware-fit",
             rawUrl: "https://raw.githubusercontent.com/sks/3d-prints/main/.github/skills/mechanical-assembly-and-hardware-fit/SKILL.md",
-            summary: "Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, keyhole T-slot bridging, and Cherry MX support.",
+            summary: "Post-print mechanical assembly, snap-fit axle compliance, tangential ratchet click-pawl flexure, ratchet-skirt roof protection, keyhole T-slot bridging, and Cherry MX support.",
           },
           {
             name: "functional-gadget-verification",

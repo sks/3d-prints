@@ -1,3 +1,28 @@
+---
+title: "Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting"
+slug: "02-structural-lightweighting-honeycomb-isogrid-modes"
+guide_number: 2
+track: "structural"
+difficulty: "Starter to Intermediate"
+reading_time_min: 10
+description: "Why carved 51°-vaulted honeycomb, isogrid, ortho-rib, diamond-truss, and radial-web CAD cores beat generic 15% slicer infill in stiffness-to-weight ratio and thermal warp control."
+keywords:
+  - "3D printing honeycomb vs isogrid"
+  - "Gibson Ashby cellular solids 3D print"
+  - "fdm_structural_core_cutter OpenSCAD"
+  - "reduce 3D print warping and filament"
+  - "Arachne perimeter wall strength"
+canonical_path: "/guides/02-structural-lightweighting-honeycomb-isogrid-modes.html"
+raw_markdown_path: "/guides/02-structural-lightweighting-honeycomb-isogrid-modes.md"
+example_models:
+  - "er01_lcars_wall_header_tile"
+  - "st25_bridge_status_door_slider"
+  - "gt01_binoculars_eyeglass_pen_dock"
+related_skills:
+  - "material-strength-and-lightweighting"
+agent_summary: "Expose core_pattern (honeycomb, isogrid, ortho_rib, diamond_truss, radial_web, solid) via fdm_structural_core_cutter with 50.9-deg pyramid cell roofs (r2=0, 0.0 mm² overhang) and shape-adaptive Arachne ribs (fdm_shape_rib_t >= 0.95 mm)."
+---
+
 # Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting
 
 - **Track**: Track 2 — Structural Mechanics & Multi-Mode Lightweighting
@@ -9,7 +34,8 @@
 
 ---
 
-## 1. The Counter-Intuitive Truth About 3D-Printed Strength
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. The Counter-Intuitive Truth About 3D-Printed Strength</strong></summary>
 
 Beginners often assume that making a **Three-Dimensional (3D)** model a **100% solid plastic block** in **Computer-Aided Design (CAD)** makes it stronger. In **Fused Deposition Modeling (FDM)** 3D printing, the opposite is frequently true:
 
@@ -21,9 +47,10 @@ Beginners often assume that making a **Three-Dimensional (3D)** model a **100% s
    - When we carve **3D `45°`-vaulted structural lattice cells** using `fdm_structural_core_cutter` (our primary multi-mode structural lightweighting utility module in the **Fused Deposition Modeling Standard Library `lib/fdm_std.scad`**, where the `fdm_` prefix designates shared FDM printability utilities) directly into the CAD model's base, **every single cell boundary becomes a true CAD surface**.
    - When you slice the model in **Bambu Studio** (or **OrcaSlicer / PrusaSlicer**), the slicer wraps every honeycomb, isogrid, box-girder, diamond-truss, or radial-web cell in **continuous multi-loop vertical perimeter walls** (`rib_t = 1.60 mm` = `4` solid `0.40 mm` perimeters!), creating a genuine **3D composite sandwich structure** that is immediately visible in the **Slice Preview** layer slider.
 
----
+</details>
 
-## 2. Sandwich-Beam Mechanics & Gibson–Ashby Cellular Solids
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Sandwich-Beam Mechanics &amp; Gibson–Ashby Cellular Solids</strong></summary>
 
 Consider a base plate of total thickness $H$ (`6.0 mm`) subjected to bending moment load $M$ (such as a headphone hanger bracket, a controller stand, or a wide desk organizer).
 
@@ -51,9 +78,10 @@ By the Euler–Bernoulli beam theory and the **Gibson–Ashby Cellular Solids** 
   rim_w >= 3.2 mm       rib_t >= 1.6 mm (4 continuous slicer perimeter loops)
 ```
 
----
+</details>
 
-## 3. Honeycomb Is Not the Only Solution: Choose Your Structural Mode
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Honeycomb Is Not the Only Solution: Choose Your Structural Mode</strong></summary>
 
 Different mechanical parts experience completely different load paths. A circular tea coaster under a vertical mug load has a polar stress field $(\sigma_r, \sigma_\theta)$ (radial stress $\sigma_r$ and hoop stress $\sigma_\theta$), whereas a linear caliper slider bends along its longitudinal X-axis, and a cantilevered headphone hanger resists multi-axis bending plus torsional shear ($G J$, where $G$ is shear modulus and $J$ is torsional constant).
 
@@ -85,11 +113,14 @@ flowchart TD
 | **`"radial_web"`** | Polar concentric rings & radial spokes (`6–16` spokes) around a central hub `keepout_r` + `51°` radially aligned hex-pyramid roofs | **Axisymmetric radial & hoop stress ($\sigma_r, \sigma_\theta$)** around central rotary axles, bearings, and circular rims | `st31_earl_grey_hot_tea_coaster`, `st12_warp_core_screwdriver_carousel`, `er09_dilithium_chamber_rotary_dimmer_dome`, `gt24_duffel_loot_game_room_drink_coaster`, `golden_snitch` |
 | **`"solid"`** | `0` cells subtracted (`100%` solid core) | Maximum ballast weight override | User-selectable Customizer override on all 133 models |
 
----
+</details>
 
-## 4. Two Critical Geometry Laws That Make Structural Cores Print Flawlessly
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Two Critical Geometry Laws That Make Structural Cores Print Flawlessly</strong></summary>
 
-### Law A: Convex `hull()` Prism+Pyramid Cells (`_fdm_vaulted_cell_3d` → `0.0 mm²` Steep Overhang)
+<details class="guide-subsection-details" open>
+<summary class="guide-subsection-summary"><strong>Law A: Convex <code>hull()</code> Prism+Pyramid Cells (<code>_fdm_vaulted_cell_3d</code> → <code>0.0 mm²</code> Steep Overhang)</strong></summary>
+
 If you cut a flat-roofed pocket (`linear_extrude(height = 3.2)`) into the underside of a base, every ceiling triangle faces straight down (unit normal Z-component `nz = -1.0`), forcing the slicer to bridge across mid-air or generate supports.
 
 Even more subtly: if you union a lower vertical cylinder (`z = -eps .. h_wall`, radius `r_cell`, where `eps = 0.02 mm` is our **Constructive Solid Geometry (CSG)** Boolean overlap epsilon) with an upper cone starting at `z = h_wall - eps` (`r1 = r_cell, r2 = 0`), then at `z = h_wall` the cone has already tapered inward by `r_cell * eps / h_cone`, leaving a microscopic flat horizontal ring ledge (`nz = -1.0`) around every cell!
@@ -108,18 +139,26 @@ module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0) {
 ```
 Because `atan(1.23) = 50.9°` from horizontal (`39.1°` from vertical), every roof facet has outward normal **`nz = -0.631 > -0.6428`** and meets at a point apex (`r2 = 0.0`). This adds **`0.0` square millimeters (`mm²`) of steep overhang** across all 5 modes.
 
-### Law B: Whole-Cell Analytic Placement (`_fdm_cell_allowed`) vs. Clipped Boundary Slivers
+</details>
+
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>Law B: Whole-Cell Analytic Placement (<code>_fdm_cell_allowed</code>) vs. Clipped Boundary Slivers</strong></summary>
+
 Never intersect a huge 3D lattice grid with a **Two-Dimensional (2D)** boundary mask (`intersection() { grid(); linear_extrude() offset() footprint(); }`). Clipping cells along the boundary slices perimeter hexagons or triangles in half, creating tiny `0.1–0.3 mm` sliver pockets and slowing OpenSCAD Manifold compilation by `10×`.
 
 Instead, `fdm_structural_core_cutter` calls the analytic bounds-checking utility function `_fdm_cell_allowed` (and helper functions `_fdm_xy_in_zone` and `_fdm_xy_clear_of_keepouts` in `lib/fdm_std.scad`) for each candidate cell center `(cx, cy)` with circumradius `r_cell`, and **only emits 100% complete, unclipped whole cells** that are at least `rim_w` (`>= 1.8–3.4 mm`) clear of outer walls and hardware mounts (magnets, keyholes, 3M Command adhesive strips, **Web-enabled Light-Emitting Diode (WLED)** channels, and snap-fit axles).
 
----
+</details>
 
-## 5. Shape- & Topology-Adaptive Wall Thickness: The What, the Why & the How
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Shape- &amp; Topology-Adaptive Wall Thickness: The What, the Why &amp; the How</strong></summary>
 
 Early 3D-printing guides treated wall thickness as a rigid, one-size-fits-all constant (`1.60 mm` structural walls, `1.60 mm` lattice ribs, and `3.00 mm` outer foundation rims everywhere). In reality, **how thick a wall needs to be depends strongly on its geometric shape and lattice topology**.
 
-### A. WHAT Is Shape- & Topology-Adaptive Wall Thickness?
+<details class="guide-subsection-details" open>
+<summary class="guide-subsection-summary"><strong>A. WHAT Is Shape- &amp; Topology-Adaptive Wall Thickness?</strong></summary>
 
 Instead of forcing every shape to carry the same heavy wall thickness as a flat rectangular box, `lib/fdm_std.scad` (and its JavaScript mirror in `site/js/mesh-builder.js`) dynamically scales wall thickness across four geometric dimensions:
 
@@ -147,9 +186,10 @@ Instead of forcing every shape to carry the same heavy wall thickness as a flat 
   ◄───► rim_w_eff = fdm_shape_rim_w(shape, w, d) (2.1 mm circle .. 3.0 mm rect)
 ```
 
----
+</details>
 
-### B. WHY It Works: Materials Science & Recent Additive Manufacturing Research
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>B. WHY It Works: Materials Science &amp; Recent Additive Manufacturing Research</strong></summary>
 
 Four peer-reviewed mechanics principles explain why reducing wall thickness on curved shells and triangulated lattices preserves—or even improves—strength-to-weight ratio ($E/\rho$):
 
@@ -176,9 +216,10 @@ Four peer-reviewed mechanics principles explain why reducing wall thickness on c
    - Older classic slicers could only extrude fixed `0.40 mm` wide lines, so a `1.10 mm` or `1.35 mm` rib left hollow internal voids or triggered violent zig-zag gap-fill vibration.
    - **Bambu Studio, OrcaSlicer, PrusaSlicer, and Cura** now use the **Arachne medial-axis variable-width wall generator**, which continuously modulates nozzle flow and line width between `0.30 mm` and `0.60 mm` (`75%–150%` of `FDM_NOZZLE_D`). Any shape-adaptive rib thickness in `0.95–1.60 mm` slices into `2`, `3`, or `4` tightly fused, 100% solid contour loops with zero gap-fill waste.
 
----
+</details>
 
-### C. 💡 ELI5 (Explain Like I'm 5): The Eggshell, the Bicycle Wheel & the Smart Piping Bag
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>C. 💡 ELI5 (Explain Like I'm 5): The Eggshell, the Bicycle Wheel &amp; the Smart Piping Bag</strong></summary>
 
 Imagine you are building a fort out of cardboard and frosting:
 1. **Why Round Shapes Need Thinner Walls (The Eggshell Trick)**:
@@ -192,9 +233,10 @@ Imagine you are building a fort out of cardboard and frosting:
 4. **How the Printer Draws In-Between Wall Sizes (The Smart Piping Bag — Arachne)**:
    - Old 3D printer software was like a marker with only one fixed tip width (`0.40 mm`). If a wall was `1.05 mm` wide, two lines (`0.80 mm`) left a gap and three lines (`1.20 mm`) wouldn't fit. Modern slicers use **Arachne**, which squeezes the frosting piping bag slightly harder or softer so two `0.525 mm` lines fill a `1.05 mm` wall with zero gaps!
 
----
+</details>
 
-### D. HOW It Works in Code (`lib/fdm_std.scad` & `site/js/mesh-builder.js`)
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>D. HOW It Works in Code (<code>lib/fdm_std.scad</code> &amp; <code>site/js/mesh-builder.js</code>)</strong></summary>
 
 In `lib/fdm_std.scad`, `fdm_structural_core_cutter` has **`shape_adaptive = true` enabled by default**, so every existing and new model automatically benefits from shape-adaptive ribs, rims, and radial grading. You can also call the three helper functions directly when sizing outer shells and bosses:
 
@@ -234,9 +276,12 @@ difference() {
 | **Central Neutral Cells ($\rho \to 0$)** | `100%` `rib_t` | **`~0.95–1.05 mm`** (`+8%` cavity) | `2` wide Arachne loops | Bending shear vanishes near centroid (`_fdm_radial_grade_scale`); `50.9°` roof slope stays exact. |
 | **Multi-Tier Deep Zones (`[zx, zy, zw, zd, zh]`)** | Uniform `h = 3.4 mm` | **`zh = 4.8..10.5 mm`** (deep) & **`1.7 mm`** (rotors) | `2–4` tall vertical shear webs | Eliminates heavy bottom bricks inside thick pedestals/wedges (`_fdm_cell_zone_h`) while slimming exterior plaques to `4.4–5.8 mm`. |
 
----
+</details>
 
-## 6. Utility Functions & Constants Referenced in This Guide
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. Utility Functions &amp; Constants Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -252,3 +297,4 @@ difference() {
 | `_fdm_xy_in_zone` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` lies inside a safe `[x_min, x_max, y_min, y_max]` structural core zone | An inside-the-lines check that asks: is this point safely inside the allowed rectangle or circle area of the base? |
 | `_fdm_xy_clear_of_keepouts` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` clears all circular (`[kx, ky, kr]`) and rectangular hardware keep-out zones | A keep-away check that makes sure honeycomb holes stay a safe distance away from screw holes, magnets, and spinning axles. |
 
+</details>

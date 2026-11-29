@@ -1,3 +1,29 @@
+---
+title: "OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting"
+slug: "09-openscad-coding-standards-bosl2-and-ci-linting"
+guide_number: 9
+track: "mechanisms"
+difficulty: "Starter to Advanced"
+reading_time_min: 10
+description: "Production OpenSCAD engineering standards: BOSL2 attachments vs use<> scoping traps, Customizer slider annotations, Manifold optimization, and automated CI mesh DFM checks."
+keywords:
+  - "OpenSCAD coding standards best practices"
+  - "BOSL2 include vs use dynamic scope"
+  - "OpenSCAD Customizer syntax"
+  - "automated OpenSCAD CI linting"
+  - "2-manifold STL validation Python"
+canonical_path: "/guides/09-openscad-coding-standards-bosl2-and-ci-linting.html"
+raw_markdown_path: "/guides/09-openscad-coding-standards-bosl2-and-ci-linting.md"
+example_models:
+  - "ecb10_gridfinity_starship_drawer_organizers"
+  - "st10_starfleet_headphone_hanger"
+  - "golden_snitch"
+related_skills:
+  - "openscad-bambu-printing"
+  - "domain-driven-openscad-design"
+agent_summary: "Always include <...> (never use <...>) for BOSL2 and domain libraries, gate $fa/$fs on $preview, place /* [Hidden] */ before internal constants, and verify every commit with make lint and validate_scad.py."
+---
+
 # OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting
 
 - **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (`.3MF`)** & Optical **Computer-Aided Design (CAD)**
@@ -9,7 +35,8 @@
 
 ---
 
-## 1. Why OpenSCAD Code Needs a Coding Standard (Simple Explanation)
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Why OpenSCAD Code Needs a Coding Standard (Simple Explanation)</strong></summary>
 
 **OpenSCAD** is often called *"The Programmer's Solid Three-Dimensional (3D) Computer-Aided Design (CAD) Modeller"* because you build physical objects using text scripts (`.scad` files) instead of dragging shapes with a mouse.
 
@@ -29,9 +56,10 @@ flowchart LR
   DFM --> PAGES["Step 5: SEO GitHub Pages & .3MF Pack<br/>build_pages.py -> 3D Viewer, Static HTML,<br/>sitemap.xml, llms.txt & <stem>_all_3mf.zip"]
 ```
 
----
+</details>
 
-## 2. The Open-Source OpenSCAD Ecosystem (With Direct GitHub Repository Links)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. The Open-Source OpenSCAD Ecosystem (With Direct GitHub Repository Links)</strong></summary>
 
 Instead of reinventing geometry primitives, screw tables, or gear math from scratch, modern OpenSCAD projects stand on the shoulders of six flagship open-source repositories on GitHub and GitLab:
 
@@ -59,13 +87,16 @@ git clone --recurse-submodules https://github.com/sks/3d-prints.git
 make libs
 ```
 
----
+</details>
 
-## 3. Before vs. After: Writing Clean OpenSCAD with `BOSL2` & `fdm_std.scad`
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Before vs. After: Writing Clean OpenSCAD with <code>BOSL2</code> &amp; <code>fdm_std.scad</code></strong></summary>
 
 Compare how the exact same magnetic desk bracket looks in raw legacy OpenSCAD versus our standardized `BOSL2` + `fdm_std.scad` pattern:
 
-### ❌ Before (Legacy Raw OpenSCAD — Hard to Read, Slow & Fragile)
+<details class="guide-subsection-details" open>
+<summary class="guide-subsection-summary"><strong>❌ Before (Legacy Raw OpenSCAD — Hard to Read, Slow &amp; Fragile)</strong></summary>
+
 ```openscad
 $fn = 96; // Slow! Forces 96 facets on every tiny fillet
 w = 80;
@@ -86,7 +117,11 @@ difference() {
 }
 ```
 
-### ✅ After (Standardized `BOSL2` + `fdm_std.scad` — Fast, Self-Documenting & Print-Ready)
+</details>
+
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>✅ After (Standardized <code>BOSL2</code> + <code>fdm_std.scad</code> — Fast, Self-Documenting &amp; Print-Ready)</strong></summary>
+
 ```openscad
 // ============================================================================
 // Starfleet Magnetic Cable Bracket
@@ -127,15 +162,22 @@ module starfleet_mag_bracket() {
 starfleet_mag_bracket();
 ```
 
-### Why the Standardized Version Is Easier to Reason With:
+</details>
+
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>Why the Standardized Version Is Easier to Reason With:</strong></summary>
+
 1. **`st_rounded_rect_2d(w, h, r)` (backed by BOSL2 `rect([w, h], rounding = r)`)** states your exact intent without manual `w - 2*r` subtraction.
 2. **`zrot_copies(n = 3, r = mag_orbit_r)`** from [`BelfrySCAD/BOSL2`](https://github.com/BelfrySCAD/BOSL2) replaces manual `for (i = [0 : N-1]) rotate([0, 0, i * 360 / N]) translate([r, 0, 0])` loops (and exposes `$idx` and `$ang` when you need the current index or angle!).
 3. **`up(z)`, `down(z)`, `left(x)`, `right(x)`, `fwd(y)`, `back(y)`** from BOSL2 make single-axis movements unmistakable at a glance instead of counting zeros inside `translate([0, 0, z])`.
 4. **`st_mag_pocket_bottom(8.28, 3.2)`** automatically applies Nophead polyhole compensation (`st_poly_r` / `r_poly`), extends `-eps` (`-0.02 mm`) below `Z = 0` via `down(eps)` to eliminate coplanar z-fighting, and roofs the pocket with a `45°` self-supporting cone.
 
----
+</details>
 
-## 4. The 5 Customizer & MakerWorld Rules Every `.scad` File Must Follow
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. The 5 Customizer &amp; MakerWorld Rules Every <code>.scad</code> File Must Follow</strong></summary>
 
 Both the OpenSCAD desktop **Customizer** panel, **Bambu Lab MakerWorld's Parametric Model Maker**, and our repository's static parser utility function `discover_customizer_params(scad_path)` (`scripts/scad_utils.py`) read special comments at the top of your `.scad` file to build an interactive form automatically:
 
@@ -150,13 +192,16 @@ Both the OpenSCAD desktop **Customizer** panel, **Bambu Lab MakerWorld's Paramet
 5. **Standardize Multi-Part Routing (`part = "assembly"`)**:
    Multi-part models expose `part = "assembly"; // ["assembly", "body", "door"]` (auto-discovered by `discover_printable_variants()` in `scripts/scad_utils.py`). While `"assembly"` poses parts in 3D space for visual inspection, **every printable part option must render flat on `Z = 0` (`min_z == 0.00 mm`)**.
 
----
+</details>
 
-## 5. Automated Static Linting (`make lint`) & CI DFM Validation (`make validate`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Automated Static Linting (<code>make lint</code>) &amp; CI DFM Validation (<code>make validate</code>)</strong></summary>
 
 Documentation alone drifts unless enforced by automation. In [`sks/3d-prints`](https://github.com/sks/3d-prints/blob/main/scripts/validate_scad.py), every pull request and local build runs a two-stage verification pipeline:
 
-### Stage 1: Instant Static Source Linter (`make lint` -> `lint_scad_source()`)
+<details class="guide-subsection-details" open>
+<summary class="guide-subsection-summary"><strong>Stage 1: Instant Static Source Linter (<code>make lint</code> -&gt; <code>lint_scad_source()</code>)</strong></summary>
+
 Running `make lint` invokes `python3 scripts/validate_scad.py --lint-only`, which executes the Python static analysis utility function `lint_scad_source(scad_path)` (`scripts/scad_utils.py`) across all `145+` `.scad` files in **under `0.15` seconds** without launching OpenSCAD:
 
 | Static Lint Rule | What `lint_scad_source()` Checks | Why It Prevents Bugs |
@@ -167,16 +212,23 @@ Running `make lint` invokes `python3 scripts/validate_scad.py --lint-only`, whic
 | **4. Customizer Hygiene & Slider Ranges** | Verifies no internal constants (`eps`, `render_color`, `UPPER_SNAKE_CASE`) leak before `/* [Hidden] */` and every numeric Customizer variable has a `// [min:step:max]` range | Ensures 100% compatibility with OpenSCAD Customizer and Bambu MakerWorld |
 | **5. Registered Multi-Color Tokens** | Verifies every `st_color(...)` argument is a valid `#RRGGBB` hex string or registered in `KNOWN_SCAD_COLORS` | Guarantees `discover_scad_colors()` exports every filament color layer into `<stem>_all_3mf.zip` |
 
-### Stage 2: 2-Manifold Topology & Bambu Lab DFM Gate (`make validate` -> `analyze_mesh()`)
+</details>
+
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>Stage 2: 2-Manifold Topology &amp; Bambu Lab DFM Gate (<code>make validate</code> -&gt; <code>analyze_mesh()</code>)</strong></summary>
+
 After static linting passes, `python3 scripts/validate_scad.py --discover-modes` compiles every printable variant into a binary **Stereolithography (`.STL`)** mesh via the **Manifold** kernel (`--summary=all --export-format=binstl`) and verifies via `analyze_mesh()` and `evaluate_dfm()`:
 - **Zero OpenSCAD Warnings/Errors**: Any `WARNING:`, `DEPRECATED:`, or `ERROR:` message fails the build.
 - **2-Manifold Watertightness**: `open_edges == 0`, `non_manifold_edges == 0`, positive volume.
 - **Single Connected Shell**: `shells == 1` (multi-part print-in-place designs connect adjacent `Z = 0` pieces via `st_breakaway_sprue`).
 - **Build Plate Contact & Fit**: `|min_z| <= 0.05 mm`, `bed_area_mm2 >= 15.0 mm²`, and bounding box within the `256 × 256 × 256 mm` Bambu Lab P1S / X1C / A1 build volume.
 
----
+</details>
 
-## 6. Utility Functions & Modules Referenced in This Guide
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. Utility Functions &amp; Modules Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -189,3 +241,5 @@ After static linting passes, `python3 scripts/validate_scad.py --discover-modes`
 | `fdm_teardrop_2d` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library; backed by BOSL2 `teardrop2d()`) | 2D horizontal hole profile topped with a `45°` truncated tent roof (`cap_h = 0.575 * d`) for support-free horizontal bores | A 2D hole stencil shaped like an upside-down water drop with a 45° tent roof on top so sideways tunnels print round without the ceiling caving in. |
 | `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Carves whole-cell 51°-vaulted structural cores (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`) into base plates | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 35% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
 | `analyze_mesh` | `scripts/scad_utils.py` (Python binary `.STL` topology & DFM analyzer) | Computes watertightness, connected shells, `min_z`, `bed_area_mm2`, `steep_overhang_mm2`, and `min_cavity_roof_mm` | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |
+
+</details>

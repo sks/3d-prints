@@ -148,7 +148,35 @@ Future agents must follow these 7 hard-won lessons whenever designing or auditin
 
 ---
 
-## 7. Slicer Visibility & Mandatory Verification Workflow
+## 8. Zero-Wastage Shell, Open-Arch, Localized-Septum & Hollow-Figurine Standards (Up to `60%` Filament Reduction)
+
+Carving an underside lattice (`fdm_structural_core_cutter`) is only half of filament optimization. On architectural models, trays, stands, and character automata (such as `models/kinetic_sign/perunthachan_bridge_spitting_doll.scad`, reduced from **`137.59 cm³` → `54.78 cm³` (`-60.2%` filament, zero loss of strength or watertightness)**), most wasted plastic hides in **over-thick borders, solid side elevations, full-slab magnet floors, and solid decorative figurines**. Apply all 5 rules below to every new design:
+
+1. **Arachne Thin-Shell Walls (`fdm_shape_wall_t`) Over Arbitrary `3–14 mm` Borders**:
+   - Never surround a tray, basin, dock, or plinth with thick `4–14 mm` solid border walls just to reach an outer footprint dimension (`w, d`). If outer footprint `w` must stay wide for stability, keep the **wall thickness** at `fdm_shape_wall_t(...)` and move the wall outward (widening the usable interior rather than thickening the plastic border).
+   - **Target Wall Thicknesses (`0.4 mm` nozzle, Arachne perimeter generator)**:
+     - Watertight rectangular basins, trays, and structural enclosures: **`1.80–1.95 mm`** (`4–5` continuous gap-free Arachne perimeter loops; zero sparse infill zigzag).
+     - Cylindrical wells, collars, silos, and curved vessels (`shape = "cyl" | "circle"`): **`1.45–1.65 mm`** (`18%` thinner via membrane hoop stress $\sigma_\theta = p r / t$).
+     - Non-fluid parapets, balustrades, card guides, and decorative bezels: **`1.50–1.80 mm`**.
+2. **Self-Supporting `<= 45°` Open Elevation Arches Over Solid Vertical Walls**:
+   - Long vertical side walls on bridges, monitor/phone stands, bookends, pedestals, and tall parapets act as shear webs where the lower central region carries negligible stress.
+   - Punch **`<= 45°` pointed arches or `dom_catenary_arch_window_3d()` (`lib/domains/organic_curves.scad`)** through solid side elevations while leaving `3.0–4.5 mm` vertical piers under concentrated loads (axles, piers, dovetail ends). Every arch roof stays `<= 45°` from vertical (`0.0 mm²` steep overhang, zero slicer supports) while also improving functional access (e.g., water-priming windows, cable pass-throughs, convective airflow).
+3. **Localized Hardware Septum Bosses (`5.8 mm` Local Boss vs. `3.4–3.8 mm` Global Floor)**:
+   - **Anti-Pattern**: Making an entire `150 × 100 mm` base slab `5.8–6.5 mm` thick solely because `2` or `4` `8×3 mm` underside magnets (`mnt_mag_pocket_bottom`, `5.08 mm` conical roof apex) sit near the corners. Raising `15,000 mm²` by `+2.2 mm` wastes **`33 cm³` (`~41 g`)** of solid plastic.
+   - **Required Pattern**: Keep the global floor deck slim at **`3.4–3.8 mm`** (with a `2.2–2.6 mm` `fdm_structural_core_cutter` lattice underneath, leaving a `1.2 mm` = `6`-layer watertight top skin), and add **localized `Ø15–16 mm × 5.8 mm` cylindrical septum bosses** (or place the magnets directly beneath perimeter piers/walls that are already `>= 5.8 mm` tall) strictly at the magnet `(X, Y)` coordinates (`min_cavity_roof_mm >= 0.72 mm`).
+4. **Bottom-Open `>= 51°` Conical Vaults Inside Decorative Figurines, Pillars, Plinths & Finials**:
+   - **Anti-Pattern 1 (Solid Infill Brick)**: Leaving `20–55 mm` tall decorative pillars, busts, characters, turrets, or finials `100%` solid in CAD.
+   - **Anti-Pattern 2 (Closed Internal Bubble — `shells == 2` CI Failure)**: Subtracting an enclosed sphere or cylinder inside a figurine without connecting it to the exterior creates a second disconnected mesh surface (`shells == 2`), failing `validate_scad.py` and trapping unvented air.
+   - **Required Pattern**: Hollow decorative solids from `Z = 0` (`down(0.05)`) or coaxially above an underside socket using a **self-supporting conical vault** (`cylinder(h = h_cone, r1 = r_cav, r2 = 0.0)`) with **`h_cone / r_cav >= 1.25`** (`atan(1.25) = 51.3°` from horizontal -> **`0.0 mm²` steep overhang**, `shells == 1`, `>= 1.6 mm` outer skin).
+   - **Ratchet-Socket Cap & Slit-Roof Guard on Hollow Figurines**:
+     - When a figurine or knob sits on a rotary axle (`mech_rotary_ratchet_socket`), pass a **bounded `total_h` (`7.5–8.5 mm`)** and top it with a blind `>= 51°` conical vault (`r2 = 0.0`) rather than punching `total_h = 40` through the character's head.
+     - Keep the solid skirt/collar around `mech_rotary_ratchet_socket` at **`h >= h_ratchet + 1.7 mm`** (e.g. `h >= 4.5 mm` when `h_ratchet = 2.8 mm`) so the `3` arched flexure relief slits (`z = 0 .. h_ratchet + 0.85 mm`) remain `100%` roofed inside solid plastic rather than breaking out into open air above a thin base disc.
+5. **Pierced `42–44°` Swept Sash / Buttress Supports for Cantilevered Arms, Spouts & Handles**:
+   - When sculpting expressive outstretched arms, spouts, or handles without slicer supports, sweep a thin `1.6–1.8 mm` diagonal sash/buttress upward from the hip/body at `42–44°` from vertical (`0.0 mm²` overhang) and pierce its center with a `>= 51°`-roofed window so the silhouette looks airy and intentional rather than webbed with a solid support block.
+
+---
+
+## 9. Slicer Visibility & Mandatory Verification Workflow
 
 Never consider a lightweighting update complete without verifying **material volume reduction**, **slicer Z-layer cross-section visibility**, and **100% DFM/mechanical pass rate**:
 

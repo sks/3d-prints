@@ -1,3 +1,29 @@
+---
+title: "Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work"
+slug: "07-parametric-openscad-ambigrams-and-kinetic-gears"
+guide_number: 7
+track: "mechanisms"
+difficulty: "Advanced"
+reading_time_min: 12
+description: "Inside Constructive Solid Geometry (CSG), 4-mode 3D optical ambigrams, Willis planetary gear equations, and dual OpenSCAD + Three.js browser mesh synthesis."
+keywords:
+  - "OpenSCAD 3D ambigram generator"
+  - "planetary gear kinetic sign math"
+  - "Constructive Solid Geometry CSG"
+  - "OpenSCAD Manifold engine performance"
+  - "Three.js watertight binary STL builder"
+canonical_path: "/guides/07-parametric-openscad-ambigrams-and-kinetic-gears.html"
+raw_markdown_path: "/guides/07-parametric-openscad-ambigrams-and-kinetic-gears.md"
+example_models:
+  - "ambigram"
+  - "kinetic_sign"
+  - "golden_snitch"
+related_skills:
+  - "openscad-bambu-printing"
+  - "material-strength-and-lightweighting"
+agent_summary: "Perform 2D polygon booleans before linear_extrude(), gate $fa/$fs on $preview, extend negative cutters by eps=0.02 mm, and keep browser Three.js mesh-builder.js in parity with OpenSCAD generators."
+---
+
 # Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work
 
 - **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (`.3MF`)** & Optical **Computer-Aided Design (CAD)**
@@ -9,7 +35,8 @@
 
 ---
 
-## 1. Constructive Solid Geometry (CSG) & 2D-First Manifold Performance
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Constructive Solid Geometry (CSG) &amp; 2D-First Manifold Performance</strong></summary>
 
 Every model in this repository is written in **OpenSCAD** powered by the **Manifold Three-Dimensional (3D) kernel** and the **Belfry OpenSCAD Library v2 (BOSL2, `BelfrySCAD/BOSL2`)** engineering library. Instead of manually dragging vertices in a **Graphical User Interface (GUI)**, OpenSCAD constructs solids from four Boolean set operations:
 
@@ -30,9 +57,10 @@ Every model in this repository is written in **OpenSCAD** powered by the **Manif
 3. **Boolean Cutter Epsilon (`eps = 0.02 mm`)**:
    Whenever subtracting a hole from a face at the **Build Plate Datum (`Z = 0`)**, start the cutter at `z = -eps` (`-0.02 mm`) with height `h + 2 * eps`. Exact coplanar faces (`z = 0.00` subtracting from `z = 0.00`) cause floating-point z-fighting and zero-thickness non-manifold skins.
 
----
+</details>
 
-## 2. Inside the 4-Mode 3D Ambigram Generator (`models/ambigram/ambigram.scad`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Inside the 4-Mode 3D Ambigram Generator (<code>models/ambigram/ambigram.scad</code>)</strong></summary>
 
 An **ambigram** is a typographical sculpture that reads as **Word 1** from one viewpoint or orientation and transforms into **Word 2** (or the same word again!) when rotated or viewed from a second angle. Our generator (`models/ambigram/ambigram.scad` and the client-side browser studio `site/js/mesh-builder.js`, which uses the JavaScript utility function `isPointInVaultedCoreCell()` to carve 51°-vaulted structural cells directly into browser-generated **Stereolithography (`.STL`)** meshes) implements four distinct optical architectures:
 
@@ -43,9 +71,10 @@ An **ambigram** is a typographical sculpture that reads as **Word 1** from one v
 | **3. `rotational_180`** | **180° Table-Spin V-Intersection (`45°` Gaze)** | Intersects glyph $A_k$ tilted at `+45°` toward the front-above viewer with glyph $B_{N-1-k}$ rotated `180°` around Z and tilted `+45°`. A shared baseline underline `u_bar` guarantees `1` connected shell even for narrow letters (`I`, `J`, `T`), while its lower keel is clipped at `z0 - 0.35 mm` so it never collides with the base plate's `45°`-vaulted structural core |
 | **4. `lenticular_180`** | **45° Sawtooth Baffle Occlusion Plaque** | Extrudes a field of `45°` triangular baffle ridges (`p = 2.0 mm`, `h_ridge = 1.0 mm`) above a `2.59 mm` base plate lightweighted with 333 micro-isogrid cells. Word 1 is carved exclusively into the front-facing `-Y` slopes (leaving a `0.06 * p` unbroken crest guard) and Word 2 into the rear `+Y` slopes—rotating the coaster `180°` makes Word 1 vanish and Word 2 appear! |
 
----
+</details>
 
-## 3. Inside the Planetary Kinetic Two-Word Sign (`models/kinetic_sign/kinetic_sign.scad`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Inside the Planetary Kinetic Two-Word Sign (<code>models/kinetic_sign/kinetic_sign.scad</code>)</strong></summary>
 
 How can a purely mechanical 3D-printed desk sign transform **OPEN** into **CLOSED** (or **WORK** into **PLAY**) simply by turning a gear wheel by `180°`?
 
@@ -72,9 +101,10 @@ flowchart TD
   AMB & KIN --> CORE["Whole-Cell Analytic Structural Core\nfdm_structural_core_cutter / isPointInVaultedCoreCell"]
 ```
 
----
+</details>
 
-## 4. Utility Functions & Modules Referenced in This Guide
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Utility Functions &amp; Modules Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -84,3 +114,4 @@ flowchart TD
 | `isPointInVaultedCoreCell` | `site/js/mesh-builder.js` (Browser JavaScript 3D Mesh Builder utility) | Analytic 3D voxel predicate that carves 51° pyramidal-roofed core cells (`honeycomb`, `isogrid`, `ortho_rib`, `diamond_truss`, `radial_web`) into browser-generated `.STL` meshes | The web browser's built-in honeycomb carver—as your browser builds a custom 3D ambigram .STL file, this function scoops out pyramid-roofed cells from the base to save filament. |
 | `ks_s_n_dual_2d` | `models/kinetic_sign/kinetic_sign.scad` (`ks_` = Kinetic Sign Engine) | 2D point-symmetric glyph utility profile that reads as uppercase `S` at $0^\circ$ and lowercase `n` when rotated $90^\circ$ by the `3:2` planetary gear stage | A clever single letter shape that looks like a capital S upright, and turns into a lowercase n when a planetary gear rotates it sideways by 90°! |
 
+</details>

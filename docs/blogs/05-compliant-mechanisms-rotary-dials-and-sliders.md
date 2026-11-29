@@ -1,3 +1,30 @@
+---
+title: "Making Plastic Click, Spin & Flex: Rotary Ratchets, Split-Fork Axles & Captive Dovetail Sliders"
+slug: "05-compliant-mechanisms-rotary-dials-and-sliders"
+guide_number: 5
+track: "mechanisms"
+difficulty: "Intermediate to Advanced"
+reading_time_min: 11
+description: "Design snap-together FDM mechanisms that never jam or fuse: tangential J-loop click pawls, split-fork snap axles, compliant detent relief slits, captive 45° dovetails, and Z=0 breakaway sprues."
+keywords:
+  - "3D printed compliant ratchet mechanism"
+  - "OpenSCAD snap fit axle post"
+  - "captive 45 degree dovetail slider"
+  - "tangential click pawl flexure"
+  - "breakaway print sprue Z=0"
+canonical_path: "/guides/05-compliant-mechanisms-rotary-dials-and-sliders.html"
+raw_markdown_path: "/guides/05-compliant-mechanisms-rotary-dials-and-sliders.md"
+example_models:
+  - "st07_universal_translator_pen_dock"
+  - "st13_jefferies_tube_cable_winder"
+  - "st25_bridge_status_door_slider"
+  - "perunthachan_bridge_spitting_doll"
+related_skills:
+  - "mechanical-assembly-and-hardware-fit"
+  - "functional-gadget-verification"
+agent_summary: "Print moving rotors side-by-side on Z=0 linked by mech_breakaway_sprue; pair split-fork snap axles (+0.34 mm lip) with tangential J-loop click pawls or mech_rotary_ratchet_socket (arched relief slits + mech_rotary_ratchet_nubs outside difference())."
+---
+
 # Making Plastic Click, Spin & Flex: Rotary Ratchets, Split-Fork Axles & Captive Dovetail Sliders
 
 - **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (`.3MF`)** & Optical **Computer-Aided Design (CAD)**
@@ -9,7 +36,8 @@
 
 ---
 
-## 1. Why Beginner Rotary Dials Print Fused Solid (And How to Fix It)
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Why Beginner Rotary Dials Print Fused Solid (And How to Fix It)</strong></summary>
 
 Suppose you want to design a tactile clicky Pomodoro timer dial (`st21`), a binocular focus wheel (**Grand Theft Auto VI (`gt`) Series** `gt01`), or a rotary forehead chakra dial (`na01`).
 - **The Beginner Mistake**: Extruding the stationary outer ratchet ring using `st_internal_ratchet_2d` (a **Two-Dimensional (2D)** internal ratchet-tooth ring utility module in our **Star Trek LCARS Shared Library `lib/startrek_lcars.scad`, prefix `st_`**) AND the inner click-pawl rotor using `st_click_pawl_2d` (a 2D tangential J-loop compliant cantilever click-pawl utility module in `lib/startrek_lcars.scad`) from the **Build Plate Datum (`Z = 0`)** at the same horizontal `(X, Y)` center. Because both sit on the solid base plate floor at `z = 0..5.8` millimeters (`mm`), OpenSCAD unions them into **one immovable block of plastic**.
@@ -27,9 +55,10 @@ flowchart LR
   SNAP --> CLICK["3. Tactile Ratchet Click\nTangential J-Loop st_click_pawl_2d\nFlexes Into Open Radial Air Gap"]
 ```
 
----
+</details>
 
-## 2. Split-Fork Snap-Fit Axles (`st_rotary_axle_post`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Split-Fork Snap-Fit Axles (<code>st_rotary_axle_post</code>)</strong></summary>
 
 Why can't you just use a solid **Three-Dimensional (3D)** cylinder with a top lip as a snap-fit axle?
 - Solid **Polylactic Acid (PLA)** has a high Young's elastic modulus ($E \approx 2.8\text{ Gigapascals (GPa)}$) and low tensile elongation (`~2–3%` across **Fused Deposition Modeling (FDM)** layer lines; **Polyethylene Terephthalate Glycol-modified (PETG)** is slightly more flexible but still rigid in solid cross-sections).
@@ -48,9 +77,10 @@ Look at how the utility module `st_rotary_axle_post(base_z, post_r, post_h, flan
   Z=base_z─┴─────────┴──
 ```
 
----
+</details>
 
-## 3. What Is `st_click_pawl_2d`? Tangential J-Loop Click Pawls vs. Radial Stub Jamming
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. What Is <code>st_click_pawl_2d</code>? Tangential J-Loop Click Pawls vs. Radial Stub Jamming</strong></summary>
 
 What is `st_click_pawl_2d`, and how does it create a crisp, repeatable mechanical "click" (**Autonomous Sensory Meridian Response (ASMR)** tactile feedback) that lasts for thousands of rotations without wearing out or seizing?
 
@@ -75,9 +105,10 @@ What is `st_click_pawl_2d`, and how does it create a crisp, repeatable mechanica
              │           ╰──● ← Rounded Detent Tooth Tip at r = arm_len
 ```
 
----
+</details>
 
-## 4. Flush-Seated Rotary Lids & Detent Flexure Relief Slits (`st_rotary_ratchet_socket` & `st_rotary_ratchet_nubs`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Flush-Seated Rotary Lids &amp; Detent Flexure Relief Slits (<code>st_rotary_ratchet_socket</code> &amp; <code>st_rotary_ratchet_nubs</code>)</strong></summary>
 
 For large rotary lids, cable winders, and pill carousels (`st05`, `st13`, `st21`, `st32`, `st41`, `er04`), Part B is a wide solid disc (`35–90 mm` diameter) printed right-side-up on `Z = 0` so its top decorative artwork or embossed labels face upward.
 
@@ -90,18 +121,20 @@ Our shared library solves this with two paired 3D utility modules in `lib/startr
 2. **`st_rotary_ratchet_nubs(...)` (called *outside* `difference()`)**:
    - A 3D positive-geometry utility module that adds the 3 inward rounded detent nubs *after* subtracting the socket so the socket cutter never erases the nubs (enforced statically by our Python source-code linter utility `lint_scad_source()` in `scripts/scad_utils.py`).
 
----
+</details>
 
-## 5. Captive `45°` Dovetail Sliders & Relief Slots (`st_dovetail_rail_pair` & `st_dovetail_shutter_plate`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Captive <code>45°</code> Dovetail Sliders &amp; Relief Slots (<code>st_dovetail_rail_pair</code> &amp; <code>st_dovetail_shutter_plate</code>)</strong></summary>
 
 Linear sliding mechanisms—such as the Ready Room Door Status Slider (`st25`), the Vulcan **Infinite Diversity in Infinite Combinations (IDIC)** Webcam Cover (`st28`), the 4-Slider Transporter Equalizer (`EQ`) Console (`er27`), and the Scotty Caliper Gauge (`st15`)—must stay captive even when mounted vertically on a door or monitor:
 
 - **Vertical Captivity Without Supports**: The utility module `st_dovetail_rail_pair(len, track_w, rail_h, wall_w)` (`lib/startrek_lcars.scad`) extrudes parallel guide rails whose inner walls overhang inward at **`45°`**, while the paired utility module `st_dovetail_shutter_plate(len, w, h, clearance)` bevels the sliding shutter's edges at **`45°`**. Both print flat on `Z = 0` with zero supports and cannot pull apart in `+Z`.
 - **Leaf-Spring Detent Clicks (`st_lcars_pill_2d`)**: Behind every semicircular detent bump on the sliding shutter, a `1.35 × 16.0 mm` through-slot cut with `st_lcars_pill_2d(16.0, 1.35)` (our 2D stadium/capsule pill utility module in `lib/startrek_lcars.scad`) allows the shutter edge to flex inward by `0.5 mm` as it clicks across each detent notch.
 
----
+</details>
 
-## 6. Utility Functions & Modules Referenced in This Guide
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. Utility Functions &amp; Modules Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -118,3 +151,4 @@ Linear sliding mechanisms—such as the Ready Room Door Status Slider (`st25`), 
 | `verify_virtual_sprue_snip` | `scripts/audit_gadget_usability.py` (Python mechanical audit utility) | Recompiles sprue-joined models with `st_breakaway_sprue` disabled to verify every moving component rests flat on `Z = 0` | A computer test that virtually snips the breakaway tab between moving parts to prove the dial or slider is truly separate and won't print glued together. |
 | `lint_scad_source` | `scripts/scad_utils.py` (Python static SCAD linter utility) | Statically checks `.scad` files for fused ratchets, erased detent nubs, `$fn` misuse, and Customizer standards | A fast spell-checker for 3D CAD code that catches common mechanical mistakes (like glued-together gears or missing slider ranges) in less than a second. |
 
+</details>

@@ -1,3 +1,29 @@
+---
+title: "Why a 3 mm Peg Won't Fit a 3 mm Hole: Clearances, Polyholes & Real-World Hardware Fit"
+slug: "04-dimensional-accuracy-clearances-and-hardware-fit"
+guide_number: 4
+track: "structural"
+difficulty: "Intermediate"
+reading_time_min: 10
+description: "Engineering guide to FDM hole shrinkage, Nophead polyhole compensation (r / cos(180/n)), press vs sliding clearances, Cherry MX sockets, and localized 5.8 mm magnet septums."
+keywords:
+  - "3D print hole clearance chart"
+  - "OpenSCAD polyhole formula"
+  - "8x3 mm magnet press fit tolerance"
+  - "Cherry MX 3D print socket dimensions"
+  - "MagSafe puck 3D print recess"
+canonical_path: "/guides/04-dimensional-accuracy-clearances-and-hardware-fit.html"
+raw_markdown_path: "/guides/04-dimensional-accuracy-clearances-and-hardware-fit.md"
+example_models:
+  - "st02_tricorder_magsafe_stand"
+  - "er23_chief_engineer_6key_cherry_mx_macro_console"
+  - "rf01_pocket_brick_handheld_fidget_pad"
+related_skills:
+  - "functional-gadget-verification"
+  - "mechanical-assembly-and-hardware-fit"
+agent_summary: "Compensate polygon chord shrinkage with r_poly(r, n) = r / cos(180/n), use vit_val() sourced tolerances (0.12 mm press, 0.20 mm snug, 0.35 mm rotary), and maintain >= 0.60 mm solid septum (z >= 5.80 mm local boss) over 8x3 mm underside magnet pockets."
+---
+
 # Why a 3 mm Peg Won't Fit a 3 mm Hole: Clearances, Polyholes & Real-World Hardware Fit
 
 - **Track**: Track 2 — Structural Mechanics & Multi-Mode Lightweighting
@@ -9,7 +35,8 @@
 
 ---
 
-## 1. The Beginner's First Mechanical Surprise
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. The Beginner's First Mechanical Surprise</strong></summary>
 
 Every new **Three-Dimensional (3D)** printing enthusiast eventually designs a `10.0` millimeter (`mm`) cylindrical peg and a `10.0 mm` cylindrical hole in **Computer-Aided Design (CAD)**, prints both on a **Fused Deposition Modeling (FDM)** printer, and discovers that **the peg refuses to enter the hole**—often measuring `10.15 mm` on the peg and `9.65 mm` inside the bore!
 
@@ -25,9 +52,10 @@ Three physical phenomena cause this `0.40–0.50 mm` interference:
 3. **First-Layer Elephant's Foot (`Z = 0` Squish)**:
    - To guarantee bed adhesion, Layer 1 (`z = 0.00..0.20 mm`) is pressed firmly against the heated **Polyetherimide (PEI)** build plate (**Build Plate Datum `Z = 0`**), flaring the bottom `0.2–0.4 mm` of outer walls outward and inner bores inward by `~0.15 mm`.
 
----
+</details>
 
-## 2. The Solution: Nophead Circumscribed Polyholes (`r_poly` & `fdm_poly_cylinder`) & Bottom Chamfers
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. The Solution: Nophead Circumscribed Polyholes (<code>r_poly</code> &amp; <code>fdm_poly_cylinder</code>) &amp; Bottom Chamfers</strong></summary>
 
 In our **Fused Deposition Modeling Standard Library (`lib/fdm_std.scad`, prefix `fdm_`)**, we eliminate polygonal undersizing using **Chris Palmer's (nophead / NopSCADlib) circumscribed polyhole formula**, implemented by the utility function `r_poly(d, n)` and the 3D cylinder utility module `fdm_poly_cylinder(h, d, n, center)`. These expand the polygon radius so the flat midpoints of the facets touch the nominal circle diameter $d$:
 
@@ -43,9 +71,10 @@ module fdm_poly_cylinder(h, d, n = undef, center = false) {
 ```
 And on tight `Z = 0` sockets—such as the `+`-shaped Cherry MX mechanical keyboard switch cross-stem mortise (`4.22 × 1.36 mm`) inside `er_cherry_mx_keycap()` (a shared keycap generator utility module in our **Engineering Room Decor Shared Library `lib/engineering_decor_lib.scad`, prefix `er_`**)—we add a **`45°` first-layer lead-in chamfer (`z = 0.00..0.45 mm`, controlled by the `lib/fdm_std.scad` constant `FDM_ELEPHANT_CHAMFER = 0.50 mm`)** so first-layer squish never pinches the switch stem.
 
----
+</details>
 
-## 3. Calibrated Bambu Lab Fit Classes (`0.4 mm` Nozzle, PLA / Silk PLA / PETG)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Calibrated Bambu Lab Fit Classes (<code>0.4 mm</code> Nozzle, PLA / Silk PLA / PETG)</strong></summary>
 
 Even with circumscribed polyholes, mating 3D-printed parts require intentional **per-side radial clearance** defined by standard utility constants in `lib/fdm_std.scad`:
 
@@ -57,9 +86,10 @@ Even with circumscribed polyholes, mating 3D-printed parts require intentional *
 | **Sliding Drawer / Rotary Journal** | `FDM_CLEARANCE_SLIP` | **`0.25 mm`** | `0.50 mm` | Free-running linear or rotary motion without wobble. Used for rotary axle bores (`st_rotary_ratchet_socket` in `lib/startrek_lcars.scad`), Borg drawer boxes (`st49`), and planetary gear journals |
 | **Hinged Door / Print-in-Place** | `FDM_CLEARANCE_HINGE` | **`0.38 mm`** | `0.76 mm` | Prevents adjacent walls from fusing across layer lines. Used for hinged Snitch doors (`door_gap = 0.38 mm`) and safety flip-covers (`er24`) |
 
----
+</details>
 
-## 4. The Underside Magnet Septum Law (`min_cavity_roof_mm >= 0.60 mm`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. The Underside Magnet Septum Law (<code>min_cavity_roof_mm &gt;= 0.60 mm</code>)</strong></summary>
 
 One of the most insidious beginner CAD bugs happens when a designer places an `8 × 3 mm` magnet pocket using `st_mag_pocket_bottom(8.28, 3.2)` (our underside magnet-pocket utility module in `lib/startrek_lcars.scad`) on the underside (`Z = 0`) of a parts tray or planter, and then carves a screw bowl or reservoir from the top face down to `z = 4.5 mm`.
 
@@ -91,9 +121,10 @@ flowchart LR
   FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE\n+0.38 mm per side (+0.76 mm dia)"]
 ```
 
----
+</details>
 
-## 5. Quick Reference: Sourced Real-World Everyday Object Dimensions
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Quick Reference: Sourced Real-World Everyday Object Dimensions</strong></summary>
 
 Whenever you design a functional holder for a real-world object, never guess its dimensions. Use these sourced tolerances enforced by `scripts/audit_gadget_usability.py`:
 
@@ -107,9 +138,10 @@ Whenever you design a functional holder for a real-world object, never guess its
 | **1/4-Inch (`1/4"`) Hex Screwdriver Bit** | `6.35 mm` Across Flats (`AF`) | `hex_bit_af = 6.60 mm` (`st_hex_2d(6.60)`, our 2D hex-socket utility in `lib/startrek_lcars.scad`) | Place `8×3 mm` magnet under base to magnetize bits (`st12`, `gt09`, `rf11`) |
 | **AA & AAA Cylindrical Batteries** | `14.2 mm` / `10.5 mm` Outer Diameter (`OD`) | `aa_bore_d = 14.8 mm`; `aaa_bore_d = 11.0 mm` | Add vertical flexure relief slits inside divider posts (`st17`, `gt02`) |
 
----
+</details>
 
-## 6. Utility Functions, Modules & Constants Referenced in This Guide
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. Utility Functions, Modules &amp; Constants Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -122,3 +154,4 @@ Whenever you design a functional holder for a real-world object, never guess its
 | `st_hex_2d` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | 2D regular hexagon profile specified by Across-Flats (`af`) dimension (`af / cos(30°)`) | A 6-sided honeycomb socket measured across its flat sides so a standard metal screwdriver bit slides right in without wobbling. |
 | `st_mag_pocket_bottom` | `lib/startrek_lcars.scad` (`st_` = Star Trek LCARS Shared Library) | Underside press-fit magnet barrel + 45° conical roof (requires `>= 0.60 mm` solid top septum) | A hole on the bottom of a stand where you press in a round fridge magnet, topped with a pointy 45° wizard-hat cone roof so the printer can close the ceiling in mid-air without scaffolding. |
 
+</details>

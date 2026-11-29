@@ -3260,4 +3260,169 @@ html[data-theme="light"] .kbd-hint {
   }
 }
 
+/* ============================================================================
+   Interactive 3D + Hydraulic X-Ray Contraption Simulator ([data-component="contraption-sim"])
+   ============================================================================ */
+
+.contraption-sim-card {
+  margin: 1.1rem 0 1.35rem;
+  padding: 1rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.contraption-sim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.contraption-sim-title {
+  margin: 0.2rem 0 0 !important;
+  font-size: 1.05rem !important;
+  color: var(--text-main) !important;
+}
+
+.contraption-sim-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.contraption-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.contraption-stage-btn.active {
+  border-color: var(--accent) !important;
+  background: var(--accent-dim) !important;
+  color: var(--accent) !important;
+}
+
+.contraption-sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.contraption-viewport-pane,
+.contraption-xray-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.contraption-pane-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.contraption-3d-canvas {
+  width: 100%;
+  height: 300px;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.contraption-3d-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.contraption-3d-fallback {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+}
+
+.contraption-xray-wrap {
+  width: 100%;
+  height: 300px;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contraption-xray-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.contraption-scrubber-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.contraption-slider-label {
+  font-size: 0.78rem;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.contraption-range-input {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.contraption-speed-select {
+  width: auto !important;
+  min-width: 132px;
+}
+
+.contraption-telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.contraption-stage-callout {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .contraption-sim-grid {
+    grid-template-columns: 1fr;
+  }
+  .contraption-telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .contraption-scrubber-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

@@ -1,3 +1,28 @@
+---
+title: "3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic"
+slug: "01-3d-printing-101-from-mesh-to-plastic"
+guide_number: 1
+track: "starter"
+difficulty: "Starter"
+reading_time_min: 8
+description: "Beginner-friendly FDM 3D printing guide covering Z=0 build plate orientation, first-layer bed adhesion, .SCAD vs .STL vs .3MF file formats, and choosing PLA, Silk PLA, or PETG."
+keywords:
+  - "3D printing 101 beginner guide"
+  - "FDM 3D printing Z=0 build plate"
+  - "STL vs 3MF vs OpenSCAD"
+  - "PLA vs Silk PLA vs PETG"
+  - "Bambu Studio starter settings"
+canonical_path: "/guides/01-3d-printing-101-from-mesh-to-plastic.html"
+raw_markdown_path: "/guides/01-3d-printing-101-from-mesh-to-plastic.md"
+example_models:
+  - "st01_combadge_mag_cable_clip"
+  - "st31_earl_grey_hot_tea_coaster"
+  - "golden_snitch"
+related_skills:
+  - "openscad-bambu-printing"
+agent_summary: "Orient every printable part flat on Z = 0.00 mm (+/-0.02 mm) with >=15 mm² bed contact area, export watertight 2-manifold single shells (shells == 1), and normalize .3MF files to 1 filament color per file."
+---
+
 # 3D Printing 101 for Absolute Starters: From Digital Mesh to Physical Plastic
 
 - **Track**: Track 1 — Absolute Starter Essentials
@@ -9,7 +34,8 @@
 
 ---
 
-## 1. What Actually Happens Inside a 3D Printer?
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. What Actually Happens Inside a 3D Printer?</strong></summary>
 
 If you have never used a **Three-Dimensional (3D)** printer before, think of a **Fused Deposition Modeling (FDM)** printer—also known as **Fused Filament Fabrication (FFF)**, such as a **Bambu Lab (BBL) P1S, X1C, A1, or A1 Mini**—as a computer-controlled hot-glue gun with sub-millimeter precision measured in **millimeters (`mm`)**:
 
@@ -38,9 +64,10 @@ flowchart LR
   SLICER --> GCODE["Step 5: G-Code Toolpaths<br/>205-245°C Nozzle -> Z = 0 PEI Plate"]
 ```
 
----
+</details>
 
-## 2. The Two Golden Rules of Layer 1 (`Z = 0`)
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. The Two Golden Rules of Layer 1 (<code>Z = 0</code>)</strong></summary>
 
 Because a 3D printer builds from the bottom up, **Layer 1 (`z = 0.00 .. 0.20 mm`) is the foundation of the entire print**. If Layer 1 detaches from the build plate mid-print, the nozzle will push the loose plastic around and turn the job into a tangle of plastic "spaghetti."
 
@@ -52,9 +79,10 @@ Every model in this repository enforces three mathematical **Design for Manufact
 | **First-Layer Footprint (`bed_area_mm2 >= 15.0 mm²`)** | Downward-facing triangles whose unit normal Z-component satisfies `nz < -0.95` resting on `Z = 0` must have at least `15.0` square millimeters (`mm²`) of contact area | Provides mechanical grip against the textured PEI build plate so tall towers and stands never tip over |
 | **Single Connected Shell (`shells == 1`)** | All triangles of a printable export must form `1` continuous connected component (`shells == 1`) | Prevents floating badges or detached parts from collapsing when lifted off the bed |
 
----
+</details>
 
-## 3. File Formats Demystified: `.SCAD` vs. `.STL` vs. `.3MF`
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. File Formats Demystified: <code>.SCAD</code> vs. <code>.STL</code> vs. <code>.3MF</code></strong></summary>
 
 When browsing a model in **3D Prints Studio**, you will see three **Computer-Aided Design (CAD)** and manufacturing download formats. Here is what each one does and when to use it:
 
@@ -69,9 +97,10 @@ When browsing a model in **3D Prints Studio**, you will see three **Computer-Aid
    - In our catalog, multi-color designs are packaged into a `<stem>_all_3mf.zip` archive containing **one strictly single-color `.3MF` file per filament color** (e.g., `Hull Charcoal #1E293B`, `LCARS Gold #F59E0B`, `Warp Cyan #22D3EE`, normalized by our Python utility `normalize_single_color_3mf()`) plus a step-by-step **Markdown (`.MD`)** `README.md` assembly guide.
    - Dragging all root `.3MF` files into Bambu Studio at once and clicking **"Yes"** on *"Load these files as a single object with multiple parts?"* aligns all colors in 3D space with zero manual painting.
 
----
+</details>
 
-## 4. Choosing Your First Filament: PLA vs. Silk PLA vs. PETG
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Choosing Your First Filament: PLA vs. Silk PLA vs. PETG</strong></summary>
 
 | Filament Type | Nozzle / Bed Temp | Mechanical Behavior | Best Use Cases in This Catalog |
 | :--- | :---: | :--- | :--- |
@@ -80,9 +109,10 @@ When browsing a model in **3D Prints Studio**, you will see three **Computer-Aid
 | **Translucent / Natural PLA** | `210–220 °C` / `55–60 °C` | Transmits and scatters **Light-Emitting Diode (LED)** photons cleanly through `0.8 mm` (`4`-layer) diffuser membranes | **Web-enabled LED firmware (WLED)** backlit room decor windows (`er05`, `er08`, `er10`, `gt22`) |
 | **Polyethylene Terephthalate Glycol-modified (PETG)** | `235–245 °C` / `70–75 °C` | Higher elastic strain-to-yield and thermal resistance (`~75 °C` vs. `~55 °C` for PLA) | Heavy-duty compliant spring clips (`st33`, `st46`), hot mug coasters (`st31`, `gt24`), car/window mounts |
 
----
+</details>
 
-## 5. Wall Thickness, Shape Curvature & the `0.4 mm` Nozzle + Arachne Rule
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Wall Thickness, Shape Curvature &amp; the <code>0.4 mm</code> Nozzle + Arachne Rule</strong></summary>
 
 A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower than a single extrusion bead either vanish in the slicer or delaminate under finger pressure. At the same time, **curved domes and cylinders do not need walls as thick as flat rectangular boxes**:
 
@@ -94,9 +124,10 @@ A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower
 
 > **💡 ELI5 (Explain Like I'm 5) — Why Round Walls Can Be Thinner**: Try pushing on a flat sheet of paper—it bends right away. Now roll that same sheet of paper into a round tube or think of a thin curved eggshell: the curve locks against itself like an arch bridge! Plus, Bambu Studio's **Arachne** mode acts like a smart frosting piping bag that squeezes slightly wider or narrower lines (`0.30–0.60 mm`) so even a `1.05 mm` curved wall prints 100% solid.
 
----
+</details>
 
-## 6. Hands-On Starter Walkthrough: Your First Print
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>6. Hands-On Starter Walkthrough: Your First Print</strong></summary>
 
 1. **Pick a Starter Model**: Open **[`st01_combadge_mag_cable_clip`](#-)** (Starfleet Combadge Magnetic Cable Dock) or **[`st31_earl_grey_hot_tea_coaster`](#-)** (Replicator Clicky Coaster) in the 3D Viewer.
 2. **Inspect the Z-Section Slicer**: Drag the **Z-Section slider** at the bottom of the 3D viewport down to `15%` (`z ≈ 0.8–1.2 mm`). Notice the internal **honeycomb** or **radial web** cells carved into the underside base by `fdm_structural_core_cutter`—these save filament while strengthening the floor.
@@ -105,9 +136,10 @@ A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower
    - Select **`0.20 mm Standard @BBL`** (Bambu Lab default `0.20 mm` layer profile), **`Arachne`** wall generator, **`3` wall loops**, and **`15% Gyroid`** infill.
    - Because all underside cavities use `45°` self-supporting pyramidal/conical roofs, **leave Supports disabled (`None`)** and click **Slice Plate**.
 
----
+</details>
 
-## 7. Utility Functions & Constants Referenced in This Guide
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>7. Utility Functions &amp; Constants Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -121,3 +153,4 @@ A `0.4 mm` nozzle cannot print a `0.15 mm` wide wall cleanly—features narrower
 | `analyze_mesh` | `scripts/scad_utils.py` (Python DFM validation utility) | Computes watertightness, connected shells, `min_z`, `bed_area_mm2`, `steep_overhang_mm2`, and `min_cavity_roof_mm` from binary `.STL` triangles | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |
 | `normalize_single_color_3mf` | `scripts/scad_utils.py` (Python `.3MF` normalization utility) | Normalizes exported `.3MF` XML so each file contains strictly 1 `<base>` filament color with zero unwanted Prime Towers | A file scrubber that cleans up hidden leftover color tags inside a .3MF file so your 3D printer knows each file is 100% one single color and doesn't waste plastic printing a purge tower. |
 
+</details>

@@ -169,10 +169,38 @@ export function slugifyHeading(text) {
   );
 }
 
+function cleanHeadingPlainText(rawText) {
+  return String(rawText || "")
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .trim();
+}
+
 export function extractGuideTableOfContents(markdownText) {
-  const lines = String(markdownText || "").replace(/\r\n/g, "\n").split("\n");
+  const stripped = String(markdownText || "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "");
+  const lines = stripped.replace(/\r\n/g, "\n").split("\n");
   const toc = [];
   let inFence = false;
+  let detailsDepth = 0;
+
+  const pushTocItem = (level, rawTitle) => {
+    const cleanTitle = cleanHeadingPlainText(rawTitle);
+    if (!cleanTitle) return;
+    const id = slugifyHeading(cleanTitle);
+    if (toc.length && toc[toc.length - 1].id === id) return;
+    toc.push({
+      level,
+      title: cleanTitle,
+      id,
+    });
+  };
+
   for (const line of lines) {
     const trimmed = line.trim();
     if (trimmed.startsWith("```")) {
@@ -180,18 +208,28 @@ export function extractGuideTableOfContents(markdownText) {
       continue;
     }
     if (inFence) continue;
+
+    if (/^<details\b/i.test(trimmed)) {
+      detailsDepth += 1;
+      continue;
+    }
+    if (/^<\/details>/i.test(trimmed)) {
+      detailsDepth = Math.max(0, detailsDepth - 1);
+      continue;
+    }
+
+    const sumMatch = trimmed.match(/^<summary\b([^>]*)>([\s\S]*?)<\/summary>$/i);
+    if (sumMatch) {
+      const attrs = sumMatch[1] || "";
+      const inner = sumMatch[2] || "";
+      const isSub = /guide-subsection-summary/i.test(attrs) || detailsDepth >= 2;
+      pushTocItem(isSub ? 3 : 2, inner);
+      continue;
+    }
+
     const m = trimmed.match(/^(#{2,3})\s+(.+)$/);
     if (m) {
-      const level = m[1].length;
-      const cleanTitle = m[2]
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/\*\*([^*]+)\*\*/g, "$1")
-        .trim();
-      toc.push({
-        level,
-        title: cleanTitle,
-        id: slugifyHeading(cleanTitle),
-      });
+      pushTocItem(m[1].length, m[2]);
     }
   }
   return toc;
@@ -341,17 +379,72 @@ export function annotateUtilityFunctionsInHtml(
   });
 
   // Add deterministic anchor IDs and declarative data-section-* attributes to <h2> and <h3> headings
-  const withHeadings = masked.replace(
-    /<(h([23]))([^>]*)>([\s\S]*?)<\/\1>/gi,
-    (full, tag, levelNum, attrs, inner) => {
-      if (/\bid\s*=/.test(attrs)) return full;
-      const plain = inner.replace(/<[^>]+>/g, "").trim();
-      const id = slugifyHeading(plain);
-      return `<${tag}${attrs} id="${id}" data-section-id="${id}" data-section-level="${levelNum}" data-section-title="${escapeAttr(plain)}">${inner}</${tag}>`;
-    }
-  );
+  const withHeadings = masked
+    .replace(
+      /<(h([23]))([^>]*)>([\s\S]*?)<\/\1>/gi,
+      (full, tag, levelNum, attrs, inner) => {
+        if (/\bid\s*=/.test(attrs)) return full;
+        const plain = cleanHeadingPlainText(inner);
+        const id = slugifyHeading(plain);
+        return `<${tag}${attrs} id="${id}" data-section-id="${id}" data-section-level="${levelNum}" data-section-title="${escapeAttr(plain)}">${inner}</${tag}>`;
+      }
+    )
+    .replace(
+      /<summary([^>]*)>([\s\S]*?)<\/summary>/gi,
+      (full, attrs, inner) => {
+        if (/\bid\s*=/.test(attrs)) return full;
+        const plain = cleanHeadingPlainText(inner);
+        if (!plain) return full;
+        const id = slugifyHeading(plain);
+        const levelNum = /guide-subsection-summary/i.test(attrs) ? "3" : "2";
+        return `<summary${attrs} id="${id}" data-section-id="${id}" data-section-level="${levelNum}" data-section-title="${escapeAttr(plain)}">${inner}</summary>`;
+      }
+    );
 
-  const annotated = withHeadings.replace(
+  // Add declarative data-component and section indices to collapsible <details> blocks + Reading Pace toolbar
+  let topSectionIdx = 0;
+  const totalTopSections = (
+    withHeadings.match(/<details\b[^>]*class="[^"]*guide-section-details[^"]*"[^>]*>/gi) || []
+  ).length;
+
+  const withCollapsibleMeta = withHeadings
+    .replace(
+      /<details\b([^>]*class="[^"]*guide-section-details[^"]*"[^>]*)>/gi,
+      (full, attrs) => {
+        topSectionIdx += 1;
+        const hasComp = /\bdata-component\s*=/.test(attrs);
+        const extraAttrs = hasComp
+          ? ""
+          : ` data-component="guide-collapsible-section" data-section-index="${topSectionIdx}" data-section-total="${totalTopSections}"`;
+        const detailsTag = `<details${attrs}${extraAttrs}>`;
+        if (topSectionIdx === 1 && !withHeadings.includes('data-component="guide-pace-toolbar"')) {
+          const toolbarHtml =
+            `<div class="guide-pace-toolbar" data-component="guide-pace-toolbar" data-total-sections="${totalTopSections}">` +
+            `<div class="guide-pace-status">` +
+            `<span class="guide-pace-badge">📖 Self-Paced Guide</span>` +
+            `<span class="guide-pace-count" data-pace-count="true">1 of ${totalTopSections} sections expanded</span>` +
+            `<span class="muted-small">— expand sections one at a time as you read</span>` +
+            `</div>` +
+            `<div class="guide-pace-actions">` +
+            `<button type="button" class="btn btn-secondary guide-pace-btn" data-pace-action="step-first" title="Focus on Section 1 and collapse later sections">🎯 Pace 1-by-1</button>` +
+            `<button type="button" class="btn btn-secondary guide-pace-btn" data-pace-action="expand-all" title="Expand all sections and subsections at once">▾ Expand All</button>` +
+            `<button type="button" class="btn btn-secondary guide-pace-btn" data-pace-action="collapse-all" title="Collapse all sections into a compact outline">▸ Collapse All</button>` +
+            `</div>` +
+            `</div>`;
+          return `${toolbarHtml}\n${detailsTag}`;
+        }
+        return detailsTag;
+      }
+    )
+    .replace(
+      /<details\b([^>]*class="[^"]*guide-subsection-details[^"]*"[^>]*)>/gi,
+      (full, attrs) => {
+        if (/\bdata-component\s*=/.test(attrs)) return full;
+        return `<details${attrs} data-component="guide-collapsible-subsection">`;
+      }
+    );
+
+  const annotated = withCollapsibleMeta.replace(
     /<code([^>]*)>([^<]+)<\/code>/gi,
     (full, attrs, codeInner) => {
       const fn = findUtilityFunctionByName(codeInner, functions);
@@ -373,4 +466,160 @@ export function annotateUtilityFunctionsInHtml(
 
   return annotated.replace(/__PRE_BLOCK_(\d+)__/g, (_, idx) => preBlocks[Number(idx)] || "");
 }
+
+/**
+ * Open any collapsible <details> ancestor(s) containing the target section ID and scroll into view.
+ */
+export function openGuideSectionById(
+  containerEl,
+  targetId,
+  { onAfterToggle, scroll = true } = {}
+) {
+  if (!targetId) return null;
+  const doc =
+    containerEl?.ownerDocument ||
+    (typeof document !== "undefined" ? document : null);
+  const targetEl =
+    doc?.getElementById?.(targetId) ||
+    containerEl?.querySelector?.(`[data-section-id="${targetId}"]`) ||
+    null;
+  if (!targetEl) return null;
+
+  let cur = targetEl;
+  const openedDetails = [];
+  while (cur && cur !== containerEl) {
+    if (cur.tagName?.toUpperCase?.() === "DETAILS" && !cur.open) {
+      cur.open = true;
+      openedDetails.push(cur);
+    }
+    cur = cur.parentElement || cur.parentNode || null;
+  }
+  for (const d of openedDetails) {
+    if (typeof onAfterToggle === "function") {
+      onAfterToggle(d);
+    }
+  }
+  if (scroll) {
+    targetEl.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }
+  return targetEl;
+}
+
+/**
+ * Hydrate collapsible guide sections (<details class="guide-section-details">),
+ * bind the Reading Pace toolbar buttons ("Pace 1-by-1", "Expand All", "Collapse All"),
+ * append "Continue to Next Section →" buttons at the bottom of each section,
+ * and refresh Mermaid/Canvas layouts whenever a collapsed section is opened.
+ */
+export function mountCollapsibleGuideSections(
+  containerEl,
+  { onAfterToggle } = {}
+) {
+  if (!containerEl || typeof containerEl.querySelectorAll !== "function") return 0;
+
+  const topDetails = Array.from(
+    containerEl.querySelectorAll("details.guide-section-details")
+  );
+  if (!topDetails.length) return 0;
+
+  const allDetails = Array.from(
+    containerEl.querySelectorAll(
+      "details.guide-section-details, details.guide-subsection-details"
+    )
+  );
+  const countEl = containerEl.querySelector?.("[data-pace-count]") || null;
+  const doc =
+    containerEl.ownerDocument ||
+    (typeof document !== "undefined" ? document : null);
+
+  const updatePaceCounter = () => {
+    if (!countEl) return;
+    const openCount = topDetails.filter((d) => Boolean(d.open)).length;
+    countEl.textContent = `${openCount} of ${topDetails.length} sections expanded`;
+  };
+
+  // Append a "Continue to Next Section →" button at the end of each section (except the last)
+  topDetails.forEach((detailsEl, idx) => {
+    if (idx >= topDetails.length - 1) return;
+    if (detailsEl.querySelector?.('[data-component="guide-section-step-footer"]')) return;
+    const nextDetails = topDetails[idx + 1];
+    const nextSummary = nextDetails?.querySelector?.("summary");
+    const nextTitle =
+      nextSummary?.getAttribute?.("data-section-title") ||
+      cleanHeadingPlainText(nextSummary?.textContent || `Section ${idx + 2}`);
+    const shortNext =
+      nextTitle.length > 68 ? `${nextTitle.slice(0, 65)}…` : nextTitle;
+
+    if (doc && typeof doc.createElement === "function" && typeof detailsEl.appendChild === "function") {
+      const footer = doc.createElement("div");
+      footer.className = "guide-section-step-footer";
+      footer.setAttribute("data-component", "guide-section-step-footer");
+      footer.innerHTML =
+        `<span class="muted-small">Finished Section ${idx + 1} of ${topDetails.length}?</span>` +
+        `<button type="button" class="btn btn-primary guide-next-section-btn" data-open-next-section="${idx + 1}">` +
+        `Continue to ${escapeAttr(shortNext)} →` +
+        `</button>`;
+      detailsEl.appendChild(footer);
+    }
+  });
+
+  for (const btn of containerEl.querySelectorAll("[data-open-next-section]")) {
+    btn.addEventListener?.("click", (e) => {
+      e.preventDefault?.();
+      const nextIdx = Number(
+        btn.dataset?.openNextSection ?? btn.getAttribute?.("data-open-next-section")
+      );
+      const nextDetails = topDetails[nextIdx];
+      if (!nextDetails) return;
+      nextDetails.open = true;
+      updatePaceCounter();
+      if (typeof onAfterToggle === "function") {
+        onAfterToggle(nextDetails);
+      }
+      nextDetails.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  for (const btn of containerEl.querySelectorAll("[data-pace-action]")) {
+    btn.addEventListener?.("click", (e) => {
+      e.preventDefault?.();
+      const action =
+        btn.dataset?.paceAction || btn.getAttribute?.("data-pace-action") || "";
+      if (action === "expand-all") {
+        for (const d of allDetails) {
+          const wasClosed = !d.open;
+          d.open = true;
+          if (wasClosed && typeof onAfterToggle === "function") {
+            onAfterToggle(d);
+          }
+        }
+      } else if (action === "collapse-all") {
+        for (const d of topDetails) {
+          d.open = false;
+        }
+      } else if (action === "step-first") {
+        topDetails.forEach((d, idx) => {
+          d.open = idx === 0;
+        });
+        if (topDetails[0] && typeof onAfterToggle === "function") {
+          onAfterToggle(topDetails[0]);
+        }
+      }
+      updatePaceCounter();
+    });
+  }
+
+  for (const d of allDetails) {
+    d.addEventListener?.("toggle", () => {
+      updatePaceCounter();
+      if (d.open && typeof onAfterToggle === "function") {
+        onAfterToggle(d);
+      }
+    });
+  }
+
+  updatePaceCounter();
+  return topDetails.length;
+}
+
 

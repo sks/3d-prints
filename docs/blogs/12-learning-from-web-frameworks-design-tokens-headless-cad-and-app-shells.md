@@ -1,3 +1,29 @@
+---
+title: "Learning from Web Frameworks in OpenSCAD: Design Tokens, Context Providers, Headless Primitives & CAD App Shells"
+slug: "12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells"
+guide_number: 12
+track: "mechanisms"
+difficulty: "Intermediate to Advanced"
+reading_time_min: 15
+description: "Translate W3C Design Tokens, React Context Providers ($dom_theme), Radix/Shadcn Headless vs Styled components, and slotted App Shells (dom_enclosure_tray_shell) into pure OpenSCAD."
+keywords:
+  - "OpenSCAD design system tokens"
+  - "React Context pattern in OpenSCAD"
+  - "headless CAD primitives vs styled widgets"
+  - "SolidPython vs native OpenSCAD Customizer"
+  - "dom_enclosure_tray_shell"
+canonical_path: "/guides/12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells.html"
+raw_markdown_path: "/guides/12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells.md"
+example_models:
+  - "ecb01_lcars_desktop_control_deck"
+  - "gt01_binoculars_eyeglass_pen_dock"
+  - "rf01_pocket_brick_handheld_fidget_pad"
+related_skills:
+  - "domain-driven-openscad-design"
+  - "material-strength-and-lightweighting"
+agent_summary: "Bind themes dynamically via with_theme(name) + dom_theme_color(role) ($dom_theme), separate Tier-1 headless masks from Tier-2 composite pairs, and use dom_enclosure_tray_shell() ($shell_* container variables + co-located core keepouts)."
+---
+
 # Learning from Web Frameworks in OpenSCAD: Design Tokens, Context Providers, Headless Primitives & CAD App Shells
 
 - **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (`.3MF`)** & Optical **Computer-Aided Design (CAD)**
@@ -7,7 +33,8 @@
 
 ---
 
-## 1. Why Parametric CAD Hits the Same Scaling Wall as Early Web Development
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Why Parametric CAD Hits the Same Scaling Wall as Early Web Development</strong></summary>
 
 When an **OpenSCAD (`.scad`)** repository grows past `150+` multi-color, mechanically functional models, it runs into the exact same maintainability crisis that frontend engineering faced in the raw **Cascading Style Sheets (CSS)** and **jQuery** era:
 
@@ -18,9 +45,10 @@ When an **OpenSCAD (`.scad`)** repository grows past `150+` multi-color, mechani
 
 Modern web frameworks and design systems (**React**, **Vue**, **Next.js**, **World Wide Web Consortium (W3C) Design Tokens**, **Tailwind CSS**, **Radix Headless UI**, **Shadcn UI**, **TypeScript / Zod**, **ESLint**, and **Storybook**) spent fifteen years codifying solutions to these exact problems. Below is our engineering reasoning on **which web-framework patterns translate cleanly to OpenSCAD, which ones fail due to Constructive Solid Geometry (CSG) constraints, and the pros and cons of every approach**.
 
----
+</details>
 
-## 2. Evaluating Five Architectural Approaches: Pros, Cons & Trade-Offs
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Evaluating Five Architectural Approaches: Pros, Cons &amp; Trade-Offs</strong></summary>
 
 Before codifying our architecture in `lib/domains/`, we evaluated five candidate paradigms used across the code-CAD and web ecosystems:
 
@@ -32,9 +60,10 @@ Before codifying our architecture in `lib/domains/`, we evaluated five candidate
 | **4. Bottom-Up DOM Auto-Reflow Engine** *(Browser Flexbox / Auto-Sizing)* | Parent container automatically queries `bbox(children())` to shrink-wrap arbitrary 3D child CSG trees. | Effortless bottom-up sizing in HTML/CSS (`width: fit-content`). | **Violates OpenSCAD CSG Evaluation Semantics**: in OpenSCAD, `children()` is an opaque geometry node, not an inspectable vertex array—functions cannot read `bbox(children())` at compile time unless *every* module is rewritten as raw **Vertices-and-Faces (`VNF`)** arrays (sacrificing Manifold boolean speed and readability). | **Reject** bottom-up reflow; **Adopt Top-Down Container Queries (`$shell_*`) + Vitamin Specs (`vit_val`)** |
 | **5. Hybrid DDD + Web-Framework Design System in Pure OpenSCAD** *(Tokens + `$dom_theme` Context + Headless/Styled + App Shells)* | Layer pure OpenSCAD into W3C Design Tokens, `$`-scoped Context Providers, Headless cutters vs. Styled composite widgets, and slotted App Shells. | **100% native OpenSCAD & MakerWorld Customizer support**; zero color prop-drilling via `$dom_theme`; co-located hardware & lattice keepouts; full freedom to mix 1-call composite widgets with custom sculpted hulls. | Requires `include <...>` (never `use <...>`) so `$dom_theme`, `$parent_geom`, and `render_color` cross boundaries; positional slots (`children(0)`, `children(1)`) must stay `<= 2` slots to remain intuitive. | **Adopted Architecture** |
 
----
+</details>
 
-## 3. How Web-Framework Primitives Map Directly to OpenSCAD
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. How Web-Framework Primitives Map Directly to OpenSCAD</strong></summary>
 
 ```mermaid
 flowchart LR
@@ -61,7 +90,8 @@ flowchart LR
   W5 ==> C5
 ```
 
-### A. Design Tokens & React `Context.Provider` (`design_tokens.scad`)
+<details class="guide-subsection-details" open>
+<summary class="guide-subsection-summary"><strong>A. Design Tokens &amp; React <code>Context.Provider</code> (<code>design_tokens.scad</code>)</strong></summary>
 
 In OpenSCAD, normal variables (`x = 5`) are lexically scoped, **but `$`-prefixed special variables (`$fn`, `$slop`, `$dom_theme`) are dynamically scoped down the runtime call tree**—which is the exact execution model of **React's `<Context.Provider>`**!
 
@@ -88,9 +118,10 @@ with_theme("vice", overrides = ["corner_r", 9.0]) {
 - **Pros**: Eliminates 5–7 color parameters per module; supports scoped subtree overrides (`overrides = ["corner_r", 9.0]`) and per-widget prop overrides (`accent_color = CLR_SIGNAL_RED`); static color discovery (`discover_scad_colors()` in `scripts/scad_lib/scad_parser.py`) automatically resolves `with_theme()` + `dom_theme_color()` into distinct `.3MF` **Automatic Material System (AMS)** filament plates.
 - **Cons & Mitigation**: Dynamic `$dom_theme` state can be silently dropped if a file imports a domain module via `use <...>` instead of `include <...>`. We mitigate this completely with a static linter rule in `make lint` that rejects `use <...>` on dynamic-scope libraries and validates theme/role names at lint time.
 
----
+</details>
 
-### B. Headless Primitives vs. Styled Composite Components (Radix vs. Shadcn)
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>B. Headless Primitives vs. Styled Composite Components (Radix vs. Shadcn)</strong></summary>
 
 Web component libraries learned the hard way that bundling *behavior* and *visual chrome* into one inseparable widget forces authors to fight the library whenever they want a custom silhouette. We enforce a strict two-tier split across `lib/domains/`:
 
@@ -101,9 +132,10 @@ Web component libraries learned the hard way that bundling *behavior* and *visua
    - Combine Tier-1 headless primitives with `$dom_theme` tokens and `Z = 0` breakaway sprues (`mech_rotary_click_dial_pair`, `mech_captive_slider_pair`, `io_cherry_mx_cluster_mount` + `io_cherry_mx_cluster_mask`, `io_cherry_mx_keycap_bank_z0`).
    - Guarantee invariant boolean ordering by construction (for example, `mech_rotary_click_dial_rotor` *always* subtracts `mech_rotary_ratchet_socket` inside `difference()` and unions `mech_rotary_ratchet_nubs` outside `difference()`, making erased detent nubs impossible).
 
----
+</details>
 
-### C. CAD App Shells, Indexed Slots & CSS Container Queries (`layouts_shells.scad`)
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>C. CAD App Shells, Indexed Slots &amp; CSS Container Queries (<code>layouts_shells.scad</code>)</strong></summary>
 
 In Next.js or Vue, an `<AppShell>` owns navigation chrome, safe areas, and responsive grid tracks while exposing `<slot>` outlets for page content. In [`lib/domains/layouts_shells.scad`](../../lib/domains/layouts_shells.scad), `dom_enclosure_tray_shell()` brings the same inversion of control to 3D enclosures:
 
@@ -139,9 +171,10 @@ with_theme("vice") {
 }
 ```
 
----
+</details>
 
-### D. Strict Schemas, CLI Generators, Boundary Linters & "Storybook for CAD"
+<details class="guide-subsection-details">
+<summary class="guide-subsection-summary"><strong>D. Strict Schemas, CLI Generators, Boundary Linters &amp; "Storybook for CAD"</strong></summary>
 
 | Web Tooling Pillar | OpenSCAD Realization in `sks/3d-prints` | Why It Matters |
 | :--- | :--- | :--- |
@@ -150,10 +183,15 @@ with_theme("vice") {
 | **`create-next-app` / `shadcn add`** | `scripts/new_model.py` (`make new-model` / `make new-section`) | Scaffolds lint-clean, DFM-verified `.scad` models across 6 archetypes (`app_shell`, `tray`, `rotary_dial`, `slider`, `cherry_mx_pad`, `wall_plaque`). |
 | **Storybook UI Explorer** | **`🧩 CAD Components`** Tab (`site/js/domains/components/` + `data/components.json`) | Interactive component browser with `Z = 0 Drop-In` vs. `BOSL2 attach()` snippet toggles, tolerance badges, and 1-click links to catalog models using each component. |
 
----
+</details>
 
-## 4. Decision Guide: Which Layer Should a New Model Use?
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. Decision Guide: Which Layer Should a New Model Use?</strong></summary>
 
 1. **Standard Organizer, Caddy, Plaque, Macro Pad, or Desk Console**: Start with `make new-model ... ARCHETYPE=app_shell` (or `cherry_mx_pad` / `rotary_dial` / `slider` / `wall_plaque`), wrap in `with_theme("<theme>")`, and compose Tier-2 widgets inside `dom_enclosure_tray_shell()`.
 2. **Sculpted Prop, Character Relief, or Custom Curved Hull**: Import `include <domains/std_domains.scad>`, wrap in `with_theme("<theme>")` (or theme palette constants under `lib/themes/`), sculpt the custom outer hull, and subtract Tier-1 headless hardware/mechanism masks (`io_cherry_mx_socket`, `mnt_pen_silo_bore`, `mnt_mag_pocket_bottom`, `mech_rotary_ratchet_socket`).
 3. **Existing Legacy Models (`st01..st50`, `er01..er35`, etc.)**: Leave untouched until actively refactored—the anti-corruption facades in `lib/startrek_lcars.scad` and `lib/engineering_decor_lib.scad` guarantee 100% behavioral and geometric stability.
+
+</details>

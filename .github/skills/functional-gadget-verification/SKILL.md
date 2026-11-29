@@ -145,6 +145,7 @@ Always verify functional cavities against these sourced real-world dimensions (e
 - **Required Pattern**:
   - Expose `core_pattern = "<mode>"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]` in Customizer, selecting the domain-matched default mode for the gadget's mechanical load path (`"honeycomb"` for planar trays/organizers/tiles, `"isogrid"` for brackets/hangers/openers/plaques, `"ortho_rib"` for linear sliders/calipers/consoles, `"diamond_truss"` for angled stands/macro pads/handhelds/towers, `"radial_web"` for coasters/carousels/domes/pods/gyros).
   - Subtract `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `51°` pyramidal cell vaults (`r2 = 0.0`, `0.0 mm²` added steep overhang) and verified safe `zones` / `keepouts` so all hardware mounts remain `100%` solid while filament volume (`volume_cm3`) is reduced and the lattice is directly visible in Bambu Studio slicing (`z = 0.2..3.6 mm`).
+  - **Zero-Wastage Thin-Shell, Open-Arch & Localized-Septum Check**: Keep flat tray/basin walls at `1.80–1.95 mm` (`1.45–1.65 mm` for cylindrical hoops via `fdm_shape_wall_t`), use localized `Ø15–16 × 5.8 mm` bosses (or perimeter piers) over `8×3 mm` magnets instead of raising an entire wide floor slab above `3.6–3.8 mm`, punch `<= 45°` arches (`dom_catenary_arch_window_3d`) through solid side elevations, and core tall decorative pillars/figurines with bottom-open `>= 51°` conical vaults (`shells == 1`).
 
 ---
 

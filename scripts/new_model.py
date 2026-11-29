@@ -29,12 +29,14 @@ THEMES: dict[str, tuple[str, str, str]] = {
     "scifi": ("include <themes/scifi_bulkhead_motifs.scad>", "ER_EXPANSE_SLATE", "ER_TRON_CYAN"),
     "vice": ("include <themes/vice_and_retro_palettes.scad>", "VICE_ARMOR_DARK", "VICE_OCEAN_CYAN"),
     "retro": ("include <themes/vice_and_retro_palettes.scad>", "RETRO_SHELL_DARK", "RETRO_LCD_GREEN"),
+    "biophilic": ("include <domains/std_domains.scad>", "CLR_HULL_DARK", "CLR_EMERALD"),
 }
 
 ARCHETYPE_CORE_MODES: dict[str, str] = {
     "tray": "honeycomb",
     "app_shell": "honeycomb",
     "rotary_dial": "radial_web",
+    "superformula_dial": "radial_web",
     "slider": "ortho_rib",
     "cherry_mx_pad": "diamond_truss",
     "wall_plaque": "isogrid",
@@ -139,8 +141,8 @@ module {mod_name}() {{
 /* [Rotary Dial Parameters] */
 // Stationary base diameter in mm
 base_d = 76.0; // [56.0:2.0:120.0]
-// Base deck height in mm
-base_h = 6.2; // [5.8:0.2:10.0]
+// Slim base deck height in mm (exact 5.8 mm septum above 8x3 mm magnets)
+base_h = 5.8; // [5.8:0.2:10.0]
 // Clicky rotor wheel radius in mm
 wheel_r = 14.0; // [12.0:0.5:24.0]
 
@@ -178,7 +180,7 @@ module {mod_name}() {{
         fdm_structural_core_cutter(
             w = base_d,
             d = base_d,
-            h = 3.2,
+            h = 3.6,
             mode = core_pattern,
             shape = "circle",
             keepout_r = 10.0,
@@ -189,6 +191,82 @@ module {mod_name}() {{
             target_color = {prim_col}
         );
     }} // [STRUCTURAL_WRAP_END]
+}}
+
+{mod_name}();
+"""
+
+    if archetype == "superformula_dial":
+        return f"""// ============================================================================
+// {title}
+// ============================================================================
+// {summary}
+// ============================================================================
+
+{theme_inc}
+
+/* [Gielis Superformula Dial Parameters] */
+// Stationary base diameter in mm
+base_d = 80.0; // [60.0:2.0:124.0]
+// Slim base deck height in mm (exact 5.8 mm septum above 8x3 mm magnets)
+base_h = 5.8; // [5.8:0.2:10.0]
+// Gielis superformula rotor wheel outer radius in mm
+wheel_r = 16.5; // [14.0:0.5:26.0]
+// Gielis superformula rotational symmetry lobes (m)
+gielis_m = 6; // [3:1:16]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+rotor_x = base_d * 0.5 + wheel_r + 8.0;
+
+module {mod_name}() {{
+    with_theme("{theme}") {{
+        difference() {{ // [STRUCTURAL_WRAP_START]
+            union() {{
+                difference() {{
+                    dom_theme_color("surface")
+                        linear_extrude(height = base_h, convexity = 8)
+                            union() {{
+                                circle(r = base_d * 0.42, $fn = 64);
+                                dom_superformula_2d(r = base_d * 0.5, m = gielis_m, n1 = 1.6, n2 = 1.5, n3 = 1.8);
+                            }}
+                    for (sx = [-1, 1])
+                        translate([sx * (base_d * 0.24), 0, 0])
+                            mnt_mag_pocket_bottom(
+                                d = vit_val("mag_8x3", "recommended"),
+                                h = vit_val("mag_8x3", "pocket_h"),
+                                floor_z = base_h
+                            );
+                }}
+                mech_superformula_dial_pair(
+                    dial_pos = [0.0, 0.0],
+                    rotor_pos = [rotor_x, 0.0],
+                    sprue_p1 = [base_d * 0.42 - 1.2, 0.0],
+                    base_z = base_h,
+                    wheel_r = wheel_r,
+                    preset = "lotus",
+                    m = gielis_m,
+                    phyl_pips = 12
+                );
+            }}
+            fdm_structural_core_cutter(
+                w = base_d,
+                d = base_d,
+                h = 3.2,
+                mode = core_pattern,
+                shape = "circle",
+                keepout_r = 10.0,
+                keepouts = [
+                    [-base_d * 0.24, 0.0, 6.2],
+                    [ base_d * 0.24, 0.0, 6.2]
+                ],
+                target_color = {prim_col}
+            );
+        }} // [STRUCTURAL_WRAP_END]
+    }}
 }}
 
 {mod_name}();
@@ -208,8 +286,8 @@ module {mod_name}() {{
 frame_w = 96.0; // [72.0:2.0:160.0]
 // Sign / slider frame depth in mm
 frame_d = 46.0; // [38.0:2.0:72.0]
-// Frame deck thickness in mm
-frame_h = 5.0; // [4.6:0.2:8.0]
+// Slim frame deck thickness in mm
+frame_h = 4.6; // [4.4:0.2:8.0]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -280,8 +358,8 @@ key_pitch = 19.05; // [18.8:0.05:19.3]
 core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 /* [Hidden] */
-base_h   = 6.2;
-plate_z  = 16.6;
+base_h   = 4.6;
+plate_z  = 15.2;
 cap_x    = pad_w * 0.5 + 15.0;
 
 module {mod_name}() {{
@@ -334,7 +412,7 @@ module {mod_name}() {{
         fdm_structural_core_cutter(
             w = pad_w,
             d = pad_d,
-            h = 3.2,
+            h = 2.8,
             mode = core_pattern,
             corner_r = 7.0,
             target_color = {prim_col}
@@ -359,8 +437,8 @@ module {mod_name}() {{
 plaque_w = 120.0; // [84.0:2.0:200.0]
 // Plaque height in mm
 plaque_d = 76.0; // [56.0:2.0:150.0]
-// Structural plaque thickness in mm
-plaque_h = 6.8; // [5.8:0.2:12.0]
+// Slim structural plaque thickness in mm
+plaque_h = 6.2; // [5.8:0.2:12.0]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -397,7 +475,7 @@ module {mod_name}() {{
         fdm_structural_core_cutter(
             w = plaque_w,
             d = plaque_d,
-            h = 3.0,
+            h = 3.6,
             mode = core_pattern,
             keepout_boxes = [
                 [-kh_x, kh_y + 4.0, 14.0, 20.0],

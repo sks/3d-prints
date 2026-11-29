@@ -47,6 +47,7 @@ Always follow the **8 Mechanical Engineering Laws** below, compose **all new des
 - **Failure Mode**: Unioning 3 or 4 inward cylinder detent nubs (`r = 0.85 mm`) around the bore of a solid rotary lid, cable spool, or pill carousel (`15–30 mm` radial wall thickness) produces zero radial elasticity—the solid plastic ring cannot expand over the ratchet wheel teeth (`0.55 mm` radial interference).
 - **Required Pattern**:
   - Always cut an arched **`1.3 × 8.2 mm` compliant flexure relief slit** (`1.45 mm` radially behind each detent nub, roofed with a self-supporting `45°` chamfer) inside the part's `difference()` block (built automatically into `st_rotary_ratchet_socket`), turning the wall behind each detent nub into a double-clamped leaf-spring bridge.
+  - **Skirt Roof & Blind-Apex Rule on Sculpted Knobs / Figurines**: The arched flexure relief slits inside `mech_rotary_ratchet_socket(..., h_ratchet)` reach `z = h_ratchet + 0.85 mm` at radius `r_pitch + tooth_h + 2.1 mm`. Keep the surrounding base skirt/collar `>= h_ratchet + 1.7 mm` tall (e.g., `>= 4.5 mm` for `h_ratchet = 2.8 mm`) so the slits stay `100%` roofed, and pass a bounded `total_h` (`7.5–8.5 mm`) capped with a `>= 51°` blind conical vault rather than punching an axle hole out the top of a sculpted figure.
   - Always call `st_rotary_ratchet_nubs(...)` **outside** `difference()` (after `st_rotary_ratchet_socket(...)`) so the socket subtraction never erases the detent nubs.
 
 ---

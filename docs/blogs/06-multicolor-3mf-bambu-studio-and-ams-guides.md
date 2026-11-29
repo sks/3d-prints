@@ -1,3 +1,29 @@
+---
+title: "Multi-Color 3D Printing Demystified: AMS Filament Layers, Zero-Bleed .3MF Files & Slicer Workflows"
+slug: "06-multicolor-3mf-bambu-studio-and-ams-guides"
+guide_number: 6
+track: "mechanisms"
+difficulty: "Intermediate"
+reading_time_min: 8
+description: "Eliminate bogus Bambu Studio Prime Towers and color bleed by normalizing OpenSCAD .3MF exports to strictly 1 filament color per file and bundling multi-part AMS .ZIP packs."
+keywords:
+  - "OpenSCAD multi-color 3MF Bambu Studio"
+  - "remove unwanted Prime Tower Bambu Lab"
+  - "AMS multi-part 3MF import"
+  - "flush 0.6 mm multi-color inlay"
+  - "normalize_single_color_3mf"
+canonical_path: "/guides/06-multicolor-3mf-bambu-studio-and-ams-guides.html"
+raw_markdown_path: "/guides/06-multicolor-3mf-bambu-studio-and-ams-guides.md"
+example_models:
+  - "na01_india_bengal_tiger_tricolor_face"
+  - "st07_universal_translator_pen_dock"
+  - "gt17_dualsense_heist_mask_controller_dock"
+related_skills:
+  - "openscad-bambu-printing"
+  - "mechanical-assembly-and-hardware-fit"
+agent_summary: "Gate all colored geometry via fdm_color()/dom_theme_color(), keep negative cutters from grazing adjacent accent caps, normalize every .3MF to 1 <base> material (normalize_single_color_3mf), and use 0.60 mm (3-layer) flush inlays."
+---
+
 # Multi-Color 3D Printing Demystified: AMS Filament Layers, Zero-Bleed `.3MF` Files & Slicer Workflows
 
 - **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (`.3MF`)** & Optical **Computer-Aided Design (CAD)**
@@ -9,7 +35,8 @@
 
 ---
 
-## 1. How Single-Nozzle Multi-Color Printing (Bambu Lab AMS) Works
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. How Single-Nozzle Multi-Color Printing (Bambu Lab AMS) Works</strong></summary>
 
 A **Bambu Lab (BBL)** P1S, X1C, or A1 **Fused Deposition Modeling (FDM)** **Three-Dimensional (3D)** printer equipped with an **Automatic Material System (AMS)** prints up to 4 (or 16 with cascaded units) filament colors through a **single `0.4` millimeter (`mm`) nozzle**:
 
@@ -19,9 +46,10 @@ A **Bambu Lab (BBL)** P1S, X1C, or A1 **Fused Deposition Modeling (FDM)** **Thre
    - By designing plaques, tiles, and docks in **stepped horizontal Z-tiers**—for example, in `er01_lcars_wall_header_tile.scad` or `na01_india_bengal_tiger_tricolor_face.scad`, where the `ST_HULL_DARK` (Star Trek Hull Dark Charcoal `#1E293B`) structural base occupies `z = 0.0..6.4 mm` (`32` layers of pure 1-color printing with zero swaps!) and the multi-color **Library Computer Access and Retrieval System (LCARS)** / flag relief bands occupy only the top `z = 6.2..9.2 mm` (`15` layers)—**80% of the print runs at full single-color speed with zero purge waste!**
    - Better yet: even users **without an AMS** can print Z-tiered plaques in multiple colors by adding a simple **Pause / Filament Change (`M600` Geometric Code (`G-code`) command)** at the Z-tier transition layer in **Bambu Studio**.
 
----
+</details>
 
-## 2. How OpenSCAD Multi-Color Routing (`st_color`) Works
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. How OpenSCAD Multi-Color Routing (<code>st_color</code>) Works</strong></summary>
 
 OpenSCAD's built-in `color("#f59e0b")` statement colors previews on screen, but when exporting **Stereolithography (`.STL`)** or **3D Manufacturing Format (`.3MF`)** files from the **Command-Line Interface (CLI)**, how do we separate each filament color into its own collision-free mesh part for Bambu Studio?
 
@@ -48,9 +76,10 @@ flowchart LR
   VERIFY --> ZIP["build_3mf_zip_bundle()\nPer-Color .3MFs at Root + single_color/ + README.md"]
 ```
 
----
+</details>
 
-## 3. The Hidden OpenSCAD `.3MF` Trap: Why Uncolored Cutters Spawn Bogus Prime Towers
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. The Hidden OpenSCAD <code>.3MF</code> Trap: Why Uncolored Cutters Spawn Bogus Prime Towers</strong></summary>
 
 If you have ever exported a `.3MF` file directly from OpenSCAD and opened it in Bambu Studio, you may have noticed a baffling bug: **a file that should be 100% single-color imports with 2 or 3 filament colors** (`#9DCB51` green and `#F9D72C` yellow) and forces Bambu Studio to generate an unnecessary **Prime Tower**!
 
@@ -66,9 +95,10 @@ Here is why that happens inside OpenSCAD's **Constructive Solid Geometry (CSG)**
 2. **Strict XML Normalization (`normalize_single_color_3mf` & `inspect_3mf_colors` in `scripts/scad_utils.py`)**:
    - Every `.3MF` file exported by `render_scad.py` or packaged by `build_pages.py` is cleaned by the Python utility `normalize_single_color_3mf()` so `<basematerials id="1">` contains **strictly 1 `<base>` material** with the exact filament name and hexadecimal (`hex`) color, and **zero per-triangle `pid`/`p1`/`p2`/`p3` overrides** (verified by the Python audit utility `inspect_3mf_colors()`).
 
----
+</details>
 
-## 4. How to Import `<stem>_all_3mf.zip` Into Bambu Studio in 10 Seconds
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>4. How to Import <code>&lt;stem&gt;_all_3mf.zip</code> Into Bambu Studio in 10 Seconds</strong></summary>
 
 Every model in our web catalog offers a **📦 Download All `.3MF` + Guide (`.ZIP` Archive)** button (packaged by `build_3mf_zip_bundle()` in `scripts/scad_utils.py`). Inside the `.ZIP` archive:
 
@@ -90,9 +120,10 @@ Every model in our web catalog offers a **📦 Download All `.3MF` + Guide (`.ZI
    Click **"Yes"**.
 5. Assign each named sub-part in the Object List to its matching AMS filament slot listed in `README.md` and click **Slice Plate**.
 
----
+</details>
 
-## 5. Utility Functions & Modules Referenced in This Guide
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>5. Utility Functions &amp; Modules Referenced in This Guide</strong></summary>
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
@@ -104,3 +135,4 @@ Every model in our web catalog offers a **📦 Download All `.3MF` + Guide (`.ZI
 | `audit_and_fix_ring_bore_vs_center_cap` | `scripts/audit_and_fix_mechanisms.py` (Python geometric de-confliction auditor) | Ensures polar rings of vertical bores never graze coaxial accent-color caps | Makes sure a circle of pen-holder holes doesn't accidentally nip the edge of a colored center cap and mix two colors together. |
 | `build_3mf_zip_bundle` | `scripts/scad_utils.py` (Python `.ZIP` packager) | Packages per-color `.3MF` files at root, `single_color/<stem>.3mf` in a subfolder, and `README.md` into `<stem>_all_3mf.zip` | Packs all the individual color .3MF files and an illustrated README.md instruction sheet into one neat .ZIP folder ready to drag-and-drop into Bambu Studio. |
 
+</details>

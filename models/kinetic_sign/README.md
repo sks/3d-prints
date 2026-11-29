@@ -52,3 +52,21 @@ for i in 1 2 3 4; do
   openscad -D 'word_1="WORK"' -D 'word_2="PLAY"' -D "part=\"letter_${i}\"" -o "work_play_letter_${i}.stl" models/kinetic_sign/kinetic_sign.scad
 done
 ```
+
+---
+
+## Perunthachan Bridge Water-Spitting & Son's Slapping Folklore Automaton (`perunthachan_bridge_spitting_doll.scad`)
+
+Inspired by the legendary Kerala master carpenter **Perunthachan of Uliyannoor** (*Aithihyamala*): when a traveler crosses the Uliyannoor wooden bridge over the Periyar river, Perunthachan's mechanical doll dips into the river to draw water and pops up at mid-span to **spit a water jet** onto the bridge—while the counter-doll secretly added by his prodigy son swings its arm across to **slap Perunthachan's doll across the face**!
+
+### Labeled Sub-Assemblies on One `Z = 0` Print Plate (`54.78 cm³` Total, `-60.2%` Plastic Saved)
+
+Open `perunthachan_bridge_spitting_doll.scad` directly in OpenSCAD (`part = "print_plate"` exports the single-plate `Z = 0` Bambu print; switch `part = "assembly"` and scrub `turn_angle = 0..180` to preview the animated folklore sequence, or choose `part_a_bridge_basin` .. `part_d_traveler_slider` to export any individual part). Every part and mating socket carries a molded **`A` / `B` / `C` / `D`** assembly badge:
+
+| Label | Customizer `part` & Print Pos (`Z = 0`) | Volume | Mechanical, Sculptural & Hydraulic Function |
+| :--- | :--- | :--- | :--- |
+| **`[A]`** | `part_a_bridge_basin` (`[0, 0, 0]`) | `47.85 cm³` | Shape-adaptive `1.85 mm` thin-wall Periyar river reservoir (`~35 mL` capacity) on a `3.8 mm` honeycomb-vaulted riverbed, 3 open `45°` pointed Kerala bridge arches (`2.0 mm` deck), `1.60 mm` hoop-walled `16.4 mm` syringe-pump cylinder **`[B]`** with dual `45°` teardrop intake ports, hollow-vaulted 12-tooth ratchet turret **`[C]`** (`post_h = 8.0, flange_h = 0`), captive `45°` dovetail bridge rails **`[D]`**, compliant S-spring riverbank pedal, `13.5 mm` pen/brush corner silo & `1/4"` (`6.60 mm` AF) hex-bit corner pillar over `2× 8×3 mm` underside magnets (`5.8 mm` local septum) |
+| **`[B]`** | `part_b_spitting_doll` (`[-36, 44, 0]`, sprue) | `3.13 cm³` | Sculpted Kerala master-craftsman human plunger (`15.95 mm` OD piston skirt, `~1.9 mm` hollow water chamber) wearing a pleated *Kasavu Mundu*, diagonal *Angavastram* sash, broad chest, bent arms on hips, neck, puffed water-spitting cheeks, eyes, nose, handlebar *Meesha* mustache, pursed lips around the `45°` diamond mouth squirt nozzle (`nozzle_d = 1.8 mm`), and crimson *Thorthu* head-turban with molded **`[B]`** badge |
+| **`[C]`** | `part_c_sons_slapping_doll` (`[0, 44, 0]`, sprue) | `3.17 cm³` | Sculpted Kerala youth craftsman rotor with pleated *Mundu* housing an underside `mech_rotary_ratchet_socket` (`h = 4.6 mm` collar + blind `51°` conical vault), non-erased `mech_rotary_ratchet_nubs`, athletic torso with *Poonool* cord, expressive head & *Kudumi* hair-knot (**`[C]`** badge), and a `43°` sash-supported swinging right arm with wrist bangle, upward thumb, and 4 open slapping fingers |
+| **`[D]`** | `part_d_traveler_slider` (`[36, 44, 0]`, sprue) | `0.58 cm³` | Miniature striding Kerala bridge traveler wearing a pleated *Mundu*, clasped crimson shawl, and conical `44°`-beveled palm-leaf *Thoppikkuda* sun hat on a captive `45°` dovetail stepping plank (**`[D]`** badge) that clicks across 4 bridge footstep detents |
+

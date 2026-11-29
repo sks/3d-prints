@@ -43,6 +43,9 @@ Whenever creating a **new** `.scad` design or extending shared OpenSCAD librarie
    - **Custom Sculpted / Organic Silhouettes**: Sculpt the custom hull and subtract Tier-1 headless cutters (`io_cherry_mx_socket`, `mnt_pen_silo_bore`, `mnt_keyhole_thru`, `mnt_mag_pocket_bottom(..., floor_z = base_h)`).
 4. **Enforce Sourced Tolerances via Vitamin Value Objects (`vit_spec`)**:
    - Never hardcode magic clearance floats when a vitamin exists in `vit_catalog_ids()`. Read `vit_val("<id>", "recommended")`, compute floor heights via `vit_min_septum_z("mag_8x3")`, and validate Customizer sliders at module entry with `vit_assert_range(param, "<id>", "param")`.
+5. **Design for Zero Filament Wastage by Default (`material-strength-and-lightweighting` §8)**:
+   - Size outer shells with `fdm_shape_wall_t(...)` (`1.80–1.95 mm` flat walls, `1.45–1.65 mm` cylindrical hoops; never `4–14 mm` solid border bricks), keep wide floor slabs slim (`3.4–3.8 mm`) with **localized `5.8 mm` bosses/piers** strictly over `8×3 mm` magnets, open tall side elevations with `<= 45°` arches (`dom_catenary_arch_window_3d`), and core decorative pillars/figurines from `Z = 0` with self-supporting `>= 51°` conical vaults (`shells == 1`, `0.0 mm²` overhang).
+   - On multi-part assemblies (`3+` parts), mold `0.6 mm` raised/flush Arachne-safe (`>= 0.85 mm` stroke) `[A] / [B] / [C]` assembly badges gated on `assembly_labels = "yes"` and document the `[A] -> [B]` mapping in the header comment.
 
 ---
 
