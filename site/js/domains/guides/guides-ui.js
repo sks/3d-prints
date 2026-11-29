@@ -28,6 +28,8 @@ import {
   findUtilityFunctionByName,
   findUtilityFunctionsInMarkdown,
   groupGuidesByTrack,
+  mountCollapsibleGuideSections,
+  openGuideSectionById,
   resolveUtilityAnnotationFromDataset,
 } from "./guides-domain.js";
 
@@ -244,8 +246,14 @@ export function createGuidesController({
         link.addEventListener("click", (e) => {
           e.preventDefault();
           const targetId = link.dataset?.tocId || link.getAttribute?.("data-toc-id");
-          const headingEl = typeof document !== "undefined" ? document.getElementById?.(targetId) : null;
-          headingEl?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+          openGuideSectionById(dom.guideArticleBody, targetId, {
+            onAfterToggle: (detailsEl) => {
+              renderMermaidDiagrams(detailsEl);
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new Event("resize"));
+              }
+            },
+          });
         });
       }
     }
@@ -283,6 +291,14 @@ export function createGuidesController({
 
     bindAnnotationChipsInContainer(dom.guideUtilityFnsBar);
     bindAnnotationChipsInContainer(dom.guideArticleBody);
+    mountCollapsibleGuideSections(dom.guideArticleBody, {
+      onAfterToggle: (detailsEl) => {
+        renderMermaidDiagrams(detailsEl);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("resize"));
+        }
+      },
+    });
     renderMermaidDiagrams(dom.guideArticleBody);
     renderContraptionSimulators(dom.guideArticleBody);
     mountOrganicMathLabs(dom.guideArticleBody, { onSelectModelById });

@@ -1242,6 +1242,15 @@ assert.ok(findAdjacentGuide(BLOG_GUIDES[0].slug, -1));
 assert.equal(computeReadingProgress([BLOG_GUIDES[0].slug], BLOG_GUIDES).completed, 1);
 const annotatedHtml = annotateUtilityFunctionsInHtml("<h2>1. Click Pawl</h2><p>Use <code>st_click_pawl_2d(12, 2.0)</code></p>");
 assert.ok(annotatedHtml.includes('data-component="utility-annotation"'));
+for (const bg of BLOG_GUIDES) {{
+  assert.ok(bg.markdown.includes('<details class="guide-section-details" open>'), `Missing open first collapsible section in ${{bg.slug}}`);
+  assert.ok(bg.markdown.includes('<details class="guide-section-details">'), `Missing collapsed subsequent sections in ${{bg.slug}}`);
+  const tocH2 = extractGuideTableOfContents(bg.markdown).filter((x) => x.level === 2);
+  assert.ok(tocH2.length >= 3, `Expected >= 3 H2 TOC items in ${{bg.slug}}, got ${{tocH2.length}}`);
+  const decoratedGuideHtml = annotateUtilityFunctionsInHtml(renderMarkdownToHtml(bg.markdown));
+  assert.ok(decoratedGuideHtml.includes('data-component="guide-pace-toolbar"'), `Missing guide-pace-toolbar in ${{bg.slug}}`);
+  assert.ok(decoratedGuideHtml.includes('data-component="guide-collapsible-section"'), `Missing guide-collapsible-section in ${{bg.slug}}`);
+}}
 
 const {{ stripYamlFrontmatter }} = await import("{js_root}/core/markdown.js");
 const {{ computeContraptionKinematics, CONTRAPTION_STAGES }} = await import("{js_root}/domains/guides/contraption-animator.js");
@@ -1815,12 +1824,17 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
         for g in payload["guides"]:
             md_path = blogs_dir / f"{g['slug']}.md"
             self.assertTrue(md_path.exists() and md_path.stat().st_size > 0, msg=f"Missing blog guide {md_path}")
+            rendered_g = _render_markdown_to_html(g["markdown"])
+            self.assertIn('<details class="guide-section-details" open>', rendered_g, msg=f"Missing open first collapsible section in {g['slug']}")
+            self.assertIn('<details class="guide-section-details">', rendered_g, msg=f"Missing collapsed sections in {g['slug']}")
+            self.assertIn('<summary class="guide-section-summary">', rendered_g, msg=f"Missing section summary in {g['slug']}")
         guide_15 = next(
             (g for g in payload["guides"] if g["slug"] == "15-why-nature-doesnt-build-with-boxes-interactive-math-of-natural-curves"),
             None,
         )
         self.assertIsNotNone(guide_15)
         rendered_15 = _render_markdown_to_html(guide_15["markdown"])  # type: ignore[index]
+        self.assertIn('<details class="guide-subsection-details" open>', rendered_15)
         self.assertIn('data-component="organic-lab"', rendered_15)
         self.assertIn('data-lab-id="morph-vs-boxy"', rendered_15)
         self.assertIn('data-lab-id="superformula"', rendered_15)

@@ -2596,6 +2596,157 @@ body.guides-mode-active .controls-strip {
   line-height: 1.68;
 }
 
+.guide-pace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.85rem 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.guide-pace-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+}
+
+.guide-pace-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--accent);
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+.guide-pace-count {
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.guide-pace-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.guide-pace-btn {
+  padding: 0.28rem 0.62rem;
+  font-size: 0.78rem;
+}
+
+.guide-section-details {
+  margin: 0.75rem 0;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.52);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.guide-section-details:hover {
+  border-color: var(--border-bright);
+}
+
+.guide-section-details[open] {
+  border-color: rgba(45, 212, 191, 0.55);
+  background: rgba(15, 23, 42, 0.78);
+  padding-bottom: 0.95rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.guide-section-summary {
+  cursor: pointer;
+  padding: 0.78rem 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--accent);
+  user-select: none;
+  line-height: 1.45;
+}
+
+.guide-section-details[open] > .guide-section-summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.75rem;
+}
+
+.guide-section-summary::after {
+  content: "Expand section ▾";
+  float: right;
+  margin-left: 0.65rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.guide-section-details[open] > .guide-section-summary::after {
+  content: "Collapse ▴";
+  color: var(--accent);
+  border-color: rgba(45, 212, 191, 0.38);
+  background: rgba(45, 212, 191, 0.1);
+}
+
+.guide-subsection-details {
+  margin: 0.65rem 0;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid #38bdf8;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 17, 29, 0.6);
+}
+
+.guide-subsection-details[open] {
+  padding-bottom: 0.8rem;
+  border-color: rgba(56, 189, 248, 0.45);
+  border-left: 3px solid #38bdf8;
+}
+
+.guide-subsection-summary {
+  cursor: pointer;
+  padding: 0.62rem 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  user-select: none;
+  line-height: 1.45;
+}
+
+.guide-subsection-details[open] > .guide-subsection-summary {
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 0.65rem;
+}
+
+.guide-section-step-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.95rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+}
+
+.guide-next-section-btn {
+  padding: 0.35rem 0.78rem;
+  font-size: 0.81rem;
+}
+
 .guide-reader-footer {
   display: flex;
   justify-content: space-between;
@@ -3097,6 +3248,52 @@ html[data-theme="light"] .markdown-body li {
 
 html[data-theme="light"] .markdown-body .md-h2 {
   color: #0f766e;
+}
+
+html[data-theme="light"] .guide-pace-toolbar {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+html[data-theme="light"] .guide-pace-badge {
+  color: #0f766e;
+  background: #ccfbf1;
+  border-color: #5eead4;
+}
+
+html[data-theme="light"] .guide-pace-count {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .guide-section-details {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .guide-section-details[open] {
+  background: #ffffff;
+  border-color: #0d9488;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .guide-section-summary {
+  color: #0f766e;
+}
+
+html[data-theme="light"] .guide-subsection-details {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  border-left-color: #0284c7;
+}
+
+html[data-theme="light"] .guide-subsection-details[open] {
+  background: #ffffff;
+  border-color: #7dd3fc;
+  border-left-color: #0284c7;
+}
+
+html[data-theme="light"] .guide-subsection-summary {
+  color: #0f172a;
 }
 
 html[data-theme="light"] .markdown-body .md-blockquote {

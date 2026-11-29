@@ -1217,6 +1217,21 @@ def _render_markdown_to_html(markdown_text: str) -> str:
             i += 1
             continue
 
+        if re.match(r"^<details\b[^>]*>$", trimmed, re.IGNORECASE):
+            out.append(trimmed)
+            i += 1
+            continue
+
+        if re.match(r"^<summary\b[^>]*>[\s\S]*?</summary>$", trimmed, re.IGNORECASE):
+            out.append(trimmed)
+            i += 1
+            continue
+
+        if re.match(r"^</details>$", trimmed, re.IGNORECASE):
+            out.append("</details>")
+            i += 1
+            continue
+
         heading_m = re.match(r"^(#{1,4})\s+(.+)$", trimmed)
         if heading_m:
             level = len(heading_m.group(1))
@@ -1355,7 +1370,7 @@ def _render_markdown_to_html(markdown_text: str) -> str:
         while (
             i < n
             and lines[i].strip()
-            and not lines[i].strip().startswith(("#", "```", ">", "|"))
+            and not lines[i].strip().startswith(("#", "```", ">", "|", "<details", "<summary", "</details"))
             and not re.match(r"^(-{3,}|\*{3,})$", lines[i].strip())
             and not re.match(r"^(\d+\.|[-*])\s+", lines[i].strip())
         ):
@@ -2931,6 +2946,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         buildUtilityAnnotationDataAttrs,
         extractGuideTableOfContents,
         findUtilityFunctionsInMarkdown,
+        mountCollapsibleGuideSections,
+        openGuideSectionById,
         resolveUtilityAnnotationFromDataset,
       }} from "../js/domains/guides/guides-domain.js";
 
@@ -2962,7 +2979,19 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         const toc = extractGuideTableOfContents(rawMd).filter((x) => x.level === 2);
         if (toc.length) {{
           tocEl.innerHTML = '<span class="muted-small">Table of Contents:</span>' +
-            toc.map((item) => `<a class="preset-chip guide-toc-link" href="#${{escapeHtml(item.id)}}">${{escapeHtml(item.title)}}</a>`).join("");
+            toc.map((item) => `<a class="preset-chip guide-toc-link" href="#${{escapeHtml(item.id)}}" data-toc-id="${{escapeHtml(item.id)}}">${{escapeHtml(item.title)}}</a>`).join("");
+          tocEl.querySelectorAll("[data-toc-id]").forEach((link) => {{
+            link.addEventListener("click", (e) => {{
+              e.preventDefault();
+              const targetId = link.getAttribute("data-toc-id");
+              openGuideSectionById(articleEl, targetId, {{
+                onAfterToggle: (detailsEl) => {{
+                  renderMermaidDiagrams(detailsEl);
+                  window.dispatchEvent(new Event("resize"));
+                }},
+              }});
+            }});
+          }});
         }}
       }}
       if (fnsBarEl && rawMd) {{
@@ -2974,6 +3003,12 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       }}
       if (articleEl) {{
         articleEl.innerHTML = annotateUtilityFunctionsInHtml(articleEl.innerHTML, UTILITY_FUNCTION_ANNOTATIONS);
+        mountCollapsibleGuideSections(articleEl, {{
+          onAfterToggle: (detailsEl) => {{
+            renderMermaidDiagrams(detailsEl);
+            window.dispatchEvent(new Event("resize"));
+          }},
+        }});
         renderMermaidDiagrams(articleEl);
         renderContraptionSimulators(articleEl);
         mountOrganicMathLabs(articleEl);
@@ -3039,9 +3074,9 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         chip.addEventListener("mouseleave", () => {{ hideTimer = setTimeout(hidePop, 180); }});
         chip.addEventListener("focus", () => showPop(chip, chip));
         chip.addEventListener("blur", () => {{ hideTimer = setTimeout(hidePop, 180); }});
-        chip.addEventListener("click", (e) => {{ e.preventDefault(); openModal(chip); }});
+        chip.addEventListener("click", (e) => {{ e.preventDefault(); e.stopPropagation(); openModal(chip); }});
         chip.addEventListener("keydown", (e) => {{
-          if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); openModal(chip); }}
+          if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); e.stopPropagation(); openModal(chip); }}
           else if (e.key === "Escape") hidePop();
         }});
       }});
