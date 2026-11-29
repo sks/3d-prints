@@ -123,9 +123,10 @@ jobs:
           SCAD_PATH: ${{ steps.import_model.outputs.scad_path }}
           MODEL_SLUG: ${{ steps.import_model.outputs.slug }}
           MODEL_ID: ${{ steps.import_model.outputs.model_id }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          DEFAULT_BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@')"
+          BASE_BRANCH="${DEFAULT_BRANCH:-${GITHUB_REF_NAME:-main}}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -140,16 +141,17 @@ jobs:
           git commit -m "${PR_TITLE}" -m "Automated Printables #${MODEL_ID} .3MF reverse-engineering import, multi-angle PNG render, and Bambu Lab DFM validation." -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
           git push -u origin "${BRANCH_NAME}" --force
 
-          EXISTING_PR="$(gh pr list --head "${BRANCH_NAME}" --base "${DEFAULT_BRANCH}" --json url --jq '.[0].url // empty' || true)"
+          EXISTING_PR="$(gh pr list --head "${BRANCH_NAME}" --base "${BASE_BRANCH}" --json url --jq '.[0].url // empty' || true)"
           if [[ -n "${EXISTING_PR}" ]]; then
             gh pr edit "${EXISTING_PR}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md
             echo "Updated existing Pull Request: ${EXISTING_PR}"
+            echo -e "\n---\n### Pull Request Updated\n- ${EXISTING_PR}" >> "${GITHUB_STEP_SUMMARY}"
           else
-            if PR_URL="$(gh pr create --base "${DEFAULT_BRANCH}" --head "${BRANCH_NAME}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md 2>&1)"; then
+            if PR_URL="$(gh pr create --base "${BASE_BRANCH}" --head "${BRANCH_NAME}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md 2>&1)"; then
               echo "Created Pull Request: ${PR_URL}"
               echo -e "\n---\n### Pull Request Created\n- ${PR_URL}" >> "${GITHUB_STEP_SUMMARY}"
             else
-              COMPARE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${BRANCH_NAME}?expand=1"
+              COMPARE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE_BRANCH}...${BRANCH_NAME}?expand=1"
               echo "Notice: gh pr create returned: ${PR_URL}"
               echo "Branch '${BRANCH_NAME}' pushed! Open PR at: ${COMPARE_URL}"
               echo -e "\n---\n### Branch Pushed (1-Click PR Link)\n- [Open Pull Request for \`${BRANCH_NAME}\`](${COMPARE_URL})" >> "${GITHUB_STEP_SUMMARY}"
