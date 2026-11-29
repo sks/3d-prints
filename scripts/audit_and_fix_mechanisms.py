@@ -337,6 +337,10 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
             issues.append(
                 "lib/fdm_std.scad: missing multi-mode fdm_structural_core_cutter engine (honeycomb/isogrid/ortho_rib/diamond_truss/radial_web)"
             )
+        if "function fdm_shape_wall_t" not in fdm_text or "function fdm_shape_rib_t" not in fdm_text:
+            issues.append(
+                "lib/fdm_std.scad: missing shape-adaptive wall/rib thickness helpers (fdm_shape_wall_t / fdm_shape_rib_t / fdm_shape_rim_w)"
+            )
 
     return issues, fixes
 

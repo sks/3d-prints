@@ -41,8 +41,12 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
    - **Spheres on Pedestals**: Flare pedestal collars upward to meet a sphere at `>= 42-45 deg` from horizontal so the steep bottom polar overhang is absorbed into the stand—avoiding external supports on visible Silk/PLA surfaces.
    - **Internal Cavities**: Roof enclosed chambers with a `45 deg` conical vault or pointed dome instead of a flat ceiling or shallow sphere cap so interiors print **without internal supports**.
    - **Horizontal Openings & Pin Holes**: Add a `45 deg` teardrop peak to small horizontal bores (`>= 4 mm`) and bevel/arch the top of side doorways so bridging/tree-support contact is minimal.
-3. **Wall & Detail Minimums**:
-   - Structural walls: `>= 1.6 mm` (`4` wall loops); light decorative walls/wings: `>= 1.2 mm` (`3` wall loops).
+3. **Wall & Detail Minimums (Shape- & Topology-Adaptive via Arachne)**:
+   - Use `fdm_shape_wall_t(shape, span_mm, load_class)` (`lib/fdm_std.scad`) to size outer shell walls according to curvature:
+     - Flat rectangular walls (`shape = "rect"`): structural `>= 1.60 mm` (`4` wall loops); light decorative walls/wings `>= 1.20 mm` (`3` wall loops).
+     - Faceted hexagonal/octagonal shells (`shape = "hex" | "octagon"`): `~1.30–1.40 mm` (`0.88×` flat wall).
+     - Singly-curved cylindrical hoops (`shape = "circle" | "cyl"`) and doubly-curved domes/spheres (`shape = "dome" | "sphere"`): carry load via membrane hoop tension/compression ($\sigma_\theta = p r / t$) rather than $t^3$ flat-plate bending, allowing `1.05–1.30 mm` walls (`FDM_MIN_WALL_CURVED = 1.05 mm`).
+   - Internal structural core ribs (`fdm_shape_rib_t`) and outer rims (`fdm_shape_rim_w`) automatically scale by lattice topology (`"isogrid"` `0.78×`, `"radial_web"` `0.80×`, `"diamond_truss"` `0.84×`, `"honeycomb"` `0.88×`, `"ortho_rib"` `0.94×`), cell-size $t/l$ buckling ratio, and radial distance from the neutral centroid (`>= 0.95 mm` = `2–3` dense Arachne loops).
    - Engraved seams / raised scrollwork: `>= 0.7 mm` wide and `0.6-1.0 mm` deep/proud (cleanly resolved with Bambu Studio's **Arachne** wall generator).
 4. **Calibrated Bambu Clearances (PLA / Silk PLA / PETG)**:
    - Press fit (permanent peg): `0.12 mm` per side
@@ -86,7 +90,10 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
      - `"ortho_rib"` (`$fn=4` rotated `45°` X/Y box-girder I-beams): longitudinal bending stiffness (linear sliders, calipers, door signs, raceways, card dispensers).
      - `"diamond_truss"` (`$fn=4` diagonal `±45°` X-braced shear webs): diagonal shear & cantilever torsion (angled MagSafe/phone stands, Cherry MX macro pads, handheld game consoles, towers).
      - `"radial_web"` (polar concentric rings & radial spokes): axisymmetric radial & hoop stiffness (coasters, rotary carousels, domes, round pods, gyro tops, orbs).
-   - Every cell in `fdm_structural_core_cutter` uses vertical perimeter rib walls (`rib_t >= 1.6 mm`) topped by a `>= 50.9 deg` pyramidal apex (`r2 = 0.0`, `0.0 mm²` added steep overhang), reducing filament volume while remaining directly visible in Bambu Studio slicing (`z = 0.2..3.6 mm`) and keeping all hardware keepouts (magnets, keyholes, Command strips, WLED channels, axles) 100% solid.
+   - Every cell in `fdm_structural_core_cutter` uses shape- and topology-adaptive vertical perimeter rib walls (`rib_t_eff = fdm_shape_rib_t(...)`, `0.95–1.60 mm` via Arachne), multi-tier per-zone depths (`zones = [..., [zx, zy, zw, zd, zh]]` up to `10.5 mm` in thick plinths and `1.7 mm` in thin Part-B rotors so exterior bases stay slim at `4.4–5.8 mm`), functional radial grading near the neutral centroid, and a `>= 50.9 deg` pyramidal apex (`r2 = 0.0`, `0.0 mm²` added steep overhang), reducing filament volume while remaining directly visible in Bambu Studio slicing (`z = 0.2..3.6 mm`) and keeping all hardware keepouts (magnets, keyholes, Command strips, WLED channels, axles) 100% solid.
+8. **Interactive `0.8 mm` WLED Diffuser Windows (`ER_DIFFUSER_WHITE`) & Vented IoT Sensor Cavities**:
+   - Design printable WLED diffuser lenses at `ER_DIFFUSER_H = 0.8 mm` (`4 × 0.20 mm` solid rectilinear shell layers with zero sparse infill) in `ER_DIFFUSER_WHITE` (`#f8fafc`).
+   - Always vent internal `difference()` WLED/NFC/sensor chambers to an exterior face or wire tunnel (preventing `shells > 1` trapped voids), use raised top-side LED rails over `<= 3.0 mm` honeycomb floors (preserving `>= 0.60 mm` septum), and center sensor through-bores on multi-color LCARS pads so accent `.3MF` layers never split.
 
 ## 6. Mandatory Verification & Auto-Fix Workflow (MCP + Script + Vision)
 

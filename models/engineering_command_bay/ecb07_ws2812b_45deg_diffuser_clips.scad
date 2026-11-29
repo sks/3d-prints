@@ -34,6 +34,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
+
+
 /* [Hidden] */
 // 2D cross-section of a single 18 x 18 mm right-isosceles 45-deg clip
 // Lying on its 20 mm length along Y, or standing with one 18 x 20 mm leg on Z = 0:
@@ -109,6 +113,8 @@ module ecb07_single_clip(idx = 0) {
 
 module ecb07_ws2812b_45deg_diffuser_clips() {
 
+
+
     pitch_x = 26.0;
     pitch_y = 26.0;
 
@@ -146,15 +152,15 @@ module ecb07_ws2812b_45deg_diffuser_clips() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 60.0,
+            w = 44.4,
             d = 72.0,
-            h = 3.4,
+            h = 1.3,
             mode = core_pattern,
             cell_size = 2.6,
-            rib_t = 1.25,
+            rib_t = 1.2,
             target_color = ST_HULL_DARK,
-            offset_xy = [-17.0, 0.0],
-            zones = [[0.0, -26.0, 4.0, 16.0], [26.0, -26.0, 4.0, 16.0], [0.0, 0.0, 4.0, 16.0], [26.0, 0.0, 4.0, 16.0], [0.0, 26.0, 4.0, 16.0], [26.0, 26.0, 4.0, 16.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-14.0, -25.5, 12.0, 15.0], [12.0, -25.5, 12.0, 15.0], [-14.0, 0.5, 12.0, 15.0], [12.0, 0.5, 12.0, 15.0], [-14.0, 26.5, 12.0, 15.0], [12.0, 26.5, 12.0, 15.0], [-13.5, -26.0, 11.0, 16.0], [12.5, -26.0, 11.0, 16.0], [-13.5, 0.0, 11.0, 16.0], [12.5, 0.0, 11.0, 16.0], [-13.5, 26.0, 11.0, 16.0], [12.5, 26.0, 11.0, 16.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -40,6 +40,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
+
+
 /* [Hidden] */
 pin_d = 8.0;
 sock_d = 8.3;
@@ -170,10 +174,10 @@ module ecb04_floor_base() {
                     }
         }
 
-        // Hollow 110 mm x 12.0 mm Ballast Cavity (from z = 6.0 to z = 18.0 mm, keeping central C-socket bridge intact)
+        // Hollow 110 mm x 14.4 mm Ballast Cavity (from z = 3.6 to z = 18.0 mm, slimming bottom floor to 3.6 mm while keeping central C-socket bridge intact)
         difference() {
-            translate([0, 0, base_h - 12.0])
-                cylinder(h = 12.0 + eps, d = 110.0, $fn = 64);
+            translate([0, 0, 3.6])
+                cylinder(h = base_h - 3.6 + eps, d = 110.0, $fn = 64);
             translate([0, 0, base_h * 0.5])
                 cube([joint_w + 6.4, 24.0, base_h + 4.0], center = true);
         }
@@ -227,6 +231,8 @@ module ecb04_desk_bracket() {
 
 module ecb04_articulated_vertebrae_cable_spine() {
 
+
+
     base_pos = [0.0, -38.0, 0.0];
     link_pos = [-42.0, 56.0, 0.0];
     brkt_pos = [42.0, 56.0, 0.0];
@@ -257,15 +263,15 @@ module ecb04_articulated_vertebrae_cable_spine() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 149.0,
-            d = 202.0,
-            h = 3.4,
+            w = 150.0,
+            d = 204.0,
+            h = 2.2,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -38.0, 88.0, 88.0], [0.0, -38.0, 114.0, 50.0], [0.0, -38.0, 50.0, 114.0], [0.0, -38.0, 102.0, 72.0], [0.0, -38.0, 72.0, 102.0], [0.0, -38.0, 122.0, 28.0], [0.0, -38.0, 28.0, 122.0], [42.0, 56.0, 14.0, 6.0], [0.0, -38.0, 108.0, 62.0], [0.0, -38.0, 62.0, 108.0]]
+            zones = [[0.0, -38.0, 90.0, 88.0], [42.0, 56.0, 36.0, 46.0], [0.0, -38.0, 54.0, 114.0], [0.0, -38.0, 116.0, 50.0], [42.0, 56.0, 62.0, 22.0], [0.0, -38.0, 102.0, 74.0], [0.0, -38.0, 74.0, 102.0], [0.0, -38.0, 32.0, 122.0], [0.0, -38.0, 124.0, 24.0], [0.0, -38.0, 110.0, 62.0], [0.0, -38.0, 82.0, 96.0], [0.0, -38.0, 62.0, 110.0], [0.0, -38.0, 120.0, 38.0], [0.0, -38.0, 96.0, 82.0], [0.0, -38.0, 20.0, 20.0, 10.5], [0.0, -97.5, 12.0, 5.0, 8.0], [-59.5, -38.0, 5.0, 12.0, 8.0], [59.5, -38.0, 5.0, 12.0, 8.0], [0.0, 21.5, 12.0, 5.0, 8.0], [42.0, 56.0, 14.0, 6.0, 6.0], [-11.5, -96.5, 5.0, 5.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -17,7 +17,7 @@ bulk_w = 160.0; // [120:5:220]
 // Bulkhead height (mm)
 bulk_h = 96.0;  // [70:5:140]
 // Base thickness (mm)
-base_h = 6.0;   // [4.5:0.5:8.5]
+base_h = 4.6;   // [4.2:0.2:8.5]
 // Structural rib height (mm)
 rib_h = 6.0;    // [4.0:0.5:10.0]
 
@@ -28,7 +28,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module er07_nostromo_expanse_bulkhead_rib_tile() {
+
 
 
     bay_w = 96.0; // Flat unobstructed universal laptop/monitor power-brick bay width
@@ -155,10 +158,10 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ER_EXPANSE_SLATE,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 40.0, 92.0], [0.0, -37.0, 138.0, 18.0], [0.0, 37.0, 138.0, 18.0], [0.0, -26.5, 84.0, 39.0], [0.0, 30.0, 84.0, 32.0], [-75.0, 0.0, 6.0, 74.0], [75.0, 0.0, 6.0, 74.0], [-72.5, 0.0, 11.0, 30.0], [72.5, 0.0, 11.0, 30.0], [-40.0, 0.0, 4.0, 92.0]]
+            zones = [[0.0, 0.0, 40.0, 92.0], [0.0, -37.0, 138.0, 18.0], [0.0, 37.0, 138.0, 18.0], [0.0, -26.5, 84.0, 39.0], [0.0, 30.0, 84.0, 32.0], [-75.0, 0.0, 6.0, 74.0], [75.0, 0.0, 6.0, 74.0], [-72.5, 0.0, 11.0, 30.0], [72.5, 0.0, 11.0, 30.0], [-39.5, 0.0, 5.0, 92.0], [39.5, 0.0, 5.0, 92.0], [0.0, -35.0, 146.0, 14.0], [0.0, 35.0, 146.0, 14.0], [-71.5, -31.5, 9.0, 15.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

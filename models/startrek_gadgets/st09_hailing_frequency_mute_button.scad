@@ -21,9 +21,12 @@ cherry_mx_socket = true;
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module st09_hailing_frequency_mute_button() {
 
-    base_h = 8.4;
+
+    base_h = 6.2;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -121,13 +124,13 @@ module st09_hailing_frequency_mute_button() {
         fdm_structural_core_cutter(
             w = 72.0,
             d = 48.0,
-            h = 3.4,
+            h = 4.6,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 3.4,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 18.0, 60.0, 6.0], [4.0, 0.0, 8.0, 44.0], [-29.5, 0.0, 7.0, 36.0], [29.5, 0.0, 7.0, 36.0], [13.0, 15.5, 26.0, 13.0], [0.0, -18.5, 22.0, 7.0], [-13.0, 0.0, 8.0, 8.0], [-30.0, 0.0, 8.0, 28.0], [30.0, 0.0, 8.0, 28.0], [27.5, -15.0, 5.0, 12.0]]
+            zones = [[4.0, 0.0, 8.0, 44.0], [-29.5, 0.0, 7.0, 36.0], [29.5, 0.0, 7.0, 36.0], [-8.0, 18.5, 36.0, 7.0], [0.0, -18.5, 22.0, 7.0], [-13.0, 0.0, 8.0, 8.0], [27.0, 15.0, 6.0, 12.0], [-30.0, 0.0, 8.0, 28.0], [30.0, 0.0, 8.0, 28.0], [27.5, -15.0, 5.0, 12.0], [-28.0, 0.0, 4.0, 42.0], [6.0, -11.0, 12.0, 4.0], [-13.0, 0.0, 12.0, 4.0], [5.0, 15.5, 10.0, 13.0], [17.0, 7.0, 12.0, 30.0, 1.7], [17.0, 0.0, 16.0, 16.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

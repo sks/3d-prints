@@ -16,7 +16,7 @@ tile_w = 170.0; // [130:5:220]
 // Tile height (mm)
 tile_h = 85.0;  // [65:5:130]
 // Base bulkhead thickness (mm)
-base_h = 6.4;   // [5.0:0.2:9.0]
+base_h = 4.8;   // [4.5:0.2:9.0]
 // LCARS frame relief height (mm)
 lcars_h = 1.8;  // [1.2:0.2:3.0]
 // Telemetry accent relief height (mm)
@@ -25,6 +25,8 @@ accent_h = 2.8; // [2.0:0.2:4.0]
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -162,10 +164,10 @@ module er01_lcars_wall_header_tile() {
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -13.5, 58.0, 53.0], [0.0, 35.5, 160.0, 9.0], [0.0, -33.0, 160.0, 14.0], [0.0, 4.0, 92.0, 18.0], [76.5, -11.0, 13.0, 48.0], [-73.0, -13.5, 6.0, 53.0], [-76.5, -22.5, 13.0, 25.0], [0.0, 34.5, 164.0, 7.0], [79.5, 0.0, 19.0, 4.0], [0.0, -31.5, 64.0, 17.0]]
+            zones = [[0.0, -13.5, 58.0, 53.0], [0.0, 35.5, 162.0, 9.0], [0.0, -33.0, 162.0, 14.0], [0.0, 4.0, 92.0, 18.0], [76.5, -11.5, 13.0, 49.0], [-73.0, -13.5, 6.0, 53.0], [-76.5, -23.0, 13.0, 26.0], [79.5, 0.0, 19.0, 4.0], [0.0, -31.5, 66.0, 17.0], [0.0, 33.5, 166.0, 5.0], [-44.0, -31.5, 4.0, 17.0], [44.0, -31.5, 4.0, 17.0], [-74.0, 11.0, 8.0, 4.0], [0.0, -32.5, 164.0, 13.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

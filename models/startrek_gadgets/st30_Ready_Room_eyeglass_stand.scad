@@ -21,9 +21,12 @@ spire_h = 54.0; // [38:2:76]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module st30_Ready_Room_eyeglass_stand() {
 
-    base_h = 8.8;
+
+    base_h = 6.6;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -78,13 +81,13 @@ module st30_Ready_Room_eyeglass_stand() {
         fdm_structural_core_cutter(
             w = 84.0,
             d = 68.0,
-            h = 3.4,
+            h = 4.6,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 34.0, 64.0], [0.0, 15.0, 76.0, 24.0], [0.0, -20.0, 72.0, 18.0], [-35.5, 0.0, 9.0, 42.0], [35.5, 0.0, 9.0, 42.0], [0.0, 17.0, 66.0, 28.0], [0.0, -21.5, 58.0, 21.0], [0.0, 17.5, 58.0, 29.0], [0.0, -19.0, 76.0, 16.0], [0.0, -21.0, 66.0, 20.0]]
+            zones = [[0.0, 0.0, 34.0, 64.0], [0.0, 15.0, 76.0, 24.0], [0.0, -20.0, 72.0, 18.0], [-35.5, 0.0, 9.0, 42.0], [35.5, 0.0, 9.0, 42.0], [0.0, 17.0, 66.0, 28.0], [0.0, -21.5, 58.0, 21.0], [0.0, 17.5, 58.0, 29.0], [0.0, -19.0, 76.0, 16.0], [0.0, -21.0, 66.0, 20.0], [0.0, 16.5, 70.0, 27.0], [0.0, 16.5, 40.0, 31.0], [0.0, -20.5, 40.0, 23.0], [-33.5, 13.0, 11.0, 24.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

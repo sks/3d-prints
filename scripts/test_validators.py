@@ -1515,8 +1515,19 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             compute_safe_grid_for_mesh,
             count_emitted_cells,
             extract_safe_zones,
+            fdm_shape_rib_t,
+            fdm_shape_rim_w,
+            fdm_shape_wall_t,
             select_optimal_core_mode,
         )
+
+        # Verify shape- and topology-adaptive wall, rib, and rim thickness scaling laws
+        self.assertLess(fdm_shape_wall_t("dome", 70.0), fdm_shape_wall_t("circle", 70.0))
+        self.assertLess(fdm_shape_wall_t("circle", 70.0), fdm_shape_wall_t("hex", 70.0))
+        self.assertLess(fdm_shape_wall_t("hex", 70.0), fdm_shape_wall_t("rect", 70.0))
+        self.assertLess(fdm_shape_rib_t("isogrid", 5.2, "rect"), fdm_shape_rib_t("ortho_rib", 5.2, "rect"))
+        self.assertLess(fdm_shape_rib_t("radial_web", 5.2, "circle"), fdm_shape_rib_t("honeycomb", 5.2, "rect"))
+        self.assertLess(fdm_shape_rim_w("circle", 70.0, 70.0, 3.0), fdm_shape_rim_w("rect", 70.0, 70.0, 3.0))
 
         repo_root = Path(__file__).resolve().parent.parent
         scad_files = discover_scad_files([], repo_root)
@@ -1607,6 +1618,31 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
                     m_solid.volume_cm3 * 0.94,
                     msg=f"{active_mode} did not reduce material volume ({m_mode.volume_cm3} vs {m_solid.volume_cm3} cm^3)",
                 )
+
+            # Verify shape_adaptive=true reduces plastic volume further than fixed rib_t/rim_w while keeping 0 overhang
+            adapt_scad = tmp_dir / "core_shape_adaptive.scad"
+            adapt_scad.write_text(
+                'include <fdm_std.scad>\n'
+                'adaptive = true;\n'
+                'difference() {\n'
+                '    cylinder(h = 6.0, d = 68, $fn = 72);\n'
+                '    fdm_structural_core_cutter(\n'
+                '        w = 68, d = 68, h = 3.8, mode = "radial_web", shape = "circle",\n'
+                '        cell_size = 5.2, rib_t = 1.6, rim_w = 3.2, shape_adaptive = adaptive\n'
+                '    );\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            stl_fixed = tmp_dir / "circle_fixed.stl"
+            stl_adapt = tmp_dir / "circle_adapt.stl"
+            self.assertEqual(runner.run(["-D", "adaptive=false", "-o", str(stl_fixed), str(adapt_scad)]).returncode, 0)
+            self.assertEqual(runner.run(["-D", "adaptive=true", "-o", str(stl_adapt), str(adapt_scad)]).returncode, 0)
+            m_fixed = analyze_mesh(parse_stl(stl_fixed))
+            m_adapt = analyze_mesh(parse_stl(stl_adapt))
+            self.assertTrue(m_adapt.is_watertight)
+            self.assertEqual(m_adapt.shells, 1)
+            self.assertEqual(m_adapt.steep_overhang_mm2, 0.0)
+            self.assertLess(m_adapt.volume_cm3, m_fixed.volume_cm3)
 
     def test_3d_printing_blog_guides_and_glossary_build(self) -> None:
         from build_pages import BLOG_GUIDE_SPECS, _build_guides_and_glossary_payload

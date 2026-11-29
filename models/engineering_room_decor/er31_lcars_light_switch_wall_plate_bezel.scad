@@ -16,7 +16,7 @@ plate_w = 104.0; // [85:2:135]
 // Outer plate height (mm)
 plate_h = 136.0; // [118:2:165]
 // Plate thickness (mm)
-plate_z = 7.2;   // [5.5:0.2:9.5]
+plate_z = 5.8;   // [5.5:0.2:9.5]
 // Decora rocker opening width (mm)
 decora_w = 33.6; // [21.8:1.0:50.4]
 // Decora rocker opening height (mm)
@@ -27,6 +27,8 @@ screw_pitch_y = 96.8; // [68:2:136]
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 module er31_lcars_light_switch_wall_plate_bezel() {
@@ -138,11 +140,11 @@ module er31_lcars_light_switch_wall_plate_bezel() {
             d = 136.0,
             h = 3.4,
             mode = core_pattern,
-            cell_size = 4.4,
-            rib_t = 1.5,
+            cell_size = 5.4,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -62.5, 86.0, 7.0], [0.0, 62.5, 86.0, 7.0], [-44.5, 0.0, 11.0, 46.0], [44.5, 0.0, 11.0, 46.0], [-44.5, -48.0, 11.0, 22.0], [44.5, -48.0, 11.0, 22.0], [-44.5, 48.0, 11.0, 22.0], [44.5, 48.0, 11.0, 22.0], [0.0, -61.5, 96.0, 5.0], [0.0, 61.5, 96.0, 5.0]]
+            zones = [[0.0, -62.5, 88.0, 7.0], [0.0, 62.5, 88.0, 7.0], [-44.5, 0.0, 11.0, 46.0], [44.5, 0.0, 11.0, 46.0], [-44.5, -48.5, 11.0, 23.0], [44.5, -48.5, 11.0, 23.0], [-44.5, 48.5, 11.0, 23.0], [44.5, 48.5, 11.0, 23.0], [0.0, -61.5, 96.0, 5.0], [0.0, 61.5, 96.0, 5.0], [-48.0, 0.0, 4.0, 52.0], [48.0, 0.0, 4.0, 52.0], [-48.0, -47.0, 4.0, 26.0], [48.0, -47.0, 4.0, 26.0], [0.0, -62.5, 86.0, 7.0, 4.8], [0.0, 62.5, 86.0, 7.0, 4.8], [-44.5, 0.0, 11.0, 46.0, 4.8], [44.5, 0.0, 11.0, 46.0, 4.8], [-44.5, -48.0, 11.0, 22.0, 4.8], [44.5, -48.0, 11.0, 22.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

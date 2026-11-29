@@ -1224,8 +1224,8 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "trackLabel": "Core Engineering Track",
         "readingTimeMin": 10,
         "title": "Less Plastic, Higher Strength: Honeycomb, Isogrid & 5-Mode Structural Lightweighting",
-        "subtitle": "Why honeycomb isn't the only structural core — how to match 5 cellular topologies to real-world mechanical loads and see them in your slicer.",
-        "summary": "Explore Gibson-Ashby cellular mechanics, I-beam sandwich stiffness (z^3), and why carving 3D 51-degree vaulted cores (fdm_structural_core_cutter) into OpenSCAD beats generic slicer infill.",
+        "subtitle": "Why honeycomb isn't the only structural core — how to match 5 cellular topologies and shape-adaptive wall thicknesses to real-world mechanical loads and see them in your slicer.",
+        "summary": "Explore Gibson-Ashby cellular mechanics, I-beam sandwich stiffness (z^3), shape- & topology-adaptive wall thickness reduction (fdm_shape_wall_t, fdm_shape_rib_t, fdm_shape_rim_w), and why carving 3D 51-degree vaulted cores (fdm_structural_core_cutter) into OpenSCAD beats generic slicer infill.",
         "exampleModels": [
             {"id": "er01_lcars_wall_header_tile", "title": "LCARS Wall Header Tile (honeycomb)"},
             {"id": "er02_msd_starship_cutaway_plaque", "title": "MSD Starship Cutaway Plaque (isogrid)"},
@@ -1239,7 +1239,11 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "faqs": [
             {
                 "q": "Why is a 3D model with a carved honeycomb or isogrid core stronger than 15% generic slicer infill?",
-                "a": "In FDM 3D printing, strength comes from continuous vertical perimeter wall loops rather than sparse rectilinear infill crossovers. Carving 3D 51-degree vaulted cells (fdm_structural_core_cutter) into the CAD model forces Bambu Studio to wrap every cell in 4 continuous perimeter wall loops (rib_t = 1.60 mm), retaining >88% of sandwich-beam flexural rigidity while saving 15-35% filament and eliminating first-layer thermal warp curl.",
+                "a": "In FDM 3D printing, strength comes from continuous vertical perimeter wall loops rather than sparse rectilinear infill crossovers. Carving 3D 51-degree vaulted cells (fdm_structural_core_cutter) into the CAD model forces Bambu Studio to wrap every cell in 2-4 continuous Arachne perimeter wall loops (rib_t_eff = 0.95-1.60 mm), retaining >88% of sandwich-beam flexural rigidity while saving 15-38% filament and eliminating first-layer thermal warp curl.",
+            },
+            {
+                "q": "How can wall and rib thickness be reduced based on the part's shape and cellular topology?",
+                "a": "Flat rectangular walls resist side loads by plate bending (D ~ t^3), whereas curved cylinders and domes convert loads into membrane hoop stress (sigma = p*r/t, linear in t), allowing fdm_shape_wall_t() and fdm_shape_rim_w() to slim curved walls and rims by 15-24%. Inside the core, stretch-dominated triangular trusses (isogrid, Z=6) carry load axially (E* ~ t/l) rather than by wall bending ((t/l)^3), so fdm_shape_rib_t() and _fdm_radial_grade_scale() safely slim internal ribs down to 0.95-1.25 mm (2-3 dense Arachne loops).",
             },
             {
                 "q": "When should I choose honeycomb vs. isogrid vs. ortho_rib vs. diamond_truss vs. radial_web?",

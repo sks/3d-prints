@@ -102,11 +102,11 @@ Always follow the **8 Mechanical Engineering Laws** below and run the bundled **
 
 ---
 
-## 9. Multi-Mode Structural Core Lightweighting & Hardware Keep-Out Protection (`fdm_structural_core_cutter`)
+## 9. Multi-Mode Multi-Tier Structural Core Lightweighting, Slim Bases & IoT Hardware Keep-Outs (`fdm_structural_core_cutter`)
 
-- **Failure Mode**: Carving underside honeycomb pockets without hardware keep-out zones erodes the `z = 0..1.4 mm` retaining lip of `er_keyhole_thru`, breaks the press-fit walls of `st_mag_pocket_bottom`, or perforates `er_command_strip_recess` and `er_led_strip_channel`.
+- **Failure Mode**: Carving underside honeycomb pockets without hardware keep-out zones erodes the `z = 0..1.4 mm` retaining lip of `er_keyhole_thru`, breaks the press-fit walls of `st_mag_pocket_bottom`, or perforates `er_command_strip_recess` and `er_led_strip_channel`; conversely, leaving `6–14 mm` bases capped at shallow `3.4 mm` pockets wastes filament as a solid bottom brick, while unvented internal WLED/NFC cavities create `shells > 1` trapped air voids.
 - **Required Pattern**:
-  - Use `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `core_pattern` (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`) and verified safe `zones` / `keepouts` / `keepout_boxes` so all keyholes, magnets, Command strips, WLED channels, and snap-axle posts remain 100% solid while reducing filament usage and exposing self-supporting `51°`-vaulted structural ribs in Bambu Studio slicing.
+  - Slim exterior bases (`4.4–4.8 mm` without `8×3 mm` magnets; `5.8 mm` above `8×3 mm` magnets for `>= 0.72 mm` septum) and use `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `core_pattern` (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`) and multi-tier safe `zones = [..., [zx, zy, zw, zd, zh]]` (`_fdm_cell_zone_h` / `_fdm_max_zone_h`) so thick plinths get deep `4.8–10.5 mm` ribs, thin rotors get `1.7 mm` pockets, and all keyholes, magnets, Command strips, `0.8 mm` `ER_DIFFUSER_WHITE` WLED channels, and DIY IoT sensor bays (`st_ntag215_sticker_recess`, `st_wled_channel_vaulted`, `st_iot_sensor_pocket_vaulted`) remain 100% solid and externally vented (`shells == 1`).
 
 ---
 

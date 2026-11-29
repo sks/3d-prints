@@ -23,9 +23,12 @@ stylus_d = 9.6; // [5.8:0.5:15.4]
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module st04_padd_desk_organizer() {
 
-    base_h = 6.2;
+
+    base_h = 5.8;
     bumper_y = -13.0;
     bumper_d = 7.0;
     // Place backrest so the open slot between bumper back face and backrest front face equals tablet_slot_t
@@ -106,13 +109,13 @@ module st04_padd_desk_organizer() {
         fdm_structural_core_cutter(
             w = 116.0,
             d = 84.0,
-            h = 3.4,
+            h = 4.6,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 12.5, 104.0, 51.0], [0.0, -33.0, 102.0, 12.0], [-44.5, 0.0, 23.0, 62.0], [50.5, 0.0, 11.0, 62.0], [-10.0, 0.0, 18.0, 80.0], [22.0, 0.0, 18.0, 80.0], [0.0, 13.5, 94.0, 53.0], [0.0, -33.5, 94.0, 13.0], [0.0, -31.0, 110.0, 8.0], [0.0, 11.0, 110.0, 48.0]]
+            zones = [[0.0, 12.5, 104.0, 51.0], [0.0, -33.0, 102.0, 12.0], [-44.5, 0.0, 23.0, 62.0], [50.5, 0.0, 11.0, 62.0], [-10.0, 0.0, 18.0, 80.0], [22.0, 0.0, 18.0, 80.0], [0.0, 13.5, 94.0, 53.0], [0.0, -33.5, 94.0, 13.0], [0.0, -31.0, 110.0, 8.0], [0.0, 11.0, 110.0, 48.0], [0.0, 13.0, 102.0, 52.0], [-10.0, 12.5, 24.0, 55.0], [22.0, 12.5, 24.0, 55.0], [-10.0, -32.5, 24.0, 15.0], [6.0, 17.0, 82.0, 18.0, 10.5], [6.0, 16.5, 88.0, 13.0, 10.5], [6.0, 17.0, 86.0, 16.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

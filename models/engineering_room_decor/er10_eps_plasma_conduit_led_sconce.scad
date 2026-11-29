@@ -24,6 +24,8 @@ sconce_h = 22.0;    // [16:1:32]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module er10_eps_plasma_conduit_led_sconce() {
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -110,14 +112,14 @@ module er10_eps_plasma_conduit_led_sconce() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 168.0,
-            d = 102.0,
+            d = 62.0,
             h = 3.4,
             mode = core_pattern,
             cell_size = 2.6,
-            rib_t = 1.25,
+            rib_t = 1.2,
             target_color = ST_HULL_DARK,
-            offset_xy = [0.0, -20.0],
-            zones = [[0.0, 0.0, 32.0, 18.0], [0.0, 40.0, 32.0, 18.0], [-65.0, 0.0, 20.0, 18.0], [65.0, 0.0, 20.0, 18.0], [-58.0, 40.0, 6.0, 18.0], [58.0, 40.0, 6.0, 18.0], [-79.5, 6.0, 5.0, 16.0], [79.5, 6.0, 5.0, 16.0], [-79.5, 34.0, 5.0, 16.0], [79.5, 34.0, 5.0, 16.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -20.0, 32.0, 18.0], [0.0, 20.0, 32.0, 18.0], [-65.0, -20.0, 20.0, 18.0], [65.0, -20.0, 20.0, 18.0], [-58.0, 20.0, 6.0, 18.0], [58.0, 20.0, 6.0, 18.0], [-79.5, -14.0, 5.0, 16.0], [79.5, -14.0, 5.0, 16.0], [-79.5, 14.0, 5.0, 16.0], [79.5, 14.0, 5.0, 16.0], [-66.5, -18.5, 23.0, 15.0], [66.5, -18.5, 23.0, 15.0], [0.0, -13.0, 34.0, 4.0], [0.0, 13.0, 34.0, 4.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

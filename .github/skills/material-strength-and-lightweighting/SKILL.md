@@ -7,19 +7,48 @@ description: Structural mechanics, Gibson-Ashby cellular solids engineering, mul
 
 A 3D-printable OpenSCAD (`.scad`) design should never waste filament as a solid plastic brick when a **domain-matched 45°-vaulted structural core** (`honeycomb`, `isogrid`, `ortho_rib`, `diamond_truss`, or `radial_web`) can reduce printed material volume while **increasing specific stiffness ($E/\rho$), perimeter-wall buckling strength, and thermal warp resistance**—and making the structural lattice **directly visible in Bambu Studio slicing** (both in the 3D Prepare view and across layers `1..N` in the Slice Preview layer slider).
 
-Follow these **6 Structural Mechanics & Lightweighting Laws** and run the bundled automated analyzer and auditor (`scripts/audit_and_apply_lightweighting.py`) on every model.
+Follow these **7 Structural Mechanics & Shape-Adaptive Lightweighting Laws** and run the bundled automated analyzer and auditor (`scripts/audit_and_apply_lightweighting.py`) on every model.
 
 ---
 
 ## 1. FDM Anisotropic Mechanics: Why Carved Structural Cores Beat Generic Slicer Infill
 
 1. **Continuous Perimeter Wall Loops vs. Sparse Infill Crossovers**:
-   - In FDM 3D printing (CNC Kitchen / Gibson & Ashby *Cellular Solids*), tensile, flexural, and compressive strength is carried by **continuous vertical perimeter shell loops** (`3–4` loops = `1.2–1.6 mm` at `0.4 mm` nozzle), whereas generic `15%` rectilinear/grid slicer infill inside a thick solid block suffers from unbonded cross-over nodes and places plastic near the neutral bending axis where stress is minimal.
-   - Carving **3D 45°-vaulted structural cells (`fdm_structural_core_cutter`)** directly into the CAD model forces the slicer (Bambu Studio / OrcaSlicer / PrusaSlicer) to wrap every single cell in continuous multi-loop perimeter walls anchored to a solid top skin deck (`t_roof >= 1.2–1.6 mm`) and a solid outer perimeter ring (`rim_w >= 3.0–3.6 mm`).
+   - In FDM 3D printing (CNC Kitchen / Gibson & Ashby *Cellular Solids*), tensile, flexural, and compressive strength is carried by **continuous vertical perimeter shell loops** (`2–4` adaptive Arachne loops = `0.95–1.60 mm` at `0.4 mm` nozzle), whereas generic `15%` rectilinear/grid slicer infill inside a thick solid block suffers from unbonded cross-over nodes and places plastic near the neutral bending axis where stress is minimal.
+   - Carving **3D 45°-vaulted structural cells (`fdm_structural_core_cutter`)** directly into the CAD model forces the slicer (Bambu Studio / OrcaSlicer / PrusaSlicer) to wrap every single cell in continuous multi-loop perimeter walls anchored to a solid top skin deck (`t_roof >= 1.2–1.6 mm`) and a shape-adaptive outer perimeter ring (`rim_w_eff = fdm_shape_rim_w(...)`).
 2. **Sandwich Beam & I-Beam Flexural Rigidity ($I = \frac{b(H^3 - h_c^3)}{12}$)**:
-   - Because bending stiffness scales with the **cube of distance from the neutral axis ($z^3$)**, removing `25–45%` of the lower/interior core volume while preserving the top deck skin, bottom rib grid, and vertical shear webs (`rib_t >= 1.6–1.8 mm`, `4` nozzle widths) retains **`> 88%` of flexural rigidity ($E I$)** while cutting total part plastic volume (`volume_cm3`) by **`8–35%`**.
+   - Because bending stiffness scales with the **cube of distance from the neutral axis ($z^3$)**, removing `25–50%` of the lower/interior core volume while preserving the top deck skin, bottom rib grid, and shape-adaptive vertical shear webs (`rib_t_eff = fdm_shape_rib_t(...)`, `0.95–1.60 mm`) retains **`> 88%` of flexural rigidity ($E I$)** while cutting total part plastic volume (`volume_cm3`) by **`10–38%`**.
 3. **Thermal Shrinkage & Bed-Curl Elimination**:
    - Segmenting large solid `Z = 0` slabs (`70–190 mm` wide plaques, docks, tiles, and bases) into a continuous outer perimeter frame + structural rib lattice interrupts long-range first-layer thermal contraction vectors, preventing corner lift on Bambu PEI plates while maintaining massive first-layer adhesion (`bed_area_mm2 >> 15 mm²`).
+
+---
+
+## 2. Shape- & Topology-Adaptive Wall, Rib & Rim Thickness (`fdm_shape_wall_t`, `fdm_shape_rib_t`, `fdm_shape_rim_w`)
+
+Never hardcode uniform thick walls (`1.6 mm` ribs and `3.0 mm` rims) regardless of geometry. Both classical shell/cellular mechanics and recent additive manufacturing literature demonstrate that required wall thickness is governed by **macro-curvature** ($r/t$ membrane hoop stress vs. $t^3$ flat-plate bending) and **cellular nodal connectivity** (stretch- vs. bending-dominated lattices):
+
+### A. Sourced Literature & Physical Laws
+1. **Curved Shell Hoop Stiffness vs. Flat-Plate Bending** (*Ahmed et al. 2026, Int. J. Adv. Manuf. Technol., DOI `10.1007/s00170-026-18078-6`; Progress in Additive Manufacturing 2025, DOI `10.1007/s40964-025-01329-5`*):
+   - Flat planar walls (`shape = "rect"`) resist lateral loads solely by plate bending rigidity $D = \frac{E t^3}{12(1-\nu^2)}$ (scaling with $t^3$).
+   - Singly-curved cylindrical walls (`shape = "circle" | "cyl"`) and doubly-curved domes/spheres (`shape = "dome" | "sphere"`, Gaussian curvature $K = \kappa_1 \kappa_2 > 0$) carry load via **in-plane membrane hoop stress** ($\sigma_\theta = \frac{p r}{t}$, linear in $t^1$) and avoid $90^\circ$ corner warping singularities—allowing outer walls and foundation rims to be **15–24% thinner** at equal buckling resistance.
+2. **Stretch- vs. Bending-Dominated Cellular Topologies ($t/l$ Scaling)** (*Deshpande, Ashby & Fleck 2001, Acta Materialia; Discover Mechanical Engineering 2026, DOI `10.1007/s44245-026-00218-7`; Discover Materials 2025, DOI `10.1007/s43939-025-00285-9`*):
+   - By Maxwell's 2D stability rule, square (`"ortho_rib"`, nodal connectivity $Z=4$) and hexagonal (`"honeycomb"`, $Z=3$) cells deform under off-axis shear via **cell-wall bending** ($\frac{E^*}{E_s} \propto (t/l)^3$).
+   - Triangular trusses (`"isogrid"`, $Z=6$) and diagonal X-bracing (`"diamond_truss"`) lock cell walls into **axial tension/compression (stretch-dominated, $\frac{E^*}{E_s} \propto (t/l)^1$)**, and 6 ribs meet at every `"isogrid"` vertex node. Reducing `"isogrid"` and `"radial_web"` rib thickness by `18–22%` eliminates heavy 6-way nodal plastic blobs while maintaining full truss buckling strength.
+   - Cell wall critical buckling scales with the dimensionless ratio $t/l$ (`rib_t / cell_size`), so smaller cells (`cell_size < 5.0 mm`) and shallow cores automatically scale down `rib_t`.
+3. **Functionally Graded Radial Cell Walls & Arachne Variable Extrusion** (*Polymers / PMC 2024 `PMC11206172`; Sukia et al. 2026, Composites Part C `S2452213926000501`; Kuipers et al. 2020 Arachne, CAD / `arXiv:2004.13497`*):
+   - Modern slicers (Bambu Studio / OrcaSlicer **Arachne** medial-axis perimeter generator) continuously vary bead width (`0.30–0.60 mm` on a `0.40 mm` nozzle), printing any rib thickness in `0.95–1.60 mm` as `2–4` dense, void-free perimeter loops without gap-fill vibration.
+   - `_fdm_radial_grade_scale()` expands cells near the low-shear neutral centroid ($\rho \to 0$) by up to `+8%` (thinning central ribs down toward `FDM_MIN_RIB_ARACHNE = 0.95 mm` while keeping `50.9°` pyramid roof slope invariant) and preserves `100%` nominal `rib_t_eff` along the high-shear outer boundary ($\rho \to 1$).
+
+### B. Standard Shape-Adaptive Functions in `lib/fdm_std.scad` (Always Use in New Designs)
+
+| Helper Function | Signature & Default Behavior | Shape / Topology Scaling Rules |
+| :--- | :--- | :--- |
+| **`fdm_shape_wall_t`** | `fdm_shape_wall_t(shape="rect", span_mm=70, load_class="structural", base_t=undef)` | Outer shell wall thickness: `"dome"\|"sphere"` (`0.76×`, min `1.05 mm`), `"circle"\|"cyl"` (`0.82×`, min `1.05 mm`), `"hex"\|"octagon"` (`0.88×`, min `1.20 mm`), `"rect"` (`1.00×`, `1.20 mm` light / `1.60 mm` structural), scaled by part span. |
+| **`fdm_shape_rib_t`** | `fdm_shape_rib_t(mode="honeycomb", cell_size=5.2, shape="rect", h_core=3.2, base_rib_t=1.6)` | Internal cellular rib thickness (`>= 0.95 mm` Arachne): `"isogrid"` (`0.78×`), `"radial_web"` (`0.80×`), `"diamond_truss"` (`0.84×`), `"honeycomb"` (`0.88×`), `"ortho_rib"` (`0.94×`), × cell-size $t/l$ factor × macro-shape factor. |
+| **`fdm_shape_rim_w`** | `fdm_shape_rim_w(shape="rect", w=70, d=50, base_rim_w=3.0)` | Outer perimeter foundation rim width: `"circle"\|"dome"` (`0.76×`, hoop arch), `"hex"` (`0.86×`, `120°` corners), `"rect"` (`1.00×`, `90°` corners), clamped to `>= 1.80 mm`. |
+| **`fdm_assert_wall`** | `fdm_assert_wall(t, min_t=undef, name="wall_t", shape="rect")` | Asserts `t >= 1.05 mm` (`FDM_MIN_WALL_CURVED`) for curved shells (`"circle"`, `"cyl"`, `"dome"`, `"sphere"`) or `t >= 1.20 mm` (`FDM_MIN_WALL_LIGHT`) for flat-walled polygonal shapes. |
+
+> **Automatic Activation**: `fdm_structural_core_cutter(..., shape_adaptive = true)` enables `fdm_shape_rib_t`, `fdm_shape_rim_w`, multi-tier zone depth (`[zx, zy, zw, zd, zh]`), and `_fdm_radial_grade_scale` **by default**, packing more cells into every footprint and grading central rib walls automatically.
 
 ---
 
@@ -111,6 +140,11 @@ Future agents must follow these 7 hard-won lessons whenever designing or auditin
    - **Rule**: Always resolve the color token from the first `st_color(TOKEN)` geometry invocation on `Z = 0` via `KNOWN_SCAD_COLORS`.
 7. **Dual-Engine Parity (OpenSCAD `.scad` + Browser `site/js/mesh-builder.js`)**:
    - **Rule**: Whenever updating a parametric generator that also has a browser 3D STL/SCAD builder (`models/ambigram/ambigram.scad` ↔ `site/js/mesh-builder.js`, `site/js/scad-generator.js`, `site/js/domains/ambigram/ambigram-domain.js`), implement the same 5 `45°`-vaulted structural core modes in both engines so browser-generated STL downloads and OpenSCAD renders both save material and show the structural lattice in slicing.
+8. **Slimming Heavy Bottoms Without Losing Strength: Multi-Tier Per-Zone Deep Vaulted Ribs (`[zx, zy, zw, zd, zh]`, `_fdm_cell_zone_h`, `_fdm_max_zone_h`)**:
+   - **Pitfall**: Capping underside pocket height at a uniform `h = 3.4 mm` inside thick `6–14 mm` pedestals, wedges (`ecb01`), and multi-well parts trays (`st14`, `st20`) leaves `3–10 mm` of solid plastic brick above the pockets, while using a single deep `h` everywhere prevents carving side-by-side `2.8–3.2 mm` thin Part-B rotors/sliders (`1.7 mm` safe depth). In addition, centered circular/octagonal bases with a central bore or cross WLED channel at `(0, 0)` must keep `offset_xy = [0.0, 0.0]` whenever the footprint straddles the origin (`gx_vals[0] < -4 && gx_vals[-1] > 4`) rather than shifting the polar lattice to a single corner zone.
+   - **Rule**:
+     1. Slim exterior bottom base thicknesses to the minimum structural septum height: **`4.4–4.8 mm`** for wall plaques, frames, and NFC badges without `8×3 mm` magnets (or with `6×2 mm` magnets whose cone apex is `z = 3.63 mm`), and **`5.8 mm`** directly beneath cavities sitting over `8×3 mm` underside magnets (`cone apex = 5.08 mm`, preserving `>= 0.72 mm` = `4` solid layers of septum).
+     2. Pass 5-element per-zone height overrides `zones = [..., [zx, zy, zw, zd, zh]]` to `fdm_structural_core_cutter(...)` (`_fdm_cell_zone_h` + `_fdm_max_zone_h` in `lib/fdm_std.scad`, solved automatically by `solve_model_core_params()` in `scripts/audit_and_apply_lightweighting.py`). Thick plinth/wedge zones upgrade to **`zh = 4.8..10.5 mm`** deep vertical shear-web ribs ($I = \frac{b(H^3 - h_c^3)}{12}$), while thin side-by-side Part-B rotors/sliders simultaneously receive **`zh = 1.7 mm`** shallow cells in the same pass.
 
 ---
 

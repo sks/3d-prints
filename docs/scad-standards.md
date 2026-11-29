@@ -151,9 +151,13 @@ if (part == "body") {
   - `fdm_heatset_boss(m="M3")`
 - **Ball Bearing Pockets (`608`, `623`, `625`, `626`, `688`, `6000`, `MR105`)**:
   - `fdm_bearing_pocket(code="608", z_base=0)`
-- **Multi-Mode 45°-Vaulted Structural Lightweighting Core Engine (`fdm_structural_core_cutter`)**:
-  - `fdm_structural_core_cutter(w, d, h, mode=core_pattern, cell_size=5.2, rib_t=1.6, rim_w=3.0, zones=[...])`
+- **Multi-Mode 45°-Vaulted Structural Lightweighting Core Engine & Shape-Adaptive Wall Thickness (`fdm_structural_core_cutter`)**:
+  - `fdm_structural_core_cutter(w, d, h, mode=core_pattern, cell_size=5.2, rib_t=1.6, rim_w=3.0, shape="rect", zones=[...], shape_adaptive=true)`
   - Modes: `"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`.
+  - Shape- & Topology-Adaptive Thickness Helpers:
+    - `fdm_shape_wall_t(shape="rect", span_mm=70, load_class="structural")` — computes outer shell wall thickness (`1.05–1.60 mm`) based on shell curvature (`"dome" | "sphere"`, `"circle" | "cyl"`, `"hex" | "octagon"`, `"rect"`).
+    - `fdm_shape_rib_t(mode="honeycomb", cell_size=5.2, shape="rect", h_core=3.2, base_rib_t=1.6)` — scales internal cellular rib thickness (`0.95–1.60 mm` via Arachne) by stretch- vs. bending-dominated cell topology and $t/l$ buckling ratio.
+    - `fdm_shape_rim_w(shape="rect", w=70, d=50, base_rim_w=3.0)` — scales outer foundation rim width for circular/hexagonal hoop arches vs. rectangular corners.
 
 ---
 

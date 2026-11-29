@@ -43,6 +43,10 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
+
+
 /* [Hidden] */
 tray_in_w = sled_w - 2 * flange_w; // 170.0 mm inner span (or 200 mm total floor with 45-deg side gussets)
 div_x = -3.5; // Separates Left Bay (Orange Pi) and Right Bay (5V PSU / USB Hub)
@@ -206,14 +210,14 @@ module ecb03_under_desk_orange_pi_sled() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 210.0,
-            d = 145.0,
-            h = 1.7,
+            d = 146.0,
+            h = 2.2,
             mode = core_pattern,
-            cell_size = 2.6,
-            rib_t = 1.25,
+            cell_size = 5.4,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -59.5, 164.0, 21.0], [0.0, 59.5, 164.0, 21.0], [79.0, 0.0, 14.0, 134.0], [-82.5, 0.0, 7.0, 134.0], [-5.0, 0.0, 6.0, 140.0], [-76.5, 0.0, 19.0, 38.0], [45.0, -51.0, 16.0, 38.0], [45.0, 51.0, 16.0, 38.0], [-75.5, -49.0, 17.0, 38.0], [-75.5, 49.0, 17.0, 38.0]]
+            zones = [[0.0, -60.0, 162.0, 22.0], [0.0, 60.0, 162.0, 22.0], [79.0, 0.0, 14.0, 134.0], [-82.5, 0.0, 7.0, 134.0], [-5.0, 0.0, 6.0, 142.0], [-76.5, 0.0, 19.0, 38.0], [45.0, -51.5, 16.0, 39.0], [45.0, 51.5, 16.0, 39.0], [-75.0, -49.5, 16.0, 39.0], [-75.0, 49.5, 16.0, 39.0], [45.0, 0.0, 16.0, 6.0], [-10.0, -17.0, 26.0, 4.0], [-10.0, 17.0, 26.0, 4.0], [45.0, -56.0, 26.0, 30.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

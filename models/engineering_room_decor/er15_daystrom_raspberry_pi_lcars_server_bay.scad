@@ -24,7 +24,16 @@ base_h = 5.8;   // [4.5:0.2:7.5]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
+
+
 module er15_daystrom_raspberry_pi_lcars_server_bay() {
+
+
+
 
     // Standard Raspberry Pi B+ / 4 / 5 mounting pattern: 58.0 x 49.0 mm
     // Centered at x = -8.0 mm so the right (+X) Ethernet/USB port edge sits at x = +44.5 mm
@@ -168,13 +177,13 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
         fdm_structural_core_cutter(
             w = 122.0,
             d = 88.0,
-            h = 3.4,
+            h = 4.6,
             mode = core_pattern,
-            cell_size = 3.4,
+            cell_size = 4.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -35.0, 70.0, 14.0], [0.0, 35.0, 70.0, 14.0], [-49.5, 0.0, 19.0, 44.0], [49.5, 0.0, 19.0, 44.0], [-17.5, 0.0, 11.0, 84.0], [17.5, 0.0, 11.0, 42.0], [-53.5, 0.0, 11.0, 70.0], [53.5, 0.0, 11.0, 70.0], [0.0, -38.5, 104.0, 7.0], [0.0, 38.5, 104.0, 7.0]]
+            zones = [[0.0, -35.0, 70.0, 14.0], [0.0, 35.0, 70.0, 14.0], [-49.5, 0.0, 19.0, 44.0], [49.5, 0.0, 19.0, 44.0], [-17.5, 0.0, 11.0, 84.0], [17.5, 0.0, 11.0, 42.0], [-53.5, 0.0, 11.0, 70.0], [53.5, 0.0, 11.0, 70.0], [0.0, -38.5, 104.0, 7.0], [0.0, 38.5, 104.0, 7.0], [41.0, -14.5, 36.0, 15.0], [-35.5, -14.0, 47.0, 14.0], [29.5, 28.0, 11.0, 28.0], [-23.0, 28.0, 22.0, 28.0], [-50.5, -22.0, 5.0, 14.0, 10.5], [-50.5, 22.0, 5.0, 14.0, 10.5], [-49.0, -18.5, 8.0, 7.0, 10.5], [-49.0, 18.5, 8.0, 7.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

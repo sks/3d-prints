@@ -555,6 +555,67 @@ def _cell_in_zones(cx: float, cy: float, r_bound: float, zones: Sequence[Sequenc
     return all(_pt_in_zones(px, py, zones) for px, py in pts)
 
 
+def fdm_shape_wall_t(
+    shape: str = "rect",
+    span_mm: float = 70.0,
+    load_class: str = "structural",
+    base_t: float | None = None,
+) -> float:
+    """Python mirror of fdm_shape_wall_t() in lib/fdm_std.scad."""
+    t0 = base_t if base_t is not None else (1.20 if load_class == "light" else 1.60)
+    if shape in ("sphere", "dome"):
+        k_shape = 0.76
+    elif shape in ("circle", "cyl"):
+        k_shape = 0.82
+    elif shape in ("hex", "octagon"):
+        k_shape = 0.88
+    else:
+        k_shape = 1.00
+    k_span = min(1.15, max(0.88, 0.88 + 0.12 * (span_mm / 80.0)))
+    min_lim = 1.05 if shape in ("sphere", "dome", "circle", "cyl") else 1.20
+    return max(min_lim, round((t0 * k_shape * k_span) * 20.0) / 20.0)
+
+
+def fdm_shape_rib_t(
+    mode: str = "honeycomb",
+    cell_size: float = 5.2,
+    shape: str = "rect",
+    h_core: float = 3.2,
+    base_rib_t: float = 1.6,
+) -> float:
+    """Python mirror of fdm_shape_rib_t() in lib/fdm_std.scad."""
+    k_mode = (
+        0.78 if mode == "isogrid" else
+        0.80 if mode == "radial_web" else
+        0.84 if mode == "diamond_truss" else
+        0.88 if mode == "honeycomb" else
+        0.94 if mode == "ortho_rib" else 1.00
+    )
+    k_cell = min(1.04, max(0.84, 0.78 + 0.045 * cell_size))
+    k_depth = min(1.04, max(0.90, 0.88 + 0.035 * h_core))
+    k_shape = (
+        0.93 if shape in ("circle", "cyl", "dome", "sphere") else
+        0.96 if shape in ("hex", "octagon") else 1.00
+    )
+    return max(0.95, min(base_rib_t, round((base_rib_t * k_mode * k_cell * k_depth * k_shape) * 20.0) / 20.0))
+
+
+def fdm_shape_rim_w(
+    shape: str = "rect",
+    w: float = 70.0,
+    d: float = 50.0,
+    base_rim_w: float = 3.0,
+) -> float:
+    """Python mirror of fdm_shape_rim_w() in lib/fdm_std.scad."""
+    k_shape = (
+        0.76 if shape in ("circle", "cyl", "dome", "sphere") else
+        0.86 if shape in ("hex", "octagon") else 1.00
+    )
+    span_min = min(w, d)
+    k_span = min(1.06, max(0.82, 0.78 + 0.004 * span_min))
+    return max(1.80, min(base_rim_w, round((base_rim_w * k_shape * k_span) * 20.0) / 20.0))
+
+
 def count_emitted_cells(
     w_in: float,
     d_in: float,
@@ -563,19 +624,23 @@ def count_emitted_cells(
     cell_size: float,
     rib_t: float,
     zones_local: Sequence[Sequence[float]],
+    shape: str = "rect",
+    shape_adaptive: bool = True,
 ) -> int:
     """Exact Python mirror of fdm_structural_core_cutter cell placement count."""
     if mode == "solid" or h < 1.2 or not zones_local:
         return 0
-    h_wall_min = min(0.85, max(0.40, h * 0.22))
-    h_cone_max = max(0.75, h - h_wall_min)
+    h_max = max([h, *[z[4] for z in zones_local if len(z) >= 5]])
+    rib_t_eff = fdm_shape_rib_t(mode, cell_size, shape, h_max, rib_t) if shape_adaptive else rib_t
+    h_wall_min = min(0.85, max(0.40, h_max * 0.22))
+    h_cone_max = max(0.75, h_max - h_wall_min)
     r_in_limit = h_cone_max / 1.23
     count = 0
 
     if mode == "honeycomb":
         r_in = min(cell_size * 0.5, r_in_limit)
         r_cell = r_in / 0.8660254
-        pitch_x = 2.0 * r_in + rib_t
+        pitch_x = 2.0 * r_in + rib_t_eff
         pitch_y = pitch_x * 0.8660254
         nx = int(math.ceil((w_in * 0.5) / pitch_x)) + 1
         ny = int(math.ceil((d_in * 0.5) / pitch_y)) + 1
@@ -588,8 +653,8 @@ def count_emitted_cells(
     elif mode == "isogrid":
         r_in = min(cell_size * 0.45, r_in_limit)
         r_cell = r_in * 2.0
-        dx = 1.7320508 * r_in + rib_t * 1.1547005
-        dy = 3.0 * r_in + rib_t
+        dx = 1.7320508 * r_in + rib_t_eff * 1.1547005
+        dy = 3.0 * r_in + rib_t_eff
         nx = int(math.ceil((w_in * 0.5) / dx)) + 2
         ny = int(math.ceil((d_in * 0.5) / dy)) + 1
         for r in range(-ny, ny + 1):
@@ -602,7 +667,7 @@ def count_emitted_cells(
     elif mode == "ortho_rib":
         r_in = min(cell_size * 0.48, r_in_limit)
         r_cell = r_in / 0.7071068
-        pitch = 2.0 * r_in + rib_t
+        pitch = 2.0 * r_in + rib_t_eff
         nx = int(math.ceil((w_in * 0.5) / pitch)) + 1
         ny = int(math.ceil((d_in * 0.5) / pitch)) + 1
         for r in range(-ny, ny + 1):
@@ -614,7 +679,7 @@ def count_emitted_cells(
     elif mode == "diamond_truss":
         r_in = min(cell_size * 0.48, r_in_limit)
         r_cell = r_in / 0.7071068
-        d_step = r_cell + 0.7071068 * rib_t
+        d_step = r_cell + 0.7071068 * rib_t_eff
         nx = int(math.ceil((w_in * 0.5) / d_step)) + 1
         ny = int(math.ceil((d_in * 0.5) / d_step)) + 1
         for r in range(-ny, ny + 1):
@@ -628,15 +693,15 @@ def count_emitted_cells(
         r_max = max(w_in, d_in) * 0.5
         r_in = min(cell_size * 0.48, r_in_limit)
         r_cell = r_in / 0.8660254
-        r_step = 2.0 * r_in + rib_t
-        r_min = r_cell + rib_t
+        r_step = 2.0 * r_in + rib_t_eff
+        r_min = r_cell + rib_t_eff
         n_rings = max(1, int(math.ceil((r_max - r_min) / r_step)))
         if _cell_in_zones(0.0, 0.0, r_cell, zones_local):
             count += 1
         for ring_i in range(n_rings):
             r_ring = r_min + r_cell + ring_i * r_step
             if r_ring <= r_max:
-                spokes = max(6, int(math.floor((2.0 * math.pi * r_ring) / (2.0 * r_in + rib_t))))
+                spokes = max(6, int(math.floor((2.0 * math.pi * r_ring) / (2.0 * r_in + rib_t_eff))))
                 for s in range(spokes):
                     ang = math.radians(s * (360.0 / spokes) + ((180.0 / spokes) if (ring_i % 2 == 1) else 0.0))
                     cx = r_ring * math.cos(ang)
@@ -654,13 +719,16 @@ def solve_model_core_params(
     """Find optimal (w, d, h_core, cell_size, rib_t, offset_xy, zones_local, n_cells) for a model mesh."""
     best_vol_est = -1.0
     best_cfg: tuple[float, float, float, float, float, tuple[float, float], list[list[float]], int] | None = None
+    best_base_grid: tuple[list[list[bool]], list[float], list[float], float, float, float] | None = None
 
     for h_cand, roof_m, wall_m, rim_m in (
-        (3.4, 1.05, 1.85, 2.50),
-        (2.8, 1.00, 1.75, 2.35),
-        (2.2, 0.90, 1.65, 2.15),
-        (1.7, 0.80, 1.50, 1.95),
-        (1.3, 0.65, 1.35, 1.75),
+        (4.6, 0.95, 1.65, 2.25),
+        (4.0, 0.90, 1.60, 2.20),
+        (3.4, 0.90, 1.55, 2.15),
+        (2.8, 0.85, 1.50, 2.05),
+        (2.2, 0.80, 1.45, 1.95),
+        (1.7, 0.75, 1.35, 1.85),
+        (1.3, 0.65, 1.25, 1.70),
     ):
         safe, gx_vals, gy_vals, w_span, d_span = compute_safe_grid_for_mesh(
             full_tris=full_tris,
@@ -671,14 +739,16 @@ def solve_model_core_params(
             rim_margin=rim_m,
             step=1.0,
         )
-        raw_zones = extract_safe_zones(safe, gx_vals, gy_vals, min_dim=3.2, max_zones=10)
+        raw_zones = extract_safe_zones(safe, gx_vals, gy_vals, min_dim=3.2, max_zones=14)
         if not raw_zones:
             continue
 
-        # Choose lattice origin offset_xy: keep X=0 if any zone straddles X=0 for left-right symmetry
+        # Choose lattice origin offset_xy: keep (0, 0) whenever the model footprint straddles the origin
         z0 = raw_zones[0]
-        ox = 0.0 if any(abs(z[0]) <= z[2] * 0.45 for z in raw_zones) else z0[0]
-        oy = 0.0 if any(abs(z[1]) <= z[3] * 0.45 for z in raw_zones) else z0[1]
+        straddles_x = bool(gx_vals and gx_vals[0] < -4.0 and gx_vals[-1] > 4.0)
+        straddles_y = bool(gy_vals and gy_vals[0] < -4.0 and gy_vals[-1] > 4.0)
+        ox = 0.0 if (straddles_x or any(abs(z[0]) <= z[2] * 0.45 for z in raw_zones)) else z0[0]
+        oy = 0.0 if (straddles_y or any(abs(z[1]) <= z[3] * 0.45 for z in raw_zones)) else z0[1]
         zones_local = [
             [round(z[0] - ox, 1), round(z[1] - oy, 1), z[2], z[3]]
             for z in raw_zones
@@ -688,7 +758,7 @@ def solve_model_core_params(
         w_eff = round(max(w_span, max_x_loc * 2.0 + 4.0), 1)
         d_eff = round(max(d_span, max_y_loc * 2.0 + 4.0), 1)
 
-        for cell_sz, rib_t in ((5.4, 1.6), (4.4, 1.5), (3.4, 1.35), (2.6, 1.25)):
+        for cell_sz, rib_t in ((5.4, 1.4), (4.4, 1.35), (3.4, 1.25), (2.6, 1.20)):
             n_cells = count_emitted_cells(w_eff, d_eff, h_cand, mode, cell_sz, rib_t, zones_local)
             if n_cells == 0:
                 continue
@@ -699,9 +769,79 @@ def solve_model_core_params(
             if vol_est * bonus > best_vol_est:
                 best_vol_est = vol_est * bonus
                 best_cfg = (w_eff, d_eff, h_cand, cell_sz, rib_t, (round(ox, 1), round(oy, 1)), zones_local, n_cells)
+                best_base_grid = (safe, gx_vals, gy_vals, ox, oy, h_cand)
 
-    if best_cfg is not None:
-        return best_cfg
+    if best_cfg is not None and best_base_grid is not None:
+        w_eff, d_eff, h_base, cell_sz, rib_t, (ox, oy), zones_local, n_cells = best_cfg
+        base_safe, gx_vals, gy_vals, _, _, _ = best_base_grid
+        nx, ny = len(gx_vals), len(gy_vals)
+
+        # Add multi-tier deep-core upgrade zones [zx, zy, zw, zd, h_deep] for thicker base/plinth sections
+        deep_tiers = [ht for ht in (10.5, 8.0, 6.0, 4.8) if ht >= h_base + 0.8]
+        deep_covered = [[False] * ny for _ in range(nx)]
+        deep_zones_added = 0
+        for h_deep in deep_tiers:
+            if deep_zones_added >= 8:
+                break
+            d_safe, _, _, _, _ = compute_safe_grid_for_mesh(
+                full_tris=full_tris,
+                primary_tris=primary_tris,
+                h_core=h_deep,
+                roof_margin=0.95,
+                wall_margin=1.65,
+                rim_margin=2.25,
+                step=1.0,
+            )
+            if len(d_safe) != nx or (nx > 0 and len(d_safe[0]) != ny):
+                continue
+            # Intersect with base_safe and exclude points already upgraded to a deeper tier
+            rem_deep = [
+                [bool(base_safe[ix][iy] and d_safe[ix][iy] and not deep_covered[ix][iy]) for iy in range(ny)]
+                for ix in range(nx)
+            ]
+            d_rects = extract_safe_zones(rem_deep, gx_vals, gy_vals, min_dim=4.4, max_zones=max(1, 6 - deep_zones_added))
+            for z in d_rects:
+                z_loc = [round(z[0] - ox, 1), round(z[1] - oy, 1), z[2], z[3], round(h_deep, 1)]
+                zones_local.append(z_loc)
+                deep_zones_added += 1
+                for ix, xv in enumerate(gx_vals):
+                    if abs(xv - z[0]) <= z[2] * 0.5 + 1e-6:
+                        for iy, yv in enumerate(gy_vals):
+                            if abs(yv - z[1]) <= z[3] * 0.5 + 1e-6:
+                                deep_covered[ix][iy] = True
+
+        # Also add shallow Part-B zones (h_shallow = 1.7 mm) for thin side-by-side rotors/sliders when h_base >= 2.8 mm
+        if h_base >= 2.8:
+            s_safe, _, _, _, _ = compute_safe_grid_for_mesh(
+                full_tris=full_tris,
+                primary_tris=primary_tris,
+                h_core=1.7,
+                roof_margin=0.75,
+                wall_margin=1.35,
+                rim_margin=1.85,
+                step=1.0,
+            )
+            if len(s_safe) == nx and (nx == 0 or len(s_safe[0]) == ny):
+                rem_shallow = [
+                    [
+                        bool(
+                            s_safe[ix][iy]
+                            and not base_safe[ix][iy]
+                            and not _pt_in_zones(gx_vals[ix] - ox, gy_vals[iy] - oy, zones_local)
+                        )
+                        for iy in range(ny)
+                    ]
+                    for ix in range(nx)
+                ]
+                s_rects = extract_safe_zones(rem_shallow, gx_vals, gy_vals, min_dim=4.4, max_zones=4)
+                for z in s_rects:
+                    zones_local.append([round(z[0] - ox, 1), round(z[1] - oy, 1), z[2], z[3], 1.7])
+
+        max_x_loc = max(abs(z[0]) + z[2] * 0.5 for z in zones_local)
+        max_y_loc = max(abs(z[1]) + z[3] * 0.5 for z in zones_local)
+        w_eff = round(max(w_eff, max_x_loc * 2.0 + 4.0), 1)
+        d_eff = round(max(d_eff, max_y_loc * 2.0 + 4.0), 1)
+        return (w_eff, d_eff, h_base, cell_sz, rib_t, (round(ox, 1), round(oy, 1)), zones_local, n_cells)
     return (60.0, 40.0, 2.2, 4.4, 1.5, (0.0, 0.0), [[0.0, 0.0, 20.0, 14.0]], 1)
 
 
@@ -837,7 +977,10 @@ def inject_standard_module_core_cutter(
     preamble = "\n".join(inner_lines[:geom_start_line]).rstrip()
     geom_body = "\n".join(inner_lines[geom_start_line:]).strip("\n")
 
-    zones_str = ", ".join(f"[{z[0]}, {z[1]}, {z[2]}, {z[3]}]" for z in zones)
+    zones_str = ", ".join(
+        (f"[{z[0]}, {z[1]}, {z[2]}, {z[3]}, {z[4]}]" if len(z) >= 5 else f"[{z[0]}, {z[1]}, {z[2]}, {z[3]}]")
+        for z in zones
+    )
     core_call = (
         "        // [STRUCTURAL_CORE_START]\n"
         "        fdm_structural_core_cutter(\n"

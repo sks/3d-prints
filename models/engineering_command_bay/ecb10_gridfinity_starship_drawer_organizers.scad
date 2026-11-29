@@ -36,9 +36,11 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 base_h = 4.75;
-floor_z = 6.2; // >= 4.6 mm above 6.15 x 2.2 mm underside magnet pockets (cone apex at z = 3.56 mm)
+floor_z = 5.0; // >= 1.44 mm solid floor septum above 6.15 x 2.2 mm underside magnet pockets (cone apex at z = 3.56 mm)
 
 // Stepped 1U Gridfinity base pedestal with 4x 6.15 x 2.2 mm magnet pockets
 module ecb10_gf_base_1u() {
@@ -141,6 +143,7 @@ module ecb10_starship_bin(ux = 2, uy = 1, hu = 6, label_1 = "ESP32", label_2 = "
 
 module ecb10_gridfinity_starship_drawer_organizers() {
 
+
     y_back = 24.5;
     y_front = -24.5;
 
@@ -173,15 +176,15 @@ module ecb10_gridfinity_starship_drawer_organizers() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 118.0,
-            d = 133.0,
+            w = 83.5,
+            d = 90.5,
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
-            offset_xy = [-21.0, -24.5],
-            zones = [[0.0, 0.0, 30.0, 15.0], [42.0, 0.0, 30.0, 15.0], [0.0, 49.0, 30.0, 15.0], [42.0, 49.0, 30.0, 15.0], [0.0, 0.0, 14.0, 31.0], [42.0, 0.0, 14.0, 31.0], [0.0, 49.0, 14.0, 31.0], [42.0, 49.0, 14.0, 31.0], [0.0, 0.0, 18.0, 19.0], [42.0, 0.0, 18.0, 19.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-21.0, -24.5, 30.0, 15.0], [21.0, -24.5, 30.0, 15.0], [-21.0, 24.5, 30.0, 15.0], [21.0, 24.5, 30.0, 15.0], [-21.0, -24.5, 14.0, 31.0], [21.0, -24.5, 14.0, 31.0], [-21.0, 24.5, 14.0, 31.0], [21.0, 24.5, 14.0, 31.0], [-21.0, -24.5, 18.0, 21.0], [21.0, -24.5, 18.0, 21.0], [-21.0, 24.5, 18.0, 21.0], [21.0, 24.5, 18.0, 21.0], [-21.0, -24.5, 22.0, 17.0], [21.0, -24.5, 22.0, 17.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

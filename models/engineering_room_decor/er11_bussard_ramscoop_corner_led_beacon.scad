@@ -22,6 +22,8 @@ beacon_h = 34.0; // [24:2:48]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module er11_bussard_ramscoop_corner_led_beacon() {
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -125,15 +127,15 @@ module er11_bussard_ramscoop_corner_led_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 128.0,
-            d = 112.0,
-            h = 3.4,
+            w = 152.0,
+            d = 114.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 2.6,
+            rib_t = 1.2,
             target_color = ST_HULL_DARK,
             offset_xy = [76.0, 32.0],
-            zones = [[0.0, 0.0, 8.0, 16.0], [-42.0, 43.0, 16.0, 8.0], [-7.5, 14.0, 9.0, 12.0], [-30.0, 36.5, 12.0, 9.0], [-51.0, 48.5, 12.0, 7.0], [5.0, -7.5, 6.0, 13.0], [-4.0, 8.0, 8.0, 14.0], [-56.5, 52.0, 11.0, 4.0], [9.0, -15.0, 4.0, 8.0], [-36.0, 40.0, 14.0, 8.0]]
+            zones = [[0.0, 0.0, 8.0, 18.0], [-42.0, 43.0, 18.0, 8.0], [-7.0, 13.5, 8.0, 15.0], [-30.5, 37.0, 15.0, 8.0], [-51.0, 48.5, 14.0, 7.0], [6.0, -9.5, 6.0, 13.0], [-4.0, 8.0, 8.0, 16.0], [-58.5, 52.5, 9.0, 5.0], [-29.5, 36.5, 7.0, 13.0], [9.0, -15.0, 4.0, 10.0], [-41.5, 43.0, 5.0, 14.0], [3.0, -4.5, 8.0, 15.0], [-55.5, -28.0, 5.0, 4.0], [-72.0, -11.5, 4.0, 5.0], [-35.5, -8.5, 7.0, 5.0, 1.7], [-52.5, 8.5, 5.0, 7.0, 1.7], [-35.5, -8.0, 5.0, 6.0, 1.7], [-52.0, 8.5, 6.0, 5.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

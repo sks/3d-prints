@@ -1,0 +1,18 @@
+{
+	"mcpServers": {
+		"openscad": {
+			"type": "stdio",
+			"command": "uvx",
+			"args": [
+				"openscad-mcp"
+			],
+			"tools": [
+				"*"
+			],
+			"env": {
+				"OPENSCAD_PATH": "/opt/homebrew/bin/openscad",
+				"PATH": "/Users/sabithks/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+			}
+		}
+	}
+}

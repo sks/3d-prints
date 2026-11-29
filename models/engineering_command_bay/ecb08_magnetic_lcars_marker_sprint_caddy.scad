@@ -37,11 +37,13 @@ badge_w = 78.0;    // [64:2:96]
 // Sprint badge height (mm)
 badge_h = 24.0;    // [20:1:30]
 // Sprint badge body thickness (mm)
-badge_t = 5.0;     // [4.5:0.1:6.0]
+badge_t = 4.4;     // [4.0:0.1:6.0]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -212,6 +214,7 @@ module ecb08_marker_caddy() {
 
 module ecb08_magnetic_lcars_marker_sprint_caddy() {
 
+
     caddy_y = 36.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -267,14 +270,14 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 165.0,
-            d = 131.0,
+            d = 148.0,
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
-            offset_xy = [0.0, 36.0],
-            zones = [[0.0, 0.0, 160.0, 38.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 36.0, 160.0, 38.0], [-20.5, 20.5, 119.0, 7.0, 10.5], [-7.5, 51.5, 93.0, 7.0, 10.5], [28.0, 36.0, 20.0, 38.0, 10.5], [55.0, 36.0, 10.0, 38.0, 10.5], [76.0, 36.0, 8.0, 38.0, 10.5], [-76.5, 36.0, 7.0, 38.0, 10.5], [44.0, 36.0, 10.0, 6.0, 8.0], [-67.5, 51.5, 9.0, 7.0, 6.0], [32.0, -62.0, 10.0, 20.0, 1.7], [-11.0, -33.0, 10.0, 20.0, 1.7], [75.0, -33.0, 10.0, 20.0, 1.7], [-11.0, -4.0, 10.0, 20.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

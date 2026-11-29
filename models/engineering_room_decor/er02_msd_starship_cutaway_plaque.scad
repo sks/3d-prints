@@ -17,7 +17,7 @@ plaque_w = 186.0; // [150:5:230]
 // Plaque height (mm)
 plaque_h = 96.0;  // [75:5:130]
 // Base thickness (mm)
-base_h = 6.2;     // [5.0:0.2:8.5]
+base_h = 4.8;     // [4.5:0.2:8.5]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -26,7 +26,10 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 module er02_msd_starship_cutaway_plaque() {
+
 
 
     sf = (plaque_w - 42.0) / 120.0;
@@ -197,10 +200,10 @@ module er02_msd_starship_cutaway_plaque() {
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -40.0, 168.0, 12.0], [0.0, 40.0, 168.0, 12.0], [0.0, 0.0, 64.0, 32.0], [0.0, -11.5, 110.0, 9.0], [-85.0, 0.0, 12.0, 32.0], [85.0, 0.0, 12.0, 32.0], [-52.5, 0.0, 5.0, 32.0], [52.5, 0.0, 5.0, 32.0], [0.0, -39.0, 178.0, 10.0], [0.0, 39.0, 178.0, 10.0]]
+            zones = [[0.0, -40.0, 170.0, 12.0], [0.0, -1.5, 64.0, 29.0], [0.0, 41.0, 170.0, 10.0], [0.0, -11.5, 110.0, 9.0], [-85.0, 0.0, 12.0, 32.0], [85.0, 0.0, 12.0, 32.0], [-51.5, 38.5, 77.0, 9.0], [51.5, 38.5, 77.0, 9.0], [-52.0, 0.0, 6.0, 32.0], [52.0, 0.0, 6.0, 32.0], [0.0, -38.5, 180.0, 9.0], [-23.0, 13.5, 20.0, 5.0], [23.0, 13.5, 20.0, 5.0], [0.0, -10.0, 72.0, 12.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -23,7 +23,10 @@ fork_h = 26.0;  // [20:2:38]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module er19_sce_caliper_and_antenna_wall_rack() {
+
 
     // 7 Lower comb tines forming 6 precision probe & test-lead slots (5.5 mm clear slot width!)
     tine_pitch = 19.0;
@@ -130,13 +133,13 @@ module er19_sce_caliper_and_antenna_wall_rack() {
         fdm_structural_core_cutter(
             w = 166.0,
             d = 74.0,
-            h = 3.4,
+            h = 4.6,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 34.0, 70.0], [0.0, -30.5, 150.0, 9.0], [0.0, 30.5, 150.0, 9.0], [0.0, -5.0, 88.0, 16.0], [-74.5, 0.0, 13.0, 58.0], [74.5, 0.0, 13.0, 58.0], [-37.0, -16.0, 14.0, 38.0], [37.0, -16.0, 14.0, 38.0], [0.0, 0.0, 50.0, 26.0], [-36.5, 29.5, 17.0, 11.0]]
+            zones = [[0.0, 0.0, 34.0, 70.0], [0.0, -30.5, 150.0, 9.0], [0.0, 30.5, 150.0, 9.0], [0.0, -5.0, 88.0, 16.0], [-74.5, 0.0, 13.0, 58.0], [74.5, 0.0, 13.0, 58.0], [-37.0, -16.0, 14.0, 38.0], [37.0, -16.0, 14.0, 38.0], [0.0, 0.0, 50.0, 26.0], [-36.5, 29.5, 17.0, 11.0], [36.5, 29.5, 17.0, 11.0], [0.0, -29.5, 158.0, 7.0], [0.0, 29.5, 158.0, 7.0], [0.0, -3.5, 58.0, 19.0], [-38.0, -18.5, 8.0, 15.0, 10.5], [0.0, -18.5, 8.0, 15.0, 10.5], [38.0, -18.5, 8.0, 15.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -16,11 +16,13 @@ header_w = 210.0; // [160:5:240]
 // Plaque height (mm)
 header_h = 68.0;  // [52:2:95]
 // Base thickness (mm)
-base_h = 6.2;     // [5.0:0.2:8.5]
+base_h = 4.8;     // [4.5:0.2:8.5]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 module er29_main_engineering_deck_doorframe_header() {
@@ -111,13 +113,13 @@ module er29_main_engineering_deck_doorframe_header() {
         fdm_structural_core_cutter(
             w = 215.5,
             d = 68.0,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 2.6,
-            rib_t = 1.25,
+            cell_size = 4.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 12.0, 84.0, 40.0], [0.0, -29.0, 188.0, 6.0], [0.0, 29.0, 188.0, 6.0], [95.5, 7.5, 15.0, 31.0], [0.0, -3.5, 128.0, 9.0], [-92.5, 10.5, 9.0, 37.0], [0.0, 27.0, 128.0, 10.0], [-61.5, 12.0, 5.0, 40.0], [61.5, 12.0, 5.0, 40.0], [-95.5, 16.5, 15.0, 13.0]]
+            zones = [[0.0, 12.0, 84.0, 40.0], [0.0, -29.0, 188.0, 6.0], [0.0, 29.0, 188.0, 6.0], [95.5, 7.5, 15.0, 31.0], [0.0, -3.5, 128.0, 9.0], [-92.5, 10.5, 9.0, 37.0], [0.0, 27.0, 128.0, 10.0], [-61.5, 12.0, 5.0, 40.0], [61.5, 12.0, 5.0, 40.0], [-95.5, 16.0, 15.0, 14.0], [101.0, 0.0, 4.0, 46.0], [-101.0, -16.0, 4.0, 14.0], [92.0, 26.0, 12.0, 4.0], [0.0, -2.0, 92.0, 12.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -23,7 +23,10 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module er06_borg_alcove_hex_conduit_grille() {
+
 
 
     r_out = alcove_d / 2;
@@ -123,15 +126,15 @@ module er06_borg_alcove_hex_conduit_grille() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 180.0,
-            d = 195.0,
-            h = 2.8,
+            w = 148.0,
+            d = 148.0,
+            h = 3.4,
             mode = core_pattern,
-            cell_size = 4.4,
-            rib_t = 1.5,
+            cell_size = 2.6,
+            rib_t = 1.2,
             target_color = ST_HULL_DARK,
-            offset_xy = [-26.0, -59.5],
-            zones = [[0.0, 0.0, 20.0, 5.0], [52.0, 0.0, 20.0, 5.0], [-33.0, 30.5, 6.0, 14.0], [85.0, 30.5, 6.0, 14.0], [-33.0, 88.5, 6.0, 14.0], [85.0, 88.5, 6.0, 14.0], [-9.5, 6.0, 13.0, 5.0], [61.5, 6.0, 13.0, 5.0], [11.0, -3.0, 12.0, 7.0], [41.0, -3.0, 12.0, 7.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-24.0, -60.0, 18.0, 6.0], [24.0, -60.0, 18.0, 6.0], [-58.5, -29.5, 7.0, 13.0], [58.5, -29.5, 7.0, 13.0], [-58.5, 29.5, 7.0, 13.0], [58.5, 29.5, 7.0, 13.0], [-34.5, -54.5, 11.0, 7.0], [34.5, -54.5, 11.0, 7.0], [-15.5, -62.5, 13.0, 7.0], [15.5, -62.5, 13.0, 7.0], [-44.0, -46.5, 8.0, 7.0], [44.0, -46.5, 8.0, 7.0], [-50.5, 40.0, 7.0, 8.0], [50.0, 40.5, 8.0, 7.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

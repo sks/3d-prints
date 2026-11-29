@@ -24,6 +24,8 @@ alert_z = 22.0;  // [16:1:32]
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module er30_red_alert_on_air_led_door_beacon() {
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -135,15 +137,15 @@ module er30_red_alert_on_air_led_door_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 235.0,
-            d = 146.0,
+            w = 148.0,
+            d = 84.0,
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
-            offset_xy = [-43.5, 31.0],
-            zones = [[0.0, 0.0, 31.0, 18.0], [87.0, 0.0, 31.0, 18.0], [0.0, -63.0, 31.0, 16.0], [87.0, -63.0, 31.0, 16.0], [-19.5, -10.5, 18.0, 13.0], [106.5, -10.5, 18.0, 13.0], [-19.5, -39.0, 18.0, 8.0], [106.5, -39.0, 18.0, 8.0], [-4.0, -59.0, 39.0, 8.0], [91.0, -59.0, 39.0, 8.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-43.5, 31.0, 31.0, 18.0], [43.5, 31.0, 31.0, 18.0], [-43.5, -32.0, 31.0, 16.0], [43.5, -32.0, 31.0, 16.0], [-63.0, 20.5, 18.0, 13.0], [63.0, 20.5, 18.0, 13.0], [-63.0, -8.0, 18.0, 8.0], [63.0, -8.0, 18.0, 8.0], [-47.5, -28.0, 39.0, 8.0], [47.5, -28.0, 39.0, 8.0], [-59.5, 26.5, 13.0, 13.0], [59.5, 26.5, 13.0, 13.0], [-49.5, -26.0, 43.0, 4.0], [49.5, -26.0, 43.0, 4.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

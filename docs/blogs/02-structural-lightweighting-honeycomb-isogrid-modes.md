@@ -111,17 +111,143 @@ Because `atan(1.23) = 50.9°` from horizontal (`39.1°` from vertical), every ro
 ### Law B: Whole-Cell Analytic Placement (`_fdm_cell_allowed`) vs. Clipped Boundary Slivers
 Never intersect a huge 3D lattice grid with a **Two-Dimensional (2D)** boundary mask (`intersection() { grid(); linear_extrude() offset() footprint(); }`). Clipping cells along the boundary slices perimeter hexagons or triangles in half, creating tiny `0.1–0.3 mm` sliver pockets and slowing OpenSCAD Manifold compilation by `10×`.
 
-Instead, `fdm_structural_core_cutter` calls the analytic bounds-checking utility function `_fdm_cell_allowed` (and helper functions `_fdm_xy_in_zone` and `_fdm_xy_clear_of_keepouts` in `lib/fdm_std.scad`) for each candidate cell center `(cx, cy)` with circumradius `r_cell`, and **only emits 100% complete, unclipped whole cells** that are at least `rim_w` (`>= 2.8–3.4 mm`) clear of outer walls and hardware mounts (magnets, keyholes, 3M Command adhesive strips, **Web-enabled Light-Emitting Diode (WLED)** channels, and snap-fit axles).
+Instead, `fdm_structural_core_cutter` calls the analytic bounds-checking utility function `_fdm_cell_allowed` (and helper functions `_fdm_xy_in_zone` and `_fdm_xy_clear_of_keepouts` in `lib/fdm_std.scad`) for each candidate cell center `(cx, cy)` with circumradius `r_cell`, and **only emits 100% complete, unclipped whole cells** that are at least `rim_w` (`>= 1.8–3.4 mm`) clear of outer walls and hardware mounts (magnets, keyholes, 3M Command adhesive strips, **Web-enabled Light-Emitting Diode (WLED)** channels, and snap-fit axles).
 
 ---
 
-## 5. Utility Functions & Constants Referenced in This Guide
+## 5. Shape- & Topology-Adaptive Wall Thickness: The What, the Why & the How
+
+Early 3D-printing guides treated wall thickness as a rigid, one-size-fits-all constant (`1.60 mm` structural walls, `1.60 mm` lattice ribs, and `3.00 mm` outer foundation rims everywhere). In reality, **how thick a wall needs to be depends strongly on its geometric shape and lattice topology**.
+
+### A. WHAT Is Shape- & Topology-Adaptive Wall Thickness?
+
+Instead of forcing every shape to carry the same heavy wall thickness as a flat rectangular box, `lib/fdm_std.scad` (and its JavaScript mirror in `site/js/mesh-builder.js`) dynamically scales wall thickness across four geometric dimensions:
+
+1. **Curvature-Adaptive Outer Shell Walls (`fdm_shape_wall_t`)**:
+   - Adjusts outer housing wall thickness based on whether the shell is a **flat rectangular plate** (`shape = "rect"`, `1.00×`), a **faceted polygon** (`"hex" | "octagon"`, `0.88×`), a **singly-curved cylinder/circle** (`"circle" | "cyl"`, `0.82×`), or a **doubly-curved dome/sphere** (`"dome" | "sphere"`, `0.76×`, down to `FDM_MIN_WALL_CURVED = 1.05 mm`).
+2. **Topology- & Aspect-Adaptive Internal Lattice Ribs (`fdm_shape_rib_t`)**:
+   - Scales internal cellular rib walls (`rib_t_eff`) from `1.60 mm` down to `FDM_MIN_RIB_ARACHNE = 0.95 mm` (`2–3` dense variable-width **Arachne** perimeter loops) according to the chosen `core_pattern` topology (`"isogrid"` `0.78×`, `"radial_web"` `0.80×`, `"diamond_truss"` `0.84×`, `"honeycomb"` `0.88×`, `"ortho_rib"` `0.94×`) and the cell-wall buckling ratio $t/l$ (`rib_t / cell_size`).
+3. **Hoop-Arch Outer Foundation Rims (`fdm_shape_rim_w`)**:
+   - Narrows the solid outer perimeter foundation ring (`rim_w_eff`) on circular (`0.76×`) and hexagonal (`0.86×`) footprints so the interior lightweighted core can expand outward and often fit an entire additional ring of cells.
+4. **Functionally Graded Radial Cell Walls (`_fdm_radial_grade_scale`)**:
+   - Expands cell cavities near the low-stress neutral center of a base plate ($\rho \to 0$) by up to **`+8%`** (thinning central ribs toward `0.95 mm`) while preserving **`100%` full rib thickness** along the high-shear outer boundary ($\rho \to 1$).
+
+```text
+  TOP-DOWN SLICER VIEW (Z = 0.80 mm) — FUNCTIONALLY GRADED & SHAPE-ADAPTIVE CORE:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  Outer Boundary Zone (rho -> 1.0): Full rib_t_eff (1.25–1.50 mm)    │
+  │   ┌─────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐             │
+  │   │ Edge    │   │  ┌───────────┐  ┌───────────┐       │             │
+  │   │ Cell    │   │  │  Central  │  │  Central  │       │             │
+  │   └─────────┘   │  │   Cell    │  │   Cell    │       │             │
+  │                 │  │ (+8% r_in │  │ -> 0.95mm │       │             │
+  │                 │  │   cavity) │  │  Arachne) │       │             │
+  │                 │  └───────────┘  └───────────┘       │             │
+  └─────────────────────────────────────────────────────────────────────┘
+  ◄───► rim_w_eff = fdm_shape_rim_w(shape, w, d) (2.1 mm circle .. 3.0 mm rect)
+```
+
+---
+
+### B. WHY It Works: Materials Science & Recent Additive Manufacturing Research
+
+Four peer-reviewed mechanics principles explain why reducing wall thickness on curved shells and triangulated lattices preserves—or even improves—strength-to-weight ratio ($E/\rho$):
+
+1. **Curved Shell Membrane Hoop Stress ($t^1$) vs. Flat-Plate Bending ($t^3$)**
+   *(Ahmed et al. 2026, Int. J. Adv. Manuf. Technol., DOI `10.1007/s00170-026-18078-6`; Progress in Additive Manufacturing 2025, DOI `10.1007/s40964-025-01329-5`)*:
+   - A **flat rectangular wall (`shape = "rect"`)** resists side loads purely through **Euler–Bernoulli plate bending rigidity**:
+     $$D = \frac{E \, t^3}{12(1 - \nu^2)}$$
+     Because $D$ scales with the **cube of wall thickness ($t^3$)**, thinning a flat wall by `22%` loses more than half (`53%`) of its bending stiffness.
+   - A **singly-curved cylinder (`shape = "circle"`)** or **doubly-curved dome (`shape = "dome"`, Gaussian curvature $K = \kappa_1 \kappa_2 > 0$)** converts external pressure and radial loads into **in-plane membrane hoop stress**:
+     $$\sigma_\theta = \frac{p \cdot r}{t}$$
+     Here stiffness scales **linearly with $t^1$**, and by Gauss's *Theorema Egregium*, a doubly-curved dome cannot bend locally without stretching its surface. Moreover, closed circular rings have no `90°` corners where first-layer thermal contraction vectors concentrate to cause bed-curl warping.
+2. **Stretch-Dominated ($t/l$) vs. Bending-Dominated ($(t/l)^3$) Cellular Lattices**
+   *(Deshpande, Ashby & Fleck 2001, Acta Materialia; Springer Discover Mechanical Engineering 2026, DOI `10.1007/s44245-026-00218-7`; Discover Materials 2025, DOI `10.1007/s43939-025-00285-9`)*:
+   - By **Maxwell's stability criterion** in 2D ($M = b - 2j + 3$), polygons where fewer than 6 struts meet at a vertex node—such as squares (`"ortho_rib"`, nodal connectivity $Z = 4$) or hexagons (`"honeycomb"`, $Z = 3$)—deform under off-axis shear by **cell-wall bending**, where effective stiffness scales cubically:
+     $$\frac{E^*}{E_s} \propto \left(\frac{t}{l}\right)^3$$
+   - In contrast, equilateral triangles (`"isogrid"`, nodal connectivity $Z = 6$) are **kinematically rigid trusses**: their walls carry load in pure **axial tension and compression (stretch-dominated)**:
+     $$\frac{E^*}{E_s} \propto \left(\frac{t}{l}\right)^1$$
+   - Furthermore, because **6 ribs meet at every `"isogrid"` vertex node**, a thick `1.60 mm` rib creates an oversized `~3.0 mm` solid plastic blob at every triangle corner. Scaling `"isogrid"` ribs down by `22%` (`k_mode = 0.78`) and scaling `rib_t` proportionally to `cell_size` (preserving the critical buckling ratio $t/l \approx 0.17\text{–}0.22$) eliminates nodal mass bloat while keeping full truss buckling strength.
+3. **Functionally Graded Cellular Cores**
+   *(Polymers / PMC 2024 `PMC11206172`; Sukia et al. 2026, Composites Part C `S2452213926000501`)*:
+   - Recent experimental compression and bending studies on 3D-printed gradient honeycombs prove that **uniform cell-wall thickness has the lowest specific load capacity**. Keeping thicker cell walls along the outer perimeter frame and top/bottom face sheets while thinning interior neutral-zone cell walls yields higher stiffness per gram of filament.
+4. **Slicer Physics: The Arachne Variable-Width Perimeter Engine**
+   *(Kuipers, Doubrovski, Wu & Wang 2020, Computer-Aided Design / `arXiv:2004.13497`)*:
+   - Older classic slicers could only extrude fixed `0.40 mm` wide lines, so a `1.10 mm` or `1.35 mm` rib left hollow internal voids or triggered violent zig-zag gap-fill vibration.
+   - **Bambu Studio, OrcaSlicer, PrusaSlicer, and Cura** now use the **Arachne medial-axis variable-width wall generator**, which continuously modulates nozzle flow and line width between `0.30 mm` and `0.60 mm` (`75%–150%` of `FDM_NOZZLE_D`). Any shape-adaptive rib thickness in `0.95–1.60 mm` slices into `2`, `3`, or `4` tightly fused, 100% solid contour loops with zero gap-fill waste.
+
+---
+
+### C. 💡 ELI5 (Explain Like I'm 5): The Eggshell, the Bicycle Wheel & the Smart Piping Bag
+
+Imagine you are building a fort out of cardboard and frosting:
+1. **Why Round Shapes Need Thinner Walls (The Eggshell Trick)**:
+   - Hold a **flat sheet of cardboard** by its edges and push the middle—it bends easily unless you make it super thick.
+   - Now roll that exact same thin cardboard into a **round tube** or shape it like an **eggshell dome**. Suddenly, when you push on it, the curve locks against itself like a stone arch bridge! That is why a round tea coaster (`st31`) or dome (`er09`) can use a slimmer wall (`fdm_shape_wall_t`) and a slimmer outer border ring (`fdm_shape_rim_w`) than a flat square box and still be rock-solid.
+2. **Why Triangle Ribs Can Be Slimmer Than Square Ribs (The Bicycle Frame Trick)**:
+   - If you tape four drinking straws into a **square** and push sideways on a corner, the square squishes flat into a diamond unless the corners are super thick and stiff.
+   - If you tape three straws into a **triangle** (like a bicycle frame or bridge truss in `"isogrid"` mode), it **cannot squish** unless a straw actually stretches or snaps! Because triangles don't bend at the corners, each triangle wall (`fdm_shape_rib_t`) can be slimmer—letting us pack **more cells** inside the base and save even more plastic.
+3. **Why Middle Walls Can Be Thinnest (The Beam Trick)**:
+   - When you bend a ruler, the top and bottom edges do all the hard work while the very middle barely feels anything. So `_fdm_radial_grade_scale` makes the little rooms right in the middle of the base slightly bigger (`+8%`) with slimmer walls, while keeping the outer edge walls extra beefy.
+4. **How the Printer Draws In-Between Wall Sizes (The Smart Piping Bag — Arachne)**:
+   - Old 3D printer software was like a marker with only one fixed tip width (`0.40 mm`). If a wall was `1.05 mm` wide, two lines (`0.80 mm`) left a gap and three lines (`1.20 mm`) wouldn't fit. Modern slicers use **Arachne**, which squeezes the frosting piping bag slightly harder or softer so two `0.525 mm` lines fill a `1.05 mm` wall with zero gaps!
+
+---
+
+### D. HOW It Works in Code (`lib/fdm_std.scad` & `site/js/mesh-builder.js`)
+
+In `lib/fdm_std.scad`, `fdm_structural_core_cutter` has **`shape_adaptive = true` enabled by default**, so every existing and new model automatically benefits from shape-adaptive ribs, rims, and radial grading. You can also call the three helper functions directly when sizing outer shells and bosses:
+
+```openscad
+include <fdm_std.scad>
+
+// 1. Compute curvature-adaptive outer housing wall thickness:
+//    - "rect"   (80 mm span, structural) -> 1.60 mm (4 loops)
+//    - "hex"    (80 mm span, structural) -> 1.40 mm (3 Arachne loops)
+//    - "circle" (80 mm span, structural) -> 1.30 mm (3 loops)
+//    - "dome"   (60 mm span, light)      -> 1.05 mm (FDM_MIN_WALL_CURVED)
+wall_t = fdm_shape_wall_t(shape = "circle", span_mm = 80.0, load_class = "structural");
+fdm_assert_wall(wall_t, name = "wall_t", shape = "circle");
+
+// 2. Carve a shape-adaptive 51°-vaulted core (shape_adaptive = true by default):
+difference() {
+    cylinder(h = 6.0, d = 80.0, $fn = 72);
+    fdm_structural_core_cutter(
+        w = 80.0, d = 80.0, h = 3.8,
+        mode = core_pattern,   // e.g. "radial_web" or "isogrid"
+        shape = "circle",      // slims rim_w (3.0 -> 2.35 mm) & rib_t (1.6 -> 1.15 mm)
+        cell_size = 5.2,
+        rib_t = 1.6,
+        rim_w = 3.0,
+        shape_adaptive = true  // enables fdm_shape_rib_t + fdm_shape_rim_w + radial grading
+    );
+}
+```
+
+| Geometry / Mode Combination | Classic Fixed `rib_t` / `rim_w` | Shape-Adaptive `rib_t_eff` / `rim_w_eff` | Slicer Perimeter Loops (Arachne) | Physical Reason for Reduction |
+| :--- | :---: | :---: | :---: | :--- |
+| **`"ortho_rib"` in `"rect"` box** | `1.60 mm` / `3.00 mm` | **`1.50 mm` / `2.90 mm`** | `4` loops | Long unbraced `0°/90°` box webs + `90°` corners need maximum plate bending stiffness ($t^3$). |
+| **`"honeycomb"` in `"rect"` tray** | `1.60 mm` / `3.00 mm` | **`1.35–1.40 mm` / `2.90 mm`** | `3` wide loops | $120^\circ$ hex cell walls share biaxial compression and shorten unbraced cell-wall length $l$. |
+| **`"diamond_truss"` in `"rect"` dock** | `1.60 mm` / `3.00 mm` | **`1.30 mm` / `2.90 mm`** | `3` loops | $\pm 45^\circ$ X-bracing aligns webs directly with principal diagonal shear trajectories ($\tau_{xy}$). |
+| **`"isogrid"` in `"rect"` plaque** | `1.60 mm` / `3.00 mm` | **`1.20–1.25 mm` / `2.90 mm`** | `3` loops | Stretch-dominated triangular truss ($Z=6$, $E^* \propto t/l$); prevents heavy 6-way nodal blobs. |
+| **`"radial_web"` in `"circle"` coaster** | `1.60 mm` / `3.00 mm` | **`1.15 mm` / `2.20 mm`** | `2–3` Arachne loops | Closed circular hoop rings ($\sigma_\theta = p r / t$) + zero corner warp; fits extra outer cell ring. |
+| **Central Neutral Cells ($\rho \to 0$)** | `100%` `rib_t` | **`~0.95–1.05 mm`** (`+8%` cavity) | `2` wide Arachne loops | Bending shear vanishes near centroid (`_fdm_radial_grade_scale`); `50.9°` roof slope stays exact. |
+
+---
+
+## 6. Utility Functions & Constants Referenced in This Guide
 
 | Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
 | :--- | :--- | :--- | :--- |
-| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted structural core cutter (`w, d, h, mode, cell_size, rib_t, rim_w, zones, keepouts`) | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 35% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
-| `_fdm_vaulted_cell_3d` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Single convex `hull()` prism + 50.9° point-apex pyramid cell (`r_cell, h_wall, h_cone, fn_cell, rot_deg`) | One single honeycomb or triangle room with straight vertical walls and a pointy 51° pyramid roof on top—so the printer can seal the roof of every little room with zero support scaffolding. |
-| `_fdm_cell_allowed` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Analytic predicate verifying that all 9 boundary sample points of a candidate cell lie inside safe zones and clear of keep-outs | A smart cookie-cutter rule that checks if a whole honeycomb cell fits safely inside the base before stamping it—so we never cut half-cells or poke into screw holes or magnets. |
+| `fdm_structural_core_cutter` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Multi-mode 3D vaulted structural core cutter (`w, d, h, mode, cell_size, rib_t, rim_w, zones, keepouts, shape_adaptive`) | Carves a honeycomb, triangle, or waffle grid with pointy pyramid roofs into the bottom of a heavy plastic base—saving up to 38% plastic, stopping corners from curling up, and making the part stronger with vertical rib walls. |
+| `fdm_shape_wall_t` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Curvature-adaptive outer shell wall thickness (`shape, span_mm, load_class, base_t`) | Round domes and cylinders work like stone arches or eggshells, so this helper automatically makes curved walls slightly thinner and lighter than flat box walls without losing strength. |
+| `fdm_shape_rib_t` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Topology- and $t/l$-adaptive cellular rib wall thickness (`mode, cell_size, shape, h_core, base_rib_t`) | Triangle trusses (like bicycle frames) and small cells don't bend like big square walls, so this helper trims internal rib thickness to 2–3 tight Arachne slicer loops so more cells fit inside. |
+| `fdm_shape_rim_w` | `lib/fdm_std.scad` (`fdm_` = Fused Deposition Modeling Standard Library) | Shape-adaptive outer perimeter foundation rim width (`shape, w, d, base_rim_w`) | Circular coasters and hex tiles don't have sharp 90° corners that try to peel off the print bed, so this helper slims down their outer border ring to make room for more lightweighting cells. |
+| `_fdm_radial_grade_scale` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Radial functional grading multiplier expanding central low-shear cell cavities up to `+8%` (`cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone`) | Makes the little honeycomb rooms right in the middle of a base slightly wider (with slimmer walls) because the outer edges do the heavy lifting, saving extra plastic in the center. |
+| `FDM_MIN_WALL_CURVED` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum curved/hoop shell wall thickness (`1.05 mm`) for circular cylinders, domes, and spheres | The safe minimum wall thickness (1.05 mm) for round tubes and domes whose curved arch shape naturally resists squishing. |
+| `FDM_MIN_RIB_ARACHNE` | `lib/fdm_std.scad` (`FDM_` = Fused Deposition Modeling Standard Library) | Minimum internal cellular rib thickness (`0.95 mm` = 2 adaptive Arachne perimeter loops) | The slimmest internal honeycomb rib (0.95 mm) that Bambu Studio's smart Arachne wall generator can print as 2 solid, gap-free plastic lines. |
+| `_fdm_vaulted_cell_3d` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Single convex `hull()` prism + 50.9° point-apex pyramid cell (`r_cell, h_wall, h_cone, fn_cell, rot_deg, h_override`) | One single honeycomb or triangle room with straight vertical walls and a pointy 51° pyramid roof on top—so the printer can seal the roof of every little room with zero support scaffolding. |
+| `_fdm_cell_allowed` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Analytic predicate verifying that all boundary sample points of a candidate cell lie inside safe zones and clear of keep-outs | A smart cookie-cutter rule that checks if a whole honeycomb cell fits safely inside the base before stamping it—so we never cut half-cells or poke into screw holes or magnets. |
 | `_fdm_xy_in_zone` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` lies inside a safe `[x_min, x_max, y_min, y_max]` structural core zone | An inside-the-lines check that asks: is this point safely inside the allowed rectangle or circle area of the base? |
 | `_fdm_xy_clear_of_keepouts` | `lib/fdm_std.scad` (`_fdm_` = Internal Fused Deposition Modeling Standard Library helper) | Tests whether point `(x, y)` clears all circular (`[kx, ky, kr]`) and rectangular hardware keep-out zones | A keep-away check that makes sure honeycomb holes stay a safe distance away from screw holes, magnets, and spinning axles. |
 

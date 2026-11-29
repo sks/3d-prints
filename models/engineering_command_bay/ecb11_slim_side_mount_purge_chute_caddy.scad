@@ -42,6 +42,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
+
+
 /* [Hidden] */
 base_floor_h = 4.6;
 
@@ -234,6 +238,8 @@ module ecb11_tool_holster() {
 
 module ecb11_slim_side_mount_purge_chute_caddy() {
 
+
+
     chute_x = -24.0;
     holster_x = 34.0;
 
@@ -266,10 +272,10 @@ module ecb11_slim_side_mount_purge_chute_caddy() {
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-24.0, 0.0, 64.0, 154.0], [34.0, 0.0, 24.0, 100.0], [-24.0, 0.0, 58.0, 160.0], [34.0, 0.0, 18.0, 106.0], [-24.0, 0.0, 62.0, 156.0], [-24.0, 0.0, 60.0, 158.0], [34.0, 0.0, 22.0, 102.0], [34.0, 0.0, 20.0, 104.0]]
+            zones = [[-24.0, 0.0, 64.0, 156.0], [34.0, 0.0, 24.0, 100.0], [-24.0, 0.0, 60.0, 160.0], [34.0, 0.0, 18.0, 106.0], [-24.0, 0.0, 62.0, 158.0], [34.0, 0.0, 22.0, 102.0], [34.0, 0.0, 20.0, 104.0], [34.0, 0.0, 24.0, 100.0, 10.5], [34.0, 0.0, 18.0, 106.0, 10.5], [34.0, 0.0, 22.0, 102.0, 10.5], [34.0, 0.0, 20.0, 104.0, 10.5]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

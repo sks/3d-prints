@@ -22,7 +22,16 @@ ped_h = 24.0;  // [18:1:36]
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
+
+
 module er17_computer_core_mac_mini_pedestal() {
+
+
+
 
     r_out  = ped_d / 2;
     deck_z = ped_h - 4.2; // Flat 360-deg ventilated mini-PC seating deck height (19.8 mm)
@@ -126,15 +135,15 @@ module er17_computer_core_mac_mini_pedestal() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 176.0,
-            d = 235.0,
+            w = 144.1,
+            d = 144.1,
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.6,
+            rib_t = 1.4,
             target_color = ST_HULL_DARK,
-            offset_xy = [-21.0, -50.5],
-            zones = [[0.0, 0.0, 24.0, 29.0], [42.0, 0.0, 24.0, 29.0], [-29.5, 29.5, 29.0, 24.0], [71.5, 29.5, 29.0, 24.0], [-29.5, 71.5, 29.0, 24.0], [71.5, 71.5, 29.0, 24.0], [0.0, 101.0, 24.0, 29.0], [42.0, 101.0, 24.0, 29.0], [-8.0, 21.5, 12.0, 12.0], [50.0, 21.5, 12.0, 12.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-21.0, -51.0, 24.0, 30.0], [21.0, -51.0, 24.0, 30.0], [-51.0, -21.0, 30.0, 24.0], [51.0, -21.0, 30.0, 24.0], [-51.0, 21.0, 30.0, 24.0], [51.0, 21.0, 30.0, 24.0], [-21.0, 51.0, 24.0, 30.0], [21.0, 51.0, 24.0, 30.0], [-29.5, -29.0, 13.0, 12.0], [29.0, -29.5, 12.0, 13.0], [-29.5, 29.0, 13.0, 12.0], [29.5, 29.0, 13.0, 12.0], [-26.0, -51.0, 34.0, 10.0], [26.0, -51.0, 34.0, 10.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

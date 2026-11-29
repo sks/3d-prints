@@ -23,6 +23,8 @@ eps = 0.02;   // Boolean cutter overlap epsilon to prevent coplanar z-fighting
 // --- Bambu Lab 0.4 mm Nozzle FDM Reference Constants (mm) ---
 FDM_NOZZLE_D            = 0.40;
 FDM_LAYER_H             = 0.20;
+FDM_MIN_RIB_ARACHNE     = 0.95; // 2 adaptive Arachne perimeters (Kuipers et al. 2020)
+FDM_MIN_WALL_CURVED     = 1.05; // Minimum curved/hoop shell wall (dome/cylinder membrane stress)
 FDM_MIN_WALL_LIGHT      = 1.20; // 3 perimeters at 0.4 mm nozzle
 FDM_MIN_WALL_STRUCTURAL = 1.60; // 4 perimeters at 0.4 mm nozzle
 FDM_ELEPHANT_CHAMFER    = 0.50; // Recommended 45-deg bottom edge chamfer on Z=0
@@ -205,8 +207,59 @@ module fdm_bearing_pocket(code = "608", z_base = 0, radial_clearance = 0.12, axi
 }
 
 // ============================================================================
-// 5. DFM BOTTOM CHAMFER & DESIGN CONSTRAINT ASSERTIONS
+// 5. DFM BOTTOM CHAMFER, SHAPE-ADAPTIVE WALL THICKNESS & CONSTRAINT ASSERTIONS
 // ============================================================================
+
+// Shape- and curvature-adaptive outer shell wall thickness (mm).
+// Doubly-curved ("sphere", "dome") and singly-curved ("circle", "cyl") shells
+// resist lateral loads via membrane hoop stress (sigma = p*r/t, linear in t)
+// rather than flat-plate Euler bending (D = E*t^3 / 12(1-nu^2), cubic in t),
+// enabling 15-24% thinner walls without buckling (Ahmed et al. 2026, Int. J.
+// Adv. Manuf. Technol. 10.1007/s00170-026-18078-6; Kuipers et al. 2020 Arachne).
+function fdm_shape_wall_t(shape = "rect", span_mm = 70.0, load_class = "structural", base_t = undef) =
+    let(
+        t0 = !is_undef(base_t) ? base_t :
+             (load_class == "light") ? FDM_MIN_WALL_LIGHT : FDM_MIN_WALL_STRUCTURAL,
+        k_shape = (shape == "sphere" || shape == "dome") ? 0.76 :
+                  (shape == "circle" || shape == "cyl")  ? 0.82 :
+                  (shape == "hex" || shape == "octagon") ? 0.88 : 1.00,
+        k_span  = min(1.15, max(0.88, 0.88 + 0.12 * (span_mm / 80.0))),
+        min_lim = (shape == "sphere" || shape == "dome" || shape == "circle" || shape == "cyl")
+                  ? FDM_MIN_WALL_CURVED : FDM_MIN_WALL_LIGHT
+    )
+    max(min_lim, round((t0 * k_shape * k_span) * 20.0) / 20.0);
+
+// Topology- and shape-adaptive internal cellular rib wall thickness (mm).
+// Stretch-dominated triangular trusses ("isogrid", nodal connectivity Z=6, E* ~ t/l)
+// and closed polar hoop rings ("radial_web") require thinner cell walls than
+// bending-dominated orthogonal box webs ("ortho_rib", E* ~ (t/l)^3), while
+// smaller cell spans scale t proportionally to maintain critical buckling t/l
+// (Deshpande, Ashby & Fleck 2001; Springer 2026 10.1007/s44245-026-00218-7).
+function fdm_shape_rib_t(mode = "honeycomb", cell_size = 5.2, shape = "rect", h_core = 3.2, base_rib_t = 1.6) =
+    let(
+        k_mode  = (mode == "isogrid")       ? 0.78 :
+                  (mode == "radial_web")    ? 0.80 :
+                  (mode == "diamond_truss") ? 0.84 :
+                  (mode == "honeycomb")     ? 0.88 :
+                  (mode == "ortho_rib")     ? 0.94 : 1.00,
+        k_cell  = min(1.04, max(0.84, 0.78 + 0.045 * cell_size)),
+        k_depth = min(1.04, max(0.90, 0.88 + 0.035 * h_core)),
+        k_shape = (shape == "circle" || shape == "cyl" || shape == "dome" || shape == "sphere") ? 0.93 :
+                  (shape == "hex" || shape == "octagon") ? 0.96 : 1.00
+    )
+    max(FDM_MIN_RIB_ARACHNE, min(base_rib_t, round((base_rib_t * k_mode * k_cell * k_depth * k_shape) * 20.0) / 20.0));
+
+// Macro-shape-adaptive outer perimeter foundation rim width (mm).
+// Closed circular and hexagonal rims distribute thermal contraction via hoop
+// compression without 90-deg corner stress singularities.
+function fdm_shape_rim_w(shape = "rect", w = 70.0, d = 50.0, base_rim_w = 3.0) =
+    let(
+        k_shape  = (shape == "circle" || shape == "cyl" || shape == "dome" || shape == "sphere") ? 0.76 :
+                   (shape == "hex" || shape == "octagon") ? 0.86 : 1.00,
+        span_min = min(w, d),
+        k_span   = min(1.06, max(0.82, 0.78 + 0.004 * span_min))
+    )
+    max(1.80, min(base_rim_w, round((base_rim_w * k_shape * k_span) * 20.0) / 20.0));
 
 // Cylinder with a 45-degree bottom chamfer on Z=0 via BOSL2 cyl() to eliminate elephant's foot
 module fdm_chamfer_cylinder(h, d, chamfer_bot = FDM_ELEPHANT_CHAMFER, chamfer_top = 0, $fn = 48) {
@@ -215,9 +268,12 @@ module fdm_chamfer_cylinder(h, d, chamfer_bot = FDM_ELEPHANT_CHAMFER, chamfer_to
     cyl(h = h, d = d, chamfer1 = cb, chamfer2 = ct, anchor = BOT, $fn = $fn);
 }
 
-// Defensive assertion helper for minimum printable wall thickness
-module fdm_assert_wall(t, min_t = FDM_MIN_WALL_LIGHT, name = "wall_t") {
-    assert(t >= min_t, str(name, " (", t, " mm) must be >= ", min_t, " mm for 0.4 mm FDM nozzle"));
+// Defensive assertion helper for minimum printable wall thickness (supports shape-adaptive minimum)
+module fdm_assert_wall(t, min_t = undef, name = "wall_t", shape = "rect") {
+    min_eff = !is_undef(min_t) ? min_t :
+              (shape == "circle" || shape == "cyl" || shape == "dome" || shape == "sphere")
+              ? FDM_MIN_WALL_CURVED : FDM_MIN_WALL_LIGHT;
+    assert(t >= min_eff, str(name, " (", t, " mm) must be >= ", min_eff, " mm for 0.4 mm FDM nozzle (shape=", shape, ")"));
 }
 
 // ============================================================================
@@ -316,15 +372,67 @@ function _fdm_cell_allowed(cx, cy, r_bound, w_in, d_in, cr_in, shape, keepout_r,
     _fdm_cell_clear_circles(cx, cy, r_bound, keepouts) &&
     _fdm_cell_clear_boxes(cx, cy, r_bound, keepout_boxes);
 
+function _fdm_pt_zone_h(px, py, zones, default_h, idx = 0, best_h = 0.0) =
+    (len(zones) == 0) ? default_h :
+    (idx >= len(zones)) ? best_h :
+    let(
+        z = zones[idx],
+        inside = (len(z) == 3)
+            ? (norm([px - z[0], py - z[1]]) <= z[2])
+            : (abs(px - z[0]) <= z[2] * 0.5 && abs(py - z[1]) <= z[3] * 0.5),
+        zh = (len(z) >= 5) ? z[4] : default_h
+    )
+    _fdm_pt_zone_h(px, py, zones, default_h, idx + 1, inside ? max(best_h, zh) : best_h);
+
+function _fdm_cell_zone_h(cx, cy, r_bound, zones, default_h) =
+    (len(zones) == 0) ? default_h :
+    min([
+        _fdm_pt_zone_h(cx, cy, zones, default_h),
+        _fdm_pt_zone_h(cx + r_bound, cy, zones, default_h),
+        _fdm_pt_zone_h(cx - r_bound, cy, zones, default_h),
+        _fdm_pt_zone_h(cx, cy + r_bound, zones, default_h),
+        _fdm_pt_zone_h(cx, cy - r_bound, zones, default_h),
+        _fdm_pt_zone_h(cx + r_bound * 0.72, cy + r_bound * 0.72, zones, default_h),
+        _fdm_pt_zone_h(cx - r_bound * 0.72, cy + r_bound * 0.72, zones, default_h),
+        _fdm_pt_zone_h(cx + r_bound * 0.72, cy - r_bound * 0.72, zones, default_h),
+        _fdm_pt_zone_h(cx - r_bound * 0.72, cy - r_bound * 0.72, zones, default_h)
+    ]);
+
+function _fdm_max_zone_h(zones, default_h, idx = 0, cur_max = 0.0) =
+    (idx >= len(zones)) ? max(default_h, cur_max) :
+    let(z = zones[idx], zh = (len(z) >= 5) ? z[4] : default_h)
+    _fdm_max_zone_h(zones, default_h, idx + 1, max(cur_max, zh));
+
+// Functional radial cell-wall grading (PMC11206172 / Sukia et al. 2026):
+// Near the low-shear neutral centroid (rho -> 0), cell apothem expands up to +8%
+// (thinning central ribs toward FDM_MIN_RIB_ARACHNE = 0.95 mm) while outer
+// boundary cells (rho -> 1) preserve 100% nominal rib_t_eff stiffness.
+function _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, enabled = true) =
+    (!enabled || r_in <= 0.4 || rib_t_eff <= FDM_MIN_RIB_ARACHNE) ? 1.0 :
+    let(
+        r_norm_max = max(8.0, min(w_in, d_in) * 0.45),
+        rho     = min(1.0, norm([cx, cy]) / r_norm_max),
+        dr_max  = min(r_in * 0.08, (rib_t_eff - FDM_MIN_RIB_ARACHNE) * 0.45),
+        g_rad   = (r_in + dr_max * (1.0 - rho)) / r_in,
+        g_max_h = max(1.0, (h_cell - 0.40) / max(0.50, h_cone))
+    )
+    min(g_rad, g_max_h);
+
 // Single 3D self-supporting convex prism + pyramid cell cutter on Z = z_base
-module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0) {
-    rotate([0, 0, rot_deg])
-        hull() {
-            down(eps)
-                cylinder(h = h_wall + eps, r = r_cell, $fn = fn_cell);
-            up(h_wall)
-                cylinder(h = h_cone, r1 = r_cell, r2 = 0.0, $fn = fn_cell);
-        }
+module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0, h_override = undef) {
+    h_tot  = is_undef(h_override) ? (h_wall + h_cone) : h_override;
+    s_cone = (h_tot >= h_cone + 0.40) ? 1.0 : max(0.25, (h_tot - 0.40) / max(0.5, h_cone));
+    r_eff  = r_cell * s_cone;
+    hc_eff = h_cone * s_cone;
+    hw_eff = max(0.40, h_tot - hc_eff);
+    if (h_tot >= 1.2)
+        rotate([0, 0, rot_deg])
+            hull() {
+                down(eps)
+                    cylinder(h = hw_eff + eps, r = r_eff, $fn = fn_cell);
+                up(hw_eff)
+                    cylinder(h = hc_eff, r1 = r_eff, r2 = 0.0, $fn = fn_cell);
+            }
 }
 
 module fdm_structural_core_cutter(
@@ -343,14 +451,18 @@ module fdm_structural_core_cutter(
     zones = [],
     offset_xy = [0.0, 0.0],
     z_base = 0.0,
-    target_color = "#1e293b"
+    target_color = "#1e293b",
+    shape_adaptive = true
 ) {
     if (mode != "solid" && h >= 1.2 && (render_color == "all" || render_color == target_color)) {
-        w_in  = (len(zones) > 0) ? w : (w - 2.0 * rim_w);
-        d_in  = (len(zones) > 0) ? d : (d - 2.0 * rim_w);
-        cr_in = (len(zones) > 0) ? 0.0 : max(0.0, corner_r - rim_w);
-        h_wall_min = min(0.85, max(0.40, h * 0.22));
-        h_cone_max = max(0.75, h - h_wall_min);
+        h_max     = _fdm_max_zone_h(zones, h);
+        rib_t_eff = shape_adaptive ? fdm_shape_rib_t(mode, cell_size, shape, h_max, rib_t) : rib_t;
+        rim_w_eff = shape_adaptive ? fdm_shape_rim_w(shape, w, d, rim_w) : rim_w;
+        w_in      = (len(zones) > 0) ? w : (w - 2.0 * rim_w_eff);
+        d_in      = (len(zones) > 0) ? d : (d - 2.0 * rim_w_eff);
+        cr_in     = (len(zones) > 0) ? 0.0 : max(0.0, corner_r - rim_w_eff);
+        h_wall_min = min(0.85, max(0.40, h_max * 0.22));
+        h_cone_max = max(0.75, h_max - h_wall_min);
         // Roof slope >= 50.9 deg from horizontal (<= 39.1 deg from vertical -> 0 steep overhang)
         r_in_limit = h_cone_max / 1.23;
 
@@ -361,7 +473,7 @@ module fdm_structural_core_cutter(
                 r_cell = r_in / 0.8660254;
                 h_cone = r_in * 1.23;
                 h_wall = max(0.40, h - h_cone);
-                pitch_x = 2.0 * r_in + rib_t;
+                pitch_x = 2.0 * r_in + rib_t_eff;
                 pitch_y = pitch_x * 0.8660254;
                 nx = ceil((w_in * 0.5) / pitch_x) + 1;
                 ny = ceil((d_in * 0.5) / pitch_y) + 1;
@@ -370,9 +482,14 @@ module fdm_structural_core_cutter(
                     for (c = [-nx : nx]) {
                         cx = (c + ((abs(r) % 2 == 1) ? 0.5 : 0.0)) * pitch_x;
                         cy = r * pitch_y;
-                        if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
+                        if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                            h_cell = _fdm_cell_zone_h(cx, cy, r_cell, zones, h);
+                            g_sc   = _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, shape_adaptive);
+                            use_g  = (g_sc > 1.001) && _fdm_cell_allowed(cx, cy, r_cell * g_sc, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                            sc_eff = use_g ? g_sc : 1.0;
                             translate([cx, cy, 0])
-                                _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 6, 0);
+                                _fdm_vaulted_cell_3d(r_cell * sc_eff, h_wall, h_cone * sc_eff, 6, 0, h_cell);
+                        }
                     }
             } else if (mode == "isogrid") {
                 // Equilateral triangular truss ($fn=3): r_in = 0.5 * r_cell, side = 3.4641 * r_in
@@ -380,8 +497,8 @@ module fdm_structural_core_cutter(
                 r_cell = r_in * 2.0;
                 h_cone = r_in * 1.23;
                 h_wall = max(0.40, h - h_cone);
-                dx = 1.7320508 * r_in + rib_t * 1.1547005;
-                dy = 3.0 * r_in + rib_t;
+                dx = 1.7320508 * r_in + rib_t_eff * 1.1547005;
+                dy = 3.0 * r_in + rib_t_eff;
                 nx = ceil((w_in * 0.5) / dx) + 2;
                 ny = ceil((d_in * 0.5) / dy) + 1;
 
@@ -391,9 +508,14 @@ module fdm_structural_core_cutter(
                         cx = c * dx;
                         cy = r * dy + (up_tri ? (-0.5 * r_in) : (0.5 * r_in));
                         rot_a = up_tri ? 90 : -90;
-                        if (_fdm_cell_allowed(cx, cy, r_cell * 0.88, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
+                        if (_fdm_cell_allowed(cx, cy, r_cell * 0.88, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                            h_cell = _fdm_cell_zone_h(cx, cy, r_cell * 0.88, zones, h);
+                            g_sc   = _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, shape_adaptive);
+                            use_g  = (g_sc > 1.001) && _fdm_cell_allowed(cx, cy, r_cell * 0.88 * g_sc, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                            sc_eff = use_g ? g_sc : 1.0;
                             translate([cx, cy, 0])
-                                _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 3, rot_a);
+                                _fdm_vaulted_cell_3d(r_cell * sc_eff, h_wall, h_cone * sc_eff, 3, rot_a, h_cell);
+                        }
                     }
             } else if (mode == "ortho_rib") {
                 // Orthogonal X/Y box-girder pockets ($fn=4 rotated 45 deg): r_in = 0.7071068 * r_cell
@@ -401,7 +523,7 @@ module fdm_structural_core_cutter(
                 r_cell = r_in / 0.7071068;
                 h_cone = r_in * 1.23;
                 h_wall = max(0.40, h - h_cone);
-                pitch  = 2.0 * r_in + rib_t;
+                pitch  = 2.0 * r_in + rib_t_eff;
                 nx = ceil((w_in * 0.5) / pitch) + 1;
                 ny = ceil((d_in * 0.5) / pitch) + 1;
 
@@ -409,9 +531,14 @@ module fdm_structural_core_cutter(
                     for (c = [-nx : nx]) {
                         cx = c * pitch;
                         cy = r * pitch;
-                        if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
+                        if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                            h_cell = _fdm_cell_zone_h(cx, cy, r_cell, zones, h);
+                            g_sc   = _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, shape_adaptive);
+                            use_g  = (g_sc > 1.001) && _fdm_cell_allowed(cx, cy, r_cell * g_sc, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                            sc_eff = use_g ? g_sc : 1.0;
                             translate([cx, cy, 0])
-                                _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 4, 45);
+                                _fdm_vaulted_cell_3d(r_cell * sc_eff, h_wall, h_cone * sc_eff, 4, 45, h_cell);
+                        }
                     }
             } else if (mode == "diamond_truss") {
                 // 45-deg diagonal X-braced diamond shear-web pockets ($fn=4 unrotated on checkerboard lattice)
@@ -419,7 +546,7 @@ module fdm_structural_core_cutter(
                 r_cell = r_in / 0.7071068;
                 h_cone = r_in * 1.23;
                 h_wall = max(0.40, h - h_cone);
-                d_step = r_cell + 0.7071068 * rib_t;
+                d_step = r_cell + 0.7071068 * rib_t_eff;
                 nx = ceil((w_in * 0.5) / d_step) + 1;
                 ny = ceil((d_in * 0.5) / d_step) + 1;
 
@@ -428,9 +555,14 @@ module fdm_structural_core_cutter(
                         if ((abs(r + c) % 2) == 0) {
                             cx = c * d_step;
                             cy = r * d_step;
-                            if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
+                            if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                                h_cell = _fdm_cell_zone_h(cx, cy, r_cell, zones, h);
+                                g_sc   = _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, shape_adaptive);
+                                use_g  = (g_sc > 1.001) && _fdm_cell_allowed(cx, cy, r_cell * g_sc, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                                sc_eff = use_g ? g_sc : 1.0;
                                 translate([cx, cy, 0])
-                                    _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 4, 0);
+                                    _fdm_vaulted_cell_3d(r_cell * sc_eff, h_wall, h_cone * sc_eff, 4, 0, h_cell);
+                            }
                         }
             } else if (mode == "radial_web") {
                 // Polar concentric rings & radial spokes around center hub
@@ -439,24 +571,34 @@ module fdm_structural_core_cutter(
                 r_cell = r_in / 0.8660254;
                 h_cone = r_in * 1.23;
                 h_wall = max(0.40, h - h_cone);
-                r_step = 2.0 * r_in + rib_t;
-                r_min  = max(keepout_r, (keepout_r > 0.0) ? keepout_r : (r_cell + rib_t));
+                r_step = 2.0 * r_in + rib_t_eff;
+                r_min  = max(keepout_r, (keepout_r > 0.0) ? keepout_r : (r_cell + rib_t_eff));
                 n_rings = max(1, ceil((r_max - r_min) / r_step));
 
-                if (keepout_r <= 0.0 && _fdm_cell_allowed(0, 0, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
-                    _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 6, 0);
+                if (keepout_r <= 0.0 && _fdm_cell_allowed(0, 0, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                    h_cell0 = _fdm_cell_zone_h(0, 0, r_cell, zones, h);
+                    g_sc0   = _fdm_radial_grade_scale(0, 0, w_in, d_in, r_in, rib_t_eff, h_cell0, h_cone, shape_adaptive);
+                    use_g0  = (g_sc0 > 1.001) && _fdm_cell_allowed(0, 0, r_cell * g_sc0, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                    sc0     = use_g0 ? g_sc0 : 1.0;
+                    _fdm_vaulted_cell_3d(r_cell * sc0, h_wall, h_cone * sc0, 6, 0, h_cell0);
+                }
 
                 for (ring_i = [0 : n_rings - 1]) {
                     r_ring = r_min + r_cell + ring_i * r_step;
                     if (r_ring <= r_max) {
-                        spokes = max(6, floor((2.0 * PI * r_ring) / (2.0 * r_in + rib_t)));
+                        spokes = max(6, floor((2.0 * PI * r_ring) / (2.0 * r_in + rib_t_eff)));
                         for (s = [0 : spokes - 1]) {
                             ang = s * (360.0 / spokes) + ((ring_i % 2 == 1) ? (180.0 / spokes) : 0.0);
                             cx = r_ring * cos(ang);
                             cy = r_ring * sin(ang);
-                            if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones))
+                            if (_fdm_cell_allowed(cx, cy, r_cell, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones)) {
+                                h_cell = _fdm_cell_zone_h(cx, cy, r_cell, zones, h);
+                                g_sc   = _fdm_radial_grade_scale(cx, cy, w_in, d_in, r_in, rib_t_eff, h_cell, h_cone, shape_adaptive);
+                                use_g  = (g_sc > 1.001) && _fdm_cell_allowed(cx, cy, r_cell * g_sc, w_in, d_in, cr_in, shape, keepout_r, keepouts, keepout_boxes, zones);
+                                sc_eff = use_g ? g_sc : 1.0;
                                 translate([cx, cy, 0])
-                                    _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, 6, ang + 30);
+                                    _fdm_vaulted_cell_3d(r_cell * sc_eff, h_wall, h_cone * sc_eff, 6, ang + 30, h_cell);
+                            }
                         }
                     }
                 }

@@ -154,6 +154,60 @@ function sdRoundedRect(x, y, w, d, r) {
 }
 
 /**
+ * Shape- and topology-adaptive wall, rib, and rim thickness helpers (JS mirror of lib/fdm_std.scad).
+ */
+export function fdmShapeWallT(shape = "rect", spanMm = 70.0, loadClass = "structural", baseT = undefined) {
+  const t0 = baseT !== undefined ? baseT : loadClass === "light" ? 1.2 : 1.6;
+  const kShape =
+    shape === "sphere" || shape === "dome"
+      ? 0.76
+      : shape === "circle" || shape === "cyl"
+        ? 0.82
+        : shape === "hex" || shape === "octagon"
+          ? 0.88
+          : 1.0;
+  const kSpan = Math.min(1.15, Math.max(0.88, 0.88 + 0.12 * (spanMm / 80.0)));
+  const minLim = shape === "sphere" || shape === "dome" || shape === "circle" || shape === "cyl" ? 1.05 : 1.2;
+  return Math.max(minLim, Math.round(t0 * kShape * kSpan * 20.0) / 20.0);
+}
+
+export function fdmShapeRibT(mode = "honeycomb", cellSize = 5.2, shape = "rect", hCore = 3.2, baseRibT = 1.6) {
+  const kMode =
+    mode === "isogrid"
+      ? 0.78
+      : mode === "radial_web"
+        ? 0.80
+        : mode === "diamond_truss"
+          ? 0.84
+          : mode === "honeycomb"
+            ? 0.88
+            : mode === "ortho_rib"
+              ? 0.94
+              : 1.0;
+  const kCell = Math.min(1.04, Math.max(0.84, 0.78 + 0.045 * cellSize));
+  const kDepth = Math.min(1.04, Math.max(0.90, 0.88 + 0.035 * hCore));
+  const kShape =
+    shape === "circle" || shape === "cyl" || shape === "dome" || shape === "sphere"
+      ? 0.93
+      : shape === "hex" || shape === "octagon"
+        ? 0.96
+        : 1.0;
+  return Math.max(0.95, Math.min(baseRibT, Math.round(baseRibT * kMode * kCell * kDepth * kShape * 20.0) / 20.0));
+}
+
+export function fdmShapeRimW(shape = "rect", w = 70.0, d = 50.0, baseRimW = 3.0) {
+  const kShape =
+    shape === "circle" || shape === "cyl" || shape === "dome" || shape === "sphere"
+      ? 0.76
+      : shape === "hex" || shape === "octagon"
+        ? 0.86
+        : 1.0;
+  const spanMin = Math.min(w, d);
+  const kSpan = Math.min(1.06, Math.max(0.82, 0.78 + 0.004 * spanMin));
+  return Math.max(1.8, Math.min(baseRimW, Math.round(baseRimW * kShape * kSpan * 20.0) / 20.0));
+}
+
+/**
  * Evaluate whether point (px, py, z) lies inside a whole, unclipped 45-deg vaulted
  * structural core cell for the chosen mode ("honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web").
  * insetFn(x, y) returns the inward distance (>0 inside) from the base perimeter at (x, y).
@@ -167,9 +221,12 @@ function isPointInVaultedCoreCell(
   cellSize,
   ribT,
   rimW,
-  insetFn
+  insetFn,
+  shape = "rect"
 ) {
   if (!mode || mode === "solid" || hCore < 1.2 || z >= hCore || z < 0) return false;
+  const ribTEff = fdmShapeRibT(mode, cellSize, shape, hCore, ribT);
+  const rimWEff = fdmShapeRimW(shape, 70.0, 50.0, rimW);
   const hWall = Math.min(0.85, Math.max(0.4, hCore * 0.22));
   const hConeMax = Math.max(0.75, hCore - hWall);
   const rInLimit = hConeMax / 1.23;
@@ -182,14 +239,14 @@ function isPointInVaultedCoreCell(
 
   if (mode === "honeycomb") {
     const rCell = rInBase / 0.8660254;
-    const pitchX = 2.0 * rInBase + ribT;
+    const pitchX = 2.0 * rInBase + ribTEff;
     const pitchY = pitchX * 0.8660254;
     const r = Math.round(py / pitchY);
     const shiftX = Math.abs(r) % 2 === 1 ? 0.5 * pitchX : 0.0;
     const c = Math.round((px - shiftX) / pitchX);
     const cx = c * pitchX + shiftX;
     const cy = r * pitchY;
-    if (insetFn(cx, cy) < rimW + rCell) return false;
+    if (insetFn(cx, cy) < rimWEff + rCell) return false;
     const dx = Math.abs(px - cx);
     const dy = Math.abs(py - cy);
     const dHex = Math.max(dx, dx * 0.5 + dy * 0.8660254);
@@ -201,8 +258,8 @@ function isPointInVaultedCoreCell(
     const rTriZ = rTriIn - taper;
     if (rTriZ <= 0.35) return false;
     const rCellBound = rTriIn * 1.75;
-    const dxStep = 1.7320508 * rTriIn + ribT * 1.1547005;
-    const dyStep = 3.0 * rTriIn + ribT;
+    const dxStep = 1.7320508 * rTriIn + ribTEff * 1.1547005;
+    const dyStep = 3.0 * rTriIn + ribTEff;
     const r = Math.round(py / dyStep);
     const cBase = Math.round(px / dxStep);
     for (let dc = -1; dc <= 1; dc++) {
@@ -210,7 +267,7 @@ function isPointInVaultedCoreCell(
       const upTri = Math.abs(c) % 2 === 0;
       const cx = c * dxStep;
       const cy = r * dyStep + (upTri ? -0.5 * rTriIn : 0.5 * rTriIn);
-      if (insetFn(cx, cy) < rimW + rCellBound) continue;
+      if (insetFn(cx, cy) < rimWEff + rCellBound) continue;
       const lx = px - cx;
       const ly = (py - cy) * (upTri ? 1 : -1);
       const dTri = Math.max(-ly, 0.8660254 * Math.abs(lx) + 0.5 * ly);
@@ -221,35 +278,35 @@ function isPointInVaultedCoreCell(
 
   if (mode === "ortho_rib") {
     const rCell = rInBase / 0.7071068;
-    const pitch = 2.0 * rInBase + ribT;
+    const pitch = 2.0 * rInBase + ribTEff;
     const c = Math.round(px / pitch);
     const r = Math.round(py / pitch);
     const cx = c * pitch;
     const cy = r * pitch;
-    if (insetFn(cx, cy) < rimW + rCell) return false;
+    if (insetFn(cx, cy) < rimWEff + rCell) return false;
     return Math.max(Math.abs(px - cx), Math.abs(py - cy)) <= rInZ;
   }
 
   if (mode === "diamond_truss") {
     const rCell = rInBase / 0.7071068;
-    const pitch = 2.0 * rInBase + ribT;
+    const pitch = 2.0 * rInBase + ribTEff;
     const ux = (px + py) * Math.SQRT1_2;
     const uy = (py - px) * Math.SQRT1_2;
     const cu = Math.round(ux / pitch) * pitch;
     const cv = Math.round(uy / pitch) * pitch;
     const cx = (cu - cv) * Math.SQRT1_2;
     const cy = (cu + cv) * Math.SQRT1_2;
-    if (insetFn(cx, cy) < rimW + rCell) return false;
+    if (insetFn(cx, cy) < rimWEff + rCell) return false;
     return Math.max(Math.abs(ux - cu), Math.abs(uy - cv)) <= rInZ;
   }
 
   if (mode === "radial_web") {
     const rCell = rInBase / 0.8660254;
-    const rStep = 2.0 * rInBase + ribT;
+    const rStep = 2.0 * rInBase + ribTEff;
     const rad = Math.hypot(px, py);
     let cx = 0;
     let cy = 0;
-    if (rad > rInBase + ribT * 0.5) {
+    if (rad > rInBase + ribTEff * 0.5) {
       const ringIdx = Math.max(1, Math.round(rad / rStep));
       const rRing = ringIdx * rStep;
       const spokes = Math.max(6, Math.floor((2.0 * Math.PI * rRing) / rStep));
@@ -261,7 +318,7 @@ function isPointInVaultedCoreCell(
       cx = rRing * Math.cos(cAng);
       cy = rRing * Math.sin(cAng);
     }
-    if (insetFn(cx, cy) < rimW + rCell) return false;
+    if (insetFn(cx, cy) < rimWEff + rCell) return false;
     return Math.hypot(px - cx, py - cy) <= rInZ;
   }
 

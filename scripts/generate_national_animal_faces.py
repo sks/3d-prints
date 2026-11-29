@@ -9,7 +9,7 @@ magnet pockets, and 45-degree vaulted structural lightweighting.
 
 Usage:
   python3 scripts/generate_national_animal_faces.py
-  python3 scripts/generate_national_animal_faces.py --downloads-dir /Users/sabithks/Downloads
+  python3 scripts/generate_national_animal_faces.py --downloads-dir ~/Downloads
 """
 
 from __future__ import annotations

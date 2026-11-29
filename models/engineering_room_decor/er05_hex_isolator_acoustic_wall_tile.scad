@@ -25,6 +25,8 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module er05_hex_isolator_acoustic_wall_tile() {
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -140,15 +142,15 @@ module er05_hex_isolator_acoustic_wall_tile() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 170.0,
-            d = 216.0,
+            w = 148.0,
+            d = 128.2,
             h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 4.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
-            offset_xy = [-24.0, -45.0],
-            zones = [[0.0, 0.0, 24.0, 32.0], [48.0, 0.0, 24.0, 32.0], [0.0, 90.0, 24.0, 32.0], [48.0, 90.0, 24.0, 32.0], [-26.5, 30.0, 17.0, 12.0], [74.5, 30.0, 17.0, 12.0], [-26.5, 60.0, 17.0, 12.0], [74.5, 60.0, 17.0, 12.0], [-15.0, 6.0, 4.0, 26.0], [63.0, 6.0, 4.0, 26.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[-24.0, -45.5, 24.0, 33.0], [24.0, -45.5, 24.0, 33.0], [-24.0, 45.5, 24.0, 33.0], [24.0, 45.5, 24.0, 33.0], [-50.5, -15.0, 17.0, 12.0], [50.5, -15.0, 17.0, 12.0], [-50.5, 15.0, 17.0, 12.0], [50.5, 15.0, 17.0, 12.0], [-39.0, -39.0, 4.0, 28.0], [39.0, -39.0, 4.0, 28.0], [-39.0, 39.0, 4.0, 28.0], [39.0, 39.0, 4.0, 28.0], [-16.0, -41.5, 8.0, 41.0], [16.0, -41.5, 8.0, 41.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -42,6 +42,10 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
+
+
 /* [Hidden] */
 spine_t = 7.5; // Side wall thickness on Z = 0
 lip_t = brkt_h - flange_t - slot_h; // 10.0 mm lower support lip thickness
@@ -166,6 +170,8 @@ module ecb06_single_j_bracket() {
 
 module ecb06_bulkhead_under_desk_laptop_dock() {
 
+
+
     y_sep = 25.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -192,14 +198,14 @@ module ecb06_bulkhead_under_desk_laptop_dock() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 245.0,
-            d = 142.0,
+            d = 92.0,
             h = 2.8,
             mode = core_pattern,
             cell_size = 4.4,
-            rib_t = 1.5,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
-            offset_xy = [0.0, -25.0],
-            zones = [[0.0, 0.0, 236.0, 38.0], [0.0, 50.0, 236.0, 38.0], [0.0, 0.0, 240.0, 34.0], [0.0, 50.0, 240.0, 34.0], [0.0, 0.0, 238.0, 36.0], [0.0, 50.0, 238.0, 36.0]]
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -25.0, 238.0, 38.0], [0.0, 25.0, 238.0, 38.0], [0.0, -25.0, 240.0, 36.0], [0.0, 25.0, 240.0, 36.0], [115.5, -25.0, 7.0, 36.0, 10.5], [115.5, 25.0, 7.0, 36.0, 10.5], [112.0, -41.5, 12.0, 5.0, 10.5], [112.0, 41.5, 12.0, 5.0, 10.5], [115.0, -28.5, 8.0, 29.0, 10.5], [115.0, 28.5, 8.0, 29.0, 10.5], [80.0, -41.5, 50.0, 5.0, 8.0], [-4.0, -10.5, 228.0, 9.0, 6.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
