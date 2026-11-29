@@ -50,9 +50,9 @@ In `scripts/audit_gadget_usability.py`, the Python verification utility function
 
 ```mermaid
 flowchart LR
-  PLATE["Z = 0 Print Plate (shells == 1)\nPart A (Stator + st_rotary_axle_post)\n+ st_breakaway_sprue (1.0 mm Runner)\n+ Part B (Rotor + st_click_pawl_2d)"] --> SNIP["1. Post-Print Sprue Snip\nverify_virtual_sprue_snip()\n2 Watertight Z = 0 Components"]
-  SNIP --> SNAP["2. Split-Fork Snap Assembly\nProngs Compress -> +0.34 mm Barb\nLocks Into Top 45° Catch Counterbore"]
-  SNAP --> CLICK["3. Tactile Ratchet Click\nTangential J-Loop st_click_pawl_2d\nFlexes Into Open Radial Air Gap"]
+  PLATE["Z = 0 Print Plate (shells == 1)<br/>Part A (Stator + st_rotary_axle_post)<br/>• st_breakaway_sprue (1.0 mm Runner)<br/>• Part B (Rotor + st_click_pawl_2d)"] --> SNIP["(1) Post-Print Sprue Snip<br/>verify_virtual_sprue_snip()<br/>2 Watertight Z = 0 Components"]
+  SNIP --> SNAP["(2) Split-Fork Snap Assembly<br/>Prongs Compress -> +0.34 mm Barb<br/>Locks Into Top 45° Catch Counterbore"]
+  SNAP --> CLICK["(3) Tactile Ratchet Click<br/>Tangential J-Loop st_click_pawl_2d<br/>Flexes Into Open Radial Air Gap"]
 ```
 
 </details>

@@ -95,13 +95,13 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 ```mermaid
 flowchart TD
-  START["Select Structural Core Mode (core_pattern)\nfdm_structural_core_cutter in lib/fdm_std.scad"] --> Q1{"What is the part's primary\ngeometry & mechanical load?"}
-  Q1 -->|"Planar Desk Tray, Tile, Planter"| HC["honeycomb ($fn = 6)\nIsotropic in-plane stiffness (Ex = Ey)"]
-  Q1 -->|"Wall Bracket, Hanger, Plaque, Bollard"| ISO["isogrid ($fn = 3, +/-90°)\nNASA stretch-dominated triangular truss"]
-  Q1 -->|"Linear Slider, Caliper, EQ Fader, Box"| ORTHO["ortho_rib ($fn = 4, 45°)\n0°/90° longitudinal I-beam box girders"]
-  Q1 -->|"Angled Phone Dock, Macro Pad, Tower"| DIA["diamond_truss ($fn = 4, 0°)\n+/-45° diagonal shear X-bracing"]
-  Q1 -->|"Round Coaster, Rotary Carousel, Dome"| RAD["radial_web (Polar Rings + Spokes)\nAxisymmetric radial & hoop stiffness"]
-  HC & ISO & ORTHO & DIA & RAD --> VAULT["Convex hull() Prism + 50.9° Pyramid Roof\n_fdm_vaulted_cell_3d -> 0.0 mm² Steep Overhang"]
+  START["Select Structural Core Mode (core_pattern)<br/>fdm_structural_core_cutter in lib/fdm_std.scad"] --> Q1{"What is the part's primary<br/>geometry & mechanical load?"}
+  Q1 -->|"Planar Desk Tray, Tile, Planter"| HC["honeycomb ($fn = 6)<br/>Isotropic in-plane stiffness (Ex = Ey)"]
+  Q1 -->|"Wall Bracket, Hanger, Plaque, Bollard"| ISO["isogrid ($fn = 3, +/-90°)<br/>NASA stretch-dominated triangular truss"]
+  Q1 -->|"Linear Slider, Caliper, EQ Fader, Box"| ORTHO["ortho_rib ($fn = 4, 45°)<br/>0°/90° longitudinal I-beam box girders"]
+  Q1 -->|"Angled Phone Dock, Macro Pad, Tower"| DIA["diamond_truss ($fn = 4, 0°)<br/>+/-45° diagonal shear X-bracing"]
+  Q1 -->|"Round Coaster, Rotary Carousel, Dome"| RAD["radial_web (Polar Rings + Spokes)<br/>Axisymmetric radial & hoop stiffness"]
+  HC & ISO & ORTHO & DIA & RAD --> VAULT["Convex hull() Prism + 50.9° Pyramid Roof<br/>_fdm_vaulted_cell_3d -> 0.0 mm² Steep Overhang"]
 ```
 
 | Mode (`core_pattern`) | Cell Polygon (`$fn`, Facet Number) & Lattice Topology | Structural Mechanics & Primary Load Path | Real-World Catalog Examples |

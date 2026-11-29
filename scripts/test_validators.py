@@ -840,6 +840,7 @@ export async function resolve(specifier, context, nextResolve) {
               .replace(/\\\`\\\`\\\`mermaid\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-mermaid">$1</code></pre>')
               .replace(/\\\`\\\`\\\`contraption-sim\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-contraption-sim">$1</code></pre>')
               .replace(/\\\`\\\`\\\`organic-lab\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-organic-lab">$1</code></pre>')
+              .replace(/\\\`\\\`\\\`wastage-lab\\n([\\s\\S]*?)\\n\\\`\\\`\\\`/g, '<pre><code class="language-wastage-lab">$1</code></pre>')
               .replace(/^# (.+)$/gm, "<h1>$1</h1>")
               .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
               .replace(/\\| (.+) \\|/g, "<table><tr><td>$1</td></tr></table>")
@@ -2096,6 +2097,7 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
                 self.assertGreaterEqual(m.min_cavity_roof_mm or 1.0, 0.60)
 
     def test_seo_agent_blogs_and_contraption_sim_generation(self) -> None:
+        import re
         from build_pages import (
             _build_guides_and_glossary_payload,
             _parse_markdown_frontmatter,
@@ -2123,6 +2125,19 @@ assert.ok(globalThis.window.dataLayer.some((e) => e.event === "model_view" && e.
         html14 = _render_markdown_to_html(g14["markdown"])
         self.assertNotIn("agent_summary:", html14)
         self.assertIn('data-component="contraption-sim"', html14)
+
+        g15 = next(g for g in payload["guides"] if g["slug"].startswith("15-why-nature-doesnt-build-with-boxes"))
+        html15 = _render_markdown_to_html(g15["markdown"])
+        self.assertIn('data-component="math-block"', html15)
+        self.assertNotIn("$$", html15)
+        for g in payload["guides"]:
+            rendered_g = _render_markdown_to_html(g["markdown"])
+            for m_src in re.findall(r'data-mermaid-source="([^"]+)"', rendered_g):
+                self.assertNotIn("\\n", m_src, msg=f"Literal \\n found in Mermaid diagram of {g['slug']}")
+                self.assertIsNone(
+                    re.search(r'(&quot;|<br/>)\s*\d+\.\s+', m_src),
+                    msg=f"Ordered list trigger '1. ' found in Mermaid label of {g['slug']}: {m_src}",
+                )
 
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)

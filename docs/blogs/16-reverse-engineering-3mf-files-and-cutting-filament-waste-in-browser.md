@@ -53,8 +53,8 @@ Running a full C++ **Constructive Solid Geometry (`CSG`)** kernel (**OpenSCAD `2
 
 ```mermaid
 flowchart LR
-  UI["Main Thread (/3mf-lab.html)\nThree.js 256×256mm Viewport\nCustomizer Sliders + Undo/Redo UI"] -->|"Zero-Copy Transferable\nArrayBuffer"| WW["Dedicated ES Module Web Worker\n(openscad-worker.js)\nZIP Unpack + Wastage Audit + Manifold CSG"]
-  WW <-->|"Cache openscad.wasm (11 MB)\n+ openscad-libs.zip (1.3 MB)\n+ Session Undo Stack"| IDB["Browser IndexedDB\n(3d_prints_openscad_lab_v1)\n< 40 ms warm reload · 0 server uploads"]
+  UI["Main Thread (/3mf-lab.html)<br/>Three.js 256×256mm Viewport<br/>Customizer Sliders + Undo/Redo UI"] -->|"Zero-Copy Transferable<br/>ArrayBuffer"| WW["Dedicated ES Module Web Worker<br/>(openscad-worker.js)<br/>ZIP Unpack + Wastage Audit + Manifold CSG"]
+  WW <-->|"Cache openscad.wasm (11 MB)<br/>• openscad-libs.zip (1.3 MB)<br/>• Session Undo Stack"| IDB["Browser IndexedDB<br/>(3d_prints_openscad_lab_v1)<br/>< 40 ms warm reload · 0 server uploads"]
 ```
 
 1. **Independent Studio Page (`/3mf-lab.html`)**: Keeping the `.3MF` workbench on its own page means reading any blog guide (`guides/*.html`) downloads **`0` bytes of WebAssembly** and spawns **`0` background threads**.

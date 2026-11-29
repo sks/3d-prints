@@ -58,11 +58,11 @@ In our automated **Design for Manufacturability (DFM)** validator (`scripts/scad
 
 ```mermaid
 flowchart TD
-  FEAT["Internal Cavity or Overhanging Feature\nat Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal\nZ-Component (nz)"}
-  ANGLE -->|"0°..45° from Vertical\n(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)\n0.0 mm² Steep Overhang — Zero Supports"]
-  ANGLE -->|"Horizontal Bore\nAlong X or Y"| TEAR["Use 45° Truncated Teardrop\nfdm_teardrop_2d / fdm_teardrop_bore_y"]
-  ANGLE -->|"Underside Magnet or\nStructural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof\nst_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
-  ANGLE -->|"Rear Wall-Mount\nScrew Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot\ner_keyhole_thru + 45° Gabled Ceiling"]
+  FEAT["Internal Cavity or Overhanging Feature<br/>at Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal<br/>Z-Component (nz)"}
+  ANGLE -->|"0°..45° from Vertical<br/>(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)<br/>0.0 mm² Steep Overhang — Zero Supports"]
+  ANGLE -->|"Horizontal Bore<br/>Along X or Y"| TEAR["Use 45° Truncated Teardrop<br/>fdm_teardrop_2d / fdm_teardrop_bore_y"]
+  ANGLE -->|"Underside Magnet or<br/>Structural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof<br/>st_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
+  ANGLE -->|"Rear Wall-Mount<br/>Screw Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot<br/>er_keyhole_thru + 45° Gabled Ceiling"]
 ```
 
 </details>

@@ -98,10 +98,10 @@ So we added a shared Layer-3 building-block file—**`lib/domains/organic_curves
 
 ```mermaid
 flowchart LR
-  SF["1. Gielis Superformula\ndom_superformula_2d()\nFlowers, Pumpkins, Shells, Snowflakes"] --> V3D["3D Doubly-Curved Vessels\ndom_organic_ribbed_vessel_3d()\ndom_organic_cornucopia_wall_3d()"]
-  BZ["2. Cubic Bézier S-Curves\ndom_bezier_petal_2d()\nLotus Petals, Maple Wings, Wheat"] --> V3D
-  SP["3. Logarithmic Growth Spiral\ndom_logarithmic_spiral_2d()\nFern Sprouts, Squirrel Tails, Waves"] --> DIO["20 Cut-Open Seasonal Dioramas\nse_cutaway_stage_hood_3d()"]
-  CA["4. Catenary Hanging-Chain Arch\ndom_catenary_arch_window_3d()\nSupport-Free ≤44° Cutaway Windows"] --> DIO
+  SF["(1) Gielis Superformula<br/>dom_superformula_2d()<br/>Flowers, Pumpkins, Shells, Snowflakes"] --> V3D["3D Doubly-Curved Vessels<br/>dom_organic_ribbed_vessel_3d()<br/>dom_organic_cornucopia_wall_3d()"]
+  BZ["(2) Cubic Bézier S-Curves<br/>dom_bezier_petal_2d()<br/>Lotus Petals, Maple Wings, Wheat"] --> V3D
+  SP["(3) Logarithmic Growth Spiral<br/>dom_logarithmic_spiral_2d()<br/>Fern Sprouts, Squirrel Tails, Waves"] --> DIO["20 Cut-Open Seasonal Dioramas<br/>se_cutaway_stage_hood_3d()"]
+  CA["(4) Catenary Hanging-Chain Arch<br/>dom_catenary_arch_window_3d()<br/>Support-Free ≤44° Cutaway Windows"] --> DIO
 ```
 
 Let's open the hood on each of the four math recipes—with zero dense textbook jargon—and play with them live.

@@ -69,11 +69,11 @@ module st_color(c) {
 
 ```mermaid
 flowchart LR
-  SCAD["OpenSCAD Source (.SCAD)\nst_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()\nExtract Ordered (slug, label, hex) Palette"]
-  DISC --> EXPORT["Per-Color CLI Export\nopenscad -D render_color=HEX"]
-  EXPORT --> NORM["normalize_single_color_3mf()\nStrip #9DCB51 CSG Bleed -> 1 <base> Color"]
-  NORM --> VERIFY["inspect_3mf_colors()\nAssert Strictly 1 Filament Color"]
-  VERIFY --> ZIP["build_3mf_zip_bundle()\nPer-Color .3MFs at Root + single_color/ + README.md"]
+  SCAD["OpenSCAD Source (.SCAD)<br/>st_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()<br/>Extract Ordered (slug, label, hex) Palette"]
+  DISC --> EXPORT["Per-Color CLI Export<br/>openscad -D render_color=HEX"]
+  EXPORT --> NORM["normalize_single_color_3mf()<br/>Strip #9DCB51 CSG Bleed -> 1 <base> Color"]
+  NORM --> VERIFY["inspect_3mf_colors()<br/>Assert Strictly 1 Filament Color"]
+  VERIFY --> ZIP["build_3mf_zip_bundle()<br/>Per-Color .3MFs at Root + single_color/ + README.md"]
 ```
 
 </details>

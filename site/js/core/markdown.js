@@ -47,6 +47,101 @@ export function decorateHexColorChips(html) {
   );
 }
 
+/**
+ * Sanitize Mermaid v11 flowchart/diagram source so quoted node labels never
+ * trigger Mermaid v11's "Unsupported markdown: list" error or render literal "\n".
+ */
+export function sanitizeMermaidSource(rawGraph) {
+  return String(rawGraph || "")
+    .replace(/\\n/g, "<br/>")
+    .replace(/<->/g, "↔")
+    .replace(/(["']|<br\s*\/?>)\s*(\d+)\.\s+/gi, "$1($2) ")
+    .replace(/(["']|<br\s*\/?>)\s*[+*]\s+/gi, "$1• ")
+    .replace(/(["']|<br\s*\/?>)\s*-\s+(?=[A-Za-z0-9])/gi, "$1• ");
+}
+
+const LATEX_SYMBOL_MAP = [
+  [/\\left\s*([()[\]|])/g, "$1"],
+  [/\\right\s*([()[\]|])/g, "$1"],
+  [/\\lceil/g, "⌈"],
+  [/\\rceil/g, "⌉"],
+  [/\\lfloor/g, "⌊"],
+  [/\\rfloor/g, "⌋"],
+  [/\\text\{([^{}]*)\}/g, "$1"],
+  [/\\mathrm\{([^{}]*)\}/g, "$1"],
+  [/\\mathbf\{([^{}]*)\}/g, "<strong>$1</strong>"],
+  [/\\sqrt\{([^{}]*)\}/g, "√($1)"],
+  [/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1) / ($2)"],
+  [/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1) / ($2)"],
+  [/\^\\circ/g, "°"],
+  [/\^\{\\circ\}/g, "°"],
+  [/\\circ/g, "°"],
+  [/\\rho/g, "ρ"],
+  [/\\theta/g, "θ"],
+  [/\\varphi/g, "φ"],
+  [/\\phi/g, "φ"],
+  [/\\pi/g, "π"],
+  [/\\sigma/g, "σ"],
+  [/\\tau/g, "τ"],
+  [/\\nu/g, "ν"],
+  [/\\kappa/g, "κ"],
+  [/\\alpha/g, "α"],
+  [/\\beta/g, "β"],
+  [/\\gamma/g, "γ"],
+  [/\\Delta/g, "Δ"],
+  [/\\cdot/g, "·"],
+  [/\\times/g, "×"],
+  [/\\leq?/g, "≤"],
+  [/\\geq?/g, "≥"],
+  [/\\approx/g, "≈"],
+  [/\\propto/g, "∝"],
+  [/\\to/g, "→"],
+  [/\\pm/g, "±"],
+  [/\\quad/g, "   "],
+  [/\\,/g, " "],
+  [/\\(cos|sin|tan|cosh|sinh|exp|ln|log|max|min)\b/g, "$1"],
+  [/\^\{([^{}]+)\}/g, "<sup>$1</sup>"],
+  [/\^([0-9a-zA-Z+-])/g, "<sup>$1</sup>"],
+  [/_\{([^{}]+)\}/g, "<sub>$1</sub>"],
+  [/_([0-9a-zA-Zθρφ])/g, "<sub>$1</sub>"],
+];
+
+export function formatLatexMathToHtml(tex) {
+  let out = String(tex || "").trim();
+  for (const [re, rep] of LATEX_SYMBOL_MAP) {
+    out = out.replace(re, rep);
+  }
+  return out;
+}
+
+export function decorateMathExpressions(html) {
+  const src = String(html || "");
+  if (!src || !src.includes("$")) return src;
+  const protectedBlocks = [];
+  const masked = src.replace(
+    /<(pre|code|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
+    (m) => {
+      const token = `__MATH_SKIP_${protectedBlocks.length}__`;
+      protectedBlocks.push(m);
+      return token;
+    }
+  );
+  const withDisplay = masked.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+    return `<div class="md-math-block" data-component="math-block"><code>${formatLatexMathToHtml(expr)}</code></div>`;
+  });
+  const withInline = withDisplay.replace(
+    /(^|[^$\\])\$([^$\n<>]+?)\$/g,
+    (full, prefix, expr) => {
+      if (/^\d/.test(expr.trim())) return full;
+      return `${prefix}<span class="md-math-inline">${formatLatexMathToHtml(expr)}</span>`;
+    }
+  );
+  return withInline.replace(
+    /__MATH_SKIP_(\d+)__/g,
+    (_, idx) => protectedBlocks[Number(idx)] || ""
+  );
+}
+
 export function decorateMermaidBlocks(html) {
   let idx = 0;
   return String(html || "").replace(MERMAID_PRE_RE, (full, innerCode) => {
@@ -54,7 +149,7 @@ export function decorateMermaidBlocks(html) {
       /language-mermaid/i.test(full) || /data-lang="mermaid"/i.test(full);
     if (!isMermaid) return full;
     idx += 1;
-    const rawGraph = unescapeHtmlEntities(innerCode).trim();
+    const rawGraph = sanitizeMermaidSource(unescapeHtmlEntities(innerCode).trim());
     const safeAttr = escapeAttrValue(rawGraph);
     const safeInner = escapeAttrValue(rawGraph);
     return (
@@ -123,9 +218,11 @@ export function renderMarkdownToHtml(markdownText) {
   const rawHtml = marked.parse(src, { gfm: true, breaks: false });
   const safeHtml =
     typeof DOMPurify?.sanitize === "function" ? DOMPurify.sanitize(rawHtml) : rawHtml;
-  return decorateContraptionSimBlocks(
-    decorateWastageLabBlocks(
-      decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
+  return decorateMathExpressions(
+    decorateContraptionSimBlocks(
+      decorateWastageLabBlocks(
+        decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
+      )
     )
   );
 }
@@ -189,10 +286,11 @@ export async function renderMermaidDiagrams(
 
     const nodes = [];
     for (const card of cards) {
-      const source =
+      const rawSource =
         card.dataset?.mermaidSource ||
         card.getAttribute?.("data-mermaid-source") ||
         "";
+      const source = sanitizeMermaidSource(rawSource);
       const pre =
         card.querySelector?.("pre.mermaid") ||
         card.querySelector?.("[data-mermaid-graph]");

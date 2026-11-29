@@ -2660,13 +2660,13 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 \`\`\`mermaid
 flowchart TD
-  START["Select Structural Core Mode (core_pattern)\\nfdm_structural_core_cutter in lib/fdm_std.scad"] --> Q1{"What is the part's primary\\ngeometry & mechanical load?"}
-  Q1 -->|"Planar Desk Tray, Tile, Planter"| HC["honeycomb ($fn = 6)\\nIsotropic in-plane stiffness (Ex = Ey)"]
-  Q1 -->|"Wall Bracket, Hanger, Plaque, Bollard"| ISO["isogrid ($fn = 3, +/-90°)\\nNASA stretch-dominated triangular truss"]
-  Q1 -->|"Linear Slider, Caliper, EQ Fader, Box"| ORTHO["ortho_rib ($fn = 4, 45°)\\n0°/90° longitudinal I-beam box girders"]
-  Q1 -->|"Angled Phone Dock, Macro Pad, Tower"| DIA["diamond_truss ($fn = 4, 0°)\\n+/-45° diagonal shear X-bracing"]
-  Q1 -->|"Round Coaster, Rotary Carousel, Dome"| RAD["radial_web (Polar Rings + Spokes)\\nAxisymmetric radial & hoop stiffness"]
-  HC & ISO & ORTHO & DIA & RAD --> VAULT["Convex hull() Prism + 50.9° Pyramid Roof\\n_fdm_vaulted_cell_3d -> 0.0 mm² Steep Overhang"]
+  START["Select Structural Core Mode (core_pattern)<br/>fdm_structural_core_cutter in lib/fdm_std.scad"] --> Q1{"What is the part's primary<br/>geometry & mechanical load?"}
+  Q1 -->|"Planar Desk Tray, Tile, Planter"| HC["honeycomb ($fn = 6)<br/>Isotropic in-plane stiffness (Ex = Ey)"]
+  Q1 -->|"Wall Bracket, Hanger, Plaque, Bollard"| ISO["isogrid ($fn = 3, +/-90°)<br/>NASA stretch-dominated triangular truss"]
+  Q1 -->|"Linear Slider, Caliper, EQ Fader, Box"| ORTHO["ortho_rib ($fn = 4, 45°)<br/>0°/90° longitudinal I-beam box girders"]
+  Q1 -->|"Angled Phone Dock, Macro Pad, Tower"| DIA["diamond_truss ($fn = 4, 0°)<br/>+/-45° diagonal shear X-bracing"]
+  Q1 -->|"Round Coaster, Rotary Carousel, Dome"| RAD["radial_web (Polar Rings + Spokes)<br/>Axisymmetric radial & hoop stiffness"]
+  HC & ISO & ORTHO & DIA & RAD --> VAULT["Convex hull() Prism + 50.9° Pyramid Roof<br/>_fdm_vaulted_cell_3d -> 0.0 mm² Steep Overhang"]
 \`\`\`
 
 | Mode (\`core_pattern\`) | Cell Polygon (\`$fn\`, Facet Number) & Lattice Topology | Structural Mechanics & Primary Load Path | Real-World Catalog Examples |
@@ -2922,11 +2922,11 @@ In our automated **Design for Manufacturability (DFM)** validator (\`scripts/sca
 
 \`\`\`mermaid
 flowchart TD
-  FEAT["Internal Cavity or Overhanging Feature\\nat Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal\\nZ-Component (nz)"}
-  ANGLE -->|"0°..45° from Vertical\\n(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)\\n0.0 mm² Steep Overhang — Zero Supports"]
-  ANGLE -->|"Horizontal Bore\\nAlong X or Y"| TEAR["Use 45° Truncated Teardrop\\nfdm_teardrop_2d / fdm_teardrop_bore_y"]
-  ANGLE -->|"Underside Magnet or\\nStructural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof\\nst_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
-  ANGLE -->|"Rear Wall-Mount\\nScrew Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot\\ner_keyhole_thru + 45° Gabled Ceiling"]
+  FEAT["Internal Cavity or Overhanging Feature<br/>at Elevation z > 0.60 mm"] --> ANGLE{"Downward Surface Normal<br/>Z-Component (nz)"}
+  ANGLE -->|"0°..45° from Vertical<br/>(nz >= -0.6428)"| SAFE["Self-Supporting (>= 50% Bead Overlap)<br/>0.0 mm² Steep Overhang — Zero Supports"]
+  ANGLE -->|"Horizontal Bore<br/>Along X or Y"| TEAR["Use 45° Truncated Teardrop<br/>fdm_teardrop_2d / fdm_teardrop_bore_y"]
+  ANGLE -->|"Underside Magnet or<br/>Structural Core Cell"| CONE["Use 45°..51° Conical/Pyramidal Vault Roof<br/>st_mag_pocket_bottom / _fdm_vaulted_cell_3d"]
+  ANGLE -->|"Rear Wall-Mount<br/>Screw Keyhole"| TSLOT["Use Straight-Bridged Rectangular T-Slot<br/>er_keyhole_thru + 45° Gabled Ceiling"]
 \`\`\`
 
 </details>
@@ -3116,13 +3116,13 @@ In \`scripts/scad_utils.py\`, the mesh-inspection utility function \`analyze_mes
 
 \`\`\`mermaid
 flowchart LR
-  NOM["Target Nominal Diameter d"] --> POLY["1. Circumscribed Polyhole\\nr_poly(d, n) = (d/2) / cos(180°/n)"]
-  POLY --> CHAM["2. Z = 0 Elephant's-Foot Relief\\n45° Bottom Chamfer (0.45..0.50 mm)"]
-  CHAM --> FIT{"3. Select Radial Fit Class"}
-  FIT -->|"Permanent Spline / Magnet"| PRESS["FDM_CLEARANCE_PRESS\\n+0.12 mm per side (+0.24 mm dia)"]
-  FIT -->|"Friction Tenon / Dovetail"| SNUG["FDM_CLEARANCE_SNUG\\n+0.20 mm per side (+0.40 mm dia)"]
-  FIT -->|"Rotary Axle / Sliding Drawer"| SLIP["FDM_CLEARANCE_SLIP\\n+0.25 mm per side (+0.50 mm dia)"]
-  FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE\\n+0.38 mm per side (+0.76 mm dia)"]
+  NOM["Target Nominal Diameter d"] --> POLY["(1) Circumscribed Polyhole<br/>r_poly(d, n) = (d/2) / cos(180°/n)"]
+  POLY --> CHAM["(2) Z = 0 Elephant's-Foot Relief<br/>45° Bottom Chamfer (0.45..0.50 mm)"]
+  CHAM --> FIT{"(3) Select Radial Fit Class"}
+  FIT -->|"Permanent Spline / Magnet"| PRESS["FDM_CLEARANCE_PRESS<br/>+0.12 mm per side (+0.24 mm dia)"]
+  FIT -->|"Friction Tenon / Dovetail"| SNUG["FDM_CLEARANCE_SNUG<br/>+0.20 mm per side (+0.40 mm dia)"]
+  FIT -->|"Rotary Axle / Sliding Drawer"| SLIP["FDM_CLEARANCE_SLIP<br/>+0.25 mm per side (+0.50 mm dia)"]
+  FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE<br/>+0.38 mm per side (+0.76 mm dia)"]
 \`\`\`
 
 </details>
@@ -3210,9 +3210,9 @@ In \`scripts/audit_gadget_usability.py\`, the Python verification utility functi
 
 \`\`\`mermaid
 flowchart LR
-  PLATE["Z = 0 Print Plate (shells == 1)\\nPart A (Stator + st_rotary_axle_post)\\n+ st_breakaway_sprue (1.0 mm Runner)\\n+ Part B (Rotor + st_click_pawl_2d)"] --> SNIP["1. Post-Print Sprue Snip\\nverify_virtual_sprue_snip()\\n2 Watertight Z = 0 Components"]
-  SNIP --> SNAP["2. Split-Fork Snap Assembly\\nProngs Compress -> +0.34 mm Barb\\nLocks Into Top 45° Catch Counterbore"]
-  SNAP --> CLICK["3. Tactile Ratchet Click\\nTangential J-Loop st_click_pawl_2d\\nFlexes Into Open Radial Air Gap"]
+  PLATE["Z = 0 Print Plate (shells == 1)<br/>Part A (Stator + st_rotary_axle_post)<br/>• st_breakaway_sprue (1.0 mm Runner)<br/>• Part B (Rotor + st_click_pawl_2d)"] --> SNIP["(1) Post-Print Sprue Snip<br/>verify_virtual_sprue_snip()<br/>2 Watertight Z = 0 Components"]
+  SNIP --> SNAP["(2) Split-Fork Snap Assembly<br/>Prongs Compress -> +0.34 mm Barb<br/>Locks Into Top 45° Catch Counterbore"]
+  SNAP --> CLICK["(3) Tactile Ratchet Click<br/>Tangential J-Loop st_click_pawl_2d<br/>Flexes Into Open Radial Air Gap"]
 \`\`\`
 
 </details>
@@ -3380,11 +3380,11 @@ module st_color(c) {
 
 \`\`\`mermaid
 flowchart LR
-  SCAD["OpenSCAD Source (.SCAD)\\nst_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()\\nExtract Ordered (slug, label, hex) Palette"]
-  DISC --> EXPORT["Per-Color CLI Export\\nopenscad -D render_color=HEX"]
-  EXPORT --> NORM["normalize_single_color_3mf()\\nStrip #9DCB51 CSG Bleed -> 1 <base> Color"]
-  NORM --> VERIFY["inspect_3mf_colors()\\nAssert Strictly 1 Filament Color"]
-  VERIFY --> ZIP["build_3mf_zip_bundle()\\nPer-Color .3MFs at Root + single_color/ + README.md"]
+  SCAD["OpenSCAD Source (.SCAD)<br/>st_color(TOKEN) + target_color Core Gate"] --> DISC["discover_scad_colors()<br/>Extract Ordered (slug, label, hex) Palette"]
+  DISC --> EXPORT["Per-Color CLI Export<br/>openscad -D render_color=HEX"]
+  EXPORT --> NORM["normalize_single_color_3mf()<br/>Strip #9DCB51 CSG Bleed -> 1 <base> Color"]
+  NORM --> VERIFY["inspect_3mf_colors()<br/>Assert Strictly 1 Filament Color"]
+  VERIFY --> ZIP["build_3mf_zip_bundle()<br/>Per-Color .3MFs at Root + single_color/ + README.md"]
 \`\`\`
 
 </details>
@@ -3537,10 +3537,10 @@ When the Left Carrier rotates by $\\Delta \\theta = +180^\\circ$ and the meshed 
 
 \`\`\`mermaid
 flowchart TD
-  WORDS["Input Word Pair (WORD 1 <-> WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
-  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine\\n1. calligraphic_180 (cal_solve_word_plan)\\n2. dual_view_3d (-45°/+45° Intersection)\\n3. rotational_180 (V-Keel Table-Spin)\\n4. lenticular_180 (45° Sawtooth Baffles)"]
-  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier\\n1. Shared Letter (O<->O): 1:1 Planet (20T/20T -> 0°)\\n2. 90° Dual (S<->n): 3:2 Planet (24T/16T -> -90°)\\n3. 180° Dual (p<->cl): Carrier Hex Spline (-> 180°)"]
-  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core\\nfdm_structural_core_cutter / isPointInVaultedCoreCell"]
+  WORDS["Input Word Pair (WORD 1 ↔ WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
+  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine<br/>(1) calligraphic_180 (cal_solve_word_plan)<br/>(2) dual_view_3d (-45°/+45° Intersection)<br/>(3) rotational_180 (V-Keel Table-Spin)<br/>(4) lenticular_180 (45° Sawtooth Baffles)"]
+  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier<br/>(1) Shared Letter (O↔O): 1:1 Planet (20T/20T -> 0°)<br/>(2) 90° Dual (S↔n): 3:2 Planet (24T/16T -> -90°)<br/>(3) 180° Dual (p↔cl): Carrier Hex Spline (-> 180°)"]
+  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core<br/>fdm_structural_core_cutter / isPointInVaultedCoreCell"]
 \`\`\`
 
 </details>
@@ -3629,11 +3629,11 @@ Any 2D \`.svg\` file (\`<path>\`, \`<polygon>\`, \`<rect>\`, \`<circle>\`, \`<el
 
 \`\`\`mermaid
 flowchart LR
-  SVG["2D Vector Artwork (.SVG)\\nPaths, Cubic/Quadratic Béziers & Groups"] --> FLAT["1. Adaptive Curve Flattening\\nChordal Tolerance < 0.15 mm"]
-  FLAT --> WIND["2. Shoelace Signed Area & Winding\\nGroup Inner Holes Inside Parent Polygons"]
-  WIND --> TIERS["3. 5-Tier Z-Axis Relief Mapping\\nTier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
-  TIERS --> CORE["4. Hardware & Structural Core\\nfdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
-  CORE --> OUT["5. Watertight .STL & Multi-Color .3MF\\nReady for Bambu Studio AMS"]
+  SVG["2D Vector Artwork (.SVG)<br/>Paths, Cubic/Quadratic Béziers & Groups"] --> FLAT["(1) Adaptive Curve Flattening<br/>Chordal Tolerance < 0.15 mm"]
+  FLAT --> WIND["(2) Shoelace Signed Area & Winding<br/>Group Inner Holes Inside Parent Polygons"]
+  WIND --> TIERS["(3) 5-Tier Z-Axis Relief Mapping<br/>Tier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
+  TIERS --> CORE["(4) Hardware & Structural Core<br/>fdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
+  CORE --> OUT["(5) Watertight .STL & Multi-Color .3MF<br/>Ready for Bambu Studio AMS"]
 \`\`\`
 
 </details>
@@ -3716,7 +3716,7 @@ By adopting community-proven open-source libraries and automated **Continuous In
 
 \`\`\`mermaid
 flowchart LR
-  LIBS["Step 1: Open-Source GitHub Libraries<br/>BelfrySCAD/BOSL2 (Git Submodule)<br/>+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["Step 2: Standardized .SCAD Model<br/>Header Banner + // [min:step:max] Sliders<br/>+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
+  LIBS["Step 1: Open-Source GitHub Libraries<br/>BelfrySCAD/BOSL2 (Git Submodule)<br/>• NopSCADlib Polyholes + fdm_std.scad"] --> CODE["Step 2: Standardized .SCAD Model<br/>Header Banner + // [min:step:max] Sliders<br/>• /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
   CODE --> LINT["Step 3: Static Source Linter (make lint)<br/>lint_scad_source() in < 0.1s<br/>Checks Banners, Ranges, No #/% Debug, Colors"]
   LINT --> DFM["Step 4: Manifold & DFM Gate (make validate)<br/>analyze_mesh(): Watertight, shells == 1,<br/>min_z == 0.00 mm, 0.0 mm² Overhang"]
   DFM --> PAGES["Step 5: SEO GitHub Pages & .3MF Pack<br/>build_pages.py -> 3D Viewer, Static HTML,<br/>sitemap.xml, llms.txt & <stem>_all_3mf.zip"]
@@ -4904,10 +4904,10 @@ So we added a shared Layer-3 building-block file—**\`lib/domains/organic_curve
 
 \`\`\`mermaid
 flowchart LR
-  SF["1. Gielis Superformula\\ndom_superformula_2d()\\nFlowers, Pumpkins, Shells, Snowflakes"] --> V3D["3D Doubly-Curved Vessels\\ndom_organic_ribbed_vessel_3d()\\ndom_organic_cornucopia_wall_3d()"]
-  BZ["2. Cubic Bézier S-Curves\\ndom_bezier_petal_2d()\\nLotus Petals, Maple Wings, Wheat"] --> V3D
-  SP["3. Logarithmic Growth Spiral\\ndom_logarithmic_spiral_2d()\\nFern Sprouts, Squirrel Tails, Waves"] --> DIO["20 Cut-Open Seasonal Dioramas\\nse_cutaway_stage_hood_3d()"]
-  CA["4. Catenary Hanging-Chain Arch\\ndom_catenary_arch_window_3d()\\nSupport-Free ≤44° Cutaway Windows"] --> DIO
+  SF["(1) Gielis Superformula<br/>dom_superformula_2d()<br/>Flowers, Pumpkins, Shells, Snowflakes"] --> V3D["3D Doubly-Curved Vessels<br/>dom_organic_ribbed_vessel_3d()<br/>dom_organic_cornucopia_wall_3d()"]
+  BZ["(2) Cubic Bézier S-Curves<br/>dom_bezier_petal_2d()<br/>Lotus Petals, Maple Wings, Wheat"] --> V3D
+  SP["(3) Logarithmic Growth Spiral<br/>dom_logarithmic_spiral_2d()<br/>Fern Sprouts, Squirrel Tails, Waves"] --> DIO["20 Cut-Open Seasonal Dioramas<br/>se_cutaway_stage_hood_3d()"]
+  CA["(4) Catenary Hanging-Chain Arch<br/>dom_catenary_arch_window_3d()<br/>Support-Free ≤44° Cutaway Windows"] --> DIO
 \`\`\`
 
 Let's open the hood on each of the four math recipes—with zero dense textbook jargon—and play with them live.
@@ -5092,8 +5092,8 @@ lab: nature-fidget-next-actions
 
 \`\`\`mermaid
 flowchart LR
-  UI["Main Thread (/3mf-lab.html)\\nThree.js 256×256mm Viewport + Undo/Redo"] -->|"Zero-Copy Transferable ArrayBuffer"| WW["Dedicated ES Module Web Worker\\n(openscad-worker.js + Manifold WASM)"]
-  WW <-->|"Caches openscad.wasm (11 MB) + openscad-libs.zip (1.3 MB)\\n+ 50-Step Session Undo History"| IDB["IndexedDB\\n(3d_prints_openscad_lab_v1)"]
+  UI["Main Thread (/3mf-lab.html)<br/>Three.js 256×256mm Viewport + Undo/Redo"] -->|"Zero-Copy Transferable ArrayBuffer"| WW["Dedicated ES Module Web Worker<br/>(openscad-worker.js + Manifold WASM)"]
+  WW <-->|"Caches openscad.wasm (11 MB) + openscad-libs.zip (1.3 MB)<br/>• 50-Step Session Undo History"| IDB["IndexedDB<br/>(3d_prints_openscad_lab_v1)"]
 \`\`\`
 
 1. **Zero Blog Load**: Keeping the studio on \`/3mf-lab.html\` ensures blog pages download \`0 KB\` of WebAssembly.
@@ -5221,9 +5221,9 @@ lab: phyllotaxis-fidget
 
 \`\`\`mermaid
 flowchart LR
-  INC["1. Relative Include (No Blank Screen!)\\ninclude <../../lib/domains/std_domains.scad>"] --> THM["2. Pick a Color Theme\\nwith_theme(\\"biophilic\\")"]
-  THM --> PRIM["3. Drop in Any Nature Fidget Block\\nmech_superformula_dial_pair()\\ndom_phyllotaxis_acupressure_pad_3d()\\nmech_spiral_torsion_spring_2d()"]
-  PRIM --> OUT["4. Slice & Print Support-Free\\nWatertight, Z = 0 Bed Contact,\\n1-Color-Per-.3MF AMS Ready"]
+  INC["(1) Relative Include (No Blank Screen!)<br/>include <../../lib/domains/std_domains.scad>"] --> THM["(2) Pick a Color Theme<br/>with_theme(\\"biophilic\\")"]
+  THM --> PRIM["(3) Drop in Any Nature Fidget Block<br/>mech_superformula_dial_pair()<br/>dom_phyllotaxis_acupressure_pad_3d()<br/>mech_spiral_torsion_spring_2d()"]
+  PRIM --> OUT["(4) Slice & Print Support-Free<br/>Watertight, Z = 0 Bed Contact,<br/>1-Color-Per-.3MF AMS Ready"]
 \`\`\`
 
 Always use the relative path \`include <../../lib/domains/std_domains.scad>\` inside \`models/<section>/*.scad\` so opening the file directly in the OpenSCAD Desktop app finds \`lib/\` immediately without showing a blank screen (enforced automatically by \`lint_scad_source\`).

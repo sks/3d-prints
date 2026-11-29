@@ -95,10 +95,10 @@ When the Left Carrier rotates by $\Delta \theta = +180^\circ$ and the meshed Rig
 
 ```mermaid
 flowchart TD
-  WORDS["Input Word Pair (WORD 1 <-> WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
-  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine\n1. calligraphic_180 (cal_solve_word_plan)\n2. dual_view_3d (-45°/+45° Intersection)\n3. rotational_180 (V-Keel Table-Spin)\n4. lenticular_180 (45° Sawtooth Baffles)"]
-  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier\n1. Shared Letter (O<->O): 1:1 Planet (20T/20T -> 0°)\n2. 90° Dual (S<->n): 3:2 Planet (24T/16T -> -90°)\n3. 180° Dual (p<->cl): Carrier Hex Spline (-> 180°)"]
-  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core\nfdm_structural_core_cutter / isPointInVaultedCoreCell"]
+  WORDS["Input Word Pair (WORD 1 ↔ WORD 2)"] --> GEN{"Select Parametric CSG Generator"}
+  GEN -->|"models/ambigram/ambigram.scad"| AMB["4-Mode 3D Ambigram Engine<br/>(1) calligraphic_180 (cal_solve_word_plan)<br/>(2) dual_view_3d (-45°/+45° Intersection)<br/>(3) rotational_180 (V-Keel Table-Spin)<br/>(4) lenticular_180 (45° Sawtooth Baffles)"]
+  GEN -->|"models/kinetic_sign/kinetic_sign.scad"| KIN["Planetary Kinetic Gear Classifier<br/>(1) Shared Letter (O↔O): 1:1 Planet (20T/20T -> 0°)<br/>(2) 90° Dual (S↔n): 3:2 Planet (24T/16T -> -90°)<br/>(3) 180° Dual (p↔cl): Carrier Hex Spline (-> 180°)"]
+  AMB & KIN --> CORE["Whole-Cell Analytic Structural Core<br/>fdm_structural_core_cutter / isPointInVaultedCoreCell"]
 ```
 
 </details>

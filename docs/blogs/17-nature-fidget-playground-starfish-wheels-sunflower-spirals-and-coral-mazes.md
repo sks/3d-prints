@@ -174,9 +174,9 @@ Every nature algorithm in this guide lives in `lib/domains/organic_curves.scad` 
 
 ```mermaid
 flowchart LR
-  INC["1. Relative Include (No Blank Screen!)\\ninclude <../../lib/domains/std_domains.scad>"] --> THM["2. Pick a Color Theme\\nwith_theme(\"biophilic\")"]
-  THM --> PRIM["3. Drop in Any Nature Fidget Block\\nmech_superformula_dial_pair()\\ndom_phyllotaxis_acupressure_pad_3d()\\nmech_spiral_torsion_spring_2d()"]
-  PRIM --> OUT["4. Slice & Print Support-Free\\nWatertight, Z = 0 Bed Contact,\\n1-Color-Per-.3MF AMS Ready"]
+  INC["(1) Relative Include (No Blank Screen!)\<br/>include <../../lib/domains/std_domains.scad>"] --> THM["(2) Pick a Color Theme\<br/>with_theme(\"biophilic\")"]
+  THM --> PRIM["(3) Drop in Any Nature Fidget Block\<br/>mech_superformula_dial_pair()\<br/>dom_phyllotaxis_acupressure_pad_3d()\<br/>mech_spiral_torsion_spring_2d()"]
+  PRIM --> OUT["(4) Slice & Print Support-Free\<br/>Watertight, Z = 0 Bed Contact,\<br/>1-Color-Per-.3MF AMS Ready"]
 ```
 
 ### ⚠️ The #1 Beginner Tip: Why Relative `../../lib/` Paths Prevent a Blank Screen in OpenSCAD

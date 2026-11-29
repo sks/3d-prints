@@ -70,11 +70,11 @@ Any 2D `.svg` file (`<path>`, `<polygon>`, `<rect>`, `<circle>`, `<ellipse>`, `<
 
 ```mermaid
 flowchart LR
-  SVG["2D Vector Artwork (.SVG)\nPaths, Cubic/Quadratic Béziers & Groups"] --> FLAT["1. Adaptive Curve Flattening\nChordal Tolerance < 0.15 mm"]
-  FLAT --> WIND["2. Shoelace Signed Area & Winding\nGroup Inner Holes Inside Parent Polygons"]
-  WIND --> TIERS["3. 5-Tier Z-Axis Relief Mapping\nTier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
-  TIERS --> CORE["4. Hardware & Structural Core\nfdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
-  CORE --> OUT["5. Watertight .STL & Multi-Color .3MF\nReady for Bambu Studio AMS"]
+  SVG["2D Vector Artwork (.SVG)<br/>Paths, Cubic/Quadratic Béziers & Groups"] --> FLAT["(1) Adaptive Curve Flattening<br/>Chordal Tolerance < 0.15 mm"]
+  FLAT --> WIND["(2) Shoelace Signed Area & Winding<br/>Group Inner Holes Inside Parent Polygons"]
+  WIND --> TIERS["(3) 5-Tier Z-Axis Relief Mapping<br/>Tier 0 Base (0..7.2 mm) -> Tier 5 Beaks/Fangs (15.0 mm)"]
+  TIERS --> CORE["(4) Hardware & Structural Core<br/>fdm_structural_core_cutter + er_keyhole_thru + st_mag_pocket_bottom"]
+  CORE --> OUT["(5) Watertight .STL & Multi-Color .3MF<br/>Ready for Bambu Studio AMS"]
 ```
 
 </details>

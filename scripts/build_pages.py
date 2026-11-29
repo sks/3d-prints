@@ -1062,6 +1062,68 @@ def _esc(val: object) -> str:
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
+_LATEX_REPLACEMENTS: list[tuple[str, str]] = [
+    (r"\\left\s*([()[\]|])", r"\1"),
+    (r"\\right\s*([()[\]|])", r"\1"),
+    (r"\\lceil", "⌈"),
+    (r"\\rceil", "⌉"),
+    (r"\\lfloor", "⌊"),
+    (r"\\rfloor", "⌋"),
+    (r"\\text\{([^{}]*)\}", r"\1"),
+    (r"\\mathrm\{([^{}]*)\}", r"\1"),
+    (r"\\mathbf\{([^{}]*)\}", r"<strong>\1</strong>"),
+    (r"\\sqrt\{([^{}]*)\}", r"√(\1)"),
+    (r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1) / (\2)"),
+    (r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1) / (\2)"),
+    (r"\^\\circ", "°"),
+    (r"\^\{\\circ\}", "°"),
+    (r"\\circ", "°"),
+    (r"\\rho", "ρ"),
+    (r"\\theta", "θ"),
+    (r"\\varphi", "φ"),
+    (r"\\phi", "φ"),
+    (r"\\pi", "π"),
+    (r"\\sigma", "σ"),
+    (r"\\tau", "τ"),
+    (r"\\nu", "ν"),
+    (r"\\kappa", "κ"),
+    (r"\\alpha", "α"),
+    (r"\\beta", "β"),
+    (r"\\gamma", "γ"),
+    (r"\\Delta", "Δ"),
+    (r"\\cdot", "·"),
+    (r"\\times", "×"),
+    (r"\\leq?", "≤"),
+    (r"\\geq?", "≥"),
+    (r"\\approx", "≈"),
+    (r"\\propto", "∝"),
+    (r"\\to", "→"),
+    (r"\\pm", "±"),
+    (r"\\quad", "   "),
+    (r"\\,", " "),
+    (r"\\(cos|sin|tan|cosh|sinh|exp|ln|log|max|min)\b", r"\1"),
+]
+
+
+def _format_latex_math_to_html(tex: str) -> str:
+    s = _esc(str(tex or "").strip())
+    for pat, rep in _LATEX_REPLACEMENTS:
+        s = re.sub(pat, rep, s)
+    s = re.sub(r"\^\{([^{}]+)\}", r"<sup>\1</sup>", s)
+    s = re.sub(r"\^([0-9a-zA-Z+-])", r"<sup>\1</sup>", s)
+    s = re.sub(r"_\{([^{}]+)\}", r"<sub>\1</sub>", s)
+    s = re.sub(r"_([0-9a-zA-Zθρφ])", r"<sub>\1</sub>", s)
+    return s
+
+
+def _sanitize_mermaid_source(raw_graph: str) -> str:
+    """Ensure Mermaid v11 node labels never trigger 'Unsupported markdown: list' or literal '\\n'."""
+    s = str(raw_graph or "").replace("\\n", "<br/>").replace("<->", "↔")
+    s = re.sub(r'(["\']|<br\s*/?>)\s*(\d+)\.\s+', r"\1(\2) ", s, flags=re.IGNORECASE)
+    s = re.sub(r'(["\']|<br\s*/?>)\s*[+*]\s+', r"\1• ", s, flags=re.IGNORECASE)
+    s = re.sub(r'(["\']|<br\s*/?>)\s*-\s+(?=[A-Za-z0-9])', r"\1• ", s, flags=re.IGNORECASE)
+    return s
+
 
 def _format_inline_markdown(raw_text: str) -> str:
     if not raw_text:
@@ -1081,7 +1143,25 @@ def _format_inline_markdown(raw_text: str) -> str:
             code_spans.append(f'<code class="md-inline-code">{_esc(content)}</code>')
         return f"\x00CODE_{idx}\x00"
 
+    def _replace_display_math(m: re.Match[str]) -> str:
+        idx = len(code_spans)
+        code_spans.append(
+            f'<span class="md-math-inline"><code>{_format_latex_math_to_html(m.group(1))}</code></span>'
+        )
+        return f"\x00CODE_{idx}\x00"
+
+    def _replace_inline_math(m: re.Match[str]) -> str:
+        prefix = m.group(1)
+        expr = m.group(2)
+        if re.match(r"^\d", expr.strip()):
+            return m.group(0)
+        idx = len(code_spans)
+        code_spans.append(f'<span class="md-math-inline">{_format_latex_math_to_html(expr)}</span>')
+        return f"{prefix}\x00CODE_{idx}\x00"
+
     with_placeholders = re.sub(r"`([^`]+)`", _replace_code, str(raw_text))
+    with_placeholders = re.sub(r"\$\$([^$]+)\$\$", _replace_display_math, with_placeholders)
+    with_placeholders = re.sub(r"(^|[^$\\])\$([^$\n]+?)\$", _replace_inline_math, with_placeholders)
     escaped = _esc(with_placeholders)
     escaped = re.sub(
         r"\[([^\]]+)\]\((https?://[^\s)]+|\.[^\s)]+|/[^\s)]+)\)",
@@ -1188,7 +1268,7 @@ def _render_markdown_to_html(markdown_text: str) -> str:
                 i += 1
             if lang.lower() == "mermaid":
                 mermaid_idx += 1
-                raw_graph = "\n".join(code_lines).strip()
+                raw_graph = _sanitize_mermaid_source("\n".join(code_lines).strip())
                 out.append(
                     f'<div class="mermaid-diagram-card" data-component="mermaid-diagram" '
                     f'data-diagram-idx="{mermaid_idx}" data-diagram-rendered="false" '
@@ -1244,6 +1324,13 @@ def _render_markdown_to_html(markdown_text: str) -> str:
 
         if re.match(r"^(-{3,}|\*{3,})$", trimmed):
             out.append('<hr class="md-hr" />')
+            i += 1
+            continue
+
+        if trimmed.startswith("$$") and trimmed.endswith("$$") and len(trimmed) > 4:
+            out.append(
+                f'<div class="md-math-block" data-component="math-block"><code>{_format_latex_math_to_html(trimmed[2:-2])}</code></div>'
+            )
             i += 1
             continue
 

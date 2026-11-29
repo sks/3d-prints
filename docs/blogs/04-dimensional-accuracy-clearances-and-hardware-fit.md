@@ -112,13 +112,13 @@ In `scripts/scad_utils.py`, the mesh-inspection utility function `analyze_mesh()
 
 ```mermaid
 flowchart LR
-  NOM["Target Nominal Diameter d"] --> POLY["1. Circumscribed Polyhole\nr_poly(d, n) = (d/2) / cos(180°/n)"]
-  POLY --> CHAM["2. Z = 0 Elephant's-Foot Relief\n45° Bottom Chamfer (0.45..0.50 mm)"]
-  CHAM --> FIT{"3. Select Radial Fit Class"}
-  FIT -->|"Permanent Spline / Magnet"| PRESS["FDM_CLEARANCE_PRESS\n+0.12 mm per side (+0.24 mm dia)"]
-  FIT -->|"Friction Tenon / Dovetail"| SNUG["FDM_CLEARANCE_SNUG\n+0.20 mm per side (+0.40 mm dia)"]
-  FIT -->|"Rotary Axle / Sliding Drawer"| SLIP["FDM_CLEARANCE_SLIP\n+0.25 mm per side (+0.50 mm dia)"]
-  FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE\n+0.38 mm per side (+0.76 mm dia)"]
+  NOM["Target Nominal Diameter d"] --> POLY["(1) Circumscribed Polyhole<br/>r_poly(d, n) = (d/2) / cos(180°/n)"]
+  POLY --> CHAM["(2) Z = 0 Elephant's-Foot Relief<br/>45° Bottom Chamfer (0.45..0.50 mm)"]
+  CHAM --> FIT{"(3) Select Radial Fit Class"}
+  FIT -->|"Permanent Spline / Magnet"| PRESS["FDM_CLEARANCE_PRESS<br/>+0.12 mm per side (+0.24 mm dia)"]
+  FIT -->|"Friction Tenon / Dovetail"| SNUG["FDM_CLEARANCE_SNUG<br/>+0.20 mm per side (+0.40 mm dia)"]
+  FIT -->|"Rotary Axle / Sliding Drawer"| SLIP["FDM_CLEARANCE_SLIP<br/>+0.25 mm per side (+0.50 mm dia)"]
+  FIT -->|"Print-in-Place Hinge"| HINGE["FDM_CLEARANCE_HINGE<br/>+0.38 mm per side (+0.76 mm dia)"]
 ```
 
 </details>
