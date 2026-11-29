@@ -13,10 +13,12 @@
 //   Segments (MCS, 76.0 mm OD, 8.0 mm thick) flanking a central 84.0 mm OD
 //   Dilithium Reaction Chamber (M/ARA) with 8 glowing equatorial viewports, 4
 //   articulation clamp arms, and dual lateral power transfer conduit stubs;
-//   3x 6.0 mm vertical tie-rods on a 63.0 mm bolt circle; and an 82.0 x 15.0 mm
-//   stepped injector top cap.
+//   3x 6.0 mm vertical tie-rods on a 63.0 mm bolt circle; an 82.0 x 15.0 mm
+//   stepped injector top cap; a 0.8 mm translucent inner dilithium diffuser
+//   sleeve & base halo ring; and a front INMP441 MEMS microphone acoustic port
+//   (3.2 mm) for sound-reactive WLED audio pulsing.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
-//   LCARS Gold (#f59e0b), and Command Red (#ef4444).
+//   LCARS Gold (#f59e0b), Command Red (#ef4444), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -262,7 +264,29 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                             cylinder(h = 2.8, d = cap_od - 8.0, $fn = 48);
                     }
             }
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Inner Dilithium Crystal Chamber Lens & Pedestal Halo Band
+            st_color(ER_DIFFUSER_WHITE) {
+                // Pedestal WLED status halo diffuser ring above the stepped base flange
+                translate([0, 0, 15.8])
+                    difference() {
+                        cylinder(h = 2.0, d = body_od + 1.2, $fn = 64);
+                        translate([0, 0, -eps])
+                            cylinder(h = 2.4, d = body_od - 2.0, $fn = 64);
+                    }
+                // Inner M/ARA dilithium crystal diffuser sleeve smoothing the 10 mm WS2812B LEDs inside the chamber
+                translate([0, 0, mara_z + 3.0])
+                    difference() {
+                        cylinder(h = 14.0, d = diff_id + 1.2, $fn = 56);
+                        translate([0, 0, -eps])
+                            cylinder(h = 14.0 + 2 * eps, d = diff_id - 1.6, $fn = 56);
+                    }
+            }
         }
+
+        // 0. Front INMP441 / MAX4466 MEMS Microphone Acoustic Port (3.2 mm teardrop bore) for Sound-Reactive WLED
+        translate([22.0, -body_od * 0.35, 22.0])
+            fdm_teardrop_bore_y(len = body_od * 0.45, d = 3.2);
 
         // 1. Hollow Electronics Cavity in Base Pedestal (74.0 mm ID, 24.0 mm tall zone above z = 6.2 mm
         //    with 45-deg self-supporting conical vault so underside magnet pockets have >= 1.1 mm solid septum!)

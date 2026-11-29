@@ -8,10 +8,12 @@
 //   pivot pin), and an articulated dual-chamber vertebrae link (65.0 x 36.0 x
 //   48.0 mm, 38.0 mm effective pitch, 2.5 mm central web separating AC power
 //   from data cables, rear 3.5 mm snap-in flexing fingers, 8.0 mm pin / 8.3 mm
-//   240-deg C-socket joint, and +/-18-deg bend-limiter shoulder stops), linked
-//   on Z = 0 via breakaway print sprues.
+//   240-deg C-socket joint, +/-18-deg bend-limiter shoulder stops, a front
+//   10 mm WS2812B / COB WLED plasma-conduit light channel with 0.8 mm
+//   translucent diffuser lens, and an ESP32-C3 WLED node pocket & glowing base
+//   ring in the weighted floor puck), linked on Z = 0 via breakaway sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -104,7 +106,18 @@ module ecb04_vertebrae_link() {
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
                             st_lcars_pill_2d(18.0, 4.5);
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Central Vertical WLED Plasma-Conduit Spine Window
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, -link_d * 0.5 + 0.4, 19.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_lcars_pill_2d(8.0, 22.0);
         }
+
+        // Front 10.4 mm WS2812B / COB Neon Strip Channel behind the central front spine web (z = 11.5..36.5 mm)
+        translate([0, -link_d * 0.5 + 1.8, 24.0])
+            cube([10.4, 1.8, 25.0], center = true);
 
         // Bottom 8.3 mm C-Socket (240-deg wrap with 5.8 mm snap-entry throat at -Z and 45-deg self-supporting roof at +Z)
         // Note: rotate([0, 90, 0]) maps 2D (-X) -> 3D (+Z) and 2D (+X) -> 3D (-Z)
@@ -145,6 +158,15 @@ module ecb04_floor_base() {
                         cylinder(h = 1.2, d = base_od - 6.0, $fn = 64);
                         translate([0, 0, -eps])
                             cylinder(h = 1.6, d = 110.5, $fn = 64);
+                    }
+
+            // Color 5: Translucent Diffuser White (0.8 mm) WLED Floor Halo Ring around Base Puck
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, 0, 8.0])
+                    difference() {
+                        cylinder(h = 2.4, d = base_od - 1.2, $fn = 64);
+                        translate([0, 0, -eps])
+                            cylinder(h = 2.8, d = base_od - 4.5, $fn = 64);
                     }
         }
 

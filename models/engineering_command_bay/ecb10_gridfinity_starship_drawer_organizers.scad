@@ -6,11 +6,14 @@
 //   42.0 mm 6U). Features the standard stepped Gridfinity base (2.15 mm 45-deg
 //   lower chamfer -> 1.8 mm vertical wall -> 0.8 mm 45-deg upper chamfer) with
 //   4x 6.15 x 2.2 mm corner magnet pockets per 1U cell, R = 3.75 mm rounded
-//   walls, an R = 18.0 mm front curved finger-scoop floor, and a 30-deg angled
-//   11.5 mm top front LCARS label shelf with 0.6 mm multi-color labels
-//   (ESP32, DUPONT, 0.4 NOZ, M3), connected on Z = 0 via breakaway sprues.
+//   walls, an R = 18.0 mm front curved finger-scoop floor, a 30-deg angled
+//   11.5 mm top front LCARS label shelf with 0.8 mm translucent Pick-to-Light
+//   WLED diffuser strips & 0.6 mm multi-color labels (ESP32, DUPONT, 0.4 NOZ,
+//   M3), and internal NTAG215 NFC inventory tag pockets, connected on Z = 0
+//   via breakaway sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
+//   and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -89,6 +92,15 @@ module ecb10_starship_bin(ux = 2, uy = 1, hu = 6, label_1 = "ESP32", label_2 = "
                     translate([lx, -D * 0.5 + shelf_w * 0.5 + 0.8, H - 0.6])
                         linear_extrude(height = 0.6, convexity = 6)
                             st_lcars_pill_2d(36.0, 8.0);
+                }
+
+            // Translucent Diffuser White (0.8 mm) Smart "Pick-to-Light" WLED Indicator Bar on Front Label Shelf
+            st_color(ER_DIFFUSER_WHITE)
+                for (ix = [0 : ux - 1]) {
+                    lx = (ix - (ux - 1) * 0.5) * gf_pitch;
+                    translate([lx, -D * 0.5 + 2.2, H - 0.6])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_lcars_pill_2d(26.0, 2.0);
                 }
 
             // Color 2: LCARS Gold 0.6 mm Raised Multi-Color Labels on Front Label Shelf

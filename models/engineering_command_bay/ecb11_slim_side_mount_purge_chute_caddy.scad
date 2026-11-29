@@ -5,13 +5,17 @@
 //   165.0 mm D x 195.0 mm H, 2.0 mm walls) with an internal 40-degree inclined
 //   slide ramp starting at Z = 145.0 mm below the printer's rear chute exit
 //   (52.0 mm W x 58.0 mm H rear intake opening flanked by 4x 8.2 x 3.2 mm
-//   magnet pockets), paired on Z = 0 via breakaway print sprues with a
-//   chamfered Magnetic Tool Holster (110.0 mm W x 28.0 mm D x 65.0 mm H,
-//   4.0 mm edge bevels, 3x 10.3 x 3.2 mm rear magnet pockets, tapered 18x9 ->
-//   6x4 mm flush-cutter wedge slot 48.0 mm deep, 4x 4.5 mm hex key bores
-//   45.0 mm deep, and a 22.0 x 3.2 mm bed scraper slot 40.0 mm deep).
+//   magnet pockets & VHB tape slots, 3 anti-stick ramp runners, optical
+//   VL53L0X/IR break-beam "Purge-Bin Full" sensor bores at the 75% fill line,
+//   and a front WLED level-gauge bar with 0.8 mm translucent diffuser sight
+//   windows), paired on Z = 0 via breakaway print sprues with a chamfered
+//   Magnetic Tool Holster (110.0 mm W x 28.0 mm D x 65.0 mm H, 4.0 mm edge
+//   bevels, 3x 10.3 x 3.2 mm rear magnet pockets, tapered 18x9 -> 6x4 mm
+//   flush-cutter wedge slot 48.0 mm deep, 4x 4.5 mm hex key bores 45.0 mm
+//   deep, a 22.0 x 3.2 mm bed scraper slot 40.0 mm deep, and a translucent
+//   WLED tool-bay status bar).
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -100,7 +104,21 @@ module ecb11_purge_chute() {
                                     [ chute_d * 0.5 - chute_wall, 145.0 + 1.8]
                                 ]);
             }
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Front WLED Purge Fill-Level Bar Graph Windows
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, -chute_d * 0.5 + 0.4, 42.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                            for (gz = [12.0, 24.0, 36.0, 48.0])
+                                translate([0, gz])
+                                    st_lcars_pill_2d(18.0, 3.2);
         }
+
+        // 0. Optical IR Break-Beam / VL53L0X ToF "Purge-Bin Full" Sensor Bores (5.2 mm teardrop bores across X at z = 78.0 mm)
+        translate([0, -chute_d * 0.30, 78.0])
+            rotate([0, 0, 90])
+                fdm_teardrop_bore_y(len = chute_w + 4.0, d = 5.2);
 
         // 1. Open-Top Hopper Interior Cavity with Built-In 40-Deg Solid Rear Slide Ramp Wedge
         //    (Ramp rises from z = base_floor_h at Y = -10.0 to Z = 145.0 mm at rear wall Y = +chute_d*0.5,
@@ -178,6 +196,12 @@ module ecb11_tool_holster() {
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
                             st_lcars_pill_2d(54.0, 6.0);
+
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, -holster_d * 0.5 + 0.4, 38.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                            st_lcars_pill_2d(holster_w - 22.0, 4.0);
         }
 
         // 1. Tapered Wedge Slot (18.0 x 9.0 mm tapering to 6.0 x 4.0 mm, 48.0 mm deep) for Flush Cutters

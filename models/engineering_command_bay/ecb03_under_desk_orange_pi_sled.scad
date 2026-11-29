@@ -8,11 +8,13 @@
 //   4.5 mm countersunk screw holes (8.5 mm counterbore, 80.0 mm pitch) per
 //   side, a ventilated hexagonal honeycomb floor (8.0 mm hex cells, 2.0 mm web
 //   thickness), a 95.0 mm Left Bay with 4x raised 5.0 mm M3 standoff bosses
-//   (6.0 mm OD, 2.6 mm tap bore) for an Orange Pi, and a 102.0 mm Right Bay
+//   (6.0 mm OD, 2.6 mm tap bore) for an Orange Pi, a 102.0 mm Right Bay
 //   divided by a 3.0 mm center rib with 4.0 x 14.0 mm Velcro strap slots at
-//   40.0 mm intervals.
+//   40.0 mm intervals, front & rear 12.4 mm WS2812B under-desk WLED status
+//   channels with 0.8 mm translucent diffuser bars, and a side 40 mm PWM
+//   cooling fan & DS18B20 thermal probe mount.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -108,17 +110,23 @@ module ecb03_under_desk_orange_pi_sled() {
                     for (sy = [-24.5, 24.5])
                         translate([opi_cx + sx, sy, wall_t - eps])
                             cylinder(h = 5.0 + eps, d1 = 7.4, d2 = 6.0, $fn = 24);
+
+                // Raised Front & Rear Under-Desk WLED Status Light-Bar Channels (z = wall_t .. wall_t + 3.2 mm)
+                for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
+                    translate([0, sy, wall_t - eps])
+                        linear_extrude(height = 3.2 + eps, convexity = 4)
+                            st_rounded_rect_2d(tray_in_w - 20.0, 8.0, 2.0);
             }
 
             // Color 2: LCARS Gold Front/Rear Bulkhead Edge Lips & Standoff Collars
             st_color(ST_LCARS_GOLD) {
-                for (sy = [-sled_d * 0.5 + 3.5, sled_d * 0.5 - 3.5])
+                for (sy = [-sled_d * 0.5 + 1.8, sled_d * 0.5 - 1.8])
                     translate([0, sy, wall_t - 0.2])
                         linear_extrude(height = 1.6, convexity = 6)
-                            st_lcars_pill_2d(tray_in_w - 16.0, 4.5);
+                            st_lcars_pill_2d(tray_in_w - 16.0, 2.8);
                 translate([div_x, 0, wall_t + 13.6])
                     linear_extrude(height = 1.6, convexity = 6)
-                        st_lcars_pill_2d(rib_w + 0.8, sled_d - 16.0);
+                        st_lcars_pill_2d(rib_w + 0.8, sled_d - 28.0);
             }
 
             // Color 3: Operations Amber Top Flange Telemetry Strips
@@ -139,6 +147,13 @@ module ecb03_under_desk_orange_pi_sled() {
                         linear_extrude(height = 1.4, convexity = 6)
                             st_lcars_pill_2d(32.0, 5.0);
             }
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Front & Rear Under-Desk WLED Status Light Bars
+            st_color(ER_DIFFUSER_WHITE)
+                for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
+                    translate([0, sy, wall_t + 3.0])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_lcars_pill_2d(tray_in_w - 26.0, 5.2);
         }
 
         // 1. Ventilated Hexagonal Honeycomb Floor

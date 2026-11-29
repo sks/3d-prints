@@ -10,10 +10,14 @@
 //   blocks, 16.0 mm top/bottom rails, 12.0 mm right edge, 251.0 x 176.0 x
 //   8.8 mm internal tablet pocket with 45-deg self-supporting 3.5 mm front
 //   screen-retention lip, open 9.2 mm right slide-in slot, internal 6.0 x
-//   4.0 mm USB-C ribbon channel, and 2x blind rear keyhole mounts. Nested on a
-//   single 256 x 256 mm build plate via breakaway sprues.
+//   4.0 mm USB-C ribbon channel, rear perimeter 12.4 mm WS2812B WLED ambilight
+//   halo channels, front 0.8 mm translucent sidebar status windows, front
+//   LD2410C mmWave human-presence (12.2 mm) & VEML7700 ambient-light (5.2 mm)
+//   sensor apertures, and 2x blind rear keyhole mounts. Nested on a single
+//   256 x 256 mm build plate via breakaway sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
+//   and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -110,7 +114,27 @@ module ecb09_assembled_frame() {
                 translate([-frame_w * 0.5 + 17.0, 0, frame_d - 0.6])
                     linear_extrude(height = 1.2, convexity = 6)
                         st_delta_2d(w = 12.0, h = 16.0);
+
+            // Color 5: Translucent Diffuser White (0.8 mm) WLED Sidebar Telemetry Windows & Ambilight Bezel Bars
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, 0, frame_d - 0.6])
+                    linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                        union() {
+                            for (sy = [-64.0, 64.0])
+                                translate([-frame_w * 0.5 + 17.0, sy])
+                                    st_lcars_pill_2d(14.0, 28.0);
+                            for (sy = [-1, 1])
+                                translate([22.0, sy * (frame_h * 0.5 - 8.0)])
+                                    st_lcars_pill_2d(40.0, 4.2);
+                        }
         }
+
+        // 0. Front LD2410C / AM312 mmWave Human-Presence Sensor Aperture (8.0 mm through-bore) & VEML7700 Light Sensor Bore (5.2 mm)
+        //    in Left 34 mm LCARS Sidebar (centered on the y = +/-22.0 mm command pads so no floating remnants occur!)
+        translate([-frame_w * 0.5 + 17.0, 22.0, z_pkt_bot])
+            fdm_poly_cylinder(h = frame_d + 2.0, d = 8.0, n = 24);
+        translate([-frame_w * 0.5 + 17.0, -22.0, z_pkt_bot])
+            fdm_poly_cylinder(h = frame_d + 2.0, d = 5.2, n = 20);
 
         // 1. Front Screen Window (pkt_w - 2*lip_w = 244.0 x 169.0 mm)
         translate([pkt_cx, 0, z_pkt_bot])

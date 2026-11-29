@@ -6,12 +6,14 @@
 //   side cutouts (3.5 mm strut width) for high torsional stiffness. Features a
 //   28.0 mm vertical laptop slot x 235.0 mm depth closed by a 12.0 mm rear
 //   backstop wall, a 45.0 x 245.0 x 4.0 mm top mounting flange with 4x 4.5 mm
-//   countersunk screw holes (65.0 mm pitch), and a 32.0 mm lower support lip
-//   with a 1.5 mm deep felt anti-scratch recess (28 x 225 mm) and 5.0 mm x
-//   45-degree front entry bevel. Printed side-on Z = 0 so continuous perimeter
-//   loops wrap around the J-hook with zero overhangs.
+//   countersunk screw holes (65.0 mm pitch), a 32.0 mm lower support lip with
+//   a 1.5 mm deep felt anti-scratch recess (28 x 225 mm) and 5.0 mm x
+//   45-degree front entry bevel, an outward 12.4 mm WS2812B WLED edge-glow
+//   channel with 0.8 mm translucent Warren-truss diffuser windows, and a rear
+//   backstop KW12-3 microswitch / IR laptop-docked sensor pocket for automatic
+//   MQTT KVM switching. Printed side-on Z = 0 with zero overhangs.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -104,7 +106,22 @@ module ecb06_single_j_bracket() {
                 translate([-6.0, y_bot + lip_t * 0.5, lip_w - 0.2])
                     linear_extrude(height = 0.8, convexity = 6)
                         st_lcars_pill_2d(180.0, 3.6);
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Backlit Warren-Truss WLED Edge-Glow Windows
+            st_color(ER_DIFFUSER_WHITE)
+                for (i = [-2 : 1]) {
+                    tx = (i + 0.5) * 32.0 - 4.0;
+                    translate([tx, -1.0, 3.6])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 4)
+                            offset(r = 1.0) offset(r = -1.0)
+                                polygon([[-9.5, -6.5], [9.5, -6.5], [0.0, 7.0]]);
+                }
         }
+
+        // 0. Rear Backstop KW12-3 Roller Microswitch / IR Obstacle Sensor Pocket (20.0 mm Y x 6.5 mm X x 10.5 mm Z)
+        //    so docking the laptop triggers ESPHome/MQTT KVM switching & WLED status lighting!
+        translate([x_rear - backstop_d - 0.5, -2.0, spine_t + 10.0])
+            cube([6.5, 20.0, 10.5], center = true);
 
         // 1. Triangular Warren-Truss Side Cutouts (3.5 mm strut width) in Spine Web (z = 4.2 .. spine_t+2)
         //    leaving z = 0..4.2 mm solid on the bed for isogrid lightweighting + maximum structural rigidity!

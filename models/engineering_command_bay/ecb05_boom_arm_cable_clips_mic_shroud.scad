@@ -5,12 +5,15 @@
 //   desk command console. Combines an octagonal chamfered microphone collar
 //   shroud (68.0 mm OD x 45.0 mm H, 52.4 mm ID, 6x longitudinal louvers 3.0 x
 //   24.0 mm at 45-degree radial spacing with self-supporting diamond peaks,
-//   and a 14.0 mm wide rear slip-on vertical slot) with 4x back-to-back double
-//   C-clips (26.0 x 20.0 x 22.0 mm, 2.2 mm wall, primary 15.2 mm ID 220-deg
-//   boom clamp + secondary 7.5 mm ID XLR/USB-C cable loop with 3.0 mm opening
-//   gap), connected on Z = 0 via breakaway print sprues.
+//   a 14.0 mm wide rear slip-on vertical slot, an illuminated WLED "ON AIR"
+//   broadcast status diffuser collar ring, and a front TTP223 capacitive-touch
+//   mute sensor pocket behind the Starfleet delta badge) with 4x back-to-back
+//   double C-clips (26.0 x 20.0 x 22.0 mm, 2.2 mm wall, primary 15.2 mm ID
+//   220-deg boom clamp + secondary 7.5 mm ID XLR/USB-C/WLED cable loop with
+//   3.0 mm opening gap), connected on Z = 0 via breakaway print sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), Command Red (#ef4444),
+//   and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -120,7 +123,31 @@ module ecb05_mic_collar_shroud() {
                         rotate([0, 0, -sx * 45])
                             linear_extrude(height = 1.0, convexity = 6)
                                 st_lcars_pill_2d(12.0, 3.0);
+
+            // Color 5: Command Red "ON AIR" Broadcast Status Ring Crown
+            st_color(ST_CMD_RED)
+                translate([0, 0, shroud_h - 1.6])
+                    rotate([0, 0, 22.5])
+                        difference() {
+                            cylinder(h = 1.6, d = shroud_od + 0.4, $fn = 8);
+                            translate([0, 0, -eps])
+                                cylinder(h = 2.0, d = shroud_id + 2.0, $fn = 56);
+                        }
+
+            // Color 6: Translucent Diffuser White (0.8 mm) WLED "ON AIR" Glowing Mid-Collar Diffuser Ring
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, 0, shroud_h - 6.8])
+                    rotate([0, 0, 22.5])
+                        difference() {
+                            cylinder(h = 2.6, d = shroud_od + 0.6, $fn = 8);
+                            translate([0, 0, -eps])
+                                cylinder(h = 3.0, d = shroud_id + 1.0, $fn = 56);
+                        }
         }
+
+        // 0. Internal TTP223 Capacitive-Touch Mute Sensor Pocket (12.0 x 15.0 mm) behind Front Starfleet Delta (+Y wall)
+        translate([0, shroud_id * 0.5 - 0.5, shroud_h * 0.5])
+            cube([12.0, 2.2, 15.0], center = true);
 
         // 1. Upper Mic Stem Bore (52.4 mm ID from z = 4.5 mm up, tapering to 34.0 mm lower collar throat)
         translate([0, 0, 4.5])

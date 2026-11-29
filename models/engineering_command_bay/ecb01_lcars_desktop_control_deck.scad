@@ -5,12 +5,17 @@
 //   console (180 x 110 x 78.5 mm, 15.0 mm front lip) for the standing desk
 //   battlestation. Features a 2x4 Cherry MX mechanical switch matrix (14.0 x
 //   14.0 mm cutouts on 22.0 mm pitch with 1.5 mm snap-tab latch plates and
-//   360-degree vertical post support), 6x 5.15 mm status LED through-bores
-//   (14.0 mm pitch), 0.6 mm multi-color LCARS graphic inlays, internal 48.0 x
-//   25.4 mm ESP32 M2.5 standoffs, 4x M3 heat-set insert corner bosses, and a
-//   rear 14.0 x 9.0 mm USB-C port centered 10.0 mm above the baseplate.
+//   360-degree vertical post support), a recessed 0.96" SSD1306 I2C OLED live
+//   telemetry screen bezel (27.5 x 15.0 mm) on the left command sidebar, an
+//   upper-right EC11 rotary encoder bore (7.2 mm) for interactive WLED/volume
+//   control, 6x 5.15 mm status LED through-bores (14.0 mm pitch), a front
+//   12.4 mm WS2812B underglow channel with a 0.8 mm translucent diffuser lens,
+//   0.6 mm multi-color LCARS graphic inlays, internal 48.0 x 25.4 mm ESP32
+//   M2.5 standoffs, 4x M3 heat-set insert corner bosses, and a rear 14.0 x
+//   9.0 mm USB-C port centered 10.0 mm above the baseplate.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
+//   and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -157,10 +162,10 @@ module ecb01_lcars_desktop_control_deck() {
 
             // Color 5: Warp Cyan Active Bus Bezel Rings, Front Status Strip & Switch Row Callouts
             st_color(ST_WARP_CYAN) {
-                translate([0, -deck_d * 0.5 + 0.4, 7.5])
+                translate([0, -deck_d * 0.5 + 0.4, 9.5])
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
-                            st_lcars_pill_2d(96.0, 4.0);
+                            st_lcars_pill_2d(108.0, 3.2);
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
@@ -169,7 +174,43 @@ module ecb01_lcars_desktop_control_deck() {
                                     translate([col * switch_pitch - 4.0, 17.0])
                                         st_lcars_pill_2d(16.0, 4.2);
             }
+
+            // Color 6: Translucent White 0.8 mm WLED Front Desk-Underglow Diffuser Lens & 0.96" OLED Screen Window
+            st_color(ER_DIFFUSER_WHITE) {
+                translate([0, -deck_d * 0.5 + 0.4, 5.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.2, convexity = 6)
+                            st_lcars_pill_2d(96.0, 3.6);
+                translate([0, -deck_d * 0.5, front_h])
+                    rotate([slope_deg, 0, 0])
+                        translate([0, slant_len * 0.5, -0.6])
+                            translate([-deck_w * 0.5 + 22.0, -6.0, 0])
+                                linear_extrude(height = 1.4, convexity = 6)
+                                    st_rounded_rect_2d(16.0, 26.0, 2.0);
+            }
         }
+
+        // 0a. Front Desk-Underglow WS2812B LED Strip Channel along front lip (-Y face, z = 6.2..10.2 mm)
+        translate([0, -deck_d * 0.5 + 1.2, 6.5])
+            rotate([90, 0, 90])
+                linear_extrude(height = 92.0, center = true, convexity = 4)
+                    polygon([
+                        [-2.0, 0.0],
+                        [-2.0, 2.2],
+                        [ 0.0, 4.2],
+                        [ 2.0, 2.2],
+                        [ 2.0, 0.0]
+                    ]);
+
+        // 0b. Upper-Right Interactive EC11 Rotary Encoder Shaft Through-Bore (7.2 mm polyhole) for WLED Dimming / Volume
+        translate([0, -deck_d * 0.5, front_h])
+            rotate([slope_deg, 0, 0])
+                translate([deck_w * 0.5 - 24.0, slant_len - 20.0, 0]) {
+                    translate([0, 0, -14.0])
+                        fdm_poly_cylinder(h = 16.0, d = 7.2, n = 24);
+                    translate([0, 0, -17.8])
+                        cylinder(h = 3.9, d1 = 0.6, d2 = 7.4, $fn = 24);
+                }
 
         // 1. 2x4 Cherry MX Switch Matrix (8x 14.0 x 14.0 mm square cutouts on 22.0 mm pitch
         //    with 1.5 mm top snap-tab plate thickness and 45-deg under-plate clip undercut)

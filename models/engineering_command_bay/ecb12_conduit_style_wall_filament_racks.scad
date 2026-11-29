@@ -7,12 +7,13 @@
 //   semicircular conduit rod saddle (26.4 mm ID for 1-inch dowel or 3/4"
 //   Schedule 40 PVC) positioned 120.0 mm from the wall face (providing 20.0 mm
 //   rear clearance for 200 mm filament spools) with a 12.0 mm vertical front
-//   retention lip, and a 28.0 x 155.0 x 6.0 mm rear wall mounting flange with
-//   3x 5.2 mm countersunk screw holes (10.0 mm counterbore, 62.0 mm pitch).
-//   Oriented flat on its side face on Z = 0 so perimeter loops wrap
-//   continuously around the gusset and rod saddle with zero supports.
+//   retention lip, a 28.0 x 155.0 x 6.0 mm rear wall mounting flange with 3x
+//   5.2 mm countersunk screw holes (10.0 mm counterbore, 62.0 mm pitch),
+//   0.8 mm translucent WLED spool-status truss diffuser windows, an integrated
+//   saddle Hall-effect / load-cell spool-presence sensor pocket, and a 25.5 mm
+//   Bambu RFID / NTAG215 NFC spool tag reader boss. Oriented flat on Z = 0.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -143,7 +144,32 @@ module ecb12_conduit_style_wall_filament_racks() {
                     translate([x_wall + 3.0, sy, rack_w - 0.6])
                         linear_extrude(height = 0.8, convexity = 6)
                             st_lcars_pill_2d(3.2, 22.0);
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Backlit WLED Spool-Status Truss Window & NFC Reader Ring
+            st_color(ER_DIFFUSER_WHITE) {
+                translate([0, 0, 3.6])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        offset(r = -1.5)
+                            polygon([
+                                [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 22.0],
+                                [x_wall + perimeter_t + 5.0, y_top - perimeter_t - 2.0],
+                                [x_wall + 62.0,              y_top - perimeter_t - 2.0]
+                            ]);
+                // NFC / Bambu RFID Spool Tag Reader Target Ring around Saddle Boss
+                translate([x_rod, y_rod, rack_w - 0.6])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(d = saddle_id + 10.0, $fn = 48);
+                            circle(d = saddle_id + 5.0, $fn = 48);
+                            translate([0, saddle_id * 0.5 + 4.0])
+                                square([saddle_id + 12.0, saddle_id], center = true);
+                        }
+            }
         }
+
+        // 0. Saddle Bottom Hall-Effect / Micro-Load-Cell Spool-Presence Sensor Pocket (8.0 x 4.0 x 14.0 mm)
+        translate([x_rod, y_rod - saddle_id * 0.5 - 1.5, rack_w * 0.5])
+            cube([8.0, 4.0, 14.0], center = true);
 
         // 3x 5.2 mm Countersunk Screw Holes (10.0 mm counterbore, 62.0 mm pitch) through 6.0 mm Rear Wall Spine
         // (45-deg teardrop bores oriented along X so horizontal mounting holes print cleanly without supports!)

@@ -5,12 +5,13 @@
 //   (each clip 18.0 mm W x 18.0 mm D x 20.0 mm L, 25.4 mm hypotenuse) for
 //   10 mm IP30/IP65 WS2812B addressable LED strips or 12 mm aluminum diffuser
 //   profiles along ceiling, baseboard, and under-desk telemetry channels.
-//   Features a 12.4 mm snap-fit LED track with 1.6 mm side walls and 1.2 mm
-//   inward retention tabs on the 45-degree face, plus 0.8 mm deep VHB tape
+//   Features a 12.4 mm snap-fit LED track with 1.6 mm side walls, 1.2 mm
+//   inward retention tabs, and an integrated 0.8 mm translucent frosted WLED
+//   diffuser lens bridge on the 45-degree face, plus 0.8 mm deep VHB tape
 //   recesses on the perpendicular mounting faces, linked on Z = 0 via
 //   breakaway print sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Warp Cyan (#22d3ee), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -74,22 +75,25 @@ module ecb07_single_clip(idx = 0) {
                             linear_extrude(height = 0.8, convexity = 4)
                                 st_lcars_pill_2d(6.0, 2.6);
             }
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Frosted WLED Diffuser Bridge across the 45-Deg Hypotenuse Track
+            st_color(ER_DIFFUSER_WHITE)
+                rotate([90, 0, 0])
+                    linear_extrude(height = clip_len - 4.0, center = true, convexity = 6)
+                        translate([0, clip_leg * 0.5])
+                            rotate([0, 0, -45])
+                                translate([0, -0.4])
+                                    square([track_w - 0.8, ER_DIFFUSER_H], center = true);
         }
 
         // 1. 12.4 mm Snap-Fit WS2812B LED Track on the 45-Deg Hypotenuse Face (midpoint at x=0, z=clip_leg*0.5)
-        //    with 1.6 mm side walls and 1.2 mm inward retention tabs (extruded along Y)
+        //    with 1.6 mm side walls and 1.2 mm inward retention tabs (extruded along Y below the 0.8 mm diffuser bridge)
         rotate([90, 0, 0])
             linear_extrude(height = clip_len + 2.0, center = true, convexity = 8)
                 translate([0, clip_leg * 0.5])
                     rotate([0, 0, -45])
-                        union() {
-                            // Main 12.4 mm wide x 2.4 mm deep LED strip seating slot below the retention tabs
-                            translate([0, -2.0])
-                                square([track_w, 2.4], center = true);
-                            // Narrowed entry throat between 1.2 mm inward retention tabs (12.4 - 2.4 = 10.0 mm)
-                            translate([0, -0.4])
-                                square([track_w - 2 * tab_overhang, 2.0], center = true);
-                        }
+                        translate([0, -2.0])
+                            square([track_w, 2.2], center = true);
 
         // 2. Vertical Leg VHB Tape Adhesive Recess (0.8 mm deep x 12.5 mm wide on X = -9.0 mm face,
         //    split around the middle accent bar with 45-deg self-supporting upper/lower chamfers)

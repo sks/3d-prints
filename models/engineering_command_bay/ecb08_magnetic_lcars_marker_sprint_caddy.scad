@@ -6,13 +6,15 @@
 //   walls, 15.0 mm x 45-deg chamfered upper-left LCARS corner, 105.0 x 34.0 x
 //   55.0 mm left eraser bay over a 45-deg vaulted lightweight utility tunnel,
 //   50.0 x 34.0 mm right marker block with 4x 17.5 mm vertical bores 55.0 mm
-//   deep and 8.0 mm bottom tip-relief wells, and 4x 10.3 x 3.2 mm rear magnet
-//   pockets) with 5x classic LCARS pill Sprint Badges (78.0 x 24.0 x 4.8 mm,
-//   R = 12.0 mm left end, 0.6 mm raised multi-color lettering TODO, ACTIVE,
-//   REVIEW, BLOCKED, DEPLOYED, and 2x 8.2 x 2.2 mm rear magnet pockets),
-//   arranged on Z = 0 with breakaway print sprues.
+//   deep and 8.0 mm bottom tip-relief wells, an internal RC522/PN532 NFC reader
+//   pocket & front 12.4 mm WS2812B WLED status diffuser bar, and 4x 10.3 x
+//   3.2 mm rear magnet pockets) with 5x classic LCARS pill Sprint Badges
+//   (78.0 x 24.0 x 5.0 mm, R = 12.0 mm left end, 0.6 mm raised multi-color
+//   lettering TODO, ACTIVE, REVIEW, BLOCKED, DEPLOYED, central NTAG215 NFC tag
+//   pocket, and 2x 8.2 x 2.2 mm rear magnet pockets) on Z = 0 via sprues.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Warp Cyan (#22d3ee).
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), Warp Cyan (#22d3ee),
+//   Command Red (#ef4444), Borg Emerald (#10b981), and Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -79,12 +81,23 @@ module ecb08_sprint_badge(label_txt = "ACTIVE", accent_col = ST_LCARS_AMBER) {
                 translate([7.5, 0, badge_t - 1.0])
                     linear_extrude(height = 1.6, convexity = 8)
                         text(label_txt, size = 7.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+
+            // Translucent Diffuser White (0.8 mm) NFC Tap Target Pip on Left Half-Pill Cap
+            st_color(ER_DIFFUSER_WHITE)
+                translate([-badge_w * 0.5 + 11.5, 0, badge_t - 0.8])
+                    cylinder(h = ER_DIFFUSER_H, d = 6.5, $fn = 24);
         }
 
         // 2x 8.28 x 2.2 mm Rear Magnet Pockets on Z = 0 (45-deg roof reaches z = 4.08 mm < 5.0 mm -> 0.92 mm solid septum!)
         for (sx = [-21.0, 21.0])
             translate([sx, 0, 0])
                 st_mag_pocket_bottom(8.28, 2.2);
+
+        // Central Underside NTAG215 NFC Coin-Sticker Recess (18.5 mm x 1.0 mm with 45-deg roof at X = 0, clear of magnets!)
+        translate([0, 0, -eps])
+            cylinder(h = 1.0 + eps, d = 18.5, $fn = 32);
+        translate([0, 0, 1.0 - eps])
+            cylinder(h = 2.0, d1 = 18.5, d2 = 14.5, $fn = 32);
     }
 }
 
@@ -142,7 +155,29 @@ module ecb08_marker_caddy() {
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
                             st_lcars_pill_2d(74.0, 5.0);
+
+            // Color 5: Translucent Diffuser White (0.8 mm) Front WLED Sprint-Status Light Bar & NFC Tap Zone Window
+            st_color(ER_DIFFUSER_WHITE)
+                translate([-18.0, -caddy_d * 0.5 + 0.4, 22.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                            st_lcars_pill_2d(86.0, 6.0);
         }
+
+        // 0. Front RC522 / PN532 NFC Reader & 12.4 mm WS2812B WLED Strip Vaulted Chamber under Eraser Bay (z = 6.5..18.5 mm)
+        translate([eraser_cx, 0, 6.5])
+            rotate([90, 0, 90])
+                linear_extrude(height = 84.0, center = true, convexity = 4)
+                    polygon([
+                        [-10.0, 0.0],
+                        [-10.0, 4.0],
+                        [  0.0, 11.5],
+                        [ 10.0, 4.0],
+                        [ 10.0, 0.0]
+                    ]);
+        // Wire exit opening out +Y rear wall from NFC/WLED chamber
+        translate([eraser_cx - 32.0, caddy_d * 0.35, 10.5])
+            fdm_teardrop_bore_y(len = caddy_d * 0.5, d = 6.5);
 
         // 1. Left Eraser Bay: 105.0 (W) x 34.0 (D) x 55.0 (H) internal pocket (z = 20.0 .. 75.0 mm)
         translate([eraser_cx, 0, caddy_h - pocket_depth])
