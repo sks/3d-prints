@@ -867,6 +867,18 @@ export async function resolve(specifier, context, nextResolve) {
       shortCircuit: true,
     };
   }
+  if (specifier === "katex") {
+    return {
+      url: "data:text/javascript," + encodeURIComponent(`
+        export default {
+          renderToString(tex, opts = {}) {
+            return '<span class="katex" data-katex-display="' + Boolean(opts.displayMode) + '">' + String(tex || "") + '</span>';
+          }
+        };
+      `),
+      shortCircuit: true,
+    };
+  }
   if (specifier === "dompurify") {
     return {
       url: "data:text/javascript," + encodeURIComponent(`
@@ -999,7 +1011,7 @@ register("data:text/javascript," + encodeURIComponent({json.dumps(cdn_loader_js)
 
 const {{ createStore }} = await import("{js_root}/core/store.js");
 const {{ applyTheme, toggleTheme }} = await import("{js_root}/core/dom.js");
-const {{ renderMarkdownToHtml, renderMermaidDiagrams }} = await import("{js_root}/core/markdown.js");
+const {{ renderMarkdownToHtml, renderMathEquations, renderMermaidDiagrams }} = await import("{js_root}/core/markdown.js");
 const {{
   getCatalogCollections,
   getModelCategory,
@@ -1467,6 +1479,24 @@ assert.equal(renderedCount, 1);
 assert.equal(mockMermaidCard.attrs["data-diagram-rendered"], "true");
 assert.equal(mockMermaidCard.attrs["data-diagram-theme"], "default");
 assert.ok(mockPreEl.innerHTML.includes('data-mermaid-svg="true"'));
+
+const mathMdHtml = renderMarkdownToHtml("Gielis formula:\\n\\n$$\\\\rho(\\\\theta) = R \\\\cdot \\\\left(\\\\frac{{m \\\\cdot \\\\theta}}{{4}}\\\\right)^{{-1/n_1}}$$\\n\\nInline $r_0 \\\\cdot e^{{b\\\\theta}}$");
+assert.ok(mathMdHtml.includes('data-component="math-block"'));
+assert.ok(mathMdHtml.includes('data-component="math-inline"'));
+assert.ok(!mathMdHtml.includes("<em>"));
+const mockMathBlockEl = {{
+  attrs: {{ "data-component": "math-block", "data-math-display": "true", "data-math-tex": "\\\\rho(\\\\theta) = R" }},
+  dataset: {{ mathDisplay: "true", mathTex: "\\\\rho(\\\\theta) = R" }},
+  innerHTML: "",
+  getAttribute(k) {{ return this.attrs[k]; }},
+  setAttribute(k, v) {{ this.attrs[k] = v; }},
+}};
+const mathRenderedCount = await renderMathEquations({{
+  querySelectorAll() {{ return [mockMathBlockEl]; }},
+}});
+assert.equal(mathRenderedCount, 1);
+assert.equal(mockMathBlockEl.attrs["data-math-rendered"], "true");
+assert.ok(mockMathBlockEl.innerHTML.includes('class="katex"'));
 
 // Verify Interactive Natural Curves & Math Playgrounds (organic-math-interactive.js)
 const {{

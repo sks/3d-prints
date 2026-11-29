@@ -1145,8 +1145,11 @@ def _format_inline_markdown(raw_text: str) -> str:
 
     def _replace_display_math(m: re.Match[str]) -> str:
         idx = len(code_spans)
+        raw_tex = m.group(1).strip()
         code_spans.append(
-            f'<span class="md-math-inline"><code>{_format_latex_math_to_html(m.group(1))}</code></span>'
+            f'<span class="md-math-inline" data-component="math-inline" data-math-display="false" '
+            f'data-math-rendered="false" data-math-tex="{_esc(raw_tex)}">'
+            f'<code>{_format_latex_math_to_html(raw_tex)}</code></span>'
         )
         return f"\x00CODE_{idx}\x00"
 
@@ -1156,7 +1159,12 @@ def _format_inline_markdown(raw_text: str) -> str:
         if re.match(r"^\d", expr.strip()):
             return m.group(0)
         idx = len(code_spans)
-        code_spans.append(f'<span class="md-math-inline">{_format_latex_math_to_html(expr)}</span>')
+        raw_tex = expr.strip()
+        code_spans.append(
+            f'<span class="md-math-inline" data-component="math-inline" data-math-display="false" '
+            f'data-math-rendered="false" data-math-tex="{_esc(raw_tex)}">'
+            f'{_format_latex_math_to_html(raw_tex)}</span>'
+        )
         return f"{prefix}\x00CODE_{idx}\x00"
 
     with_placeholders = re.sub(r"`([^`]+)`", _replace_code, str(raw_text))
@@ -1328,8 +1336,11 @@ def _render_markdown_to_html(markdown_text: str) -> str:
             continue
 
         if trimmed.startswith("$$") and trimmed.endswith("$$") and len(trimmed) > 4:
+            raw_tex = trimmed[2:-2].strip()
             out.append(
-                f'<div class="md-math-block" data-component="math-block"><code>{_format_latex_math_to_html(trimmed[2:-2])}</code></div>'
+                f'<div class="md-math-block" data-component="math-block" data-math-display="true" '
+                f'data-math-rendered="false" data-math-tex="{_esc(raw_tex)}">'
+                f'<code>{_format_latex_math_to_html(raw_tex)}</code></div>'
             )
             i += 1
             continue
@@ -3093,6 +3104,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta name="twitter:title" content="{_esc(title)} — 3D Printing Technical Guide" />
     <meta name="twitter:description" content="{_esc(meta_desc)}" />
     <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="importmap">
       {{
@@ -3101,7 +3113,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
           "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
-          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
+          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs",
+          "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
         }}
       }}
     </script>
@@ -3184,7 +3197,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
 
     <script type="module">
       import {{ applyTheme, escapeHtml, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
-      import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
+      import {{ renderMathEquations, renderMermaidDiagrams }} from "../js/core/markdown.js";
       import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
       import {{ mountOrganicMathLabs }} from "../js/domains/guides/organic-math-interactive.js";
       import {{ mountWastageAnalyzerLabs }} from "../js/domains/guides/wastage-analyzer-interactive.js";
@@ -3235,6 +3248,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
               openGuideSectionById(articleEl, targetId, {{
                 onAfterToggle: (detailsEl) => {{
                   renderMermaidDiagrams(detailsEl);
+                  renderMathEquations(detailsEl);
                   window.dispatchEvent(new Event("resize"));
                 }},
               }});
@@ -3254,10 +3268,12 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         mountCollapsibleGuideSections(articleEl, {{
           onAfterToggle: (detailsEl) => {{
             renderMermaidDiagrams(detailsEl);
+            renderMathEquations(detailsEl);
             window.dispatchEvent(new Event("resize"));
           }},
         }});
         renderMermaidDiagrams(articleEl);
+        renderMathEquations(articleEl);
         renderContraptionSimulators(articleEl);
         mountOrganicMathLabs(articleEl);
         mountWastageAnalyzerLabs(articleEl);
@@ -3423,6 +3439,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta property="og:title" content="3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD" />
     <meta property="og:description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples and an engineering glossary." />
     <meta property="og:url" content="{_esc(base_url)}guides/" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="../styles.css" />
     <script type="importmap">
       {{
@@ -3431,7 +3448,8 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
           "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
-          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
+          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs",
+          "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
         }}
       }}
     </script>

@@ -114,6 +114,26 @@ export function formatLatexMathToHtml(tex) {
   return out;
 }
 
+let cachedKatex = null;
+
+function renderKatexOrFallback(rawTex, displayMode = false) {
+  const tex = String(rawTex || "").trim();
+  if (cachedKatex && typeof cachedKatex.renderToString === "function") {
+    try {
+      return cachedKatex.renderToString(tex, {
+        displayMode: Boolean(displayMode),
+        throwOnError: false,
+        strict: false,
+        output: "htmlAndMathml",
+      });
+    } catch {
+      // Fall back to clean Unicode math below
+    }
+  }
+  const fallback = formatLatexMathToHtml(tex);
+  return displayMode ? `<code>${fallback}</code>` : fallback;
+}
+
 export function decorateMathExpressions(html) {
   const src = String(html || "");
   if (!src || !src.includes("$")) return src;
@@ -127,19 +147,93 @@ export function decorateMathExpressions(html) {
     }
   );
   const withDisplay = masked.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
-    return `<div class="md-math-block" data-component="math-block"><code>${formatLatexMathToHtml(expr)}</code></div>`;
+    const rawTex = unescapeHtmlEntities(expr).trim();
+    const isRendered = Boolean(cachedKatex && typeof cachedKatex.renderToString === "function");
+    return (
+      `<div class="md-math-block" data-component="math-block" data-math-display="true" data-math-rendered="${isRendered}" data-math-tex="${escapeAttrValue(rawTex)}">` +
+      `${renderKatexOrFallback(rawTex, true)}` +
+      `</div>`
+    );
   });
   const withInline = withDisplay.replace(
     /(^|[^$\\])\$([^$\n<>]+?)\$/g,
     (full, prefix, expr) => {
       if (/^\d/.test(expr.trim())) return full;
-      return `${prefix}<span class="md-math-inline">${formatLatexMathToHtml(expr)}</span>`;
+      const rawTex = unescapeHtmlEntities(expr).trim();
+      const isRendered = Boolean(cachedKatex && typeof cachedKatex.renderToString === "function");
+      return (
+        `${prefix}<span class="md-math-inline" data-component="math-inline" data-math-display="false" data-math-rendered="${isRendered}" data-math-tex="${escapeAttrValue(rawTex)}">` +
+        `${renderKatexOrFallback(rawTex, false)}` +
+        `</span>`
+      );
     }
   );
   return withInline.replace(
     /__MATH_SKIP_(\d+)__/g,
     (_, idx) => protectedBlocks[Number(idx)] || ""
   );
+}
+
+/**
+ * Extract $$...$$ and $...$ math expressions before marked.parse() so CommonMark
+ * never mangles LaTeX underscores (e.g. n_1, n_2) into <em> tags or strips \left|.
+ */
+function extractPreMarkdownMathTokens(markdownSrc) {
+  const codeProtections = [];
+  const mathTokens = [];
+
+  // 1. Temporarily mask fenced code blocks and inline code spans
+  const codeMasked = String(markdownSrc || "")
+    .replace(/```[\s\S]*?```/g, (m) => {
+      const tok = `@@CODE_FENCE_${codeProtections.length}@@`;
+      codeProtections.push(m);
+      return tok;
+    })
+    .replace(/`[^`\n]+`/g, (m) => {
+      const tok = `@@CODE_FENCE_${codeProtections.length}@@`;
+      codeProtections.push(m);
+      return tok;
+    });
+
+  // 2. Extract display math $$...$$ and inline math $...$
+  const displayExtracted = codeMasked.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+    const idx = mathTokens.length;
+    mathTokens.push({ rawTex: String(expr || "").trim(), displayMode: true });
+    return `@@MATH_TOKEN_${idx}@@`;
+  });
+
+  const inlineExtracted = displayExtracted.replace(
+    /(^|[^$\\])\$([^$\n]+?)\$/g,
+    (full, prefix, expr) => {
+      if (/^\d/.test(expr.trim())) return full;
+      const idx = mathTokens.length;
+      mathTokens.push({ rawTex: String(expr || "").trim(), displayMode: false });
+      return `${prefix}@@MATH_TOKEN_${idx}@@`;
+    }
+  );
+
+  // 3. Restore fenced and inline code blocks for marked.parse()
+  const restoredForMarked = inlineExtracted.replace(
+    /@@CODE_FENCE_(\d+)@@/g,
+    (_, idx) => codeProtections[Number(idx)] || ""
+  );
+
+  return { restoredForMarked, mathTokens };
+}
+
+function restoreMathTokensInHtml(html, mathTokens) {
+  if (!mathTokens || !mathTokens.length) return html;
+  return String(html || "").replace(/@@MATH_TOKEN_(\d+)@@/g, (_, idx) => {
+    const item = mathTokens[Number(idx)];
+    if (!item) return "";
+    const isRendered = Boolean(cachedKatex && typeof cachedKatex.renderToString === "function");
+    const safeAttr = escapeAttrValue(item.rawTex);
+    const body = renderKatexOrFallback(item.rawTex, item.displayMode);
+    if (item.displayMode) {
+      return `<div class="md-math-block" data-component="math-block" data-math-display="true" data-math-rendered="${isRendered}" data-math-tex="${safeAttr}">${body}</div>`;
+    }
+    return `<span class="md-math-inline" data-component="math-inline" data-math-display="false" data-math-rendered="${isRendered}" data-math-tex="${safeAttr}">${body}</span>`;
+  });
 }
 
 export function decorateMermaidBlocks(html) {
@@ -215,16 +309,99 @@ export function decorateContraptionSimBlocks(html) {
 export function renderMarkdownToHtml(markdownText) {
   const src = stripYamlFrontmatter(markdownText).trim();
   if (!src) return "";
-  const rawHtml = marked.parse(src, { gfm: true, breaks: false });
+  const { restoredForMarked, mathTokens } = extractPreMarkdownMathTokens(src);
+  const rawHtml = marked.parse(restoredForMarked, { gfm: true, breaks: false });
   const safeHtml =
     typeof DOMPurify?.sanitize === "function" ? DOMPurify.sanitize(rawHtml) : rawHtml;
-  return decorateMathExpressions(
+  const decorated = decorateMathExpressions(
     decorateContraptionSimBlocks(
       decorateWastageLabBlocks(
         decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
       )
     )
   );
+  return restoreMathTokensInHtml(decorated, mathTokens);
+}
+
+const KATEX_CSS_URL = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
+const KATEX_ESM_URL = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs";
+
+function ensureKatexStylesheet(doc) {
+  if (!doc || !doc.head || typeof doc.createElement !== "function") return;
+  if (doc.querySelector?.('link[href*="katex"]')) return;
+  const link = doc.createElement("link");
+  link.rel = "stylesheet";
+  link.href = KATEX_CSS_URL;
+  link.crossOrigin = "anonymous";
+  doc.head.appendChild(link);
+}
+
+async function loadKatexModule() {
+  if (cachedKatex) return cachedKatex;
+  if (typeof globalThis !== "undefined" && globalThis.katex) {
+    cachedKatex = globalThis.katex;
+    return cachedKatex;
+  }
+  try {
+    const mod = await import("katex");
+    cachedKatex = mod.default || mod.katex || mod;
+    return cachedKatex;
+  } catch {
+    try {
+      const mod = await import(KATEX_ESM_URL);
+      cachedKatex = mod.default || mod.katex || mod;
+      return cachedKatex;
+    } catch {
+      return null;
+    }
+  }
+}
+
+export async function renderMathEquations(
+  container = typeof document !== "undefined" ? document : null
+) {
+  if (!container || typeof container.querySelectorAll !== "function") return 0;
+  const nodes = Array.from(
+    container.querySelectorAll(
+      '[data-component="math-block"], [data-component="math-inline"]'
+    )
+  );
+  if (!nodes.length) return 0;
+
+  const doc =
+    container.ownerDocument ||
+    (typeof document !== "undefined" ? document : null);
+  ensureKatexStylesheet(doc);
+
+  const katex = await loadKatexModule();
+  if (!katex || typeof katex.renderToString !== "function") return 0;
+
+  let renderedCount = 0;
+  for (const node of nodes) {
+    const rawTex = (
+      node.dataset?.mathTex ||
+      node.getAttribute?.("data-math-tex") ||
+      node.textContent ||
+      ""
+    ).trim();
+    if (!rawTex) continue;
+    const isDisplay =
+      (node.dataset?.mathDisplay || node.getAttribute?.("data-math-display")) === "true" ||
+      node.getAttribute?.("data-component") === "math-block";
+    try {
+      node.innerHTML = katex.renderToString(rawTex, {
+        displayMode: isDisplay,
+        throwOnError: false,
+        strict: false,
+        output: "htmlAndMathml",
+      });
+      node.setAttribute?.("data-math-rendered", "true");
+      renderedCount += 1;
+    } catch {
+      // Keep fallback math HTML intact
+    }
+  }
+  return renderedCount;
 }
 
 let cachedMermaid = null;

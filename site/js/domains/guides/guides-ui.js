@@ -7,7 +7,11 @@
  */
 
 import { escapeHtml } from "../../core/dom.js";
-import { renderMarkdownToHtml, renderMermaidDiagrams } from "../../core/markdown.js";
+import {
+  renderMarkdownToHtml,
+  renderMathEquations,
+  renderMermaidDiagrams,
+} from "../../core/markdown.js";
 import { renderContraptionSimulators } from "./contraption-animator.js";
 import { mountOrganicMathLabs } from "./organic-math-interactive.js";
 import { mountWastageAnalyzerLabs } from "./wastage-analyzer-interactive.js";
@@ -250,6 +254,7 @@ export function createGuidesController({
           openGuideSectionById(dom.guideArticleBody, targetId, {
             onAfterToggle: (detailsEl) => {
               renderMermaidDiagrams(detailsEl);
+              renderMathEquations(detailsEl);
               if (typeof window !== "undefined") {
                 window.dispatchEvent(new Event("resize"));
               }
@@ -295,12 +300,14 @@ export function createGuidesController({
     mountCollapsibleGuideSections(dom.guideArticleBody, {
       onAfterToggle: (detailsEl) => {
         renderMermaidDiagrams(detailsEl);
+        renderMathEquations(detailsEl);
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event("resize"));
         }
       },
     });
     renderMermaidDiagrams(dom.guideArticleBody);
+    renderMathEquations(dom.guideArticleBody);
     renderContraptionSimulators(dom.guideArticleBody);
     mountOrganicMathLabs(dom.guideArticleBody, { onSelectModelById });
     mountWastageAnalyzerLabs(dom.guideArticleBody);
