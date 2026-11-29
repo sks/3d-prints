@@ -32,10 +32,10 @@ If you have never used a **Three-Dimensional (3D)** printer before, think of a *
 
 ```mermaid
 flowchart LR
-  SCAD["1. Parametric CAD (.SCAD)\nOpenSCAD + BOSL2 + fdm_std.scad"] --> MESH["2. Watertight 2-Manifold Mesh\n.STL (1-Color) or .3MF (Multi-Color)"]
-  MESH --> AUDIT["3. Automated DFM Audit\nanalyze_mesh(): min_z == 0, shells == 1"]
-  AUDIT --> SLICER["4. Bambu Studio Slicer\n0.20 mm Z-Layers + Arachne Wall Loops"]
-  SLICER --> GCODE["5. G-Code Toolpaths\n205-245°C Nozzle -> Z = 0 PEI Plate"]
+  SCAD["Step 1: Parametric CAD (.SCAD)<br/>OpenSCAD + BOSL2 + fdm_std.scad"] --> MESH["Step 2: Watertight 2-Manifold Mesh<br/>.STL (1-Color) or .3MF (Multi-Color)"]
+  MESH --> AUDIT["Step 3: Automated DFM Audit<br/>analyze_mesh(): min_z == 0, shells == 1"]
+  AUDIT --> SLICER["Step 4: Bambu Studio Slicer<br/>0.20 mm Z-Layers + Arachne Wall Loops"]
+  SLICER --> GCODE["Step 5: G-Code Toolpaths<br/>205-245°C Nozzle -> Z = 0 PEI Plate"]
 ```
 
 ---
