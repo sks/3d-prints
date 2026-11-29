@@ -7,7 +7,7 @@ description: Mechanical usability, real-world dimensional accuracy, and function
 
 A `.scad` model that compiles with `shells = 1`, `watertight = Yes`, and `min_z = 0.00 mm` can still be **physically unusable** if rotary parts are fused to the floor, underside magnet pockets pierce shallow tray floors, linear sliders fall off vertical doors, or real-world items (cards, MagSafe pucks, SD cards, bottle caps) do not fit.
 
-Follow these **7 Mechanical Usability Laws** and run the bundled automated auditor (`scripts/audit_gadget_usability.py`) before declaring any functional gadget complete.
+Follow these **7 Mechanical Usability Laws**, compose new designs using **`include <domains/std_domains.scad>` + `with_theme("<theme>")`** (see `.github/skills/domain-driven-openscad-design/SKILL.md`: prefer `mech_rotary_click_dial_pair()`, `mech_captive_slider_pair()`, `dom_enclosure_tray_shell()`, `vit_min_septum_z()`, and `vit_assert_range()` over raw coordinates), and run the bundled automated auditor (`scripts/audit_gadget_usability.py`) before declaring any functional gadget complete.
 
 ---
 

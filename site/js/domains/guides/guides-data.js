@@ -3293,4 +3293,98 @@ flowchart LR
 | \`_fdm_cell_zone_h\` | \`lib/fdm_std.scad\` | Per-zone height evaluator for \`[zx, zy, zw, zd, zh]\` multi-tier cores | Gives thick pedestals tall cathedral-ceiling honeycomb rooms (\`up to 10.5 mm\`) while keeping shallow rooms under thin dials. |
 | \`generate_3mf_guide_markdown\` | \`scripts/scad_utils.py\` | Auto-generates \`.3MF\` print & ESP32/WLED/NFC wiring \`README.md\` guides | Writes a custom instruction booklet inside every download ZIP—including ESP32 pinouts for LEDs and sensors! |`,
   },
+  {
+    slug: "11-domain-driven-openscad-architecture-and-reusable-widgets",
+    number: 11,
+    track_id: "mechanisms",
+    level: "Intermediate → Advanced",
+    reading_minutes: 12,
+    title: "Domain-Driven OpenSCAD Architecture, BOSL2 Attachables & Reusable Hardware Widgets",
+    subtitle:
+      "How to structure large parametric CAD repositories into 5 clean DDD layers: validated BOSL2 struct Value Objects, hybrid attachable() + Z=0 composite widgets, decoupled theme palettes, and 1-command CLI scaffolding.",
+    doc_path: "docs/blogs/11-domain-driven-openscad-architecture-and-reusable-widgets.md",
+    example_models: [
+      "ecb01_lcars_desktop_control_deck",
+      "gt01_binoculars_eyeglass_pen_dock",
+      "rf01_pocket_brick_handheld_fidget_pad",
+    ],
+    glossary_ids: [
+      "fdm",
+      "build_plate_z0",
+      "magnet_floor_septum",
+      "connected_shell",
+    ],
+    markdown: `# Domain-Driven OpenSCAD Architecture, BOSL2 Attachables & Reusable Hardware Widgets
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color \`.3MF\` & Parametric CAD
+- **Difficulty**: Intermediate → Advanced (Domain-Driven Design for Parametric Hardware & BOSL2 Composition)
+- **Reading Pace**: ~12 minutes
+- **Real-World Catalog Examples**: \`ecb01_lcars_desktop_control_deck\`, \`gt01_binoculars_eyeglass_pen_dock\`, \`rf01_pocket_brick_handheld_fidget_pad\`
+
+---
+
+## 1. The 5-Layer Domain-Driven OpenSCAD Architecture
+
+\`\`\`mermaid
+flowchart TB
+  L5["Layer 5: Product Aggregates & Print Plates (models/)"] --> L4["Layer 4: Aesthetic Themes (lib/themes/) & Facades"]
+  L4 --> L3["Layer 3: Bounded Domain Libraries (lib/domains/)"]
+  L3 --> L2["Layer 2: FDM Physics & Vitamin Value Objects (fdm_std.scad + vitamins_specs.scad)"]
+  L2 --> L1["Layer 1: BOSL2 Geometry, Attachments & Structs"]
+\`\`\`
+
+1. **Value Objects (\`vit_spec\`, \`vit_val\`, \`vit_min_septum_z\`, \`vit_assert_range\`)**: Validated BOSL2 structs for 28 sourced everyday & electronic items.
+2. **Composite Drop-In Widgets (\`mech_rotary_click_dial_pair\`, \`mech_captive_slider_pair\`, \`io_cherry_mx_cluster_mount\`)**: Eliminate fused rotors, erased detent nubs, and unsupported switch plates by construction.
+3. **Decoupled Themes (\`CLR_*\`, \`VICE_*\`, \`RETRO_*\`, \`ST_*\`, \`ER_*\`)**: Non-sci-fi models import \`include <domains/std_domains.scad>\` cleanly while legacy facades preserve 100% backward compatibility.
+4. **One-Command Scaffolding**: Run \`make new-model SECTION=... ID=... TITLE="..." ARCHETYPE=rotary_dial\` to generate lint-clean, DFM-verified models immediately.`,
+  },
+  {
+    slug: "12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells",
+    number: 12,
+    track_id: "mechanisms",
+    level: "Intermediate → Advanced",
+    reading_minutes: 15,
+    title: "Learning from Web Frameworks in OpenSCAD: Design Tokens, Context Providers, Headless Primitives & CAD App Shells",
+    subtitle:
+      "Evaluating 5 code-CAD paradigms (pros & cons) and translating W3C Design Tokens, React Context Providers ($dom_theme), Radix/Shadcn Headless vs. Styled tiers, and Next.js/Vue App-Shell slots into pure OpenSCAD.",
+    doc_path: "docs/blogs/12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells.md",
+    example_models: [
+      "ecb01_lcars_desktop_control_deck",
+      "gt01_binoculars_eyeglass_pen_dock",
+      "rf01_pocket_brick_handheld_fidget_pad",
+    ],
+    glossary_ids: [
+      "fdm",
+      "build_plate_z0",
+      "magnet_floor_septum",
+      "connected_shell",
+    ],
+    markdown: `# Learning from Web Frameworks in OpenSCAD: Design Tokens, Context Providers, Headless Primitives & CAD App Shells
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color \`.3MF\` & Parametric CAD
+- **Difficulty**: Intermediate → Advanced (Design Systems Architecture & Pros/Cons Analysis)
+- **Reading Pace**: ~15 minutes
+- **Real-World Examples**: \`lib/domains/design_tokens.scad\`, \`lib/domains/layouts_shells.scad\`, \`ecb01_lcars_desktop_control_deck\`, \`gt01_binoculars_eyeglass_pen_dock\`, \`rf01_pocket_brick_handheld_fidget_pad\`
+
+---
+
+## 1. Architectural Pros & Cons Summary
+
+| Paradigm | Pros | Cons | Verdict |
+| :--- | :--- | :--- | :--- |
+| **Flat Copy-Paste \`.scad\`** | Zero cross-file coupling | Fixes must be repeated across 80+ files; high DFM regression risk | **Reject** |
+| **Python / TS Transpilers (\`SolidPython2\`)** | Full OOP, \`pytest\`, static types | Flattens variables & unrolls loops, breaking **OpenSCAD / MakerWorld Customizer** | **Reject for CAD** |
+| **Monolithic God-Modules** | Quick for identical boxes | 45+ boolean flags; impossible to sculpt custom silhouettes | **Reject** |
+| **Bottom-Up DOM Auto-Reflow** | Shrink-wraps arbitrary children | CSG \`children()\` cannot return \`bbox()\` to functions without losing Manifold speed | **Use Top-Down \`$shell_*\` instead** |
+| **DDD + Web Design System in Pure OpenSCAD** | Native Customizer, zero color prop-drilling (\`$dom_theme\`), co-located keepouts (\`dom_enclosure_tray_shell\`) | Requires \`include <...>\` discipline (enforced by \`make lint\`) | **Adopted** |
+
+---
+
+## 2. Web Patterns Adopted in \`lib/domains/\`
+
+1. **W3C Design Tokens + React \`Context.Provider\`**: \`with_theme("vice") { ... }\` binds \`$dom_theme\` dynamically down the call tree; nested widgets call \`dom_theme_color("surface")\` or \`dom_token("accent_primary")\` with zero prop-drilling.
+2. **Radix Headless vs. Shadcn Styled Tiers**: Headless physics cutters (\`io_cherry_mx_socket\`, \`mnt_keyhole_thru\`) stay separate from theme-aware composite sub-aggregates (\`mech_rotary_click_dial_pair\`, \`mech_captive_slider_pair\`).
+3. **CAD App Shells, Indexed Slots & Container Queries**: \`dom_enclosure_tray_shell()\` exposes \`children(0)\` (positive deck features), \`children(1)\` (negative masks), and \`$shell_*\` bounds while co-locating magnet/keyhole cutouts with \`fdm_structural_core_cutter()\` keepouts automatically.
+4. **CSS Grid & Print-Plate Flexbox**: \`dom_grid_layout()\` and \`dom_print_plate_sprue_row()\` position arrays and \`Z = 0\` sprue-linked parts declaratively.`,
+  },
 ];

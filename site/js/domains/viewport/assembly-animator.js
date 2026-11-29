@@ -25,7 +25,14 @@ export function canAnimateModelAssembly(model, variant = null) {
   if (!model || typeof model !== "object") return false;
   if (model.id === "kinetic_sign" && variant?.id === "assembly") return false;
   const code = String(model.scad_code || "");
-  if (code.includes("st_breakaway_sprue(")) return true;
+  if (
+    code.includes("st_breakaway_sprue(") ||
+    code.includes("mech_breakaway_sprue(") ||
+    code.includes("mech_rotary_click_dial_pair(") ||
+    code.includes("mech_captive_slider_pair(")
+  ) {
+    return true;
+  }
   if (Array.isArray(model.mechanisms) && model.mechanisms.includes("sprue")) return true;
   return false;
 }
@@ -106,10 +113,10 @@ export function extractScadAssemblyTargets(scadCode = "") {
     return v !== null ? v : fallback;
   };
 
-  // 1. Parse st_breakaway_sprue([x1, y1], [x2, y2], w, h)
+  // 1. Parse st_breakaway_sprue / mech_breakaway_sprue([x1, y1], [x2, y2], w, h)
   const sprues = [];
   const sprueRe =
-    /st_breakaway_sprue\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*,\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\](?:\s*,\s*([^,)]+))?(?:\s*,\s*([^)]+))?\)/g;
+    /(?:st|mech)_breakaway_sprue\s*\(\s*(?:p1\s*=\s*)?\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*,\s*(?:p2\s*=\s*)?\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\](?:\s*,\s*(?:w\s*=\s*)?([^,)]+))?(?:\s*,\s*(?:h\s*=\s*)?([^)]+))?\)/g;
   for (const m of code.matchAll(sprueRe)) {
     const x1 = num(m[1], 0);
     const y1 = num(m[2], 0);
@@ -122,9 +129,9 @@ export function extractScadAssemblyTargets(scadCode = "") {
 
   const targets = [];
 
-  // 2. Parse rotary axle posts: st_rotary_axle_post(base_z, post_r, post_h, ...)
+  // 2. Parse rotary axle posts: st_rotary_axle_post / mech_rotary_axle_post(base_z, post_r, post_h, ...)
   // Check if inside a loop over dial_xs (e.g. st22, au01)
-  if (arrays.dial_xs && code.includes("st_rotary_axle_post(")) {
+  if (arrays.dial_xs && (code.includes("st_rotary_axle_post(") || code.includes("mech_rotary_axle_post("))) {
     const cyMatch = code.match(/\bcy\s*=\s*([^;]+);/);
     const cyVal = cyMatch ? num(cyMatch[1], -4.5) : -4.5;
     const baseZ = scope.base_h ?? 5.8;
@@ -138,9 +145,9 @@ export function extractScadAssemblyTargets(scadCode = "") {
       });
     }
   } else {
-    // Match optional preceding translate([tx, ty, tz]) before st_rotary_axle_post(base_z, ...)
+    // Match optional preceding translate([tx, ty, tz]) before st_rotary_axle_post / mech_rotary_axle_post(base_z, ...)
     const axleRe =
-      /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?st_rotary_axle_post\s*\(\s*([^,)]+)/g;
+      /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?(?:st|mech)_rotary_axle_post\s*\(\s*([^,)]+)/g;
     for (const m of code.matchAll(axleRe)) {
       const tx = m[1] !== undefined ? num(m[1], 0) : 0;
       const ty = m[2] !== undefined ? num(m[2], 0) : 0;
@@ -157,9 +164,9 @@ export function extractScadAssemblyTargets(scadCode = "") {
     }
   }
 
-  // 3. Parse captive 45-deg dovetail rail pairs: st_dovetail_rail_pair(...)
+  // 3. Parse captive 45-deg dovetail rail pairs: st_dovetail_rail_pair / mech_dovetail_rail_pair(...)
   const railRe =
-    /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?st_dovetail_rail_pair\s*\(([\s\S]*?)\)/g;
+    /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?(?:st|mech)_dovetail_rail_pair\s*\(([\s\S]*?)\)/g;
   for (const m of code.matchAll(railRe)) {
     const tx = m[1] !== undefined ? num(m[1], 0) : 0;
     const ty = m[2] !== undefined ? num(m[2], 0) : 0;

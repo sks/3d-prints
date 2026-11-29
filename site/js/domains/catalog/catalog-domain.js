@@ -188,33 +188,33 @@ export function deriveModelFacets(model) {
   let mechanisms = Array.isArray(model.mechanisms) ? [...model.mechanisms] : [];
   if (!mechanisms.length) {
     if (
-      /st_rotary_axle_post|st_ratchet_wheel_2d|st_internal_ratchet_2d|st_click_pawl_2d|st_rotary_ratchet_socket|turn_angle/.test(code) ||
+      /(?:st|mech)_rotary_axle_post|(?:st|mech)_ratchet_wheel_2d|(?:st|mech)_internal_ratchet_2d|(?:st|mech)_click_pawl_2d|(?:st|mech)_rotary_ratchet_socket|mech_rotary_click_dial_|turn_angle/.test(code) ||
       /rotary|ratchet|dial|wheel|carousel|gyro|planetary/.test(blob)
     ) {
       mechanisms.push("rotary");
     }
     if (
-      /st_dovetail_rail_pair|st_dovetail_shutter_plate|shutter_y|slider_y/.test(code) ||
+      /(?:st|mech)_dovetail_rail_pair|(?:st|mech)_dovetail_shutter_plate|mech_captive_slider_pair|shutter_y|slider_y/.test(code) ||
       /slider|dovetail|fader|throttle|shutter|caliper/.test(blob)
     ) {
       mechanisms.push("slider");
     }
-    if (/st_mag_pocket_/.test(code) || /magnet|magsafe/.test(blob)) {
+    if (/(?:st|mnt)_mag_pocket_|mnt_magsafe_/.test(code) || /magnet|magsafe/.test(blob)) {
       mechanisms.push("magnetic");
     }
     if (
-      /st_s_spring_2d|st_pass_through_cable_jaw_2d|tape_core_d/.test(code) ||
+      /(?:st|mech)_s_spring_2d|(?:st|mnt)_pass_through_cable_jaw_2d|tape_core_d/.test(code) ||
       /compliant|c-clip|s-spring|cord jaw|cable jaw|clip/.test(blob)
     ) {
       mechanisms.push("compliant");
     }
-    if (/er_led_strip_channel|ER_DIFFUSER_WHITE/.test(code) || /wled|diffuser/.test(blob)) {
+    if (/(?:er|io)_led_strip_channel|io_diffuser_window|(?:ER|CLR)_DIFFUSER_WHITE/.test(code) || /wled|diffuser/.test(blob)) {
       mechanisms.push("wled");
     }
-    if (/er_cherry_mx_socket|key_pitch/.test(code) || /cherry mx|macro/.test(blob)) {
+    if (/(?:er|io)_cherry_mx_socket|io_cherry_mx_cluster_mount|key_pitch/.test(code) || /cherry mx|macro/.test(blob)) {
       mechanisms.push("cherry_mx");
     }
-    if (/st_breakaway_sprue|part\s*=\s*"assembly"/.test(code)) {
+    if (/(?:st|mech)_breakaway_sprue|mech_rotary_click_dial_pair|mech_captive_slider_pair|sprue_from_x|part\s*=\s*"assembly"/.test(code)) {
       mechanisms.push("sprue");
     }
   }
@@ -380,8 +380,75 @@ export function filterCatalogModels(
   return sorted;
 }
 
+const _HEADER_STORY_PREFIXES = [
+  ["Real-Life Hook:", "tagline"],
+  ["Problem Solved:", "problem_solved"],
+  ["How to Use at Home:", "how_to_use"],
+  ["What Fits:", "what_fits"],
+  ["Best Spot at Home:", "best_room"],
+];
+
+export function resolveModelRealLifeStory(model) {
+  if (!model || typeof model !== "object") return null;
+  if (
+    model.real_life_story &&
+    typeof model.real_life_story === "object" &&
+    model.real_life_story.tagline &&
+    model.real_life_story.problem_solved
+  ) {
+    return model.real_life_story;
+  }
+
+  const parsed = {};
+  const scadCode = String(model.scad_code || "");
+  if (scadCode) {
+    let started = false;
+    for (const rawLine of scadCode.split(/\r?\n/)) {
+      const stripped = rawLine.trim();
+      if (!stripped) {
+        if (started) break;
+        continue;
+      }
+      if (!stripped.startsWith("//")) break;
+      started = true;
+      const body = stripped.slice(2).trim();
+      for (const [prefix, key] of _HEADER_STORY_PREFIXES) {
+        if (body.startsWith(prefix)) {
+          const val = body.slice(prefix.length).trim();
+          if (val) parsed[key] = val;
+          break;
+        }
+      }
+    }
+  }
+
+  const f = deriveModelFacets(model);
+  const utilLabels = f.utilities.map((id) => UTILITY_DEFINITIONS[id]?.label || id).filter(Boolean);
+  const mechLabels = f.mechanisms.map((id) => MECHANISM_DEFINITIONS[id]?.label || id).filter(Boolean);
+  const title = model.title || String(model.id || "3D Design").replaceAll("_", " ");
+  const utilText = utilLabels.slice(0, 2).join(" & ") || "everyday home & desk organization";
+  const mechText = mechLabels.slice(0, 2).join(" + ") || "support-free print-and-snap mechanics";
+
+  return {
+    tagline:
+      parsed.tagline ||
+      `Upgrade your home or desk with ${title}—combining ${utilText} with ${mechText}.`,
+    problem_solved:
+      parsed.problem_solved ||
+      `Replaces static, single-purpose desk clutter with a tactile, functional 3D print engineered for ${utilText}.`,
+    how_to_use:
+      parsed.how_to_use ||
+      "Print flat on Z = 0 on your Bambu Lab build plate with zero supports, snip any 0.4 mm first-layer breakaway tabs, and snap the moving parts into place.",
+    what_fits:
+      parsed.what_fits ||
+      `${utilText} + optional 8×3 mm neodymium base magnets.`,
+    best_room: parsed.best_room || "Home Office Desk, Maker Workbench & Living Room",
+  };
+}
+
 export function buildModelCardMeta(model) {
   const f = deriveModelFacets(model);
+  const story = resolveModelRealLifeStory(model);
   const [sx, sy, sz] = f.sizeMm;
   const sizeLabel = sx > 0 ? `${Math.round(sx)}×${Math.round(sy)}×${Math.round(sz)} mm` : null;
   const mechBadges = f.mechanisms
@@ -399,6 +466,8 @@ export function buildModelCardMeta(model) {
     colors: f.colors.slice(0, 5),
     sizeLabel,
     badges: [...utilBadges, ...mechBadges].slice(0, 3),
+    realLifeTagline: story?.tagline || "",
+    bestRoom: story?.best_room || "",
   };
 }
 

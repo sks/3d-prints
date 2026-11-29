@@ -27,11 +27,13 @@ from scad_utils import (  # noqa: E402
     generate_3mf_guide_markdown,
     inspect_3mf_colors,
     lint_scad_source,
+    load_colocated_real_life_stories,
     match_sourced_hardware_spec,
     normalize_single_color_3mf,
     parse_scad_header,
     parse_stl,
     resolve_bed_size,
+    resolve_real_life_story,
     split_mesh_shells,
     verify_keyhole_lip_mesh,
 )
@@ -176,6 +178,16 @@ class MeshValidatorTests(unittest.TestCase):
         title, desc = parse_scad_header(ambigram)
         self.assertIn("3D Ambigram", title)
         self.assertTrue(len(desc) > 20)
+
+        colocated_stories = load_colocated_real_life_stories(repo_root)
+        self.assertEqual(len(colocated_stories), len(scad_files))
+        for p in scad_files:
+            story = resolve_real_life_story(p.stem, scad_path=p)
+            for key in ("tagline", "problem_solved", "how_to_use", "what_fits", "best_room"):
+                self.assertTrue(
+                    story.get(key),
+                    msg=f"Missing colocated real-life story field '{key}' in {p.name}",
+                )
 
         params = discover_customizer_params(ambigram)
         param_names = {p["name"] for p in params}
@@ -981,6 +993,7 @@ const {{
   buildDfmMetricBoxes,
   extractOpticalShowcasePair,
   rebaseCatalogAssetUrls,
+  resolveModelRealLifeStory,
 }} = await import("{js_root}/domains/catalog/catalog-domain.js");
 const {{
   parseInitialHash,
@@ -1132,6 +1145,20 @@ assert.equal(filterCatalogModels(facetedModels, {{ sortBy: "colors_desc" }})[0].
 assert.equal(filterCatalogModels(facetedModels, {{ sortBy: "tris_desc" }})[0].id, "gt17_dualsense");
 assert.equal(buildModelCardMeta(facetedModels[0]).createdBy, "sabith + Copilot");
 assert.ok(buildActiveModelMetaPills(facetedModels[0]).some((p) => p.kind === "creator"));
+const colocatedJsStory = resolveModelRealLifeStory({{
+  id: "sp01_vernal_blooming_iris_planter",
+  title: "Vernal Blooming Iris Planter",
+  scad_code: [
+    "// SP01: Vernal Blooming Iris Planter",
+    "// Real-Life Hook: Never kill a desk herb again.",
+    "// Problem Solved: Houseplants die of thirst or root rot.",
+    "// How to Use at Home: Pour water down the side sight-tube.",
+    "// What Fits: Desk herbs and buoyant PLA float.",
+    "// Best Spot at Home: Sunny Kitchen Windowsill",
+  ].join("\\n"),
+}});
+assert.equal(colocatedJsStory.tagline, "Never kill a desk herb again.");
+assert.equal(colocatedJsStory.best_room, "Sunny Kitchen Windowsill");
 
 const shareSpecs = buildSocialShareSpecs(models[0]);
 assert.equal(shareSpecs.shareUrl, "https://productionnotes.dev/3d-prints/models/ambigram.html");

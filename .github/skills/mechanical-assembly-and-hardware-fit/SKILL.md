@@ -16,7 +16,7 @@ A `.scad` model that passes basic manifold and bounding-box checks can still fai
 7. **Non-captive linear sliders**, raised decorative bars on fader track floors that block slider travel, or click pawls placed across horizontal winding-shaft bores.
 8. **Floating sub-parts held above `Z = 0` only by a breakaway sprue**, which collapse or detach once the sprue is snipped.
 
-Always follow the **8 Mechanical Engineering Laws** below and run the bundled **Automated Audit & Auto-Fix Script** (`scripts/audit_and_fix_mechanisms.py --fix`) before completing any task.
+Always follow the **8 Mechanical Engineering Laws** below, compose **all new designs** from `include <domains/std_domains.scad>` (`mech_*`, `io_*`, `mnt_*`, `dom_enclosure_tray_shell`, `dom_print_plate_sprue_row`, and `with_theme()` — see `.github/skills/domain-driven-openscad-design/SKILL.md`; legacy `st_*` / `er_*` facades delegate to these canonical modules), and run the bundled **Automated Audit & Auto-Fix Script** (`scripts/audit_and_fix_mechanisms.py --fix`) before completing any task.
 
 ---
 

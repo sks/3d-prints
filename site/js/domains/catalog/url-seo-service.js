@@ -5,7 +5,7 @@
  * deep links and updates document title, OpenGraph, and Twitter Card metadata.
  */
 
-export const VALID_TABS = ["viewer", "gallery", "source", "guides"];
+export const VALID_TABS = ["viewer", "gallery", "source", "components", "guides"];
 
 export function isValidTab(tabId) {
   return VALID_TABS.includes(tabId);

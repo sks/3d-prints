@@ -18,12 +18,16 @@ export const FUSE_SEARCH_OPTIONS = {
   ignoreLocation: true,
   minMatchCharLength: 2,
   keys: [
-    { name: "title", weight: 0.45 },
-    { name: "id", weight: 0.22 },
-    { name: "source_path", weight: 0.14 },
-    { name: "_acronym", weight: 0.1 },
-    { name: "variants.label", weight: 0.05 },
-    { name: "description", weight: 0.04 },
+    { name: "title", weight: 0.42 },
+    { name: "id", weight: 0.2 },
+    { name: "source_path", weight: 0.12 },
+    { name: "_acronym", weight: 0.08 },
+    { name: "real_life_story.tagline", weight: 0.06 },
+    { name: "real_life_story.problem_solved", weight: 0.04 },
+    { name: "real_life_story.what_fits", weight: 0.04 },
+    { name: "real_life_story.best_room", weight: 0.02 },
+    { name: "variants.label", weight: 0.01 },
+    { name: "description", weight: 0.01 },
   ],
 };
 

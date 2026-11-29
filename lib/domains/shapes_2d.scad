@@ -6,7 +6,7 @@
 // a single linear_extrude() for fast Manifold evaluation.
 // ============================================================================
 
-include <vitamins_specs.scad>
+include <design_tokens.scad>
 
 //! @component dom_rounded_rect_2d
 //! @domain Shapes 2D

@@ -91,6 +91,7 @@ const DOM_ELEMENT_IDS = [
   "activeModelUpdated",
   "activeModelMetaStrip",
   "activeModelDesc",
+  "realLifePitchCard",
   "shareActions",
   "downloadActions",
   "variantBar",
@@ -218,6 +219,13 @@ const DOM_ELEMENT_IDS = [
   "utilityFnModalTitle",
   "utilityFnModalBody",
   "utilityFnModalCloseBtn",
+
+  // DDD CAD Components & Vitamins Explorer Controls
+  "componentsCountBadge",
+  "componentsSearchInput",
+  "componentsDomainBar",
+  "componentsApiModeBtn",
+  "componentsGrid",
 ];
 
 const THEME_STORAGE_KEY = "3d_prints_theme_v1";

@@ -10,10 +10,12 @@
 //               polyholes, ISO fasteners, 5-mode `fdm_structural_core_cutter`,
 //               and `vit_spec()` Value Objects (`vitamins_specs.scad`)
 //   3. Layer 3: Reusable bounded-context domain modules:
+//               - `design_tokens.scad` (`dom_theme`, `with_theme`, `dom_theme_color`)
 //               - `shapes_2d.scad` (`dom_*`)
 //               - `mechanisms.scad` (`mech_*` + composite rotary/slider pairs)
 //               - `electronics_io.scad` (`io_*` + Cherry MX matrices, OLED, USB-C)
 //               - `mounting_ergonomics.scad` (`mnt_*` + keyholes, magnets, cradles)
+//               - `layouts_shells.scad` (`dom_enclosure_tray_shell`, `dom_grid_layout`, `dom_print_plate_sprue_row`)
 // ============================================================================
 
-include <mounting_ergonomics.scad>
+include <layouts_shells.scad>

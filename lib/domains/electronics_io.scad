@@ -222,18 +222,20 @@ module io_cherry_mx_keycap_bank_z0(
     sprue_from_x = undef,
     sprue_w = 2.2,
     sprue_h = 0.8,
-    cap_colors = [CLR_SIGNAL_RED],
-    sprue_color = CLR_HULL_DARK
+    cap_colors = undef,
+    sprue_color = undef
 ) {
+    c_list = is_undef(cap_colors) ? [dom_token("danger", CLR_SIGNAL_RED)] : cap_colors;
+    sp_col = is_undef(sprue_color) ? dom_token("surface", CLR_HULL_DARK) : sprue_color;
     for (i = [0 : count - 1]) {
         cy = start_y - i * pitch_y;
-        c_tok = cap_colors[i % len(cap_colors)];
+        c_tok = c_list[i % len(c_list)];
         fdm_color(c_tok)
             translate([cap_x, cy, 0])
                 io_cherry_mx_keycap(w = w, d = d, h = h);
         if (!is_undef(sprue_from_x)) {
             s_sign = (cap_x >= sprue_from_x) ? -1.0 : 1.0;
-            fdm_color(sprue_color)
+            fdm_color(sp_col)
                 mech_breakaway_sprue(
                     p1 = [sprue_from_x, cy],
                     p2 = [cap_x + s_sign * (w * 0.5 - 0.8), cy],

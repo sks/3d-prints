@@ -296,6 +296,7 @@
             </div>
             <div id="activeModelMetaStrip" class="model-meta-strip" aria-label="Model metadata and quick filters"></div>
             <p id="activeModelDesc" class="model-desc"></p>
+            <div id="realLifePitchCard" class="real-life-pitch-card hidden" aria-label="Why print this and how to use it in real life at home"></div>
             <div class="share-bar" id="shareActions" aria-label="1-click social media sharing"></div>
           </div>
           <div class="download-group" id="downloadActions"></div>
@@ -312,6 +313,9 @@
             </button>
             <button class="mode-tab" data-tab="source" role="tab" aria-selected="false">
               .SCAD Source &amp; DFM
+            </button>
+            <button class="mode-tab" data-tab="components" role="tab" aria-selected="false" title="Explore reusable DDD OpenSCAD components, BOSL2 attachable widgets, and sourced hardware specs">
+              🧩 CAD Components <span id="componentsCountBadge" class="tab-count">8</span>
             </button>
             <a class="mode-tab" href="./guides/" title="Open 3D Printing Blog Guides &amp; Technical Glossary (/guides/)" style="text-decoration:none">
               📚 Guides &amp; Glossary <span class="tab-count">8</span>
@@ -708,6 +712,35 @@
           </div>
         </section>
 
+        <!-- TAB 3B: Reusable DDD OpenSCAD Components & Sourced Vitamins Explorer -->
+        <section id="tab-components" class="tab-panel">
+          <div class="card comp-explorer-hero">
+            <div class="comp-explorer-top">
+              <div>
+                <span class="designer-kicker">🧩 5-Layer Domain-Driven OpenSCAD Architecture</span>
+                <h3>Reusable CAD Components, Composite Mechanisms &amp; Vitamin Value Objects</h3>
+                <p class="muted-small">
+                  Build new print-ready models with <code>include &lt;domains/std_domains.scad&gt;</code> — browse verified <code>Z = 0</code> drop-in sub-aggregates, BOSL2 <code>attachable()</code> hardware masks, and sourced tolerances.
+                </p>
+              </div>
+              <div class="comp-explorer-controls">
+                <input
+                  id="componentsSearchInput"
+                  type="search"
+                  class="search-input comp-search-input"
+                  placeholder="Search components or hardware (e.g. cherry_mx, rotary, magsafe, keyhole)..."
+                  aria-label="Search reusable OpenSCAD components and sourced vitamins"
+                />
+                <button id="componentsApiModeBtn" type="button" class="btn btn-secondary" title="Switch snippet syntax between Z=0 Drop-In and BOSL2 attach()">
+                  ⬇ API Style: Z = 0 Drop-In
+                </button>
+              </div>
+            </div>
+            <div id="componentsDomainBar" class="category-filter-bar comp-domain-bar" role="tablist" aria-label="Filter components by domain"></div>
+          </div>
+          <div id="componentsGrid" class="comp-cards-grid"></div>
+        </section>
+
         <!-- TAB 4: Self-Paced 3D Printing Blog Guides & Technical Lookup Glossary -->
         <section id="tab-guides" class="tab-panel">
           <div class="guides-studio-layout">
@@ -798,7 +831,7 @@
       <div class="site-footer-inner">
         <div class="site-footer-meta">
           <strong>3D Prints Studio</strong> · Parametric OpenSCAD (<code>.scad</code>), Watertight <code>.STL</code> &amp; Multi-Color <code>.3MF</code> Models for Bambu Lab 3D Printers ·
-          <a href="./sitemap.xml">sitemap.xml</a> · <a href="./feed.xml">feed.xml</a> · <a href="./rss.xml">rss.xml</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">catalog.json</a> · <a href="./data/guides.json">guides.json</a>
+          <a href="./sitemap.xml">sitemap.xml</a> · <a href="./feed.xml">feed.xml</a> · <a href="./rss.xml">rss.xml</a> · <a href="./llms.txt">llms.txt</a> · <a href="./LLM.txt">LLM.txt</a> · <a href="./llms-full.txt">llms-full.txt</a> · <a href="./data/catalog.json">catalog.json</a> · <a href="./data/components.json">components.json</a> · <a href="./data/guides.json">guides.json</a>
         </div>
         <!-- SEO_STATIC_CATALOG_INDEX -->
       </div>

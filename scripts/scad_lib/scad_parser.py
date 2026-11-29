@@ -211,26 +211,108 @@ def discover_printable_variants(
     return [("default", [])]
 
 
+DOM_THEME_PALETTES: dict[str, dict[str, str]] = {
+    "neutral": {
+        "surface": "#1e293b",
+        "surface_alt": "#64748b",
+        "accent_primary": "#f59e0b",
+        "accent_secondary": "#22d3ee",
+        "highlight": "#e2e8f0",
+        "danger": "#ef4444",
+        "diffuser": "#f8fafc",
+    },
+    "startrek": {
+        "surface": "#1e293b",
+        "surface_alt": "#64748b",
+        "accent_primary": "#f59e0b",
+        "accent_secondary": "#0284c7",
+        "highlight": "#f97316",
+        "danger": "#ef4444",
+        "diffuser": "#f8fafc",
+    },
+    "scifi": {
+        "surface": "#334155",
+        "surface_alt": "#4d7c0f",
+        "accent_primary": "#06b6d4",
+        "accent_secondary": "#f97316",
+        "highlight": "#e2e8f0",
+        "danger": "#dc2626",
+        "diffuser": "#f8fafc",
+    },
+    "vice": {
+        "surface": "#1e293b",
+        "surface_alt": "#334155",
+        "accent_primary": "#22d3ee",
+        "accent_secondary": "#ff5c8a",
+        "highlight": "#f59e0b",
+        "danger": "#ef4444",
+        "diffuser": "#f8fafc",
+    },
+    "retro": {
+        "surface": "#1e293b",
+        "surface_alt": "#64748b",
+        "accent_primary": "#10b981",
+        "accent_secondary": "#a855f7",
+        "highlight": "#e2e8f0",
+        "danger": "#ef4444",
+        "diffuser": "#f8fafc",
+    },
+}
+
+_VALID_SEMANTIC_ROLES = frozenset(DOM_THEME_PALETTES["neutral"].keys())
+
+
 def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
     """Return ordered list of [{'slug': ..., 'label': ..., 'hex': ...}] for multi-color .scad models."""
     text = scad_path.read_text(encoding="utf-8", errors="replace")
-    if "st_color(" not in text and "fdm_color(" not in text and "color(" not in text:
+    has_theme_usage = any(
+        tok in text
+        for tok in (
+            "dom_theme_color(",
+            "dom_enclosure_tray_shell(",
+            "with_theme(",
+        )
+    )
+    if (
+        "st_color(" not in text
+        and "fdm_color(" not in text
+        and "color(" not in text
+        and not has_theme_usage
+    ):
         return []
     token_re = re.compile(r'\b(?:ST|ER|AMB|CLR|VICE|RETRO)_[A-Z0-9_]+\b|"#[0-9a-fA-F]{6}"')
     seen_slugs: set[str] = set()
     colors: list[dict[str, str]] = []
-    for m in token_re.finditer(text):
-        tok = m.group(0).strip('"')
-        key = tok.lower() if tok.startswith("#") else tok
+
+    def _add_hex_or_token(tok_str: str) -> None:
+        key = tok_str.lower() if tok_str.startswith("#") else tok_str
         info = KNOWN_SCAD_COLORS.get(key)
-        if not info and tok.startswith("#"):
-            slug = f"color_{tok[1:].lower()}"
-            info = (slug, tok.upper(), tok)
+        if not info and tok_str.startswith("#"):
+            slug = f"color_{tok_str[1:].lower()}"
+            info = (slug, tok_str.upper(), tok_str)
         if info:
             slug, label, hex_val = info
             if slug not in seen_slugs:
                 seen_slugs.add(slug)
                 colors.append({"slug": slug, "label": label, "hex": hex_val})
+
+    theme_m = re.search(r'\bwith_theme\s*\(\s*(?:theme_or_id\s*=\s*)?"([A-Za-z0-9_]+)"', text)
+    theme_id = theme_m.group(1) if theme_m else "neutral"
+    palette = DOM_THEME_PALETTES.get(theme_id, DOM_THEME_PALETTES["neutral"])
+    if "dom_enclosure_tray_shell(" in text:
+        _add_hex_or_token(palette["surface"])
+        if not re.search(r"accent_rim\s*=\s*false", text):
+            _add_hex_or_token(palette["accent_primary"])
+    if theme_m and any(w in text for w in ("mech_rotary_click_dial_pair(", "mech_captive_slider_pair(")):
+        _add_hex_or_token(palette["surface"])
+        _add_hex_or_token(palette["accent_primary"])
+    for role_m in re.finditer(r'\bdom_theme_color\s*\(\s*(?:role\s*=\s*)?"([A-Za-z0-9_]+)"', text):
+        role = role_m.group(1)
+        if role in palette:
+            _add_hex_or_token(palette[role])
+
+    for m in token_re.finditer(text):
+        _add_hex_or_token(m.group(0).strip('"'))
     return colors
 
 
@@ -367,10 +449,12 @@ _STD_TESSELLATION_INCLUDES = (
     "fdm_std.scad",
     "std_domains.scad",
     "vitamins_specs.scad",
+    "design_tokens.scad",
     "shapes_2d.scad",
     "mechanisms.scad",
     "electronics_io.scad",
     "mounting_ergonomics.scad",
+    "layouts_shells.scad",
     "startrek_motifs.scad",
     "scifi_bulkhead_motifs.scad",
     "vice_and_retro_palettes.scad",
@@ -421,6 +505,8 @@ def lint_scad_source(scad_path: Path) -> list[str]:
         r"polygon|text|[A-Za-z_][A-Za-z0-9_]*\s*\()"
     )
     st_color_call_re = re.compile(r"\b(?:st_color|fdm_color)\s*\(\s*([^)]+?)\s*\)")
+    theme_call_re = re.compile(r'\bwith_theme\s*\(\s*(?:theme_or_id\s*=\s*)?"([^"]*)"')
+    theme_color_re = re.compile(r'\bdom_theme_color\s*\(\s*(?:role\s*=\s*)?"([^"]*)"')
     use_stmt_re = re.compile(r"^\s*use\s*<\s*([^>]+?)\s*>")
 
     in_customizer = True
@@ -518,6 +604,21 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                     issues.append(
                         f"Line {lineno}: Unknown color constant '{const_tok}' in st_color() not in KNOWN_SCAD_COLORS"
                     )
+
+        for tm in theme_call_re.finditer(code_part):
+            t_id = tm.group(1).strip()
+            if t_id not in DOM_THEME_PALETTES:
+                issues.append(
+                    f"Line {lineno}: Unknown theme '{t_id}' in with_theme(); valid themes: {sorted(DOM_THEME_PALETTES)}"
+                )
+
+        for rm in theme_color_re.finditer(code_part):
+            role_id = rm.group(1).strip()
+            if role_id not in _VALID_SEMANTIC_ROLES:
+                issues.append(
+                    f"Line {lineno}: Unknown semantic color role '{role_id}' in dom_theme_color(); "
+                    f"valid roles: {sorted(_VALID_SEMANTIC_ROLES)}"
+                )
 
     uncommented_lines: list[str] = []
     for raw_line in lines:

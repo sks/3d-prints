@@ -28,6 +28,7 @@ import {
 } from "./js/domains/catalog/url-seo-service.js";
 import { findGuideBySlug } from "./js/domains/guides/guides-domain.js";
 import { createGuidesController } from "./js/domains/guides/guides-ui.js";
+import { createComponentsController } from "./js/domains/components/components-ui.js";
 import { createKineticStudio } from "./js/domains/kinetic/kinetic-studio.js";
 import { createSvgStudio } from "./js/domains/svg/svg-studio.js";
 import { createCadViewport } from "./js/domains/viewport/cad-viewport.js";
@@ -192,6 +193,18 @@ const guidesController = createGuidesController({
   },
 });
 
+const componentsController = createComponentsController({
+  dom,
+  onSelectModelById: (modelId) => {
+    setMobileSidebarOpen(false);
+    const target = findModelById(store.getState().catalog, modelId);
+    if (target) {
+      selectModel(target);
+      setActiveTab("viewer");
+    }
+  },
+});
+
 function navigateToGuidesPage(guideSlug = null, termId = null) {
   if (typeof window !== "undefined" && window.location && "href" in window.location) {
     const params = new URLSearchParams();
@@ -331,6 +344,22 @@ async function loadCatalogJson() {
   return null;
 }
 
+async function loadComponentsJson() {
+  const candidates = ["./data/components.json", "../build/site/data/components.json"];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.components)) return data;
+      }
+    } catch {
+      // Ignore optional components.json load errors
+    }
+  }
+  return null;
+}
+
 async function boot() {
   bindApplicationEvents();
 
@@ -341,6 +370,10 @@ async function boot() {
   guidesController.init({
     initialGuideSlug: initialHash.guide,
     initialTermId: initialHash.term,
+  });
+  componentsController.init();
+  loadComponentsJson().then((payload) => {
+    if (payload) componentsController.setPayload(payload);
   });
   if (initialHash.tab && isValidTab(initialHash.tab)) {
     catalogController.applyActiveTabUi(initialHash.tab);

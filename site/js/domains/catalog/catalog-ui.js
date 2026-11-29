@@ -33,6 +33,7 @@ import {
   groupCustomizerParams,
   groupModelsByCategory,
   resolveDfmAdvisoryNote,
+  resolveModelRealLifeStory,
   warmCatalogSearchIndex,
 } from "./catalog-domain.js";
 import { isValidTab } from "./url-seo-service.js";
@@ -338,6 +339,9 @@ export function createCatalogController({
         const featureBadges = meta.badges
           .map((b) => `<span class="pill-feature">${escapeHtml(b)}</span>`)
           .join("");
+        const hookHtml = meta.realLifeTagline
+          ? `<div class="model-card-sub" style="color:var(--text);font-size:0.74rem;line-height:1.32;margin:0.18rem 0 0.22rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">✨ ${escapeHtml(meta.realLifeTagline)}</div>`
+          : "";
 
         return `
           <button class="model-card ${active}" data-model-id="${escapeHtml(m.id)}" role="listitem" title="${escapeHtml(m.title)} (${escapeHtml(m.source_path)})">
@@ -345,6 +349,7 @@ export function createCatalogController({
             <div class="model-card-body">
               <h3 class="model-card-title">${escapeHtml(m.title)}</h3>
               <div class="model-card-sub">${escapeHtml(m.source_path)}</div>
+              ${hookHtml}
               <div class="model-card-tags">
                 ${dfmBadge}
                 ${colorBadge}
@@ -407,6 +412,40 @@ export function createCatalogController({
     });
   }
 
+  function renderRealLifePitch(model) {
+    if (!dom.realLifePitchCard) return;
+    const story = resolveModelRealLifeStory(model);
+    if (!story) {
+      dom.realLifePitchCard.classList.add("hidden");
+      dom.realLifePitchCard.innerHTML = "";
+      return;
+    }
+    dom.realLifePitchCard.classList.remove("hidden");
+    dom.realLifePitchCard.innerHTML = `
+      <div style="margin:0.55rem 0 0.35rem;padding:0.7rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.58);border:1px solid rgba(56,189,248,0.28)">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.35rem">
+          <strong style="font-size:0.84rem;color:#38bdf8;letter-spacing:0.01em">🏠 Why You'll Love Printing &amp; Keeping It at Home</strong>
+          <span class="mono-tag" style="font-size:0.72rem;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.35)">📍 ${escapeHtml(story.best_room)}</span>
+        </div>
+        <div style="font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:0.5rem">✨ ${escapeHtml(story.tagline)}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;font-size:0.79rem;line-height:1.42">
+          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(251,191,36,0.22)">
+            <div style="font-weight:600;color:#fbbf24;margin-bottom:0.15rem">🎯 Everyday Problem It Solves</div>
+            <div style="color:var(--text)">${escapeHtml(story.problem_solved)}</div>
+          </div>
+          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(56,189,248,0.22)">
+            <div style="font-weight:600;color:#38bdf8;margin-bottom:0.15rem">🏠 How to Use It in Real Life</div>
+            <div style="color:var(--text)">${escapeHtml(story.how_to_use)}</div>
+          </div>
+          <div style="padding:0.45rem 0.6rem;border-radius:7px;background:rgba(30,41,59,0.65);border:1px solid rgba(52,211,153,0.22)">
+            <div style="font-weight:600;color:#34d399;margin-bottom:0.15rem">🧰 What Fits Inside</div>
+            <div style="color:var(--text)">${escapeHtml(story.what_fits)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderModelOverview(model) {
     if (!model) return;
     if (dom.mobileModelSelect) {
@@ -419,6 +458,7 @@ export function createCatalogController({
     if (dom.sourceCodeFilename) dom.sourceCodeFilename.textContent = model.source_path;
     if (dom.scadCodeBlock) dom.scadCodeBlock.textContent = model.scad_code || "// Source unavailable";
     renderModelMetaStrip(model);
+    renderRealLifePitch(model);
     renderCustomizerParams(model.customizer_params || []);
   }
 

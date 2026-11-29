@@ -155,10 +155,17 @@ def _extract_model_mechanisms_and_utilities(
         k in code
         for k in (
             "st_rotary_axle_post",
+            "mech_rotary_axle_post",
+            "mech_rotary_click_dial_pair",
+            "mech_rotary_click_dial_rotor",
             "st_ratchet_wheel_2d",
+            "mech_ratchet_wheel_2d",
             "st_internal_ratchet_2d",
+            "mech_internal_ratchet_2d",
             "st_click_pawl_2d",
+            "mech_click_pawl_2d",
             "st_rotary_ratchet_socket",
+            "mech_rotary_ratchet_socket",
             "turn_angle",
         )
     ) or any(k in blob for k in ("rotary", "ratchet", "dial", "wheel", "carousel", "gyro", "planetary")):
@@ -168,33 +175,60 @@ def _extract_model_mechanisms_and_utilities(
         k in code
         for k in (
             "st_dovetail_rail_pair",
+            "mech_dovetail_rail_pair",
             "st_dovetail_shutter_plate",
+            "mech_dovetail_shutter_plate",
+            "mech_captive_slider_pair",
             "shutter_y",
             "slider_y",
         )
     ) or any(k in blob for k in ("slider", "dovetail", "fader", "throttle", "shutter", "caliper")):
         mechanisms.append("slider")
 
-    if "st_mag_pocket_" in code or "magnet" in blob or "magsafe" in blob:
+    if "st_mag_pocket_" in code or "mnt_mag_pocket_" in code or "mnt_magsafe_" in code or "magnet" in blob or "magsafe" in blob:
         mechanisms.append("magnetic")
 
     if any(
         k in code
         for k in (
             "st_s_spring_2d",
+            "mech_s_spring_2d",
             "st_pass_through_cable_jaw_2d",
+            "mnt_pass_through_cable_jaw_2d",
             "tape_core_d",
         )
     ) or any(k in blob for k in ("compliant", "c-clip", "s-spring", "cord jaw", "cable jaw", "clip")):
         mechanisms.append("compliant")
 
-    if "er_led_strip_channel" in code or "ER_DIFFUSER_WHITE" in code or "wled" in blob or "diffuser" in blob:
+    if (
+        "er_led_strip_channel" in code
+        or "io_led_strip_channel" in code
+        or "ER_DIFFUSER_WHITE" in code
+        or "CLR_DIFFUSER_WHITE" in code
+        or "io_diffuser_window" in code
+        or "wled" in blob
+        or "diffuser" in blob
+    ):
         mechanisms.append("wled")
 
-    if "er_cherry_mx_socket" in code or "key_pitch" in code or "cherry mx" in blob or "macro" in blob:
+    if (
+        "er_cherry_mx_socket" in code
+        or "io_cherry_mx_socket" in code
+        or "io_cherry_mx_cluster_mount" in code
+        or "key_pitch" in code
+        or "cherry mx" in blob
+        or "macro" in blob
+    ):
         mechanisms.append("cherry_mx")
 
-    if "st_breakaway_sprue" in code or 'part = "assembly"' in code:
+    if (
+        "st_breakaway_sprue" in code
+        or "mech_breakaway_sprue" in code
+        or "mech_rotary_click_dial_pair" in code
+        or "mech_captive_slider_pair" in code
+        or "sprue_from_x" in code
+        or 'part = "assembly"' in code
+    ):
         mechanisms.append("sprue")
 
     utilities: list[str] = []
@@ -611,12 +645,29 @@ def build_site_catalog(
                                 v["threemf_guide_md"],
                                 em["real_life_story"],
                             )
-                            if preserved_assets_tmp and v.get("threemf_guide_url"):
-                                rel_guide = Path(v["threemf_guide_url"])
-                                if len(rel_guide.parts) >= 2 and rel_guide.parts[0] == "assets":
-                                    preserved_md = preserved_assets_tmp.joinpath(*rel_guide.parts[1:])
-                                    if preserved_md.parent.exists():
-                                        preserved_md.write_text(v["threemf_guide_md"], encoding="utf-8")
+                        else:
+                            single_name = Path(v["threemf_url"]).name if v.get("threemf_url") else None
+                            v["threemf_guide_md"] = generate_3mf_guide_markdown(
+                                scad_path=scad_p if scad_p.exists() else None,
+                                model_id=mid,
+                                title=em.get("title", mid),
+                                description=em.get("description", ""),
+                                variant_id=v.get("id", "default"),
+                                variant_label=v.get("label", "Default"),
+                                single_threemf_name=single_name,
+                                single_threemf_kb=v.get("threemf_size_kb"),
+                                color_files=v.get("color_threemfs") or [],
+                                extra_part_files=[],
+                                metrics=v.get("metrics"),
+                                validation=v.get("validation"),
+                                customizer_params=em.get("customizer_params") or [],
+                            )
+                        if preserved_assets_tmp and v.get("threemf_guide_url"):
+                            rel_guide = Path(v["threemf_guide_url"])
+                            if len(rel_guide.parts) >= 2 and rel_guide.parts[0] == "assets":
+                                preserved_md = preserved_assets_tmp.joinpath(*rel_guide.parts[1:])
+                                if preserved_md.parent.exists():
+                                    preserved_md.write_text(v["threemf_guide_md"], encoding="utf-8")
                     cid, clabel = _classify_model_collection(em, repo_root=repo_root)
                     em["collection_id"] = cid
                     em["collection_label"] = clabel
@@ -833,23 +884,22 @@ def build_site_catalog(
             threemf_zip_url = None
             threemf_zip_size_kb = None
             threemf_guide_url = None
-            guide_md_text = ""
+            guide_md_text = generate_3mf_guide_markdown(
+                scad_path=scad_path if scad_path.exists() else None,
+                model_id=model_id,
+                title=title,
+                description=description,
+                variant_id=v_name,
+                variant_label=v_label,
+                single_threemf_name=single_tmf_src.name if single_tmf_src else None,
+                single_threemf_kb=single_tmf_kb,
+                color_files=color_bundle_entries,
+                extra_part_files=extra_part_entries,
+                metrics=metrics,
+                validation=dfm_summary,
+                customizer_params=params,
+            )
             if single_tmf_src or color_bundle_entries:
-                guide_md_text = generate_3mf_guide_markdown(
-                    scad_path=scad_path if scad_path.exists() else None,
-                    model_id=model_id,
-                    title=title,
-                    description=description,
-                    variant_id=v_name,
-                    variant_label=v_label,
-                    single_threemf_name=single_tmf_src.name if single_tmf_src else None,
-                    single_threemf_kb=single_tmf_kb,
-                    color_files=color_bundle_entries,
-                    extra_part_files=extra_part_entries,
-                    metrics=metrics,
-                    validation=dfm_summary,
-                    customizer_params=params,
-                )
                 rel_zip = f"3mf/{model_id}/{stem}_all_3mf.zip"
                 rel_guide = f"3mf/{model_id}/{stem}_3mf_guide.md"
                 zip_out_src = render_dir / rel_zip
@@ -1558,6 +1608,64 @@ BLOG_GUIDE_SPECS: list[dict] = [
             },
         ],
     },
+    {
+        "id": "guide-11",
+        "slug": "11-domain-driven-openscad-architecture-and-reusable-widgets",
+        "order": 11,
+        "track": "advanced",
+        "trackLabel": "Advanced Mechanisms & Parametric CAD",
+        "readingTimeMin": 12,
+        "title": "Domain-Driven OpenSCAD Architecture, BOSL2 Attachables & Reusable Hardware Widgets",
+        "subtitle": "How to structure large parametric CAD repositories into 5 clean DDD layers: validated BOSL2 struct Value Objects, hybrid attachable() + Z=0 composite widgets, decoupled theme palettes, and 1-command CLI scaffolding.",
+        "summary": "Scale parametric OpenSCAD development using Domain-Driven Design (DDD): separate FDM physics and vit_spec() Value Objects from reusable bounded contexts (lib/domains/{mechanisms,electronics_io,mounting_ergonomics}.scad) and visual themes (lib/themes/), avoid the BOSL2 use<> dynamic-scope trap, and scaffold DFM-verified models with make new-model.",
+        "exampleModels": [
+            {"id": "ecb01_lcars_desktop_control_deck", "title": "ECB01: Angled LCARS Desktop Control Deck"},
+            {"id": "gt01_binoculars_eyeglass_pen_dock", "title": "GT01: Kingfisher Binoculars Eyeglass Rest & Focus Dial"},
+            {"id": "rf01_pocket_brick_handheld_fidget_pad", "title": "RF01: 90s Pocket Brick Handheld D-Pad & MX Clicker"},
+        ],
+        "glossaryTerms": [
+            "csg", "manifold", "magnet-septum", "breakaway-sprue", "cherry-mx-socket", "structural-lightweighting"
+        ],
+        "faqs": [
+            {
+                "q": "Why must BOSL2 and multi-color domain libraries be imported with include <...> instead of use <...>?",
+                "a": "OpenSCAD's use <...> compiles a file in an isolated scope that drops dynamic BOSL2 attachment variables ($parent_geom, $tag) and prevents CLI -D render_color overrides from reaching fdm_color() / st_color() wrappers. Always use include <domains/std_domains.scad> so attachments and single-color .3MF layer exports work reliably.",
+            },
+            {
+                "q": "How do composite sub-aggregates like mech_rotary_click_dial_pair() prevent common 3D-printing mechanism bugs?",
+                "a": "They co-locate Part A's split-fork snap axle and ratchet gear, Part B's Z=0 wheel with its underside ratchet socket inside difference() and detent nubs outside difference(), and a disable_sprues-aware necked breakaway sprue—eliminating fused rotors and accidentally erased detent nubs by construction.",
+            },
+        ],
+    },
+    {
+        "id": "guide-12",
+        "slug": "12-learning-from-web-frameworks-design-tokens-headless-cad-and-app-shells",
+        "order": 12,
+        "track": "advanced",
+        "trackLabel": "Advanced Mechanisms & Parametric CAD",
+        "readingTimeMin": 15,
+        "title": "Learning from Web Frameworks in OpenSCAD: Design Tokens, Context Providers, Headless Primitives & CAD App Shells",
+        "subtitle": "Evaluating 5 code-CAD paradigms (pros & cons) and translating W3C Design Tokens, React Context Providers ($dom_theme), Radix/Shadcn Headless vs. Styled tiers, and Next.js/Vue App-Shell slots into pure OpenSCAD.",
+        "summary": "Why parametric CAD hits the same scaling bottlenecks as early CSS/DOM apps—and how to adopt W3C Design Tokens (dom_theme), React-style dynamic context (with_theme / dom_theme_color), Headless vs. Styled component tiers, and slotted CAD App Shells (dom_enclosure_tray_shell + dom_grid_layout) while rejecting transpilers and bottom-up reflow traps.",
+        "exampleModels": [
+            {"id": "ecb01_lcars_desktop_control_deck", "title": "ECB01: Angled LCARS Desktop Control Deck"},
+            {"id": "gt01_binoculars_eyeglass_pen_dock", "title": "GT01: Kingfisher Binoculars Eyeglass Rest & Focus Dial"},
+            {"id": "rf01_pocket_brick_handheld_fidget_pad", "title": "RF01: 90s Pocket Brick Handheld D-Pad & MX Clicker"},
+        ],
+        "glossaryTerms": [
+            "csg", "manifold", "magnet-septum", "breakaway-sprue", "structural-lightweighting"
+        ],
+        "faqs": [
+            {
+                "q": "How does OpenSCAD implement React-style ThemeContext.Provider without prop-drilling color variables?",
+                "a": "OpenSCAD's $-prefixed special variables ($dom_theme) are dynamically scoped down the runtime call tree. Wrapping a model in with_theme('vice') binds $dom_theme for all nested widgets, which call dom_theme_color('surface') or dom_token('accent_primary') automatically while still allowing per-component prop overrides.",
+            },
+            {
+                "q": "Why reject Python/TypeScript-to-OpenSCAD transpilers (like SolidPython2) and bottom-up DOM Flexbox reflow?",
+                "a": "Transpilers unroll loops and flatten parameters into literal numbers, breaking OpenSCAD Customizer and MakerWorld Parametric Model Maker. Bottom-up auto-reflow fails because CSG children() cannot synchronously return bounding boxes to functions without converting every model to raw VNF point arrays; top-down Container Queries ($shell_*) + Vitamin Value Objects (vit_val) achieve clean layout sizing in pure OpenSCAD.",
+            },
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [
@@ -2056,6 +2164,94 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "relatedGuides": ["02-structural-lightweighting-honeycomb-isogrid-modes", "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases"],
     },
 ]
+
+
+def _build_domain_components_payload(
+    repo_root: Path | None = None,
+    models: list[dict] | None = None,
+) -> dict:
+    """Extract reusable DDD OpenSCAD components from `lib/domains/*.scad` and cross-reference catalog usage."""
+    from scad_utils import SOURCED_HARDWARE_SPECS
+
+    root = repo_root or Path(__file__).resolve().parent.parent
+    domains_dir = root / "lib" / "domains"
+
+    alias_map: dict[str, list[str]] = {}
+    for facade_name in ("startrek_lcars.scad", "engineering_decor_lib.scad"):
+        fp = root / "lib" / facade_name
+        if not fp.exists():
+            continue
+        ftext = fp.read_text(encoding="utf-8", errors="replace")
+        for m_al in re.finditer(
+            r"module\s+([A-Za-z0-9_]+)\s*\([^)]*\)\s*\{\s*([A-Za-z0-9_]+)\s*\(",
+            ftext,
+            re.DOTALL,
+        ):
+            legacy_sym, target_sym = m_al.group(1), m_al.group(2)
+            alias_map.setdefault(target_sym, []).append(legacy_sym)
+
+    components: list[dict] = []
+    if domains_dir.exists():
+        for scad_p in sorted(domains_dir.glob("*.scad")):
+            rel_path = scad_p.relative_to(root).as_posix()
+            lines = scad_p.read_text(encoding="utf-8", errors="replace").splitlines()
+            cur_doc: dict[str, str] = {}
+            for line in lines:
+                s = line.strip()
+                if s.startswith("//! @"):
+                    parts = s[5:].split(None, 1)
+                    if parts:
+                        cur_doc[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
+                elif cur_doc.get("component"):
+                    comp_id = cur_doc["component"]
+                    aliases = alias_map.get(comp_id, [])
+                    search_tokens = [f"{comp_id}(", *[f"{a}(" for a in aliases]]
+                    used_by: list[dict] = []
+                    for m in models or []:
+                        m_code = m.get("scad_code") or ""
+                        if any(tok in m_code for tok in search_tokens):
+                            used_by.append({"id": m["id"], "title": m["title"]})
+                    components.append(
+                        {
+                            "id": comp_id,
+                            "domain": cur_doc.get("domain", "Mechanisms"),
+                            "source_path": rel_path,
+                            "legacy_alias": ", ".join(aliases),
+                            "summary": cur_doc.get("summary", ""),
+                            "snippet_z0": cur_doc.get("snippet_z0", f"{comp_id}();"),
+                            "snippet_bosl2": cur_doc.get(
+                                "snippet_bosl2", cur_doc.get("snippet_z0", f"{comp_id}();")
+                            ),
+                            "spec_badge": f"Used in {len(used_by)} models" if used_by else "DDD Component",
+                            "used_by_models": used_by,
+                        }
+                    )
+                    cur_doc = {}
+
+    for param_name, (lo, hi, nom, desc) in sorted(SOURCED_HARDWARE_SPECS.items()):
+        used_by_v: list[dict] = []
+        for m in models or []:
+            m_code = m.get("scad_code") or ""
+            if param_name in m_code:
+                used_by_v.append({"id": m["id"], "title": m["title"]})
+        components.append(
+            {
+                "id": param_name,
+                "domain": "Sourced Vitamins",
+                "source_path": "lib/domains/vitamins_specs.scad",
+                "legacy_alias": "",
+                "summary": f"{desc} — Calibrated printable tolerance window [{lo}, {hi}] mm (recommended {nom} mm).",
+                "snippet_z0": f"// {desc}\n{param_name} = {nom}; // [{lo}:0.1:{hi}]",
+                "snippet_bosl2": f'// Validate via Value Object:\n{param_name} = {nom}; // [{lo}:0.1:{hi}]',
+                "spec_badge": f"{nom} mm [{lo}..{hi}]",
+                "used_by_models": used_by_v,
+            }
+        )
+
+    return {
+        "total_components": len(components),
+        "components": components,
+    }
 
 
 def _build_guides_and_glossary_payload(repo_root: Path | None = None) -> dict:
@@ -3038,6 +3234,11 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
         guides_payload=guides_payload,
         base_url=base_url,
         repo_url=repo_url,
+    )
+    components_payload = _build_domain_components_payload(models=models)
+    (out_dir / "data" / "components.json").write_text(
+        json.dumps(components_payload, indent=2),
+        encoding="utf-8",
     )
     guides_list: list[dict] = guides_payload.get("guides", [])
     glossary_list: list[dict] = guides_payload.get("glossary", [])

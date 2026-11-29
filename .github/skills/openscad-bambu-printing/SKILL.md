@@ -7,8 +7,12 @@ description: Standards and verification workflow for designing fast-rendering, m
 
 Follow these engineering, performance, and Design-for-Manufacturability (DFM) standards whenever writing or modifying `.scad` models for FDM 3D printing.
 
-## 1. File Architecture & Print-Ready Part Routing
+## 1. File Architecture, DDD Domain Reuse & Print-Ready Part Routing
 
+0. **5-Layer DDD & Web-Framework Design System (`lib/domains/std_domains.scad`)**:
+   - Always `include <domains/std_domains.scad>` (never `use <...>`) and scaffold new designs with `make new-model SECTION=... ID=... TITLE="..." ARCHETYPE=app_shell|tray|rotary_dial|slider|cherry_mx_pad|wall_plaque THEME=neutral|startrek|scifi|vice|retro` (see `.github/skills/domain-driven-openscad-design/SKILL.md`).
+   - Wrap models in `with_theme("<theme>")` and use `dom_theme_color("<role>")` + `dom_enclosure_tray_shell()` / `dom_grid_layout()` / `dom_print_plate_sprue_row()` so colors, container bounds (`$shell_*`), and structural core keepouts stay synchronized without boilerplate.
+   - Compose functional features from verified Vitamin Value Objects (`vit_spec`, `vit_min_septum_z`, `vit_assert_range`) and composite widgets (`mech_rotary_click_dial_pair`, `mech_captive_slider_pair`, `io_cherry_mx_cluster_mount` / `_mask`, `mnt_keyhole_thru`, `mnt_mag_pocket_bottom`).
 1. **Customizer Export Router**: Every multi-part `.scad` file must expose a top-level `part` selector with OpenSCAD Customizer metadata:
    ```openscad
    /* [Export Settings] */

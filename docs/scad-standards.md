@@ -19,11 +19,13 @@ All OpenSCAD executions in this repository ([`OpenSCADRunner`](../scripts/scad_u
 
 | Library | Import Statement | Purpose |
 | :--- | :--- | :--- |
-| **[`lib/fdm_std.scad`](../lib/fdm_std.scad)** | `include <fdm_std.scad>` | Foundational Bambu Lab FDM constants (`$fa`, `$fs`, `$slop`, `eps`), `st_color()` multi-color 3MF router, `r_poly(d)` / `st_poly_r(r)` polyholes, 45° teardrops, ISO 273 screws, CNC Kitchen heat-set inserts, Supermagnete magnet pockets, and ball bearings |
+| **[`lib/domains/std_domains.scad`](../lib/domains/std_domains.scad)** | `include <domains/std_domains.scad>` | **Recommended DDD & Design-System umbrella header** for new models: imports `fdm_std.scad` + `vitamins_specs.scad` (`vit_spec`, `vit_min_septum_z`), `design_tokens.scad` (`with_theme`, `dom_theme_color`, `dom_props_schema`), `shapes_2d.scad` (`dom_*`), `mechanisms.scad` (`mech_*` + composite rotary/slider pairs), `electronics_io.scad` (`io_*`), `mounting_ergonomics.scad` (`mnt_*`), and `layouts_shells.scad` (`dom_enclosure_tray_shell`, `dom_grid_layout`, `dom_print_plate_sprue_row`) |
+| **[`lib/themes/*.scad`](../lib/themes)** | `include <themes/startrek_motifs.scad>` / `include <themes/vice_and_retro_palettes.scad>` | Decoupled visual theme palettes (`ST_*`, `ER_*`, `VICE_*`, `RETRO_*`) and 2D/3D motifs |
+| **[`lib/fdm_std.scad`](../lib/fdm_std.scad)** | `include <fdm_std.scad>` | Foundational Bambu Lab FDM constants (`$fa`, `$fs`, `$slop`, `eps`), `CLR_*` neutral palette, `fdm_color()` / `st_color()` multi-color 3MF routers, `r_poly(d)` polyholes, 45° teardrops, ISO 273 screws, CNC Kitchen heat-set inserts, ball bearings, and 5-mode `fdm_structural_core_cutter` |
 | **[`lib/BOSL2/`](https://github.com/BelfrySCAD/BOSL2)** | `include <BOSL2/std.scad>` | Modern OpenSCAD standard library (`cuboid`, `cyl`, `anchor=BOT`, `attach()`, `rounding`, `chamfer`, `joiners.scad`, `gears.scad`, `screws.scad`, `threading.scad`, `hinges.scad`). Installed via `make libs` (`./scripts/install_libs.sh`) |
 | **[`lib/MCAD/`](https://github.com/openscad/MCAD)** | `use <MCAD/boxes.scad>` | Classic OpenSCAD mechanical library (`boxes.scad`, `involute_gears.scad`, `stepper.scad`). Installed via `make libs` |
-| **[`lib/startrek_lcars.scad`](../lib/startrek_lcars.scad)** | `include <startrek_lcars.scad>` | Includes `fdm_std.scad` + Starfleet/LCARS color palette (`ST_*`), 2D motifs (`st_rounded_rect_2d`, `st_delta_2d`, `st_lcars_elbow_2d`), clicky ratchets, compliant pawls, S-springs, and magnet pockets |
-| **[`lib/engineering_decor_lib.scad`](../lib/engineering_decor_lib.scad)** | `include <engineering_decor_lib.scad>` | Includes `startrek_lcars.scad` + room-decor colors (`ER_*`), 3M Command-strip recesses, 45°-vaulted keyholes (`er_keyhole_thru`), 12.4 mm WLED channels, Cherry MX switch sockets, and dovetail couplers |
+| **[`lib/startrek_lcars.scad`](../lib/startrek_lcars.scad)** | `include <startrek_lcars.scad>` | Backward-compatible facade re-exporting `std_domains.scad` + `startrek_motifs.scad` under `st_*` aliases |
+| **[`lib/engineering_decor_lib.scad`](../lib/engineering_decor_lib.scad)** | `include <engineering_decor_lib.scad>` | Backward-compatible facade re-exporting `std_domains.scad` + `scifi_bulkhead_motifs.scad` under `er_*` aliases |
 
 Install or refresh upstream open-source libraries at any time with:
 

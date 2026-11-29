@@ -39,15 +39,20 @@ A curated repository of parametric, print-ready **OpenSCAD (`.scad`)** designs o
 │   │   └── README.md                   # Complete 16-design retro & Tobikage toy/fidget catalog, ASMR mechanisms & DFM specs
 │   └── README.md                       # Conventions for adding new .scad projects
 ├── lib/
-│   ├── fdm_std.scad                    # Foundational Bambu Lab FDM constants ($slop, r_poly, ISO screws, heat-set inserts, bearings)
-│   ├── startrek_lcars.scad             # Shared Starfleet/LCARS 2D/3D primitives, clicky ratchets, S-springs, magnet pockets & st_color()
-│   ├── engineering_decor_lib.scad      # Room-decor hardware cutters (3M Command-strip, keyholes, 12.4mm WLED channels, Cherry MX sockets)
-│   └── BOSL2/ & MCAD/                  # Upstream open-source OpenSCAD libraries (installed via `make libs` / `./scripts/install_libs.sh`)
+│   ├── domains/                        # Layer 3 DDD + Web-Framework Design System (std_domains, vitamins_specs, design_tokens, shapes_2d, mechanisms, electronics_io, mounting_ergonomics, layouts_shells)
+│   ├── themes/                         # Layer 4 decoupled palettes & motifs (startrek_motifs, scifi_bulkhead_motifs, vice_and_retro_palettes)
+│   ├── templates/                      # Starter .scad templates used by `scripts/new_model.py` (`make new-model`)
+│   ├── fdm_std.scad                    # Layer 2 Bambu Lab FDM constants, CLR_* neutral palette, polyholes, fasteners & 5-mode vaulted core engine
+│   ├── startrek_lcars.scad             # Backward-compatible Starfleet/LCARS facade delegating to `lib/domains/` + `lib/themes/`
+│   ├── engineering_decor_lib.scad      # Backward-compatible room-decor facade delegating to `lib/domains/` + `lib/themes/`
+│   └── BOSL2/ & MCAD/                  # Layer 1 upstream open-source OpenSCAD libraries (installed via `make libs`)
 ├── site/                               # Static GitHub Pages frontend template
 │   ├── index.html                      # Showcase shell & Three.js ES module importmap
 │   ├── styles.css                      # Precision dark CAD studio UI
 │   └── app.js                          # Interactive 3D viewer, virtual 256mm build plate, Z-section slicer & PNG gallery
 ├── scripts/                            # Zero-dependency Python 3 + Bash build, DFM audit & Pages generator
+│   ├── new_model.py                    # DDD model & collection scaffolder (`make new-model` / `make new-section`)
+│   ├── test_domain_components.py       # 3D mesh, sprue-snip, keyhole & frontend tests for `lib/domains/` and component explorer
 │   ├── audit_and_fix_mechanisms.py     # Post-print mechanical assembly, keyhole-lip, sprue-snip & hardware auditor + auto-fixer (--fix)
 │   ├── audit_gadget_usability.py       # Deep mechanical usability, magnet-septum ray-cast & dimensional accuracy auditor
 │   ├── build_pages.py                  # Packages rendered STLs, 3MFs, PNGs, validation data & .scad sources into build/site/

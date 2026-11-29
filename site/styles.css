@@ -3159,4 +3159,105 @@ html[data-theme="light"] .kbd-hint {
 }
 }
 
+/* --- DDD CAD Components & Vitamins Explorer --- */
+.comp-explorer-hero {
+  margin-bottom: 1rem;
+}
+
+.comp-explorer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.comp-explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.comp-search-input {
+  min-width: 280px;
+}
+
+.comp-domain-bar {
+  margin-top: 0.5rem;
+}
+
+.comp-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 1rem;
+}
+
+.comp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.comp-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.comp-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.comp-alias-pill {
+  font-size: 0.72rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.comp-title {
+  margin: 0.1rem 0;
+  font-size: 1rem;
+}
+
+.comp-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.comp-scad-pre {
+  margin: 0;
+  font-size: 0.76rem;
+  max-height: 140px;
+  overflow: auto;
+}
+
+.comp-models-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+@media (max-width: 720px) {
+  .comp-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .comp-search-input {
+    min-width: 100%;
+  }
+}
+
 

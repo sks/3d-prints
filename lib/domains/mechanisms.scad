@@ -379,11 +379,13 @@ module mech_rotary_click_dial_mount(
     ratchet_h = 2.8,
     axle_r = 4.2,
     axle_h = 8.4,
-    axle_color = CLR_HULL_DARK,
-    ring_color = CLR_ACCENT_GOLD
+    axle_color = undef,
+    ring_color = undef
 ) {
+    ax_c = is_undef(axle_color) ? dom_token("surface", CLR_HULL_DARK) : axle_color;
+    rg_c = is_undef(ring_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : ring_color;
     assert(r_pitch >= axle_r + 1.8, "r_pitch must exceed axle_r + 1.8 mm so ratchet teeth clear the snap axle");
-    fdm_color(axle_color)
+    fdm_color(ax_c)
         mech_rotary_axle_post(
             base_z = base_z - 0.2,
             post_r = axle_r,
@@ -391,7 +393,7 @@ module mech_rotary_click_dial_mount(
             flange_r = axle_r + 1.2,
             flange_h = 0.0
         );
-    fdm_color(ring_color)
+    fdm_color(rg_c)
         up(base_z - 0.2)
             linear_extrude(height = ratchet_h + 0.2, convexity = 8)
                 difference() {
@@ -417,15 +419,17 @@ module mech_rotary_click_dial_rotor(
     knurl_w = 2.2,
     knurl_d = 1.6,
     angles = [0, 120, 240],
-    body_color = CLR_HULL_DARK,
-    accent_color = CLR_ACCENT_GOLD
+    body_color = undef,
+    accent_color = undef
 ) {
+    bd_c  = is_undef(body_color) ? dom_token("surface", CLR_HULL_DARK) : body_color;
+    ac_c  = is_undef(accent_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : accent_color;
     min_r = r_pitch + tooth_h * 0.55 + 0.65 + 3.4;
     assert(wheel_r >= min_r, str("wheel_r (", wheel_r, " mm) must be >= ", min_r, " mm to enclose flexure relief slits"));
     union() {
         difference() {
             union() {
-                fdm_color(body_color)
+                fdm_color(bd_c)
                     linear_extrude(height = wheel_h, convexity = 8)
                         union() {
                             circle(r = wheel_r, $fn = 56);
@@ -434,8 +438,8 @@ module mech_rotary_click_dial_rotor(
                                     right(wheel_r - 0.3)
                                         dom_rounded_rect_2d(knurl_d, knurl_w, 0.6);
                         }
-                if (!is_undef(accent_color)) {
-                    fdm_color(accent_color)
+                if (ac_c != "none") {
+                    fdm_color(ac_c)
                         up(wheel_h - 0.2)
                             linear_extrude(height = 1.0, convexity = 6)
                                 difference() {
@@ -455,7 +459,7 @@ module mech_rotary_click_dial_rotor(
             );
         }
         // Inward compliant detent nubs placed OUTSIDE difference() so they are never erased
-        fdm_color(body_color)
+        fdm_color(bd_c)
             mech_rotary_ratchet_nubs(
                 r_pitch = r_pitch,
                 tooth_h = tooth_h,
@@ -468,9 +472,9 @@ module mech_rotary_click_dial_rotor(
 
 //! @component mech_rotary_click_dial_pair
 //! @domain Mechanisms
-//! @summary One-call composite rotary click-dial assembly: mounts axle + ratchet ring on Part A, places knurled rotor on Z=0, and links them via a breakaway sprue.
+//! @summary One-call composite rotary click-dial assembly: mounts axle + ratchet ring on Part A, places knurled rotor on Z=0, and links them via a breakaway sprue (inherits `$dom_theme` automatically).
 //! @snippet_z0 mech_rotary_click_dial_pair(dial_pos=[0, 12], rotor_pos=[68, 12], sprue_p1=[54, 12], base_z=6.2);
-//! @snippet_bosl2 mech_rotary_click_dial_pair(dial_pos=[0, 12], rotor_pos=[68, 12], sprue_p1=[54, 12], base_z=6.2);
+//! @snippet_bosl2 with_theme("vice") mech_rotary_click_dial_pair(dial_pos=[0, 12], rotor_pos=[68, 12], sprue_p1=[54, 12], base_z=6.2);
 module mech_rotary_click_dial_pair(
     dial_pos = [0.0, 0.0],
     rotor_pos = [64.0, 0.0],
@@ -486,9 +490,11 @@ module mech_rotary_click_dial_pair(
     knurl_count = 16,
     sprue_w = 2.4,
     sprue_h = 0.8,
-    body_color = CLR_HULL_DARK,
-    accent_color = CLR_ACCENT_GOLD
+    body_color = undef,
+    accent_color = undef
 ) {
+    bd_c     = is_undef(body_color) ? dom_token("surface", CLR_HULL_DARK) : body_color;
+    ac_c     = is_undef(accent_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : accent_color;
     dir_v    = rotor_pos - sprue_p1;
     dir_norm = max(0.001, norm(dir_v));
     sprue_p2 = rotor_pos - (dir_v / dir_norm) * (wheel_r - 0.8);
@@ -502,8 +508,8 @@ module mech_rotary_click_dial_pair(
             ratchet_h = h_ratchet,
             axle_r = axle_r,
             axle_h = wheel_h,
-            axle_color = body_color,
-            ring_color = accent_color
+            axle_color = bd_c,
+            ring_color = ac_c
         );
 
     translate([rotor_pos[0], rotor_pos[1], 0])
@@ -515,19 +521,19 @@ module mech_rotary_click_dial_pair(
             h_ratchet = h_ratchet,
             axle_r = axle_r,
             knurl_count = knurl_count,
-            body_color = body_color,
-            accent_color = accent_color
+            body_color = bd_c,
+            accent_color = ac_c
         );
 
-    fdm_color(body_color)
+    fdm_color(bd_c)
         mech_breakaway_sprue(p1 = sprue_p1, p2 = sprue_p2, w = sprue_w, h = sprue_h);
 }
 
 //! @component mech_captive_slider_pair
 //! @domain Mechanisms
-//! @summary One-call composite captive 45-deg dovetail linear slider: adds guide rails on Part A, places beveled flexure-relieved shutter on Z=0, and links via breakaway sprue.
+//! @summary One-call composite captive 45-deg dovetail linear slider: adds guide rails on Part A, places beveled flexure-relieved shutter on Z=0, and links via breakaway sprue (inherits `$dom_theme` automatically).
 //! @snippet_z0 mech_captive_slider_pair(track_pos=[0, 0], shutter_pos=[0, 44], sprue_p1=[0, 24], base_z=4.8);
-//! @snippet_bosl2 mech_captive_slider_pair(track_pos=[0, 0], shutter_pos=[0, 44], sprue_p1=[0, 24], base_z=4.8);
+//! @snippet_bosl2 with_theme("retro") mech_captive_slider_pair(track_pos=[0, 0], shutter_pos=[0, 44], sprue_p1=[0, 24], base_z=4.8);
 module mech_captive_slider_pair(
     track_pos = [0.0, 0.0],
     shutter_pos = [0.0, 44.0],
@@ -543,15 +549,17 @@ module mech_captive_slider_pair(
     grip_ribs = 3,
     sprue_w = 2.4,
     sprue_h = 0.8,
-    body_color = CLR_HULL_DARK,
-    accent_color = CLR_ACCENT_GOLD
+    body_color = undef,
+    accent_color = undef
 ) {
-    sh_h = is_undef(shutter_h_bot) ? (rail_y * 2 - rail_w - 0.5) : shutter_h_bot;
+    bd_c     = is_undef(body_color) ? dom_token("surface", CLR_HULL_DARK) : body_color;
+    ac_c     = is_undef(accent_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : accent_color;
+    sh_h     = is_undef(shutter_h_bot) ? (rail_y * 2 - rail_w - 0.5) : shutter_h_bot;
     dir_v    = shutter_pos - sprue_p1;
     dir_norm = max(0.001, norm(dir_v));
     sprue_p2 = shutter_pos - (dir_v / dir_norm) * (sh_h * 0.5 - 1.0);
 
-    fdm_color(body_color) {
+    fdm_color(bd_c) {
         translate([track_pos[0], track_pos[1], 0])
             mech_dovetail_rail_pair(
                 len = rail_len,
@@ -569,8 +577,8 @@ module mech_captive_slider_pair(
         mech_breakaway_sprue(p1 = sprue_p1, p2 = sprue_p2, w = sprue_w, h = sprue_h);
     }
 
-    if (!is_undef(accent_color) && grip_ribs > 0) {
-        fdm_color(accent_color)
+    if (ac_c != "none" && grip_ribs > 0) {
+        fdm_color(ac_c)
             translate([shutter_pos[0], shutter_pos[1], shutter_t - 0.2])
                 linear_extrude(height = 1.0, convexity = 4)
                     for (i = [0 : grip_ribs - 1])

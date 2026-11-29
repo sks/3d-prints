@@ -96,7 +96,7 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         runner = OpenSCADRunner(workspace_root=REPO_ROOT)
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
-            for arch in ("rotary_dial", "slider", "cherry_mx_pad", "wall_plaque"):
+            for arch in ("app_shell", "rotary_dial", "slider", "cherry_mx_pad", "wall_plaque"):
                 scad_path = tmp_dir / f"widget_{arch}.scad"
                 scad_path.write_text(
                     render_model_scad(
@@ -129,10 +129,111 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
                     self.assertTrue(snip_ok, msg=f"{arch} sprue-snip failed: {snip_msg}")
                     self.assertGreaterEqual(snip_shells, 2)
 
-                if arch == "wall_plaque":
+                if arch in ("wall_plaque", "app_shell"):
                     kh_ok, kh_valid, _, kh_msg = verify_keyhole_lip_mesh(parse_stl(stl_out))
-                    self.assertTrue(kh_ok, msg=f"wall_plaque keyhole lip failed: {kh_msg}")
+                    self.assertTrue(kh_ok, msg=f"{arch} keyhole lip failed: {kh_msg}")
                     self.assertGreaterEqual(kh_valid, 12.0)
+
+            # Verify React-style with_theme() + dom_theme_color() semantic color discovery & linting
+            themed_scad = tmp_dir / "themed_shell.scad"
+            themed_scad.write_text(
+                "// Themed App Shell\n"
+                "// Validates W3C design tokens and $dom_theme dynamic context.\n"
+                "include <domains/std_domains.scad>\n"
+                "w = 80.0; // [60:2:120]\n"
+                'with_theme("vice") {\n'
+                "    dom_enclosure_tray_shell(w = w, d = 56.0, h = 18.0) {\n"
+                '        dom_theme_color("danger") up($shell_deck_z - 0.2) cylinder(h = 2.0, d = 8.0);\n'
+                "    }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(lint_scad_source(themed_scad), [])
+            themed_slugs = [c["slug"] for c in discover_scad_colors(themed_scad)]
+            self.assertEqual(themed_slugs, ["hull_dark", "warp_cyan", "cmd_red"])
+
+            bad_theme_scad = tmp_dir / "bad_theme.scad"
+            bad_theme_scad.write_text(
+                "// Invalid Theme Demo\n"
+                "// Validates linter catches unknown theme or semantic role.\n"
+                "include <domains/std_domains.scad>\n"
+                "w = 80.0; // [60:2:120]\n"
+                'with_theme("cyberpunk_unknown") {\n'
+                '    dom_theme_color("unknown_role") cube([w, 40, 6]);\n'
+                "}\n",
+                encoding="utf-8",
+            )
+            bad_issues = lint_scad_source(bad_theme_scad)
+            self.assertEqual(len(bad_issues), 2, msg=f"Expected 2 theme lint errors, got: {bad_issues}")
+
+
+    @unittest.skipUnless(shutil.which("node") is not None, "Node.js required for frontend components domain test")
+    def test_components_payload_and_frontend_explorer(self) -> None:
+        import subprocess
+        from build_pages import _build_domain_components_payload
+
+        sample_models = [
+            {
+                "id": "gt01_binoculars_eyeglass_pen_dock",
+                "title": "GT01 Binoculars",
+                "scad_code": "mnt_eyeglass_nose_saddle(); mnt_pen_silo_bore(); pen_bore_d = 13.5;",
+            },
+            {
+                "id": "st21_red_alert_pomodoro_dial",
+                "title": "ST21 Dial",
+                "scad_code": "st_rotary_axle_post(6.2, 4.4, 8.0, 6.0, 0.0);",
+            },
+        ]
+        payload = _build_domain_components_payload(repo_root=REPO_ROOT, models=sample_models)
+        self.assertGreaterEqual(payload["total_components"], 40)
+        by_id = {c["id"]: c for c in payload["components"]}
+        self.assertIn("mech_rotary_click_dial_pair", by_id)
+        self.assertIn("io_cherry_mx_cluster_mount", by_id)
+        self.assertIn("mnt_keyhole_thru", by_id)
+        self.assertIn("pen_bore_d", by_id)
+        # Facade alias cross-reference: st21 uses st_rotary_axle_post -> resolves to mech_rotary_axle_post
+        axle_models = [m["id"] for m in by_id["mech_rotary_axle_post"]["used_by_models"]]
+        self.assertIn("st21_red_alert_pomodoro_dial", axle_models)
+
+        js_root = (REPO_ROOT / "site" / "js").as_posix()
+        node_script = f"""
+import assert from "node:assert/strict";
+import {{ filterDomainComponents, resolveComponentSnippet, normalizeComponentsPayload }} from "{js_root}/domains/components/components-domain.js";
+import {{ createComponentsController }} from "{js_root}/domains/components/components-ui.js";
+import {{ canAnimateModelAssembly, extractScadAssemblyTargets }} from "{js_root}/domains/viewport/assembly-animator.js";
+
+const comps = normalizeComponentsPayload(null);
+assert.ok(comps.length >= 8);
+const mechs = filterDomainComponents(comps, {{ domain: "Mechanisms", query: "rotary" }});
+assert.equal(mechs[0].id, "mech_rotary_click_dial_pair");
+assert.ok(resolveComponentSnippet(mechs[0], "z0").includes("include <domains/std_domains.scad>"));
+assert.ok(resolveComponentSnippet(mechs[0], "bosl2").includes("mech_rotary_axle_attachable"));
+
+const makeEl = () => ({{
+  innerHTML: "",
+  textContent: "",
+  value: "",
+  dataset: {{}},
+  addEventListener() {{}},
+  querySelectorAll() {{ return []; }},
+}});
+const mockDom = new Proxy({{}}, {{ get: (t, k) => (t[k] ||= makeEl()) }});
+const ctrl = createComponentsController({{ dom: mockDom, onSelectModelById: () => {{}} }});
+ctrl.init();
+assert.ok(mockDom.componentsGrid.innerHTML.includes("mech_rotary_click_dial_pair"));
+
+const dddModel = {{
+  id: "gt01",
+  scad_code: "base_h = 6.2; translate([0, 12, 0]) mech_rotary_axle_post(base_h, 4.4, 6.6, 6.2, flange_h = 1.4); mech_breakaway_sprue([54.5, 12], [67.0, 12], 2.2, 1.0);",
+}};
+assert.equal(canAnimateModelAssembly(dddModel), true);
+const asm = extractScadAssemblyTargets(dddModel.scad_code);
+assert.equal(asm.sprues.length, 1);
+assert.equal(asm.targets.length, 1);
+assert.equal(asm.targets[0].kind, "rotary");
+"""
+        res = subprocess.run([shutil.which("node"), "--input-type=module", "-e", node_script], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
 
 
 if __name__ == "__main__":

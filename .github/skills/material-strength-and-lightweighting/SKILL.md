@@ -7,7 +7,7 @@ description: Structural mechanics, Gibson-Ashby cellular solids engineering, mul
 
 A 3D-printable OpenSCAD (`.scad`) design should never waste filament as a solid plastic brick when a **domain-matched 45°-vaulted structural core** (`honeycomb`, `isogrid`, `ortho_rib`, `diamond_truss`, or `radial_web`) can reduce printed material volume while **increasing specific stiffness ($E/\rho$), perimeter-wall buckling strength, and thermal warp resistance**—and making the structural lattice **directly visible in Bambu Studio slicing** (both in the 3D Prepare view and across layers `1..N` in the Slice Preview layer slider).
 
-Follow these **7 Structural Mechanics & Shape-Adaptive Lightweighting Laws** and run the bundled automated analyzer and auditor (`scripts/audit_and_apply_lightweighting.py`) on every model.
+Follow these **7 Structural Mechanics & Shape-Adaptive Lightweighting Laws**—and for new tray/enclosure designs, prefer **`dom_enclosure_tray_shell()`** (`lib/domains/layouts_shells.scad`), which automatically co-locates underside `8×3 mm` magnet, T-slot keyhole, and 3M Command-strip cutouts with their exact keepout envelopes inside `fdm_structural_core_cutter()`—and run the bundled automated analyzer and auditor (`scripts/audit_and_apply_lightweighting.py`) on every model.
 
 ---
 
