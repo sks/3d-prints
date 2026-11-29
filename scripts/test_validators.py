@@ -1644,6 +1644,32 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             self.assertEqual(m_adapt.steep_overhang_mm2, 0.0)
             self.assertLess(m_adapt.volume_cm3, m_fixed.volume_cm3)
 
+            # Verify 5-element multi-tier deep zones [zx, zy, zw, zd, zh] slim thick bottoms further with 0 overhang
+            tier_scad = tmp_dir / "core_multi_tier.scad"
+            tier_scad.write_text(
+                'include <fdm_std.scad>\n'
+                'use_deep = true;\n'
+                'difference() {\n'
+                '    linear_extrude(height = 10.0) rect([64, 48], rounding = 6);\n'
+                '    fdm_structural_core_cutter(\n'
+                '        w = 64, d = 48, h = 3.4, mode = "diamond_truss",\n'
+                '        cell_size = 5.4, rib_t = 1.4,\n'
+                '        zones = use_deep ? [[0, 0, 54, 38, 8.0]] : [[0, 0, 54, 38]]\n'
+                '    );\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            stl_shallow = tmp_dir / "tier_shallow.stl"
+            stl_deep = tmp_dir / "tier_deep.stl"
+            self.assertEqual(runner.run(["-D", "use_deep=false", "-o", str(stl_shallow), str(tier_scad)]).returncode, 0)
+            self.assertEqual(runner.run(["-D", "use_deep=true", "-o", str(stl_deep), str(tier_scad)]).returncode, 0)
+            m_shallow = analyze_mesh(parse_stl(stl_shallow))
+            m_deep = analyze_mesh(parse_stl(stl_deep))
+            self.assertTrue(m_deep.is_watertight)
+            self.assertEqual(m_deep.shells, 1)
+            self.assertEqual(m_deep.steep_overhang_mm2, 0.0)
+            self.assertLess(m_deep.volume_cm3, m_shallow.volume_cm3 * 0.88)
+
     def test_3d_printing_blog_guides_and_glossary_build(self) -> None:
         from build_pages import BLOG_GUIDE_SPECS, _build_guides_and_glossary_payload
 

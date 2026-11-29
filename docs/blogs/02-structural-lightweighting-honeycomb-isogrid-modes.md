@@ -232,6 +232,7 @@ difference() {
 | **`"isogrid"` in `"rect"` plaque** | `1.60 mm` / `3.00 mm` | **`1.20–1.25 mm` / `2.90 mm`** | `3` loops | Stretch-dominated triangular truss ($Z=6$, $E^* \propto t/l$); prevents heavy 6-way nodal blobs. |
 | **`"radial_web"` in `"circle"` coaster** | `1.60 mm` / `3.00 mm` | **`1.15 mm` / `2.20 mm`** | `2–3` Arachne loops | Closed circular hoop rings ($\sigma_\theta = p r / t$) + zero corner warp; fits extra outer cell ring. |
 | **Central Neutral Cells ($\rho \to 0$)** | `100%` `rib_t` | **`~0.95–1.05 mm`** (`+8%` cavity) | `2` wide Arachne loops | Bending shear vanishes near centroid (`_fdm_radial_grade_scale`); `50.9°` roof slope stays exact. |
+| **Multi-Tier Deep Zones (`[zx, zy, zw, zd, zh]`)** | Uniform `h = 3.4 mm` | **`zh = 4.8..10.5 mm`** (deep) & **`1.7 mm`** (rotors) | `2–4` tall vertical shear webs | Eliminates heavy bottom bricks inside thick pedestals/wedges (`_fdm_cell_zone_h`) while slimming exterior plaques to `4.4–5.8 mm`. |
 
 ---
 

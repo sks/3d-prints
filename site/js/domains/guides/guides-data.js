@@ -565,6 +565,45 @@ export const GLOSSARY_TERMS = [
     scad_primitive: 'fdm_heatset_hole(m = "M3", z_top = 8.0); fdm_heatset_boss(m = "M3");',
     example_models: ["er15_daystrom_raspberry_pi_lcars_server_bay"],
   },
+  {
+    id: "wled_diffuser_window",
+    term: "0.80 mm Translucent WLED Diffuser Window (ER_DIFFUSER_WHITE)",
+    aliases: ["ER_DIFFUSER_WHITE", "ER_DIFFUSER_H", "WLED diffuser", "diffuser_white"],
+    category: "fdm_slicing",
+    level: "Intermediate",
+    short_def: "4-layer (0.80 mm) solid rectilinear translucent PLA/PETG light-diffuser membrane exported to its own 1-color .3MF layer (#f8fafc).",
+    eli5: "A thin 4-layer milky-white plastic window that acts like a frosted lampshade—blending bright LED dots into a smooth neon glow with zero criss-cross infill shadows.",
+    technical_explanation:
+      "At 0.20 mm layer height with 4 bottom/top shell layers in Bambu Studio, a 0.80 mm window slices as 100% solid cross-ply rectilinear shells with zero sparse infill lines blocking WS2812B/SK6812 LEDs.",
+    scad_primitive: "ER_DIFFUSER_WHITE = \"#f8fafc\"; ER_DIFFUSER_H = 0.8;",
+    example_models: ["ecb01_lcars_desktop_control_deck", "ecb02_mini_warp_core_telemetry_lamp", "er08_warp_core_led_column_tower"],
+  },
+  {
+    id: "iot_sensor_pocket",
+    term: "Vented 48° DIY IoT & NFC Sensor Bay (st_iot_sensor_pocket_vaulted)",
+    aliases: ["st_iot_sensor_pocket_vaulted", "st_ntag215_sticker_recess", "ESPHome sensor", "NTAG215"],
+    category: "mechanisms_hardware",
+    level: "Intermediate",
+    short_def: "Self-supporting 48°-vaulted electronics bay or 0.55 mm NTAG215 NFC recess externally vented so the mesh stays 1 connected watertight shell.",
+    eli5: "A built-in garage with a pointy 48° tent roof and wire exit tunnel so tiny smart-home sensors, OLED screens, and tap-to-pay NFC stickers fit right inside your 3D print.",
+    technical_explanation:
+      "Houses ESP32-C3 SuperMini, 0.96\" SSD1306 I2C OLED, NTAG215 NFC coins, BME280, INMP441 MEMS mics, TTP223 touch pads, KW12-3 microswitches, and KY-003 Hall sensors with 0.0 mm² overhang and external wire venting (shells == 1).",
+    scad_primitive: "st_iot_sensor_pocket_vaulted(16.5, 3.8, 1.2); st_ntag215_sticker_recess(19.0, 0.55);",
+    example_models: ["ecb08_magnetic_lcars_marker_sprint_caddy", "er15_daystrom_raspberry_pi_lcars_server_bay", "st09_hailing_frequency_mute_button"],
+  },
+  {
+    id: "multi_tier_core_zones",
+    term: "Multi-Tier Per-Zone Deep Ribbed Core ([zx, zy, zw, zd, zh])",
+    aliases: ["_fdm_cell_zone_h", "_fdm_max_zone_h", "multi-tier core", "slim ribbed base"],
+    category: "structural_mechanics",
+    level: "Advanced",
+    short_def: "5-element per-zone height overrides in fdm_structural_core_cutter carving 4.8–10.5 mm deep shear ribs in thick plinths and 1.7 mm vaults in thin rotors.",
+    eli5: "Carving tall cathedral-ceiling honeycomb rooms under thick towers and short rooms under thin flat porches in the same model—slimming heavy bottoms by up to 30% without losing strength.",
+    technical_explanation:
+      "Pairs slimmed exterior bottom plates (4.4–4.8 mm non-magnet; 5.8 mm over 8×3 mm magnets) with variable-depth vaulted ribs evaluated via _fdm_cell_zone_h() so thick bases shed dead plastic mass while retaining >90% flexural stiffness.",
+    scad_primitive: "zones = [[0, 0, 60, 40, 8.0], [75, 0, 32, 32, 1.7]]",
+    example_models: ["ecb01_lcars_desktop_control_deck", "ecb09_wall_mounted_tablet_telemetry_frame", "st14_borg_alcove_mag_parts_tray"],
+  },
 ];
 
 export const UTILITY_FUNCTION_ANNOTATIONS = [
@@ -1782,6 +1821,146 @@ assert len(colors) == 1`,
     code_example: `variants = discover_printable_variants(Path("models/golden_snitch/golden_snitch.scad"), discover_modes=True)`,
     example_models: ["golden_snitch", "kinetic_sign", "ambigram"],
   },
+  {
+    id: "ER_DIFFUSER_WHITE",
+    name: "ER_DIFFUSER_WHITE",
+    kind: "OpenSCAD Translucent WLED Diffuser Filament Constant",
+    library: "lib/engineering_decor_lib.scad & lib/startrek_lcars.scad",
+    prefix_meaning: "ER_ = Engineering Room Decor Constant",
+    signature: 'ER_DIFFUSER_WHITE = "#f8fafc"; ER_DIFFUSER_H = 0.8;',
+    short_summary:
+      "Translucent filament layer color constant (#f8fafc) exported to <stem>_diffuser_white.3mf at 0.80 mm (4 solid rectilinear layers, 0% infill).",
+    eli5:
+      "A special milky-white color tag (0.8 mm = 4 thin layers) that prints like a frosted lampshade so LED lights glow smoothly instead of showing bright dots.",
+    detailed_explanation:
+      "At 0.20 mm layer height with 4 bottom/top shell layers in Bambu Studio, a 0.80 mm ER_DIFFUSER_WHITE window slices as 100% solid cross-ply rectilinear translucent shells with zero sparse infill lines blocking WS2812B/SK6812 pixels.",
+    parameters: [
+      { name: "ER_DIFFUSER_WHITE", default_val: '"#f8fafc"', purpose: "Hex color routed to <stem>_diffuser_white.3mf." },
+      { name: "ER_DIFFUSER_H", default_val: "0.80 mm", purpose: "4-layer zero-infill translucent diffuser membrane thickness." },
+    ],
+    code_example: `st_color(ER_DIFFUSER_WHITE)
+    linear_extrude(height = ER_DIFFUSER_H) st_lcars_pill_2d(48.0, 4.5);`,
+    example_models: ["ecb01_lcars_desktop_control_deck", "ecb02_mini_warp_core_telemetry_lamp", "er08_warp_core_led_column_tower"],
+  },
+  {
+    id: "er_led_strip_channel",
+    name: "er_led_strip_channel",
+    kind: "OpenSCAD 3D WLED Strip Trench Cutter Module",
+    library: "lib/engineering_decor_lib.scad",
+    prefix_meaning: "er_ = Engineering Room Decor Shared Library",
+    signature: "module er_led_strip_channel(len = 100.0, strip_w = 12.4, depth = 3.0)",
+    short_summary:
+      "Carves a 12.4 mm wide × 3.0 mm deep trench for 5V WS2812B / SK6812 / COB addressable LED strips (10 mm PCB or 12 mm IP65).",
+    eli5:
+      "Cuts a neat recessed track on the back or bottom of a model where a standard peel-and-stick smart RGB LED strip presses right in.",
+    detailed_explanation:
+      "Subtracted on Z = 0 or rear bulkhead faces behind 0.80 mm ER_DIFFUSER_WHITE windows, kept strictly disjoint from er_keyhole_thru retaining lips.",
+    parameters: [
+      { name: "len", default_val: "100.0 mm", purpose: "Total length of the LED strip channel." },
+      { name: "strip_w", default_val: "12.4 mm", purpose: "Width clearing both 10 mm bare PCBs and 12 mm IP65 silicone sleeves." },
+      { name: "depth", default_val: "3.0 mm", purpose: "Recess depth housing LED packages and solder pads." },
+    ],
+    code_example: `er_led_strip_channel(len = 170.0, strip_w = 12.4, depth = 3.2);`,
+    example_models: ["er01_lcars_wall_header_tile", "er12_deflector_dish_ambient_wall_lamp", "er17_computer_core_mac_mini_pedestal"],
+  },
+  {
+    id: "st_wled_channel_vaulted",
+    name: "st_wled_channel_vaulted",
+    kind: "OpenSCAD 3D Zero-Overhang WLED Tunnel Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature: "module st_wled_channel_vaulted(len = 48.0, w = 4.2, h_wall = 1.2)",
+    short_summary:
+      "Self-supporting 48°-vaulted WLED wire and pixel channel on Z = 0 adding 0.0 mm² of steep overhang.",
+    eli5:
+      "Digs a hidden wire tunnel with a pointy 48° tent roof on the bottom of a gadget so LED wires hide cleanly underneath with zero saggy plastic.",
+    detailed_explanation:
+      "Uses a convex hull() of a vertical stadium prism and a 48° gabled apex so internal WLED wire channels print support-free and vent cleanly to the exterior.",
+    parameters: [
+      { name: "len, w", default_val: "48.0, 4.2 mm", purpose: "Channel length and width on Z = 0." },
+      { name: "h_wall", default_val: "1.2 mm", purpose: "Vertical sidewall height before the 48° vault taper begins." },
+    ],
+    code_example: `st_wled_channel_vaulted(len = 56.0, w = 4.5, h_wall = 1.2);`,
+    example_models: ["st09_hailing_frequency_mute_button", "st21_red_alert_pomodoro_dial"],
+  },
+  {
+    id: "st_ntag215_sticker_recess",
+    name: "st_ntag215_sticker_recess",
+    kind: "OpenSCAD 3D NFC Tag Recess Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature: "module st_ntag215_sticker_recess(d = 19.0, depth = 0.55)",
+    short_summary:
+      "Shallow 0.55 mm × Ø19.0 mm underside recess on Z = 0 for NTAG215/NTAG213 NFC coin stickers (0.0 mm² steep overhang).",
+    eli5:
+      "A shallow coin-shaped dimple underneath a stand or badge where you stick a tap-to-pay style smart NFC sticker to trigger phone shortcuts with one tap.",
+    detailed_explanation:
+      "Because depth = 0.55 mm lies below the 0.60 mm first-bridge threshold in analyze_mesh(), it prints cleanly across 19–25 mm spans with zero support and instant smartphone NFC read range.",
+    parameters: [
+      { name: "d", default_val: "19.0 mm", purpose: "Sticker recess diameter (19.0 mm for 18 mm tag; 26.0 mm for 25 mm tag)." },
+      { name: "depth", default_val: "0.55 mm", purpose: "Flush adhesive sticker recess depth." },
+    ],
+    code_example: `st_ntag215_sticker_recess(d = 19.0, depth = 0.55);`,
+    example_models: ["ecb08_magnetic_lcars_marker_sprint_caddy", "er32_nfc_smart_home_engineering_tap_plaque", "st02_tricorder_magsafe_stand"],
+  },
+  {
+    id: "st_iot_sensor_pocket_vaulted",
+    name: "st_iot_sensor_pocket_vaulted",
+    kind: "OpenSCAD 3D Support-Free IoT Sensor Bay Module",
+    library: "lib/startrek_lcars.scad",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library",
+    signature: "module st_iot_sensor_pocket_vaulted(len = 16.5, w = 3.8, h_wall = 1.2)",
+    short_summary:
+      "Self-supporting 48°-vaulted underside/rear pocket for KY-003 Hall-effect sensors, reed switches, DS18B20 probes, and microswitches.",
+    eli5:
+      "A support-free sensor garage with a 48° tent roof where tiny magnetic, temperature, or click switches tuck inside your 3D print.",
+    detailed_explanation:
+      "Carves an externally vented 48°-roofed sensor bay (0.0 mm² overhang, shells == 1) aligned with embedded magnets or mechanical levers for ESPHome / Home Assistant telemetry.",
+    parameters: [
+      { name: "len, w, h_wall", default_val: "16.5, 3.8, 1.2 mm", purpose: "Sensor body envelope and vertical wall height." },
+    ],
+    code_example: `st_iot_sensor_pocket_vaulted(len = 18.0, w = 4.2, h_wall = 1.4);`,
+    example_models: ["er33_magnetic_secret_hatch_inspection_vault", "st21_red_alert_pomodoro_dial", "st24_warp_factor_fidget_throttle"],
+  },
+  {
+    id: "_fdm_cell_zone_h",
+    name: "_fdm_cell_zone_h",
+    kind: "OpenSCAD Multi-Tier Zone Depth Function",
+    library: "lib/fdm_std.scad",
+    prefix_meaning: "_fdm_ = Internal Fused Deposition Modeling Standard Library helper",
+    signature: "function _fdm_cell_zone_h(cx, cy, r_bound, zones, default_h)",
+    short_summary:
+      "Evaluates 5-element per-zone vertical height overrides [zx, zy, zw, zd, zh] so thick plinths carve deep 4.8–10.5 mm ribs while thin rotors carve 1.7 mm vaults.",
+    eli5:
+      "Checks how tall the plastic is right above each honeycomb room so thick pedestals get extra-deep rooms (up to 10.5 mm) while thin dials get shallow rooms (1.7 mm).",
+    detailed_explanation:
+      "Samples all 9 boundary points of a candidate cell against zones = [..., [zx, zy, zw, zd, zh]] and returns the safe minimum vault height across the cell footprint, eliminating heavy solid bottom bricks without piercing shallow cavities.",
+    parameters: [
+      { name: "cx, cy, r_bound", default_val: "0, 0, r_cell", purpose: "Candidate cell center and circumradius." },
+      { name: "zones, default_h", default_val: "[], 3.4 mm", purpose: "Zone list (with optional 5th height element zh) and fallback height." },
+    ],
+    code_example: `h_cell = _fdm_cell_zone_h(cx, cy, r_cell, zones, h);`,
+    example_models: ["ecb01_lcars_desktop_control_deck", "ecb09_wall_mounted_tablet_telemetry_frame", "st14_borg_alcove_mag_parts_tray"],
+  },
+  {
+    id: "generate_3mf_guide_markdown",
+    name: "generate_3mf_guide_markdown",
+    kind: "Python .3MF Print-Pack & IoT Wiring Guide Generator",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "generate_ = Automated Documentation Builder",
+    signature: "def generate_3mf_guide_markdown(scad_path, model_id, title, description, ...) -> str",
+    short_summary:
+      "Generates the tailored README.md inside every <stem>_all_3mf.zip with AMS slot tables, mechanical assembly steps, and WLED/OLED/NFC/ESPHome GPIO pinouts.",
+    eli5:
+      "Automatically writes a custom instruction booklet inside every download ZIP—including which wire goes to which ESP32 pin when a model has LEDs or smart sensors!",
+    detailed_explanation:
+      "Inspects .scad source keywords (ER_DIFFUSER_WHITE, SSD1306 OLED, NTAG215 NFC, BME280, INMP441, TTP223, KW12-3, KY-003, DS18B20, VL53L0X, EC11) and emits step-by-step Bambu Studio import and DIY electronics wiring guides.",
+    parameters: [
+      { name: "scad_path, model_id", default_val: "Path, str", purpose: "Source .scad file and catalog model identifier." },
+    ],
+    code_example: `md = generate_3mf_guide_markdown(scad_path, model_id, title, desc, "default", "Default", ...)`,
+    example_models: ["ecb01_lcars_desktop_control_deck", "er15_daystrom_raspberry_pi_lcars_server_bay", "st09_hailing_frequency_mute_button"],
+  },
 ];
 
 export const BLOG_GUIDES = [
@@ -2943,10 +3122,10 @@ By adopting community-proven open-source libraries and automated **Continuous In
 
 \`\`\`mermaid
 flowchart LR
-  LIBS["1. Open-Source GitHub Libraries\\nBelfrySCAD/BOSL2 (Git Submodule)\\n+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["2. Standardized .SCAD Model\\nHeader Banner + // [min:step:max] Sliders\\n+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
-  CODE --> LINT["3. Static Source Linter (make lint)\\nlint_scad_source() in < 0.1s\\nChecks Banners, Ranges, No #/% Debug, Colors"]
-  LINT --> DFM["4. Manifold & DFM Gate (make validate)\\nanalyze_mesh(): Watertight, shells == 1,\\nmin_z == 0.00 mm, 0.0 mm² Overhang"]
-  DFM --> PAGES["5. SEO GitHub Pages & .3MF Pack\\nbuild_pages.py -> 3D Viewer, Static HTML,\\nsitemap.xml, llms.txt & <stem>_all_3mf.zip"]
+  LIBS["Step 1: Open-Source GitHub Libraries<br/>BelfrySCAD/BOSL2 (Git Submodule)<br/>+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["Step 2: Standardized .SCAD Model<br/>Header Banner + // [min:step:max] Sliders<br/>+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
+  CODE --> LINT["Step 3: Static Source Linter (make lint)<br/>lint_scad_source() in < 0.1s<br/>Checks Banners, Ranges, No #/% Debug, Colors"]
+  DFM --> PAGES["Step 5: SEO GitHub Pages & .3MF Pack<br/>build_pages.py -> 3D Viewer, Static HTML,<br/>sitemap.xml, llms.txt & <stem>_all_3mf.zip"]
+  LINT --> DFM["Step 4: Manifold & DFM Gate (make validate)<br/>analyze_mesh(): Watertight, shells == 1,<br/>min_z == 0.00 mm, 0.0 mm² Overhang"]
 \`\`\`
 
 ---
@@ -3035,5 +3214,83 @@ starfleet_mag_bracket();
 | \`r_poly\` | \`lib/fdm_std.scad\` (NopSCADlib circumscribed polyhole radius formula) | \`r_poly(d, n = 32) = (d * 0.5) / cos(180 / n)\` expanding an \`n\`-sided polygon to circumscribe diameter \`d\` | Computer circles are actually polygons whose flat sides lean inward and make holes slightly too tight—this formula nudges the corners outward just enough so a real round screw or peg fits on the first try. |
 | \`fdm_teardrop_2d\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library; backed by BOSL2 \`teardrop2d()\`) | 2D horizontal hole profile topped with a \`45°\` truncated tent roof (\`cap_h = 0.575 * d\`) for support-free horizontal bores | A 2D hole stencil shaped like an upside-down water drop with a 45° tent roof on top so sideways tunnels print round without the ceiling caving in. |
 | \`analyze_mesh\` | \`scripts/scad_utils.py\` (Python binary \`.STL\` topology & DFM analyzer) | Computes watertightness, connected shells, \`min_z\`, \`bed_area_mm2\`, \`steep_overhang_mm2\`, and \`min_cavity_roof_mm\` | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |`,
+  },
+  {
+    slug: "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases",
+    number: 10,
+    track_id: "mechanisms",
+    level: "Intermediate → Advanced",
+    reading_minutes: 11,
+    title: "Interactive WLED Diffusers, DIY ESP32/ESPHome IoT Sensors & Multi-Tier Slim Ribbed Bases",
+    subtitle:
+      "Why 0.80 mm (4-layer) Opal Diffuser White windows eliminate infill shadows, how to integrate ESP32/OLED/NFC/MEMS/ToF sensors without trapped mesh shells, and how multi-tier deep vaulted ribs slim heavy bottoms by up to 30%.",
+    doc_path: "docs/blogs/10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases.md",
+    example_models: [
+      "ecb01_lcars_desktop_control_deck",
+      "ecb02_mini_warp_core_telemetry_lamp",
+      "er15_daystrom_raspberry_pi_lcars_server_bay",
+      "st09_hailing_frequency_mute_button",
+      "st14_borg_alcove_mag_parts_tray",
+    ],
+    glossary_ids: [
+      "wled_diffuser_window",
+      "iot_sensor_pocket",
+      "multi_tier_core_zones",
+      "magnet_floor_septum",
+      "connected_shell",
+    ],
+    markdown: `# Interactive WLED Diffusers, DIY ESP32/ESPHome IoT Sensors & Multi-Tier Slim Ribbed Bases
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Intermediate → Advanced (Embedded Electronics Integration, Optical Diffusion & Structural Slimming)
+- **Reading Pace**: ~11 minutes
+- **Real-World Catalog Examples**: \`ecb01_lcars_desktop_control_deck\` (**Engineering Command Bay (\`ecb\`) Series #01 — Library Computer Access and Retrieval System (LCARS) Control Deck**), \`ecb02_mini_warp_core_telemetry_lamp\` (**\`ecb\` Series #02 — Enterprise-D Warp Core Lamp**), \`er15_daystrom_raspberry_pi_lcars_server_bay\` (**Engineering Room Decor (\`er\`) Series #15**), \`st09_hailing_frequency_mute_button\` (**Star Trek (\`st\`) Series #09**), \`st14_borg_alcove_mag_parts_tray\`, \`st42_biobed_monitor_plant_pot\`
+
+> **Interactive Utility & Acronym Annotations**: Every short form is expanded on first appearance, and every OpenSCAD or Python utility module, function, or constant (such as \`ER_DIFFUSER_WHITE\`, \`er_led_strip_channel\`, \`st_wled_channel_vaulted\`, \`st_ntag215_sticker_recess\`, \`st_iot_sensor_pocket_vaulted\`, \`fdm_structural_core_cutter\`, \`_fdm_cell_zone_h\`, or \`generate_3mf_guide_markdown\`) is interactive—**hover or press \`Tab\` to view its inline helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. The \`0.80 mm\` (\`4\`-Layer) Translucent WLED Diffuser Law
+
+If you print a diffuser window that is \`2.0\` millimeters (\`mm\`) thick using standard slicer settings, **Bambu Studio** prints \`4\` bottom layers (\`0.80 mm\`), \`4\` top layers (\`0.80 mm\`), and \`0.40 mm\` of **sparse infill** in between—casting an ugly cross-hatched shadow grid across your **Web-enabled Light-Emitting Diode (WLED)** strip!
+
+Using **\`ER_DIFFUSER_WHITE = "#f8fafc"\`** at **\`ER_DIFFUSER_H = 0.80 mm\`** (\`4 × 0.20 mm\` **Fused Deposition Modeling (FDM)** layers) forces Bambu Studio to slice the window as **100% solid cross-ply rectilinear translucent shells with zero sparse infill**, blending \`5V WS2812B / SK6812\` pixels into a smooth neon glow over \`er_led_strip_channel\` or \`st_wled_channel_vaulted\`.
+
+\`\`\`mermaid
+flowchart LR
+  HUB["Orange Pi / Home Assistant Hub<br/>Mosquitto MQTT + Node-RED + Webhooks"] -->|"Wi-Fi / MQTT JSON"| MCU["ESP32 / ESP32-C3 SuperMini<br/>WLED v0.14+ or ESPHome Firmware"]
+  MCU -->|"GPIO Data (5V WS2812B)"| LED["12.4 mm LED Channel + 48° Vault<br/>er_led_strip_channel / st_wled_channel_vaulted"]
+  LED -->|"Smooth Neon Glow"| DIFF["0.80 mm Opal Diffuser White Lens<br/>ER_DIFFUSER_WHITE (4 Solid Layers, 0% Infill)"]
+  SENS["DIY IoT Sensors & Inputs<br/>SSD1306 OLED, NTAG215 NFC, BME280, INMP441, Cherry MX"] -->|"I2C / GPIO / ADC"| MCU
+\`\`\`
+
+---
+
+## 2. Three CSG Mesh Laws for Embedded WLED Channels & IoT Cavities
+
+1. **Always Vent Internal WLED & Near-Field Communication (\`NFC\`) Chambers (\`shells == 1\`)**: Any internal cavity subtracted inside \`difference()\` must open to an exterior wall or \`fdm_teardrop_2d\` wire tunnel (\`ecb01\`, \`ecb08\`) so \`split_mesh_shells()\` never counts a trapped air bubble as \`shells = 2\`.
+2. **Use Raised Bulkhead Light-Bar Rails Above Thin Honeycomb Floors (\`septum >= 0.60 mm\`)**: On \`3.0 mm\` server sled floors (\`ecb03\`) with underside honeycomb cores, house LED strips in raised top-side rails (\`z = 3.0..6.2 mm\`) capped by \`0.80 mm\` \`ER_DIFFUSER_WHITE\` lenses rather than thinning the floor septum.
+3. **Center Sensor Through-Bores on Multi-Color LCARS Accent Pads**: Coaxially center \`Ø8.0 mm\` \`LD2410C\` presence and \`Ø5.2 mm\` \`VEML7700\` ambient-light bores on \`st_lcars_pill_2d\` pads (\`ecb09\`) so cutters never split an accent \`.3MF\` layer into islands.
+
+---
+
+## 3. Slimming Heavy Bottoms Without Losing Strength: Multi-Tier Per-Zone Deep Vaulted Ribs
+
+1. **Slim Exterior Bottom Plates**: Use **\`4.4–4.8 mm\`** on plaques, split frames, and NFC badges without \`8×3 mm\` magnets (\`ecb08\`, \`ecb09\`, \`er01\`, \`er02\`, \`er29\`, \`er32\`), and **\`5.8 mm\`** directly above \`8×3 mm\` underside magnets (\`st04\`, \`st09\`, \`st24\`, \`st36\`, \`st39\`) to preserve \`>= 0.72 mm\` (\`4\` layers) of solid septum.
+2. **Multi-Tier Per-Zone Heights (\`[zx, zy, zw, zd, zh]\` via \`_fdm_cell_zone_h\`)**: Pass 5-element zone overrides to \`fdm_structural_core_cutter\` so thick pedestals, wedges, and parts trays (\`ecb01\`, \`er23\`, \`st02\`, \`st14\`, \`st20\`) carve **\`zh = 4.8..10.5 mm\` deep vertical Arachne shear-web ribs** while thin side-by-side rotors carve **\`zh = 1.7 mm\`** vaults—slashing bottom plastic by up to \`30%\` while preserving \`> 90%\` flexural stiffness!
+
+---
+
+## 4. Utility Functions, Modules & Constants Referenced in This Guide
+
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| \`ER_DIFFUSER_WHITE\` | \`lib/engineering_decor_lib.scad\` & \`lib/startrek_lcars.scad\` | Translucent filament constant (\`"#f8fafc"\`, \`ER_DIFFUSER_H = 0.80 mm\`) | A 4-layer milky-white color tag that prints like a frosted lampshade so LED lights glow smoothly with zero infill shadows. |
+| \`er_led_strip_channel\` | \`lib/engineering_decor_lib.scad\` | \`12.4 × 3.0 mm\` \`WS2812B / SK6812\` LED trench cutter | Cuts a neat recessed track where a peel-and-stick smart RGB LED strip presses right in. |
+| \`st_wled_channel_vaulted\` | \`lib/startrek_lcars.scad\` | \`48°\`-vaulted support-free WLED wire & pixel tunnel on \`Z = 0\` | Digs a hidden wire tunnel with a pointy \`48°\` tent roof on the bottom of a gadget. |
+| \`st_ntag215_sticker_recess\` | \`lib/startrek_lcars.scad\` | \`0.55 mm × Ø19.0 mm\` underside \`NTAG215\` NFC sticker recess | A shallow coin dimple underneath a stand where you stick a smart NFC tag to trigger phone shortcuts with one tap. |
+| \`st_iot_sensor_pocket_vaulted\` | \`lib/startrek_lcars.scad\` | \`48°\`-vaulted pocket for Hall, reed, thermal & microswitch sensors | A support-free sensor garage with a \`48°\` tent roof where tiny smart-home sensors tuck inside your print. |
+| \`_fdm_cell_zone_h\` | \`lib/fdm_std.scad\` | Per-zone height evaluator for \`[zx, zy, zw, zd, zh]\` multi-tier cores | Gives thick pedestals tall cathedral-ceiling honeycomb rooms (\`up to 10.5 mm\`) while keeping shallow rooms under thin dials. |
+| \`generate_3mf_guide_markdown\` | \`scripts/scad_utils.py\` | Auto-generates \`.3MF\` print & ESP32/WLED/NFC wiring \`README.md\` guides | Writes a custom instruction booklet inside every download ZIP—including ESP32 pinouts for LEDs and sensors! |`,
   },
 ];

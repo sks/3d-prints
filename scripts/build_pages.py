@@ -1460,6 +1460,41 @@ BLOG_GUIDE_SPECS: list[dict] = [
             },
         ],
     },
+    {
+        "id": "guide-10",
+        "slug": "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases",
+        "order": 10,
+        "track": "advanced",
+        "trackLabel": "Advanced Mechanisms & Parametric CAD",
+        "readingTimeMin": 11,
+        "title": "Interactive WLED Diffusers, DIY ESP32/ESPHome IoT Sensors & Multi-Tier Slim Ribbed Bases",
+        "subtitle": "Why 0.80 mm (4-layer) Opal Diffuser White windows eliminate infill shadows, how to integrate ESP32/OLED/NFC/MEMS/ToF sensors without trapped mesh shells, and how multi-tier deep vaulted ribs slim heavy bottoms by up to 30%.",
+        "summary": "Turn static 3D prints into interactive smart-home and homelab hardware: engineer 0.80 mm zero-infill WLED diffuser windows (ER_DIFFUSER_WHITE), integrate ESP32, SSD1306 I2C OLED, NTAG215 NFC, BME280, INMP441, and Hall/microswitch sensors with 0.0 mm² overhang, and slim thick base bricks using multi-tier per-zone deep vaulted ribs ([zx, zy, zw, zd, zh]).",
+        "exampleModels": [
+            {"id": "ecb01_lcars_desktop_control_deck", "title": "LCARS Desktop Control Deck (ESP32 + OLED + WLED)"},
+            {"id": "ecb02_mini_warp_core_telemetry_lamp", "title": "Mini Enterprise-D Warp Core Telemetry Lamp"},
+            {"id": "er15_daystrom_raspberry_pi_lcars_server_bay", "title": "Daystrom Raspberry Pi 4/5 OLED Server Bay"},
+            {"id": "st09_hailing_frequency_mute_button", "title": "Hailing Frequency ESP32-C3 Wireless Mute Pad"},
+            {"id": "st14_borg_alcove_mag_parts_tray", "title": "Borg Alcove Magnetic Parts Tray (Multi-Tier Slim Core)"},
+        ],
+        "glossaryTerms": [
+            "wled-diffuser", "iot-sensor-pocket", "multi-tier-core", "3mf", "magnet-septum", "structural-lightweighting"
+        ],
+        "faqs": [
+            {
+                "q": "What is the optimal thickness for a 3D-printed WLED / WS2812B translucent light diffuser window?",
+                "a": "Use exactly ER_DIFFUSER_H = 0.80 mm (4 layers at a standard 0.20 mm layer height) exported to its own Opal Diffuser White (#f8fafc) .3MF layer. Because Bambu Studio prints 4 bottom and 4 top shell layers by default, a 0.80 mm window slices as 100% solid cross-ply rectilinear translucent shells with zero sparse infill grid lines blocking the LEDs.",
+            },
+            {
+                "q": "Why does subtracting an internal LED or NFC cavity in OpenSCAD sometimes fail with shells = 2?",
+                "a": "An unvented internal cavity subtracted inside difference() forms a sealed inward-facing air bubble that mesh topology analyzers count as a second disconnected shell (shells = 2). Always vent internal WLED, NFC (PN532/RC522), or MCU chambers to an exterior face or connect them to a 45-degree teardrop wire exit bore so the entire part remains 1 connected manifold shell.",
+            },
+            {
+                "q": "How do you reduce thick, heavy 3D-printed bottom bases without losing structural strength?",
+                "a": "First slim exterior bottom plates to the minimum hardware septum height (4.4–4.8 mm for plaques/frames without 8x3 mm magnets; 5.8 mm above 8x3 mm magnets to preserve >= 0.72 mm septum). Then pass 5-element multi-tier per-zone height overrides [zx, zy, zw, zd, zh] to fdm_structural_core_cutter() so thick pedestals and wedges carve 4.8–10.5 mm deep vertical Arachne shear-web ribs while thin side-by-side rotors carve 1.7 mm shallow vaults.",
+            },
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [
@@ -1917,6 +1952,45 @@ GLOSSARY_TERM_SPECS: list[dict] = [
         "openscadHint": "Use PETG or PLA+ for high-cycle snap-fit clips.",
         "exampleModels": ["cable_clip", "st04_red_alert_dial"],
         "relatedGuides": ["01-3d-printing-101-from-mesh-to-plastic", "05-compliant-mechanisms-rotary-dials-and-sliders"],
+    },
+    {
+        "id": "wled-diffuser",
+        "term": "0.80 mm Translucent WLED Diffuser Window (ER_DIFFUSER_WHITE)",
+        "category": "slicing",
+        "categoryLabel": "Files & Slicing",
+        "shortDef": "4-layer (0.80 mm) solid rectilinear translucent PLA/PETG light-diffuser membrane exported as its own single-color .3MF layer (#f8fafc).",
+        "eli5": "A thin 4-layer milky-white plastic window that acts like a frosted lampshade—blending bright LED dots into a smooth neon glow with zero criss-cross infill shadows.",
+        "explanation": "At 0.20 mm layer height with 4 bottom/top shell layers, an ER_DIFFUSER_H = 0.80 mm window slices as 100% solid rectilinear shells with zero sparse infill lines, diffusing WS2812B/SK6812 LEDs cleanly.",
+        "formulaOrRule": "ER_DIFFUSER_H = 4 * 0.20 mm = 0.80 mm (0% sparse infill)",
+        "openscadHint": "st_color(ER_DIFFUSER_WHITE) linear_extrude(height = ER_DIFFUSER_H) ...",
+        "exampleModels": ["ecb01_lcars_desktop_control_deck", "ecb02_mini_warp_core_telemetry_lamp", "er08_warp_core_led_column_tower"],
+        "relatedGuides": ["06-multicolor-3mf-bambu-studio-and-ams-guides", "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases"],
+    },
+    {
+        "id": "iot-sensor-pocket",
+        "term": "Vented 48-Deg DIY IoT & NFC Sensor Bay (st_iot_sensor_pocket_vaulted)",
+        "category": "hardware",
+        "categoryLabel": "Tolerances & Hardware",
+        "shortDef": "Self-supporting vaulted electronics pocket or 0.55 mm NTAG215 recess externally vented so the mesh stays 1 connected watertight shell.",
+        "eli5": "A built-in garage with a pointy 48-degree tent roof and wire exit tunnel so tiny smart-home sensors, OLED screens, and tap-to-pay NFC stickers fit right inside your 3D print.",
+        "explanation": "Houses ESP32-C3 SuperMini, SSD1306 I2C OLED, NTAG215 NFC coins, BME280, INMP441 MEMS mics, TTP223 touch pads, KW12-3 microswitches, and KY-003 Hall sensors with 0.0 mm^2 steep overhang and external wire venting (shells == 1).",
+        "formulaOrRule": "Roof slope = 48 deg (0.0 mm^2 overhang); always vent to exterior (shells == 1)",
+        "openscadHint": "st_iot_sensor_pocket_vaulted(16.5, 3.8, 1.2); st_ntag215_sticker_recess(19.0, 0.55);",
+        "exampleModels": ["ecb08_magnetic_lcars_marker_sprint_caddy", "er15_daystrom_raspberry_pi_lcars_server_bay", "st09_hailing_frequency_mute_button"],
+        "relatedGuides": ["04-dimensional-accuracy-clearances-and-hardware-fit", "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases"],
+    },
+    {
+        "id": "multi-tier-core",
+        "term": "Multi-Tier Per-Zone Deep Ribbed Core ([zx, zy, zw, zd, zh])",
+        "category": "lightweighting",
+        "categoryLabel": "Structural Lightweighting",
+        "shortDef": "Variable-depth structural core zones that carve deep 4.8–10.5 mm vertical shear ribs in thick pedestals while keeping shallow 1.7–3.4 mm vaults under thin plaques and rotors.",
+        "eli5": "Carving tall cathedral-ceiling honeycomb rooms under thick towers and short rooms under thin flat porches in the same model—slimming heavy bottoms by up to 30% without losing strength.",
+        "explanation": "Evaluated via _fdm_cell_zone_h() and _fdm_max_zone_h() in lib/fdm_std.scad so thick bases shed dead plastic mass while continuous vertical Arachne perimeter ribs preserve flexural stiffness EI.",
+        "formulaOrRule": "zones = [[zx, zy, zw, zd, zh], ...]; zh in [1.7 mm .. 10.5 mm]",
+        "openscadHint": "fdm_structural_core_cutter(..., zones = [[0, 0, 60, 40, 8.0]])",
+        "exampleModels": ["ecb01_lcars_desktop_control_deck", "ecb09_wall_mounted_tablet_telemetry_frame", "st14_borg_alcove_mag_parts_tray"],
+        "relatedGuides": ["02-structural-lightweighting-honeycomb-isogrid-modes", "10-interactive-wled-diffusers-iot-sensors-and-slim-ribbed-bases"],
     },
 ]
 

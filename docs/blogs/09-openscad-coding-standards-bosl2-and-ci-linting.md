@@ -23,10 +23,10 @@ By adopting community-proven open-source libraries and automated **Continuous In
 
 ```mermaid
 flowchart LR
-  LIBS["1. Open-Source GitHub Libraries\nBelfrySCAD/BOSL2 (Git Submodule)\n+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["2. Standardized .SCAD Model\nHeader Banner + // [min:step:max] Sliders\n+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
-  CODE --> LINT["3. Static Source Linter (make lint)\nlint_scad_source() in < 0.1s\nChecks Banners, Ranges, No #/% Debug, Colors"]
-  LINT --> DFM["4. Manifold & DFM Gate (make validate)\nanalyze_mesh(): Watertight, shells == 1,\nmin_z == 0.00 mm, 0.0 mm² Overhang"]
-  DFM --> PAGES["5. SEO GitHub Pages & .3MF Pack\nbuild_pages.py -> 3D Viewer, Static HTML,\nsitemap.xml, llms.txt & <stem>_all_3mf.zip"]
+  LIBS["Step 1: Open-Source GitHub Libraries<br/>BelfrySCAD/BOSL2 (Git Submodule)<br/>+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["Step 2: Standardized .SCAD Model<br/>Header Banner + // [min:step:max] Sliders<br/>+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
+  CODE --> LINT["Step 3: Static Source Linter (make lint)<br/>lint_scad_source() in < 0.1s<br/>Checks Banners, Ranges, No #/% Debug, Colors"]
+  LINT --> DFM["Step 4: Manifold & DFM Gate (make validate)<br/>analyze_mesh(): Watertight, shells == 1,<br/>min_z == 0.00 mm, 0.0 mm² Overhang"]
+  DFM --> PAGES["Step 5: SEO GitHub Pages & .3MF Pack<br/>build_pages.py -> 3D Viewer, Static HTML,<br/>sitemap.xml, llms.txt & <stem>_all_3mf.zip"]
 ```
 
 ---
