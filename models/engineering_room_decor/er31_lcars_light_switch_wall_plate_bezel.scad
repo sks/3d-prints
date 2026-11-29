@@ -94,6 +94,17 @@ module er31_lcars_light_switch_wall_plate_bezel() {
                                 square([decora_w + 0.4, decora_h + 0.4], center = true);
                             }
                         }
+
+            // Color 5: Opal Diffuser White Night-Locator WLED Bar & NTAG215 NFC Smart-Scene Tap Ring
+            st_color(ER_DIFFUSER_WHITE)
+                up(plate_z + 1.0)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        union() {
+                            translate([12.0, -plate_h * 0.42])
+                                st_pill_2d(plate_w * 0.44, 5.0);
+                            translate([plate_w * 0.33, 28.0])
+                                st_pill_2d(14.0, 4.5);
+                        }
         }
 
         // Deep 3.8 mm Rear 45-Deg Vaulted Recess Pocket for Switch Yoke & Wall Box Flush Fit!

@@ -90,9 +90,15 @@ module er33_magnetic_secret_hatch_inspection_vault() {
                         linear_extrude(height = 2.4, convexity = 6)
                             st_pill_2d(40.0, 3.2);
                 }
+
+                // Color 5: Opal Diffuser White Vault Tamper-Alert WLED Status Bar on Upper Rim
+                st_color(ER_DIFFUSER_WHITE)
+                    translate([0, vault_d * 0.41, vault_h + 0.8])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_pill_2d(24.0, 3.6);
             }
 
-            // Top-Open 8x3 mm Magnet Latch Pocket seated flush on the Recessed Shelf (z_top = shelf_z)!
+            // Top-Open 8x3 mm Magnet Latch Pocket + KY-003 Hall-Effect Tamper Sensor Slot seated on the Recessed Shelf!
             // (Mates face-to-face with Part B's underside magnet when closed!)
             translate([-pivot_r, 0, 0])
                 st_mag_pocket_top(z_top = shelf_z + 0.1);

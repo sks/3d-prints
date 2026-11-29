@@ -6,7 +6,7 @@
 //   Cooling buttresses with 360-degree intake vents, underside WLED halo ring
 //   channel, and rear power/Ethernet cable management arch.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
-//   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+//   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -100,9 +100,21 @@ module er17_computer_core_mac_mini_pedestal() {
                             linear_extrude(height = 0.6, convexity = 6)
                                 st_pill_2d(10.0, 6.0);
             }
+
+            // Color 5: Opal Diffuser White 360-Deg WLED Thermal Halo Diffuser Ring
+            st_color(ER_DIFFUSER_WHITE)
+                up(5.0)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(r = r_out * 0.54, $fn = 64);
+                            circle(r = r_out * 0.44, $fn = 64);
+                        }
         }
 
-        // Cross-Shaped Underside 12.4 mm WLED Underglow Strip Channels on Z = 0
+        // Cross-Shaped Underside 12.4 mm WLED Underglow Strip Channels + Central ESP32-C3 / DS18B20 Thermal Sensor Pocket on Z = 0
+        translate([0, 0, -eps])
+            linear_extrude(height = 3.0 + eps)
+                st_rounded_rect_2d(23.5, 18.8, 2.0);
         zrot_copies(rots = [0, 90])
                 er_led_strip_channel(len = ped_d + 4, strip_w = 12.4, depth = 3.0);
 

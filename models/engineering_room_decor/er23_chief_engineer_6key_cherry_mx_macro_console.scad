@@ -6,7 +6,7 @@
 //   internal Raspberry Pi Pico / Pro Micro MCU wiring bay with 45-degree
 //   self-supporting roof, and rear USB-C cable port.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Operations Amber (#f97316), and Sciences Blue (#0284c7).
+//   Operations Amber (#f97316), Sciences Blue (#0284c7), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -67,6 +67,19 @@ module er23_chief_engineer_6key_cherry_mx_macro_console() {
                     translate([12.0, pad_d * 0.34, pad_h - 1.2])
                         linear_extrude(height = 1.2, convexity = 8)
                             st_pill_2d(62.0, 7.5);
+
+                // Color 5: Opal Diffuser White 0.96-inch SSD1306 I2C OLED Display Bezel & WLED Status Bar
+                st_color(ER_DIFFUSER_WHITE) {
+                    translate([-pad_w * 0.34, -14.0, pad_h - 0.2])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            difference() {
+                                st_rounded_rect_2d(20.0, 9.0, 2.0);
+                                st_rounded_rect_2d(16.0, 5.8, 1.0);
+                            }
+                    translate([12.0, pad_d * 0.34, pad_h - 0.2])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_pill_2d(48.0, 3.6);
+                }
             }
 
             // 2x3 Matrix of Precision Cherry MX Switch Sockets with 1.5 mm Top Latch Plate

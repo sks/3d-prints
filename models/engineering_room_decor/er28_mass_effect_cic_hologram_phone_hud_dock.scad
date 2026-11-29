@@ -119,6 +119,20 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                         linear_extrude(height = 1.4, convexity = 6)
                             st_rounded_rect_2d(25.5, 5.2, 1.8);
             }
+
+            // Color 5: Opal Diffuser White CIC Holographic WLED Ring & NTAG215 NFC Tap Target
+            st_color(ER_DIFFUSER_WHITE) {
+                translate([0, 14.0, 7.6])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(d = 32.0, $fn = 48);
+                            circle(d = 26.5, $fn = 48);
+                        }
+                for (sx = [-dock_w * 0.42, dock_w * 0.42])
+                    translate([sx, -12.0, 6.0])
+                        linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
+                            st_pill_2d(5.0, 14.0);
+            }
         }
 
         // Recessed 14.5 mm Wide Angled Phone Seating Groove in Elevated Bolsters (y = -18.0 mm, z = 18.0..23.0 mm)

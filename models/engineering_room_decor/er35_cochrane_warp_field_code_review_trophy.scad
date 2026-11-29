@@ -101,7 +101,32 @@ module er35_cochrane_warp_field_code_review_trophy() {
                         up(28.0)
                             cylinder(h = 6.0, d1 = 12.0, d2 = 4.0, $fn = 28);
                     }
+
+            // Color 5: Opal Diffuser White Pedestal WLED GitHub PR-Merge Halo Ring & Nacelle Plasma Tips
+            st_color(ER_DIFFUSER_WHITE) {
+                up(7.6)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(d = base_d - 10.0, $fn = 8);
+                            circle(d = base_d - 14.4, $fn = 8);
+                        }
+                for (sx = [-1, 1])
+                    translate([sx * 28.0, 0, trophy_h * 0.42 + 33.8])
+                        cylinder(h = ER_DIFFUSER_H, d1 = 4.0, d2 = 2.6, $fn = 24);
+            }
         }
+
+        // Rear 45-Deg Self-Supporting ESP32-C3 / WS2812B GitHub Webhook WLED Cable Arch (at z = 3.8 mm)
+        translate([0, base_d * 0.35, 3.8])
+            rotate([90, 0, 0])
+                linear_extrude(height = 28.0, center = true, convexity = 4)
+                    polygon([
+                        [-5.0, 0.0],
+                        [-5.0, 3.0],
+                        [ 0.0, 8.0],
+                        [ 5.0, 3.0],
+                        [ 5.0, 0.0]
+                    ]);
 
         // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
         zrot_copies(rots = [0, 90, 180, 270])

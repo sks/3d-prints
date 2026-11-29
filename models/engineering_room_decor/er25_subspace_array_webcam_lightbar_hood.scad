@@ -94,6 +94,17 @@ module er25_subspace_array_webcam_lightbar_hood() {
                     translate([sx, -2.0, 24.4])
                         linear_extrude(height = 1.6, convexity = 6)
                             st_pill_2d(6.0, hood_d - 28);
+
+            // Color 5: Opal Diffuser White Front Video-Call Key-Light WLED Bars & Top "ON AIR" Beacon
+            st_color(ER_DIFFUSER_WHITE) {
+                for (sx = [-1, 1])
+                    translate([sx * 46.0, -hood_d * 0.39, 7.0])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_pill_2d(20.0, 4.6);
+                translate([0, -20.0, hood_h - 0.4])
+                    linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
+                        st_pill_2d(24.0, 3.8);
+            }
         }
 
         // Universal 1/4"-20 Webcam Tripod Screw & Clamp Pass-Through Slot in Center Bay Floor

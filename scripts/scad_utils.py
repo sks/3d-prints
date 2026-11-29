@@ -1797,6 +1797,47 @@ def generate_3mf_guide_markdown(
             "**Cherry MX Mechanical Switch Installation**: Press standard `14 × 14 mm` Cherry MX-compatible mechanical switches straight down into the `14.1 × 14.1 mm` plate sockets until the top/bottom housing latches click. Press the printed sculpted keycaps onto the `+` stems."
         )
 
+    scad_low = scad_text.lower()
+    if "er_diffuser_white" in scad_low or "er_led_strip_channel" in scad_low or "ws2812" in scad_low or "wled" in scad_low:
+        asm_steps.append(
+            "**WLED (`WS2812B` / `SK6812`) LED Strip & `0.8 mm` Translucent Diffuser Installation**: Print the `Opal Diffuser White (#F8FAFC)` `.3mf` layer using **Bambu Basic Jade White PLA (10100)** or **Translucent PETG/PLA** (`4` bottom shell layers = `0.8 mm` solid translucent membrane, zero light-blocking infill). Press a `5V WS2812B` (`10 mm` PCB or `12 mm` IP65/COB) addressable LED strip into the `12.4 mm` WLED channel and wire `5V → 5V/VBUS`, `GND → GND`, and `DIN → GPIO2` (or `GPIO4`) on an **ESP32-C3 SuperMini / Wemos D1 Mini** flashed with [WLED](https://kno.wled.ge/) or [ESPHome](https://esphome.io/)."
+        )
+
+    if "oled" in scad_low or "ssd1306" in scad_low:
+        asm_steps.append(
+            "**`0.96\"` SSD1306 I2C OLED Telemetry Screen Wiring**: Seat a `0.96\" 128×64 SSD1306 I2C OLED` module behind the LCARS viewport bezel and wire its 4 pins (`VCC → 3.3V`, `GND → GND`, `SCL → GPIO9 / GPIO22 / Pi Pin 5`, `SDA → GPIO8 / GPIO21 / Pi Pin 3`) to display live CPU temp, MQTT build status, or Stardate clock."
+        )
+
+    if "ntag215" in scad_low or "nfc" in scad_low or "rc522" in scad_low or "pn532" in scad_low:
+        asm_steps.append(
+            "**NTAG215 NFC Smart-Home Tag / Reader Setup**: Stick a standard `Ø18–25 mm NTAG215 NFC coin/wet-inlay sticker` inside the NFC recess (or mount an `RC522 / PN532` reader board in the vaulted NFC bay). Scan the tag with the **Home Assistant Companion App (`Settings → Tags`)** or **Apple Shortcuts / Android NFC Tools** to trigger room-wide WLED scenes (`Red Alert`, `Focus Mode`, `Battlestation Online`) with a single tap."
+        )
+
+    iot_sensors_found: list[str] = []
+    if "bme280" in scad_low or "sht31" in scad_low:
+        iot_sensors_found.append("**`BME280 / SHT31` I2C Environmental Sensor** (`3.3V, GND, SCL, SDA` for temperature, humidity & barometric pressure)")
+    if "inmp441" in scad_low or "max4466" in scad_low or "mems" in scad_low:
+        iot_sensors_found.append("**`INMP441 / MAX4466` MEMS Microphone** (aligned with the `Ø3.2 mm` acoustic port for WLED audio-reactive plasma pulsing)")
+    if "ttp223" in scad_low or "capacitive-touch" in scad_low:
+        iot_sensors_found.append("**`TTP223` Capacitive Touch Sensor** (`VCC → 3.3V, GND → GND, I/O → GPIO3` behind the front Starfleet Delta pad for touch-to-mute / scene toggle)")
+    if "ky-003" in scad_low or "hall-effect" in scad_low or "reed-switch" in scad_low:
+        iot_sensors_found.append("**`KY-003 / A3144` Hall-Effect Magnetic Sensor or Reed Switch** (detects rotary dial position, door/vault state, or fader travel via the embedded `8×3 mm` or `6×2 mm` neodymium magnet)")
+    if "kw12-3" in scad_low or "microswitch" in scad_low:
+        iot_sensors_found.append("**`KW12-3` Roller Microswitch** (`COM → GND, NO → GPIO` with internal pull-up to detect laptop docking or safety flip-cover arming)")
+    if "ds18b20" in scad_low or "thermal" in scad_low or "beverage-temperature" in scad_low:
+        iot_sensors_found.append("**`DS18B20` 1-Wire Temperature Probe** (`4.7 kΩ` pull-up between `DQ` and `3.3V` for live exhaust / mug thermal halo color shifts)")
+    if "ld2410" in scad_low or "veml7700" in scad_low or "vl53l0x" in scad_low or "break-beam" in scad_low:
+        iot_sensors_found.append("**`LD2410C` mmWave Presence / `VEML7700` Ambient Light / `VL53L0X` ToF Optical Sensor** (auto-wakes dashboard or triggers MQTT purge-bin full alerts)")
+    if "soil-moisture" in scad_low:
+        iot_sensors_found.append("**Capacitive Soil-Moisture Sensor Probe** (`AOUT → ESP32 ADC GPIO` inserted through the `22.5 × 2.8 mm` rear rim slot)")
+    if "ec11" in scad_low:
+        iot_sensors_found.append("**`EC11` Rotary Encoder** (`Ø7.2 mm` threaded bushing + push-button switch for physical WLED brightness & volume control)")
+
+    if iot_sensors_found:
+        asm_steps.append(
+            "**DIY IoT Sensor Integration (ESPHome / Home Assistant / MQTT)**: Install the supported sensor module(s) into the self-supporting 45°-vaulted sensor bay: " + "; ".join(iot_sensors_found) + "."
+        )
+
     if not asm_steps:
         asm_steps.append(
             "**Ready to Use Off the Build Plate**: Allow the Textured PEI build plate to cool below `35 °C` so the print releases cleanly without warping. No post-print supports or fasteners are required."

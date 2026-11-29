@@ -124,9 +124,24 @@ module er12_deflector_dish_ambient_wall_lamp() {
                                     cube([8.0, 6.5, 9.0], center = true);
                             }
                 }
+
+            // Color 6: Opal Diffuser White Translucent Cherenkov WLED Halo Ring & Subspace Beacon Tip
+            st_color(ER_DIFFUSER_WHITE) {
+                up(5.4)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(r = r_out * 0.62, $fn = 64);
+                            circle(r = r_out * 0.54, $fn = 64);
+                        }
+                up(dish_h - 0.8)
+                    cylinder(h = ER_DIFFUSER_H, r1 = 5.2, r2 = 4.0, $fn = 36);
+            }
         }
 
-        // Cross-Shaped Rear 12.4 mm WLED Strip Channels on Z = 0
+        // Cross-Shaped Rear 12.4 mm WLED Strip Channels + Central ESP32-C3 SuperMini Controller Pocket on Z = 0
+        translate([0, 0, -eps])
+            linear_extrude(height = 3.4 + eps)
+                st_rounded_rect_2d(23.5, 18.8, 2.0);
         zrot_copies(rots = [0, 90])
                 er_led_strip_channel(len = dish_d + 4, strip_w = 12.4, depth = 3.4);
 

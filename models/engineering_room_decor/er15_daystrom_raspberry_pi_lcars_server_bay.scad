@@ -6,7 +6,7 @@
 //   spacing), with raised airflow standoff bosses, angled front LCARS status
 //   telemetry bumper, and side PoE/Ethernet/USB cable guards.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Sciences Blue (#0284c7),
-//   LCARS Gold (#f59e0b), and Warp Cyan (#22d3ee).
+//   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -119,6 +119,27 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
                         for (sy = [-14.0, 0.0, 14.0])
                             translate([0, sy])
                                 st_pill_2d(12.0, 4.5);
+            }
+
+            // Color 5: Opal Diffuser White 0.96-inch SSD1306 I2C OLED Display Bezel & WLED Server-Health Bar
+            st_color(ER_DIFFUSER_WHITE) {
+                // Upper-left bolster 0.96" I2C OLED screen window bezel (wired to Pi GPIO pins 1/3/5/9)
+                translate([-sled_l * 0.40, 22.0, base_h + 10.0])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            st_rounded_rect_2d(9.5, 16.0, 2.0);
+                            st_rounded_rect_2d(6.5, 12.8, 1.0);
+                        }
+                // Lower-left bolster WLED server-health status diffuser window
+                translate([-sled_l * 0.40, -22.0, base_h + 10.0])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        st_pill_2d(7.5, 14.0);
+                // Right-side Ethernet/USB activity WLED diffuser pips
+                translate([sled_l * 0.39, 0, base_h + 1.4])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        for (sy = [-14.0, 0.0, 14.0])
+                            translate([0, sy])
+                                st_pill_2d(8.0, 2.6);
             }
         }
 

@@ -66,6 +66,13 @@ module st20_deflector_solder_sponge_station() {
                                 circle(d = 3.2, $fn = 20);
                                 translate([0, 3.0]) square([1.8, 4.0], center = true);
                             }
+
+            // 5. Opal Diffuser White "HOT IRON" WLED Warning Status Bars Flanking Deflector Cup
+            st_color(ER_DIFFUSER_WHITE)
+                for (sx = [-37.0, 37.0])
+                    translate([sx, 14.0, base_h - 0.2])
+                        linear_extrude(height = ER_DIFFUSER_H + 0.6, convexity = 6)
+                            st_lcars_pill_2d(10.0, 4.5);
         }
 
         // Central Brass-Wool / Sponge Cup

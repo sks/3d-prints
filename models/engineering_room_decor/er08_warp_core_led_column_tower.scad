@@ -6,7 +6,7 @@
 //   articulation chamber collar, internal vertical 12.4 mm WLED strip channel,
 //   and rear USB-C power cord entry arch.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
-//   LCARS Gold (#f59e0b), and Command Red (#ef4444).
+//   LCARS Gold (#f59e0b), Command Red (#ef4444), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -109,7 +109,29 @@ module er08_warp_core_led_column_tower() {
                     translate([sx * (core_d * 0.5 + 6.8), 0, chamber_z])
                         cube([1.6, 11.0, 8.5], center = true);
             }
+
+            // Color 5: Opal Diffuser White Inner M/ARA Plasma Diffuser Sleeve & Base WLED Halo Ring
+            st_color(ER_DIFFUSER_WHITE) {
+                up(6.0)
+                    difference() {
+                        cylinder(h = tower_h - 12.0, d = core_d - 5.0, $fn = 48);
+                        down(0.5)
+                            cylinder(h = tower_h - 11.0, d = core_d - 6.6, $fn = 48);
+                    }
+                up(7.6)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(d = base_span - 10.0, $fn = 8);
+                            circle(d = core_d + 14.2, $fn = 8);
+                        }
+            }
         }
+
+        // Front INMP441 MEMS Microphone Acoustic Port (d = 3.2 mm teardrop at z = 5.2 mm) for Sound-Reactive WLED
+        translate([0, -base_span * 0.25, 5.2])
+            rotate([90, 0, 0])
+                linear_extrude(height = base_span * 0.5, center = true, convexity = 4)
+                    teardrop2d(d = 3.2, ang = 45, $fn = 20);
 
         // Full-Height Vertical Central Bore for Dual Back-to-Back 12mm WLED Strips
         // (d = core_d - 6.6 leaves an optimal 1.3 mm translucent Warp Cyan diffuser wall!)

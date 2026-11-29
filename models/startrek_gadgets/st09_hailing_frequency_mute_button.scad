@@ -67,7 +67,28 @@ module st09_hailing_frequency_mute_button() {
                 translate([17.0, 0, base_h - 0.2])
                     linear_extrude(height = 3.0, convexity = 6)
                         st_rounded_rect_2d(22.0, 24.0, 4.0);
+
+            // 5. Opal Diffuser White "ON AIR / MUTED" WLED Halo Diffuser Frame around Cherry MX Pod
+            st_color(ER_DIFFUSER_WHITE)
+                translate([17.0, 0, base_h + 2.6])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            st_rounded_rect_2d(20.6, 22.6, 3.2);
+                            square([15.2, 15.2], center = true);
+                        }
         }
+
+        // Rear 45-Deg Vaulted ESP32-C3 SuperMini BLE/Wi-Fi Mute MCU & NeoPixel USB-C Cable Port (at z = 3.6 mm)
+        translate([17.0, console_d * 0.35, 3.6])
+            rotate([90, 0, 0])
+                linear_extrude(height = 22.0, center = true, convexity = 4)
+                    polygon([
+                        [-4.8, 0.0],
+                        [-4.8, 2.2],
+                        [ 0.0, 6.2],
+                        [ 4.8, 2.2],
+                        [ 4.8, 0.0]
+                    ]);
 
         // Flexure cutout window around the Command Red compliant button (leaves mating detent tooth at [-11.0, 0]!)
         translate([-13.0, 0, -0.5])

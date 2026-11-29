@@ -54,7 +54,29 @@ module st24_warp_factor_fidget_throttle() {
                         for (sy = [-1, 1])
                             translate([x0 + i * pitch, -9.0 + sy * 4.4, 0])
                                 cylinder(h = base_h, r = 1.05, $fn = 16);
+
+                // Opal Diffuser White Warp 1-9 WLED Telemetry Diffuser Bars
+                st_color(ER_DIFFUSER_WHITE)
+                    for (i = [0 : warp_stops - 1]) {
+                        bx = x0 + i * pitch;
+                        bar_len = 8.0 + i * 1.2;
+                        translate([bx, 11.0, base_h + 1.6])
+                            linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                                st_lcars_pill_2d(2.8, bar_len);
+                    }
             }
+
+            // Right-End KY-003 Hall-Effect / Microswitch "WARP 9 FOCUS MODE" Sensor Port (at z = 3.6 mm)
+            translate([throttle_l * 0.42, -9.0, 3.6])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 18.0, center = true, convexity = 4)
+                        polygon([
+                            [-3.8, 0.0],
+                            [-3.8, 2.0],
+                            [ 0.0, 5.2],
+                            [ 3.8, 2.0],
+                            [ 3.8, 0.0]
+                        ]);
 
             // Linear Throttle Guide Slot with Underside 45-Deg Vaulted T-Slot Undercut (keeps Part B 100% captive!)
             translate([0, -9.0, -0.5])

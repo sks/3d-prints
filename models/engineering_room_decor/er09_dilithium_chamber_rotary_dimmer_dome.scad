@@ -5,7 +5,8 @@
 //   puck lamp base with a clicky 16-detent rotary shutter ring (connected via
 //   breakaway print sprue) that rotates to align or occlude light windows.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Dilithium Violet (#a855f7),
-//   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), and Starfleet Grey (#64748b).
+//   LCARS Gold (#f59e0b), Warp Cyan (#22d3ee), Starfleet Grey (#64748b),
+//   and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -85,9 +86,18 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
                                 rotate([0, 0, a])
                                     translate([13.5, 0])
                                         st_rounded_rect_2d(12.0, 4.0, 1.5);
+
+                // Color 6: Opal Diffuser White Inner Dilithium Chamber WLED Diffuser Ring
+                st_color(ER_DIFFUSER_WHITE)
+                    up(12.6)
+                        linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                            difference() {
+                                circle(d = 33.6, $fn = 36);
+                                circle(d = 29.8, $fn = 36);
+                            }
             }
 
-            // Rear WLED Strip / USB Cable Channel on Z = 0 (along Y axis)
+            // Rear WLED Strip / USB Cable & KY-003 Hall-Effect Rotary Dimmer Sensor Channel on Z = 0 (along Y axis)
             rotate([0, 0, 90])
                 er_led_strip_channel(len = base_d + 4, strip_w = 12.8, depth = 3.6);
 

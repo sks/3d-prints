@@ -98,6 +98,26 @@ module er13_tron_legacy_edge_glow_light_bar_mount() {
                 translate([0, -bar_w * 0.03, bar_h - 1.6])
                     linear_extrude(height = 1.6, convexity = 6)
                         st_pill_2d(bar_len - 18, 10.5);
+
+            // Color 5: Opal Diffuser White 45-Deg Wall-Wash WLED Diffuser Lens Bar & Identity Disc Halo Rings
+            st_color(ER_DIFFUSER_WHITE) {
+                up(4.6)
+                    rotate([90, 0, 90])
+                        linear_extrude(height = bar_len - 16, center = true, convexity = 6)
+                            polygon([
+                                [bar_w * 0.05, bar_h - 5.2],
+                                [bar_w * 0.08, bar_h - 8.2],
+                                [bar_w * 0.27, bar_h - 17.5],
+                                [bar_w * 0.29, bar_h - 15.2]
+                            ]);
+                for (sx = [-bar_len * 0.26, 0, bar_len * 0.26])
+                    translate([sx, -bar_w * 0.18, bar_h - 3.2])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            difference() {
+                                circle(d = 8.8, $fn = 24);
+                                circle(d = 5.4, $fn = 24);
+                            }
+            }
         }
 
         // Rear 3M Command-Strip Recesses

@@ -83,7 +83,30 @@ module st02_tricorder_magsafe_stand() {
                             linear_extrude(height = 2.0)
                                 st_lcars_pill_2d(11.0, 6.0);
                 }
+
+                // 4. Opal Diffuser White Tricorder WLED Telemetry Bar & NTAG215 NFC Tap Target
+                st_color(ER_DIFFUSER_WHITE) {
+                    translate([0, 20.0, base_h + 67.8])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_lcars_pill_2d(stand_width - 20.0, 6.5);
+                    for (py = [-32.0, -21.0, -10.0])
+                        translate([stand_width * 0.5 - 9.5, py, base_h - 0.2])
+                            linear_extrude(height = 1.6, convexity = 6)
+                                st_lcars_pill_2d(11.0, 5.0);
+                }
             }
+
+            // Rear 45-Deg Vaulted BME280 Room Environmental Sensor & ESP32-C3 WLED Wire Port (at z = base_h + 0.2)
+            translate([0, 16.0, base_h + 0.2])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 18.0, center = true, convexity = 4)
+                        polygon([
+                            [-6.0, 0.0],
+                            [-6.0, 3.0],
+                            [ 0.0, 8.0],
+                            [ 6.0, 3.0],
+                            [ 6.0, 0.0]
+                        ]);
 
             // Angled 56.4 mm MagSafe Puck Recess on the Phone-Facing Front Slope of the Backrest
             // Front slope rises 66 mm in Z over 37 mm in Y (29.3 deg from vertical) -> face normal is rotate([60.7, 0, 0])!

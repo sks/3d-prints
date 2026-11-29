@@ -74,6 +74,16 @@ module st04_padd_desk_organizer() {
                     translate([-padd_width * 0.5 + 11.0, iy, base_h + 2.0])
                         linear_extrude(height = 1.6)
                             st_lcars_pill_2d(12.0, 7.0);
+
+            // 4. Opal Diffuser White WLED Backrest Ambilight Bar & Front NTAG215 NFC Tap Target
+            st_color(ER_DIFFUSER_WHITE) {
+                translate([6.0, backrest_y + 5.0, base_h + 29.6])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        st_lcars_pill_2d(padd_width - 36.0, 5.5);
+                translate([-padd_width * 0.5 + 11.0, -25.0, base_h + 2.0])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        st_lcars_pill_2d(12.0, 7.5);
+            }
         }
 
         // Front Magnetic Stylus / Apple Pencil Cradle Trough

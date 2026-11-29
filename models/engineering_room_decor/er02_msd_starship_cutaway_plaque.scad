@@ -5,7 +5,8 @@
 //   multi-deck starship schematic cutaway, vertical warp core column, impulse
 //   manifold, warp nacelle plasma conduits, and rear LED backlight channels.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
-//   Sciences Blue (#0284c7), Warp Cyan (#22d3ee), and Command Red (#ef4444).
+//   Sciences Blue (#0284c7), Warp Cyan (#22d3ee), Command Red (#ef4444),
+//   and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -143,7 +144,35 @@ module er02_msd_starship_cutaway_plaque() {
                                 translate([-2.2, 14.5])
                                     circle(d = 7.4, $fn = 24);
                             }
+
+            // Color 6: Opal Diffuser White WLED Backlight Telemetry Bars & Dilithium Core Diffuser Lens
+            st_color(ER_DIFFUSER_WHITE) {
+                up(base_h - 0.4)
+                    linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                        union() {
+                            for (sy = [-plaque_h * 0.26, plaque_h * 0.26])
+                                for (sx = [-56, 56])
+                                    translate([sx, sy])
+                                        st_pill_2d(24.0, 3.6);
+                        }
+                translate([-2, -1, base_h - 0.4])
+                    linear_extrude(height = 3.4, convexity = 6)
+                        scale([sf, sf])
+                            union() {
+                                // Central Dilithium reaction lens pip
+                                translate([-5.0, -8.5])
+                                    circle(d = 3.6, $fn = 20);
+                                // Warp nacelle plasma core diffuser spine
+                                translate([24.0, 14.5])
+                                    st_pill_2d(36.0, 1.8);
+                            }
+            }
         }
+
+        // Rear ESP32-C3 SuperMini WLED Controller Pocket inside upper WLED channel (z = 0..3.0 mm)
+        translate([0, plaque_h * 0.26, -eps])
+            linear_extrude(height = 3.0 + eps)
+                st_rounded_rect_2d(23.5, 18.0, 2.0);
 
         // Rear 3M Command-Strip Recesses
         for (sx = [-plaque_w * 0.36, plaque_w * 0.36])

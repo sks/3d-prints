@@ -97,7 +97,29 @@ module er14_borg_transwarp_conduit_desk_pillar() {
                                 translate([base_d * 0.39, 0, z_c])
                                     cylinder(h = 3.0, d1 = 4.0, d2 = 2.4, center = true, $fn = 6);
             }
+
+            // Color 5: Opal Diffuser White Inner Borg Transwarp Plasma Diffuser Sleeve & Base Regeneration Halo Ring
+            st_color(ER_DIFFUSER_WHITE) {
+                up(6.0)
+                    difference() {
+                        cylinder(h = pillar_h - 10.0, d = core_d - 1.6, $fn = 6);
+                        down(0.5)
+                            cylinder(h = pillar_h - 9.0, d = core_d - 3.0, $fn = 6);
+                    }
+                up(7.6)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        difference() {
+                            circle(d = base_d - 10.0, $fn = 6);
+                            circle(d = core_d + 4.4, $fn = 6);
+                        }
+            }
         }
+
+        // Front BME280 / SHT31 Room Air-Quality & INMP441 MEMS Mic Acoustic Breather Port (d = 3.2 mm at z = 5.2 mm)
+        translate([0, -base_d * 0.25, 5.2])
+            rotate([90, 0, 0])
+                linear_extrude(height = base_d * 0.5, center = true, convexity = 4)
+                    teardrop2d(d = 3.2, ang = 45, $fn = 20);
 
         // Full-Height Central Vertical WLED Strip Shaft (open at top; leaves 1.3 mm emerald diffuser wall!)
         up(4.0)

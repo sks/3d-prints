@@ -47,6 +47,13 @@ module st25_bridge_status_door_slider() {
                             linear_extrude(height = 0.8)
                                 st_rounded_rect_2d(30.0, 22.0, 4.0);
 
+                // Opal Diffuser White WLED / NFC Door Status Indicator Windows
+                st_color(ER_DIFFUSER_WHITE)
+                    for (i = [0 : 2])
+                        translate([zone_xs[i], 0, base_h + 0.4])
+                            linear_extrude(height = 0.4, convexity = 6)
+                                st_lcars_pill_2d(18.0, 4.5);
+
                 // Upper & Lower Captive 45-Deg Dovetail Guide Rails (captures shutter vertically on doors!)
                 st_color(ST_LCARS_GOLD)
                     for (sy = [-1, 1])

@@ -57,6 +57,15 @@ module st14_borg_alcove_mag_parts_tray() {
                     rotate([0, 0, a])
                         translate([alcove_span * 0.44, 0, alcove_h + 1.6])
                             cylinder(h = 1.4, d = 7.0, $fn = 6);
+
+            // 4. Opal Diffuser White Borg Regeneration WLED Conduit Ring & NTAG215 NFC Tap Targets
+            st_color(ER_DIFFUSER_WHITE)
+                up(alcove_h + 1.6)
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        for (a = [0 : 60 : 300])
+                            rotate([0, 0, a])
+                                translate([alcove_span * 0.44, 0])
+                                    st_lcars_pill_2d(5.0, 12.0);
         }
 
         // 7 Chamfered Screw & SMD Component Bowls (starts at z = 6.2 mm -> solid septum floor above all 7 magnets!)

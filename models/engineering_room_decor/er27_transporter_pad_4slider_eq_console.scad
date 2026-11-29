@@ -98,7 +98,30 @@ module er27_transporter_pad_4slider_eq_console() {
                                     translate([i * ch_pitch, -4.0 + d * 10.0])
                                         st_pill_2d(8.5, 2.6);
                 }
+
+                // Color 6: Opal Diffuser White Transporter Pad WLED Annular Confinement Rings
+                st_color(ER_DIFFUSER_WHITE)
+                    up(7.2)
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            for (i = [-1, 0, 1])
+                                translate([i * ch_pitch, con_d * 0.36])
+                                    difference() {
+                                        circle(d = 12.6, $fn = 32);
+                                        circle(d = 7.4, $fn = 32);
+                                    }
             }
+
+            // Rear 45-Deg Self-Supporting ESP32-C3 SuperMini & Hall-Effect Fader Mixer USB-C Port (at z = 3.6 mm)
+            translate([0, con_d * 0.42, 3.6])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 20.0, center = true, convexity = 4)
+                        polygon([
+                            [-5.0, 0.0],
+                            [-5.0, 2.5],
+                            [ 0.0, 6.5],
+                            [ 5.0, 2.5],
+                            [ 5.0, 0.0]
+                        ]);
 
             // 4 Underside 8x3 mm Neodymium Magnet Pockets on Z = 0
             for (sx = [-con_w * 0.36, con_w * 0.36])

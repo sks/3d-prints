@@ -59,7 +59,22 @@ module st42_biobed_monitor_plant_pot() {
                                 translate([r_out, 0]) circle(d = gauge_tube_d, $fn = 36);
                             }
                 }
+
+                // Opal Diffuser White Sickbay Biobed Moisture Status WLED Rim Arc
+                st_color(ER_DIFFUSER_WHITE)
+                    up(pod_h + 1.8)
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            difference() {
+                                circle(r = r_out - 0.6, $fn = 64);
+                                circle(r = r_out - 3.8, $fn = 64);
+                                translate([0, 12.0])
+                                    square([pod_d + 10.0, pod_d], center = true);
+                            }
             }
+
+            // Capacitive Soil-Moisture Sensor Probe Slot (22.5 x 2.8 mm) on Rear Rim (-X) entering Upper Soil Chamber!
+            translate([-r_out + 2.2, 0, pod_h - 6.0])
+                cube([4.5, 22.5, 16.0], center = true);
 
             // Upper Soil Chamber (z = 23.0..pod_h, rests on the perforated sub-irrigation deck at z = 23.0!)
             up(23.0)

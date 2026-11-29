@@ -21,6 +21,8 @@ ST_WARP_CYAN    = "#22d3ee";
 ST_LCARS_VIOLET = "#a855f7";
 ST_BORG_GREEN   = "#10b981";
 ST_BAJOR_COPPER = "#d97706";
+ER_DIFFUSER_WHITE = "#f8fafc";
+ER_DIFFUSER_H     = 0.8;
 
 // ============================================================================
 // 1. 2D GEOMETRIC & STAR TREK MOTIF PRIMITIVES (Powered by BOSL2)
@@ -417,4 +419,33 @@ module st_pass_through_cable_jaw_2d(dock_depth = 52.0, cord_d = 4.4, throat_rati
                 st_lcars_pill_2d(1.3, 15.0);
     }
 }
+
+// ============================================================================
+// 4. DIY IOT, WLED, NFC & HOME ELECTRONICS HARDWARE PRIMITIVES (0.0 mm² OVERHANG)
+// ============================================================================
+
+// Underside NTAG215 / NTAG213 NFC Sticker Recess on Z=0 (0.55 mm shallow recess = 0.0 mm^2 steep overhang)
+module st_ntag215_sticker_recess(d = 19.0, depth = 0.55) {
+    down(eps)
+        cylinder(h = depth + eps, d = d, $fn = 36);
+}
+
+// Self-supporting 48-deg vaulted WLED / WS2812B wire & pixel channel on Z=0 (0.0 mm^2 steep overhang)
+module st_wled_channel_vaulted(len = 48.0, w = 4.2, h_wall = 1.2) {
+    h_roof = w * 0.58;
+    hull() {
+        down(eps)
+            linear_extrude(height = h_wall + eps)
+                st_lcars_pill_2d(len, w);
+        up(h_wall + h_roof)
+            linear_extrude(height = 0.1)
+                st_lcars_pill_2d(max(1.0, len - w * 0.8), 0.2);
+    }
+}
+
+// Self-supporting 48-deg vaulted IoT Sensor Pocket on Z=0 (Hall-effect KY-003, Reed Switch, DS18B20, BME280, Microswitch)
+module st_iot_sensor_pocket_vaulted(len = 16.5, w = 3.8, h_wall = 1.2) {
+    st_wled_channel_vaulted(len = len, w = w, h_wall = h_wall);
+}
+
 

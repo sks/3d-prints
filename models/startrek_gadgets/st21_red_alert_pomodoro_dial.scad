@@ -53,7 +53,27 @@ module st21_red_alert_pomodoro_dial() {
 
                     st_rotary_axle_post(base_h, 4.8, 7.2, 6.0, 0.2);
                 }
+
+                // Opal Diffuser White WLED Pomodoro Alert Diffuser Pips on Left & Right Chevrons
+                st_color(ER_DIFFUSER_WHITE)
+                    for (sx = [-1, 1])
+                        for (iy = [-18.0, -6.0, 6.0, 18.0])
+                            translate([sx * (beacon_w * 0.5 - 11.0), iy, base_h + 2.0])
+                                linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                                    st_lcars_pill_2d(8.0, 3.2);
             }
+
+            // Rear 45-Deg Vaulted KY-003 Hall-Effect Rotary Pomodoro Timer Sensor Port (at z = 3.6 mm)
+            translate([0, beacon_d * 0.35, 3.6])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 20.0, center = true, convexity = 4)
+                        polygon([
+                            [-4.2, 0.0],
+                            [-4.2, 1.8],
+                            [ 0.0, 5.2],
+                            [ 4.2, 1.8],
+                            [ 4.2, 0.0]
+                        ]);
 
             // 2x Underside 8x3 mm Magnet Pockets
             for (mx = [-22.0, 22.0])

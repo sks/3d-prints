@@ -84,6 +84,15 @@ module st31_earl_grey_hot_tea_coaster() {
                                             translate([21.5, 0])
                                                 st_hex_2d(15.5);
                                 }
+
+                    // Opal Diffuser White Replicator Beverage-Temperature WLED Halo Ring
+                    st_color(ER_DIFFUSER_WHITE)
+                        up(3.0)
+                            linear_extrude(height = ER_DIFFUSER_H + 1.2, convexity = 6)
+                                difference() {
+                                    circle(r = 12.6, $fn = 48);
+                                    circle(r = 8.4, $fn = 48);
+                                }
                 }
 
                 // Center axle snap bore

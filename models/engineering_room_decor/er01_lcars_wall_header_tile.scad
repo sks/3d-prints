@@ -5,7 +5,7 @@
 //   tactile telemetry pills, interlocking side dovetail joints, rear 12 mm
 //   LED strip cove channel, and dual 3M Command-strip / keyhole wall mounts.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Operations Amber (#f97316),
-//   LCARS Gold (#f59e0b), and Sciences Blue (#0284c7).
+//   LCARS Gold (#f59e0b), Sciences Blue (#0284c7), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -113,6 +113,30 @@ module er01_lcars_wall_header_tile() {
                             // Left column blue telemetry indicator
                             translate([-tile_w * 0.46 + 12, 10])
                                 st_pill_2d(18, 5.5);
+                        }
+
+            // Color 5: Opal Diffuser White Translucent WLED Telemetry Bar, BME280 Sensor Louver & NTAG215 NFC Tap Target
+            st_color(ER_DIFFUSER_WHITE)
+                up(base_h - 0.4)
+                    linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                        union() {
+                            // Upper WLED backlight diffuser window bar directly over rear 12.4 mm WLED channel
+                            translate([22, tile_h * 0.26])
+                                st_pill_2d(74, 4.5);
+                            // Left LCARS column NTAG215 NFC tap target ring
+                            translate([-tile_w * 0.46 + 12, -24])
+                                difference() {
+                                    circle(d = 12.0, $fn = 28);
+                                    circle(d = 7.6, $fn = 28);
+                                }
+                            // Right BME280 / SHT31 I2C room environmental sensor louver frame
+                            translate([tile_w * 0.36, -2.0])
+                                difference() {
+                                    st_rounded_rect_2d(16.2, 12.6, 2.0);
+                                    for (sy = [-3.2, 0, 3.2])
+                                        translate([0, sy])
+                                            square([11.0, 1.4], center = true);
+                                }
                         }
         }
 

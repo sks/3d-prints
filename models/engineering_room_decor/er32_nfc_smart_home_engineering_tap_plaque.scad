@@ -77,6 +77,21 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
                             translate([16.0, nfc_h * 0.38])
                                 st_pill_2d(36.0, 8.0);
                         }
+
+            // Color 5: Opal Diffuser White Backlit Combadge NFC/WLED Halo Ring & Scene Status Pips
+            st_color(ER_DIFFUSER_WHITE)
+                translate([0, 0, base_h - 0.4])
+                    linear_extrude(height = 1.8 + ER_DIFFUSER_H, convexity = 6)
+                        union() {
+                            translate([8.0, -4.0])
+                                difference() {
+                                    circle(d = 38.2, $fn = 48);
+                                    circle(d = 31.8, $fn = 48);
+                                }
+                            for (sy = [-18, -7, 4])
+                                translate([nfc_w * 0.36, sy])
+                                    st_pill_2d(10.0, 3.6);
+                        }
         }
 
         // Underside 27.2 mm NTAG215 NFC Coin-Tag Pocket on Z = 0 (3.0 mm deep with 45-deg roof

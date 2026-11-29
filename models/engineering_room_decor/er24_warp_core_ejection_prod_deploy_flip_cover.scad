@@ -6,7 +6,7 @@
 //   collar, and a print-in-place living-hinge safety flip cover with snap
 //   detents so you never accidentally deploy to production on a Friday.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Command Red (#ef4444),
-//   LCARS Gold (#f59e0b), and Operations Amber (#f97316).
+//   LCARS Gold (#f59e0b), Operations Amber (#f97316), and Opal Diffuser White (#f8fafc).
 // ============================================================================
 
 include <../../lib/engineering_decor_lib.scad>
@@ -86,12 +86,18 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
                                             [ 4.0,  3.0],
                                             [-1.5,  3.0]
                                         ]);
+
+                // Color 5: Opal Diffuser White "ARMED" WLED Warning Status Bar on Front Switch Deck
+                st_color(ER_DIFFUSER_WHITE)
+                    translate([0, -guard_l * 0.36, base_h - 0.2])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            st_pill_2d(26.0, 4.2);
             }
 
             // Center 14.05 x 14.05 mm Cherry MX Switch Socket with 1.5 mm Top Latch Plate & Under-Plate Cavity!
             er_cherry_mx_socket(z_start = 3.6, plate_z = base_h);
 
-            // Rear USB / Switch Wire Exit Arch on Z = 0
+            // Rear KW12-3 Microswitch / Reed-Switch Cover-Open Sensor Pocket + USB Wire Exit Arch on Z = 0
             translate([0, guard_l * 0.25, -0.1])
                 rotate([90, 0, 0])
                     linear_extrude(height = guard_l * 0.6, center = true, convexity = 4)
