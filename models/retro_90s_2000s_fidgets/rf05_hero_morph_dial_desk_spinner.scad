@@ -27,7 +27,10 @@ cable_slot_d = 4.4; // [3.0:0.2:6.5]
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module rf05_hero_morph_dial_desk_spinner() {
+
 
     base_h = 6.4;
     r_watch = watch_d * 0.5;
@@ -54,12 +57,13 @@ module rf05_hero_morph_dial_desk_spinner() {
                             linear_extrude(height = 10.2, convexity = 6)
                                 st_rounded_rect_2d(20.0, 38.0, 6.0);
 
-                    // Raised Outer Guard Bezel Ring with 4 Cardinal Bolster Pods
+                    // Raised Outer Guard Bezel Ring with Gielis Superformula 4-Lobe Bolster Crown
                     up(base_h - 0.2)
                         linear_extrude(height = 5.4, convexity = 8)
                             difference() {
                                 union() {
                                     circle(r = r_watch - 2.0, $fn = 64);
+                                    dom_superformula_2d(r = r_watch - 0.8, m = 4, n1 = 1.55, n2 = 1.4, n3 = 1.9, steps = 72);
                                     for (a = [45, 135, 225, 315])
                                         rotate([0, 0, a])
                                             translate([r_watch - 2.0, 0])
@@ -111,19 +115,17 @@ module rf05_hero_morph_dial_desk_spinner() {
                                     st_click_pawl_2d(13.1, 1.5, 1.05, 1.1);
                             }
 
-                    // Upper Knurled Watch Dial Drum (kept within r = 10.4 so pawls flex freely in open air!)
+                    // Upper Harmonic Epicycloid Watch Dial Drum (kept within r <= 10.6 so pawls flex freely in open air!)
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 3.8, convexity = 8)
                                 union() {
                                     circle(r = 10.2, $fn = 44);
-                                    zrot_copies(n = 12)
-                                        translate([10.0, 0])
-                                            circle(d = 2.0, $fn = 12);
+                                    dom_epicycloid_lobe_2d(r_pitch = 9.9, lobes = 12, lobe_amp = 0.65, steps = 72);
                                 }
 
-                    // Iconic Geometric Hourglass Hero Morph Emblem on Top Face
-                    st_color(ST_BORG_GREEN)
+                    // Iconic Geometric Hourglass Hero Morph Emblem & Phyllotaxis Tactile Pips on Top Face
+                    st_color(ST_BORG_GREEN) {
                         up(6.6)
                             linear_extrude(height = 1.6, convexity = 6)
                                 difference() {
@@ -135,6 +137,9 @@ module rf05_hero_morph_dial_desk_spinner() {
                                             [sx * 9.0, -6.2]
                                         ]);
                                 }
+                        up(6.6)
+                            dom_phyllotaxis_acupressure_pad_3d(count = 5, c_scale = 1.15, pip_r = 0.85, pip_h = 2.0, r_min = 5.0);
+                    }
                 }
 
                 translate([0, 0, -0.2])
@@ -153,13 +158,13 @@ module rf05_hero_morph_dial_desk_spinner() {
         fdm_structural_core_cutter(
             w = 147.2,
             d = 66.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 26.0, 54.0], [0.0, 14.0, 70.0, 14.0], [0.0, -14.0, 66.0, 14.0], [-30.0, 0.0, 6.0, 42.0], [30.0, 0.0, 6.0, 42.0], [0.0, 0.0, 20.0, 58.0], [-47.0, 8.5, 4.0, 11.0], [47.0, 8.5, 4.0, 11.0], [0.0, -15.5, 32.0, 21.0], [0.0, 15.5, 32.0, 21.0]]
+            zones = [[0.0, 0.0, 28.0, 56.0], [0.0, 13.5, 72.0, 15.0], [0.0, -13.5, 68.0, 15.0], [-48.0, 0.0, 4.0, 28.0], [48.0, 0.0, 4.0, 28.0], [-30.0, 0.0, 8.0, 42.0], [30.0, 0.0, 8.0, 42.0], [0.0, 0.0, 18.0, 60.0], [0.0, -15.5, 38.0, 19.0], [0.0, 15.5, 38.0, 19.0], [-46.0, 10.0, 4.0, 14.0], [46.0, 10.0, 4.0, 14.0], [0.0, -18.5, 72.0, 5.0], [0.0, 0.0, 10.0, 62.0], [0.0, -15.5, 32.0, 23.0], [0.0, 15.5, 32.0, 23.0], [-30.0, 0.0, 8.0, 12.0, 10.5], [30.0, 0.0, 8.0, 12.0, 10.5], [-33.5, 5.5, 5.0, 5.0, 10.5], [33.5, 5.5, 5.0, 5.0, 10.5], [0.0, 0.0, 28.0, 56.0, 4.8], [0.0, -14.0, 68.0, 14.0, 4.8], [0.0, 15.0, 72.0, 12.0, 4.8], [-46.5, 9.5, 5.0, 13.0, 4.8], [46.5, 9.5, 5.0, 13.0, 4.8], [0.0, 0.0, 18.0, 60.0, 4.8], [-40.0, 0.0, 6.0, 42.0, 1.7], [40.0, 0.0, 6.0, 42.0, 1.7], [-40.0, -7.0, 10.0, 16.0, 1.7], [40.0, -7.0, 10.0, 16.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -30,6 +30,8 @@ branch_count = 6;    // [6:1:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module wi01_dendritic_branch_2d(len = 36.0, w_stem = 3.6) {
     union() {
@@ -45,14 +47,15 @@ module wi01_dendritic_branch_2d(len = 36.0, w_stem = 3.6) {
 }
 
 module wi01_snowflake_planetary_gear_coaster() {
+
     r_out = coaster_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 8.5;
     rotor_cx = r_out + rotor_r + 8.0;
+            // PART A: Hexagonal Frost Stator Base, Outer Ring Gear, Sun Ratchet & Split-Fork Snap Axle
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Hexagonal Frost Stator Base, Outer Ring Gear, Sun Ratchet & Split-Fork Snap Axle
             difference() {
                 union() {
                     // Hull Charcoal Coaster Plinth & 12-Stop Outer Ring Gear
@@ -104,23 +107,23 @@ module wi01_snowflake_planetary_gear_coaster() {
             translate([rotor_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Warp Cyan Planetary Carrier Disc & 3 Outer Tangential J-Loop Click Pawls
+                        // Warp Cyan Planetary Carrier Disc (slimmed to 2.5 mm) & 3 Outer Tangential J-Loop Click Pawls
                         st_color(ST_WARP_CYAN) {
-                            linear_extrude(height = 3.2, convexity = 8)
+                            linear_extrude(height = 2.5, convexity = 8)
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 120, 240])
                                         translate([r_out - 13.0, 0])
                                             st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
                                 }
-                            // Raised center sun-gear housing boss
-                            up(3.0)
-                                cylinder(h = 3.6, r1 = 12.2, r2 = 9.0, $fn = 48);
+                            // Raised center sun-gear housing boss (r2 = 10.6 roofs the ratchet relief slits per Rule 8.4)
+                            up(2.3)
+                                cylinder(h = 4.3, r1 = 12.6, r2 = 10.4, $fn = 48);
                         }
 
                         // Starfleet Silver 6-Fold Dendritic Koch Snowflake Crystal Relief & 6 Planetary Gears
                         st_color(ST_STAR_SILVER)
-                            up(3.0)
+                            up(2.2)
                                 linear_extrude(height = 2.0, convexity = 8)
                                     difference() {
                                         union() {
@@ -144,6 +147,12 @@ module wi01_snowflake_planetary_gear_coaster() {
                                         circle(r = 5.6, $fn = 40);
                                     }
                     }
+
+                    // 6x Point-Apex >= 51-Deg Pyramidal Vault Pockets between Snowflake Branches on Part B (Rule 3 & 8.4: r2 = 0.0)
+                    for (bi = [0 : 5])
+                        rotate([0, 0, bi * 60 + 30])
+                            translate([24.0, 0, -0.05])
+                                cylinder(h = 1.65, r1 = 1.32, r2 = 0.0, $fn = 6);
 
                     // Flush-seated underside rotary ratchet socket + compliant relief slits
                     st_rotary_ratchet_socket(
@@ -176,16 +185,15 @@ module wi01_snowflake_planetary_gear_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 98.0,
+            w = 191.2,
             d = 98.0,
-            h = 4.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 11.5,
-            keepouts = [[-24.0, -6.0, 7.5], [24.0, -6.0, 7.5], [0.0, 22.0, 11.0]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -15.5, 36.0, 55.0], [-21.5, 16.0, 27.0, 32.0], [21.5, 16.0, 27.0, 32.0], [0.0, -22.0, 70.0, 20.0], [0.0, 37.0, 40.0, 12.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, -25.5, 54.0, 27.0], [0.0, 35.0, 54.0, 8.0], [0.0, 5.5, 92.0, 11.0], [0.0, -17.0, 22.0, 58.0], [0.0, 38.5, 22.0, 15.0], [0.0, -19.5, 78.0, 15.0], [-37.5, 0.0, 15.0, 30.0], [37.5, 0.0, 15.0, 30.0], [-33.5, 12.5, 11.0, 29.0], [0.0, -15.5, 36.0, 55.0, 4.8], [-21.0, 16.5, 26.0, 33.0, 4.8], [21.0, 16.5, 26.0, 33.0, 4.8], [0.0, -22.5, 68.0, 21.0, 4.8], [0.0, 36.5, 44.0, 11.0, 4.8], [-36.0, 0.0, 12.0, 44.0, 4.8], [36.0, 0.0, 12.0, 44.0, 4.8], [0.0, -25.0, 56.0, 26.0, 4.8], [0.0, 5.5, 92.0, 11.0, 4.8], [0.0, 38.5, 22.0, 15.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

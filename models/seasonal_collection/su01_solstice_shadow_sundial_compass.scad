@@ -31,14 +31,17 @@ slider_x = 0.0;    // [-14:1:14]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module su01_solstice_shadow_sundial_compass() {
+
     r_dial = sundial_d * 0.5;
     gnomon_cy = -r_dial - 20.0;
+            // PART A: Azimuth Sundial Plinth, Radial Hour Rays, Analemma Loop & Captive Latitude Rails
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Azimuth Sundial Plinth, Radial Hour Rays, Analemma Loop & Captive Latitude Rails
             difference() {
                 union() {
                     // Hull Charcoal Astronomical Sundial Plinth
@@ -178,15 +181,14 @@ module su01_solstice_shadow_sundial_compass() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 104.0,
-            d = 104.0,
-            h = 4.2,
+            d = 132.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 14.0,
-            keepouts = [[-24.0, 14.0, 8.0], [0.0, -34.0, 7.5], [24.0, 18.0, 11.0]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -10.0, 84.0, 36.0], [-1.0, 9.5, 34.0, 75.0], [0.0, 33.0, 64.0, 12.0], [-17.0, -17.0, 22.0, 50.0], [17.0, -17.0, 22.0, 50.0], [-38.0, 0.0, 16.0, 40.0], [39.0, 0.0, 14.0, 40.0], [0.0, -44.0, 30.0, 8.0], [-11.5, 26.0, 55.0, 12.0], [0.0, -2.0, 98.0, 20.0], [35.5, 0.0, 7.0, 64.0], [0.0, 35.0, 52.0, 16.0], [-33.0, 0.0, 6.0, 70.0], [0.0, 10.5, 24.0, 77.0], [31.5, -13.5, 5.0, 47.0], [0.0, -42.5, 44.0, 5.0], [0.0, -10.0, 82.0, 36.0, 4.8], [-1.0, 9.5, 34.0, 75.0, 4.8], [0.0, 32.5, 66.0, 11.0, 4.8], [-38.0, 0.0, 16.0, 40.0, 4.8], [39.0, 0.0, 14.0, 40.0, 4.8], [-16.0, -17.5, 20.0, 51.0, 4.8], [16.0, -17.5, 20.0, 51.0, 4.8], [0.0, -44.0, 30.0, 8.0, 4.8], [-12.5, 24.5, 57.0, 9.0, 4.8], [0.0, -1.5, 98.0, 19.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

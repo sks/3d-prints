@@ -27,6 +27,8 @@ gauge_h = 5.0; // [3.0:0.5:8.0]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 module st15_fillet_gauge_beam_2d(w, h) {
     hull() {
         translate([-w * 0.5 + 2.0, -h * 0.5 + 2.0]) circle(r = 2.0, $fn = 24);
@@ -37,6 +39,7 @@ module st15_fillet_gauge_beam_2d(w, h) {
 }
 
 module st15_scotty_caliper_gauge() {
+
 
     slider_y = gauge_width * 0.5 + 26.0;
     // Fixed jaw right measuring face is at x = -38.0 mm; moving jaw is 16.0 mm wide (x_rel = -8..+8),
@@ -160,13 +163,13 @@ module st15_scotty_caliper_gauge() {
         fdm_structural_core_cutter(
             w = 118.0,
             d = 87.8,
-            h = 2.8,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_LCARS_GOLD,
             offset_xy = [0.0, 0.0],
-            zones = [[7.5, 13.0, 89.0, 12.0], [-51.0, -7.5, 12.0, 21.0], [-46.0, 23.5, 10.0, 17.0], [54.5, -1.0, 5.0, 30.0], [-36.0, -17.0, 40.0, 4.0], [11.0, -13.0, 8.0, 12.0], [49.0, -13.0, 10.0, 12.0], [-6.5, -13.0, 7.0, 12.0], [28.5, -13.0, 7.0, 12.0], [-35.5, -13.0, 7.0, 12.0]]
+            zones = [[7.0, 13.0, 96.0, 12.0], [-51.0, -7.5, 12.0, 23.0], [-46.5, 23.5, 11.0, 19.0], [-28.0, -17.0, 58.0, 4.0], [54.0, -0.5, 6.0, 35.0], [10.5, -13.0, 9.0, 12.0], [29.0, -13.0, 8.0, 12.0], [49.5, -13.0, 13.0, 12.0], [-54.0, -2.0, 6.0, 34.0], [-35.0, -13.0, 8.0, 12.0], [-6.0, -13.0, 8.0, 12.0], [-21.5, -13.0, 7.0, 12.0], [-49.0, -2.0, 16.0, 12.0], [10.0, -17.0, 14.0, 4.0], [29.0, -17.0, 12.0, 4.0], [-46.0, 27.5, 12.0, 11.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

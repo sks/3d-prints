@@ -25,22 +25,22 @@ module se_cutaway_stage_hood_3d(
     shell_color = ST_HULL_DARK,
     trim_color = ST_LCARS_GOLD
 ) {
-    w_in = w - 4.4;
-    // Outer doubly-curved Gielis superformula shell grotto with front (-Y) catenary cutaway
+    w_in = w - 3.6;
+    // Outer doubly-curved Gielis superformula shell grotto with front (-Y) catenary cutaway (1.80 mm Arachne shell walls)
     st_color(shell_color)
         difference() {
             hull() {
                 linear_extrude(height = h_wall, convexity = 8)
                     scale([1.0, d / max(1.0, w)])
                         dom_superformula_2d(r = w * 0.5, m = 8, n1 = 1.9, n2 = 1.9, n3 = 1.9, steps = 64);
-                translate([0, 0, h_wall + 2.2])
+                translate([0, 0, h_wall + 2.0])
                     linear_extrude(height = 0.6)
-                        scale([1.0, (d - 2.4) / max(1.0, w - 4.2)])
-                            dom_superformula_2d(r = (w - 4.2) * 0.5, m = 8, n1 = 2.0, n2 = 2.0, n3 = 2.0, steps = 48);
+                        scale([1.0, (d - 2.2) / max(1.0, w - 3.6)])
+                            dom_superformula_2d(r = (w - 3.6) * 0.5, m = 8, n1 = 2.0, n2 = 2.0, n3 = 2.0, steps = 48);
             }
-            // Cut open ONLY the front (-Y) face with a smooth Catenary Botanical Arch
-            translate([0, -d * 0.32, -0.1])
-                se_cutaway_arch_window_3d(w = w_in, d_cut = d * 0.82, h_rect = h_wall - 2.2);
+            // Cut open ONLY the front (-Y) face with a smooth Catenary Botanical Arch leaving a 1.85 mm rear wall
+            translate([0, -d * 0.24, -0.1])
+                se_cutaway_arch_window_3d(w = w_in, d_cut = d * 0.86, h_rect = h_wall - 1.8);
         }
 
     // Helically Sculpted Organic Vine Pillars flanking the cut-open Catenary Arch

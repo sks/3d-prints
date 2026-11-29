@@ -34,6 +34,8 @@ lunar_stops = 12;  // [8:2:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce06_rub_el_hizb_2d(s = 22.0) {
     union() {
@@ -44,13 +46,14 @@ module ce06_rub_el_hizb_2d(s = 22.0) {
 }
 
 module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
+
     base_h = 5.8;
     dial_r = 20.0;
     dial_cx = plinth_w * 0.5 + dial_r + 8.0;
+            // PART A: Rub el Hizb Plinth, Sculpted Hilal Crescent Arch, Date Bowl & Lunar Phase Bezel
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Rub el Hizb Plinth, Sculpted Hilal Crescent Arch, Date Bowl & Lunar Phase Bezel
             difference() {
                 union() {
                     // Hull Charcoal Architectural Plinth (z = 0..5.8 mm)
@@ -111,9 +114,16 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
                     }
                 }
 
-                // Front Hospitality Date / Sweet Dish Recess at (-22, -15) starting at z = 6.2 mm
-                translate([-22.0, -15.0, 6.2])
-                    cylinder(h = 8.0, r1 = 10.5, r2 = 12.2, $fn = 36);
+                // Front Hospitality Date / Sweet Dish Recess at (-22, -15) starting at z = 6.0 mm (Rule 8.1: 1.85 mm walls)
+                translate([-22.0, -15.0, 6.0])
+                    cylinder(h = 8.0, r1 = 11.2, r2 = 12.6, $fn = 36);
+
+                // Internal Self-Supporting >= 51-Deg Conical Lantern Chamber inside Moorish Fanous Tower (Rule 8.1 & 8.4)
+                translate([-22.0, 14.0, base_h]) {
+                    cylinder(h = 25.0, r1 = 16.5, r2 = 13.5, $fn = 40);
+                    up(24.8)
+                        cylinder(h = 18.0, r1 = 13.5, r2 = 0.0, $fn = 40);
+                }
 
                 // 4x Self-Supporting 45-Deg Mashrabiya Arch Windows into Fanous Tower (externally vented!)
                 for (ai = [0, 90, 180, 270])
@@ -122,11 +132,11 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
                             rotate([90, 0, 0])
                                 linear_extrude(height = 48.0, center = true, convexity = 4)
                                     polygon([
-                                        [-5.5, 0.0],
-                                        [-5.5, 24.0],
-                                        [ 0.0, 30.0],
-                                        [ 5.5, 24.0],
-                                        [ 5.5, 0.0]
+                                        [-6.2, 0.0],
+                                        [-6.2, 24.0],
+                                        [ 0.0, 31.0],
+                                        [ 6.2, 24.0],
+                                        [ 6.2, 0.0]
                                     ]);
 
                 // Cut-Open Front (-Y) 45-Deg Islamic Mihrab Cutaway Window into Hollow Fanous Lantern Tower
@@ -187,15 +197,15 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 124.0,
+            w = 165.2,
             d = 76.0,
-            h = 4.2,
+            h = 4.6,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            corner_r = 10.0,
-            keepouts = [[-22.0, -15.0, 8.0], [32.0, -15.0, 8.0], [32.0, -4.0, 9.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 13.0, 112.0, 44.0], [0.0, -28.5, 108.0, 15.0], [-44.0, 0.0, 32.0, 60.0], [5.0, 0.0, 42.0, 72.0], [49.0, 0.0, 22.0, 60.0], [0.0, 13.5, 108.0, 45.0], [0.0, -27.5, 114.0, 13.0], [0.0, 12.0, 116.0, 42.0], [0.0, -26.5, 118.0, 11.0], [0.0, 11.5, 118.0, 41.0], [5.0, 13.0, 48.0, 46.0], [5.0, -27.0, 44.0, 18.0], [5.0, 12.0, 44.0, 48.0], [0.0, -28.0, 112.0, 14.0], [-41.0, 12.0, 32.0, 44.0], [46.0, 12.0, 22.0, 44.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

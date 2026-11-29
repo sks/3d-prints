@@ -33,8 +33,11 @@ weather_stops = 12; // [8:2:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module sp02_rain_gauge_weather_dial() {
+
     r_base = station_d * 0.5;
     r_funnel = funnel_d * 0.5;
     base_h = 5.8;
@@ -43,10 +46,10 @@ module sp02_rain_gauge_weather_dial() {
     bucket_l = 32.0;
     bucket_w = 14.0;
     bucket_cy = -r_base - bucket_w * 0.5 - 10.0;
+            // PART A: Stationary Meteorological Plinth, 45-Deg Rain Funnel & Barometric Ratchet Turret
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Stationary Meteorological Plinth, 45-Deg Rain Funnel & Barometric Ratchet Turret
             difference() {
                 union() {
                     // Hull Charcoal Weather Plinth & Side Barometric Dial Pod
@@ -88,24 +91,24 @@ module sp02_rain_gauge_weather_dial() {
                     }
                 }
 
-                // Upper 45-Deg Self-Supporting Rain Collector Funnel Cone
-                translate([14.0, 0, tower_h - 18.0])
-                    cylinder(h = 19.0, r1 = 3.2, r2 = r_funnel - 2.6, $fn = 56);
+                // Upper 45-Deg Self-Supporting Rain Collector Funnel Cone (1.85 mm thin-shell rim per Rule 8.1)
+                translate([14.0, 0, tower_h - 23.0])
+                    cylinder(h = 24.0, r1 = 3.2, r2 = r_funnel - 1.85, $fn = 56);
 
                 // Vertical Rain Drop Nozzle Bore feeding the lower tipping-bucket chamber
                 translate([14.0, 0, base_h + 14.0])
-                    cylinder(h = tower_h - base_h - 26.0, d = 6.4, $fn = 28);
+                    cylinder(h = tower_h - base_h - 26.0, d = 8.4, $fn = 28);
 
                 // Lower 45-Deg Vaulted Tipping-Bucket Archway & Dual Spillway Runways (along X)
                 translate([14.0, 0, base_h])
                     rotate([90, 0, 90])
                         linear_extrude(height = funnel_d + 8.0, center = true, convexity = 6)
                             polygon([
-                                [-9.5,  0.0],
-                                [-9.5, 13.0],
-                                [ 0.0, 22.5],
-                                [ 9.5, 13.0],
-                                [ 9.5,  0.0]
+                                [-11.5,  0.0],
+                                [-11.5, 13.5],
+                                [  0.0, 25.0],
+                                [ 11.5, 13.5],
+                                [ 11.5,  0.0]
                             ]);
 
                 // Front & Rear Sight-Arch Windows into the Tipping-Bucket Chamber
@@ -113,11 +116,11 @@ module sp02_rain_gauge_weather_dial() {
                     rotate([90, 0, 0])
                         linear_extrude(height = funnel_d + 8.0, center = true, convexity = 6)
                             polygon([
-                                [-5.5,  0.0],
-                                [-5.5, 11.0],
-                                [ 0.0, 16.5],
-                                [ 5.5, 11.0],
-                                [ 5.5,  0.0]
+                                [-8.0,  0.0],
+                                [-8.0, 12.0],
+                                [ 0.0, 20.0],
+                                [ 8.0, 12.0],
+                                [ 8.0,  0.0]
                             ]);
 
                 // KY-003 Hall-Effect Rain Pulse Sensor Pocket on Z=0 under the tipping bucket
@@ -215,15 +218,15 @@ module sp02_rain_gauge_weather_dial() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 94.0,
-            d = 94.0,
-            h = 4.2,
+            w = 137.2,
+            d = 120.8,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 22.0,
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-19.5, 0.0, 45.0, 32.0], [12.5, -19.5, 33.0, 31.0], [12.5, 19.5, 33.0, 31.0], [-24.0, 0.0, 16.0, 64.0], [32.5, 0.0, 15.0, 42.0], [0.0, -35.0, 34.0, 14.0], [0.0, 35.0, 34.0, 14.0], [-27.0, 0.0, 22.0, 50.0], [-20.5, 0.0, 9.0, 76.0], [30.0, 0.0, 10.0, 58.0], [34.5, 0.0, 19.0, 22.0], [-0.5, 0.0, 7.0, 90.0], [-20.5, 0.0, 47.0, 22.0], [0.0, -33.5, 46.0, 11.0], [0.0, 33.5, 46.0, 11.0], [0.0, -36.0, 22.0, 16.0], [-19.5, 0.0, 45.0, 32.0, 4.8], [13.0, -19.0, 34.0, 30.0, 4.8], [13.0, 19.0, 34.0, 30.0, 4.8], [-24.0, 0.0, 16.0, 64.0, 4.8], [32.5, 0.0, 15.0, 42.0, 4.8], [0.0, -35.0, 34.0, 14.0, 4.8], [0.0, 35.0, 34.0, 14.0, 4.8], [-26.5, 0.0, 21.0, 52.0, 4.8], [34.5, 0.0, 19.0, 22.0, 4.8], [-21.0, 0.0, 10.0, 74.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

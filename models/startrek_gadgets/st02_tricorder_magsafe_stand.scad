@@ -34,7 +34,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module st02_tricorder_magsafe_stand() {
+
 
 
 
@@ -54,14 +57,14 @@ module st02_tricorder_magsafe_stand() {
                     linear_extrude(height = base_h, convexity = 6)
                         st_rounded_rect_2d(stand_width, stand_depth, 8.0);
 
-                    // Self-supporting angled Tricorder display hood & MagSafe phone backrest
+                    // Self-supporting angled Tricorder display hood & MagSafe phone backrest (slimmed 36->13 mm)
                     translate([0, -4.0, base_h - 0.2])
                         hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(stand_width - 6.0, 44.0, 6.0);
+                                st_rounded_rect_2d(stand_width - 6.0, 36.0, 6.0);
                             translate([0, 24.0, 66.0])
                                 linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(stand_width - 8.0, 18.0, 5.0);
+                                    st_rounded_rect_2d(stand_width - 8.0, 13.0, 5.0);
                         }
 
                     // Front phone anti-slip cradle lip at y = -28.0 (leaves 13.5 mm phone slot in front of backrest!)
@@ -109,6 +112,18 @@ module st02_tricorder_magsafe_stand() {
                                 st_lcars_pill_2d(11.0, 5.0);
                 }
             }
+
+            // Self-Supporting 45-Deg Open Rear Relief Arch under the Tricorder MagSafe Backrest (0.0 mm^2 overhang!)
+            translate([0, 8.0, base_h])
+                rotate([90, 0, 90])
+                    linear_extrude(height = stand_width + 4.0, center = true, convexity = 4)
+                        polygon([
+                            [-8.0,  0.0],
+                            [ 8.0,  0.0],
+                            [14.0, 14.0],
+                            [ 4.0, 24.0],
+                            [-8.0, 12.0]
+                        ]);
 
             // Rear 45-Deg Vaulted BME280 Room Environmental Sensor & ESP32-C3 WLED Wire Port (at z = base_h + 0.2)
             translate([0, 16.0, base_h + 0.2])
@@ -180,13 +195,13 @@ module st02_tricorder_magsafe_stand() {
         fdm_structural_core_cutter(
             w = 104.6,
             d = 92.0,
-            h = 4.6,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -6.5, 74.0, 27.0], [0.0, 31.5, 70.0, 21.0], [0.0, -39.0, 60.0, 10.0], [0.0, 12.0, 30.0, 64.0], [-21.0, -16.5, 30.0, 47.0], [21.0, -16.5, 30.0, 47.0], [-33.0, 0.0, 8.0, 74.0], [33.0, 0.0, 8.0, 74.0], [0.0, 32.5, 60.0, 23.0], [0.0, -38.0, 70.0, 8.0], [0.0, -5.5, 36.0, 29.0], [0.0, 31.5, 36.0, 25.0], [-29.5, -17.0, 7.0, 52.0], [29.5, -17.0, 7.0, 52.0], [0.0, -6.5, 68.0, 21.0, 10.5], [-20.0, -7.5, 22.0, 29.0, 10.5], [20.0, -7.5, 22.0, 29.0, 10.5], [-20.5, -38.5, 21.0, 5.0, 10.5], [20.5, -38.5, 21.0, 5.0, 10.5], [-11.5, 12.0, 7.0, 8.0, 10.5], [11.5, 12.0, 7.0, 8.0, 8.0], [-31.5, 10.5, 5.0, 5.0, 6.0]]
+            zones = [[0.0, -6.5, 74.0, 29.0], [0.0, 31.5, 70.0, 23.0], [0.0, -38.5, 66.0, 11.0], [0.0, 11.5, 32.0, 65.0], [-21.0, -16.0, 32.0, 48.0], [21.0, -16.0, 32.0, 48.0], [-32.5, 0.0, 9.0, 80.0], [32.5, 0.0, 9.0, 80.0], [0.0, 32.0, 66.0, 24.0], [0.0, -38.0, 70.0, 10.0], [0.0, -5.5, 36.0, 31.0], [0.0, 31.0, 36.0, 26.0], [-31.0, -16.0, 10.0, 52.0], [31.0, -16.0, 10.0, 52.0], [-31.0, 30.0, 10.0, 24.0], [31.0, 30.0, 10.0, 24.0], [0.0, -5.0, 68.0, 6.0, 24.0], [-29.0, -6.0, 6.0, 8.0, 24.0], [29.0, -6.0, 6.0, 8.0, 24.0], [-22.5, -11.5, 5.0, 5.0, 18.0], [22.5, -11.5, 5.0, 5.0, 18.0], [0.0, -11.5, 38.0, 5.0, 14.0], [-20.5, -38.5, 21.0, 5.0, 14.0], [20.5, -38.5, 21.0, 5.0, 14.0], [-28.5, -13.5, 5.0, 5.0, 14.0], [28.5, -13.5, 5.0, 5.0, 14.0], [-14.5, -17.5, 21.0, 5.0, 6.0], [0.0, 31.5, 70.0, 23.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

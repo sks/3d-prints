@@ -17,7 +17,7 @@ include <../../lib/startrek_lcars.scad>
 // Base length in mm
 vault_length = 128.0; // [90:2:180]
 // Base depth in mm
-vault_depth = 52.0; // [36:2:72]
+vault_depth = 42.0; // [36:2:72]
 // Coin tube height in mm
 tube_h = 28.0; // [18.2:1.0:42.0]
 
@@ -26,7 +26,16 @@ tube_h = 28.0; // [18.2:1.0:42.0]
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
+
+
 module st38_ferengi_latinum_coin_sorter() {
+
+
+
 
     // Graduated coin diameters: Dime (18.5), Penny (19.8), Nickel (22.0), Quarter (25.0)
     coin_diams = [18.5, 19.8, 22.0, 25.0];
@@ -96,23 +105,49 @@ module st38_ferengi_latinum_coin_sorter() {
             }
         }
 
+        // 3x Self-Supporting 45-Deg Vaulted Inter-Silo Colonnade Arches (Rule 8.2: eliminates solid plastic bricks between coin tubes)
+        for (ax = [-30.0, -1.8, 28.0])
+            translate([ax, -3.0, base_h])
+                rotate([90, 0, 0])
+                    linear_extrude(height = vault_depth + 4.0, center = true, convexity = 4)
+                        polygon([
+                            [-3.6, 0.0],
+                            [-3.6, 19.0],
+                            [ 0.0, 23.0],
+                            [ 3.6, 19.0],
+                            [ 3.6, 0.0]
+                        ]);
+
+        // Front-Left & Front-Right Lower Relief Recesses davanti to smaller Dime/Penny tubes (Rule 8.1)
+        for (bx_i = [0, 1])
+            translate([bay_xs[bx_i], -vault_depth * 0.5 + 3.0, base_h])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 14.0, center = true, convexity = 4)
+                        polygon([
+                            [-5.0, 0.0],
+                            [-5.0, 18.0],
+                            [ 0.0, 23.5],
+                            [ 5.0, 18.0],
+                            [ 5.0, 0.0]
+                        ]);
+
         // 2x Underside 8x3 mm Magnet Pockets
         for (mx = [-36.0, 36.0])
-            translate([mx, 16.0, 0])
+            translate([mx, 13.5, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 128.0,
-            d = 52.0,
+            d = 42.0,
             h = 2.2,
             mode = core_pattern,
             cell_size = 3.4,
-            rib_t = 1.35,
+            rib_t = 1.25,
             target_color = ST_BAJOR_COPPER,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -7.0, 118.0, 32.0], [0.0, 0.0, 58.0, 48.0], [-52.0, 0.0, 18.0, 42.0], [52.0, 0.0, 18.0, 42.0], [0.0, -4.5, 124.0, 27.0], [0.0, -7.5, 112.0, 33.0], [-48.5, 21.5, 15.0, 5.0], [48.5, 21.5, 15.0, 5.0], [0.0, 21.5, 62.0, 5.0], [0.0, -6.5, 66.0, 35.0]]
+            zones = [[0.0, -6.0, 116.0, 26.0], [0.0, 0.0, 60.0, 38.0], [-51.5, 0.0, 19.0, 34.0], [51.5, 0.0, 19.0, 34.0], [0.0, -4.0, 124.0, 22.0], [-50.0, 0.0, 16.0, 38.0], [50.0, 0.0, 16.0, 38.0], [0.0, -5.5, 70.0, 27.0], [-52.0, 0.0, 20.0, 30.0], [52.0, 0.0, 20.0, 30.0], [0.0, -4.0, 62.0, 30.0], [-48.5, -5.0, 23.0, 26.0], [48.5, -5.0, 23.0, 26.0], [0.0, 16.5, 60.0, 5.0, 4.8], [-58.5, 0.0, 7.0, 30.0, 4.8], [-30.5, -5.5, 5.0, 27.0, 4.8], [-2.5, -11.5, 7.0, 15.0, 4.8], [27.5, -13.0, 7.0, 12.0, 4.8], [50.0, 16.5, 16.0, 5.0, 4.8], [-50.0, 16.5, 16.0, 5.0, 4.8], [-30.5, -11.5, 9.0, 15.0, 4.8], [-2.0, 12.0, 6.0, 14.0, 4.8], [59.5, 10.0, 5.0, 10.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

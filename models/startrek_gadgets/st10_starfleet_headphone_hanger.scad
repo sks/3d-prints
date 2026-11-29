@@ -26,7 +26,13 @@ hanger_thickness = 22.0; // [14.0:1.0:36.0]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
 module st10_starfleet_headphone_hanger() {
+
+
 
     assert(desk_thickness >= 10 && desk_thickness <= 60, "desk_thickness must be between 10 and 60 mm");
     assert(cradle_length >= 25, "cradle_length must be >= 25 mm");
@@ -98,14 +104,14 @@ module st10_starfleet_headphone_hanger() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 98.0,
-            d = 43.0,
-            h = 3.4,
+            d = 44.0,
+            h = 4.0,
             mode = core_pattern,
             cell_size = 3.4,
-            rib_t = 1.35,
+            rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -2.5, 6.0, 29.0], [36.0, -7.0, 16.0, 4.0], [-5.5, 17.0, 15.0, 4.0], [6.0, -6.5, 18.0, 5.0], [-32.5, 17.0, 13.0, 4.0], [-1.5, -17.0, 7.0, 4.0], [0.5, 0.0, 5.0, 34.0], [34.5, -6.5, 13.0, 5.0]]
+            zones = [[0.5, 0.0, 5.0, 38.0], [36.0, -7.0, 16.0, 6.0], [6.5, -6.5, 19.0, 7.0], [-33.0, 17.5, 14.0, 5.0], [-19.0, -16.0, 14.0, 4.0], [-9.0, 17.5, 10.0, 5.0], [-5.0, -17.0, 16.0, 4.0], [0.0, -3.5, 6.0, 31.0], [34.5, -6.5, 13.0, 7.0], [37.0, -6.5, 18.0, 5.0], [-0.5, 16.5, 7.0, 5.0], [-33.5, 17.0, 15.0, 4.0], [0.5, 0.0, 5.0, 38.0, 18.0], [34.5, -6.5, 13.0, 5.0, 18.0], [6.0, -6.5, 18.0, 5.0, 18.0], [0.0, -3.5, 6.0, 31.0, 18.0], [-0.5, 16.5, 7.0, 5.0, 18.0], [-0.5, -16.5, 7.0, 5.0, 18.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

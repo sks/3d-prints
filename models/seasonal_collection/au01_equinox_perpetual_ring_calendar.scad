@@ -33,17 +33,20 @@ slider_x = 0.0;     // [-12:1:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module au01_equinox_perpetual_ring_calendar() {
+
     dial_xs = [-38.0, 0.0, 38.0];
     dial_teeth = [12, 8, 10];
     dial_colors = [ST_BAJOR_COPPER, ST_LCARS_AMBER, ER_N7_CRIMSON];
     rotor_y = -calendar_d * 0.5 - 15.0;
     shutter_cx = calendar_w * 0.5 + 16.0;
+            // PART A: Harvest Equinox Console Base, 3 Internal-Ratchet Bezels & Captive Horizon Rails
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Harvest Equinox Console Base, 3 Internal-Ratchet Bezels & Captive Horizon Rails
             difference() {
                 union() {
                     // Hull Charcoal Console Plinth
@@ -65,7 +68,7 @@ module au01_equinox_perpetual_ring_calendar() {
                                 detent_r = 0.85
                             );
 
-                    // 3 Stationary Internal-Ratchet Bezel Rings + Index Pips + Central Snap-Fit Axles
+                    // 3 Stationary Internal-Ratchet Bezel Rings (2.4 mm curved hoop wall per Rule 8.1) + Index Pips + Central Snap-Fit Axles
                     for (idx = [0 : 2]) {
                         cx = dial_xs[idx];
                         cy = -6.5;
@@ -73,14 +76,14 @@ module au01_equinox_perpetual_ring_calendar() {
                         st_color(dial_colors[idx])
                             translate([cx, cy, base_h - 0.2])
                                 linear_extrude(height = 3.8, convexity = 8)
-                                    st_internal_ratchet_2d(15.5, 11.6, t_cnt, 1.0);
+                                    st_internal_ratchet_2d(14.0, 11.6, t_cnt, 1.0);
 
                         st_color(ST_LCARS_GOLD) {
                             for (ti = [0 : t_cnt - 1])
                                 translate([cx, cy, base_h + 3.4])
                                     rotate([0, 0, ti * 360 / t_cnt])
-                                        translate([0, 13.6, 0])
-                                            cylinder(h = 1.0, d = (ti == 0) ? 2.6 : 1.7, $fn = 12);
+                                        translate([0, 12.8, 0])
+                                            cylinder(h = 1.0, d = (ti == 0) ? 2.4 : 1.5, $fn = 12);
                             translate([cx, cy, 0])
                                 st_rotary_axle_post(base_h, 4.2, 6.2, 5.4, 0.0);
                         }
@@ -180,15 +183,15 @@ module au01_equinox_perpetual_ring_calendar() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 132.0,
-            d = 70.0,
-            h = 4.2,
+            w = 153.3,
+            d = 95.7,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.5,
-            corner_r = 10.0,
-            keepouts = [[-38.0, 16.0, 7.5], [38.0, 16.0, 7.5], [0.0, 14.0, 11.0]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -13.5, 124.0, 35.0], [0.0, 28.0, 116.0, 10.0], [-20.0, 0.0, 24.0, 66.0], [20.0, 0.0, 24.0, 66.0], [-54.0, 0.0, 20.0, 54.0], [54.0, 0.0, 20.0, 54.0], [0.0, -14.5, 116.0, 37.0], [-34.0, -11.0, 52.0, 42.0], [34.0, -11.0, 52.0, 42.0], [0.0, 27.0, 124.0, 8.0], [-33.5, 27.0, 53.0, 10.0], [33.5, 27.0, 53.0, 10.0], [-34.0, -11.5, 58.0, 35.0], [34.0, -11.5, 58.0, 35.0], [-52.5, 24.5, 21.0, 9.0], [52.5, 24.5, 21.0, 9.0], [0.0, -14.0, 120.0, 36.0, 4.8], [0.0, 28.0, 116.0, 10.0, 4.8], [-54.0, 0.0, 20.0, 54.0, 4.8], [54.0, 0.0, 20.0, 54.0, 4.8], [-20.0, 0.0, 24.0, 66.0, 4.8], [20.0, 0.0, 24.0, 66.0, 4.8], [-33.0, -11.5, 50.0, 43.0, 4.8], [33.0, -11.5, 50.0, 43.0, 4.8], [0.0, 27.0, 122.0, 8.0, 4.8], [0.0, -14.5, 116.0, 37.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

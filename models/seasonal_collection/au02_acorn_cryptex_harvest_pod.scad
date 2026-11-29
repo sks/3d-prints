@@ -31,16 +31,19 @@ bay_count = 4;       // [3:1:6]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module au02_acorn_cryptex_harvest_pod() {
+
     r_vault = vault_d * 0.5;
     base_h = 5.8;
     lid_r = r_vault;
     lid_cx = r_vault + lid_r + 8.0;
+            // PART A: 4-Compartment Acorn Nut Vault, Divider Webs, Ratchet Hub & NFC Recess
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: 4-Compartment Acorn Nut Vault, Divider Webs, Ratchet Hub & NFC Recess
             difference() {
                 union() {
                     // Hull Charcoal Lower Acorn Base Plinth (z = 0..5.8 mm)
@@ -76,18 +79,22 @@ module au02_acorn_cryptex_harvest_pod() {
                     }
                 }
 
-                // 4x Pie-Sector Harvest Storage Bays around the solid central r = 11.5 mm hub column
+                // 4x Pie-Sector Harvest Storage Bays with tapered curved hoop wall & 1.75 mm ribs (Rule 8.1)
                 difference() {
                     up(base_h)
-                        cylinder(h = vault_h + 4.0, r = r_vault - 3.6, $fn = 64);
+                        cylinder(h = vault_h + 4.0, r1 = r_vault - 2.4, r2 = r_vault - 3.2, $fn = 64);
                     // Preserve central ratchet & axle support column + radial partition webs
                     up(base_h - 0.2)
-                        cylinder(h = vault_h + 5.0, r = 11.6, $fn = 48);
+                        cylinder(h = vault_h + 5.0, r = 8.6, $fn = 48);
                     for (bi = [0 : bay_count - 1])
                         rotate([0, 0, bi * 360 / bay_count])
-                            translate([(r_vault - 2.0) * 0.5, 0, base_h + (vault_h - base_h) * 0.5 + 1.0])
-                                cube([r_vault, 2.8, vault_h], center = true);
+                            translate([(r_vault - 1.5) * 0.5, 0, base_h + (vault_h - base_h) * 0.5 + 1.0])
+                                cube([r_vault, 1.85, vault_h], center = true);
                 }
+
+                // Bottom-Open >= 51-Deg Conical Vault connected to Z=0 NFC recess inside Central Column (Rule 8.4)
+                translate([0, 0, -0.05])
+                    cylinder(h = 21.0, r1 = 5.8, r2 = 0.0, $fn = 36);
 
                 // Cut-Open Front (-Y) 45-Deg Hollow-Oak Cutaway Window into Acorn Harvest Pod
                 translate([0, -26.0, base_h])
@@ -110,22 +117,22 @@ module au02_acorn_cryptex_harvest_pod() {
             translate([lid_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Operations Amber Knurled Acorn Cupule Dome Disc
+                        // Operations Amber Knurled Acorn Cupule Dome Disc (slimmed to 2.4 mm)
                         st_color(ST_LCARS_AMBER) {
-                            cylinder(h = 3.4, r = lid_r, $fn = 64);
+                            cylinder(h = 2.4, r = lid_r, $fn = 64);
                             // 16 diamond-knurled oak-cupule perimeter nodules
                             for (ki = [0 : 15])
                                 rotate([0, 0, ki * 22.5])
                                     translate([lid_r - 1.2, 0, 0])
-                                        cylinder(h = 4.2, r1 = 2.6, r2 = 1.6, $fn = 16);
+                                        cylinder(h = 3.4, r1 = 2.6, r2 = 1.6, $fn = 16);
                             // Central raised hub housing the 45-deg ratchet transition
-                            up(3.2)
-                                cylinder(h = 3.8, r1 = 13.5, r2 = 9.5, $fn = 48);
+                            up(2.2)
+                                cylinder(h = 4.6, r1 = 12.8, r2 = 9.2, $fn = 48);
                         }
 
                         // Nostromo Olive Sculpted Oak-Leaf Crest & Stem Ring around Center Boss
                         st_color(ER_NOSTROMO_OLIVE)
-                            up(3.2)
+                            up(2.2)
                                 linear_extrude(height = 1.6, convexity = 6)
                                     difference() {
                                         union() {
@@ -173,16 +180,15 @@ module au02_acorn_cryptex_harvest_pod() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 84.0,
-            d = 84.0,
-            h = 4.2,
+            w = 179.8,
+            d = 88.7,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 12.5,
-            keepouts = [[-22.0, 0.0, 7.5], [22.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -20.0, 44.0, 18.0], [0.0, 20.0, 44.0, 18.0], [-20.5, -12.5, 21.0, 13.0], [20.5, -12.5, 21.0, 13.0], [-20.5, 12.5, 21.0, 13.0], [20.5, 12.5, 21.0, 13.0], [0.0, -22.5, 26.0, 23.0], [0.0, 22.5, 26.0, 23.0], [-31.5, 0.0, 7.0, 20.0], [31.5, 0.0, 7.0, 20.0], [-13.5, 0.0, 5.0, 64.0], [13.5, 0.0, 5.0, 64.0], [0.0, -17.5, 54.0, 13.0], [0.0, 17.5, 54.0, 13.0], [0.0, -23.5, 12.0, 25.0], [0.0, 23.5, 12.0, 25.0], [0.0, -20.5, 44.0, 17.0, 4.8], [0.0, 20.5, 44.0, 17.0, 4.8], [-20.5, -12.5, 21.0, 13.0, 4.8], [20.5, -12.5, 21.0, 13.0, 4.8], [-20.5, 12.5, 21.0, 13.0, 4.8], [20.5, 12.5, 21.0, 13.0, 4.8], [0.0, -23.0, 26.0, 22.0, 4.8], [0.0, 23.0, 26.0, 22.0, 4.8], [-31.5, 0.0, 7.0, 20.0, 4.8], [31.5, 0.0, 7.0, 20.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

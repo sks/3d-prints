@@ -32,16 +32,19 @@ rib_count = 12;      // [8:2:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
+
     r_pump = pumpkin_d * 0.5;
     base_h = 5.8;
     lid_r = r_pump;
     lid_cx = r_pump + lid_r + 8.0;
+            // PART A: 12-Ribbed Pumpkin Candy Vault, 3 Treat Bays, WLED Glow Crown & Ratchet Axle
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: 12-Ribbed Pumpkin Candy Vault, 3 Treat Bays, WLED Glow Crown & Ratchet Axle
             difference() {
                 union() {
                     // Hull Charcoal Shadow Plinth (z = 0..5.8 mm)
@@ -80,17 +83,21 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
                     }
                 }
 
-                // 3x Pie-Sector Candy / Treat Bays around the solid central r = 11.6 mm ratchet column
+                // 3x Pie-Sector Candy / Treat Bays with 2.0 mm curved hoop wall & 1.75 mm radial ribs (Rule 8.1)
                 difference() {
                     up(base_h)
-                        cylinder(h = vault_h + 4.0, r = r_pump - 4.4, $fn = 64);
+                        cylinder(h = vault_h + 4.0, r = r_pump - 2.0, $fn = 64);
                     up(base_h - 0.2)
-                        cylinder(h = vault_h + 5.0, r = 11.6, $fn = 48);
+                        cylinder(h = vault_h + 5.0, r = 8.4, $fn = 48);
                     for (bi = [0 : 2])
                         rotate([0, 0, bi * 120])
-                            translate([(r_pump - 2.0) * 0.5, 0, base_h + (vault_h - base_h) * 0.5 + 1.0])
-                                cube([r_pump, 2.8, vault_h], center = true);
+                            translate([(r_pump - 1.5) * 0.5, 0, base_h + (vault_h - base_h) * 0.5 + 1.0])
+                                cube([r_pump, 1.75, vault_h], center = true);
                 }
+
+                // Bottom-Open >= 51-Deg Conical Vault inside Central Ratchet Column (Rule 8.4)
+                translate([0, 0, -0.05])
+                    cylinder(h = 22.0, r1 = 6.2, r2 = 0.0, $fn = 36);
 
                 // Cut-Open Front (-Y) 45-Deg Gothic Crypt Cutaway Window into Hollow Pumpkin Interior
                 translate([0, -27.0, base_h])
@@ -110,20 +117,20 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
             translate([lid_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Operations Amber Pumpkin Crown Disc & 12 Perimeter Rib Lobes
+                        // Operations Amber Pumpkin Crown Disc & 12 Perimeter Rib Lobes (slimmed to 2.4 mm plate)
                         st_color(ST_LCARS_AMBER) {
-                            cylinder(h = 3.4, r = lid_r - 1.0, $fn = 64);
+                            cylinder(h = 2.4, r = lid_r - 1.0, $fn = 64);
                             for (ri = [0 : rib_count - 1])
                                 rotate([0, 0, ri * 360 / rib_count])
                                     translate([lid_r - 1.8, 0, 0])
-                                        cylinder(h = 3.4, r = 2.8, $fn = 16);
+                                        cylinder(h = 2.4, r = 2.8, $fn = 16);
                         }
 
                         // Borg Emerald Twisted Pumpkin Vine Stem Boss housing the 45-deg ratchet transition
                         st_color(ST_BORG_GREEN) {
-                            up(3.2)
-                                cylinder(h = 3.8, r1 = 13.5, r2 = 9.5, $fn = 48);
-                            up(3.2)
+                            up(2.2)
+                                cylinder(h = 4.6, r1 = 12.8, r2 = 9.2, $fn = 48);
+                            up(2.2)
                                 linear_extrude(height = 1.6, convexity = 6)
                                     difference() {
                                         union() {
@@ -132,13 +139,13 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
                                                     translate([15.5, 0])
                                                         st_lcars_pill_2d(9.0, 4.6);
                                         }
-                                        circle(r = 13.6, $fn = 48);
+                                        circle(r = 12.9, $fn = 48);
                                     }
                         }
 
                         // Dilithium Violet Carved Jack-O'-Lantern Eyes & Grinning Teeth Inlay Reliefs
                         st_color(ST_LCARS_VIOLET)
-                            up(3.2)
+                            up(2.2)
                                 linear_extrude(height = 1.6, convexity = 6)
                                     union() {
                                         // Left & Right Triangular Jack-O'-Lantern Eyes at (-X, +/-Y)
@@ -187,16 +194,15 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 86.0,
-            d = 86.0,
-            h = 4.2,
+            w = 181.9,
+            d = 88.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 12.5,
-            keepouts = [[-22.0, 0.0, 7.5], [22.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -19.0, 46.0, 22.0], [0.0, 19.0, 46.0, 22.0], [0.0, -14.0, 64.0, 12.0], [0.0, 14.0, 64.0, 12.0], [-12.0, 0.0, 8.0, 68.0], [12.0, 0.0, 8.0, 68.0], [-32.0, 0.0, 8.0, 22.0], [32.0, 0.0, 8.0, 22.0], [0.0, -22.5, 16.0, 29.0], [0.0, 22.5, 16.0, 29.0], [-16.5, -15.5, 23.0, 19.0], [16.5, -15.5, 23.0, 19.0], [-16.5, 15.5, 23.0, 19.0], [16.5, 15.5, 23.0, 19.0], [0.0, -12.0, 68.0, 8.0], [0.0, 12.0, 68.0, 8.0], [0.0, -19.0, 46.0, 22.0, 4.8], [0.0, 19.0, 46.0, 22.0, 4.8], [0.0, -14.0, 64.0, 12.0, 4.8], [0.0, 14.0, 64.0, 12.0, 4.8], [-12.0, 0.0, 8.0, 68.0, 4.8], [12.0, 0.0, 8.0, 68.0, 4.8], [-32.0, 0.0, 8.0, 22.0, 4.8], [32.0, 0.0, 8.0, 22.0, 4.8], [0.0, -22.0, 22.0, 28.0, 4.8], [0.0, 22.0, 22.0, 28.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

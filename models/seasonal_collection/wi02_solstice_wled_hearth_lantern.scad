@@ -31,6 +31,8 @@ pillar_count = 6; // [6:1:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module wi02_vaulted_arch_window(w = 14.0, h_rect = 28.0, len_r = 26.0) {
     rotate([90, 0, 90])
@@ -45,15 +47,16 @@ module wi02_vaulted_arch_window(w = 14.0, h_rect = 28.0, len_r = 26.0) {
 }
 
 module wi02_solstice_wled_hearth_lantern() {
+
     r_base = lantern_d * 0.5;
     r_tower = r_base - 8.0;
-    ped_h = 22.0;
+    ped_h = 18.0;
     crown_r = 26.0;
     crown_cx = r_base + crown_r + 8.0;
+            // PART A: Hexagonal Solstice Pedestal, 6-Pillar Lantern Cage, 0.8mm WLED Core & Ratchet Crown
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Hexagonal Solstice Pedestal, 6-Pillar Lantern Cage, 0.8mm WLED Core & Ratchet Crown
             difference() {
                 union() {
                     // Hull Charcoal Hexagonal Electronics Pedestal (z = 0..22.0 mm)
@@ -90,14 +93,14 @@ module wi02_solstice_wled_hearth_lantern() {
                 // 6x Self-Supporting 45-Deg Gothic Arch Lantern Windows leaving an inner 0.8mm translucent WLED column!
                 for (ai = [0 : pillar_count - 1])
                     rotate([0, 0, ai * 360 / pillar_count + 30])
-                        translate([r_tower - 8.0, 0, ped_h + 4.0])
-                            wi02_vaulted_arch_window(w = 16.0, h_rect = 32.0, len_r = 22.0);
+                        translate([r_tower - 8.0, 0, ped_h + 3.0])
+                            wi02_vaulted_arch_window(w = 18.5, h_rect = 36.0, len_r = 22.0);
 
-                // Central Self-Supporting 45-Deg Conical WLED Chimney Cavity (vented to rear USB-C tunnel so shells == 1!)
-                up(5.8)
-                    cylinder(h = lantern_h - 21.0, r1 = 18.0, r2 = 11.5, $fn = 48);
-                up(lantern_h - 15.4)
-                    cylinder(h = 11.8, r1 = 11.5, r2 = 0.0, $fn = 48);
+                // Central Self-Supporting >= 51-Deg Conical WLED Chimney Cavity (thin-shell tower per Rule 8.1 & 8.4)
+                up(6.0)
+                    cylinder(h = lantern_h - 33.0, r1 = 23.5, r2 = 21.0, $fn = 48);
+                up(lantern_h - 27.2)
+                    cylinder(h = 26.2, r1 = 21.0, r2 = 0.0, $fn = 48);
 
                 // Rear 45-Deg Vaulted USB-C & WLED Power Exit Tunnel (externally vents central chamber!)
                 translate([0, r_base * 0.5, 5.8])
@@ -112,9 +115,9 @@ module wi02_solstice_wled_hearth_lantern() {
                             ]);
 
                 // Front 7.2 mm EC11 Rotary Encoder Dimmer Teardrop Bore & 3.2 mm INMP441 MEMS Mic Port
-                translate([0, -r_base * 0.5, 13.0])
+                translate([0, -r_base * 0.5, 11.5])
                     fdm_teardrop_bore_y(len = r_base, d = 7.2, truncate = true, center = true);
-                translate([14.0, -r_base * 0.5, 13.0])
+                translate([14.0, -r_base * 0.5, 11.5])
                     fdm_teardrop_bore_y(len = r_base, d = 3.2, truncate = true, center = true);
 
                 // Cut-Open Front (-Y) 45-Deg Winter Yule Hearth Theatre Window into Hollow Lantern Tower
@@ -130,8 +133,9 @@ module wi02_solstice_wled_hearth_lantern() {
             // Internal 3D Winter Solstice Diorama inside Cut-Open Hearth Lantern (Crossed Yule Logs, Crackling Flame & Pines)
             translate([0, -14.0, ped_h - 0.2]) {
                 st_color(ST_HULL_DARK)
-                    linear_extrude(height = 1.6)
-                        st_rounded_rect_2d(18.0, 9.0, 2.0);
+                    translate([0, -3.5, 0])
+                        linear_extrude(height = 1.6)
+                            st_rounded_rect_2d(22.0, 16.0, 2.0);
                 up(1.4)
                     se_diorama_wi02_winter_hearth();
             }
@@ -140,9 +144,9 @@ module wi02_solstice_wled_hearth_lantern() {
             translate([crown_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Warp Cyan 6-Pointed Starlight Aperture Crown Disc
+                        // Warp Cyan 6-Pointed Starlight Aperture Crown Disc (slimmed to 2.6 mm)
                         st_color(ST_WARP_CYAN) {
-                            linear_extrude(height = 3.2, convexity = 6)
+                            linear_extrude(height = 2.6, convexity = 6)
                                 union() {
                                     circle(r = 16.5, $fn = 48);
                                     for (si = [0 : 5])
@@ -150,14 +154,14 @@ module wi02_solstice_wled_hearth_lantern() {
                                             translate([16.0, 0])
                                                 st_lcars_pill_2d(20.0, 7.6);
                                 }
-                            up(3.0)
-                                cylinder(h = 3.6, r1 = 12.4, r2 = 9.0, $fn = 48);
+                            up(2.4)
+                                cylinder(h = 4.2, r1 = 12.6, r2 = 10.4, $fn = 48);
                         }
                         // Starfleet Silver Frost Finial Ribs on Starlight Rays
                         st_color(ST_STAR_SILVER)
                             for (si = [0 : 5])
                                 rotate([0, 0, si * 60])
-                                    translate([18.5, 0, 3.0])
+                                    translate([18.5, 0, 2.4])
                                         linear_extrude(height = 1.6)
                                             st_lcars_pill_2d(10.0, 3.2);
                     }
@@ -192,15 +196,15 @@ module wi02_solstice_wled_hearth_lantern() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 88.0,
-            d = 76.0,
-            h = 4.2,
+            w = 148.0,
+            d = 76.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "hex",
-            keepouts = [[-24.0, 0.0, 7.5], [24.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 36.0, 70.0], [0.0, -15.5, 54.0, 19.0], [0.0, 15.5, 54.0, 19.0], [-32.5, 0.0, 5.0, 22.0], [32.5, 0.0, 5.0, 22.0], [0.0, -12.0, 62.0, 12.0], [0.0, 12.0, 62.0, 12.0], [0.0, -19.0, 46.0, 26.0], [0.0, 19.0, 46.0, 26.0], [-34.0, 0.0, 8.0, 12.0], [34.0, 0.0, 8.0, 12.0], [0.0, -20.0, 42.0, 30.0], [0.0, 20.0, 42.0, 30.0], [0.0, -17.0, 50.0, 22.0], [0.0, 17.0, 50.0, 22.0], [0.0, -13.5, 58.0, 15.0], [-13.0, -29.5, 14.0, 9.0, 14.0], [-14.0, 29.0, 12.0, 10.0, 14.0], [14.0, 29.0, 12.0, 10.0, 14.0], [-32.5, 0.0, 5.0, 16.0, 14.0], [32.5, 0.0, 5.0, 16.0, 14.0], [21.0, -22.5, 6.0, 9.0, 14.0], [-24.5, -17.0, 5.0, 10.0, 14.0], [-26.5, 13.0, 5.0, 10.0, 14.0], [26.5, 13.0, 5.0, 10.0, 14.0], [26.5, -13.0, 5.0, 10.0, 14.0], [-20.5, 20.5, 5.0, 5.0, 10.5], [11.0, -30.0, 12.0, 10.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

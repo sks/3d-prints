@@ -40,8 +40,11 @@ slider_x = 0.0;      // [-14:1:14]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module wi03_alpine_frost_battery_desk_silo() {
+
     base_h = 5.8;
     silo_h = 34.0;
     aa_xs = [-46.0, -25.0];
@@ -49,10 +52,10 @@ module wi03_alpine_frost_battery_desk_silo() {
     vial_x = 32.0;
     silo_y = 13.0;
     shutter_cy = -dock_d * 0.5 - 16.0;
+            // PART A: Alpine Readiness Plinth, AA/AAA/Lip-Balm C-Spring Silos, Hex-Bit Dock & Captive Rails
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Alpine Readiness Plinth, AA/AAA/Lip-Balm C-Spring Silos, Hex-Bit Dock & Captive Rails
             difference() {
                 union() {
                     // Hull Charcoal Base Plinth (z = 0..5.8 mm)
@@ -60,20 +63,20 @@ module wi03_alpine_frost_battery_desk_silo() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(dock_w, dock_d, 9.0);
 
-                    // Sciences Blue Rear Silo Bank (2x AA, 2x AAA, 1x Lip-Balm) & Hex-Bit Turret Block
+                    // Sciences Blue Rear Silo Bank (1.70 mm Arachne curved hoop walls per Rule 8.1) & Hex-Bit Turret Block
                     st_color(ST_SCI_BLUE) {
                         for (ax = aa_xs)
                             translate([ax, silo_y, base_h - 0.2])
-                                cylinder(h = silo_h, d = aa_bore_d + 5.2, $fn = 36);
+                                cylinder(h = silo_h, d = aa_bore_d + 3.4, $fn = 36);
                         for (ax = aaa_xs)
                             translate([ax, silo_y, base_h - 0.2])
-                                cylinder(h = silo_h - 4.0, d = aaa_bore_d + 5.0, $fn = 32);
+                                cylinder(h = silo_h - 4.0, d = aaa_bore_d + 3.2, $fn = 32);
                         translate([vial_x, silo_y, base_h - 0.2])
-                            cylinder(h = silo_h + 2.0, d = vial_bore_d + 5.6, $fn = 36);
-                        // Right-wing 1/4-inch Hex Bit Block at (+53, 8)
+                            cylinder(h = silo_h + 2.0, d = vial_bore_d + 3.4, $fn = 36);
+                        // Right-wing 1/4-inch Hex Bit Block at (+53, 8) (slimmed to 13.5 mm width)
                         translate([53.0, 8.0, base_h - 0.2])
-                            linear_extrude(height = 14.0, convexity = 6)
-                                st_rounded_rect_2d(18.0, 44.0, 4.0);
+                            linear_extrude(height = 13.0, convexity = 6)
+                                st_rounded_rect_2d(13.5, 42.0, 3.6);
                     }
 
                     // Warp Cyan Captive 45-Deg Dovetail "STORM / CLEAR" Readiness Rails on front deck
@@ -184,14 +187,14 @@ module wi03_alpine_frost_battery_desk_silo() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 134.0,
-            d = 68.0,
-            h = 4.2,
+            d = 91.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.5,
-            corner_r = 9.0,
-            keepouts = [[-35.0, 8.0, 7.5], [53.0, 8.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[9.0, 0.0, 76.0, 64.0], [0.0, -13.5, 128.0, 31.0], [0.0, 22.5, 124.0, 17.0], [-53.0, 0.0, 24.0, 54.0], [62.0, 0.0, 6.0, 54.0], [0.0, -15.0, 120.0, 34.0], [0.0, 23.0, 120.0, 18.0], [0.0, -14.5, 124.0, 33.0], [9.0, -14.0, 80.0, 36.0], [0.0, 21.5, 128.0, 15.0], [9.0, 22.0, 80.0, 20.0], [-51.0, -13.0, 24.0, 34.0], [-51.0, 21.0, 24.0, 18.0], [60.0, -13.0, 6.0, 34.0], [60.0, 21.0, 6.0, 18.0], [0.0, -14.5, 124.0, 33.0, 4.8], [9.0, -10.5, 76.0, 43.0, 4.8], [51.0, 22.5, 22.0, 17.0, 4.8], [-60.0, 0.0, 10.0, 54.0, 4.8], [4.0, 29.0, 40.0, 6.0, 4.8], [62.0, 0.0, 6.0, 54.0, 4.8], [-50.5, -10.5, 19.0, 43.0, 4.8], [21.0, 0.0, 6.0, 64.0, 4.8], [-58.5, 0.0, 7.0, 62.0, 4.8], [0.0, -15.0, 120.0, 34.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

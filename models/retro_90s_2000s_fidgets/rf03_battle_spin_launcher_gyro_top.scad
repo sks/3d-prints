@@ -27,7 +27,10 @@ hex_bit_af = 6.60; // [6.45:0.05:6.80]
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module rf03_battle_spin_launcher_gyro_top() {
+
 
     base_h = 6.2;
     r_base = launcher_d * 0.5;
@@ -54,12 +57,15 @@ module rf03_battle_spin_launcher_gyro_top() {
                             }
                 }
 
-                // 2. Electric Cyan Ripcord Launch Guide Rails & 6 Attack Corner Fins
+                // 2. Electric Cyan Ripcord Launch Guide Rails & 6 Gielis Superformula Attack Fins
                 st_color(ST_WARP_CYAN) {
                     up(base_h + 11.1)
                         linear_extrude(height = 1.6, convexity = 8)
                             difference() {
-                                st_oct_2d((r_base - 2.5) * 2);
+                                union() {
+                                    st_oct_2d((r_base - 2.5) * 2);
+                                    dom_superformula_2d(r = r_base - 1.8, m = 6, n1 = 1.5, n2 = 1.4, n3 = 1.9, steps = 72);
+                                }
                                 circle(r = r_base - 17.5, $fn = 56);
                             }
                 }
@@ -91,11 +97,13 @@ module rf03_battle_spin_launcher_gyro_top() {
         translate([rotor_cx, 0, 0]) {
             difference() {
                 union() {
-                    // Swept 6-Blade Attack Ring Disc & Raised Center Bit-Beast Core Boss
+                    // Swept 6-Blade Gielis Superformula & Epicycloid Attack Ring Disc
                     st_color(ST_STAR_SILVER) {
                         linear_extrude(height = 5.2, convexity = 8)
                             union() {
                                 circle(r = r_blade - 4.0, $fn = 64);
+                                dom_epicycloid_lobe_2d(r_pitch = r_blade - 3.6, lobes = 6, lobe_amp = 1.8, steps = 72);
+                                dom_superformula_2d(r = r_blade, m = 6, n1 = 1.2, n2 = 1.3, n3 = 2.1, steps = 72);
                                 zrot_copies(n = 6)
                                     hull() {
                                         translate([r_blade - 7.5, 0])
@@ -109,7 +117,7 @@ module rf03_battle_spin_launcher_gyro_top() {
                             cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
                     }
 
-                    // Crimson Bit-Crest Center Medallion & 6 Attack-Blade Energy Lugs
+                    // Crimson Gielis Superformula Bit-Crest Center Medallion & 6 Attack-Blade Energy Lugs
                     st_color(ST_CMD_RED) {
                         up(5.0)
                             linear_extrude(height = 1.6, convexity = 8)
@@ -119,7 +127,10 @@ module rf03_battle_spin_launcher_gyro_top() {
 
                         up(7.6)
                             linear_extrude(height = 1.4, convexity = 6)
-                                st_hex_2d(13.0);
+                                union() {
+                                    st_hex_2d(13.0);
+                                    dom_superformula_2d(r = 8.2, m = 6, n1 = 1.3, n2 = 1.2, n3 = 2.0, steps = 48);
+                                }
                     }
                 }
 
@@ -151,15 +162,15 @@ module rf03_battle_spin_launcher_gyro_top() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 141.3,
+            w = 142.5,
             d = 79.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 18.0, 70.0], [0.0, -16.0, 54.0, 18.0], [0.0, 16.0, 54.0, 18.0], [-28.0, 0.0, 10.0, 32.0], [28.0, 0.0, 10.0, 32.0], [0.0, -19.5, 36.0, 25.0], [0.0, 19.5, 36.0, 25.0], [-29.0, 0.0, 12.0, 22.0], [29.0, 0.0, 12.0, 22.0], [0.0, -18.0, 44.0, 22.0]]
+            zones = [[0.0, 0.0, 20.0, 72.0], [0.0, -16.0, 54.0, 20.0], [0.0, 16.0, 54.0, 20.0], [-28.0, 0.0, 12.0, 30.0], [28.0, 0.0, 12.0, 30.0], [0.0, -18.5, 42.0, 25.0], [0.0, 18.5, 42.0, 25.0], [0.0, -13.5, 62.0, 15.0], [0.0, 13.5, 62.0, 15.0], [-29.0, 0.0, 14.0, 20.0], [29.0, 0.0, 14.0, 20.0], [0.0, -20.0, 30.0, 28.0], [0.0, 20.0, 30.0, 28.0], [0.0, 0.0, 12.0, 74.0], [-29.5, 0.0, 15.0, 12.0], [29.5, 0.0, 15.0, 12.0], [0.0, -28.5, 16.0, 11.0, 14.0], [0.0, 28.5, 16.0, 11.0, 14.0], [-26.5, -11.0, 9.0, 12.0, 14.0], [26.5, -11.0, 9.0, 12.0, 14.0], [-26.5, 11.0, 9.0, 12.0, 14.0], [26.5, 11.0, 9.0, 12.0, 14.0], [-22.5, -17.5, 7.0, 11.0, 14.0], [22.5, -17.5, 7.0, 11.0, 14.0], [-22.5, 17.5, 7.0, 11.0, 14.0], [22.5, 17.5, 7.0, 11.0, 14.0], [0.0, 0.0, 20.0, 44.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -33,6 +33,8 @@ slider_x = 0.0;    // [-21:1:21]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce04_star_of_david_2d(r = 8.0) {
     union() {
@@ -43,16 +45,17 @@ module ce04_star_of_david_2d(r = 8.0) {
 }
 
 module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
+
     base_h = 5.8;
     branch_xs = [-52.0, -39.0, -26.0, -13.0, 0.0, 13.0, 26.0, 39.0, 52.0];
     branch_y = 14.0;
     slider_cy = -menorah_d * 0.5 - 15.0;
     dreidel_r = 16.5;
     dreidel_cx = menorah_w * 0.5 + dreidel_r + 8.0;
+            // PART A: 9-Branch Hanukkiah Arch Console, WLED Flame Lenses, 8-Night Rails & Dreidel Post
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: 9-Branch Hanukkiah Arch Console, WLED Flame Lenses, 8-Night Rails & Dreidel Post
             difference() {
                 union() {
                     // Hull Charcoal Menorah Plinth (z = 0..5.8 mm)
@@ -60,18 +63,18 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(menorah_w, menorah_d, 9.0);
 
-                    // Sciences Blue 9 Stepped Menorah Branches (4 Left + Central Elevated Shamash + 4 Right)
+                    // Sciences Blue 9 Stepped Menorah Branches (1.5 mm thin-shell cylindrical hoop walls per Rule 8.1)
                     st_color(ST_SCI_BLUE) {
                         for (bi = [0 : 8]) {
                             bx = branch_xs[bi];
                             bh = (bi == 4) ? shamash_h : (30.0 + (4 - abs(bi - 4)) * 2.5);
                             translate([bx, branch_y, base_h - 0.2])
-                                cylinder(h = bh - base_h + 0.2, d = 11.6, $fn = 32);
+                                cylinder(h = bh - base_h + 0.2, d = 10.8, $fn = 32);
                         }
-                        // Stepped connecting arch beam linking all 9 branches
+                        // Stepped connecting arch beam linking all 9 branches (slimmed to 4.2 mm web)
                         translate([0, branch_y, base_h - 0.2])
-                            linear_extrude(height = 14.0, convexity = 6)
-                                st_rounded_rect_2d(108.0, 6.8, 2.4);
+                            linear_extrude(height = 13.0, convexity = 6)
+                                st_rounded_rect_2d(106.0, 4.2, 1.8);
                     }
 
                     // Warp Cyan Captive 45-Deg Dovetail 8-Night Progressive Counter Rails along front deck
@@ -116,13 +119,18 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
                         }
                 }
 
-                // 9x Top LED / Hanukkah Candle Sockets (d = 7.8 mm, depth 10.0 mm)
+                // 9x Deep Top LED / Hanukkah Candle Sockets (d = 7.8 mm, extending down to z = base_h + 6.5 mm -> 1.5 mm hoop wall!)
                 for (bi = [0 : 8]) {
                     bx = branch_xs[bi];
                     bh = (bi == 4) ? shamash_h : (30.0 + (4 - abs(bi - 4)) * 2.5);
-                    translate([bx, branch_y, bh - 9.5])
-                        cylinder(h = 12.0, d = 7.8, $fn = 28);
+                    translate([bx, branch_y, base_h + 6.5])
+                        cylinder(h = bh, d = 7.8, $fn = 28);
                 }
+
+                // 8x Self-Supporting Catenary Arch Windows between the 9 Menorah Branches (Rule 8.2)
+                for (bi = [0 : 7])
+                    translate([branch_xs[bi] + 6.5, branch_y, base_h + 1.6])
+                        se_cutaway_arch_window_3d(w = 6.2, d_cut = 10.0, h_rect = 6.5);
 
                 // Cut-Open Front Sanctuary Arch into Central Shamash Pedestal
                 translate([0, branch_y - 3.0, base_h])
@@ -223,15 +231,15 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 138.0,
-            d = 66.0,
-            h = 4.2,
+            w = 176.0,
+            d = 88.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.5,
-            corner_r = 9.0,
-            keepouts = [[-39.0, 14.0, 7.5], [39.0, 14.0, 7.5], [48.0, -14.0, 9.0]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -11.0, 128.0, 38.0], [0.0, 0.0, 66.0, 62.0], [0.0, 25.5, 124.0, 11.0], [-56.0, 0.0, 22.0, 52.0], [56.0, 0.0, 22.0, 52.0], [0.0, -11.5, 124.0, 39.0], [0.0, 24.5, 130.0, 9.0], [0.0, -10.0, 132.0, 36.0], [0.0, -10.5, 70.0, 41.0], [0.0, 24.5, 70.0, 13.0], [-53.5, 24.0, 21.0, 12.0], [53.5, 24.0, 21.0, 12.0], [-54.0, -9.5, 22.0, 39.0], [54.0, -9.5, 22.0, 39.0], [0.0, 24.0, 132.0, 8.0], [0.0, -11.0, 128.0, 38.0, 4.8], [0.0, 0.0, 66.0, 62.0, 4.8], [0.0, 25.5, 124.0, 11.0, 4.8], [-56.0, 0.0, 22.0, 52.0, 4.8], [56.0, 0.0, 22.0, 52.0, 4.8], [0.0, -11.5, 124.0, 39.0, 4.8], [0.0, 24.5, 130.0, 9.0, 4.8], [0.0, -10.0, 132.0, 36.0, 4.8], [0.0, -11.0, 72.0, 40.0, 4.8], [0.0, 24.0, 68.0, 14.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

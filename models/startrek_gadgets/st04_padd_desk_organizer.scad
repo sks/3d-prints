@@ -30,14 +30,18 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module st04_padd_desk_organizer() {
 
 
-    base_h = 5.8;
+
+    base_h = 3.8;
+    mag_boss_h = 5.8;
     bumper_y = -13.0;
-    bumper_d = 7.0;
+    bumper_d = 5.6;
     // Place backrest so the open slot between bumper back face and backrest front face equals tablet_slot_t
-    backrest_d = 24.0;
+    backrest_d = 18.0;
     backrest_y = (bumper_y + bumper_d * 0.5) + tablet_slot_t + backrest_d * 0.5;
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -49,14 +53,32 @@ module st04_padd_desk_organizer() {
                 linear_extrude(height = base_h, convexity = 6)
                     st_rounded_rect_2d(padd_width, padd_depth, 10.0);
 
-                // Heavy counterbalanced tablet support backrest (self-supporting 45-deg chamfers)
+                // Localized 5.8 mm septum bosses strictly over the 3 underside 8x3 mm magnets
+                for (mx = [-26.0, 6.0, 38.0])
+                    translate([mx, -20.0, 0])
+                        cylinder(h = mag_boss_h, d = 15.6, $fn = 36);
+
+                // Counterbalanced tablet support backrest (self-supporting 45-deg chamfers + rear relief arch)
                 translate([6.0, backrest_y, base_h - 0.2])
-                    hull() {
-                        linear_extrude(height = 2.0)
-                            st_rounded_rect_2d(padd_width - 24.0, backrest_d, 5.0);
-                        translate([0, 5.0, 28.0])
+                    difference() {
+                        hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(padd_width - 28.0, 12.0, 4.0);
+                                st_rounded_rect_2d(padd_width - 24.0, backrest_d, 5.0);
+                            translate([0, 5.0, 28.0])
+                                linear_extrude(height = 2.0)
+                                    st_rounded_rect_2d(padd_width - 28.0, 10.0, 4.0);
+                        }
+                        // Self-supporting 45-deg open arch window through lower backrest center (0.0 mm^2 overhang!)
+                        translate([0, 0, 0])
+                            rotate([90, 0, 0])
+                                linear_extrude(height = backrest_d + 16.0, center = true, convexity = 4)
+                                    polygon([
+                                        [-20.0,  0.0],
+                                        [ 20.0,  0.0],
+                                        [ 20.0,  3.0],
+                                        [  0.0, 23.0],
+                                        [-20.0,  3.0]
+                                    ]);
                     }
 
                 // Front tablet retaining bumper bar (leaves a clean 13.5 mm tablet slot!)
@@ -99,8 +121,8 @@ module st04_padd_desk_organizer() {
             rotate([0, 90, 0])
                 cylinder(h = padd_width - 36.0, d = stylus_d, center = true, $fn = 32);
 
-        // Central Charging Cable Pass-Through Slot in Front Bumper
-        translate([6.0, bumper_y, base_h + 1.5])
+        // Central Charging Cable Pass-Through Slot in Front Bumper (clears 5.8 mm localized magnet boss!)
+        translate([6.0, bumper_y, mag_boss_h + 0.1])
             linear_extrude(height = 12.0)
                 square([18.0, 12.0], center = true);
 
@@ -114,13 +136,13 @@ module st04_padd_desk_organizer() {
         fdm_structural_core_cutter(
             w = 116.0,
             d = 84.0,
-            h = 4.6,
+            h = 2.8,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 12.5, 104.0, 51.0], [0.0, -33.0, 102.0, 12.0], [-44.5, 0.0, 23.0, 62.0], [50.5, 0.0, 11.0, 62.0], [-10.0, 0.0, 18.0, 80.0], [22.0, 0.0, 18.0, 80.0], [0.0, 13.5, 94.0, 53.0], [0.0, -33.5, 94.0, 13.0], [0.0, -31.0, 110.0, 8.0], [0.0, 11.0, 110.0, 48.0], [0.0, 13.0, 102.0, 52.0], [-10.0, 12.5, 24.0, 55.0], [22.0, 12.5, 24.0, 55.0], [-10.0, -32.5, 24.0, 15.0], [6.0, 17.0, 82.0, 18.0, 10.5], [6.0, 16.5, 88.0, 13.0, 10.5], [6.0, 17.0, 86.0, 16.0, 10.5]]
+            zones = [[0.0, 12.0, 108.0, 52.0], [0.0, -33.0, 102.0, 14.0], [-44.0, 0.0, 24.0, 70.0], [50.0, 0.0, 12.0, 70.0], [-10.0, 0.0, 20.0, 80.0], [22.0, 0.0, 20.0, 80.0], [0.0, 13.0, 102.0, 54.0], [0.0, -32.0, 108.0, 12.0], [-10.0, 12.0, 24.0, 56.0], [22.0, 12.0, 24.0, 56.0], [-10.0, -32.0, 24.0, 16.0], [22.0, -32.0, 24.0, 16.0], [-42.5, 10.0, 25.0, 52.0], [48.5, 10.0, 13.0, 52.0], [-41.0, -31.5, 22.0, 15.0], [48.5, -30.0, 13.0, 12.0], [-25.5, 16.5, 19.0, 5.0, 32.0], [37.5, 16.5, 19.0, 5.0, 32.0], [-25.5, 10.5, 19.0, 5.0, 14.0], [37.5, 10.5, 19.0, 5.0, 14.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

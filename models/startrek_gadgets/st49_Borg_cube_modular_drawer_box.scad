@@ -24,9 +24,17 @@ cube_h = 38.0; // [24.7:1.0:57.0]
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
 module st49_Borg_cube_modular_drawer_box() {
 
-    wall = 4.6;
+
+
+    wall = max(1.9, fdm_shape_wall_t("rect", cube_span, "structural")); // ~1.90 mm Arachne shell (localized 4.6 mm magnet pilasters!)
+    floor_z = 3.8;
+    mag_boss_h = 5.8;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -40,19 +48,19 @@ module st49_Borg_cube_modular_drawer_box() {
             // 2. Borg Cyber-Green Internal 4-Quadrant Conduit Liner & Top Greeble Frame
             st_color(ST_BORG_GREEN) {
                 up(cube_h - 0.2)
-                    linear_extrude(height = 2.0, convexity = 8)
+                    linear_extrude(height = 1.8, convexity = 8)
                         difference() {
-                            st_rounded_rect_2d(cube_span - 2.0, cube_span - 2.0, 3.5);
+                            st_rounded_rect_2d(cube_span - 1.2, cube_span - 1.2, 3.5);
                             st_rounded_rect_2d(cube_span - wall * 2, cube_span - wall * 2, 2.0);
                         }
 
-                // Internal cross-divider ribs with compliant clip notches
-                up(3.2)
-                    linear_extrude(height = cube_h - 5.0, convexity = 6)
+                // Internal cross-divider ribs (1.6 mm Arachne walls!)
+                up(floor_z - 0.2)
+                    linear_extrude(height = cube_h - floor_z - 2.0, convexity = 6)
                         union() {
-                            square([cube_span - wall * 2 + 1.0, 2.4], center = true);
-                            square([2.4, cube_span - wall * 2 + 1.0], center = true);
-                            circle(d = 12.0, $fn = 6);
+                            square([cube_span - wall * 2 + 1.0, 1.6], center = true);
+                            square([1.6, cube_span - wall * 2 + 1.0], center = true);
+                            circle(d = 9.0, $fn = 6);
                         }
             }
 
@@ -60,31 +68,42 @@ module st49_Borg_cube_modular_drawer_box() {
             st_color(ST_HULL_GREY)
                 zrot_copies(rots = [0, 90, 180, 270])
                         for (gx = [-18.0, 0.0, 18.0])
-                            translate([gx, cube_span * 0.5 - 2.2, cube_h + 1.6])
-                                linear_extrude(height = 1.4)
-                                    square([6.0, 3.0], center = true);
+                            translate([gx, cube_span * 0.5 - 1.4, cube_h + 1.4])
+                                linear_extrude(height = 1.2)
+                                    square([6.0, 2.0], center = true);
         }
 
-        // Main Interior Storage Cavity (starts at z = 6.2 mm -> solid floor above all 4 underside magnets!)
-        up(6.2)
+        // Main Interior Storage Cavity (thin 1.9 mm perimeter walls + localized 4.8 mm side-magnet pilasters & 5.8 mm floor bosses!)
+        up(floor_z)
             difference() {
                 linear_extrude(height = cube_h + 4.0)
                     st_rounded_rect_2d(cube_span - wall * 2, cube_span - wall * 2, 2.0);
+                // Preserve slim internal cross-divider ribs
                 translate([0, 0, -1.0])
-                    linear_extrude(height = cube_h - 9.8)
+                    linear_extrude(height = cube_h - floor_z - 2.2)
                         union() {
-                            square([cube_span, 2.4], center = true);
-                            square([2.4, cube_span], center = true);
-                            circle(d = 12.0, $fn = 6);
+                            square([cube_span, 1.6], center = true);
+                            square([1.6, cube_span], center = true);
+                            circle(d = 9.0, $fn = 6);
                         }
+                // Preserve localized 4.8 mm thick pilasters strictly behind the 4 side 8x3 mm magnet pockets
+                zrot_copies(rots = [0, 90, 180, 270])
+                    translate([0, cube_span * 0.5 - 2.4, -1.0])
+                        linear_extrude(height = cube_h + 2.0)
+                            square([12.0, 4.8], center = true);
+                // Preserve localized 5.8 mm floor bosses strictly over the 4 underside 8x3 mm corner magnets
+                for (mx = [-18.0, 18.0])
+                    for (my = [-18.0, 18.0])
+                        translate([mx, my, -floor_z - eps])
+                            cylinder(h = mag_boss_h + eps, d = 15.6, $fn = 36);
             }
 
-        // Surface Borg Greeble Channels on Outer Vertical Walls
+        // Surface Borg Greeble Channels on Outer Vertical Walls (0.6 mm relief so 1.9 mm wall stays >= 1.3 mm solid!)
         zrot_copies(rots = [0, 90, 180, 270])
                 for (gx = [-18.0, 18.0])
                     translate([gx, cube_span * 0.5, 6.0])
                         linear_extrude(height = cube_h - 10.0)
-                            square([4.0, 2.0], center = true);
+                            square([4.0, 1.2], center = true);
 
         // 4x Side Self-Supporting Teardrop 8x3 mm Magnet Pockets on the 4 outer walls (where the internal cross-dividers meet the walls!)
         // Enables multiple Borg cubes to snap together side-by-side into a modular drawer matrix!
@@ -103,13 +122,13 @@ module st49_Borg_cube_modular_drawer_box() {
         fdm_structural_core_cutter(
             w = 68.0,
             d = 68.0,
-            h = 3.4,
+            h = 2.8,
             mode = core_pattern,
             cell_size = 4.4,
-            rib_t = 1.5,
+            rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 64.0, 22.0], [0.0, 0.0, 22.0, 64.0], [0.0, -28.5, 58.0, 7.0], [0.0, 28.5, 58.0, 7.0], [-28.5, 0.0, 7.0, 58.0], [28.5, 0.0, 7.0, 58.0], [0.0, 0.0, 28.0, 26.0], [0.0, -27.0, 26.0, 10.0], [-27.0, 0.0, 10.0, 26.0], [27.0, 0.0, 10.0, 26.0]]
+            zones = [[0.0, 0.0, 64.0, 24.0], [0.0, 0.0, 24.0, 64.0], [0.0, -28.0, 62.0, 8.0], [0.0, 28.0, 62.0, 8.0], [-28.0, 0.0, 8.0, 62.0], [28.0, 0.0, 8.0, 62.0], [0.0, 0.0, 28.0, 28.0], [0.0, -27.0, 28.0, 10.0], [-27.0, 0.0, 10.0, 28.0], [27.0, 0.0, 10.0, 28.0], [0.0, 27.0, 28.0, 10.0], [0.0, 0.0, 30.0, 26.0], [0.0, 0.0, 26.0, 30.0], [-27.0, -26.5, 10.0, 9.0], [26.5, -27.0, 9.0, 10.0], [-27.0, 26.5, 10.0, 9.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

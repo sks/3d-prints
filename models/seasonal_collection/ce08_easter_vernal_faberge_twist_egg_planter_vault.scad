@@ -32,16 +32,19 @@ facet_count = 12;    // [8:2:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
+
     r_egg = egg_d * 0.5;
     base_h = 5.8;
     lid_r = r_egg;
     lid_cx = r_egg + lid_r + 8.0;
+            // PART A: Guilloche Faberge Egg Chalice, 3 Treat Bays, Gold Collar & Ratchet Axle
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Guilloche Faberge Egg Chalice, 3 Treat Bays, Gold Collar & Ratchet Axle
             difference() {
                 union() {
                     // Hull Charcoal Pedestal Foot (z = 0..5.8 mm)
@@ -87,17 +90,21 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
                     }
                 }
 
-                // 3x Pie-Sector Chocolate / Jewelry Keepsake Bays around the solid central r = 11.6 mm column
+                // 3x Pie-Sector Chocolate / Jewelry Keepsake Bays with tapered curved hoop wall & 1.75 mm ribs (Rule 8.1)
                 difference() {
                     up(base_h)
-                        cylinder(h = chalice_h + 4.0, r = r_egg - 3.8, $fn = 64);
+                        cylinder(h = chalice_h + 4.0, r1 = r_egg - 2.2, r2 = r_egg - 3.2, $fn = 64);
                     up(base_h - 0.2)
-                        cylinder(h = chalice_h + 5.0, r = 11.6, $fn = 48);
+                        cylinder(h = chalice_h + 5.0, r = 8.6, $fn = 48);
                     for (bi = [0 : 2])
                         rotate([0, 0, bi * 120])
-                            translate([(r_egg - 2.0) * 0.5, 0, base_h + (chalice_h - base_h) * 0.5 + 1.0])
-                                cube([r_egg, 2.8, chalice_h], center = true);
+                            translate([(r_egg - 1.5) * 0.5, 0, base_h + (chalice_h - base_h) * 0.5 + 1.0])
+                                cube([r_egg, 1.85, chalice_h], center = true);
                 }
+
+                // Bottom-Open >= 51-Deg Conical Vault inside Central Ratchet Column (Rule 8.4)
+                translate([0, 0, -0.05])
+                    cylinder(h = 22.0, r1 = 6.2, r2 = 0.0, $fn = 36);
 
                 // Cut-Open Front (-Y) 45-Deg Imperial Egg Cutaway Showcase Window into Hollow Egg Chalice
                 translate([0, -26.0, base_h])
@@ -117,16 +124,16 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
             translate([lid_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Warp Cyan Guilloche Egg Crown Disc & Center Ratchet Housing Boss
+                        // Warp Cyan Guilloche Egg Crown Disc (slimmed to 2.4 mm) & Center Ratchet Housing Boss
                         st_color(ST_WARP_CYAN) {
-                            cylinder(h = 3.4, r = lid_r, $fn = 64);
-                            up(3.2)
-                                cylinder(h = 3.8, r1 = 13.5, r2 = 9.5, $fn = 48);
+                            cylinder(h = 2.4, r = lid_r, $fn = 64);
+                            up(2.2)
+                                cylinder(h = 4.6, r1 = 12.8, r2 = 9.2, $fn = 48);
                         }
 
                         // LCARS Gold 12 Radial Guilloche Filigree Spokes & Pearl Studs
                         st_color(ST_LCARS_GOLD)
-                            up(3.2)
+                            up(2.2)
                                 linear_extrude(height = 1.6, convexity = 6)
                                     difference() {
                                         union() {
@@ -183,16 +190,15 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 84.0,
-            d = 84.0,
-            h = 4.2,
+            w = 177.5,
+            d = 87.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 12.5,
-            keepouts = [[-22.0, 0.0, 7.5], [22.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -18.0, 48.0, 20.0], [0.0, 18.0, 48.0, 20.0], [-12.0, 0.0, 8.0, 66.0], [12.0, 0.0, 8.0, 66.0], [-31.0, 0.0, 6.0, 28.0], [31.0, 0.0, 6.0, 28.0], [0.0, -14.5, 60.0, 13.0], [0.0, 14.5, 60.0, 13.0], [0.0, -22.0, 16.0, 28.0], [0.0, 22.0, 16.0, 28.0], [-16.0, -15.5, 22.0, 19.0], [16.0, -15.5, 22.0, 19.0], [-16.0, 15.5, 22.0, 19.0], [16.0, 15.5, 22.0, 19.0], [-32.0, 0.0, 8.0, 16.0], [32.0, 0.0, 8.0, 16.0], [0.0, -17.5, 50.0, 19.0, 4.8], [0.0, 17.5, 50.0, 19.0, 4.8], [-12.0, 0.0, 8.0, 66.0, 4.8], [12.0, 0.0, 8.0, 66.0, 4.8], [-31.0, 0.0, 6.0, 28.0, 4.8], [31.0, 0.0, 6.0, 28.0, 4.8], [0.0, -21.5, 22.0, 27.0, 4.8], [0.0, 21.5, 22.0, 27.0, 4.8], [0.0, -14.5, 60.0, 13.0, 4.8], [0.0, 14.5, 60.0, 13.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -26,7 +26,10 @@ carabiner_d = 6.5; // [3.9:0.5:10.4]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module st43_hypospray_hand_sanitizer_clip() {
+
 
     outer_d = vial_bore_d + 7.0;
 
@@ -77,11 +80,11 @@ module st43_hypospray_hand_sanitizer_clip() {
             d = 25.9,
             h = 1.3,
             mode = core_pattern,
-            cell_size = 3.4,
+            cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_STAR_SILVER,
             offset_xy = [0.0, 0.0],
-            zones = [[-8.5, 0.0, 7.0, 10.0], [7.0, 0.0, 4.0, 10.0], [0.0, -7.0, 10.0, 4.0], [0.0, 7.0, 10.0, 4.0], [0.0, -7.5, 4.0, 5.0], [7.5, 0.0, 5.0, 4.0], [0.0, 7.5, 4.0, 5.0]]
+            zones = [[-8.5, 0.0, 7.0, 10.0], [7.0, 0.0, 4.0, 10.0], [0.0, -7.0, 10.0, 4.0], [0.0, 7.0, 10.0, 4.0], [0.0, -7.5, 6.0, 5.0], [7.5, 0.0, 5.0, 6.0], [0.0, 7.5, 6.0, 5.0], [-4.0, -6.0, 4.0, 4.0], [4.0, -6.0, 4.0, 4.0], [-6.0, 4.0, 4.0, 4.0], [6.0, 4.0, 4.0, 4.0], [-6.0, -4.0, 4.0, 4.0], [6.0, -4.0, 4.0, 4.0], [-4.0, 6.0, 4.0, 4.0], [4.0, 6.0, 4.0, 4.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

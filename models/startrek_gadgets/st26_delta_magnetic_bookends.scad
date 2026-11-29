@@ -26,9 +26,15 @@ tongue_depth = 56.0; // [40:2:78]
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
+
+
 module st26_delta_magnetic_bookends() {
 
-    wall_t = 7.5;
+
+
+    wall_t = 6.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -40,23 +46,23 @@ module st26_delta_magnetic_bookends() {
                 linear_extrude(height = wall_t, convexity = 8)
                     st_rounded_rect_2d(bookend_width, bookend_height, 8.0);
 
-                // Sleek 4.2 mm under-book weight tongue rising in +Z on the print bed (no bulky gussets blocking books!)
-                translate([0, -bookend_height * 0.5 + 2.1, 0])
+                // Sleek 2.8 mm under-book weight tongue rising in +Z on the print bed (Arachne thin-shell!)
+                translate([0, -bookend_height * 0.5 + 1.4, 0])
                     linear_extrude(height = tongue_depth, convexity = 6)
-                        st_rounded_rect_2d(bookend_width, 4.2, 1.8);
+                        st_rounded_rect_2d(bookend_width, 2.8, 1.4);
 
                 // Compact 4.5 mm 45-deg root chamfer fillet across the inner corner so books sit flush against the backplate
-                translate([0, -bookend_height * 0.5 + 4.0, wall_t - 0.2])
+                translate([0, -bookend_height * 0.5 + 2.6, wall_t - 0.2])
                     rotate([0, -90, 0])
                         linear_extrude(height = bookend_width - 8.0, center = true)
                             polygon([[0, 0], [4.5, 0], [0, 4.5]]);
 
-                // Flush perimeter book-support arch rim (z = 0..13.2 mm) so books rest flat without catching on the Delta
+                // Flush perimeter book-support arch rim (2.4 mm Arachne rim so books rest flat without catching!)
                 translate([0, 2.0, wall_t - 0.2])
-                    linear_extrude(height = 5.6, convexity = 8)
+                    linear_extrude(height = 5.4, convexity = 8)
                         difference() {
                             st_rounded_rect_2d(bookend_width, bookend_height - 4.0, 8.0);
-                            st_rounded_rect_2d(bookend_width - 9.0, bookend_height - 12.0, 5.0);
+                            st_rounded_rect_2d(bookend_width - 4.8, bookend_height - 8.8, 5.6);
                         }
             }
 
@@ -86,13 +92,13 @@ module st26_delta_magnetic_bookends() {
         fdm_structural_core_cutter(
             w = 74.0,
             d = 108.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-20.5, -2.0, 27.0, 100.0], [20.5, -2.0, 27.0, 100.0], [0.0, 40.5, 56.0, 23.0], [0.0, -37.5, 68.0, 29.0], [0.0, 3.0, 70.0, 24.0], [-21.0, 0.0, 28.0, 90.0], [21.0, 0.0, 28.0, 90.0], [0.0, 39.5, 66.0, 21.0], [-20.0, 3.0, 30.0, 30.0], [20.0, 3.0, 30.0, 30.0]]
+            zones = [[-20.0, 0.0, 28.0, 100.0], [20.0, 0.0, 28.0, 100.0], [0.0, -37.0, 66.0, 30.0], [0.0, 40.0, 62.0, 24.0], [0.0, 3.0, 70.0, 26.0], [-20.5, 0.0, 29.0, 96.0], [20.5, 0.0, 29.0, 96.0], [-19.5, 3.0, 31.0, 30.0], [19.5, 3.0, 31.0, 30.0], [-18.5, 38.5, 29.0, 25.0], [18.5, 38.5, 29.0, 25.0], [-18.5, -36.0, 29.0, 32.0], [18.5, -36.0, 29.0, 32.0], [-20.0, 0.0, 28.0, 100.0, 4.8], [19.5, -0.5, 27.0, 103.0, 4.8], [0.0, -37.0, 66.0, 30.0, 4.8], [0.0, 3.0, 70.0, 26.0, 4.8], [0.0, 40.0, 62.0, 24.0, 4.8], [20.5, 0.0, 29.0, 96.0, 4.8], [-20.5, 0.0, 29.0, 96.0, 4.8], [-20.0, 3.0, 30.0, 32.0, 4.8], [20.0, 3.0, 30.0, 32.0, 4.8], [-19.0, 38.0, 28.0, 26.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

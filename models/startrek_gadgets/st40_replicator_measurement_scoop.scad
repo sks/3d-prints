@@ -26,7 +26,10 @@ bowl_height = 24.0; // [15.6:1.0:36.0]
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 
+
+
 module st40_replicator_measurement_scoop() {
+
 
     dam_y = bowl_width * 0.5 + 24.0;
 
@@ -109,13 +112,13 @@ module st40_replicator_measurement_scoop() {
         fdm_structural_core_cutter(
             w = 114.0,
             d = 84.7,
-            h = 1.7,
+            h = 2.2,
             mode = core_pattern,
-            cell_size = 2.6,
-            rib_t = 1.25,
+            cell_size = 4.4,
+            rib_t = 1.3,
             target_color = ST_STAR_SILVER,
             offset_xy = [0.0, 0.0],
-            zones = [[-20.0, 0.0, 56.0, 36.0], [-20.5, 0.0, 63.0, 26.0], [-20.0, 0.0, 52.0, 38.0], [-20.0, 0.0, 60.0, 32.0], [-20.0, 0.0, 64.0, 20.0], [-20.0, 0.0, 62.0, 30.0], [-20.0, 0.0, 58.0, 34.0]]
+            zones = [[-20.0, 0.0, 54.0, 38.0], [-20.5, 0.0, 63.0, 28.0], [-20.0, 0.0, 60.0, 34.0], [-20.0, 0.0, 64.0, 20.0], [-20.0, 0.0, 56.0, 36.0], [-20.0, 0.0, 62.0, 30.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

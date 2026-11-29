@@ -32,6 +32,8 @@ lotus_petals = 8;    // [6:2:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
     translate([r_base - 1.5, 0])
@@ -39,19 +41,24 @@ module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
 }
 
 module ce01_diwali_lotus_diya_rangoli_wled_turret() {
+
     r_out = mandala_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 8.5;
     rotor_cx = r_out + rotor_r + 8.0;
+            // PART A: 16-Petal Rangoli Mandala Base, Outer Ring Ratchet, Sun Ratchet & Snap Axle
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: 16-Petal Rangoli Mandala Base, Outer Ring Ratchet, Sun Ratchet & Snap Axle
             difference() {
                 union() {
-                    // Hull Charcoal Mandala Plinth & 12-Stop Internal Ratchet Rim
+                    // Hull Charcoal 16-Petal Gielis Superformula Mandala Plinth & 12-Stop Internal Ratchet Rim
                     st_color(ST_HULL_DARK) {
-                        cylinder(h = base_h, r = r_out, $fn = 64);
+                        linear_extrude(height = base_h, convexity = 8)
+                            union() {
+                                circle(r = r_out, $fn = 64);
+                                dom_superformula_2d(r = r_out + 0.6, m = 16, n1 = 2.0, n2 = 1.7, n3 = 1.7, steps = 96);
+                            }
                         up(base_h - 0.2)
                             linear_extrude(height = 3.4, convexity = 8)
                                 st_internal_ratchet_2d(r_out, r_out - 5.5, rangoli_stops, 1.0);
@@ -97,9 +104,9 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
             translate([rotor_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Operations Amber Lotus Corolla Disc & 3 Tangential J-Loop Click Pawls
+                        // Operations Amber Lotus Corolla Disc (slimmed to 2.4 mm plate) & 3 Tangential J-Loop Click Pawls
                         st_color(ST_LCARS_AMBER) {
-                            linear_extrude(height = 3.2, convexity = 8)
+                            linear_extrude(height = 2.4, convexity = 8)
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 120, 240])
@@ -107,13 +114,13 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                                             st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
                                 }
                             // Raised center hub housing the 45-deg ratchet transition
-                            up(3.0)
-                                cylinder(h = 3.6, r1 = 12.2, r2 = 9.0, $fn = 48);
+                            up(2.2)
+                                cylinder(h = 4.4, r1 = 12.2, r2 = 9.0, $fn = 48);
                         }
 
                         // Alliance N7 Crimson 8-Petal Sculpted Lotus Diya Crown & LED Tealight Retaining Ring
                         st_color(ER_N7_CRIMSON)
-                            up(3.0)
+                            up(2.2)
                                 linear_extrude(height = 2.2, convexity = 8)
                                     difference() {
                                         union() {
@@ -129,11 +136,15 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                                         circle(r = 12.4, $fn = 48);
                                     }
 
-                        // LCARS Gold Diya Flame Beak Spout at +X (0 deg)
-                        st_color(ST_LCARS_GOLD)
-                            translate([rotor_r - 4.2, 0, 5.0])
+                        // LCARS Gold Diya Flame Beak Spout & Gielis Superformula Stamen Crown
+                        st_color(ST_LCARS_GOLD) {
+                            translate([rotor_r - 4.2, 0, 4.2])
                                 linear_extrude(height = 1.6)
                                     st_lcars_pill_2d(8.4, 4.4);
+                            up(4.2)
+                                linear_extrude(height = 1.5, convexity = 6)
+                                    dom_superformula_ring_2d(r = 11.4, wall = 2.0, m = 8, n1 = 1.4, n2 = 1.2, n3 = 2.1, steps = 64);
+                        }
 
                         // Opal Diffuser White Sacred Jyoti WLED Halo Ring (0.80 mm)
                         st_color(ER_DIFFUSER_WHITE)
@@ -144,6 +155,12 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                                         circle(r = 5.6, $fn = 40);
                                     }
                     }
+
+                    // 8x Point-Apex >= 51-Deg Pyramidal Vault Pockets on Part B Lotus Disc (Rule 3 & 8.4: r2 = 0.0)
+                    for (pi = [0 : 7])
+                        rotate([0, 0, pi * 45 + 22.5])
+                            translate([24.0, 0, -0.05])
+                                cylinder(h = 1.65, r1 = 1.32, r2 = 0.0, $fn = 6);
 
                     // Flush-seated underside rotary ratchet socket + compliant relief slits
                     st_rotary_ratchet_socket(
@@ -176,16 +193,15 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 98.0,
-            d = 98.0,
-            h = 4.2,
+            w = 191.8,
+            d = 99.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 12.0,
-            keepouts = [[-24.0, 0.0, 7.5], [24.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -23.0, 64.0, 24.0], [0.0, 23.0, 64.0, 24.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, -27.5, 36.0, 33.0], [0.0, 27.5, 36.0, 33.0], [-14.5, 0.0, 7.0, 88.0], [14.5, 0.0, 7.0, 88.0], [-24.5, -16.5, 29.0, 21.0], [24.5, -16.5, 29.0, 21.0], [-24.5, 16.5, 29.0, 21.0], [24.5, 16.5, 29.0, 21.0], [0.0, -25.0, 54.0, 28.0], [0.0, 25.0, 54.0, 28.0], [-38.0, 0.0, 16.0, 22.0], [38.0, 0.0, 16.0, 22.0], [0.0, -23.0, 66.0, 22.0, 4.8], [0.0, 23.0, 66.0, 22.0, 4.8], [-37.0, 0.0, 14.0, 36.0, 4.8], [37.0, 0.0, 14.0, 36.0, 4.8], [0.0, -28.0, 36.0, 32.0, 4.8], [0.0, 28.0, 36.0, 32.0, 4.8], [-24.0, -17.0, 28.0, 22.0, 4.8], [24.0, -17.0, 28.0, 22.0, 4.8], [-24.0, 17.0, 28.0, 22.0, 4.8], [24.0, 17.0, 28.0, 22.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

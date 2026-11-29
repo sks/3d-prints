@@ -32,16 +32,19 @@ steep_stops = 10;  // [6:1:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module au03_samara_leaf_thermal_mug_coaster() {
+
     r_out = coaster_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 8.5;
     rotor_cx = r_out + rotor_r + 8.0;
+            // PART A: Harvest Coaster Base, 10-Minute Internal Ratchet Rim & Split-Fork Snap Axle
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Harvest Coaster Base, 10-Minute Internal Ratchet Rim & Split-Fork Snap Axle
             difference() {
                 union() {
                     st_color(ST_HULL_DARK) {
@@ -83,9 +86,9 @@ module au03_samara_leaf_thermal_mug_coaster() {
             translate([rotor_cx, 0, 0]) {
                 difference() {
                     union() {
-                        // Bajoran Copper Rotary Carrier Disc, 4 Tangential Click Pawls & Samara Wing Pointer
+                        // Bajoran Copper Rotary Carrier Disc (slimmed to 2.4 mm), 4 Tangential Click Pawls & Samara Wing Pointer
                         st_color(ST_BAJOR_COPPER)
-                            linear_extrude(height = 3.2, convexity = 8)
+                            linear_extrude(height = 2.4, convexity = 8)
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 90, 180, 270])
@@ -97,7 +100,7 @@ module au03_samara_leaf_thermal_mug_coaster() {
 
                         // Operations Amber Raised S-Curved Cubic-Bezier Maple-Samara Wing Thermal Air-Gap Trivet Ribs
                         st_color(ST_LCARS_AMBER)
-                            up(3.0)
+                            up(2.2)
                                 linear_extrude(height = 2.0, convexity = 8)
                                     union() {
                                         for (a = [0 : 60 : 300])
@@ -110,18 +113,24 @@ module au03_samara_leaf_thermal_mug_coaster() {
                         st_color(ER_N7_CRIMSON)
                             for (a = [30 : 60 : 330])
                                 rotate([0, 0, a])
-                                    translate([25.0, 0, 3.0])
+                                    translate([25.0, 0, 2.2])
                                         cylinder(h = 2.0, d = 5.4, $fn = 20);
 
                         // Opal Diffuser White Autumn Hearth WLED Halo Ring (0.80 mm)
                         st_color(ER_DIFFUSER_WHITE)
-                            up(3.0)
+                            up(2.2)
                                 linear_extrude(height = ER_DIFFUSER_H + 1.2, convexity = 6)
                                     difference() {
                                         circle(r = 12.6, $fn = 48);
                                         circle(r = 8.4, $fn = 48);
                                     }
                     }
+
+                    // 6x Point-Apex >= 51-Deg Pyramidal Vault Pockets on Part B Samara Disc (Rule 3 & 8.4: r2 = 0.0)
+                    for (a = [30 : 60 : 330])
+                        rotate([0, 0, a])
+                            translate([24.0, 0, -0.05])
+                                cylinder(h = 1.55, r1 = 1.24, r2 = 0.0, $fn = 6);
 
                     // Center axle snap bore
                     translate([0, 0, -0.5])
@@ -140,16 +149,15 @@ module au03_samara_leaf_thermal_mug_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 98.0,
+            w = 191.2,
             d = 98.0,
-            h = 4.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 10.5,
-            keepouts = [[-22.0, 0.0, 7.5], [22.0, 0.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 0.0, 32.0, 88.0], [0.0, -19.0, 70.0, 26.0], [0.0, 19.0, 70.0, 26.0], [-35.5, 0.0, 15.0, 40.0], [35.5, 0.0, 15.0, 40.0], [0.0, -22.5, 54.0, 33.0], [0.0, 22.5, 54.0, 33.0], [0.0, 0.0, 22.0, 92.0], [-37.0, 0.0, 18.0, 22.0], [37.0, 0.0, 18.0, 22.0], [0.0, -16.5, 78.0, 21.0], [0.0, 16.5, 78.0, 21.0], [0.0, -24.0, 44.0, 36.0], [0.0, 24.0, 44.0, 36.0], [0.0, -20.5, 64.0, 29.0], [0.0, 20.5, 64.0, 29.0], [0.0, 0.0, 32.0, 88.0, 4.8], [0.0, -17.0, 76.0, 22.0, 4.8], [0.0, 17.0, 76.0, 22.0, 4.8], [-36.0, 0.0, 16.0, 34.0, 4.8], [36.0, 0.0, 16.0, 34.0, 4.8], [0.0, -22.0, 56.0, 32.0, 4.8], [0.0, 22.0, 56.0, 32.0, 4.8], [0.0, 0.0, 22.0, 92.0, 4.8], [0.0, -20.0, 66.0, 28.0, 4.8], [0.0, 20.0, 66.0, 28.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

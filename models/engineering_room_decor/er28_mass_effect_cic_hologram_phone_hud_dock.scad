@@ -31,6 +31,8 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module er28_mass_effect_cic_hologram_phone_hud_dock() {
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -40,50 +42,50 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
             // (Elevated seating bolsters at z = 19.5 mm leave a 19.5 mm tall x 22 mm wide central under-phone
             // USB-C charging plug & cable bend bay, while the 14.5 mm trough at z = 19.5..29.0 mm holds phones & 7" displays!)
             st_color(ST_HULL_DARK) {
-                linear_extrude(height = 6.5, convexity = 6)
+                linear_extrude(height = 5.8, convexity = 6)
                     st_chamfer_rect_2d(dock_w, dock_d, 10);
 
-                // Dual Elevated Phone Cradle Bolsters (z = 6.0..19.5 mm) + Front Retaining Lips (z = 19.5..29.0 mm)
+                // Dual Elevated Phone Cradle Bolsters (z = 5.6..19.5 mm) + Front Retaining Lips (z = 19.5..29.0 mm)
                 // (Separated by a 22 mm wide central USB-C plug & cable pass-through channel!)
                 for (sx = [-dock_w * 0.24, dock_w * 0.24]) {
-                    // Cradle bolster base (y = -32 .. -10 mm, z = 6.0..19.5 mm)
-                    translate([sx, -21.0, 6.0])
+                    // Cradle bolster base (y = -32 .. -10 mm, z = 5.6..19.5 mm, slimmed 26 x 20 mm)
+                    translate([sx, -21.0, 5.6])
                         hull() {
-                            cube([34.0, 24.0, 0.2], center = true);
-                            up(13.5)
-                                cube([30.0, 21.0, 0.2], center = true);
+                            cube([26.0, 20.0, 0.2], center = true);
+                            up(13.9)
+                                cube([24.0, 18.0, 0.2], center = true);
                         }
                     // Front retaining lip rising in front of the 14.5 mm phone seating trough (y = -28.0 mm, z = 19.3..28.5 mm)
                     translate([sx, -28.0, 19.3])
                         hull() {
-                            cube([30.0, 7.5, 0.2], center = true);
+                            cube([24.0, 6.0, 0.2], center = true);
                             translate([0, 0.5, 9.2])
-                                cube([26.0, 5.5, 0.2], center = true);
+                                cube([22.0, 4.4, 0.2], center = true);
                         }
                 }
 
-                // Dual 65-Deg Angled Backrest Pylons directly behind the 14.5mm Phone Trough (y = -10.5 mm at z = 19.5 mm!)
+                // Dual 65-Deg Angled Backrest Pylons directly behind the 14.5mm Phone Trough (slimmed 15 x 26 mm!)
                 for (sx = [-dock_w * 0.24, dock_w * 0.24])
-                    translate([sx, 0, 6.0])
+                    translate([sx, 0, 5.6])
                         hull() {
                             translate([0, 6.0, 0])
-                                cube([22.0, 35.0, 0.2], center = true);
-                            translate([0, 17.5, back_h - 6.0])
-                                cube([14.0, 13.0, 0.2], center = true);
+                                cube([15.0, 26.0, 0.2], center = true);
+                            translate([0, 17.5, back_h - 5.6])
+                                cube([11.0, 10.0, 0.2], center = true);
                         }
             }
 
             // Color 2: Tron Legacy Cyan Omni-Tool / CIC Holographic Wing Fins & Trough Guide Strips
             st_color(ER_TRON_CYAN) {
                 for (sx = [-dock_w * 0.42, dock_w * 0.42])
-                    translate([sx, 4.0, 6.0])
+                    translate([sx, 4.0, 5.6])
                         hull() {
-                            cube([8.0, 48.0, 0.2], center = true);
+                            cube([4.4, 44.0, 0.2], center = true);
                             translate([0, 10.0, back_h * 0.68])
-                                cube([4.5, 18.0, 0.2], center = true);
+                                cube([3.2, 16.0, 0.2], center = true);
                         }
                 // Holographic CIC ring positioned in the rear command bay (y = +14 mm) clear of the phone trough!
-                translate([0, 14.0, 6.0])
+                translate([0, 14.0, 5.6])
                     linear_extrude(height = 1.8, convexity = 8)
                         difference() {
                             circle(d = 34.0, $fn = 48);
@@ -93,7 +95,7 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
 
             // Color 3: Alliance N7 Crimson Asymmetric Command Stripe (on right deck flank)
             st_color(ER_N7_CRIMSON)
-                translate([dock_w * 0.31, 4.0, 6.0])
+                translate([dock_w * 0.31, 4.0, 5.6])
                     linear_extrude(height = 2.0, convexity = 8)
                         polygon([
                             [-8, -dock_d * 0.36],
@@ -104,7 +106,7 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
 
             // Color 4: Starfleet Silver N7 Flanking Stripe, Front Lip Caps & Rear CIC Hologram Ring
             st_color(ST_STAR_SILVER) {
-                up(6.0)
+                up(5.6)
                     linear_extrude(height = 1.8, convexity = 8)
                         union() {
                             translate([dock_w * 0.31 - 8.5, 4.0])
@@ -129,14 +131,14 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
 
             // Color 5: Opal Diffuser White CIC Holographic WLED Ring & NTAG215 NFC Tap Target
             st_color(ER_DIFFUSER_WHITE) {
-                translate([0, 14.0, 7.6])
+                translate([0, 14.0, 7.2])
                     linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                         difference() {
                             circle(d = 32.0, $fn = 48);
                             circle(d = 26.5, $fn = 48);
                         }
                 for (sx = [-dock_w * 0.42, dock_w * 0.42])
-                    translate([sx, -12.0, 6.0])
+                    translate([sx, -12.0, 5.6])
                         linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
                             st_pill_2d(5.0, 14.0);
             }
@@ -174,13 +176,13 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
         fdm_structural_core_cutter(
             w = 128.0,
             d = 92.0,
-            h = 3.4,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-23.0, 0.0, 28.0, 88.0], [23.0, 0.0, 28.0, 88.0], [-35.5, 0.0, 53.0, 42.0], [35.5, 0.0, 53.0, 42.0], [-56.0, 0.0, 12.0, 70.0], [56.0, 0.0, 12.0, 70.0], [-31.0, -39.0, 44.0, 10.0], [31.0, -39.0, 44.0, 10.0], [-31.0, 39.0, 44.0, 10.0], [31.0, 39.0, 44.0, 10.0], [-54.0, 0.0, 8.0, 78.0], [54.0, 0.0, 8.0, 78.0], [-24.0, 0.0, 30.0, 48.0], [24.0, 0.0, 30.0, 48.0], [-30.5, 7.0, 17.0, 28.0, 10.5], [30.5, 7.0, 17.0, 28.0, 10.5], [-27.0, -21.0, 20.0, 18.0, 10.5], [27.0, -21.0, 20.0, 18.0, 10.5], [-31.0, -16.5, 28.0, 9.0, 10.5], [31.0, -16.5, 28.0, 9.0, 10.5], [-56.0, 0.0, 12.0, 70.0, 4.8]]
+            zones = [[-22.5, 0.0, 29.0, 88.0], [22.5, 0.0, 29.0, 88.0], [-35.0, 0.0, 54.0, 44.0], [35.0, 0.0, 54.0, 44.0], [-56.0, 0.0, 12.0, 70.0], [56.0, 0.0, 12.0, 70.0], [-30.5, -39.0, 45.0, 10.0], [30.5, -39.0, 45.0, 10.0], [-30.5, 39.0, 45.0, 10.0], [30.5, 39.0, 45.0, 10.0], [-54.0, 0.0, 8.0, 78.0], [54.0, 0.0, 8.0, 78.0], [-53.0, 0.0, 6.0, 82.0], [53.0, 0.0, 6.0, 82.0], [-54.0, -34.0, 12.0, 6.0], [54.0, -34.0, 12.0, 6.0], [-30.5, 11.5, 9.0, 11.0, 32.0], [30.5, 11.5, 9.0, 11.0, 32.0], [-31.0, 2.5, 10.0, 5.0, 18.0], [31.0, 2.5, 10.0, 5.0, 18.0], [-28.5, -21.0, 17.0, 14.0, 14.0], [28.5, -21.0, 17.0, 14.0, 14.0], [-30.5, -18.0, 21.0, 8.0, 14.0], [30.5, -18.0, 21.0, 8.0, 14.0], [-29.0, -20.0, 18.0, 12.0, 14.0], [29.0, -20.0, 18.0, 12.0, 14.0], [-17.0, 15.5, 16.0, 57.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

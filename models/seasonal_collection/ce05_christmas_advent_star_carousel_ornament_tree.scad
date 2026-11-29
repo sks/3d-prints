@@ -31,16 +31,19 @@ bough_count = 8;    // [6:2:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce05_christmas_advent_star_carousel_ornament_tree() {
+
     r_base = plinth_d * 0.5;
     base_h = 5.8;
     star_r = 25.0;
     star_cx = r_base + star_r + 8.0;
+            // PART A: 24-Day Advent Plinth, 3-Tier Evergreen WLED Tree, Keyhole & Ratchet Post
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: 24-Day Advent Plinth, 3-Tier Evergreen WLED Tree, Keyhole & Ratchet Post
             difference() {
                 union() {
                     // Hull Charcoal Advent Plinth (z = 0..5.8 mm)
@@ -95,11 +98,11 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
                     }
                 }
 
-                // Internal Self-Supporting 45-Deg Conical WLED Electronics Cavity (vented to rear USB-C arch!)
+                // Internal Self-Supporting >= 51-Deg Conical WLED Electronics Cavity (Rule 8.1 & 8.4: hollows 3-tier tree trunk)
                 up(5.8)
-                    cylinder(h = 32.0, r1 = 18.0, r2 = 10.0, $fn = 40);
-                up(37.6)
-                    cylinder(h = 11.0, r1 = 10.0, r2 = 0.0, $fn = 40);
+                    cylinder(h = 34.0, r1 = 20.5, r2 = 11.2, $fn = 48);
+                up(39.6)
+                    cylinder(h = 14.5, r1 = 11.2, r2 = 0.0, $fn = 40);
 
                 // Rear 45-Deg Vaulted USB-C & WLED Wire Exit Tunnel (externally vents internal chamber!)
                 translate([0, r_base * 0.5, 5.8])
@@ -187,16 +190,15 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            w = 154.0,
             d = 96.0,
-            h = 4.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 19.0,
-            keepouts = [[-26.0, 0.0, 7.5], [26.0, 0.0, 7.5], [0.0, -31.0, 11.0]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, 9.5, 40.0, 63.0], [0.0, 17.0, 74.0, 22.0], [0.0, -14.0, 82.0, 16.0], [-18.0, -21.5, 20.0, 31.0], [18.0, -21.5, 20.0, 31.0], [-38.0, 0.0, 12.0, 30.0], [38.0, 0.0, 12.0, 30.0], [0.0, 21.0, 58.0, 30.0], [0.0, -43.0, 22.0, 4.0], [0.0, 11.0, 30.0, 66.0], [-15.0, -22.5, 14.0, 37.0], [15.0, -22.5, 14.0, 37.0], [-32.5, -17.0, 7.0, 24.0], [32.5, -17.0, 7.0, 24.0], [0.0, 14.0, 82.0, 16.0], [0.0, 19.0, 66.0, 26.0], [0.0, 9.5, 40.0, 63.0, 4.8], [0.0, 17.5, 72.0, 23.0, 4.8], [0.0, -14.0, 80.0, 16.0, 4.8], [-18.5, -21.0, 21.0, 30.0, 4.8], [18.5, -21.0, 21.0, 30.0, 4.8], [-37.5, 0.0, 11.0, 34.0, 4.8], [37.5, 0.0, 11.0, 34.0, 4.8], [0.0, 21.0, 58.0, 30.0, 4.8], [0.0, 11.5, 22.0, 67.0, 4.8], [-12.5, 0.0, 9.0, 86.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

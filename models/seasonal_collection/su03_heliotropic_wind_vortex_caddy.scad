@@ -33,6 +33,8 @@ blade_count = 6; // [4:1:8]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module su03_savonius_blade_2d(r_hub = 8.5, r_tip = 21.0, w_blade = 4.6) {
     hull() {
@@ -46,14 +48,15 @@ module su03_savonius_blade_2d(r_hub = 8.5, r_tip = 21.0, w_blade = 4.6) {
 }
 
 module su03_heliotropic_wind_vortex_caddy() {
+
     base_h = 5.8;
-    deck_h = 15.0;
+    deck_h = 13.4;
     r_rotor = rotor_d * 0.5;
     rotor_cx = caddy_w * 0.5 + r_rotor + 8.0;
+            // PART A: Coastal Media Vault, Calibrated SD/MicroSD/USB Bays, Cable Jaw & Wind Pedestal
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Coastal Media Vault, Calibrated SD/MicroSD/USB Bays, Cable Jaw & Wind Pedestal
             difference() {
                 union() {
                     // Hull Charcoal Base Plinth (z = 0..5.8 mm)
@@ -104,6 +107,16 @@ module su03_heliotropic_wind_vortex_caddy() {
                         linear_extrude(height = 10.0)
                             st_rounded_rect_2d(9.0, 3.1, 0.7);
 
+                // Recessed Coastal Accessory & Lens-Cap Valet Wells in unused upper deck zones (Rule 8.1: 1.85 mm walls)
+                for (sx = [-1, 1])
+                    translate([sx * 21.0, -14.0, base_h + 1.2])
+                        linear_extrude(height = 10.0)
+                            st_rounded_rect_2d(18.0, 18.0, 4.0);
+                for (sx = [-1, 1])
+                    translate([sx * 21.0, 18.0, base_h + 1.2])
+                        linear_extrude(height = 10.0)
+                            st_rounded_rect_2d(16.0, 20.0, 4.0);
+
                 // Front Open-Throat Compliant USB-C Charging Cable Jaw at (0, -24)
                 translate([0, -24.5, base_h])
                     linear_extrude(height = deck_h - base_h + 2.0, convexity = 6)
@@ -133,21 +146,21 @@ module su03_heliotropic_wind_vortex_caddy() {
                     union() {
                         // Lower rotor base disc & 6 curved Savonius wind blades
                         st_color(ST_WARP_CYAN) {
-                            linear_extrude(height = 3.2, convexity = 6)
+                            linear_extrude(height = 2.6, convexity = 6)
                                 union() {
                                     circle(r = 12.0, $fn = 48);
                                     for (bi = [0 : blade_count - 1])
                                         rotate([0, 0, bi * 360 / blade_count])
-                                            su03_savonius_blade_2d(8.4, r_rotor, 4.4);
+                                            su03_savonius_blade_2d(8.4, r_rotor, 3.6);
                                 }
                             // Helical twisted upper wind-catcher vanes (100% self-supporting)
-                            up(3.0)
-                                linear_extrude(height = 14.0, twist = -42, slices = 28, convexity = 8)
+                            up(2.4)
+                                linear_extrude(height = 14.6, twist = -42, slices = 28, convexity = 8)
                                     union() {
                                         circle(r = 11.2, $fn = 40);
                                         for (bi = [0 : blade_count - 1])
                                             rotate([0, 0, bi * 360 / blade_count])
-                                                su03_savonius_blade_2d(8.2, r_rotor - 1.2, 3.8);
+                                                su03_savonius_blade_2d(8.2, r_rotor - 1.2, 3.2);
                                     }
                         }
                         // Operations Amber Solar Hub Crown
@@ -186,15 +199,15 @@ module su03_heliotropic_wind_vortex_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 118.0,
+            w = 171.2,
             d = 74.0,
-            h = 4.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            corner_r = 10.0,
-            keepouts = [[-22.0, 18.0, 7.5], [22.0, 18.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[3.0, -11.5, 54.0, 47.0], [0.0, 29.5, 102.0, 11.0], [0.0, -24.0, 110.0, 18.0], [51.5, 0.0, 11.0, 58.0], [0.0, 0.0, 32.0, 70.0], [-42.5, 22.0, 29.0, 14.0], [-13.5, -6.0, 87.0, 6.0], [-13.5, 6.0, 87.0, 6.0], [41.5, 23.5, 27.0, 19.0], [16.5, 1.0, 81.0, 10.0], [-54.5, 0.0, 5.0, 58.0], [0.0, -25.0, 102.0, 20.0], [14.5, -23.0, 77.0, 22.0], [-40.5, 27.5, 29.0, 11.0], [0.0, -10.5, 36.0, 49.0], [0.0, 28.5, 36.0, 13.0], [3.5, -11.5, 53.0, 47.0, 4.8], [0.0, 29.5, 102.0, 11.0, 4.8], [0.0, -28.0, 106.0, 12.0, 4.8], [51.5, 0.0, 11.0, 58.0, 4.8], [0.0, 0.0, 32.0, 70.0, 4.8], [-42.5, 22.0, 29.0, 14.0, 4.8], [-13.0, -22.0, 88.0, 14.0, 4.8], [-13.5, -6.0, 87.0, 6.0, 4.8], [-13.5, 6.0, 87.0, 6.0, 4.8], [41.0, 24.0, 26.0, 18.0, 4.8], [38.0, -8.0, 14.0, 6.0, 1.7], [38.0, 10.0, 14.0, 6.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

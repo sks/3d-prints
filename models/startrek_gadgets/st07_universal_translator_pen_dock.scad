@@ -34,6 +34,10 @@ pop_up_lift = 15.0; // [8.0:1.0:20.0]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
+
+
 function st07_cam_z(a, lift_h) =
     let(d = abs(a - 270.0))
     (d <= 12.0) ? lift_h :
@@ -68,6 +72,8 @@ module st07_helical_cam_track(r_in = 9.4, r_out = 20.2, base_z = 5.6, low_h = 1.
 }
 
 module st07_universal_translator_pen_dock() {
+
+
 
     r_base = base_diameter * 0.5;
     turret_cx = base_diameter + 10.0;
@@ -171,14 +177,14 @@ module st07_universal_translator_pen_dock() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 155.7,
-            d = 84.0,
-            h = 3.4,
+            d = 86.0,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.6,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[4.5, 0.5, 13.0, 69.0], [-23.0, 0.0, 14.0, 42.0], [-12.0, 0.0, 46.0, 18.0], [12.5, -16.0, 29.0, 18.0], [12.5, 16.0, 29.0, 18.0], [29.0, 0.0, 8.0, 32.0], [0.0, -27.0, 36.0, 10.0], [0.0, 27.0, 36.0, 10.0], [0.0, -31.0, 16.0, 18.0], [-20.5, 0.0, 9.0, 54.0]]
+            zones = [[4.5, 0.5, 15.0, 69.0], [-23.0, 0.0, 16.0, 42.0], [28.0, 0.0, 8.0, 38.0], [-12.0, 0.0, 48.0, 18.0], [0.0, -26.5, 42.0, 9.0], [0.0, 26.5, 42.0, 9.0], [12.0, -16.0, 30.0, 20.0], [12.0, 16.0, 30.0, 20.0], [0.0, -31.5, 16.0, 19.0], [30.0, 0.0, 12.0, 20.0], [-21.0, 0.0, 12.0, 52.0], [0.0, 29.0, 20.0, 14.0], [-24.5, 0.0, 21.0, 26.0], [0.0, -28.0, 30.0, 12.0], [0.0, 27.5, 34.0, 11.0], [29.0, 0.0, 10.0, 30.0], [4.5, 0.5, 15.0, 69.0, 4.8], [-22.5, 0.0, 15.0, 44.0, 4.8], [28.0, 0.0, 8.0, 38.0, 4.8], [-12.0, 0.0, 48.0, 18.0, 4.8], [10.0, -17.5, 26.0, 23.0, 4.8], [10.0, 17.5, 26.0, 23.0, 4.8], [0.0, -27.0, 38.0, 10.0, 4.8], [0.0, 27.0, 38.0, 10.0, 4.8], [0.0, -31.5, 16.0, 19.0, 4.8], [30.0, 0.0, 12.0, 20.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

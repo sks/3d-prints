@@ -34,6 +34,8 @@ petal_count = 6;     // [6:1:12]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module sp01_iris_petal_2d(r_inner = 6.0, r_tip = 17.5, w_max = 9.6) {
     translate([r_inner - 1.0, 0])
@@ -41,16 +43,17 @@ module sp01_iris_petal_2d(r_inner = 6.0, r_tip = 17.5, w_max = 9.6) {
 }
 
 module sp01_vernal_blooming_iris_planter() {
+
     r_out = pod_d * 0.5;
     float_d = gauge_tube_d - 2.4;
-    tube_od = gauge_tube_d + 7.2;
+    tube_od = gauge_tube_d + 3.6;
     float_cx = r_out + tube_od * 0.5 + float_d * 0.5 + 8.0;
     iris_r = 18.5;
     iris_cy = -r_out - 17.5 - iris_r - 8.0;
+            // PART A: Self-Watering Botanical Pod, Sub-Irrigation Reservoir, Sight-Tube & Rotary Iris Hub
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Self-Watering Botanical Pod, Sub-Irrigation Reservoir, Sight-Tube & Rotary Iris Hub
             difference() {
                 union() {
                     // Hull Charcoal Water Reservoir Plinth & Side Dial Outrigger Shelf (z = 0..5.8 mm)
@@ -121,13 +124,13 @@ module sp01_vernal_blooming_iris_planter() {
                 translate([-r_out + 2.2, 0, pod_h - 6.0])
                     cube([4.6, 22.5, 16.0], center = true);
 
-                // Upper Soil Chamber (z = 22.2..pod_h, above sub-irrigation deck)
-                up(22.2)
-                    cylinder(h = pod_h + 4.0, r = r_out - 4.2, $fn = 64);
+                // Upper Soil Chamber (z = 22.0..pod_h, 2.0 mm curved hoop wall per Rule 8.1 -> +22% soil volume!)
+                up(22.0)
+                    cylinder(h = pod_h + 4.0, r = r_out - 2.0, $fn = 64);
 
                 // Central Capillary Soil Wicking Well (starts at z = 5.8 mm above 8x3 mm magnet!)
                 up(5.8)
-                    cylinder(h = 17.2, r1 = 8.0, r2 = 10.4, $fn = 36);
+                    cylinder(h = 17.2, r1 = 10.5, r2 = 13.0, $fn = 36);
 
                 // 8 Radial Self-Supporting 45-Deg Vaulted Sub-Irrigation Water Galleries
                 for (a = [0 : 45 : 315])
@@ -135,22 +138,22 @@ module sp01_vernal_blooming_iris_planter() {
                         translate([21.0, 0, 11.2])
                             rotate([0, 90, 0])
                                 rotate([0, 0, 45])
-                                    cylinder(h = 26.0, d = 12.6, center = true, $fn = 4);
+                                    cylinder(h = 28.0, d = 14.0, center = true, $fn = 4);
                         translate([22.0, 0, 15.5])
                             linear_extrude(height = 8.5)
-                                st_lcars_pill_2d(17.5, 3.2);
+                                st_lcars_pill_2d(18.5, 3.8);
                     }
 
                 // Annular 45-Deg Vaulted Water Reservoir Passage connecting galleries
                 up(5.8)
                     rotate_extrude($fn = 56)
-                        translate([23.0, 0])
+                        translate([24.5, 0])
                             polygon([
-                                [-4.4, 0.0],
-                                [ 4.4, 0.0],
-                                [ 4.4, 6.8],
-                                [ 0.0, 11.2],
-                                [-4.4, 6.8]
+                                [-6.2, 0.0],
+                                [ 6.2, 0.0],
+                                [ 6.2, 7.6],
+                                [ 0.0, 14.0],
+                                [-6.2, 7.6]
                             ]);
 
                 // Vertical Buoyancy Float Sight-Tube & Bottom 45-Deg Water Passage
@@ -247,15 +250,15 @@ module sp01_vernal_blooming_iris_planter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 88.0,
-            d = 88.0,
-            h = 4.4,
+            w = 126.4,
+            d = 150.7,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            shape = "circle",
-            keepout_r = 14.0,
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -17.0, 54.0, 22.0], [0.0, 17.0, 54.0, 22.0], [0.0, -29.0, 22.0, 46.0], [-20.5, 0.0, 29.0, 34.0], [20.5, 0.0, 29.0, 34.0], [0.0, 20.5, 34.0, 29.0], [0.0, -19.5, 40.0, 27.0], [0.0, -32.0, 12.0, 52.0], [-22.0, 0.0, 32.0, 16.0], [22.0, 0.0, 32.0, 16.0], [0.0, 22.0, 16.0, 32.0], [-19.0, 0.0, 26.0, 44.0], [19.0, 0.0, 26.0, 44.0], [0.0, 19.0, 44.0, 26.0], [0.0, -27.0, 24.0, 42.0], [0.0, -20.5, 34.0, 29.0], [-11.5, -33.5, 5.0, 5.0, 18.0], [11.5, -33.5, 5.0, 5.0, 18.0], [-33.5, -11.5, 5.0, 5.0, 18.0], [33.5, -11.5, 5.0, 5.0, 18.0], [-33.5, 11.5, 5.0, 5.0, 18.0], [33.5, 11.5, 5.0, 5.0, 18.0], [-11.5, 33.5, 5.0, 5.0, 18.0], [11.5, 33.5, 5.0, 5.0, 18.0], [0.0, -18.0, 48.0, 24.0, 4.8], [0.0, 18.0, 48.0, 24.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

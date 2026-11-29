@@ -33,7 +33,13 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
+
+
 module er17_computer_core_mac_mini_pedestal() {
+
+
 
 
 
@@ -45,7 +51,7 @@ module er17_computer_core_mac_mini_pedestal() {
         union() {
     difference() {
         union() {
-            // Color 1: Dark Hull Octagonal Base Ring & 8 Radial Computer Core Buttresses
+            // Color 1: Dark Hull Octagonal Base Ring & 8 Slimmed Radial Computer Core Buttresses
             st_color(ST_HULL_DARK) {
                 linear_extrude(height = 5.5, convexity = 8)
                     union() {
@@ -56,7 +62,7 @@ module er17_computer_core_mac_mini_pedestal() {
                         }
                         for (a = [0 : 45 : 315])
                             rotate([0, 0, a])
-                                square([r_out * 1.72, 9.0], center = true);
+                                square([r_out * 1.72, 6.4], center = true);
                     }
 
                 // 8 Elevated Chassis Support Buttresses rising to flat seating deck at z = deck_z
@@ -64,9 +70,9 @@ module er17_computer_core_mac_mini_pedestal() {
                     rotate([0, 0, a])
                         translate([r_out * 0.72, 0, 5.0])
                             hull() {
-                                cube([30.0, 14.0, 0.2], center = true);
+                                cube([24.0, 9.6, 0.2], center = true);
                                 up(deck_z - 5.2)
-                                    cube([26.0, 12.0, 0.2], center = true);
+                                    cube([21.0, 8.2, 0.2], center = true);
                             }
             }
 
@@ -145,10 +151,10 @@ module er17_computer_core_mac_mini_pedestal() {
             h = 3.4,
             mode = core_pattern,
             cell_size = 5.4,
-            rib_t = 1.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-21.0, -51.0, 24.0, 30.0], [21.0, -51.0, 24.0, 30.0], [-51.0, -21.0, 30.0, 24.0], [51.0, -21.0, 30.0, 24.0], [-51.0, 21.0, 30.0, 24.0], [51.0, 21.0, 30.0, 24.0], [-21.0, 51.0, 24.0, 30.0], [21.0, 51.0, 24.0, 30.0], [-29.5, -29.0, 13.0, 12.0], [29.0, -29.5, 12.0, 13.0], [-29.5, 29.0, 13.0, 12.0], [29.5, 29.0, 13.0, 12.0], [-26.0, -51.0, 34.0, 10.0], [26.0, -51.0, 34.0, 10.0]]
+            zones = [[-21.0, -50.0, 26.0, 30.0], [21.0, -50.0, 26.0, 30.0], [-50.0, -21.0, 30.0, 26.0], [50.0, -21.0, 30.0, 26.0], [-50.0, 21.0, 30.0, 26.0], [50.0, 21.0, 30.0, 26.0], [-21.0, 50.0, 26.0, 30.0], [21.0, 50.0, 26.0, 30.0], [-30.0, -29.5, 12.0, 11.0], [29.5, -30.0, 11.0, 12.0], [-30.0, 29.5, 12.0, 11.0], [30.0, 29.5, 12.0, 11.0], [-18.5, -52.5, 21.0, 35.0], [18.5, -52.5, 21.0, 35.0], [-52.5, -18.5, 35.0, 21.0], [52.5, -18.5, 35.0, 21.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

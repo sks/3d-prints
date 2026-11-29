@@ -31,7 +31,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module er27_transporter_pad_4slider_eq_console() {
+
 
 
     ch_pitch = 26.0;
@@ -51,6 +54,11 @@ module er27_transporter_pad_4slider_eq_console() {
                 st_color(ST_HULL_DARK) {
                     linear_extrude(height = 5.4, convexity = 6)
                         st_chamfer_rect_2d(con_w, con_d, 8);
+                    // Localized 5.8 mm septum bosses strictly over the 4 outer corner 8x3 mm magnets (clear of fader tracks!)
+                    for (sx = [-con_w * 0.36, con_w * 0.36])
+                        for (sy = [-con_d * 0.32, con_d * 0.32])
+                            translate([sx, sy, 0])
+                                cylinder(h = 5.8, d = 15.6, $fn = 32);
 
                     // 4 Guide walls with 5 click detents + upper 45-deg captive dovetail retention overhangs
                     for (i = [-1.5 : 1 : 1.5]) {
@@ -195,11 +203,11 @@ module er27_transporter_pad_4slider_eq_console() {
             d = 124.0,
             h = 4.0,
             mode = core_pattern,
-            cell_size = 4.4,
+            cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 108.0, 48.0], [0.0, -9.5, 68.0, 73.0], [-20.5, 0.0, 27.0, 92.0], [20.5, 0.0, 27.0, 92.0], [0.0, -41.5, 94.0, 9.0], [-50.5, 0.0, 7.0, 78.0], [50.5, 0.0, 7.0, 78.0], [-27.0, 41.5, 40.0, 9.0], [27.0, 41.5, 40.0, 9.0], [0.0, 0.0, 74.0, 52.0], [0.0, -40.0, 100.0, 6.0], [-46.5, 39.5, 7.0, 7.0], [46.5, 39.5, 7.0, 7.0], [-49.0, 0.0, 10.0, 52.0], [0.0, 38.0, 12.0, 16.0, 1.7], [0.0, 37.5, 10.0, 17.0, 1.7]]
+            zones = [[0.0, 0.0, 108.0, 50.0], [0.0, -9.5, 68.0, 73.0], [-20.5, 0.0, 27.0, 92.0], [20.5, 0.0, 27.0, 92.0], [0.0, -41.5, 94.0, 9.0], [-50.0, 0.0, 8.0, 78.0], [50.0, 0.0, 8.0, 78.0], [-27.0, 41.5, 40.0, 9.0], [27.0, 41.5, 40.0, 9.0], [0.0, -40.0, 100.0, 6.0], [0.0, 0.0, 72.0, 54.0], [-47.5, 38.5, 7.0, 7.0], [47.5, 38.5, 7.0, 7.0], [0.0, -9.0, 8.0, 74.0], [0.0, -39.5, 70.0, 13.0], [0.0, -39.0, 104.0, 4.0], [0.0, 38.0, 12.0, 16.0, 1.7], [0.0, 37.5, 10.0, 17.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

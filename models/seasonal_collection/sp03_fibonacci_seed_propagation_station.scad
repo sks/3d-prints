@@ -32,19 +32,22 @@ slider_x = 0.0;     // [-18:1:18]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 GOLDEN_ANGLE = 137.507764;
 
 module sp03_fibonacci_seed_propagation_station() {
+
     base_h = 5.8;
     vial_xs = [-42.0, -18.0, 6.0];
     vial_y = 14.5;
     vial_h = 34.0;
     dibbler_cy = -station_d * 0.5 - 19.0;
+            // PART A: Propagation Dock, 3 Open-Throat C-Spring Vial Silos, Fibonacci Seed Dish & Captive Rails
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Propagation Dock, 3 Open-Throat C-Spring Vial Silos, Fibonacci Seed Dish & Captive Rails
             difference() {
                 union() {
                     // Hull Charcoal Botanical Workbench Plinth
@@ -52,14 +55,18 @@ module sp03_fibonacci_seed_propagation_station() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(station_w, station_d, 9.0);
 
-                    // Nostromo Olive 3x Propagation Tube Towers & Fibonacci Seed Dish Rim
+                    // Nostromo Olive 3x Propagation Tube Towers (1.70 mm Arachne curved hoop walls per Rule 8.1) & Fibonacci Seed Dish Rim
                     st_color(ER_NOSTROMO_OLIVE) {
                         for (vx = vial_xs)
                             translate([vx, vial_y, base_h - 0.2])
-                                cylinder(h = vial_h, d = vial_bore_d + 5.6, $fn = 36);
-                        // Raised Fibonacci seed-sorting basin rim at right (+X = 38.0, Y = 8.0)
+                                cylinder(h = vial_h, d = vial_bore_d + 3.4, $fn = 36);
+                        // Raised Gielis Superformula Fibonacci seed-sorting basin rim at right (+X = 38.0, Y = 8.0)
                         translate([38.0, 8.0, base_h - 0.2])
-                            cylinder(h = 4.6, r = 21.5, $fn = 48);
+                            linear_extrude(height = 4.6, convexity = 8)
+                                union() {
+                                    circle(r = 20.2, $fn = 48);
+                                    dom_superformula_2d(r = 21.0, m = 13, n1 = 1.9, n2 = 1.7, n3 = 1.7, steps = 78);
+                                }
                     }
 
                     // Borg Emerald Captive 45-Deg Dovetail Seed-Depth Caliper Rails along front deck
@@ -86,7 +93,7 @@ module sp03_fibonacci_seed_propagation_station() {
                             translate([vx, vial_y, base_h + vial_h - 0.4])
                                 linear_extrude(height = 1.6, convexity = 6)
                                     difference() {
-                                        circle(d = vial_bore_d + 5.6, $fn = 36);
+                                        circle(d = vial_bore_d + 3.4, $fn = 36);
                                         circle(d = vial_bore_d + 0.4, $fn = 36);
                                         translate([0, (vial_bore_d + 6.0) * 0.42])
                                             square([vial_bore_d * 0.68, vial_bore_d], center = true);
@@ -103,15 +110,12 @@ module sp03_fibonacci_seed_propagation_station() {
                         cube([vial_bore_d * 0.68, vial_bore_d, vial_h + 4.5], center = true);
                 }
 
-                // Fibonacci Golden-Angle (137.5 deg) 13-Well Seed-Sorting Bowl at (+38, 8)
+                // Fibonacci Golden-Angle (137.5 deg) 13-Well Seed-Sorting Bowl via DDD dom_phyllotaxis_layout()
                 translate([38.0, 8.0, base_h + 1.4])
                     cylinder(h = 6.0, r1 = 16.5, r2 = 18.5, $fn = 48);
-                for (n = [1 : 13]) {
-                    r_fib = 3.2 * sqrt(n);
-                    a_fib = n * GOLDEN_ANGLE;
-                    translate([38.0 + r_fib * cos(a_fib), 8.0 + r_fib * sin(a_fib), base_h + 0.2])
+                translate([38.0, 8.0, 0.0])
+                    dom_phyllotaxis_layout(count = 13, c_scale = 3.2, origin_z = base_h + 0.2)
                         cylinder(h = 2.4, r1 = 1.2, r2 = 2.2, $fn = 16);
-                }
 
                 // 3x Angled Dual-Color Plant Label Marker Slots behind Vial Silos
                 for (vx = vial_xs)
@@ -182,14 +186,14 @@ module sp03_fibonacci_seed_propagation_station() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 136.0,
-            d = 66.0,
-            h = 4.2,
+            d = 93.8,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.5,
-            corner_r = 9.0,
-            keepouts = [[-42.0, 8.0, 7.5], [38.0, 8.0, 7.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[-2.0, 0.0, 68.0, 62.0], [0.0, -13.0, 130.0, 30.0], [0.0, 22.0, 126.0, 16.0], [55.0, 0.0, 22.0, 52.0], [-57.0, 0.0, 18.0, 52.0], [0.0, -14.5, 122.0, 33.0], [0.0, 22.5, 122.0, 17.0], [0.0, -14.0, 126.0, 32.0], [-2.0, -13.5, 72.0, 35.0], [0.0, 21.0, 130.0, 14.0], [-2.0, 21.5, 72.0, 19.0], [53.0, -12.5, 22.0, 33.0], [-55.0, -12.5, 18.0, 33.0], [53.0, 20.5, 22.0, 17.0], [-55.0, 20.5, 18.0, 17.0], [0.0, -14.0, 126.0, 32.0, 4.8], [37.5, 22.5, 47.0, 17.0, 4.8], [-2.0, -9.5, 68.0, 43.0, 4.8], [-58.0, 0.0, 16.0, 52.0, 4.8], [55.0, 0.0, 22.0, 52.0, 4.8], [-30.0, 0.0, 8.0, 62.0, 4.8], [-6.0, 0.0, 8.0, 62.0, 4.8], [-55.5, 0.0, 11.0, 62.0, 4.8], [0.0, -14.5, 122.0, 33.0, 4.8], [-56.5, -8.0, 17.0, 40.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

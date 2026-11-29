@@ -743,9 +743,9 @@ module dom_organic_ribbed_vessel_3d(
 //! @component dom_organic_cornucopia_wall_3d
 //! @domain Organic Curves
 //! @summary Sculpted S-curved Horn-of-Plenty (Cornucopia) fluted wall with sinusoidal wave footprint and scalloped harvest ribs.
-//! @snippet_z0 dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 5.4, h = 34.0, amp = 4.2);
-//! @snippet_bosl2 dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 5.4, h = 34.0, amp = 4.2);
-module dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 5.4, h = 34.0, amp = 4.2, waves = 1.0) {
+//! @snippet_z0 dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 3.6, h = 34.0, amp = 4.2);
+//! @snippet_bosl2 dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 3.6, h = 34.0, amp = 4.2);
+module dom_organic_cornucopia_wall_3d(span = 76.0, thickness = 3.6, h = 34.0, amp = 4.2, waves = 1.0) {
     bands = 5;
     dh = h / bands;
     for (bi = [0 : bands - 1]) {
@@ -777,15 +777,13 @@ module dom_organic_flame_spire_3d(r_base = 2.2, h = 7.5, twist_deg = 50.0, lobes
 
 // Smoothly contoured 3D organic figure (bell-skirted cloak + curved waist + rounded head)
 module dom_organic_figure_3d(h_body = 6.5, r_base = 2.8, r_neck = 1.3, r_head = 1.65) {
-    // 3-tier smooth cosine-bell body silhouette
     h1 = h_body * 0.45;
     h2 = h_body * 0.55;
     r_mid = r_base * 0.82 + r_neck * 0.18;
+    z_head = h_body - 0.2;
     cylinder(h = h1, r1 = r_base, r2 = r_mid, $fn = 28);
     translate([0, 0, h1 - 0.15])
         cylinder(h = h2 + 0.15, r1 = r_mid, r2 = r_neck, $fn = 28);
-    // Smoothly rounded 3-band ovoid head (all overhangs <= 45 deg)
-    z_head = h_body - 0.2;
     translate([0, 0, z_head])
         cylinder(h = r_head * 0.75, r1 = r_neck, r2 = r_head, $fn = 28);
     translate([0, 0, z_head + r_head * 0.70])

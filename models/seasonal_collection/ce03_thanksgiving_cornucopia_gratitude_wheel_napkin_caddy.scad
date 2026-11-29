@@ -33,16 +33,19 @@ gratitude_stops = 12; // [8:2:16]
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
 /* [Hidden] */
 module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
+
     base_h = 5.8;
     wall_h = 36.0;
     dial_r = 21.0;
     dial_cx = caddy_w * 0.5 + dial_r + 8.0;
+            // PART A: Harvest Plinth, Fluted Cornucopia Napkin Cradle, Place-Card Slot & Ratchet Bezel
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
-            // PART A: Harvest Plinth, Fluted Cornucopia Napkin Cradle, Place-Card Slot & Ratchet Bezel
             difference() {
                 union() {
                     // Hull Charcoal Feast Plinth (z = 0..5.8 mm)
@@ -50,28 +53,28 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                         linear_extrude(height = base_h, convexity = 6)
                             st_rounded_rect_2d(caddy_w, caddy_d, 10.0);
 
-                    // Bajoran Copper Sculpted S-Curved Cornucopia Twin Napkin Arch Walls (Rear Zone)
+                    // Bajoran Copper Sculpted S-Curved Cornucopia Twin Napkin Arch Walls (3.4 mm Arachne rib wall per Rule 8.1)
                     st_color(ST_BAJOR_COPPER) {
                         for (ny = [8.0, 26.0])
                             translate([-12.0, ny, base_h - 0.2])
                                 dom_organic_cornucopia_wall_3d(
                                     span = 78.0,
-                                    thickness = 5.4,
+                                    thickness = 3.4,
                                     h = wall_h,
                                     amp = (ny < 15.0) ? 2.8 : -2.8,
                                     waves = 1.0
                                 );
-                        // Right-wing Gratitude Internal-Ratchet Bezel at (+36, -12)
+                        // Right-wing Gratitude Internal-Ratchet Bezel at (+36, -12) (slimmed outer radius 16.6 mm)
                         translate([36.0, -12.0, base_h - 0.2])
                             linear_extrude(height = 3.6, convexity = 8)
-                                st_internal_ratchet_2d(18.0, 13.8, gratitude_stops, 1.0);
+                                st_internal_ratchet_2d(16.6, 13.8, gratitude_stops, 1.0);
                     }
 
-                    // Operations Amber Front Place-Card / Recipe-Card Rail Ledge
+                    // Operations Amber Front Place-Card / Recipe-Card Rail Ledge (slimmed to 6.2 mm with 1.9 mm walls)
                     st_color(ST_LCARS_AMBER)
                         translate([-12.0, -24.5, base_h - 0.2])
                             linear_extrude(height = 8.4, convexity = 6)
-                                st_rounded_rect_2d(card_bay_w + 5.6, 8.2, 2.8);
+                                st_rounded_rect_2d(card_bay_w + 3.8, 6.2, 2.2);
 
                     // LCARS Gold Flowing Sinusoidal Wheat-Ear Crown Trim, 12 Gratitude Pips & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
@@ -80,29 +83,34 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                                 linear_extrude(height = 1.6, convexity = 6)
                                     dom_bezier_wave_ribbon_2d(
                                         span = 60.0,
-                                        thickness = 4.4,
+                                        thickness = 3.4,
                                         amp = (ny < 15.0) ? 2.4 : -2.4,
                                         waves = 1.0
                                     );
                         for (ti = [0 : gratitude_stops - 1])
                             translate([36.0, -12.0, base_h + 3.2])
                                 rotate([0, 0, ti * 360 / gratitude_stops])
-                                    translate([15.9, 0, 0])
-                                        cylinder(h = 1.2, d = (ti % 3 == 0) ? 2.8 : 1.7, $fn = 12);
+                                    translate([15.2, 0, 0])
+                                        cylinder(h = 1.2, d = (ti % 3 == 0) ? 2.6 : 1.6, $fn = 12);
                         translate([36.0, -12.0, 0])
                             st_rotary_axle_post(base_h, 4.4, 6.0, 5.8, 0.0);
                     }
                 }
 
                 // Calibrated 94.0 mm Guest Place-Card / Recipe-Card Slot tilted 8 deg backward
-                translate([-12.0, -24.5, base_h + 2.2])
+                translate([-12.0, -24.5, base_h + 2.0])
                     rotate([8, 0, 0])
                         linear_extrude(height = 10.0)
                             st_rounded_rect_2d(card_bay_w, 2.4, 0.6);
 
                 // Central Decorative Harvest Arch Cutout through Front Napkin Wall for Easy Finger Pinch
-                translate([-12.0, 8.0, base_h + 18.0])
-                    cylinder(h = 26.0, r1 = 10.0, r2 = 16.0, $fn = 36);
+                translate([-12.0, 8.0, base_h + 15.0])
+                    cylinder(h = 28.0, r1 = 12.0, r2 = 18.0, $fn = 36);
+
+                // Twin Self-Supporting Catenary Wicker-Lattice Arch Windows through Rear Cornucopia Wall (Rule 8.2)
+                for (ax = [-32.0, 8.0])
+                    translate([ax, 26.0, base_h + 3.0])
+                        se_cutaway_arch_window_3d(w = 18.0, d_cut = 14.0, h_rect = 12.0);
 
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
                 for (mx = [-38.0, 14.0])
@@ -166,15 +174,15 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 126.0,
+            w = 168.2,
             d = 74.0,
-            h = 4.2,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
-            corner_r = 10.0,
-            keepouts = [[-38.0, 17.0, 7.5], [14.0, 17.0, 7.5], [36.0, -12.0, 9.5]],
-            target_color = ST_HULL_DARK
+            cell_size = 6.4,
+            rib_t = 1.35,
+            target_color = ST_HULL_DARK,
+            offset_xy = [0.0, 0.0],
+            zones = [[0.0, -11.0, 118.0, 44.0], [0.0, 29.0, 110.0, 12.0], [40.5, 0.0, 41.0, 58.0], [-12.0, 0.0, 40.0, 70.0], [-52.5, 0.0, 17.0, 58.0], [0.0, -12.0, 110.0, 46.0], [0.0, 28.0, 118.0, 10.0], [-12.0, -11.0, 44.0, 48.0], [0.0, -11.5, 114.0, 45.0], [0.0, -10.0, 120.0, 42.0], [-12.0, 28.0, 44.0, 14.0], [37.5, 27.5, 39.0, 13.0], [-49.5, 27.5, 15.0, 13.0], [38.5, -10.0, 41.0, 46.0], [0.0, 27.0, 120.0, 8.0], [-51.5, -8.0, 19.0, 42.0], [0.0, -11.5, 114.0, 45.0, 4.8], [0.0, 29.0, 110.0, 12.0, 4.8], [40.5, 0.0, 41.0, 58.0, 4.8], [-12.0, 0.0, 40.0, 70.0, 4.8], [-52.5, 0.0, 17.0, 58.0, 4.8], [0.0, -12.0, 110.0, 46.0, 4.8], [0.0, 28.0, 116.0, 10.0, 4.8], [0.0, -10.5, 118.0, 43.0, 4.8], [0.0, -10.0, 120.0, 42.0, 4.8], [0.0, 27.0, 120.0, 8.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

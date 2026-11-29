@@ -28,12 +28,16 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module st42_biobed_monitor_plant_pot() {
 
 
+
     r_out = pod_d * 0.5;
+    hoop_t = max(2.0, fdm_shape_wall_t("cyl", pod_d, "structural")); // Thin waterproof cylindrical hoop shell
     float_d = gauge_tube_d - 2.4;
-    float_cx = r_out + (gauge_tube_d + 7.0) * 0.5 + float_d * 0.5 + 8.0;
+    float_cx = r_out + (gauge_tube_d + 4.0) * 0.5 + float_d * 0.5 + 8.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -49,32 +53,32 @@ module st42_biobed_monitor_plant_pot() {
                 st_color(ST_SCI_BLUE) {
                     up(21.8)
                         cylinder(h = pod_h - 21.8, r = r_out, $fn = 64);
-                    // Side watering & float-gauge column at +X
+                    // Side watering & float-gauge column at +X (1.9 mm hoop wall instead of 3.5 mm!)
                     translate([r_out, 0, 0])
-                        cylinder(h = pod_h, d = gauge_tube_d + 7.0, $fn = 36);
+                        cylinder(h = pod_h, d = gauge_tube_d + 4.0, $fn = 36);
                 }
 
                 // LCARS Gold Rim Collar & Water-Level Scale Ticks on Sight-Tube
                 st_color(ST_LCARS_GOLD) {
                     up(pod_h - 0.2)
-                        linear_extrude(height = 2.2)
+                        linear_extrude(height = 2.0)
                             difference() {
                                 union() {
                                     circle(r = r_out, $fn = 64);
-                                    translate([r_out, 0]) circle(d = gauge_tube_d + 7.0, $fn = 36);
+                                    translate([r_out, 0]) circle(d = gauge_tube_d + 4.0, $fn = 36);
                                 }
-                                circle(r = r_out - 4.5, $fn = 64);
+                                circle(r = r_out - hoop_t, $fn = 64);
                                 translate([r_out, 0]) circle(d = gauge_tube_d, $fn = 36);
                             }
                 }
 
                 // Opal Diffuser White Sickbay Biobed Moisture Status WLED Rim Arc
                 st_color(ER_DIFFUSER_WHITE)
-                    up(pod_h + 1.8)
+                    up(pod_h + 1.6)
                         linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                             difference() {
-                                circle(r = r_out - 0.6, $fn = 64);
-                                circle(r = r_out - 3.8, $fn = 64);
+                                circle(r = r_out - 0.4, $fn = 64);
+                                circle(r = r_out - hoop_t + 0.2, $fn = 64);
                                 translate([0, 12.0])
                                     square([pod_d + 10.0, pod_d], center = true);
                             }
@@ -84,9 +88,9 @@ module st42_biobed_monitor_plant_pot() {
             translate([-r_out + 2.2, 0, pod_h - 6.0])
                 cube([4.5, 22.5, 16.0], center = true);
 
-            // Upper Soil Chamber (z = 23.0..pod_h, rests on the perforated sub-irrigation deck at z = 23.0!)
+            // Upper Soil Chamber (z = 23.0..pod_h, 2.0 mm waterproof hoop shell instead of 4.2 mm!)
             up(23.0)
-                cylinder(h = pod_h + 4.0, r = r_out - 4.2, $fn = 64);
+                cylinder(h = pod_h + 4.0, r = r_out - hoop_t, $fn = 64);
 
             // Central Capillary Soil Wicking Well (extends soil core down to z = 5.8 mm reservoir floor!)
             up(5.8)
@@ -155,15 +159,15 @@ module st42_biobed_monitor_plant_pot() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 125.1,
+            w = 123.6,
             d = 86.0,
-            h = 4.6,
+            h = 4.0,
             mode = core_pattern,
-            cell_size = 5.4,
-            rib_t = 1.4,
+            cell_size = 6.4,
+            rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -17.0, 50.0, 20.0], [0.0, 17.0, 50.0, 20.0], [-20.0, 0.0, 26.0, 32.0], [20.0, 0.0, 26.0, 32.0], [0.0, -20.0, 32.0, 26.0], [0.0, 20.0, 32.0, 26.0], [-18.5, 0.0, 23.0, 42.0], [18.5, 0.0, 23.0, 42.0], [0.0, -21.0, 22.0, 28.0], [-21.0, 0.0, 28.0, 22.0], [21.0, 0.0, 28.0, 22.0], [0.0, 21.0, 22.0, 28.0], [0.0, -18.5, 42.0, 23.0], [0.0, 18.5, 42.0, 23.0], [-12.0, -30.5, 8.0, 5.0, 10.5], [12.0, -30.5, 8.0, 5.0, 10.5], [-30.5, -12.0, 5.0, 8.0, 10.5], [30.5, -12.0, 5.0, 8.0, 10.5], [-30.5, 12.0, 5.0, 8.0, 10.5], [30.5, 12.0, 5.0, 8.0, 10.5], [-12.0, 30.5, 8.0, 5.0, 8.0], [12.0, 30.5, 8.0, 5.0, 6.0]]
+            zones = [[0.0, -16.5, 52.0, 21.0], [0.0, 16.5, 52.0, 21.0], [-20.0, 0.0, 28.0, 30.0], [20.0, 0.0, 28.0, 30.0], [0.0, -20.0, 30.0, 28.0], [0.0, 20.0, 30.0, 28.0], [-18.5, 0.0, 25.0, 42.0], [18.5, 0.0, 25.0, 42.0], [0.0, -18.5, 42.0, 25.0], [0.0, 18.5, 42.0, 25.0], [0.0, -21.0, 20.0, 30.0], [-21.0, 0.0, 30.0, 20.0], [21.0, 0.0, 30.0, 20.0], [0.0, 21.0, 20.0, 30.0], [0.0, -21.5, 12.0, 31.0], [-21.5, 0.0, 31.0, 12.0], [-12.5, -30.5, 9.0, 5.0, 18.0], [12.5, -30.5, 9.0, 5.0, 18.0], [-30.5, -12.5, 5.0, 9.0, 18.0], [30.5, -12.5, 5.0, 9.0, 18.0], [-30.5, 12.5, 5.0, 9.0, 18.0], [30.5, 12.5, 5.0, 9.0, 18.0], [-12.5, 30.5, 9.0, 5.0, 18.0], [12.5, 30.5, 9.0, 5.0, 18.0], [-14.5, -29.5, 7.0, 5.0, 18.0], [14.5, -29.5, 7.0, 5.0, 18.0], [-16.5, 0.0, 21.0, 50.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
