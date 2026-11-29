@@ -51,7 +51,7 @@ module ecb11_purge_chute() {
                     st_chamfer_rect_2d(chute_w, chute_d, 4.0);
             }
 
-            // Color 2: LCARS Gold Front Catch Basin Header & Level Sight Frame
+            // Color 2: LCARS Gold Front Catch Basin Header, Backed Emblem Frame & Fill-Level Sight Scale
             st_color(ST_LCARS_GOLD)
                 translate([0, -chute_d * 0.5 + 0.4, 42.0])
                     rotate([90, 0, 0])
@@ -60,22 +60,46 @@ module ecb11_purge_chute() {
                                 st_lcars_pill_2d(chute_w - 14.0, 8.0);
                                 translate([0, 32.0])
                                     st_delta_2d(w = 16.0, h = 22.0);
+                                // Fill-level graduation ticks along the front hopper wall (25%, 50%, 75%, MAX)
+                                for (gz = [12.0, 24.0, 36.0, 48.0]) {
+                                    translate([-chute_w * 0.5 + 12.0, gz])
+                                        st_lcars_pill_2d(10.0, 3.0);
+                                    translate([chute_w * 0.5 - 12.0, gz])
+                                        st_lcars_pill_2d(10.0, 3.0);
+                                }
                             }
 
-            // Color 3: Operations Amber Side Telemetry Rib Strips
+            // Color 3: Operations Amber Side Telemetry Rib Strips & Hex Sight Framing
             st_color(ST_LCARS_AMBER)
                 for (sx = [-1, 1])
                     translate([sx * (chute_w * 0.5 - 0.4), -20.0, 58.0])
                         rotate([90, 0, sx * 90])
                             linear_extrude(height = 1.2, convexity = 6)
-                                st_lcars_pill_2d(90.0, 7.0);
+                                union() {
+                                    st_lcars_pill_2d(90.0, 7.0);
+                                    translate([0, -24.0])
+                                        st_lcars_pill_2d(64.0, 4.5);
+                                }
 
-            // Color 4: Warp Cyan Lower Basin Beacon Strip
-            st_color(ST_WARP_CYAN)
+            // Color 4: Warp Cyan Lower Basin Beacon Strip & Anti-Stick Slide Guide Rails
+            st_color(ST_WARP_CYAN) {
                 translate([0, -chute_d * 0.5 + 0.4, 24.0])
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
                             st_lcars_pill_2d(chute_w - 18.0, 5.0);
+                // 3 Longitudinal Anti-Stick Low-Friction Slide Runners along the 40-deg internal ramp
+                // so hot purged filament balls ride on narrow rails instead of sticking to a flat ramp!
+                for (rx = [-16.0, 0.0, 16.0])
+                    translate([rx, 0, 0])
+                        rotate([90, 0, 90])
+                            linear_extrude(height = 2.2, center = true, convexity = 4)
+                                polygon([
+                                    [-5.0,               base_floor_h],
+                                    [-1.5,               base_floor_h],
+                                    [ chute_d * 0.5 - chute_wall, 145.0 - 2.0],
+                                    [ chute_d * 0.5 - chute_wall, 145.0 + 1.8]
+                                ]);
+            }
         }
 
         // 1. Open-Top Hopper Interior Cavity with Built-In 40-Deg Solid Rear Slide Ramp Wedge
@@ -114,11 +138,15 @@ module ecb11_purge_chute() {
         translate([0, chute_d * 0.5 - chute_wall * 0.5, chute_h - 29.0 + eps])
             cube([52.0, chute_wall * 3.0, 58.0], center = true);
 
-        // 4. 4x 8.2 x 3.2 mm Rear Magnet Pockets flanking the intake collar on +Y wall (45-deg teardrop roofs)
-        for (sx = [-25.0, 25.0])
+        // 4. 4x 8.2 x 3.2 mm Rear Magnet Pockets + Dual 20 x 10 x 0.8 mm VHB/Tesa Tape Slots flanking intake collar
+        for (sx = [-25.0, 25.0]) {
             for (sz = [115.0, 130.0])
                 translate([sx, chute_d * 0.5 - 1.6, sz])
                     fdm_teardrop_bore_y(len = 3.4, d = 8.2);
+            // 20 x 10 x 0.8 mm double-sided tape recess on rear upper mounting ears
+            translate([sx, chute_d * 0.5 - 0.4, 152.0])
+                cube([7.0, 1.0, 20.0], center = true);
+        }
     }
 }
 

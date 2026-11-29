@@ -1,15 +1,20 @@
 // ============================================================================
 // ECB02: Mini "Warp Core" Telemetry Lamp
 // ============================================================================
-// Purpose: Concentric cylindrical Starfleet Warp Core build-status & Slack/CI
-//   telemetry lamp (96 mm Base OD x 220 mm Total Height). Integrates a stepped
-//   base pedestal (96 -> 82 mm OD, 32.0 mm tall) with a 45-degree vaulted
-//   74 x 24 mm ESP32-C3/D1 Mini electronics bay and 8.0 mm rear power-jack
-//   bore, a translucent diffuser column (46.0 mm OD, 40.0 mm ID, 175.0 mm
-//   tall), an internal 16.0 x 16.0 x 170.0 mm 4-sided WS2812B LED spine, 6x
-//   chamfered bulkhead constriction rings (76.0 mm OD, 8.0 mm thick on 26.0 mm
-//   pitch) aligned by 3x 6.0 mm vertical tie-rods at 120-degree intervals
-//   (63.0 mm bolt circle), and an 82.0 x 15.0 mm stepped top cap.
+// Purpose: Concentric cylindrical Starfleet Enterprise-D (NCC-1701-D) Warp Core
+//   build-status & Slack/CI telemetry lamp (96 mm Base OD x 220 mm Total Height).
+//   Inspired by TNG Galaxy-class Matter/Antimatter Reaction Assembly (M/ARA)
+//   architecture: integrates a stepped base pedestal (96 -> 82 mm OD, 32.0 mm
+//   tall) with an illuminated "NCC-1701-D" front registry plaque, recessed
+//   power button bezel, 45-degree vaulted 74 x 24 mm ESP32-C3/D1 Mini WLED bay
+//   and 8.0 mm rear power-jack bore; a translucent diffuser column (46.0 mm OD,
+//   40.0 mm ID, 175.0 mm tall) housing a 16.0 x 16.0 x 170.0 mm 4-sided 10 mm
+//   WS2812B LED divider spine; 3 lower + 3 upper chamfered Magnetic Constriction
+//   Segments (MCS, 76.0 mm OD, 8.0 mm thick) flanking a central 84.0 mm OD
+//   Dilithium Reaction Chamber (M/ARA) with 8 glowing equatorial viewports, 4
+//   articulation clamp arms, and dual lateral power transfer conduit stubs;
+//   3x 6.0 mm vertical tie-rods on a 63.0 mm bolt circle; and an 82.0 x 15.0 mm
+//   stepped injector top cap.
 // Multi-Color 3MF: Hull Charcoal (#1e293b), Warp Cyan (#22d3ee),
 //   LCARS Gold (#f59e0b), and Command Red (#ef4444).
 // ============================================================================
@@ -37,8 +42,10 @@ spine_h = 170.0;   // [135:5:185]
 ring_od = 76.0;    // [68:2:90]
 // Bulkhead constriction ring thickness (mm)
 ring_t = 8.0;      // [6:0.5:12]
-// Center-to-center ring pitch (mm)
-ring_pitch = 26.0; // [22:1:30]
+// Center-to-center ring pitch within upper/lower stacks (mm)
+ring_pitch = 20.0; // [18:1:28]
+// Central Dilithium Reaction Chamber (M/ARA) outer diameter (mm)
+mara_od = 84.0;    // [76:2:92]
 // Tie-rod bolt circle diameter (mm)
 rod_bc = 63.0;     // [56:1:72]
 // Tie-rod outer diameter (mm)
@@ -56,6 +63,7 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 /* [Hidden] */
 ring_id = diff_od + 0.4; // 46.4 mm
+mara_z = base_h + 74.0;  // z = 106.0 mm (center of M/ARA chamber at z = 119.0 mm)
 
 // Single 8.0 mm thick bulkhead constriction ring with 1.5 mm x 45-deg edge chamfers
 // and self-supporting 45-deg underside conical collar to the diffuser tube
@@ -77,15 +85,62 @@ module ecb02_constriction_ring() {
     }
 }
 
+// Enterprise-D Matter/Antimatter Reaction Assembly (M/ARA) central dilithium chamber
+// with 45-deg support-free upper/lower pressure domes, 8 viewport Mullions & 2 lateral power conduits
+module ecb02_mara_hull_chamber() {
+    difference() {
+        union() {
+            // Lower 45-deg support-free transition cone from diffuser to M/ARA drum (h = 19.0 mm)
+            translate([0, 0, -17.0])
+                cylinder(h = 17.0 + eps, d1 = diff_od - 0.8, d2 = mara_od - 4.0, $fn = 64);
+            // Lower pressure flange (z = 0..5.0 mm)
+            cylinder(h = 2.0, d1 = mara_od - 4.0, d2 = mara_od, $fn = 64);
+            translate([0, 0, 2.0 - eps])
+                cylinder(h = 3.2 + eps, d = mara_od, $fn = 64);
+            // Upper pressure flange (z = 16.8..22.0 mm) with 45-deg overhang step from equatorial window band
+            translate([0, 0, 14.8])
+                cylinder(h = 2.0 + eps, d1 = mara_od - 4.0, d2 = mara_od, $fn = 64);
+            translate([0, 0, 16.8 - eps])
+                cylinder(h = 3.2 + 2 * eps, d = mara_od, $fn = 64);
+            translate([0, 0, 20.0 - eps])
+                cylinder(h = 2.0 + eps, d1 = mara_od, d2 = mara_od - 4.0, $fn = 64);
+            // Upper 45-deg top dome tapering back to diffuser column
+            translate([0, 0, 22.0 - eps])
+                cylinder(h = 12.0 + eps, d1 = mara_od - 4.0, d2 = diff_od - 0.8, $fn = 64);
+
+            // 8 Radial Viewport Mullion Pillars spanning the equatorial reaction window (z = 4.5..17.5 mm)
+            for (a = [0 : 45 : 315])
+                rotate([0, 0, a + 22.5])
+                    translate([mara_od * 0.5 - 3.2, 0, 11.0])
+                        cube([4.8, 3.6, 13.6], center = true);
+
+            // Dual Lateral Power Transfer Conduit Housings (-X and +X, self-supporting 45-deg gusseted stubs)
+            for (sx = [-1, 1])
+                scale([sx, 1, 1])
+                    hull() {
+                        translate([mara_od * 0.5 - 4.0, -9.0, 4.0])
+                            cube([2.0, 18.0, 14.0]);
+                        translate([base_od * 0.5 - 3.2, -7.0, 9.0])
+                            cube([2.0, 14.0, 9.0]);
+                    }
+        }
+        // Central bore matching diffuser ID so internal LED spine shines straight through
+        translate([0, 0, -20.0])
+            cylinder(h = 58.0, d = diff_id, $fn = 56);
+    }
+}
+
 module ecb02_mini_warp_core_telemetry_lamp() {
 
     total_h = base_h + diff_h + cap_h - 2.0; // 220.0 mm exact total height
+    lower_ring_z = [base_h + 12.0, base_h + 12.0 + ring_pitch, base_h + 12.0 + 2 * ring_pitch];
+    upper_ring_z = [mara_z + 36.0, mara_z + 36.0 + ring_pitch, mara_z + 36.0 + 2 * ring_pitch];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
         union() {
-            // Color 1: Dark Hull Stepped Base Pedestal, 3x Tie-Rods (120 deg on 63 mm BC) & Top Cap
+            // Color 1: Dark Hull Stepped Base Pedestal, M/ARA Reaction Drum, 3x Tie-Rods & Top Cap
             st_color(ST_HULL_DARK) {
                 // Base Pedestal (96 mm lower flange -> 82 mm upper body, 32.0 mm tall)
                 cylinder(h = 10.0, d = base_od, $fn = 64);
@@ -93,6 +148,18 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                     cylinder(h = 7.0 + eps, d1 = base_od, d2 = body_od, $fn = 64);
                 translate([0, 0, 17.0 - eps])
                     cylinder(h = base_h - 17.0 + eps, d = body_od, $fn = 64);
+
+                // Flat-Faced Front "NCC-1701-D" Registry Pedestal Escutcheon Boss (-Y front face)
+                hull() {
+                    translate([-24.0, -base_od * 0.5 + 1.5, 0])
+                        cube([48.0, 8.0, 14.5]);
+                    translate([-20.0, -body_od * 0.5 + 1.0, 18.5])
+                        cube([40.0, 6.0, 2.0]);
+                }
+
+                // Central M/ARA Dilithium Reaction Chamber & Dual Lateral Power Transfer Conduits
+                translate([0, 0, mara_z])
+                    ecb02_mara_hull_chamber();
 
                 // 3x Vertical 6.0 mm Tie-Rods at 120-deg intervals on 63.0 mm bolt circle
                 for (a = [0, 120, 240])
@@ -111,22 +178,56 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                 }
             }
 
-            // Color 2: Warp Cyan Translucent Diffuser Tube (46.0 mm OD, 40.0 mm ID, 3.0 mm wall, 175.0 mm tall)
-            st_color(ST_WARP_CYAN)
+            // Color 2: Warp Cyan Translucent Diffuser Tube, M/ARA Equatorial Viewport Window & Lateral Plasma Cores
+            st_color(ST_WARP_CYAN) {
+                // Main Vertical Translucent Diffuser Column (46.0 mm OD, 40.0 mm ID, 175.0 mm tall)
                 translate([0, 0, base_h - 2.0])
                     difference() {
                         cylinder(h = diff_h, d = diff_od, $fn = 64);
                         translate([0, 0, -eps])
                             cylinder(h = diff_h + 2 * eps, d = diff_id, $fn = 56);
                     }
+                // Glowing M/ARA Equatorial Reaction Window Band (80.0 mm OD inside the 8 mullion pillars)
+                translate([0, 0, mara_z + 5.0])
+                    difference() {
+                        cylinder(h = 10.0, d = mara_od - 4.0, $fn = 64);
+                        translate([0, 0, -eps])
+                            cylinder(h = 10.0 + 2 * eps, d = diff_id, $fn = 56);
+                    }
+                // Glowing Lateral Power Transfer Conduit Windows (-X and +X)
+                for (sx = [-1, 1])
+                    scale([sx, 1, 1])
+                        translate([base_od * 0.5 - 2.0, -5.0, mara_z + 10.5])
+                            cube([1.6, 10.0, 6.0]);
+            }
 
-            // Color 3: LCARS Gold 6x Bulkhead Constriction Rings (26.0 mm pitch) & Internal Square LED Spine
+            // Color 3: LCARS Gold 6x Magnetic Constriction Rings (3 lower + 3 upper), 4x M/ARA Clamp Arms,
+            //          "NCC-1701-D" Registry Nameplate & Internal 4-Sided 10 mm WS2812B LED Divider Spine
             st_color(ST_LCARS_GOLD) {
-                for (i = [0 : 5])
-                    translate([0, 0, base_h + 18.0 + i * ring_pitch])
+                for (rz = lower_ring_z)
+                    translate([0, 0, rz])
+                        ecb02_constriction_ring();
+                for (rz = upper_ring_z)
+                    translate([0, 0, rz])
                         ecb02_constriction_ring();
 
-                // Internal Square LED Spine (16.0 x 16.0 x 170.0 mm with four 12.0 mm flat LED faces)
+                // 4x Heavy M/ARA Dilithium Articulation Clamp Arms at 45, 135, 225, 315 deg
+                for (a = [45, 135, 225, 315])
+                    rotate([0, 0, a])
+                        hull() {
+                            translate([mara_od * 0.5 - 2.0, -3.2, mara_z + 2.0])
+                                cube([3.6, 6.4, 18.0]);
+                            translate([mara_od * 0.5 - 3.5, -2.4, mara_z - 1.5])
+                                cube([2.0, 4.8, 25.0]);
+                        }
+
+                // Raised "NCC-1701-D" Registry Plaque embedded into the Flat Front Base Escutcheon
+                translate([0, -base_od * 0.5 + 2.4, 8.0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 1.6)
+                            text("NCC-1701-D", size = 4.6, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+
+                // Internal Square LED Spine (16.0 x 16.0 x 170.0 mm with four 12.0 mm flat 10mm-WS2812B faces)
                 // Joined to the diffuser inner wall by 4 thin radial fin webs for single-shell rigidity
                 translate([0, 0, base_h]) {
                     translate([0, 0, spine_h * 0.5])
@@ -138,7 +239,7 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                 }
             }
 
-            // Color 4: Command Red Base Telemetry Collar & Top Antimatter Cap Ring
+            // Color 4: Command Red Base Telemetry Collar, Recessed Power Button Ring & Top Antimatter Cap Ring
             st_color(ST_CMD_RED) {
                 translate([0, 0, base_h - 2.2])
                     difference() {
@@ -146,6 +247,14 @@ module ecb02_mini_warp_core_telemetry_lamp() {
                         translate([0, 0, -eps])
                             cylinder(h = 3.0, d = diff_od - 1.0, $fn = 48);
                     }
+                // Front Self-Locking Power Button Status Ring (-Y upper pedestal face)
+                translate([0, -body_od * 0.5 + 0.6, 23.5])
+                    rotate([90, 0, 0])
+                        difference() {
+                            cylinder(h = 1.4, d1 = 11.0, d2 = 9.6, $fn = 28);
+                            translate([0, 0, -eps])
+                                cylinder(h = 2.0, d = 6.0, $fn = 24);
+                        }
                 translate([0, 0, total_h - 4.2])
                     difference() {
                         cylinder(h = 2.2, d = cap_od + 0.8, $fn = 64);

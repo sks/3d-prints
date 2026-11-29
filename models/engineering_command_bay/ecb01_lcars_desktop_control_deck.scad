@@ -94,7 +94,7 @@ module ecb01_lcars_desktop_control_deck() {
                 ecb01_wedge_hull(deck_w, deck_d, front_h, rear_h, corner_r);
             }
 
-            // Color 2: LCARS Gold Sloped Faceplate Frame & Swept Left Command Elbow (0.6 mm inlay relief)
+            // Color 2: LCARS Gold Sloped Faceplate Frame, Swept Command Elbow & Switch Callout Badges (0.6 mm inlay relief)
             st_color(ST_LCARS_GOLD)
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
@@ -109,12 +109,16 @@ module ecb01_lcars_desktop_control_deck() {
                                     // Upper status LED pill bar surround (6x 5.15 mm LED bores at 14.0 mm pitch)
                                     translate([-12.0, slant_len * 0.5 - 20.0])
                                         st_lcars_pill_2d(104.0, 14.0);
-                                    // Left LCARS vertical sidebar column
+                                    // Left LCARS vertical sidebar column & swept elbow bridge
                                     translate([-deck_w * 0.5 + 22.0, -6.0])
                                         st_rounded_rect_2d(22.0, slant_len - 34.0, 3.5);
+                                    // Individual key sub-header bars below each of the 4 switch columns
+                                    for (col = [-1.5, -0.5, 0.5, 1.5])
+                                        translate([col * switch_pitch - 4.0, -33.0])
+                                            st_lcars_pill_2d(16.0, 4.2);
                                 }
 
-            // Color 3: Operations Amber Right Telemetry Pill Blocks & Switch Matrix Dividers
+            // Color 3: Operations Amber Right Telemetry Pill Blocks, Starfleet Delta & Switch Matrix Dividers
             st_color(ST_LCARS_AMBER)
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
@@ -126,10 +130,13 @@ module ecb01_lcars_desktop_control_deck() {
                                             st_lcars_pill_2d(24.0, 11.0);
                                     translate([-deck_w * 0.5 + 22.0, slant_len * 0.5 - 20.0])
                                         st_delta_2d(w = 13.0, h = 16.0);
+                                    // Horizontal divider rib between upper and lower 4-key switch rows
+                                    translate([-4.0, -8.0])
+                                        st_lcars_pill_2d(84.0, 2.6);
                                 }
 
-            // Color 4: Sciences Blue Subspace Telemetry Bars on Sloped Deck
-            st_color(ST_SCI_BLUE)
+            // Color 4: Sciences Blue Subspace Telemetry Bars & Side Tactical Fin Strips
+            st_color(ST_SCI_BLUE) {
                 translate([0, -deck_d * 0.5, front_h])
                     rotate([slope_deg, 0, 0])
                         translate([0, slant_len * 0.5, -0.6])
@@ -140,13 +147,28 @@ module ecb01_lcars_desktop_control_deck() {
                                     translate([deck_w * 0.5 - 24.0, slant_len * 0.5 - 20.0])
                                         st_lcars_pill_2d(24.0, 12.0);
                                 }
+                // Left & Right side hull telemetry accent strips
+                for (sx = [-1, 1])
+                    translate([sx * (deck_w * 0.5 - 0.4), 8.0, 18.0])
+                        rotate([90, 0, sx * 90])
+                            linear_extrude(height = 1.0, convexity = 4)
+                                st_lcars_pill_2d(64.0, 5.5);
+            }
 
-            // Color 5: Warp Cyan Active Bus Bezel Rings & Front Status Strip
-            st_color(ST_WARP_CYAN)
+            // Color 5: Warp Cyan Active Bus Bezel Rings, Front Status Strip & Switch Row Callouts
+            st_color(ST_WARP_CYAN) {
                 translate([0, -deck_d * 0.5 + 0.4, 7.5])
                     rotate([90, 0, 0])
                         linear_extrude(height = 1.2, convexity = 6)
                             st_lcars_pill_2d(96.0, 4.0);
+                translate([0, -deck_d * 0.5, front_h])
+                    rotate([slope_deg, 0, 0])
+                        translate([0, slant_len * 0.5, -0.6])
+                            linear_extrude(height = 1.2, convexity = 6)
+                                for (col = [-1.5, -0.5, 0.5, 1.5])
+                                    translate([col * switch_pitch - 4.0, 17.0])
+                                        st_lcars_pill_2d(16.0, 4.2);
+            }
         }
 
         // 1. 2x4 Cherry MX Switch Matrix (8x 14.0 x 14.0 mm square cutouts on 22.0 mm pitch
