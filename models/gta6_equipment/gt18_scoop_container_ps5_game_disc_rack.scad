@@ -30,7 +30,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module gt18_scoop_container_ps5_game_disc_rack() {
+
 
 
     base_h = 3.8;
@@ -62,21 +65,18 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                             cylinder(h = mag_boss_h, d = 15.6, $fn = 36);
                 }
 
-                // 2. SCOOP Container Safety Orange Corrugated Divider Ribs (7 slim 2.2->1.85 mm Arachne walls with 45-deg open arches!)
+                // 2. SCOOP Container Safety Orange Corrugated Divider Ribs:
+                //    True sinusoidal corrugated walls (1.30 mm thick, amp = 0.85 mm -> t_eq = 1.99 mm stiffness!) + 45-deg open arches!
                 st_color(ST_LCARS_AMBER)
                     up(base_h - 0.2)
                         for (i = [0 : 6]) {
                             wx = -3.0 * pitch_x + i * pitch_x;
                             translate([wx, 0, 0])
                                 difference() {
-                                    hull() {
-                                        linear_extrude(height = 2.0)
-                                            st_rounded_rect_2d(div_t + 0.3, rack_depth - 6.0, 1.0);
-                                        up(rack_h - base_h)
-                                            linear_extrude(height = 1.0)
-                                                st_rounded_rect_2d(div_t, rack_depth - 20.0, 0.9);
-                                    }
-                                    // Self-supporting 45-deg open truss arch in each divider rib (0.0 mm^2 overhang!)
+                                    linear_extrude(height = rack_h - base_h + 0.2, convexity = 8)
+                                        rotate([0, 0, 90])
+                                            fdm_corrugated_wall_2d(len = rack_depth - 8.0, t = 1.30, amp = 0.85, waves = 5, steps = 48);
+                                    // Self-supporting 45-deg open truss arch in each corrugated divider rib (0.0 mm^2 overhang!)
                                     translate([0, 0, 4.0])
                                         rotate([90, 0, 90])
                                             linear_extrude(height = 8.0, center = true, convexity = 4)

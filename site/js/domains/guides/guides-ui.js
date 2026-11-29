@@ -10,6 +10,7 @@ import { escapeHtml } from "../../core/dom.js";
 import { renderMarkdownToHtml, renderMermaidDiagrams } from "../../core/markdown.js";
 import { renderContraptionSimulators } from "./contraption-animator.js";
 import { mountOrganicMathLabs } from "./organic-math-interactive.js";
+import { mountWastageAnalyzerLabs } from "./wastage-analyzer-interactive.js";
 import {
   BLOG_GUIDES,
   GLOSSARY_CATEGORIES,
@@ -302,6 +303,7 @@ export function createGuidesController({
     renderMermaidDiagrams(dom.guideArticleBody);
     renderContraptionSimulators(dom.guideArticleBody);
     mountOrganicMathLabs(dom.guideArticleBody, { onSelectModelById });
+    mountWastageAnalyzerLabs(dom.guideArticleBody);
 
     if (dom.guidePrevBtn && prevGuide) {
       dom.guidePrevBtn.textContent = `← Guide #${prevGuide.number}: ${prevGuide.title.split(":")[0]}`;

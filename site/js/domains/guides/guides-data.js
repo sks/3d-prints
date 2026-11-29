@@ -5241,4 +5241,57 @@ lab: nature-fidget-next-actions
 
 </details>`,
   },
+  {
+    slug: "18-interactive-scad-3mf-filament-wastage-analyzer",
+    number: 18,
+    track_id: "structural",
+    level: "Starter → Advanced · Interactive Upload Lab",
+    reading_minutes: 7,
+    title: "Upload Your .SCAD or .3MF: Instant Browser Filament Wastage Analyzer & Thin-Wall Optimizer",
+    subtitle:
+      "Drop any OpenSCAD (.scad), 3D Manufacturing Format (.3mf), or .STL file right inside this blog to measure mean solid thickness (t̄ = 2V/A), inspect Z-layer plastic concentration, catch Prime Tower color leaks, and copy thin-wall OpenSCAD fixes.",
+    doc_path: "docs/blogs/18-interactive-scad-3mf-filament-wastage-analyzer.md",
+    example_models: [
+      "ecb02_mini_warp_core_telemetry_lamp",
+      "golden_snitch",
+      "gt01_binoculars_eyeglass_pen_dock",
+      "st49_Borg_cube_modular_drawer_box",
+    ],
+    glossary_ids: [
+      "structural_lightweighting",
+      "arachne_wall_generator",
+      "perimeter_wall_loops",
+      "overhang_45_deg",
+      "magnet_septum",
+    ],
+    markdown: `# Upload Your \`.SCAD\` or \`.3MF\`: Instant Browser Filament Wastage Analyzer & Thin-Wall Optimizer
+
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Interactive <code>.SCAD</code> / <code>.3MF</code> / <code>.STL</code> Filament Wastage Analyzer</strong></summary>
+
+Drop any \`.scad\`, \`.3mf\`, or \`.stl\` file below—or click one of the three built-in demo presets—to inspect **mean solid thickness** (\`t̄ = 2V/A\`), **PLA/PETG mass & cost**, **Z-layer plastic concentration**, **Prime Tower color leaks**, and **copy-ready OpenSCAD thin-wall fixes** (100% local in your browser):
+
+\`\`\`wastage-lab
+lab: scad-3mf-auditor
+\`\`\`
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. The One Number That Exposes Hidden Filament Waste: <code>t̄ = 2V / A</code></strong></summary>
+
+Every thin wall of thickness \`t\` has two skins (inside + outside), so \`V ≈ 0.5 * A * t\` and \`t̄ = 2V / A\` immediately reveals average solid wall thickness in millimeters:
+- **\`1.6 – 2.8 mm\` (Grade \`A / A+\`)**: Crisp 4-loop **Arachne** shells (\`fdm_shape_wall_t\`) + \`51°\` vaulted cellular cores.
+- **\`2.9 – 4.2 mm\` (Grade \`B / C\`)**: Easy \`15–25%\` trim via localized \`5.8 mm\` magnet bosses over \`3.8 mm\` floors & deep cores.
+- **\`4.3 – 7.5+ mm\` (Grade \`D / F\`)**: Solid plastic bricks—save \`30–60%\` via thin cylindrical hoops (\`1.60 mm\`), \`<= 45°\` open arches, localized side-magnet pilasters, and bottom-open \`>= 51°\` hollow cones.
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>3. Verified 172-Model Catalog Savings (&gt; 2.9 L / 3.6 kg PLA Saved)</strong></summary>
+
+Applying these exact checks across all \`172\` models in this repository cut total filament from **\`17,519 cm³\`** down to **\`14,615 cm³\`** with **\`172/172\`** passing watertight manifold, magnet-septum (\`>= 0.60 mm\`), keyhole-lip, and sprue-snip audits—including \`gt01\` (\`-61.9%\`), \`rf13\` (\`-53.6%\`), \`gt18\` (\`-49.3%\`), \`st49\` (\`-49%\`), \`ecb02\` (\`-41.2%\`), \`ecb11\` (\`-41.0%\`), and \`golden_snitch\` (\`-33.1%\`).
+
+</details>`,
+  },
 ];

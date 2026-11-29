@@ -19,6 +19,8 @@ export function stripYamlFrontmatter(markdownText) {
 }
 const ORGANIC_LAB_PRE_RE =
   /<pre(?:\s+class="md-code-block")?(?:\s+data-lang="organic-lab")?>\s*<code(?:\s+class="language-organic-lab")?>([\s\S]*?)<\/code>\s*<\/pre>/gi;
+const WASTAGE_LAB_PRE_RE =
+  /<pre(?:\s+class="md-code-block")?(?:\s+data-lang="wastage-lab")?>\s*<code(?:\s+class="language-wastage-lab")?>([\s\S]*?)<\/code>\s*<\/pre>/gi;
 
 function unescapeHtmlEntities(str) {
   return String(str || "")
@@ -81,6 +83,23 @@ export function decorateOrganicLabBlocks(html) {
   });
 }
 
+export function decorateWastageLabBlocks(html) {
+  return String(html || "").replace(WASTAGE_LAB_PRE_RE, (full, innerCode) => {
+    const isLab =
+      /language-wastage-lab/i.test(full) || /data-lang="wastage-lab"/i.test(full);
+    if (!isLab) return full;
+    const raw = unescapeHtmlEntities(innerCode).trim();
+    const m = raw.match(/lab\s*:\s*([A-Za-z0-9_-]+)/i);
+    const labId = m ? m[1].trim() : raw.split(/\s+/)[0] || "scad-3mf-auditor";
+    const safeId = escapeAttrValue(labId);
+    return (
+      `<div class="wastage-lab-card" data-component="wastage-lab" data-lab-id="${safeId}" data-lab-mounted="false">` +
+      `<div class="wastage-lab-header"><span class="designer-kicker">🧪 Loading Interactive .SCAD / .3MF Filament Wastage Analyzer…</span></div>` +
+      `</div>`
+    );
+  });
+}
+
 export function decorateContraptionSimBlocks(html) {
   let idx = 0;
   return String(html || "").replace(CONTRAPTION_SIM_PRE_RE, (full, innerCode) => {
@@ -105,7 +124,9 @@ export function renderMarkdownToHtml(markdownText) {
   const safeHtml =
     typeof DOMPurify?.sanitize === "function" ? DOMPurify.sanitize(rawHtml) : rawHtml;
   return decorateContraptionSimBlocks(
-    decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
+    decorateWastageLabBlocks(
+      decorateOrganicLabBlocks(decorateMermaidBlocks(decorateHexColorChips(safeHtml)))
+    )
   );
 }
 

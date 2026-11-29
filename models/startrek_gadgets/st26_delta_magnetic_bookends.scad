@@ -30,7 +30,10 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 module st26_delta_magnetic_bookends() {
+
 
 
 
@@ -46,16 +49,18 @@ module st26_delta_magnetic_bookends() {
                 linear_extrude(height = wall_t, convexity = 8)
                     st_rounded_rect_2d(bookend_width, bookend_height, 8.0);
 
-                // Sleek 2.8 mm under-book weight tongue rising in +Z on the print bed (Arachne thin-shell!)
-                translate([0, -bookend_height * 0.5 + 1.4, 0])
-                    linear_extrude(height = tongue_depth, convexity = 6)
-                        st_rounded_rect_2d(bookend_width, 2.8, 1.4);
+                // Constant-stress parabolic under-book weight tongue (h(x) = h0*sqrt(1-x/L), 3.2 mm root -> 1.6 mm tip!)
+                // + Mattheck 3-stage tensile-triangle root fillet (-40% K_t stress concentration, 0 overhang!)
+                translate([0, -bookend_height * 0.5, 0])
+                    rotate([90, 0, 90])
+                        linear_extrude(height = bookend_width - 4.0, center = true, convexity = 6)
+                            rotate([0, 0, 90])
+                                fdm_constant_stress_cantilever_2d(len = tongue_depth, h_root = 3.2, h_tip_min = 1.6, steps = 16);
 
-                // Compact 4.5 mm 45-deg root chamfer fillet across the inner corner so books sit flush against the backplate
-                translate([0, -bookend_height * 0.5 + 2.6, wall_t - 0.2])
+                translate([0, -bookend_height * 0.5 + 3.0, wall_t - 0.2])
                     rotate([0, -90, 0])
                         linear_extrude(height = bookend_width - 8.0, center = true)
-                            polygon([[0, 0], [4.5, 0], [0, 4.5]]);
+                            fdm_mattheck_fillet_2d(size = 5.5, stages = 3);
 
                 // Flush perimeter book-support arch rim (2.4 mm Arachne rim so books rest flat without catching!)
                 translate([0, 2.0, wall_t - 0.2])
@@ -91,14 +96,14 @@ module st26_delta_magnetic_bookends() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 74.0,
-            d = 108.0,
+            d = 114.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[-20.0, 0.0, 28.0, 100.0], [20.0, 0.0, 28.0, 100.0], [0.0, -37.0, 66.0, 30.0], [0.0, 40.0, 62.0, 24.0], [0.0, 3.0, 70.0, 26.0], [-20.5, 0.0, 29.0, 96.0], [20.5, 0.0, 29.0, 96.0], [-19.5, 3.0, 31.0, 30.0], [19.5, 3.0, 31.0, 30.0], [-18.5, 38.5, 29.0, 25.0], [18.5, 38.5, 29.0, 25.0], [-18.5, -36.0, 29.0, 32.0], [18.5, -36.0, 29.0, 32.0], [-20.0, 0.0, 28.0, 100.0, 4.8], [19.5, -0.5, 27.0, 103.0, 4.8], [0.0, -37.0, 66.0, 30.0, 4.8], [0.0, 3.0, 70.0, 26.0, 4.8], [0.0, 40.0, 62.0, 24.0, 4.8], [20.5, 0.0, 29.0, 96.0, 4.8], [-20.5, 0.0, 29.0, 96.0, 4.8], [-20.0, 3.0, 30.0, 32.0, 4.8], [20.0, 3.0, 30.0, 32.0, 4.8], [-19.0, 38.0, 28.0, 26.0, 4.8]]
+            zones = [[-20.0, 0.0, 28.0, 100.0], [20.0, 0.0, 28.0, 100.0], [0.0, -38.5, 52.0, 33.0], [0.0, 40.0, 62.0, 24.0], [0.0, 3.0, 70.0, 26.0], [-20.5, 0.0, 29.0, 96.0], [20.5, 0.0, 29.0, 96.0], [0.0, -37.0, 62.0, 30.0], [-19.5, 3.0, 31.0, 30.0], [19.5, 3.0, 31.0, 30.0], [-18.5, -35.5, 29.0, 31.0], [18.5, -35.5, 29.0, 31.0], [-18.5, 38.5, 29.0, 25.0], [18.5, 38.5, 29.0, 25.0], [-20.0, 0.0, 28.0, 100.0, 4.8], [20.0, 0.0, 28.0, 100.0, 4.8], [0.0, -38.5, 52.0, 33.0, 4.8], [0.0, 40.0, 62.0, 24.0, 4.8], [0.0, 3.0, 70.0, 26.0, 4.8], [-20.5, 0.0, 29.0, 96.0, 4.8], [20.5, 0.0, 29.0, 96.0, 4.8], [0.0, -37.0, 62.0, 30.0, 4.8], [-20.0, 3.0, 30.0, 32.0, 4.8], [20.0, 3.0, 30.0, 32.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

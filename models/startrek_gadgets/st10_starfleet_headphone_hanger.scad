@@ -30,7 +30,10 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 module st10_starfleet_headphone_hanger() {
+
 
 
 
@@ -38,7 +41,7 @@ module st10_starfleet_headphone_hanger() {
     assert(cradle_length >= 25, "cradle_length must be >= 25 mm");
     fdm_assert_wall(hanger_thickness, FDM_MIN_WALL_STRUCTURAL, "hanger_thickness");
 
-    jaw_wall = 8.5;
+    jaw_wall = 7.4;
     top_arm = 44.0;
     bot_arm = 38.0;
 
@@ -47,26 +50,39 @@ module st10_starfleet_headphone_hanger() {
     difference() {
         union() {
             // 1. Starfleet Hull Grey Swept Nacelle Pylon & Desk Clamp C-Frame
-            // Printed flat on its side on Z=0 so perimeter loops run continuously along the load path!
+            // Uses Euler-Bernoulli constant-stress parabolic cantilevers (h(x) = h0*sqrt(1 - x/L), -33% mass)
+            // + Claus Mattheck 3-stage tensile-triangle root fillets (-40% K_t stress concentration, 0 overhang)!
             st_color(ST_HULL_DARK)
                 linear_extrude(height = hanger_thickness, convexity = 8)
                     union() {
-                        // Upper desk jaw
-                        translate([-top_arm * 0.5, desk_thickness * 0.5 + jaw_wall * 0.5])
-                            st_rounded_rect_2d(top_arm, jaw_wall, 3.5);
+                        // Upper desk jaw: constant-stress parabolic taper along -X (flat clamping bottom face!)
+                        translate([0, desk_thickness * 0.5])
+                            mirror([1, 0, 0])
+                                fdm_constant_stress_cantilever_2d(len = top_arm, h_root = jaw_wall + 1.2, h_tip_min = 4.2, steps = 18);
                         // Vertical spine
                         translate([0, 0])
-                            st_rounded_rect_2d(jaw_wall + 2.0, desk_thickness + jaw_wall * 2, 4.0);
-                        // Lower compliant spring clamp jaw (angled slightly upward for grip!)
-                        hull() {
-                            translate([0, -desk_thickness * 0.5 - jaw_wall * 0.5])
-                                circle(d = jaw_wall, $fn = 24);
-                            translate([-bot_arm, -desk_thickness * 0.5 - jaw_wall * 0.5 + 2.2])
-                                circle(d = jaw_wall - 1.5, $fn = 24);
-                        }
-                        // Forward Warp Nacelle Headband Saddle Arm
-                        translate([cradle_length * 0.5, -desk_thickness * 0.25])
-                            st_rounded_rect_2d(cradle_length, jaw_wall + 1.5, 4.0);
+                            st_rounded_rect_2d(jaw_wall + 1.6, desk_thickness + jaw_wall * 2, 3.6);
+                        // Lower compliant parabolic spring clamp jaw (angled slightly upward for grip!)
+                        translate([0, -desk_thickness * 0.5 - jaw_wall])
+                            rotate([0, 0, -3.2])
+                                mirror([1, 0, 0])
+                                    mirror([0, 1, 0])
+                                        translate([0, -jaw_wall])
+                                            fdm_constant_stress_cantilever_2d(len = bot_arm, h_root = jaw_wall, h_tip_min = 3.6, steps = 18);
+                        // Forward Warp Nacelle Headband Saddle Arm: constant-stress parabolic cantilever along +X
+                        translate([0, -desk_thickness * 0.25 + (jaw_wall + 1.2) * 0.5])
+                            mirror([0, 1, 0])
+                                fdm_constant_stress_cantilever_2d(len = cradle_length, h_root = jaw_wall + 1.8, h_tip_min = 4.6, steps = 20);
+                        // Mattheck 3-stage tensile-triangle root fillets at upper jaw & forward saddle junctions
+                        translate([-(jaw_wall * 0.5 + 0.5), desk_thickness * 0.5])
+                            mirror([1, 0, 0])
+                                mirror([0, 1, 0])
+                                    fdm_mattheck_fillet_2d(size = 5.0, stages = 3);
+                        translate([jaw_wall * 0.5 + 0.5, -desk_thickness * 0.25 + (jaw_wall + 1.2) * 0.5])
+                            fdm_mattheck_fillet_2d(size = 6.5, stages = 3);
+                        translate([jaw_wall * 0.5 + 0.5, -desk_thickness * 0.25 - (jaw_wall + 1.2) * 0.5])
+                            mirror([0, 1, 0])
+                                fdm_mattheck_fillet_2d(size = 6.5, stages = 3);
                     }
 
             // 2. Command Red Bussard Collector Dome End-Stop (prevents headphones sliding off)
@@ -104,14 +120,14 @@ module st10_starfleet_headphone_hanger() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 98.0,
-            d = 44.0,
+            d = 42.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 3.4,
             rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.5, 0.0, 5.0, 38.0], [36.0, -7.0, 16.0, 6.0], [6.5, -6.5, 19.0, 7.0], [-33.0, 17.5, 14.0, 5.0], [-19.0, -16.0, 14.0, 4.0], [-9.0, 17.5, 10.0, 5.0], [-5.0, -17.0, 16.0, 4.0], [0.0, -3.5, 6.0, 31.0], [34.5, -6.5, 13.0, 7.0], [37.0, -6.5, 18.0, 5.0], [-0.5, 16.5, 7.0, 5.0], [-33.5, 17.0, 15.0, 4.0], [0.5, 0.0, 5.0, 38.0, 18.0], [34.5, -6.5, 13.0, 5.0, 18.0], [6.0, -6.5, 18.0, 5.0, 18.0], [0.0, -3.5, 6.0, 31.0, 18.0], [-0.5, 16.5, 7.0, 5.0, 18.0], [-0.5, -16.5, 7.0, 5.0, 18.0]]
+            zones = [[0.0, 0.0, 6.0, 34.0], [6.5, -6.0, 19.0, 4.0], [-5.5, 17.0, 9.0, 4.0], [2.0, -6.0, 10.0, 6.0], [-0.5, -0.5, 5.0, 35.0], [0.5, -6.5, 7.0, 11.0], [0.5, -6.5, 5.0, 17.0, 18.0], [-0.5, 13.5, 5.0, 7.0, 18.0], [3.0, -6.5, 10.0, 5.0, 18.0], [-3.5, 16.5, 5.0, 5.0, 18.0], [1.0, -6.5, 6.0, 11.0, 18.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -251,6 +251,43 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
             self.assertTrue(org_res.metrics.is_watertight)
             self.assertEqual(org_res.metrics.shells, 1)
 
+            # Verify Closed-Form Structural Mechanics Primitives (Corrugated Wall, Parabolic Cantilever, Mattheck Fillet)
+            mech_math_scad = tmp_dir / "structural_math_demo.scad"
+            mech_math_scad.write_text(
+                "// Structural Mechanics Math 3D Test\n"
+                "// Validates corrugated wall stiffness, parabolic cantilever, Mattheck fillet, Ashby phi, and NASA SP-8007.\n"
+                "include <domains/std_domains.scad>\n"
+                "assert(fdm_corrugated_eq_wall_t(1.25, 1.4) > 2.45);\n"
+                "assert(fdm_cantilever_parabolic_h(0, 50, 10, 2.4) == 10.0);\n"
+                "assert(fdm_cantilever_parabolic_h(50, 50, 10, 2.4) == 2.4);\n"
+                "assert(fdm_cantilever_cubic_d(25, 50, 10, 2.0) > 7.8 && fdm_cantilever_cubic_d(25, 50, 10, 2.0) < 8.1);\n"
+                "assert(fdm_ashby_box_phi(20, 20, 1.85) > 2.5);\n"
+                "assert(fdm_nasa_cyl_knockdown(25, 1.6) > 0.7 && fdm_nasa_cyl_knockdown(25, 1.6) < 0.9);\n"
+                "assert(fdm_nasa_cyl_min_wall(25, 60) >= FDM_MIN_WALL_CURVED);\n"
+                "linear_extrude(height = 12.0, convexity = 8)\n"
+                "    union() {\n"
+                "        dom_corrugated_wall_2d(len = 60.0, t = 1.25, amp = 1.4, waves = 5);\n"
+                "        translate([-30.0, -3.0]) square([6.0, 18.0]);\n"
+                "        translate([-24.2, 5.0]) dom_constant_stress_cantilever_2d(len = 40.0, h_root = 8.0, h_tip_min = 3.0);\n"
+                "        translate([-24.2, 5.0]) mirror([0, 1, 0]) dom_mattheck_fillet_2d(size = 5.0, stages = 3);\n"
+                "    }\n",
+                encoding="utf-8",
+            )
+            mech_stl = tmp_dir / "structural_math_demo.stl"
+            mech_res = export_and_validate_scad(
+                runner=runner,
+                scad_path=mech_math_scad,
+                stl_out=mech_stl,
+                variant="default",
+                defines=[],
+                bed_xyz=(256.0, 256.0, 256.0),
+            )
+            self.assertTrue(mech_res.compile_ok, msg=f"structural_math compile failed: {mech_res.errors}")
+            mech_dfm_ok, mech_dfm_issues, _ = evaluate_dfm(mech_res.metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertTrue(mech_dfm_ok, msg=f"structural_math DFM failed: {mech_dfm_issues}")
+            self.assertTrue(mech_res.metrics.is_watertight)
+            self.assertEqual(mech_res.metrics.shells, 1)
+
 
     @unittest.skipUnless(shutil.which("node") is not None, "Node.js required for frontend components domain test")
     def test_components_payload_and_frontend_explorer(self) -> None:

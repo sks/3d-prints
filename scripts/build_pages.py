@@ -1224,6 +1224,18 @@ def _render_markdown_to_html(markdown_text: str) -> str:
                     f'</div></div>'
                 )
                 continue
+            if lang.lower() == "wastage-lab":
+                raw_lab = "\n".join(code_lines).strip()
+                m_lab = re.search(r"lab\s*:\s*([A-Za-z0-9_-]+)", raw_lab, re.IGNORECASE)
+                lab_id = m_lab.group(1).strip() if m_lab else (raw_lab.split()[0] if raw_lab else "scad-3mf-auditor")
+                out.append(
+                    f'<div class="wastage-lab-card" data-component="wastage-lab" '
+                    f'data-lab-id="{_esc(lab_id)}" data-lab-mounted="false">'
+                    f'<div class="wastage-lab-header">'
+                    f'<span class="designer-kicker">🧪 Loading Interactive .SCAD / .3MF Filament Wastage Analyzer…</span>'
+                    f'</div></div>'
+                )
+                continue
             lang_attr = f' data-lang="{_esc(lang)}"' if lang else ""
             out.append(
                 f'<pre class="md-code-block"{lang_attr}><code>{_esc(chr(10).join(code_lines))}</code></pre>'
@@ -1909,6 +1921,36 @@ BLOG_GUIDE_SPECS: list[dict] = [
             {
                 "q": "Why should models in subfolders use include <../../lib/domains/std_domains.scad> instead of include <domains/std_domains.scad>?",
                 "a": "Opening a .scad file directly in the OpenSCAD Desktop app resolves include paths relative to the .scad file's own folder unless OPENSCADPATH is configured. Using the relative ../../lib/ prefix ensures the model renders immediately with zero blank-screen warnings in OpenSCAD Desktop, VS Code, and CLI scripts alike.",
+            },
+        ],
+    },
+    {
+        "id": "guide-18",
+        "slug": "18-interactive-scad-3mf-filament-wastage-analyzer",
+        "order": 18,
+        "track": "structural",
+        "trackLabel": "Structural Mechanics & Multi-Mode Lightweighting",
+        "readingTimeMin": 7,
+        "title": "Upload Your .SCAD or .3MF: Instant Browser Filament Wastage Analyzer & Thin-Wall Optimizer",
+        "subtitle": "Drop any OpenSCAD (.scad), 3D Manufacturing Format (.3mf), or .STL file right inside this blog to measure mean solid thickness (t = 2V/A), inspect Z-layer plastic concentration, catch Prime Tower color leaks, and copy thin-wall OpenSCAD fixes.",
+        "summary": "Upload any .scad, .3mf, or .stl file locally in your browser (zero server uploads, zero WASM lag) to compute exact volume, PLA/PETG mass & spool cost, mean solid thickness (2V/A), Z-layer density profile, thick borders, full-slab magnet floors, missing 51-deg vaulted cores, and leaked .3MF cutter colors with copy-ready OpenSCAD refactors.",
+        "exampleModels": [
+            {"id": "ecb02_mini_warp_core_telemetry_lamp", "title": "ECB02: Mini Warp Core Telemetry Lamp (-41.2% filament)"},
+            {"id": "golden_snitch", "title": "Golden Snitch Keepsake Orb (-33.1% filament)"},
+            {"id": "gt01_binoculars_eyeglass_pen_dock", "title": "GT01: Binoculars Eyeglass & Pen Dock (-61.9% filament)"},
+            {"id": "st49_Borg_cube_modular_drawer_box", "title": "ST49: Borg Cube Modular Drawer Box (-49% filament)"},
+        ],
+        "glossaryTerms": [
+            "structural-lightweighting", "arachne", "overhang-angle", "magnet-septum", "3mf"
+        ],
+        "faqs": [
+            {
+                "q": "How does the browser analyzer spot hidden filament waste in a .3MF or .STL file without uploading it to a server?",
+                "a": "It unpacks the .3MF ZIP archive and XML meshes locally in JavaScript, integrates exact tetrahedral volume V and surface area A, computes Mean Solid Thickness t = 2V/A (where thin 4-loop Arachne shells sit near 1.8-2.6 mm and solid bricks exceed 4.5 mm), plots a 24-bin Z-layer density chart, and flags leaked #9DCB51 multi-color cutter faces.",
+            },
+            {
+                "q": "What does the analyzer check when I upload an OpenSCAD (.scad) source file?",
+                "a": "It scans for thick wall variables (> 2.2 mm) and inline border offsets, full-slab magnet floors lacking localized 5.8 mm bosses, missing or solid-default fdm_structural_core_cutter() vaults, tall solid extrusions without <= 45-deg arches or >= 51-deg hollow cones, unconditional global $fn traps, and BOSL2/domain use<> import bugs.",
             },
         ],
     },
@@ -3058,6 +3100,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
       import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
       import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
       import {{ mountOrganicMathLabs }} from "../js/domains/guides/organic-math-interactive.js";
+      import {{ mountWastageAnalyzerLabs }} from "../js/domains/guides/wastage-analyzer-interactive.js";
       import {{
         UTILITY_FUNCTION_ANNOTATIONS,
         annotateUtilityFunctionsInHtml,
@@ -3130,6 +3173,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         renderMermaidDiagrams(articleEl);
         renderContraptionSimulators(articleEl);
         mountOrganicMathLabs(articleEl);
+        mountWastageAnalyzerLabs(articleEl);
       }}
 
       let hideTimer = null;

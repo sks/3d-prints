@@ -185,6 +185,17 @@ Carving an underside lattice (`fdm_structural_core_cutter`) is only half of fila
      2. *Detached accent/diffuser rings after lowering `base_h`*: Whenever reducing a base slab height (`er28`), update every elevated `up(...)` trim/diffuser Z offset so `shells == 1`.
      3. *Parametric breakaway sprue anchors*: Tie `st_breakaway_sprue` endpoints to parametric `od * 0.5 - margin` expressions (`ecb04`, `ecb05`), never hardcoded radii that disconnect when an outer diameter is slimmed.
    - **Interactive Browser Audit**: Users and contributors can upload any `.scad`, `.3mf`, or `.stl` file directly in **Guide 18 (`docs/blogs/18-interactive-scad-3mf-filament-wastage-analyzer.md`)** for instant client-side $\bar{t}$, Z-slice density, and line-by-line wastage diagnostics.
+7. **Closed-Form Mathematical Laws for Maximum Strength-Per-Gram (`lib/fdm_std.scad` §5B & `lib/domains/organic_curves.scad` §7)**:
+   Prefer these 6 peer-reviewed closed-form mechanics primitives over flat uniform bars, solid dividers, or sharp circular L-fillets in every new design:
+
+   | Mathematical Law & Source | Closed-Form Expression | OpenSCAD Helper (`lib/fdm_std.scad` / `organic_curves.scad`) | Filament & Strength Gain |
+   | :--- | :--- | :--- | :--- |
+   | **Corrugated Thin-Wall Stiffness** (*Luo et al., USDA FPL*) | $I_{\text{corr}} \approx \frac{t_c^3}{12} + \frac{t_c A^2}{2}$, $t_{\text{eq}} = (t_c^3 + 6 t_c A^2)^{1/3}$ | `fdm_corrugated_eq_wall_t(t_c, amp)`, `dom_corrugated_wall_2d(len, t, amp, waves)` | `1.25 mm` wave (`A=1.4`) equals `2.65 mm` flat wall stiffness at **`-50%` filament** (`ecb03`, `gt18`) |
+   | **Euler–Bernoulli Constant-Stress Cantilever** (*Timoshenko / Gere*) | $h(x) = h_0\sqrt{1 - x/L}$ (beam), $d(x) = d_0(1 - x/L)^{1/3}$ (rod) | `fdm_cantilever_parabolic_h()`, `fdm_cantilever_cubic_d()`, `dom_constant_stress_cantilever_2d()` | **`-33.3%` beam / `-40.0%` rod plastic** at identical peak bending stress (`st10`, `st26`) |
+   | **Mattheck Method of Tensile Triangles** (*WIT Press `JDN0204001f`*) | Cascading `45° → 22.5° → 11.25°` root transition | `fdm_mattheck_fillet_2d(size, stages=3)`, `dom_mattheck_fillet_2d()` | **`-35–50%` root stress concentration $K_t$** with **`0.0 mm²` overhang** (`st10`, `st26`, `gt19`) |
+   | **Ashby Bending Shape Factor** (*Ashby, Cambridge*) | $\phi_B^e = \frac{12 I}{A^2}$ (`1.0` solid vs. `3–12×` thin box) | `fdm_ashby_box_phi(b, h, t)` | Quantifies hollow box / I-beam stiffness-per-gram efficiency |
+   | **NASA SP-8007 Cylindrical Buckling** (*NASA SP-8007 Rev. 2, 2020*) | $\gamma = 1 - 0.901(1 - e^{-\frac{1}{16}\sqrt{r/t}})$, $\sigma_{cr} \propto \gamma t/r$ | `fdm_nasa_cyl_knockdown(r, t)`, `fdm_nasa_cyl_min_wall(r, L)` | Sizes buckling-safe thin cylindrical shells (`1.45–1.65 mm`) |
+   | **Gyroid / Stretch-Dominated Lattice Law** (*Abueidda 2019; Ul Hassan 2026*) | $E^*/E_s \propto \bar{\rho}$ (linear stretch) vs. $\bar{\rho}^2$ (bending) | `fdm_structural_core_cutter(mode="isogrid"\|"diamond_truss"\|...)` | Maximum buckling & compressive strength at `15–30%` relative density |
 
 ---
 

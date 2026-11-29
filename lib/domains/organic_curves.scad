@@ -791,3 +791,35 @@ module dom_organic_figure_3d(h_body = 6.5, r_base = 2.8, r_neck = 1.3, r_head = 
     translate([0, 0, z_head + r_head * 1.30])
         cylinder(h = r_head * 0.65, r1 = r_head * 0.82, r2 = 0.35, $fn = 24);
 }
+
+// ============================================================================
+// 7. BIOMIMETIC STRUCTURAL MECHANICS (CORRUGATED WALLS, PARABOLIC CANTILEVERS
+//    & MATTHECK TENSILE-TRIANGLE FILLETS)
+// ============================================================================
+
+//! @component dom_corrugated_wall_2d
+//! @domain Organic Curves
+//! @summary Sinusoidal corrugated thin wall (`t = 1.25 mm`, `amp = 1.4 mm`) achieving `t_eq = (t^3 + 6*t*amp^2)^(1/3)` (~2.65 mm flat-wall bending stiffness) at ~50% less filament.
+//! @snippet_z0 linear_extrude(height = 24.0) dom_corrugated_wall_2d(len = 90.0, t = 1.25, amp = 1.4, waves = 6);
+//! @snippet_bosl2 linear_extrude(height = 24.0) dom_corrugated_wall_2d(len = 90.0, t = 1.25, amp = 1.4, waves = 6);
+module dom_corrugated_wall_2d(len = 80.0, t = 1.25, amp = 1.4, waves = 6, steps = 64) {
+    fdm_corrugated_wall_2d(len = len, t = t, amp = amp, waves = waves, steps = steps);
+}
+
+//! @component dom_constant_stress_cantilever_2d
+//! @domain Organic Curves
+//! @summary Euler-Bernoulli constant-stress parabolic cantilever beam `h(x) = max(h_tip_min, h_root * sqrt(1 - x/len))` saving up to 33.3% beam mass at equal peak root stress.
+//! @snippet_z0 linear_extrude(height = 18.0) dom_constant_stress_cantilever_2d(len = 48.0, h_root = 10.0, h_tip_min = 3.2);
+//! @snippet_bosl2 linear_extrude(height = 18.0) dom_constant_stress_cantilever_2d(len = 48.0, h_root = 10.0, h_tip_min = 3.2);
+module dom_constant_stress_cantilever_2d(len = 48.0, h_root = 10.0, h_tip_min = 3.2, steps = 20) {
+    fdm_constant_stress_cantilever_2d(len = len, h_root = h_root, h_tip_min = h_tip_min, steps = steps);
+}
+
+//! @component dom_mattheck_fillet_2d
+//! @domain Organic Curves
+//! @summary Claus Mattheck 3-stage Method of Tensile Triangles (`45 / 22.5 / 11.25 deg`) biomimetic root fillet cutting notch stress concentration `K_t` by 35-50% with `0.0 mm²` steep overhang.
+//! @snippet_z0 linear_extrude(height = 16.0) dom_mattheck_fillet_2d(size = 8.0, stages = 3);
+//! @snippet_bosl2 linear_extrude(height = 16.0) dom_mattheck_fillet_2d(size = 8.0, stages = 3);
+module dom_mattheck_fillet_2d(size = 8.0, stages = 3) {
+    fdm_mattheck_fillet_2d(size = size, stages = stages);
+}

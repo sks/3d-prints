@@ -302,6 +302,136 @@ module fdm_assert_wall(t, min_t = undef, name = "wall_t", shape = "rect") {
 }
 
 // ============================================================================
+// 5B. CLOSED-FORM STRUCTURAL MECHANICS FOR MAXIMUM STRENGTH-PER-GRAM
+// ============================================================================
+// Sourced aerospace, biomimetic & cellular-solids equations enabling thinner
+// walls and minimum-volume cantilevers without sacrificing stiffness or safety:
+//   1. Corrugated Thin-Wall Equivalent Thickness (Luo et al., USDA FPL):
+//      I_corr ≈ t_c^3/12 + t_c*A^2/2  =>  t_eq = (t_c^3 + 6*t_c*A^2)^(1/3)
+//   2. Euler-Bernoulli Constant-Stress Parabolic Cantilever (Timoshenko/Gere):
+//      h(x) = h0 * sqrt(1 - x/L)  (-33.3% mass at constant peak bending stress)
+//      d(x) = d0 * (1 - x/L)^(1/3) (-40.0% mass for circular cantilever pegs)
+//   3. Claus Mattheck Method of Tensile Triangles (WIT Press JDN0204001f):
+//      3-stage 45 / 22.5 / 11.25 deg root fillet (-35-50% K_t, 0.0 mm^2 overhang)
+//   4. Ashby Bending Shape Efficiency Factor (Ashby, Cambridge CM_1):
+//      phi_B = 12 * I / A^2  (3-12x stiffness-per-gram over solid bars)
+//   5. NASA SP-8007 Rev. 2 Cylindrical Shell Buckling Knockdown Factor:
+//      gamma = 1 - 0.901 * (1 - exp(-sqrt(r/t) / 16))
+// ============================================================================
+
+// Equivalent flat-wall thickness (mm) having the same out-of-plane bending
+// stiffness as a sinusoidal corrugated wall of thickness t_c and amplitude amp.
+function fdm_corrugated_eq_wall_t(t_c = 1.25, amp = 1.4) =
+    pow(t_c * t_c * t_c + 6.0 * t_c * amp * amp, 1.0 / 3.0);
+
+// Euler-Bernoulli constant-stress parabolic cantilever height h(x) at distance x from root (0..L).
+// Saves 33.3% beam volume compared to a uniform rectangular beam of equal root stress.
+function fdm_cantilever_parabolic_h(x, L, h0, h_min = 2.4) =
+    let(u = min(1.0, max(0.0, x / max(0.01, L))))
+    max(h_min, h0 * sqrt(max(0.0, 1.0 - u)));
+
+// Constant-stress tapered circular cantilever rod diameter d(x) at distance x from root (0..L).
+// Saves 40.0% rod volume compared to a uniform cylinder of equal root bending stress.
+function fdm_cantilever_cubic_d(x, L, d0, d_min = 3.0) =
+    let(u = min(1.0, max(0.0, x / max(0.01, L))))
+    max(d_min, d0 * pow(max(0.0, 1.0 - u), 1.0 / 3.0));
+
+// Ashby elastic bending shape efficiency factor phi_B^e = 12 * I / A^2 for a
+// hollow rectangular box section (outer width b, height h, wall thickness t).
+// Solid rectangle = 1.0; slim thin-walled boxes achieve 3.0 - 12.0x.
+function fdm_ashby_box_phi(b, h, t) =
+    let(
+        bi = max(0.0, b - 2.0 * t),
+        hi = max(0.0, h - 2.0 * t),
+        A  = max(1e-6, b * h - bi * hi),
+        I  = (b * pow(h, 3) - bi * pow(hi, 3)) / 12.0
+    )
+    (12.0 * I) / (A * A);
+
+// NASA SP-8007 Rev. 2 empirical axial-buckling knockdown factor gamma for a thin cylinder (radius r, wall t).
+function fdm_nasa_cyl_knockdown(r, t) =
+    let(phi = sqrt(max(1.0, r / max(0.2, t))) / 16.0)
+    1.0 - 0.901 * (1.0 - exp(-phi));
+
+// NASA SP-8007 / Arachne buckling-safe minimum cylindrical wall thickness (mm) for radius r and height L.
+function fdm_nasa_cyl_min_wall(r = 25.0, L = 60.0) =
+    let(
+        t_slender = 0.032 * sqrt(max(4.0, r) * max(10.0, L)) * 0.22,
+        t_hoop    = fdm_shape_wall_t("cyl", r * 2.0, "structural")
+    )
+    max(FDM_MIN_WALL_CURVED, round(max(t_hoop, t_slender) * 20.0) / 20.0);
+
+// 2D Sinusoidal Corrugated Thin Wall along X ([-len/2 .. +len/2], centered on Y=0).
+// Multiplies bending stiffness I_corr = t^3/12 + t*amp^2/2 while printing as 3 continuous Arachne loops.
+module fdm_corrugated_wall_2d(len = 80.0, t = 1.25, amp = 1.4, waves = 6, steps = 64) {
+    fdm_assert_wall(t, FDM_MIN_WALL_LIGHT, "corrugated_wall_t");
+    r_bead = t * 0.5;
+    n = max(16, steps);
+    pts_top = [
+        for (i = [0 : n])
+            let(
+                u = i / n,
+                x = -len * 0.5 + u * len,
+                // Smooth cosine envelope tapers wave amplitude to 0 at endpoints for clean corner joins
+                env = sin(u * 180.0),
+                y = amp * env * sin(u * waves * 360.0),
+                dydx = (amp / len) * (
+                    PI * cos(u * 180.0) * sin(u * waves * 360.0) +
+                    2.0 * PI * waves * env * cos(u * waves * 360.0)
+                ),
+                inv_n = 1.0 / sqrt(1.0 + dydx * dydx)
+            )
+            [x - dydx * inv_n * r_bead, y + inv_n * r_bead]
+    ];
+    pts_bot = [
+        for (i = [n : -1 : 0])
+            let(
+                u = i / n,
+                x = -len * 0.5 + u * len,
+                env = sin(u * 180.0),
+                y = amp * env * sin(u * waves * 360.0),
+                dydx = (amp / len) * (
+                    PI * cos(u * 180.0) * sin(u * waves * 360.0) +
+                    2.0 * PI * waves * env * cos(u * waves * 360.0)
+                ),
+                inv_n = 1.0 / sqrt(1.0 + dydx * dydx)
+            )
+            [x + dydx * inv_n * r_bead, y - inv_n * r_bead]
+    ];
+    polygon(points = concat(pts_top, pts_bot));
+}
+
+// 2D Euler-Bernoulli Constant-Stress Parabolic Cantilever Profile along +X (x = 0..len, flat bottom y = 0).
+// Top boundary follows h(x) = max(h_tip_min, h_root * sqrt(1 - x/len)) -> saves up to 33.3% plastic!
+module fdm_constant_stress_cantilever_2d(len = 48.0, h_root = 10.0, h_tip_min = 3.2, steps = 20) {
+    n = max(8, steps);
+    top_pts = [
+        for (i = [0 : n])
+            let(x = (i / n) * len)
+            [x, fdm_cantilever_parabolic_h(x, len, h_root, h_tip_min)]
+    ];
+    polygon(points = concat([[0.0, 0.0], [len, 0.0]], [for (i = [n : -1 : 0]) top_pts[i]]));
+}
+
+// 2D Claus Mattheck 3-Stage "Method of Tensile Triangles" Biomimetic Root Fillet in Quadrant I (+X, +Y).
+// Cascading 45 -> 22.5 -> 11.25 deg segments reduce root stress concentration K_t by 35-50% with 0 overhang!
+module fdm_mattheck_fillet_2d(size = 8.0, stages = 3) {
+    s = max(1.5, size);
+    pts = (stages <= 1) ? [[0, 0], [s, 0], [0, s]] :
+          (stages == 2) ? [[0, 0], [s, 0], [s * 0.50, s * 0.207], [s * 0.207, s * 0.50], [0, s]] :
+          [
+              [0.0,       0.0],
+              [s,         0.0],
+              [s * 0.62,  s * 0.076],
+              [s * 0.34,  s * 0.192],
+              [s * 0.192, s * 0.34],
+              [s * 0.076, s * 0.62],
+              [0.0,       s]
+          ];
+    polygon(points = pts);
+}
+
+// ============================================================================
 // 6. MULTI-MODE STRUCTURAL LIGHTWEIGHTING & 45-DEG VAULTED CORE ENGINE
 // ============================================================================
 // Carves self-supporting 45-deg pyramidal/conical structural lattice pockets

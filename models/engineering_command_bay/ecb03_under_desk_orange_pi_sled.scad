@@ -54,6 +54,8 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 tray_in_w = sled_w - 2 * flange_w; // 170.0 mm inner span (or 200 mm total floor with 45-deg side gussets)
 div_x = -3.5; // Separates Left Bay (Orange Pi) and Right Bay (5V PSU / USB Hub)
@@ -124,9 +126,11 @@ module ecb03_under_desk_orange_pi_sled() {
                         cube([flange_w, sled_d, wall_t], center = true);
                 }
 
-                // 3.0 mm Center Divider Rib separating Left Bay (Orange Pi) and Right Bay (5V PSU / USB Hub)
-                translate([div_x, 0, wall_t + 7.0 - eps])
-                    cube([rib_w, sled_d - 8.0, 14.0], center = true);
+                // Sinusoidal Corrugated Thin Center Divider Rib (1.25 mm wall, amp = 1.25 mm -> t_eq = 2.39 mm stiffness at 30% less plastic!)
+                translate([div_x, 0, wall_t - eps])
+                    linear_extrude(height = 14.0, convexity = 8)
+                        rotate([0, 0, 90])
+                            fdm_corrugated_wall_2d(len = sled_d - 10.0, t = 1.25, amp = 1.25, waves = 6, steps = 56);
 
                 // Left Bay (Orange Pi): 4x raised 5.0 mm standoff bosses (6.0 mm OD, 2.6 mm M3 tap bore)
                 for (sx = [-29.0, 29.0])

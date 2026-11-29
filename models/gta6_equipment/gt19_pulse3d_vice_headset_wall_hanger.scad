@@ -23,8 +23,8 @@ hanger_width = 104.0; // [84:2:138]
 hanger_length = 92.0; // [76:2:124]
 // Headset headband saddle projection height in mm
 saddle_h = 38.0; // [28:2:52]
-// Backplate thickness in mm
-base_h = 8.0; // [6.8:0.4:12.0]
+// Backplate thickness in mm (slimmed to 6.4 mm with isogrid vaulted core)
+base_h = 6.4; // [5.8:0.2:12.0]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -33,7 +33,10 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 module gt19_pulse3d_vice_headset_wall_hanger() {
+
 
 
     dial_pos = [0.0, 14.0];
@@ -50,8 +53,8 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(hanger_width, hanger_length, 14.0);
 
-                    // Wide Contoured PS5 Pulse 3D Headband Saddle Arch at y = -12.0 + Upturned Front Pommel
-                    translate([0, -12.0, base_h - 0.2])
+                    // Wide Contoured PS5 Pulse 3D Headband Saddle Arch at y = -12.0 + Mattheck Root Fillets + Upturned Front Pommel
+                    translate([0, -12.0, base_h - 0.2]) {
                         hull() {
                             linear_extrude(height = 2.0)
                                 st_rounded_rect_2d(62.0, 16.0, 6.0);
@@ -59,6 +62,13 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                                 linear_extrude(height = 2.0)
                                     st_rounded_rect_2d(54.0, 14.0, 5.0);
                         }
+                        // Mattheck 3-stage tensile-triangle root fillets reinforcing front & rear saddle base
+                        for (sy = [-1, 1])
+                            translate([0, sy * 7.5, 0])
+                                rotate([90, 0, sy > 0 ? 90 : -90])
+                                    linear_extrude(height = 46.0, center = true)
+                                        fdm_mattheck_fillet_2d(size = 5.0, stages = 3);
+                    }
                     translate([0, -14.5, saddle_h - 6.5])
                         linear_extrude(height = 6.5, convexity = 6)
                             st_rounded_rect_2d(56.0, 10.0, 4.0);
@@ -172,7 +182,7 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
             rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 19.0, 52.0, 50.0], [-37.0, -16.5, 22.0, 45.0], [37.0, -16.5, 22.0, 45.0], [0.0, 34.0, 90.0, 16.0], [-26.0, -31.0, 30.0, 26.0], [26.0, -31.0, 30.0, 26.0], [-46.0, 0.0, 8.0, 70.0], [46.0, 0.0, 8.0, 70.0], [0.0, 16.0, 28.0, 56.0], [0.0, 35.0, 82.0, 18.0], [0.0, 32.5, 96.0, 13.0], [-12.0, 14.0, 4.0, 60.0], [12.0, 14.0, 4.0, 60.0], [-42.0, -17.0, 6.0, 50.0], [42.0, -17.0, 6.0, 50.0], [0.0, 1.0, 58.0, 14.0], [0.0, -9.5, 28.0, 5.0, 32.0], [-11.5, -10.0, 5.0, 6.0, 32.0], [11.5, -10.0, 5.0, 6.0, 32.0], [-28.0, -34.5, 6.0, 5.0, 24.0], [28.0, -34.5, 6.0, 5.0, 24.0], [0.5, 19.0, 49.0, 50.0, 6.0], [-38.0, -12.5, 24.0, 37.0, 6.0], [38.0, -12.5, 24.0, 37.0, 6.0], [-17.5, -31.0, 13.0, 26.0, 6.0], [17.5, -31.0, 13.0, 26.0, 6.0]]
+            zones = [[0.0, 19.0, 52.0, 50.0], [-37.0, -16.5, 22.0, 45.0], [37.0, -16.5, 22.0, 45.0], [0.0, 34.0, 90.0, 16.0], [-26.0, -31.0, 30.0, 26.0], [26.0, -31.0, 30.0, 26.0], [-46.0, 0.0, 8.0, 70.0], [46.0, 0.0, 8.0, 70.0], [0.0, 16.0, 28.0, 56.0], [0.0, 35.0, 82.0, 18.0], [0.0, 32.5, 96.0, 13.0], [-12.0, 14.0, 4.0, 60.0], [12.0, 14.0, 4.0, 60.0], [-42.0, -17.0, 6.0, 50.0], [42.0, -17.0, 6.0, 50.0], [0.0, 1.0, 58.0, 14.0], [0.0, -9.5, 28.0, 5.0, 32.0], [-11.5, -10.0, 5.0, 6.0, 32.0], [11.5, -10.0, 5.0, 6.0, 32.0], [-28.0, -34.0, 6.0, 6.0, 18.0], [28.0, -34.0, 6.0, 6.0, 18.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

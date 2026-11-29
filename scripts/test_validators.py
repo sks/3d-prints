@@ -1524,6 +1524,43 @@ assert.ok(labMdHtml.includes('data-component="organic-lab"'));
 assert.ok(labMdHtml.includes('data-lab-id="superformula"'));
 const workshopLabHtml = renderMarkdownToHtml("```organic-lab\\nlab: biomimetic-fidget-workshop\\n```");
 assert.ok(workshopLabHtml.includes('data-lab-id="biomimetic-fidget-workshop"'));
+
+// Verify Interactive .SCAD / .3MF Filament Wastage Analyzer (Guide #18)
+const {{
+  analyzeScadWastage,
+  analyzeMeshFileWastage,
+  formatAuditReportMarkdown,
+  SAMPLE_BLOATED_SCAD,
+  SAMPLE_OPTIMIZED_SCAD,
+}} = await import("{js_root}/domains/guides/wastage-analyzer-interactive.js");
+const {{ buildSampleBloated3mfBytes }} = await import("{js_root}/domains/wasm-lab/threemf-reverse-engineer.js");
+
+const wasteMdHtml = renderMarkdownToHtml("```wastage-lab\\nlab: scad-3mf-auditor\\n```");
+assert.ok(wasteMdHtml.includes('data-component="wastage-lab"'));
+assert.ok(wasteMdHtml.includes('data-lab-id="scad-3mf-auditor"'));
+
+const bloatedScadAudit = analyzeScadWastage(SAMPLE_BLOATED_SCAD, "bloated.scad");
+assert.ok(bloatedScadAudit.score < 55, `Expected low score for bloated scad, got ${{bloatedScadAudit.score}}`);
+assert.ok(bloatedScadAudit.findings.some((f) => f.id === "thick_wall_var"));
+assert.ok(bloatedScadAudit.findings.some((f) => f.id === "full_slab_magnet_floor"));
+assert.ok(bloatedScadAudit.findings.some((f) => f.id === "missing_structural_core"));
+assert.ok(bloatedScadAudit.findings.some((f) => f.id === "bosl2_use_trap"));
+
+const optScadAudit = analyzeScadWastage(SAMPLE_OPTIMIZED_SCAD, "optimized.scad");
+assert.ok(optScadAudit.score >= 90, `Expected Grade A/A+ for optimized scad, got ${{optScadAudit.score}}`);
+assert.equal(optScadAudit.hasCoreCutter, true);
+assert.equal(optScadAudit.hasShapeWall, true);
+assert.equal(optScadAudit.hasLocalizedMagBoss, true);
+
+const sample3mfBytes = await buildSampleBloated3mfBytes();
+const sample3mfBuf = sample3mfBytes.buffer.slice(sample3mfBytes.byteOffset, sample3mfBytes.byteOffset + sample3mfBytes.byteLength);
+const meshAudit = await analyzeMeshFileWastage(sample3mfBuf, "bloated.3mf");
+assert.equal(meshAudit.kind, "mesh");
+assert.ok(meshAudit.volumeCm3 > 10);
+assert.ok(meshAudit.meanThicknessMm > 4.0);
+assert.equal(meshAudit.zProfile.bins.length, 24);
+assert.ok(meshAudit.estSavePct >= 15);
+assert.ok(formatAuditReportMarkdown(meshAudit).includes("Filament Wastage Audit Report"));
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
