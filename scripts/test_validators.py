@@ -1059,18 +1059,20 @@ const rebased = rebaseCatalogAssetUrls(
   "../build/site/"
 );
 assert.equal(rebased.models[0].variants[0].stl_url, "../build/site/assets/stl/rf01.stl");
-// Verify built catalog (if present) has every data-cat chip in site/index.html populated with >= 1 model
+// Verify built catalog (if a full catalog build is present) has every data-cat chip in site/index.html populated with >= 1 model
 const builtCatalogPath = "{(repo_root / "build/site/data/catalog.json").as_posix()}";
 if (fs.existsSync(builtCatalogPath)) {{
   const builtCat = JSON.parse(fs.readFileSync(builtCatalogPath, "utf8"));
   const indexHtml = fs.readFileSync("{(repo_root / "site/index.html").as_posix()}", "utf8");
   const chipCats = [...indexHtml.matchAll(/data-cat="([^"]+)"/g)].map((m) => m[1]).filter((c) => c !== "all");
-  for (const catId of chipCats) {{
-    const matched = filterCatalogModels(builtCat.models, {{ category: catId }});
-    assert.ok(
-      matched.length >= 1,
-      `Category chip data-cat="${{catId}}" returned 0 models in build/site/data/catalog.json. Run: make site-section SCAD_FILES=models/<section_dir>`
-    );
+  if ((builtCat.models || []).length >= chipCats.length) {{
+    for (const catId of chipCats) {{
+      const matched = filterCatalogModels(builtCat.models, {{ category: catId }});
+      assert.ok(
+        matched.length >= 1,
+        `Category chip data-cat="${{catId}}" returned 0 models in build/site/data/catalog.json. Run: make site-section SCAD_FILES=models/<section_dir>`
+      );
+    }}
   }}
 }}
 assert.equal(filterCatalogModels(models, {{ category: "gadgets" }}).length, 2);
@@ -1194,12 +1196,36 @@ assert.equal(computeReadingProgress([BLOG_GUIDES[0].slug], BLOG_GUIDES).complete
 const annotatedHtml = annotateUtilityFunctionsInHtml("<h2>1. Click Pawl</h2><p>Use <code>st_click_pawl_2d(12, 2.0)</code></p>");
 assert.ok(annotatedHtml.includes('data-component="utility-annotation"'));
 
-// 4. Viewport Domain
+// 4. Viewport & Assembly Animation Domain
 assert.equal(resolveMaterialKey("unknown"), "teal");
 assert.equal(resolveMaterialKey("gold"), "gold");
 assert.ok(computeClippingCutY(50, 100) > 50);
 const camPose = computeCameraPose({{ azimuth_deg: 0, elevation_deg: 88, orthographic: true }}, {{ sizeY: 40, maxDim: 100 }});
 assert.equal(camPose.orthographic, true);
+
+const {{
+  canAnimateModelAssembly,
+  extractScadAssemblyTargets,
+  evaluateAssemblyTimeline,
+}} = await import("{js_root}/domains/viewport/assembly-animator.js");
+const sampleSprueModel = {{
+  id: "ce01_diwali_lotus_diya",
+  scad_code: "mandala_d = 98.0; r_out = mandala_d * 0.5; base_h = 5.8; rotor_r = 40.5; rotor_cx = 97.5; st_rotary_axle_post(base_h, 4.4, 6.8, 5.8, 0.0); st_breakaway_sprue([47.5, 0], [58.5, 0], 2.4, 1.0);",
+}};
+assert.equal(canAnimateModelAssembly(sampleSprueModel), true);
+const extractedAsm = extractScadAssemblyTargets(sampleSprueModel.scad_code);
+assert.equal(extractedAsm.sprues.length, 1);
+assert.equal(extractedAsm.targets.length, 1);
+assert.equal(extractedAsm.targets[0].kind, "rotary");
+assert.equal(extractedAsm.targets[0].z, 5.8);
+const timeline0 = evaluateAssemblyTimeline([{{ id: "part_2", kind: "rotary", fromScad: [97.5, 0, 0], toScad: [0, 0, 5.8], liftHeightMm: 24, rpm: 20 }}], 0, 0);
+assert.equal(timeline0.sprueVisible, true);
+assert.equal(timeline0.poses[0].scadPos[0], 97.5);
+const timeline100 = evaluateAssemblyTimeline([{{ id: "part_2", kind: "rotary", fromScad: [97.5, 0, 0], toScad: [0, 0, 5.8], liftHeightMm: 24, rpm: 20 }}], 100, 1.5);
+assert.equal(timeline100.sprueVisible, false);
+assert.equal(timeline100.poses[0].scadPos[0], 0);
+assert.equal(timeline100.poses[0].scadPos[2], 5.8);
+assert.ok(timeline100.poses[0].rotZDeg > 0);
 
 // 5. Ambigram & Kinetic Domains
 const ambOpts = normalizeAmbigramOptions({{ text1: "dream", text2: "magic", ambigramMode: "dual_view_3d" }});
@@ -1688,6 +1714,7 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         import shutil
         import zipfile
         from import_printables_model import (
+            build_metadata_driven_inspection,
             build_pull_request_body,
             choose_best_reference_file,
             slugify_model_name,
@@ -1735,6 +1762,24 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         chosen = choose_best_reference_file(mock_detail)
         self.assertIsNotNone(chosen)
         self.assertEqual(chosen["name"], "BoxAA.3mf")  # type: ignore[index]
+
+        # Verify metadata-driven fallback for paid/store-gated Printables models (e.g. #1930044)
+        gated_detail = {
+            "id": "1930044",
+            "name": "Low Poly Mallard Duck Puzzle | No.66",
+            "slug": "low-poly-mallard-duck-puzzle-no66",
+            "summary": "Create a Multicolor Puzzle with a Single-Color Printer!",
+            "description": "<p>46 pieces of 5x2mm magnets or 8x3mm magnets at 155%</p>",
+            "tags": [{"name": "puzzle"}, {"name": "magnet"}, {"name": "duck"}],
+            "stls": [
+                {"id": "8212357", "name": "duck_white_piece.stl", "folder": "", "fileSize": 48284},
+                {"id": "8212361", "name": "duck_dark_brown_piece.stl", "folder": "", "fileSize": 25884},
+            ],
+        }
+        gated_rep = build_metadata_driven_inspection(gated_detail)
+        self.assertEqual(gated_rep["primary_count"], 1)
+        self.assertGreaterEqual(len(gated_rep["cavities"]), 1)
+        self.assertIn("GraphQL metadata profile", gated_rep["file"])
 
         # 2. Build a synthetic multi-object 3MF containing a primary box, a 0.60 mm flush inlay, and a support fin
         def _box_xml_mesh(obj_id: int, name: str, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> str:

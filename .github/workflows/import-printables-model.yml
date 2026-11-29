@@ -50,6 +50,7 @@ jobs:
       OPENSCAD_IMAGE: openscad/openscad:dev
       OUTPUT_DIR: output
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
     steps:
       - name: Checkout repository (with BOSL2 submodule)
@@ -68,7 +69,6 @@ jobs:
           INPUT_SECTION: ${{ inputs.section_dir }}
           INPUT_FILTER: ${{ inputs.file_filter }}
           INPUT_ANGLES: ${{ inputs.angles }}
-          INPUT_UPDATE_SITE: ${{ inputs.update_site }}
         run: |
           set -euo pipefail
           CMD=(
@@ -85,9 +85,6 @@ jobs:
           )
           if [[ -n "${INPUT_FILTER}" ]]; then
             CMD+=(--filter "${INPUT_FILTER}")
-          fi
-          if [[ "${INPUT_UPDATE_SITE}" == "true" ]]; then
-            CMD+=(--update-site)
           fi
           "${CMD[@]}"
 
@@ -139,18 +136,22 @@ jobs:
               git add -f "${d}"
             fi
           done
-          if [[ -d "build/site" && "${{ inputs.update_site }}" == "true" ]]; then
-            git add "build/site"
-          fi
 
           git commit -m "${PR_TITLE}" -m "Automated Printables #${MODEL_ID} .3MF reverse-engineering import, multi-angle PNG render, and Bambu Lab DFM validation." -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
           git push -u origin "${BRANCH_NAME}" --force
 
-          EXISTING_PR="$(gh pr list --head "${BRANCH_NAME}" --base "${DEFAULT_BRANCH}" --json url --jq '.[0].url // empty')"
+          EXISTING_PR="$(gh pr list --head "${BRANCH_NAME}" --base "${DEFAULT_BRANCH}" --json url --jq '.[0].url // empty' || true)"
           if [[ -n "${EXISTING_PR}" ]]; then
             gh pr edit "${EXISTING_PR}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md
             echo "Updated existing Pull Request: ${EXISTING_PR}"
           else
-            PR_URL="$(gh pr create --base "${DEFAULT_BRANCH}" --head "${BRANCH_NAME}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md)"
-            echo "Created Pull Request: ${PR_URL}"
+            if PR_URL="$(gh pr create --base "${DEFAULT_BRANCH}" --head "${BRANCH_NAME}" --title "${PR_TITLE}" --body-file /tmp/pr_body.md 2>&1)"; then
+              echo "Created Pull Request: ${PR_URL}"
+              echo -e "\n---\n### Pull Request Created\n- ${PR_URL}" >> "${GITHUB_STEP_SUMMARY}"
+            else
+              COMPARE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${BRANCH_NAME}?expand=1"
+              echo "Notice: gh pr create returned: ${PR_URL}"
+              echo "Branch '${BRANCH_NAME}' pushed! Open PR at: ${COMPARE_URL}"
+              echo -e "\n---\n### Branch Pushed (1-Click PR Link)\n- [Open Pull Request for \`${BRANCH_NAME}\`](${COMPARE_URL})" >> "${GITHUB_STEP_SUMMARY}"
+            fi
           fi
