@@ -737,8 +737,261 @@ function injectOrganicLabStyles(doc) {
       color: #0f172a;
       border-color: #94a3b8;
     }
+    .organic-canvas-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+      min-width: 0;
+    }
+    .organic-playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      font-size: 0.74rem;
+    }
+    [data-theme="light"] .organic-playback-bar {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .organic-playback-btns,
+    .organic-speed-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+    }
+    .organic-pb-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .organic-pb-btn:hover {
+      border-color: #2dd4bf;
+      color: #2dd4bf;
+    }
+    .organic-pb-btn.primary {
+      background: rgba(45, 212, 191, 0.2);
+      border-color: #2dd4bf;
+      color: #5eead4;
+    }
+    .organic-pb-btn.active {
+      background: #2dd4bf;
+      border-color: #2dd4bf;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    [data-theme="light"] .organic-pb-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    [data-theme="light"] .organic-pb-btn.primary {
+      background: #ccfbf1;
+      border-color: #0d9488;
+      color: #0f766e;
+    }
+    [data-theme="light"] .organic-pb-btn.active {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+    }
+    .organic-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem 0.75rem;
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    [data-theme="light"] .organic-legend-bar {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    .organic-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+    .organic-legend-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .organic-legend-line {
+      display: inline-block;
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .organic-math-inspector {
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-left: 3px solid #f59e0b;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: #f8fafc;
+    }
+    [data-theme="light"] .organic-math-inspector {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      border-left-color: #d97706;
+      color: #0f172a;
+    }
+    .organic-math-inspector-title {
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #fbbf24;
+      margin-bottom: 0.28rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    [data-theme="light"] .organic-math-inspector-title {
+      color: #b45309;
+    }
+    .organic-math-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.73rem;
+      color: #e2e8f0;
+    }
+    [data-theme="light"] .organic-math-steps {
+      color: #1e293b;
+    }
+    .organic-math-why {
+      margin-top: 0.32rem;
+      padding-top: 0.28rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.28);
+      font-family: inherit;
+      font-size: 0.76rem;
+      color: #5eead4;
+    }
+    [data-theme="light"] .organic-math-why {
+      color: #0f766e;
+    }
   `;
   doc.head?.appendChild(style);
+}
+
+/**
+ * Pure helper that computes the human-readable "Why Is This Point Here?"
+ * live arithmetic breakdown for any animated recipe point.
+ */
+export function explainPointMath(recipe, params = {}) {
+  if (recipe === "superformula") {
+    const r = Number(params.r ?? 36);
+    const m = Number(params.m ?? 5);
+    const n1 = Math.max(0.15, Number(params.n1 ?? 0.72));
+    const n2 = Number(params.n2 ?? 1.7);
+    const thetaDeg = Number(params.thetaDeg ?? 0);
+    const lobePhaseDeg = (m * thetaDeg) / 4.0;
+    const lobePhaseRad = lobePhaseDeg * DEG_TO_RAD;
+    const cosTerm = Math.pow(Math.abs(Math.cos(lobePhaseRad)), n2);
+    const sinTerm = Math.pow(Math.abs(Math.sin(lobePhaseRad)), n2);
+    const sum = cosTerm + sinTerm;
+    const rho = sum > 1e-9 ? r * Math.pow(sum, -1.0 / n1) : 0;
+    const x = rho * Math.cos(thetaDeg * DEG_TO_RAD);
+    const y = rho * Math.sin(thetaDeg * DEG_TO_RAD);
+    const modLobe = ((lobePhaseDeg % 90) + 90) % 90;
+    const distFromPeak = Math.min(modLobe, 90 - modLobe);
+    let reason = "Climbing along the curved flank between a valley and a lobe tip.";
+    if (distFromPeak < 9) {
+      reason = "At a Lobe Peak (cos or sin is near 0, so sum ≈ 1 and radius reaches full R)!";
+    } else if (Math.abs(modLobe - 45) < 9) {
+      reason =
+        n1 < 1.5
+          ? "Midway between lobes (m·θ/4 ≈ 45°): both cos and sin add up > 1, so (-1/n1) pulls this point deep inward into a thumb cove!"
+          : "Midway between ribs (m·θ/4 ≈ 45°): large n1 puffs this point outward into a rounded gourd belly!";
+    }
+    return {
+      thetaDeg,
+      lobePhaseDeg,
+      cosTerm,
+      sinTerm,
+      sum,
+      rho,
+      x,
+      y,
+      reason,
+    };
+  }
+  if (recipe === "bezier") {
+    const t = Math.max(0, Math.min(1, Number(params.t ?? 0.55)));
+    const u = 1 - t;
+    const w0 = u * u * u;
+    const w1 = 3 * u * u * t;
+    const w2 = 3 * u * t * t;
+    const w3 = t * t * t;
+    const pt = params.point || { x: 0, y: 0 };
+    let reason =
+      "Halfway up the petal (t ≈ 0.50): both side magnets P1 and P2 pull with equal 37.5% strength, creating the smooth S-curve inflection!";
+    if (t < 0.28) {
+      reason =
+        "Near the stem base (t < 0.30): P0 (Base) and P1 (Belly Magnet) dominate (>75% pull), swelling the petal outward.";
+    } else if (t > 0.72) {
+      reason =
+        "Near the leaf tip (t > 0.70): P2 (Tip Pinch) and P3 (Tip) take over (>75% pull), tapering the leaf to a point.";
+    }
+    return { t, w0, w1, w2, w3, x: pt.x, y: pt.y, reason };
+  }
+  if (recipe === "spiral") {
+    const r0 = Number(params.rStart ?? 2.2);
+    const b = Number(params.growth ?? 0.17);
+    const thetaDeg = Number(params.thetaDeg ?? 360);
+    const maxAng = Number(params.maxAng ?? 540);
+    const rEndLog = r0 * Math.exp(b * maxAng * DEG_TO_RAD);
+    const thetaRad = thetaDeg * DEG_TO_RAD;
+    const mult = Math.exp(b * thetaRad);
+    const rLog = r0 * mult;
+    const rTape = r0 + (rEndLog - r0) * (thetaDeg / Math.max(1, maxAng));
+    const reason =
+      thetaDeg < maxAng * 0.65
+        ? `At ${(thetaDeg / 360).toFixed(2)} turns, nature multiplies r₀ by e^(bθ) = ${mult.toFixed(2)}× (${rLog.toFixed(1)} mm) to keep inner chambers compact, whereas a roll of tape already jumps to ${rTape.toFixed(1)} mm.`
+        : `On the final outer turn, exponential growth (${mult.toFixed(2)}×) accelerates and catches up to ${rLog.toFixed(1)} mm—creating a dramatic, graceful outer flare!`;
+    return { thetaDeg, mult, rLog, rTape, reason };
+  }
+  if (recipe === "phyllotaxis") {
+    const n = Math.max(0, Math.round(Number(params.index ?? 0)));
+    const count = Math.max(1, Number(params.count ?? 42));
+    const ang = Number(params.divergenceDeg ?? 137.508);
+    const rMax = Number(params.rMax ?? 31.0);
+    const totalDeg = n * ang;
+    const clockDeg = ((totalDeg % 360) + 360) % 360;
+    const rMm = 3.5 + (rMax - 3.5) * Math.sqrt((n + 0.5) / count);
+    const isGolden = Math.abs(ang - 137.508) <= 0.08;
+    const reason = isGolden
+      ? `Seed #${n} turned ${n} × 137.508° = ${totalDeg.toFixed(1)}° (landing at ${clockDeg.toFixed(1)}° on the circle) and stepped out to r = c·√${n} = ${rMm.toFixed(1)} mm—dropping into the widest open gap between Seed #${Math.max(0, n - 8)} (8 steps back) and Seed #${Math.max(0, n - 13)} (13 steps back)!`
+      : `Because ${ang.toFixed(2)}° is close to a simple fraction of 360°, Seed #${n} stacks behind earlier seeds along a radial spoke instead of filling the empty gap.`;
+    return { index: n, totalDeg, clockDeg, rMm, reason };
+  }
+  return { reason: "" };
 }
 
 /**
@@ -982,7 +1235,13 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
         <span class="designer-kicker">🌸 Interactive Playground #2 · Johan Gielis's Botanical Superformula</span>
         <h4 class="organic-lab-title">One Circle Recipe for Starfish Spinners, Sea Diatoms, Flowers &amp; Pumpkins (<code>dom_superformula_2d</code>)</h4>
       </div>
-      <button type="button" class="btn btn-secondary" data-sf-animate style="font-size:0.76rem">🌱 Watch Polar Arm Draw (0° → 360°)</button>
+      <div class="organic-speed-group" data-sf-speed-group>
+        <span style="font-size:0.72rem;color:#94a3b8;margin-right:0.2rem">Speed:</span>
+        <button type="button" class="organic-pb-btn" data-sf-speed="0.25" title="Quarter speed slow-motion">0.25× Slow-Mo</button>
+        <button type="button" class="organic-pb-btn" data-sf-speed="0.5">0.5×</button>
+        <button type="button" class="organic-pb-btn active" data-sf-speed="1">1×</button>
+        <button type="button" class="organic-pb-btn" data-sf-speed="2">2×</button>
+      </div>
     </div>
     <div class="organic-presets-bar" data-sf-presets>
       ${SUPERFORMULA_PRESETS.map(
@@ -991,10 +1250,38 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
       ).join("")}
     </div>
     <div class="organic-lab-grid" style="margin-top:0.65rem">
-      <div class="organic-canvas-wrap">
-        <canvas width="420" height="310" aria-label="Gielis Superformula Interactive Polar Plotter"></canvas>
+      <div class="organic-canvas-col">
+        <div class="organic-canvas-wrap">
+          <canvas width="420" height="310" aria-label="Gielis Superformula Interactive Polar Plotter"></canvas>
+        </div>
+        <div class="organic-playback-bar">
+          <div class="organic-playback-btns">
+            <button type="button" class="organic-pb-btn primary" data-sf-animate>▶ Play Sweep</button>
+            <button type="button" class="organic-pb-btn" data-sf-replay title="Restart sweep from 0°">↺ Replay</button>
+            <button type="button" class="organic-pb-btn" data-sf-step="-5" title="Step back 5°">⏮ -5°</button>
+            <button type="button" class="organic-pb-btn" data-sf-step="5" title="Step forward 5°">⏭ +5°</button>
+          </div>
+          <label class="toggle-chip" style="font-size:0.72rem">
+            <input type="checkbox" checked data-sf-loop />
+            <span>🔁 Loop</span>
+          </label>
+        </div>
+        <div class="organic-legend-bar" aria-label="Superformula Visual Legend">
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#2dd4bf"></span>Gielis Curve <code>ρ(θ)</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f59e0b"></span>Active Radius Arm <code>ρ</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#38bdf8"></span>Angle Arc <code>θ</code> &amp; <code>(x, y)</code> Legs</span>
+          <span class="organic-legend-item"><span class="organic-legend-swatch" style="background:#f43f5e"></span>Active Point <code>(ρ·cosθ, ρ·sinθ)</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#94a3b8;border-bottom:1px dashed #94a3b8"></span>Plain Circle <code>R</code></span>
+        </div>
       </div>
       <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Inspect Polar Angle (<code>θ</code>)</strong> — Drag or animate <code>0° → 360°</code></span>
+            <strong data-sf-theta-val>360°</strong>
+          </div>
+          <input type="range" min="0" max="360" step="1" value="360" data-sf-theta />
+        </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
             <span><strong>Petals / Arms / Ribs (<code>m</code>)</strong> — How many lobes around 360°</span>
@@ -1016,6 +1303,7 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
           </div>
           <input type="range" min="0.8" max="8.0" step="0.1" value="${activePreset.n2}" data-sf-n2 />
         </div>
+        <div class="organic-math-inspector" data-sf-inspector></div>
         <div class="organic-story-callout" data-sf-story>${activePreset.story}</div>
         <div class="organic-scad-box"><code data-sf-scad></code></div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.15rem">
@@ -1027,30 +1315,54 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
   `;
 
   const canvas = card.querySelector("canvas");
+  const thetaSlider = card.querySelector("[data-sf-theta]");
   const mSlider = card.querySelector("[data-sf-m]");
   const n1Slider = card.querySelector("[data-sf-n1]");
   const n2Slider = card.querySelector("[data-sf-n2]");
+  const thetaVal = card.querySelector("[data-sf-theta-val]");
   const mVal = card.querySelector("[data-sf-m-val]");
   const n1Val = card.querySelector("[data-sf-n1-val]");
   const n2Val = card.querySelector("[data-sf-n2-val]");
+  const inspectorEl = card.querySelector("[data-sf-inspector]");
   const storyEl = card.querySelector("[data-sf-story]");
   const scadEl = card.querySelector("[data-sf-scad]");
   const animBtn = card.querySelector("[data-sf-animate]");
+  const replayBtn = card.querySelector("[data-sf-replay]");
+  const loopToggle = card.querySelector("[data-sf-loop]");
   const openModelBtn = card.querySelector("[data-sf-open-model]");
   const copyScadBtn = card.querySelector("[data-sf-copy-scad]");
 
-  let sweepProgress = 1.0;
+  let activeThetaDeg = 360;
+  let isPlaying = false;
+  let speedMult = 1.0;
   let animFrameId = null;
+
+  const stopAnim = () => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+    isPlaying = false;
+    if (animBtn) animBtn.textContent = "▶ Play Sweep";
+  };
 
   const draw = () => {
     const m = Number(mSlider?.value ?? activePreset.m);
     const n1 = Number(n1Slider?.value ?? activePreset.n1);
     const n2 = Number(n2Slider?.value ?? activePreset.n2);
+    if (thetaVal) thetaVal.textContent = `${Math.round(activeThetaDeg)}°`;
     if (mVal) mVal.textContent = String(m);
     if (n1Val) n1Val.textContent = n1.toFixed(2);
     if (n2Val) n2Val.textContent = n2.toFixed(2);
 
+    const sweepProgress = Math.max(0.01, Math.min(1.0, activeThetaDeg / 360));
     const pts = sampleSuperformulaPoints({ r: 108, m, n1, n2, n3: n2, steps: 180 });
+    const mathInfo = explainPointMath("superformula", {
+      r: 36,
+      m,
+      n1,
+      n2,
+      thetaDeg: activeThetaDeg % 360,
+    });
+
     const ctx = canvas?.getContext?.("2d");
     if (ctx && canvas) {
       const W = canvas.width;
@@ -1059,15 +1371,40 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
       const cy = H * 0.5;
       ctx.clearRect(0, 0, W, H);
 
-      // Polar reference rings
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      // X and Y coordinate axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, cy);
+      ctx.lineTo(W - 20, cy);
+      ctx.moveTo(cx, 15);
+      ctx.lineTo(cx, H - 15);
+      ctx.stroke();
+
+      // Polar reference rings (outer ring = plain circle R = 36 mm)
       for (const rRing of [36, 72, 108]) {
         ctx.beginPath();
+        if (rRing === 108) ctx.setLineDash([5, 4]);
         ctx.arc(cx, cy, rRing, 0, Math.PI * 2);
+        ctx.strokeStyle = rRing === 108 ? "rgba(148, 163, 184, 0.48)" : "rgba(148, 163, 184, 0.16)";
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Faint full ghost outline so user sees the whole target shape while sweeping
+      if (sweepProgress < 0.995) {
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(cx + pt.x, cy - pt.y);
+          else ctx.lineTo(cx + pt.x, cy - pt.y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.22)";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
+      // Traced curve up to activeThetaDeg
       const maxIdx = Math.max(2, Math.floor(pts.length * sweepProgress));
       ctx.beginPath();
       for (let i = 0; i < maxIdx; i += 1) {
@@ -1083,20 +1420,74 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
       ctx.strokeStyle = "#2dd4bf";
       ctx.stroke();
 
-      // Draw active polar radius arm during sweep
-      const tip = pts[Math.min(pts.length - 1, maxIdx - 1)];
-      if (tip) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + tip.x, cy - tip.y);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx + tip.x, cy - tip.y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#f59e0b";
-        ctx.fill();
-      }
+      // Active polar point & geometric vectors (angle arc θ, Δx, Δy, radius arm ρ)
+      const tipPx = mathInfo.x * 3.0;
+      const tipPy = mathInfo.y * 3.0;
+      const sx = cx + tipPx;
+      const sy = cy - tipPy;
+
+      // Sky-blue angle sector arc θ
+      const rad = (activeThetaDeg % 360) * DEG_TO_RAD;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, 28, 0, -rad, true);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Right-triangle (x = ρ·cosθ, y = ρ·sinθ) projection legs
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(sx, cy);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Gold active polar radius arm ρ(θ)
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(sx, sy);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Active red point dot + target halo
+      ctx.beginPath();
+      ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(244, 63, 94, 0.25)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fill();
+
+      // On-canvas live coordinate & radius label
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const labelX = Math.max(12, Math.min(W - 155, sx + 10));
+      const labelY = Math.max(18, Math.min(H - 12, sy - 8));
+      ctx.fillText(`θ=${Math.round(activeThetaDeg % 360)}° → ρ=${mathInfo.rho.toFixed(1)}mm`, labelX, labelY);
+    }
+
+    if (inspectorEl) {
+      inspectorEl.innerHTML = `
+        <div class="organic-math-inspector-title">
+          <span>🔍 Live Math in Action — Why Is the Red Point at (${mathInfo.x.toFixed(1)}, ${mathInfo.y.toFixed(1)}) mm?</span>
+          <span>θ = ${Math.round(activeThetaDeg % 360)}°</span>
+        </div>
+        <div class="organic-math-steps">
+          <div>1. Lobe angle: (m · θ) / 4 = (${m} × ${Math.round(activeThetaDeg % 360)}°) / 4 = <strong>${mathInfo.lobePhaseDeg.toFixed(1)}°</strong></div>
+          <div>2. Pulse sum: |cos(${mathInfo.lobePhaseDeg.toFixed(1)}°)|^${n2.toFixed(1)} + |sin(${mathInfo.lobePhaseDeg.toFixed(1)}°)|^${n2.toFixed(1)} = ${mathInfo.cosTerm.toFixed(2)} + ${mathInfo.sinTerm.toFixed(2)} = <strong>${mathInfo.sum.toFixed(2)}</strong></div>
+          <div>3. Radius ρ(θ): 36 · (${mathInfo.sum.toFixed(2)})^(-1 / ${n1.toFixed(2)}) = <strong>${mathInfo.rho.toFixed(1)} mm</strong> → (x = ${mathInfo.x.toFixed(1)}, y = ${mathInfo.y.toFixed(1)})</div>
+        </div>
+        <div class="organic-math-why">💡 <strong>Why it's here:</strong> ${mathInfo.reason}</div>
+      `;
     }
 
     if (scadEl) {
@@ -1107,12 +1498,67 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
     }
   };
 
+  const startAnim = (fromZero = false) => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    if (fromZero || activeThetaDeg >= 359) activeThetaDeg = 0;
+    isPlaying = true;
+    if (animBtn) animBtn.textContent = "⏸ Pause";
+    const step = () => {
+      if (!isPlaying) return;
+      activeThetaDeg += 2.4 * speedMult;
+      if (activeThetaDeg >= 360) {
+        if (loopToggle?.checked) {
+          activeThetaDeg = activeThetaDeg % 360;
+        } else {
+          activeThetaDeg = 360;
+          if (thetaSlider) thetaSlider.value = "360";
+          draw();
+          stopAnim();
+          return;
+        }
+      }
+      if (thetaSlider) thetaSlider.value = String(Math.round(activeThetaDeg));
+      draw();
+      animFrameId = requestAnimationFrame(step);
+    };
+    animFrameId = requestAnimationFrame(step);
+  };
+
+  thetaSlider?.addEventListener("input", () => {
+    stopAnim();
+    activeThetaDeg = Number(thetaSlider.value ?? 360);
+    draw();
+  });
+
   for (const s of [mSlider, n1Slider, n2Slider]) {
-    s?.addEventListener("input", () => {
-      sweepProgress = 1.0;
+    s?.addEventListener("input", draw);
+  }
+
+  for (const btn of card.querySelectorAll("[data-sf-speed]")) {
+    btn.addEventListener("click", () => {
+      speedMult = Number(btn.getAttribute("data-sf-speed") || 1);
+      for (const b of card.querySelectorAll("[data-sf-speed]")) {
+        b.classList.toggle("active", b === btn);
+      }
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-sf-step]")) {
+    btn.addEventListener("click", () => {
+      stopAnim();
+      const delta = Number(btn.getAttribute("data-sf-step") || 5);
+      activeThetaDeg = ((activeThetaDeg + delta) % 360 + 360) % 360;
+      if (thetaSlider) thetaSlider.value = String(Math.round(activeThetaDeg));
       draw();
     });
   }
+
+  animBtn?.addEventListener("click", () => {
+    if (isPlaying) stopAnim();
+    else startAnim(activeThetaDeg >= 359);
+  });
+
+  replayBtn?.addEventListener("click", () => startAnim(true));
 
   for (const btn of card.querySelectorAll("[data-sf-preset]")) {
     btn.addEventListener("click", () => {
@@ -1127,7 +1573,6 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
       if (n1Slider) n1Slider.value = String(preset.n1);
       if (n2Slider) n2Slider.value = String(preset.n2);
       if (storyEl) storyEl.textContent = preset.story;
-      sweepProgress = 1.0;
       draw();
     });
   }
@@ -1151,19 +1596,6 @@ function mountSuperformulaLab(card, { onSelectModelById } = {}) {
     }, 1600);
   });
 
-  animBtn?.addEventListener("click", () => {
-    if (animFrameId) cancelAnimationFrame(animFrameId);
-    sweepProgress = 0.02;
-    const step = () => {
-      sweepProgress = Math.min(1.0, sweepProgress + 0.018);
-      draw();
-      if (sweepProgress < 1.0) {
-        animFrameId = requestAnimationFrame(step);
-      }
-    };
-    animFrameId = requestAnimationFrame(step);
-  });
-
   draw();
 }
 
@@ -1175,12 +1607,15 @@ function mountBezierPetalLab(card) {
     <div class="organic-lab-header">
       <div>
         <span class="designer-kicker">🍃 Interactive Playground #3 · Cubic Bézier Curves &amp; String-Art Math</span>
-        <h4 class="organic-lab-title">Bend a Leaf with 4 Pins &amp; String Art (<code>dom_bezier_petal_2d</code>)</h4>
+        <h4 class="organic-lab-title">Bend a Leaf with 4 Pins &amp; Watch De Casteljau String Art Trace It Live (<code>dom_bezier_petal_2d</code>)</h4>
       </div>
-      <label class="toggle-chip" style="font-size:0.76rem">
-        <input type="checkbox" checked data-bz-show-lines />
-        <span>Show De Casteljau String-Art Construction</span>
-      </label>
+      <div class="organic-speed-group">
+        <span style="font-size:0.72rem;color:#94a3b8;margin-right:0.2rem">Speed:</span>
+        <button type="button" class="organic-pb-btn" data-bz-speed="0.25">0.25× Slow-Mo</button>
+        <button type="button" class="organic-pb-btn" data-bz-speed="0.5">0.5×</button>
+        <button type="button" class="organic-pb-btn active" data-bz-speed="1">1×</button>
+        <button type="button" class="organic-pb-btn" data-bz-speed="2">2×</button>
+      </div>
     </div>
     <div class="organic-presets-bar">
       ${BEZIER_PETAL_PRESETS.map(
@@ -1189,10 +1624,37 @@ function mountBezierPetalLab(card) {
       ).join("")}
     </div>
     <div class="organic-lab-grid" style="margin-top:0.65rem">
-      <div class="organic-canvas-wrap">
-        <canvas width="420" height="310" aria-label="Cubic Bezier Petal and De Casteljau Interactive Canvas"></canvas>
+      <div class="organic-canvas-col">
+        <div class="organic-canvas-wrap">
+          <canvas width="420" height="310" aria-label="Cubic Bezier Petal and De Casteljau Interactive Canvas"></canvas>
+        </div>
+        <div class="organic-playback-bar">
+          <div class="organic-playback-btns">
+            <button type="button" class="organic-pb-btn primary" data-bz-play>▶ Animate String Art</button>
+            <button type="button" class="organic-pb-btn" data-bz-replay>↺ Replay</button>
+            <button type="button" class="organic-pb-btn" data-bz-step="-0.05">⏮ -5%</button>
+            <button type="button" class="organic-pb-btn" data-bz-step="0.05">⏭ +5%</button>
+          </div>
+          <label class="toggle-chip" style="font-size:0.72rem">
+            <input type="checkbox" checked data-bz-show-lines />
+            <span>Show String-Art Lines</span>
+          </label>
+        </div>
+        <div class="organic-legend-bar" aria-label="Bezier Curve Visual Legend">
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#94a3b8"></span>Control Pins <code>P0..P3</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f59e0b"></span>1st Lerp Strings <code>Q0·Q1·Q2</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f43f5e"></span>2nd Tangent String <code>R0→R1</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-swatch" style="background:#f43f5e"></span>Traced Point <code>B(t)</code></span>
+        </div>
       </div>
       <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Slide Along Curve (<code>t</code>)</strong> — Percentage from Base (0%) to Tip (100%)</span>
+            <strong data-bz-t-val>t = 0.55 (55%)</strong>
+          </div>
+          <input type="range" min="0.02" max="0.98" step="0.01" value="0.55" data-bz-t />
+        </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
             <span><strong>Belly Width (<code>w</code>)</strong> — How wide the base swells outward</span>
@@ -1214,13 +1676,7 @@ function mountBezierPetalLab(card) {
           </div>
           <input type="range" min="0.08" max="0.65" step="0.02" value="0.24" data-bz-pinch />
         </div>
-        <div class="organic-slider-row">
-          <div class="organic-slider-label">
-            <span><strong>Slide Along Curve (<code>t</code>)</strong> — Watch the 3 straight lines trace the curve!</span>
-            <strong data-bz-t-val>t = 0.55</strong>
-          </div>
-          <input type="range" min="0.05" max="0.95" step="0.01" value="0.55" data-bz-t />
-        </div>
+        <div class="organic-math-inspector" data-bz-inspector></div>
         <div class="organic-story-callout" data-bz-story>${BEZIER_PETAL_PRESETS[0].story}</div>
         <div class="organic-scad-box"><code data-bz-scad></code></div>
       </div>
@@ -1233,12 +1689,26 @@ function mountBezierPetalLab(card) {
   const pinchSlider = card.querySelector("[data-bz-pinch]");
   const tSlider = card.querySelector("[data-bz-t]");
   const showLinesToggle = card.querySelector("[data-bz-show-lines]");
+  const playBtn = card.querySelector("[data-bz-play]");
+  const replayBtn = card.querySelector("[data-bz-replay]");
   const wVal = card.querySelector("[data-bz-w-val]");
   const swayVal = card.querySelector("[data-bz-sway-val]");
   const pinchVal = card.querySelector("[data-bz-pinch-val]");
   const tVal = card.querySelector("[data-bz-t-val]");
+  const inspectorEl = card.querySelector("[data-bz-inspector]");
   const storyEl = card.querySelector("[data-bz-story]");
   const scadEl = card.querySelector("[data-bz-scad]");
+
+  let isPlaying = false;
+  let speedMult = 1.0;
+  let animFrameId = null;
+
+  const stopAnim = () => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+    isPlaying = false;
+    if (playBtn) playBtn.textContent = "▶ Animate String Art";
+  };
 
   const draw = () => {
     const len = 30;
@@ -1251,9 +1721,13 @@ function mountBezierPetalLab(card) {
     if (wVal) wVal.textContent = `${w.toFixed(1)} mm`;
     if (swayVal) swayVal.textContent = `${sway.toFixed(1)} mm`;
     if (pinchVal) pinchVal.textContent = tipPinch.toFixed(2);
-    if (tVal) tVal.textContent = `t = ${t.toFixed(2)}`;
+    if (tVal) tVal.textContent = `t = ${t.toFixed(2)} (${Math.round(t * 100)}%)`;
 
-    const petal = sampleBezierPetalOutline({ len, w, sway, tipPinch, steps: 36 });
+    const petal = sampleBezierPetalOutline({ len, w, sway, tipPinch, steps: 40 });
+    const [p0, p1, p2, p3] = petal.rightControls;
+    const dc = evalDeCasteljauLevels(t, p0, p1, p2, p3);
+    const mathInfo = explainPointMath("bezier", { t, point: dc.point });
+
     const ctx = canvas?.getContext?.("2d");
     if (ctx && canvas) {
       const W = canvas.width;
@@ -1273,14 +1747,27 @@ function mountBezierPetalLab(card) {
         else ctx.lineTo(sp.x, sp.y);
       });
       ctx.closePath();
-      ctx.fillStyle = "rgba(45, 212, 191, 0.22)";
+      ctx.fillStyle = "rgba(45, 212, 191, 0.2)";
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.65)";
+      ctx.stroke();
+
+      // Highlight the actively traced right-edge curve from 0 -> t in bright teal
+      const traceSteps = Math.max(2, Math.floor(t * 40));
+      ctx.beginPath();
+      for (let i = 0; i <= traceSteps; i += 1) {
+        const u = (i / traceSteps) * t;
+        const pt = evalCubicBezierPoint(u, p0, p1, p2, p3);
+        const sp = toScreen(pt);
+        if (i === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      }
       ctx.strokeStyle = "#2dd4bf";
+      ctx.lineWidth = 3.8;
       ctx.stroke();
 
       if (showLines) {
-        const [p0, p1, p2, p3] = petal.rightControls;
         const sp0 = toScreen(p0);
         const sp1 = toScreen(p1);
         const sp2 = toScreen(p2);
@@ -1299,7 +1786,6 @@ function mountBezierPetalLab(card) {
         ctx.setLineDash([]);
 
         // De Casteljau intermediate string-art levels
-        const dc = evalDeCasteljauLevels(t, p0, p1, p2, p3);
         const sq0 = toScreen(dc.q0);
         const sq1 = toScreen(dc.q1);
         const sq2 = toScreen(dc.q2);
@@ -1307,16 +1793,24 @@ function mountBezierPetalLab(card) {
         const sr1 = toScreen(dc.r1);
         const sPt = toScreen(dc.point);
 
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.82)";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(sq0.x, sq0.y);
         ctx.lineTo(sq1.x, sq1.y);
         ctx.lineTo(sq2.x, sq2.y);
         ctx.stroke();
 
+        for (const qPt of [sq0, sq1, sq2]) {
+          ctx.beginPath();
+          ctx.arc(qPt.x, qPt.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fill();
+        }
+
+        // Level-2 Red Tangent String R0 -> R1
         ctx.strokeStyle = "#f43f5e";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(sr0.x, sr0.y);
         ctx.lineTo(sr1.x, sr1.y);
@@ -1338,23 +1832,98 @@ function mountBezierPetalLab(card) {
           ctx.fillText(lbl, pt.x + 8, pt.y + 4);
         }
 
-        // Active point B(t)
+        // Active point B(t) + coordinate tag
         ctx.beginPath();
-        ctx.arc(sPt.x, sPt.y, 6, 0, Math.PI * 2);
+        ctx.arc(sPt.x, sPt.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(244, 63, 94, 0.25)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sPt.x, sPt.y, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = "#f43f5e";
         ctx.fill();
+
+        ctx.fillStyle = "#fff1f2";
+        ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(
+          `B(${t.toFixed(2)})=(${dc.point.x.toFixed(1)}, ${dc.point.y.toFixed(1)})`,
+          Math.min(W - 155, sPt.x + 10),
+          Math.max(16, sPt.y - 8)
+        );
       }
     }
 
+    if (inspectorEl) {
+      inspectorEl.innerHTML = `
+        <div class="organic-math-inspector-title">
+          <span>🔍 Live Math in Action — How the 4 Pins Pull B(t) at t = ${Math.round(t * 100)}%</span>
+          <span>(${mathInfo.x.toFixed(1)}, ${mathInfo.y.toFixed(1)}) mm</span>
+        </div>
+        <div class="organic-math-steps">
+          <div>• Pin P0 (Base) pull: (1−t)³ = <strong>${(mathInfo.w0 * 100).toFixed(1)}%</strong> | Pin P1 (Belly) pull: 3(1−t)²t = <strong>${(mathInfo.w1 * 100).toFixed(1)}%</strong></div>
+          <div>• Pin P2 (Pinch) pull: 3(1−t)t² = <strong>${(mathInfo.w2 * 100).toFixed(1)}%</strong> | Pin P3 (Tip) pull: t³ = <strong>${(mathInfo.w3 * 100).toFixed(1)}%</strong></div>
+          <div>• De Casteljau tangent R0→R1 midpoint at ${Math.round(t * 100)}% lands at <strong>x = ${mathInfo.x.toFixed(1)} mm, y = ${mathInfo.y.toFixed(1)} mm</strong></div>
+        </div>
+        <div class="organic-math-why">💡 <strong>Why it's here:</strong> ${mathInfo.reason}</div>
+      `;
+    }
+
     if (scadEl) {
-      scadEl.textContent = `include <domains/std_domains.scad>\n\nlinear_extrude(height = 2.4)\n    dom_bezier_petal_2d(len = ${len.toFixed(1)}, w = ${w.toFixed(1)}, sway = ${sway.toFixed(1)}, tip_pinch = ${tipPinch.toFixed(2)});`;
+      scadEl.textContent = `include <../../lib/domains/std_domains.scad>\n\nlinear_extrude(height = 2.4)\n    dom_bezier_petal_2d(len = ${len.toFixed(1)}, w = ${w.toFixed(1)}, sway = ${sway.toFixed(1)}, tip_pinch = ${tipPinch.toFixed(2)});`;
     }
   };
 
-  for (const el of [wSlider, swaySlider, pinchSlider, tSlider, showLinesToggle]) {
+  const startAnim = (fromZero = false) => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    let curT = fromZero ? 0.02 : Number(tSlider?.value ?? 0.02);
+    if (curT >= 0.97) curT = 0.02;
+    isPlaying = true;
+    if (playBtn) playBtn.textContent = "⏸ Pause";
+    const step = () => {
+      if (!isPlaying) return;
+      curT += 0.007 * speedMult;
+      if (curT >= 0.98) {
+        curT = 0.02;
+      }
+      if (tSlider) tSlider.value = curT.toFixed(2);
+      draw();
+      animFrameId = requestAnimationFrame(step);
+    };
+    animFrameId = requestAnimationFrame(step);
+  };
+
+  tSlider?.addEventListener("input", () => {
+    stopAnim();
+    draw();
+  });
+  for (const el of [wSlider, swaySlider, pinchSlider, showLinesToggle]) {
     el?.addEventListener("input", draw);
     el?.addEventListener("change", draw);
   }
+
+  for (const btn of card.querySelectorAll("[data-bz-speed]")) {
+    btn.addEventListener("click", () => {
+      speedMult = Number(btn.getAttribute("data-bz-speed") || 1);
+      for (const b of card.querySelectorAll("[data-bz-speed]")) {
+        b.classList.toggle("active", b === btn);
+      }
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-bz-step]")) {
+    btn.addEventListener("click", () => {
+      stopAnim();
+      const delta = Number(btn.getAttribute("data-bz-step") || 0.05);
+      const next = Math.max(0.02, Math.min(0.98, Number(tSlider?.value ?? 0.55) + delta));
+      if (tSlider) tSlider.value = next.toFixed(2);
+      draw();
+    });
+  }
+
+  playBtn?.addEventListener("click", () => {
+    if (isPlaying) stopAnim();
+    else startAnim(false);
+  });
+  replayBtn?.addEventListener("click", () => startAnim(true));
 
   for (const btn of card.querySelectorAll("[data-bz-preset]")) {
     btn.addEventListener("click", () => {
@@ -1383,18 +1952,47 @@ function mountLogarithmicSpiralLab(card) {
     <div class="organic-lab-header">
       <div>
         <span class="designer-kicker">🐚 Interactive Playground #4 · Logarithmic vs. Tape Spirals</span>
-        <h4 class="organic-lab-title">Why a Fern Sprout &amp; Nautilus Shell Don't Coil Like a Roll of Tape (<code>dom_logarithmic_spiral_2d</code>)</h4>
+        <h4 class="organic-lab-title">Watch a Nautilus Shell Grow by Percentages vs. a Roll of Tape (<code>dom_logarithmic_spiral_2d</code>)</h4>
       </div>
-      <label class="toggle-chip" style="font-size:0.76rem">
-        <input type="checkbox" checked data-sp-show-tape />
-        <span>Overlay Mechanical "Roll-of-Tape" Spiral (Dashed Red)</span>
-      </label>
+      <div class="organic-speed-group">
+        <span style="font-size:0.72rem;color:#94a3b8;margin-right:0.2rem">Speed:</span>
+        <button type="button" class="organic-pb-btn" data-sp-speed="0.25">0.25× Slow-Mo</button>
+        <button type="button" class="organic-pb-btn" data-sp-speed="0.5">0.5×</button>
+        <button type="button" class="organic-pb-btn active" data-sp-speed="1">1×</button>
+        <button type="button" class="organic-pb-btn" data-sp-speed="2">2×</button>
+      </div>
     </div>
     <div class="organic-lab-grid">
-      <div class="organic-canvas-wrap">
-        <canvas width="420" height="300" aria-label="Logarithmic Growth Spiral vs Archimedean Tape Spiral Canvas"></canvas>
+      <div class="organic-canvas-col">
+        <div class="organic-canvas-wrap">
+          <canvas width="420" height="300" aria-label="Logarithmic Growth Spiral vs Archimedean Tape Spiral Canvas"></canvas>
+        </div>
+        <div class="organic-playback-bar">
+          <div class="organic-playback-btns">
+            <button type="button" class="organic-pb-btn primary" data-sp-play>▶ Unfurl Spiral</button>
+            <button type="button" class="organic-pb-btn" data-sp-replay>↺ Replay</button>
+            <button type="button" class="organic-pb-btn" data-sp-step="-15">⏮ -15°</button>
+            <button type="button" class="organic-pb-btn" data-sp-step="15">⏭ +15°</button>
+          </div>
+          <label class="toggle-chip" style="font-size:0.72rem">
+            <input type="checkbox" checked data-sp-show-tape />
+            <span>Overlay Tape Spiral</span>
+          </label>
+        </div>
+        <div class="organic-legend-bar" aria-label="Logarithmic Spiral Visual Legend">
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#2dd4bf"></span>Nature Spiral <code>r₀·e^(bθ)</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f43f5e"></span>Roll-of-Tape <code>r₀ + kθ</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f59e0b"></span>Angle Ray <code>θ</code> Comparing Both Radii</span>
+        </div>
       </div>
       <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Inspect Unfurl Angle (<code>θ</code>)</strong> — Compare both spirals at angle <code>θ</code></span>
+            <strong data-sp-cur-val>540° (1.50 turns)</strong>
+          </div>
+          <input type="range" min="15" max="720" step="5" value="540" data-sp-cur />
+        </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
             <span><strong>Growth Rate (<code>growth = b</code>)</strong> — Percentage expansion per turn</span>
@@ -1404,33 +2002,51 @@ function mountLogarithmicSpiralLab(card) {
         </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Unfurl Angle (<code>max_ang</code>)</strong> — Total degrees of coil</span>
+            <span><strong>Total Coil Span (<code>max_ang</code>)</strong></span>
             <strong data-sp-ang-val>540° (1.5 turns)</strong>
           </div>
           <input type="range" min="270" max="720" step="15" value="540" data-sp-ang />
         </div>
-        <div class="organic-story-callout">
-          <strong>Teal Solid Curve = Nature's Logarithmic Spiral (<code>r = r₀ · e^(bθ)</code>):</strong> Each turn grows by a <em>percentage</em>, so inner coils nest tightly like a fern fiddlehead and sweep open gracefully.<br/>
-          <strong>Red Dashed Curve = Roll-of-Tape Spiral (<code>r = r₀ + kθ</code>):</strong> Every turn adds the exact same fixed gap—great for a roll of masking tape, but lifeless for plants or tails.
-        </div>
+        <div class="organic-math-inspector" data-sp-inspector></div>
         <div class="organic-scad-box"><code data-sp-scad></code></div>
       </div>
     </div>
   `;
 
   const canvas = card.querySelector("canvas");
+  const curSlider = card.querySelector("[data-sp-cur]");
   const growthSlider = card.querySelector("[data-sp-growth]");
   const angSlider = card.querySelector("[data-sp-ang]");
   const tapeToggle = card.querySelector("[data-sp-show-tape]");
+  const playBtn = card.querySelector("[data-sp-play]");
+  const replayBtn = card.querySelector("[data-sp-replay]");
+  const curVal = card.querySelector("[data-sp-cur-val]");
   const growthVal = card.querySelector("[data-sp-growth-val]");
   const angVal = card.querySelector("[data-sp-ang-val]");
+  const inspectorEl = card.querySelector("[data-sp-inspector]");
   const scadEl = card.querySelector("[data-sp-scad]");
+
+  let isPlaying = false;
+  let speedMult = 1.0;
+  let animFrameId = null;
+
+  const stopAnim = () => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+    isPlaying = false;
+    if (playBtn) playBtn.textContent = "▶ Unfurl Spiral";
+  };
 
   const draw = () => {
     const growth = Number(growthSlider?.value ?? 0.17);
     const maxAng = Number(angSlider?.value ?? 540);
+    if (curSlider) curSlider.max = String(maxAng);
+    const curTheta = Math.min(maxAng, Number(curSlider?.value ?? maxAng));
     const showTape = Boolean(tapeToggle?.checked ?? true);
 
+    if (curVal) {
+      curVal.textContent = `${Math.round(curTheta)}° (${(curTheta / 360).toFixed(2)} turns)`;
+    }
     if (growthVal) {
       growthVal.textContent =
         Math.abs(growth - 0.17) < 0.015 ? `${growth.toFixed(2)} (Golden Ratio)` : growth.toFixed(2);
@@ -1439,7 +2055,14 @@ function mountLogarithmicSpiralLab(card) {
       angVal.textContent = `${maxAng}° (${(maxAng / 360).toFixed(2)} turns)`;
     }
 
-    const sp = sampleLogarithmicSpiralRibbon({ rStart: 2.2, growth, maxAng, thickness: 2.2, steps: 100 });
+    const sp = sampleLogarithmicSpiralRibbon({ rStart: 2.2, growth, maxAng, thickness: 2.2, steps: 120 });
+    const mathInfo = explainPointMath("spiral", {
+      rStart: 2.2,
+      growth,
+      thetaDeg: curTheta,
+      maxAng,
+    });
+
     const ctx = canvas?.getContext?.("2d");
     if (ctx && canvas) {
       const W = canvas.width;
@@ -1449,23 +2072,26 @@ function mountLogarithmicSpiralLab(card) {
       const scale = Math.min(115 / Math.max(10, sp.rEndLog), 9.0);
       ctx.clearRect(0, 0, W, H);
 
+      const maxIdx = Math.max(1, Math.round((curTheta / maxAng) * (sp.logPoints.length - 1)));
+
       if (showTape) {
         ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.8)";
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.78)";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        sp.tapePoints.forEach((pt, idx) => {
+        for (let i = 0; i <= maxIdx; i += 1) {
+          const pt = sp.tapePoints[i];
           const px = cx + pt.x * scale;
           const py = cy - pt.y * scale;
-          if (idx === 0) ctx.moveTo(px, py);
+          if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
-        });
+        }
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Logarithmic spiral with organic tapering stroke
-      for (let i = 1; i < sp.logPoints.length; i += 1) {
+      // Logarithmic spiral up to maxIdx
+      for (let i = 1; i <= maxIdx; i += 1) {
         const p0 = sp.logPoints[i - 1];
         const p1 = sp.logPoints[i];
         ctx.beginPath();
@@ -1473,20 +2099,121 @@ function mountLogarithmicSpiralLab(card) {
         ctx.lineTo(cx + p1.x * scale, cy - p1.y * scale);
         ctx.strokeStyle = "#2dd4bf";
         ctx.lineCap = "round";
-        ctx.lineWidth = Math.max(2.5, (1 - i / sp.logPoints.length * 0.45) * 7.5);
+        ctx.lineWidth = Math.max(2.5, (1 - (i / sp.logPoints.length) * 0.45) * 7.5);
         ctx.stroke();
+      }
+
+      // Active comparison ray from center through both points at curTheta
+      const activeLog = sp.logPoints[maxIdx];
+      const activeTape = sp.tapePoints[maxIdx];
+      if (activeLog && activeTape) {
+        const lx = cx + activeLog.x * scale;
+        const ly = cy - activeLog.y * scale;
+        const tx = cx + activeTape.x * scale;
+        const ty = cy - activeTape.y * scale;
+        const farX = Math.abs(activeTape.r) >= Math.abs(activeLog.r) ? tx : lx;
+        const farY = Math.abs(activeTape.r) >= Math.abs(activeLog.r) ? ty : ly;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(farX, farY);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        if (showTape) {
+          ctx.beginPath();
+          ctx.arc(tx, ty, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#f43f5e";
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(lx, ly, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#2dd4bf";
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(
+          `r_log=${mathInfo.rLog.toFixed(1)}mm vs r_tape=${mathInfo.rTape.toFixed(1)}mm`,
+          14,
+          22
+        );
       }
     }
 
+    if (inspectorEl) {
+      inspectorEl.innerHTML = `
+        <div class="organic-math-inspector-title">
+          <span>🔍 Live Math in Action — Why the Two Dots Separate at θ = ${Math.round(curTheta)}°</span>
+          <span>${(curTheta / 360).toFixed(2)} turns</span>
+        </div>
+        <div class="organic-math-steps">
+          <div>• Nature's Percentage Growth: r_log = 2.2 · e^(${growth.toFixed(2)} × ${(curTheta * DEG_TO_RAD).toFixed(2)} rad) = 2.2 × ${mathInfo.mult.toFixed(2)} = <strong>${mathInfo.rLog.toFixed(1)} mm</strong></div>
+          <div>• Roll-of-Tape Linear Step: r_tape = 2.2 + k · θ = <strong>${mathInfo.rTape.toFixed(1)} mm</strong></div>
+        </div>
+        <div class="organic-math-why">💡 <strong>Why it's here:</strong> ${mathInfo.reason}</div>
+      `;
+    }
+
     if (scadEl) {
-      scadEl.textContent = `include <domains/std_domains.scad>\n\nlinear_extrude(height = 3.0)\n    dom_logarithmic_spiral_2d(r_start = 1.6, growth = ${growth.toFixed(2)}, max_ang = ${maxAng}, thickness = 1.6);`;
+      scadEl.textContent = `include <../../lib/domains/std_domains.scad>\n\nlinear_extrude(height = 3.0)\n    dom_logarithmic_spiral_2d(r_start = 1.6, growth = ${growth.toFixed(2)}, max_ang = ${maxAng}, thickness = 1.6);`;
     }
   };
 
+  const startAnim = (fromZero = false) => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    const maxAng = Number(angSlider?.value ?? 540);
+    let cur = fromZero ? 15 : Number(curSlider?.value ?? 15);
+    if (cur >= maxAng - 5) cur = 15;
+    isPlaying = true;
+    if (playBtn) playBtn.textContent = "⏸ Pause";
+    const step = () => {
+      if (!isPlaying) return;
+      cur += 3.5 * speedMult;
+      if (cur >= maxAng) cur = 15;
+      if (curSlider) curSlider.value = String(Math.round(cur));
+      draw();
+      animFrameId = requestAnimationFrame(step);
+    };
+    animFrameId = requestAnimationFrame(step);
+  };
+
+  curSlider?.addEventListener("input", () => {
+    stopAnim();
+    draw();
+  });
   for (const el of [growthSlider, angSlider, tapeToggle]) {
     el?.addEventListener("input", draw);
     el?.addEventListener("change", draw);
   }
+  for (const btn of card.querySelectorAll("[data-sp-speed]")) {
+    btn.addEventListener("click", () => {
+      speedMult = Number(btn.getAttribute("data-sp-speed") || 1);
+      for (const b of card.querySelectorAll("[data-sp-speed]")) {
+        b.classList.toggle("active", b === btn);
+      }
+    });
+  }
+  for (const btn of card.querySelectorAll("[data-sp-step]")) {
+    btn.addEventListener("click", () => {
+      stopAnim();
+      const maxAng = Number(angSlider?.value ?? 540);
+      const delta = Number(btn.getAttribute("data-sp-step") || 15);
+      const next = Math.max(15, Math.min(maxAng, Number(curSlider?.value ?? maxAng) + delta));
+      if (curSlider) curSlider.value = String(next);
+      draw();
+    });
+  }
+  playBtn?.addEventListener("click", () => {
+    if (isPlaying) stopAnim();
+    else startAnim(false);
+  });
+  replayBtn?.addEventListener("click", () => startAnim(true));
+
   draw();
 }
 
@@ -2115,12 +2842,15 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
     <div class="organic-lab-header">
       <div>
         <span class="designer-kicker">🌻 Interactive Playground · Sunflower Golden-Angle Packing (137.508°)</span>
-        <h4 class="organic-lab-title">Why Nudge an Angle by 0.5°? Drag the Turn Angle to Pack Thumb Bumps Like a Sunflower (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</h4>
+        <h4 class="organic-lab-title">Watch Seeds Sprout One by One at 137.508° &amp; See Why Each One Finds an Open Gap (<code>dom_phyllotaxis_acupressure_pad_3d</code>)</h4>
       </div>
-      <label class="toggle-chip" style="font-size:0.76rem">
-        <input type="checkbox" checked data-phy-show-spirals />
-        <span>Highlight 13 &amp; 21 Fibonacci Spiral Families</span>
-      </label>
+      <div class="organic-speed-group">
+        <span style="font-size:0.72rem;color:#94a3b8;margin-right:0.2rem">Speed:</span>
+        <button type="button" class="organic-pb-btn" data-phy-speed="0.25">0.25× Slow-Mo</button>
+        <button type="button" class="organic-pb-btn" data-phy-speed="0.5">0.5×</button>
+        <button type="button" class="organic-pb-btn active" data-phy-speed="1">1×</button>
+        <button type="button" class="organic-pb-btn" data-phy-speed="2">2×</button>
+      </div>
     </div>
     <div class="organic-presets-bar">
       <button type="button" class="preset-chip active" data-phy-angle-preset="137.508">✨ 137.51° Nature's Golden Angle (Perfect Packing)</button>
@@ -2129,10 +2859,37 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
       <button type="button" class="preset-chip" data-phy-angle-preset="90.000">➕ 90.00° (Quarter Turn → 4 Straight Lines &amp; Huge Empty Gaps)</button>
     </div>
     <div class="organic-lab-grid" style="margin-top:0.65rem">
-      <div class="organic-canvas-wrap">
-        <canvas width="420" height="320" aria-label="Sunflower Phyllotaxis 137.5 Degree Interactive Canvas"></canvas>
+      <div class="organic-canvas-col">
+        <div class="organic-canvas-wrap">
+          <canvas width="420" height="320" aria-label="Sunflower Phyllotaxis 137.5 Degree Interactive Canvas"></canvas>
+        </div>
+        <div class="organic-playback-bar">
+          <div class="organic-playback-btns">
+            <button type="button" class="organic-pb-btn primary" data-phy-play>▶ Sprout Seeds 1→N</button>
+            <button type="button" class="organic-pb-btn" data-phy-replay>↺ Replay</button>
+            <button type="button" class="organic-pb-btn" data-phy-step="-1" title="Previous seed">⏮ Seed -1</button>
+            <button type="button" class="organic-pb-btn" data-phy-step="1" title="Next seed">⏭ Seed +1</button>
+          </div>
+          <label class="toggle-chip" style="font-size:0.72rem">
+            <input type="checkbox" checked data-phy-show-spirals />
+            <span>8 &amp; 13 Fibonacci Spirals</span>
+          </label>
+        </div>
+        <div class="organic-legend-bar" aria-label="Phyllotaxis Visual Legend">
+          <span class="organic-legend-item"><span class="organic-legend-swatch" style="background:#f43f5e"></span>Newest Seed <code>#n</code></span>
+          <span class="organic-legend-item"><span class="organic-legend-swatch" style="background:#f59e0b"></span>Prev Seed <code>#(n-1)</code> + <code>137.5°</code> Turn Arc</span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#2dd4bf"></span>8-Step Spiral Arm</span>
+          <span class="organic-legend-item"><span class="organic-legend-line" style="background:#f59e0b"></span>13-Step Spiral Arm</span>
+        </div>
       </div>
       <div class="organic-controls-col">
+        <div class="organic-slider-row">
+          <div class="organic-slider-label">
+            <span><strong>Inspect Active Seed (<code>#n</code>)</strong> — Step through seed by seed!</span>
+            <strong data-phy-active-val>Seed #41 of 42</strong>
+          </div>
+          <input type="range" min="1" max="42" step="1" value="42" data-phy-active />
+        </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
             <span><strong>Turn Angle Between Bumps</strong> — Try <code>137.0°</code> vs. <code>137.51°</code>!</span>
@@ -2142,20 +2899,20 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
         </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Acupressure Thumb Domes (<code>count</code>)</strong> — Number of massage bumps</span>
+            <span><strong>Total Acupressure Domes (<code>count</code>)</strong></span>
             <strong data-phy-count-val>42 domes</strong>
           </div>
           <input type="range" min="16" max="80" step="1" value="42" data-phy-count />
         </div>
         <div class="organic-slider-row">
           <div class="organic-slider-label">
-            <span><strong>Dome Radius (<code>bump_r</code>)</strong> — Rounded fingertip feel</span>
-            <strong data-phy-bumpr-val>4.8 px</strong>
+            <span><strong>Dome Radius (<code>bump_r</code>)</strong></span>
+            <strong data-phy-bumpr-val>2.3 mm</strong>
           </div>
           <input type="range" min="3.0" max="7.5" step="0.2" value="4.8" data-phy-bumpr />
         </div>
+        <div class="organic-math-inspector" data-phy-inspector></div>
         <div class="organic-metrics-strip" data-phy-metrics></div>
-        <div class="organic-story-callout" data-phy-story></div>
         <div class="organic-scad-box"><code data-phy-scad></code></div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
           <button type="button" class="btn btn-primary" data-phy-open="bf02_phyllotaxis_sunflower_acupressure_gyro_caddy" style="font-size:0.76rem">🌻 Open BF02 Sunflower Gyro in 3D →</button>
@@ -2167,27 +2924,46 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
   `;
 
   const canvas = card.querySelector("canvas");
+  const activeSlider = card.querySelector("[data-phy-active]");
   const angSlider = card.querySelector("[data-phy-ang]");
   const countSlider = card.querySelector("[data-phy-count]");
   const bumpSlider = card.querySelector("[data-phy-bumpr]");
   const showSpiralsToggle = card.querySelector("[data-phy-show-spirals]");
+  const playBtn = card.querySelector("[data-phy-play]");
+  const replayBtn = card.querySelector("[data-phy-replay]");
+  const activeVal = card.querySelector("[data-phy-active-val]");
   const angVal = card.querySelector("[data-phy-ang-val]");
   const countVal = card.querySelector("[data-phy-count-val]");
   const bumpVal = card.querySelector("[data-phy-bumpr-val]");
+  const inspectorEl = card.querySelector("[data-phy-inspector]");
   const metricsEl = card.querySelector("[data-phy-metrics]");
-  const storyEl = card.querySelector("[data-phy-story]");
   const scadEl = card.querySelector("[data-phy-scad]");
   const dlBtn = card.querySelector("[data-phy-dl]");
 
   let overrideAngle = null;
   let currentScad = "";
+  let isPlaying = false;
+  let speedMult = 1.0;
+  let animFrameId = null;
+  let floatSeedCount = 42;
+
+  const stopAnim = () => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+    isPlaying = false;
+    if (playBtn) playBtn.textContent = "▶ Sprout Seeds 1→N";
+  };
 
   const draw = () => {
     const ang = overrideAngle !== null ? overrideAngle : Number(angSlider?.value ?? 137.508);
     const count = Number(countSlider?.value ?? 42);
+    if (activeSlider) activeSlider.max = String(count);
+    const visibleCount = Math.max(1, Math.min(count, Number(activeSlider?.value ?? count)));
+    const activeIdx = visibleCount - 1;
     const bumpR = Number(bumpSlider?.value ?? 4.8);
     const showSpirals = Boolean(showSpiralsToggle?.checked ?? true);
 
+    if (activeVal) activeVal.textContent = `Seed #${activeIdx} (${visibleCount} of ${count})`;
     if (angVal) angVal.textContent = `${ang.toFixed(3)}°`;
     if (countVal) countVal.textContent = `${count} domes`;
     if (bumpVal) bumpVal.textContent = `${(bumpR * 0.48).toFixed(1)} mm`;
@@ -2195,6 +2971,12 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
     const pts = samplePhyllotaxisPoints({ count, rMax: 122, divergenceDeg: ang, rStart: 14 });
     const stats = computePhyllotaxisPackingScore({ count, rMax: 122, divergenceDeg: ang });
     const isGolden = Math.abs(ang - 137.508) <= 0.08;
+    const mathInfo = explainPointMath("phyllotaxis", {
+      index: activeIdx,
+      count,
+      divergenceDeg: ang,
+      rMax: 31.0,
+    });
 
     const ctx = canvas?.getContext?.("2d");
     if (ctx && canvas) {
@@ -2207,44 +2989,119 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
       // Outer sunflower rotor disc
       ctx.beginPath();
       ctx.arc(cx, cy, 136, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = isGolden ? "#2dd4bf" : "#f59e0b";
       ctx.stroke();
 
-      // Highlight Fibonacci parastichy spiral arms (step +13 and step +21)
-      if (showSpirals && pts.length >= 22) {
-        for (let i = 0; i + 8 < pts.length; i += 1) {
+      // Highlight Fibonacci parastichy spiral arms (step +8 and step +13) up to visibleCount
+      if (showSpirals && visibleCount >= 9) {
+        for (let i = 0; i + 8 < visibleCount; i += 1) {
           ctx.beginPath();
           ctx.moveTo(cx + pts[i].x, cy - pts[i].y);
           ctx.lineTo(cx + pts[i + 8].x, cy - pts[i + 8].y);
-          ctx.strokeStyle = "rgba(45, 212, 191, 0.32)";
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "rgba(45, 212, 191, 0.36)";
+          ctx.lineWidth = 1.7;
           ctx.stroke();
         }
-        for (let i = 0; i + 13 < pts.length; i += 1) {
+        for (let i = 0; i + 13 < visibleCount; i += 1) {
           ctx.beginPath();
           ctx.moveTo(cx + pts[i].x, cy - pts[i].y);
           ctx.lineTo(cx + pts[i + 13].x, cy - pts[i + 13].y);
-          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.38)";
+          ctx.lineWidth = 1.7;
           ctx.stroke();
         }
       }
 
-      // Draw each acupressure dome / seed socket
-      for (const p of pts) {
-        const px = cx + p.x;
-        const py = cy - p.y;
+      // Draw curved +137.5° jump arc from Seed #(n-1) to Active Seed #n
+      const curPt = pts[activeIdx];
+      const prevPt = activeIdx > 0 ? pts[activeIdx - 1] : null;
+      if (curPt && prevPt) {
+        const aPrev = (prevPt.index * ang) * DEG_TO_RAD;
+        const aCur = (curPt.index * ang) * DEG_TO_RAD;
+        const rArc = Math.min(115, Math.max(24, (prevPt.r + curPt.r) * 0.5));
+
+        // Ray to previous seed (dashed gold) and current seed (solid rose)
+        ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.arc(px, py, bumpR, 0, Math.PI * 2);
-        ctx.fillStyle = isGolden ? "#2dd4bf" : "#f59e0b";
-        ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "#0f172a";
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + prevPt.x, cy - prevPt.y);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + curPt.x, cy - curPt.y);
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Turn angle arc between prevPt and curPt
+        ctx.beginPath();
+        ctx.arc(cx, cy, rArc * 0.55, -aPrev, -aCur, true);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.2;
         ctx.stroke();
       }
+
+      // Draw each sprouted acupressure dome up to visibleCount
+      for (let i = 0; i < visibleCount; i += 1) {
+        const p = pts[i];
+        const px = cx + p.x;
+        const py = cy - p.y;
+        const isCurrent = i === activeIdx;
+        const isPrev = i === activeIdx - 1;
+
+        ctx.beginPath();
+        ctx.arc(px, py, isCurrent ? bumpR + 2.2 : bumpR, 0, Math.PI * 2);
+        ctx.fillStyle = isCurrent
+          ? "#f43f5e"
+          : isPrev
+          ? "#f59e0b"
+          : isGolden
+          ? "#2dd4bf"
+          : "#fb923c";
+        ctx.fill();
+        ctx.lineWidth = isCurrent ? 2.2 : 1.2;
+        ctx.strokeStyle = isCurrent ? "#fff1f2" : "#0f172a";
+        ctx.stroke();
+      }
+
+      if (curPt) {
+        const px = cx + curPt.x;
+        const py = cy - curPt.y;
+        ctx.beginPath();
+        ctx.arc(px, py, bumpR + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff1f2";
+        ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(
+          `Seed #${activeIdx} (${mathInfo.clockDeg.toFixed(1)}°)`,
+          Math.max(12, Math.min(W - 145, px + 9)),
+          Math.max(18, Math.min(H - 12, py - 8))
+        );
+      }
+    }
+
+    if (inspectorEl) {
+      inspectorEl.innerHTML = `
+        <div class="organic-math-inspector-title">
+          <span>🔍 Live Math in Action — Why Did Seed #${activeIdx} Land at ${mathInfo.clockDeg.toFixed(1)}°?</span>
+          <span>r = ${mathInfo.rMm.toFixed(1)} mm</span>
+        </div>
+        <div class="organic-math-steps">
+          <div>1. Angle step: θ_${activeIdx} = ${activeIdx} × ${ang.toFixed(3)}° = ${mathInfo.totalDeg.toFixed(1)}° → <strong>${mathInfo.clockDeg.toFixed(1)}° on the circle</strong></div>
+          <div>2. Outward radius: r_${activeIdx} = c · √(${activeIdx} + 0.5) = <strong>${mathInfo.rMm.toFixed(1)} mm from center</strong></div>
+        </div>
+        <div class="organic-math-why">💡 <strong>Why it's here:</strong> ${mathInfo.reason}</div>
+      `;
     }
 
     if (metricsEl) {
@@ -2253,25 +3110,38 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
         <span class="organic-metric-pill">Visible Spiral Families: <strong>8, 13 &amp; 21 (Fibonacci Numbers!)</strong></span>
       `;
     }
-    if (storyEl) {
-      if (Math.abs(ang - 90) < 1) {
-        storyEl.textContent =
-          "At 90° (a quarter turn), every 4th bump lands on the exact same line—leaving 4 crowded spokes and 4 huge empty pie slices!";
-      } else if (isGolden) {
-        storyEl.textContent =
-          "At 137.508° (360° ÷ φ²), no new bump ever lines up behind an older one! Every dome fills the widest remaining gap—giving your thumb an evenly textured massage disc from center to rim.";
-      } else if (ang < 137.508) {
-        storyEl.textContent =
-          `At ${ang.toFixed(2)}° (just ${(137.508 - ang).toFixed(2)}° below the Golden Angle), the domes start lining up into 13 pinwheel spokes with empty trenches between them.`;
-      } else {
-        storyEl.textContent =
-          `At ${ang.toFixed(2)}° (just ${(ang - 137.508).toFixed(2)}° above the Golden Angle), the spiral winds the other way and clumps into 8 curved arms.`;
-      }
-    }
 
     currentScad = `include <../../lib/domains/std_domains.scad>\n\nwith_theme("biophilic") {\n    dom_phyllotaxis_acupressure_pad_3d(\n        count = ${count}, r_max = 31.0, bump_r = ${(bumpR * 0.48).toFixed(2)}, bump_h = 1.80, divergence_deg = ${ang.toFixed(3)}\n    );\n}`;
     if (scadEl) scadEl.textContent = currentScad;
   };
+
+  const startAnim = (fromOne = false) => {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    const total = Number(countSlider?.value ?? 42);
+    if (fromOne || Number(activeSlider?.value ?? total) >= total) {
+      floatSeedCount = 1;
+    } else {
+      floatSeedCount = Number(activeSlider?.value ?? 1);
+    }
+    isPlaying = true;
+    if (playBtn) playBtn.textContent = "⏸ Pause";
+    const step = () => {
+      if (!isPlaying) return;
+      floatSeedCount += 0.32 * speedMult;
+      if (floatSeedCount >= total) {
+        floatSeedCount = 1;
+      }
+      if (activeSlider) activeSlider.value = String(Math.max(1, Math.round(floatSeedCount)));
+      draw();
+      animFrameId = requestAnimationFrame(step);
+    };
+    animFrameId = requestAnimationFrame(step);
+  };
+
+  activeSlider?.addEventListener("input", () => {
+    stopAnim();
+    draw();
+  });
 
   angSlider?.addEventListener("input", () => {
     overrideAngle = null;
@@ -2280,10 +3150,43 @@ function mountPhyllotaxisFidgetLab(card, { onSelectModelById } = {}) {
     }
     draw();
   });
-  for (const s of [countSlider, bumpSlider, showSpiralsToggle]) {
+  countSlider?.addEventListener("input", () => {
+    if (!isPlaying && activeSlider) {
+      activeSlider.max = countSlider.value;
+      activeSlider.value = countSlider.value;
+    }
+    draw();
+  });
+  for (const s of [bumpSlider, showSpiralsToggle]) {
     s?.addEventListener("input", draw);
     s?.addEventListener("change", draw);
   }
+
+  for (const btn of card.querySelectorAll("[data-phy-speed]")) {
+    btn.addEventListener("click", () => {
+      speedMult = Number(btn.getAttribute("data-phy-speed") || 1);
+      for (const b of card.querySelectorAll("[data-phy-speed]")) {
+        b.classList.toggle("active", b === btn);
+      }
+    });
+  }
+
+  for (const btn of card.querySelectorAll("[data-phy-step]")) {
+    btn.addEventListener("click", () => {
+      stopAnim();
+      const total = Number(countSlider?.value ?? 42);
+      const delta = Number(btn.getAttribute("data-phy-step") || 1);
+      const next = Math.max(1, Math.min(total, Number(activeSlider?.value ?? total) + delta));
+      if (activeSlider) activeSlider.value = String(next);
+      draw();
+    });
+  }
+
+  playBtn?.addEventListener("click", () => {
+    if (isPlaying) stopAnim();
+    else startAnim(false);
+  });
+  replayBtn?.addEventListener("click", () => startAnim(true));
 
   for (const btn of card.querySelectorAll("[data-phy-angle-preset]")) {
     btn.addEventListener("click", () => {

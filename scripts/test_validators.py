@@ -1511,9 +1511,19 @@ const {{
   computePhyllotaxisPackingScore,
   sampleTuringCoralMaze,
   sampleCymaticWaveField,
+  explainPointMath,
   NATURE_FIDGET_CATALOG_CARDS,
   NATURE_FIDGET_RECIPE_TEMPLATES,
 }} = await import("{js_root}/domains/guides/organic-math-interactive.js");
+
+const sfExplain = explainPointMath("superformula", {{ r: 36, m: 5, n1: 0.72, n2: 1.7, thetaDeg: 72 }});
+assert.ok(sfExplain.rho > 0 && sfExplain.reason.includes("Lobe Peak"));
+const bzExplain = explainPointMath("bezier", {{ t: 0.5, point: {{ x: 6, y: 15 }} }});
+assert.ok(Math.abs(bzExplain.w0 + bzExplain.w1 + bzExplain.w2 + bzExplain.w3 - 1.0) < 1e-6);
+const spExplain = explainPointMath("spiral", {{ rStart: 2.2, growth: 0.17, thetaDeg: 360, maxAng: 540 }});
+assert.ok(spExplain.rLog > 2.2 && spExplain.rTape > spExplain.rLog);
+const phyExplain = explainPointMath("phyllotaxis", {{ index: 21, count: 42, divergenceDeg: 137.508, rMax: 31 }});
+assert.ok(phyExplain.reason.includes("Seed #21"));
 
 // When n1=n2=n3=2, Gielis Superformula collapses to a constant circle of radius r
 assert.ok(Math.abs(evalSuperformulaRadius(37, {{ r: 30, m: 4, n1: 2, n2: 2, n3: 2 }}) - 30) < 1e-6);
