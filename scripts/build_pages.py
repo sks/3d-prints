@@ -17,6 +17,13 @@ from urllib.parse import quote
 
 DEFAULT_SITE_URL = "https://productionnotes.dev/3d-prints/"
 
+GOOGLE_ANALYTICS_HEAD_SNIPPET = """    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJBJ5TD5"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>"""
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
     build_3mf_zip_bundle,
@@ -2477,6 +2484,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         guide_page_html = f"""<!doctype html>
 <html lang="en" data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}">
   <head>
+{GOOGLE_ANALYTICS_HEAD_SNIPPET}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{_esc(title)} — 3D Printing Technical Guide | 3D Prints Studio</title>
@@ -2786,6 +2794,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     guides_index_html = f"""<!doctype html>
 <html lang="en" data-theme="dark" data-page-kind="guides-hub">
   <head>
+{GOOGLE_ANALYTICS_HEAD_SNIPPET}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD | 3D Prints Studio</title>
@@ -4157,6 +4166,7 @@ def _write_single_model_seo_page(
     page_html = f"""<!doctype html>
 <html lang="en">
   <head>
+{GOOGLE_ANALYTICS_HEAD_SNIPPET}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{_esc(page_title)}</title>

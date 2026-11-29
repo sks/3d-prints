@@ -25,6 +25,10 @@ from printables_api import (  # noqa: E402
     format_printables_url,
     parse_printables_model_id,
 )
+from scad_lib.mesh_to_scad import (  # noqa: E402
+    fetch_printables_watertight_meshes,
+    synthesize_scad_from_watertight_meshes,
+)
 from scad_utils import (  # noqa: E402
     DEFAULT_CONTAINER_IMAGE,
     OpenSCADRunner,
@@ -197,6 +201,8 @@ def resolve_reference_inspection(
                 f"Notice: Direct download unavailable for [{chosen['id']}] {chosen['name']} ({exc}); trying fallback...",
                 file=sys.stderr,
             )
+            if "cannot_download_premium_file" in str(exc):
+                break
             continue
 
         label = f"{chosen['folder']}/{chosen['name']}" if chosen["folder"] else chosen["name"]
@@ -464,20 +470,23 @@ def build_pull_request_body(
             )
     cav_text = "\n".join(cav_bullets) if cav_bullets else "  - Extracted outer envelope and flush multi-color inlay geometry"
 
+    branch_name = f"feat/printables-{model_id}-{slug[:32]}"
+    raw_base = f"https://raw.githubusercontent.com/sks/3d-prints/{branch_name}/output/png/{slug}"
+
     return f"""## Summary
 
 <!-- Briefly describe the new OpenSCAD model(s), library additions, or tooling changes in this PR. -->
 
-Automated Printables `.3MF` reverse-engineering import of **[{model_title}]({model_url})** (`Printables ID: #{model_id}` by `{author}`):
+Automated Printables `.3MF` / `.STL` true-mesh OpenSCAD import of **[{model_title}]({model_url})** (`Printables ID: #{model_id}` by `{author}`):
 
 - **Generated Parametric OpenSCAD Model**: `{rel_scad_path}`
-- **Reference `.3MF` File Analyzed**: `{inspection.get('file', 'model.3mf')}` (`{ref_sx:.2f} × {ref_sy:.2f} × {ref_sz:.2f} mm`, `{inspection.get('object_count', 1)}` 3MF objects, `{inspection.get('color_inlay_count', 0)}` flush `0.60 mm` multi-color inlays)
+- **Reference Mesh File(s) Embedded**: `{inspection.get('file', 'model.3mf')}` (`{ref_sx:.2f} × {ref_sy:.2f} × {ref_sz:.2f} mm`, `{inspection.get('object_count', 1)}` 3MF/STL objects)
 - **Extracted Cavity & Hardware Specifications**:
 {cav_text}
 - **Rendered Artifacts Included**:
   - `.stl` mesh (`output/stl/{slug}/{slug}.stl`)
   - Strict 1-color-per-file `.3mf` layers (`output/3mf/{slug}/`)
-  - Multi-angle orthographic & isometric `.png` renders (`output/png/{slug}/default/`)
+  - Multi-angle orthographic & isometric `.png` renders (`output/png/{slug}/`)
 
 ## Related Issue
 
@@ -510,6 +519,12 @@ Please confirm each item before requesting review (see [`CONTRIBUTING.md`](../CO
 ## Validation Output / Preview Renders
 
 <!-- Paste the output of `python3 scripts/validate_scad.py <your_model.scad> --discover-modes` and attach multi-angle PNG previews if applicable. -->
+
+| Isometric Front-Right (`iso_front_right.png`) | Top Face (`top.png`) |
+| :---: | :---: |
+| ![Isometric Front Right]({raw_base}/iso_front_right.png) | ![Top View]({raw_base}/top.png) |
+| **Isometric Front-Left (`iso_front_left.png`)** | **Underside Vaulted Core (`bottom.png`)** |
+| ![Isometric Front Left]({raw_base}/iso_front_left.png) | ![Bottom View]({raw_base}/bottom.png) |
 
 ```text
 $ python3 scripts/validate_scad.py --lint-only {rel_scad_path}
@@ -559,6 +574,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     repo_root = Path.cwd().resolve()
 
+    mesh_parts: list[dict[str, Any]] = []
     if args.offline_3mf:
         model_id = re.sub(r"\D+", "", args.model) or "1908174"
         model_title = args.offline_title
@@ -569,13 +585,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         client = PrintablesClient()
         model_id = parse_printables_model_id(args.model)
-        detail = client.get_model_detail(model_id, include_related=0)
+        detail = client.get_model_detail(model_id, include_related=6)
         model_title = detail.get("name") or f"Printables Model {model_id}"
         model_url = format_printables_url(model_id, detail.get("slug"))
         user = detail.get("user") or {}
         author = user.get("publicUsername") or user.get("handle") or "PrintablesCreator"
         summary = detail.get("summary") or ""
         inspection = resolve_reference_inspection(client, detail, model_id, pattern=args.filter)
+        mesh_parts = fetch_printables_watertight_meshes(client, detail, model_id, pattern=args.filter)
 
     slug = slugify_model_name(model_id, model_title, explicit_slug=args.slug)
     section_clean = args.section.strip("/").removeprefix("models/")
@@ -584,25 +601,6 @@ def main(argv: list[str] | None = None) -> int:
     scad_path = scad_dir / f"{slug}.scad"
     rel_scad_path = scad_path.relative_to(repo_root).as_posix()
 
-    scad_code = synthesize_parametric_scad(
-        slug=slug,
-        model_id=model_id,
-        model_title=model_title,
-        model_url=model_url,
-        author=author,
-        summary=summary,
-        inspection=inspection,
-    )
-    scad_path.write_text(scad_code, encoding="utf-8")
-    print(f"[1/4] Generated parametric OpenSCAD model: {rel_scad_path}")
-
-    lint_issues = lint_scad_source(scad_path)
-    if lint_issues:
-        print(f"Error: Generated SCAD failed static lint: {lint_issues}", file=sys.stderr)
-        return 1
-    lint_summary = f"[PASS] {rel_scad_path} (0 static lint issues)"
-    print(f"[2/4] {lint_summary}")
-
     runner = OpenSCADRunner(
         use_container=args.use_container,
         container_image=args.container_image,
@@ -610,18 +608,69 @@ def main(argv: list[str] | None = None) -> int:
     )
     runner.ensure_capabilities()
     bed_xyz = resolve_bed_size(None, "bambu-p1s")
-    stl_check_path = (args.output_dir.resolve() / "stl" / slug / f"{slug}.stl")
-    val_res = export_and_validate_scad(
-        runner=runner,
-        scad_path=scad_path,
-        stl_out=stl_check_path,
-        variant="default",
-        defines=[],
-        bed_xyz=bed_xyz,
+    stl_check_path = args.output_dir.resolve() / "stl" / slug / f"{slug}.stl"
+
+    # Prefer embedding the actual 3D watertight mesh geometry from Printables when available
+    true_mesh_scad = (
+        synthesize_scad_from_watertight_meshes(
+            slug=slug,
+            model_id=model_id,
+            model_title=model_title,
+            model_url=model_url,
+            author=author,
+            summary=summary,
+            parts=mesh_parts,
+        )
+        if mesh_parts
+        else None
     )
-    if not val_res.passed:
-        print(f"Error: Generated SCAD failed DFM validation: {val_res.errors + val_res.dfm_issues}", file=sys.stderr)
-        return 1
+
+    val_res = None
+    if true_mesh_scad is not None:
+        scad_path.write_text(true_mesh_scad, encoding="utf-8")
+        if not lint_scad_source(scad_path):
+            candidate_res = export_and_validate_scad(
+                runner=runner,
+                scad_path=scad_path,
+                stl_out=stl_check_path,
+                variant="default",
+                defines=[],
+                bed_xyz=bed_xyz,
+            )
+            if candidate_res.passed:
+                val_res = candidate_res
+                inspection["file"] = " + ".join(p["name"] for p in mesh_parts[:3])
+
+    if val_res is None:
+        scad_code = synthesize_parametric_scad(
+            slug=slug,
+            model_id=model_id,
+            model_title=model_title,
+            model_url=model_url,
+            author=author,
+            summary=summary,
+            inspection=inspection,
+        )
+        scad_path.write_text(scad_code, encoding="utf-8")
+        lint_issues = lint_scad_source(scad_path)
+        if lint_issues:
+            print(f"Error: Generated SCAD failed static lint: {lint_issues}", file=sys.stderr)
+            return 1
+        val_res = export_and_validate_scad(
+            runner=runner,
+            scad_path=scad_path,
+            stl_out=stl_check_path,
+            variant="default",
+            defines=[],
+            bed_xyz=bed_xyz,
+        )
+        if not val_res.passed:
+            print(f"Error: Generated SCAD failed DFM validation: {val_res.errors + val_res.dfm_issues}", file=sys.stderr)
+            return 1
+
+    print(f"[1/4] Generated parametric OpenSCAD model: {rel_scad_path}")
+    lint_summary = f"[PASS] {rel_scad_path} (0 static lint issues)"
+    print(f"[2/4] {lint_summary}")
 
     vm = val_res.metrics
     validation_line = (
