@@ -7,17 +7,9 @@ import tempfile
 from pathlib import Path
 from typing import Any, Sequence
 
-from audit_and_apply_lightweighting import select_optimal_core_mode
-from printables_api import PrintablesClient, filter_model_files
-from scad_lib import (
-    MeshMetrics,
-    Triangle,
-    Vertex,
-    analyze_mesh,
-    parse_3mf,
-    parse_stl,
-    split_mesh_shells,
-)
+from .mesh_analysis import analyze_mesh, parse_stl, split_mesh_shells
+from .models import MeshMetrics, Triangle, Vertex
+from .threemf_inspector import parse_3mf
 
 
 def _format_polyhedron_module(mod_name: str, tris: Sequence[Triangle]) -> str:
@@ -92,12 +84,14 @@ def _parse_raw_mesh_bytes(raw_bytes: bytes, ext: str) -> list[Triangle]:
 
 
 def fetch_printables_watertight_meshes(
-    client: PrintablesClient,
+    client: Any,
     detail: dict[str, Any],
     model_id: str,
     pattern: str | None = None,
 ) -> list[dict[str, Any]]:
     """Download .stl/.3mf files from a Printables model (or its free related models if store-gated) and extract watertight meshes."""
+    from printables_api import filter_model_files
+
     candidates = filter_model_files(detail, extensions=(".stl", ".3mf"), pattern=pattern)
     downloaded_parts: list[dict[str, Any]] = []
 
@@ -196,6 +190,8 @@ def synthesize_scad_from_watertight_meshes(
     sorted_parts = sorted(parts, key=lambda p: p["metrics"].volume_mm3, reverse=True)
     main_part = sorted_parts[0]
     main_m: MeshMetrics = main_part["metrics"]
+    from audit_and_apply_lightweighting import select_optimal_core_mode
+
     default_core_mode = select_optimal_core_mode(Path(f"{slug}.scad"))
 
     clean_title = " ".join(model_title.replace("|", "—").split())
@@ -209,6 +205,11 @@ def synthesize_scad_from_watertight_meshes(
         f"// {clean_summary}",
         "// Embeds the actual 3D watertight polyhedron mesh geometry with Bambu Lab",
         "// 4-color AMS layer routing and a 45-degree vaulted structural core.",
+        f"// Real-Life Hook: Print a true-to-design multi-color Bambu AMS edition of {clean_title} (Printables #{model_id}) with built-in structural lightweighting.",
+        "// Problem Solved: Raw community STL files lack Bambu Lab multi-color layer routing, print-flat bed verification, and 45-degree vaulted underside lightweighting.",
+        "// How to Use at Home: Drag all 4 single-color .3mf files into Bambu Studio as a single multi-part object, slice at 0.20 mm layer height with 0 supports, and display on your desk or shelf.",
+        f"// What Fits: {clean_title} ({main_m.size_mm[0]:.1f} x {main_m.size_mm[1]:.1f} x {main_m.size_mm[2]:.1f} mm native envelope) on any 180-256 mm FDM print bed.",
+        "// Best Spot at Home: Desk, Gaming Setup, Bookshelf & Studio Display",
         "// ============================================================================",
         "",
         "include <../../lib/startrek_lcars.scad>",

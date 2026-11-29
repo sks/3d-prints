@@ -320,6 +320,17 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertIn("https://bsky.app/intent/compose", model_page_html)
             self.assertIn('class="markdown-body print-guide-body"', model_page_html)
             self.assertIn("window.print()", model_page_html)
+            for page_content in (
+                html_text,
+                model_page_html,
+                (site_out / "guides" / "index.html").read_text(encoding="utf-8"),
+                (site_out / "guides" / "01-3d-printing-101-from-mesh-to-plastic.html").read_text(encoding="utf-8"),
+            ):
+                self.assertIn(
+                    '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KJBJ5TD5"></script>',
+                    page_content,
+                )
+                self.assertIn("function gtag(){dataLayer.push(arguments);}", page_content)
             self.assertIn("@media print", css_text)
             self.assertTrue((site_out / "sitemap.xml").exists())
             sitemap_text = (site_out / "sitemap.xml").read_text(encoding="utf-8")
@@ -1757,7 +1768,9 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             inspect_3mf_package,
             match_3mf_cavity_hardware_spec,
             parse_3mf,
+            synthesize_scad_from_watertight_meshes,
         )
+        from scad_lib.real_life_stories import parse_scad_real_life_story
 
         # 1. URL & model ID parsing + file filtering
         self.assertEqual(parse_printables_model_id("1908174"), "1908174")
@@ -1879,6 +1892,29 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
             # Adjust relative include for temp directory compilation via OPENSCADPATH=lib
             gen_scad.write_text(scad_text.replace("../../lib/", ""), encoding="utf-8")
             self.assertEqual(lint_scad_source(gen_scad), [])
+            story = parse_scad_real_life_story(gen_scad)
+            self.assertEqual(len(story), 5, msg=f"Missing colocated story fields in parametric SCAD: {story}")
+
+            box_part_tris = make_box_tris(0.0, 0.0, 0.0, 30.0, 20.0, 12.0)
+            box_part_m = analyze_mesh(box_part_tris)
+            true_mesh_scad = synthesize_scad_from_watertight_meshes(
+                slug=slug,
+                model_id="1908174",
+                model_title="Battery Boxes | AA/AAA",
+                model_url="https://www.printables.com/model/1908174-battery-boxes",
+                author="Moonyx",
+                summary="Boxes for most common battery types",
+                parts=[
+                    {
+                        "name": "BoxAA.stl",
+                        "tris": box_part_tris,
+                        "metrics": box_part_m,
+                        "shells": [box_part_tris],
+                    }
+                ],
+            )
+            self.assertIsNotNone(true_mesh_scad)
+            self.assertEqual(len(parse_scad_real_life_story(true_mesh_scad or "")), 5)
 
             pr_body = build_pull_request_body(
                 model_id="1908174",

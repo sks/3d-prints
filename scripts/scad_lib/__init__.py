@@ -56,6 +56,10 @@ from .threemf_utils import (
     normalize_single_color_3mf,
     parse_3mf,
 )
+from .mesh_to_scad import (
+    fetch_printables_watertight_meshes,
+    synthesize_scad_from_watertight_meshes,
+)
 from .real_life_stories import (
     load_colocated_real_life_stories,
     parse_scad_real_life_story,
@@ -91,6 +95,7 @@ __all__ = [
     "eval_scad_numeric_expr",
     "evaluate_dfm",
     "export_and_validate_scad",
+    "fetch_printables_watertight_meshes",
     "generate_3mf_guide_markdown",
     "generate_scad_reference_from_3mf_inspection",
     "inspect_3mf_colors",
@@ -108,5 +113,6 @@ __all__ = [
     "resolve_bed_size",
     "resolve_real_life_story",
     "split_mesh_shells",
+    "synthesize_scad_from_watertight_meshes",
     "verify_keyhole_lip_mesh",
 ]
