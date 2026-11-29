@@ -1180,7 +1180,7 @@ assert.equal(
 assert.ok(buildSeoMetadata(models[0], {{ id: "default", label: "Default" }}).title.includes("3D Ambigram"));
 
 // 3b. Guides & Glossary Domain + Utility Function Annotations
-assert.equal(BLOG_GUIDES.length, 8);
+assert.equal(BLOG_GUIDES.length, 9);
 assert.ok(GLOSSARY_TERMS.length >= 25);
 assert.ok(UTILITY_FUNCTION_ANNOTATIONS.length >= 20);
 assert.ok(GLOSSARY_TERMS.every((t) => typeof t.eli5 === "string" && t.eli5.length > 20));
@@ -1189,11 +1189,12 @@ const teardropBoreFn = findUtilityFunctionByName("fdm_teardrop_bore_y");
 assert.ok(teardropBoreFn.eli5.includes("sideways tunnel"));
 assert.equal(groupGuidesByTrack(BLOG_GUIDES).length, 3);
 assert.equal(findGuideBySlug("02-structural-lightweighting-honeycomb-isogrid-modes").number, 2);
+assert.equal(findGuideBySlug("09-openscad-coding-standards-bosl2-and-ci-linting").number, 9);
 assert.equal(findAdjacentGuide("01-3d-printing-101-from-mesh-to-plastic", 1).number, 2);
 assert.ok(findAdjacentGuide("01-3d-printing-101-from-mesh-to-plastic", -1));
 assert.equal(findGlossaryTermById("isogrid").category, "structural_mechanics");
 assert.ok(filterGlossaryTerms(GLOSSARY_TERMS, {{ category: "structural_mechanics", query: "honeycomb" }}).some((t) => t.id === "core_mode_honeycomb"));
-assert.equal(computeReadingProgress(["01-3d-printing-101-from-mesh-to-plastic"], BLOG_GUIDES).percent, 13);
+assert.equal(computeReadingProgress(["01-3d-printing-101-from-mesh-to-plastic"], BLOG_GUIDES).percent, 11);
 const clickPawlFn = findUtilityFunctionByName("st_click_pawl_2d(11.5, 2.0)");
 assert.equal(clickPawlFn.id, "st_click_pawl_2d");
 assert.ok(clickPawlFn.library.includes("startrek_lcars.scad"));
@@ -1650,11 +1651,11 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         repo_root = Path(__file__).resolve().parent.parent
         blogs_dir = repo_root / "docs" / "blogs"
         self.assertTrue((blogs_dir / "README.md").exists())
-        self.assertEqual(len(BLOG_GUIDE_SPECS), 8)
+        self.assertEqual(len(BLOG_GUIDE_SPECS), 9)
         self.assertGreaterEqual(len(GLOSSARY_TERM_SPECS), 25)
 
         payload = _build_guides_and_glossary_payload(repo_root)
-        self.assertEqual(payload["total_guides"], 8)
+        self.assertEqual(payload["total_guides"], 9)
         self.assertEqual(payload["total_glossary_terms"], len(GLOSSARY_TERM_SPECS))
 
         for g in payload["guides"]:
@@ -1674,10 +1675,22 @@ assert.ok(elements.get("customizerPanel")?.innerHTML.includes("Main"));
         self.assertIn("What Is `st_click_pawl_2d`?", guide5_md)
         self.assertIn("Star Trek LCARS Shared Library", guide5_md)
 
+        guide9_md = (blogs_dir / "09-openscad-coding-standards-bosl2-and-ci-linting.md").read_text(encoding="utf-8")
+        for gh_repo_url in (
+            "https://github.com/BelfrySCAD/BOSL2",
+            "https://github.com/nophead/NopSCADlib",
+            "https://github.com/openscad/openscad",
+            "https://github.com/openscad/MCAD",
+            "https://gitlab.com/JulianStirling/sca2d",
+            "https://github.com/kennetek/gridfinity-rebuilt-openscad",
+            "https://github.com/sks/3d-prints",
+        ):
+            self.assertIn(gh_repo_url, guide9_md)
+
         built_site = repo_root / "build" / "site"
         if (built_site / "data" / "guides.json").exists():
             guides_json = json.loads((built_site / "data" / "guides.json").read_text(encoding="utf-8"))
-            self.assertEqual(guides_json["total_guides"], 8)
+            self.assertEqual(guides_json["total_guides"], 9)
             self.assertTrue((built_site / "guides" / "index.html").exists())
             index_html_text = (built_site / "guides" / "index.html").read_text(encoding="utf-8")
             self.assertIn('data-page-kind="guides-hub"', index_html_text)

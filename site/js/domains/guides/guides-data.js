@@ -1568,6 +1568,103 @@ assert len(colors) == 1`,
     code_example: `door_gap = FDM_CLEARANCE_HINGE;`,
     example_models: ["golden_snitch", "er24_warp_core_ejection_prod_deploy_flip_cover"],
   },
+  {
+    id: "st_rounded_rect_2d",
+    name: "st_rounded_rect_2d",
+    kind: "OpenSCAD 2D BOSL2 Rounded Rectangle Module",
+    library: "lib/startrek_lcars.scad (backed by BOSL2 rect())",
+    prefix_meaning: "st_ = Star Trek LCARS Shared Library; _2d = Two-Dimensional profile",
+    signature: "module st_rounded_rect_2d(w, h, r = 3.0)",
+    short_summary:
+      "Centered 2D rectangle of width w and height h with corner fillet radius r clamped safely via BOSL2 rect([w, h], rounding = cr).",
+    eli5:
+      "Draws a flat 2D rectangle with smooth rounded corners using the BOSL2 library so sharp corners don't snag or peel up from the print bed.",
+    detailed_explanation:
+      "Delegates directly to BOSL2 rect([max(0.2, w), max(0.2, h)], rounding = min(r, min(w, h) * 0.48), $fn = 28) for fast 2D-first boolean extrusions.",
+    parameters: [
+      { name: "w, h", default_val: "80.0, 50.0 mm", purpose: "Outer X width and Y height of the 2D rectangle." },
+      { name: "r", default_val: "3.0 mm", purpose: "Corner fillet radius in millimeters." },
+    ],
+    code_example: `linear_extrude(height = 6.0) st_rounded_rect_2d(80, 50, r = 4.0);`,
+    example_models: ["st01_combadge_mag_cable_clip", "er01_lcars_wall_header_tile", "ecb10_gridfinity_starship_drawer_organizers"],
+  },
+  {
+    id: "lint_scad_source",
+    name: "lint_scad_source",
+    kind: "Python Static OpenSCAD Code Linter Utility",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "lint_ = Static Source-Code Analysis & Standards Verification",
+    signature: "def lint_scad_source(scad_path: Path) -> list[str]",
+    short_summary:
+      "Static source-code linter checking .scad files in <0.1s for header banners, preview-aware $fa/$fs, // [min:step:max] Customizer slider ranges, /* [Hidden] */ isolation, zero #/!/% debug modifiers, and registered st_color() tokens.",
+    eli5:
+      "A spell-checker for 3D CAD code that reads every .scad file in a blink to catch missing slider ranges, leftover debug flags, or slow settings before you even press render.",
+    detailed_explanation:
+      "Invoked via make lint (python3 scripts/validate_scad.py --lint-only). Enforces repository OpenSCAD coding, BOSL2, and MakerWorld/Customizer standards across all 145+ models without spawning an OpenSCAD process.",
+    parameters: [
+      { name: "scad_path", default_val: "Path('models/.../*.scad')", purpose: "Path to the .scad source file to inspect." },
+    ],
+    code_example: `issues = lint_scad_source(Path("models/startrek_gadgets/st10_starfleet_headphone_hanger.scad"))`,
+    example_models: ["st10_starfleet_headphone_hanger", "ecb10_gridfinity_starship_drawer_organizers"],
+  },
+  {
+    id: "discover_customizer_params",
+    name: "discover_customizer_params",
+    kind: "Python OpenSCAD Customizer Parser Utility",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "discover_ = Static AST / Metadata Discovery Utility",
+    signature: "def discover_customizer_params(scad_path: Path) -> list[dict]",
+    short_summary:
+      "Extracts top-level OpenSCAD Customizer parameters grouped by /* [Section] */ tabs (excluding /* [Hidden] */) with default values, // [min:step:max] range options, and descriptions.",
+    eli5:
+      "Reads the special comments at the top of an OpenSCAD file and turns them into a neat table of user-adjustable sliders and dropdowns on the website.",
+    detailed_explanation:
+      "Implements the official OpenSCAD Customizer and Bambu MakerWorld comment grammar, stopping at the first module/function/geometry statement and omitting variables inside /* [Hidden] */.",
+    parameters: [
+      { name: "scad_path", default_val: "Path('models/.../*.scad')", purpose: "Path to the .scad file." },
+    ],
+    code_example: `params = discover_customizer_params(Path("models/ambigram/ambigram.scad"))`,
+    example_models: ["ambigram", "kinetic_sign", "golden_snitch"],
+  },
+  {
+    id: "parse_scad_header",
+    name: "parse_scad_header",
+    kind: "Python OpenSCAD Banner Metadata Parser",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "parse_ = Metadata Extraction Utility",
+    signature: "def parse_scad_header(scad_path: Path) -> tuple[str, str]",
+    short_summary:
+      "Extracts (title, description) from the leading // ===... banner comment block of a .scad file for catalog cards and SEO metadata.",
+    eli5:
+      "Reads the title sign at the very top of a .scad file so the website and search engines know what the 3D model is called and what it does.",
+    detailed_explanation:
+      "Used by scripts/build_pages.py and lint_scad_source() to populate HTML <title>, Open Graph descriptions, Schema.org 3DModel JSON-LD, and catalog search indexes.",
+    parameters: [
+      { name: "scad_path", default_val: "Path('models/.../*.scad')", purpose: "Path to the .scad file." },
+    ],
+    code_example: `title, summary = parse_scad_header(Path("models/golden_snitch/golden_snitch.scad"))`,
+    example_models: ["golden_snitch", "er01_lcars_wall_header_tile"],
+  },
+  {
+    id: "discover_printable_variants",
+    name: "discover_printable_variants",
+    kind: "Python OpenSCAD Variant & Part Router Parser",
+    library: "scripts/scad_utils.py",
+    prefix_meaning: "discover_ = Static AST / Metadata Discovery Utility",
+    signature: "def discover_printable_variants(scad_path: Path, explicit_parts = None, discover_modes: bool = False) -> list[tuple[str, list[str]]]",
+    short_summary:
+      "Discovers all printable part enum options (skipping part=\"assembly\") and *_mode generator variants from OpenSCAD Customizer comments.",
+    eli5:
+      "Automatically finds every separate printable piece (like a box's body, door, and wings) inside a single .scad file so the build script can export and test each piece on its own.",
+    detailed_explanation:
+      "Powers automated multi-part STL/3MF export and per-part Z = 0 DFM validation in scripts/render_scad.py and scripts/validate_scad.py.",
+    parameters: [
+      { name: "scad_path", default_val: "Path('models/.../*.scad')", purpose: "Path to the .scad file." },
+      { name: "discover_modes", default_val: "True", purpose: "Expand *_mode enum parameters (such as ambigram_mode)." },
+    ],
+    code_example: `variants = discover_printable_variants(Path("models/golden_snitch/golden_snitch.scad"), discover_modes=True)`,
+    example_models: ["golden_snitch", "kinetic_sign", "ambigram"],
+  },
 ];
 
 export const BLOG_GUIDES = [
@@ -2611,5 +2708,147 @@ In our **World National Animal & Bird Transforming Face Series (\`models/nationa
 | \`st_breakaway_sprue\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | First-layer (\`Z = 0\`) breakaway print sprue joining Part A (face plaque) and Part B (rotary dial or dovetail visor) | Like the thin plastic tab holding model airplane parts on their frame—it keeps two moving parts connected on the printer bed during printing, and you snap it off with your fingers when done. |
 | \`er_keyhole_thru\` | \`lib/engineering_decor_lib.scad\` (\`er_\` = Engineering Room Decor Shared Library) | Straight-bridged rectangular T-slot wall-mount keyhole cutter on the rear of the plaque | The keyhole slot on the back of a wall plaque that hooks onto a wall screw—built with straight flat walls inside so the printer can string tight straight lines across the gap like a suspension bridge. |
 | \`st_mag_pocket_bottom\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library) | Underside press-fit \`8 × 3 mm\` neodymium magnet barrel (\`d = 8.28 mm, h = 3.2 mm\`) with 45° conical vault roof | A hole on the bottom of a stand where you press in a round fridge magnet, topped with a pointy 45° wizard-hat cone roof so the printer can close the ceiling in mid-air without scaffolding. |`,
+  },
+  {
+    slug: "09-openscad-coding-standards-bosl2-and-ci-linting",
+    number: 9,
+    track_id: "mechanisms",
+    level: "Starter → Advanced",
+    reading_minutes: 10,
+    title: "OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting",
+    subtitle:
+      "How to write clean, maintainable, parametric OpenSCAD (.scad) files using BOSL2, NopSCADlib, MakerWorld/Customizer slider standards, and automated DFM linters—explained simply with direct GitHub links.",
+    doc_path: "docs/blogs/09-openscad-coding-standards-bosl2-and-ci-linting.md",
+    example_models: [
+      "ecb10_gridfinity_starship_drawer_organizers",
+      "st10_starfleet_headphone_hanger",
+      "er15_daystrom_raspberry_pi_lcars_server_bay",
+      "golden_snitch",
+    ],
+    glossary_ids: [
+      "csg_operations",
+      "polyhole_compensation",
+      "teardrop_bore",
+      "boolean_epsilon",
+      "watertight_manifold",
+      "connected_shell",
+    ],
+    markdown: `# OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting
+
+- **Track**: Track 3 — Compliant Mechanisms, Multi-Color **3D Manufacturing Format (\`.3MF\`)** & Optical **Computer-Aided Design (CAD)**
+- **Difficulty**: Starter → Advanced (Software Engineering for **Three-Dimensional (3D)** Parametric CAD)
+- **Reading Pace**: ~10 minutes
+- **Real-World Catalog Examples**: \`ecb10_gridfinity_starship_drawer_organizers\` (**Engineering Command Bay (\`ecb\`) Series #10 — Gridfinity Drawer Organizers**), \`st10_starfleet_headphone_hanger\` (**Star Trek Library Computer Access and Retrieval System (\`st\`) Series #10**), \`er15_daystrom_raspberry_pi_lcars_server_bay\` (**Engineering Room Decor (\`er\`) Series #15**), \`golden_snitch\`
+
+> **Interactive Utility & Acronym Annotations**: Every short form is written out in full on first mention, and every OpenSCAD or Python utility function (such as \`lint_scad_source\`, \`discover_customizer_params\`, \`parse_scad_header\`, \`discover_printable_variants\`, \`fdm_structural_core_cutter\`, \`r_poly\`, \`fdm_teardrop_2d\`, \`st_rounded_rect_2d\`, \`st_color\`, or \`analyze_mesh\`) is an interactive annotation—**hover or press \`Tab\` for an instant helper popover**, or **click / press \`Enter\` to open the full Utility Function Reference Modal**.
+
+---
+
+## 1. Why OpenSCAD Code Needs a Coding Standard (Simple Explanation)
+
+**OpenSCAD** is often called *"The Programmer's Solid Three-Dimensional (3D) Computer-Aided Design (CAD) Modeller"* because you build physical objects using text scripts (\`.scad\` files) instead of dragging shapes with a mouse.
+
+However, without clear coding standards and shared open-source libraries, raw \`.scad\` files quickly turn into hard-to-maintain "spaghetti code":
+- **Unreadable Coordinate Math ("Magic Numbers")**: Writing \`translate([0, 0, 14.2 - 3.6 + 0.02]) cylinder(h = 8.4, r = 4.14);\` leaves future readers guessing what \`14.2\`, \`3.6\`, or \`4.14\` mean or whether the units are millimeters (\`mm\`) or inches.
+- **Broken Customizer Sliders**: Leaving off range comments (\`// [10:0.5:50]\`) or mixing internal math variables with user settings breaks the interactive parameter sliders in the OpenSCAD desktop app, Thingiverse, and **Bambu Lab MakerWorld Parametric Model Maker**.
+- **Slow Renders**: Hardcoding a high global facet count like \`$fn = 96;\` at the top of a file forces OpenSCAD to calculate 96 polygon sides on every tiny \`1 mm\` rounded corner, slowing previews from \`0.2\` seconds to several minutes.
+- **Silent Geometry Bugs**: Leaving a debug highlight modifier (\`#\` or \`%\`) in a file or forgetting a \`0.02 mm\` boolean overlap (\`eps = 0.02\`) can create non-manifold zero-thickness skins or detached floating parts that fail on the **Fused Deposition Modeling (FDM)** print bed.
+
+By adopting community-proven open-source libraries and automated **Continuous Integration (CI)** linters, every \`.scad\` file in a repository reads like clean, self-documenting code that compiles in \`< 0.3\` seconds and prints reliably on the first try.
+
+\`\`\`mermaid
+flowchart LR
+  LIBS["1. Open-Source GitHub Libraries\\nBelfrySCAD/BOSL2 (Git Submodule)\\n+ NopSCADlib Polyholes + fdm_std.scad"] --> CODE["2. Standardized .SCAD Model\\nHeader Banner + // [min:step:max] Sliders\\n+ /* [Hidden] */ + BOSL2 up()/zrot_copies()"]
+  CODE --> LINT["3. Static Source Linter (make lint)\\nlint_scad_source() in < 0.1s\\nChecks Banners, Ranges, No #/% Debug, Colors"]
+  LINT --> DFM["4. Manifold & DFM Gate (make validate)\\nanalyze_mesh(): Watertight, shells == 1,\\nmin_z == 0.00 mm, 0.0 mm² Overhang"]
+  DFM --> PAGES["5. SEO GitHub Pages & .3MF Pack\\nbuild_pages.py -> 3D Viewer, Static HTML,\\nsitemap.xml, llms.txt & <stem>_all_3mf.zip"]
+\`\`\`
+
+---
+
+## 2. The Open-Source OpenSCAD Ecosystem (With Direct GitHub Repository Links)
+
+Instead of reinventing geometry primitives, screw tables, or gear math from scratch, modern OpenSCAD projects stand on the shoulders of six flagship open-source repositories on GitHub and GitLab:
+
+| Open-Source Project & Repository Link | License & Role | Simple Explanation of What It Gives You |
+| :--- | :--- | :--- |
+| **[BelfrySCAD/BOSL2 — The Belfry OpenSCAD Library v2.0](https://github.com/BelfrySCAD/BOSL2)** ([Wiki & Docs](https://github.com/BelfrySCAD/BOSL2/wiki)) | \`BSD-2-Clause\` · Standard Library (Tracked as a Git submodule at \`lib/BOSL2\`) | The gold-standard modern library for OpenSCAD. Replaces nested \`translate([0,0,z])\` and trig loops with readable moves (\`up(z)\`, \`down(z)\`, \`left(x)\`, \`right(x)\`, \`fwd(y)\`, \`back(y)\`), radial copiers (\`zrot_copies(n = 6)\`), rounded/chamfered shapes (\`rect()\`, \`hexagon()\`, \`octagon()\`, \`teardrop2d()\`, \`cyl()\`, \`cuboid()\`), attachments (\`anchor = BOT\`), joiners, threads, and \`$slop\` printer-fit calibration |
+| **[nophead/NopSCADlib — Chris Palmer's Vitamin & Polyhole Library](https://github.com/nophead/NopSCADlib)** | \`GPL-3.0\` · Dimensional Accuracy & Hardware Reference | Created by Reprap pioneer Chris Palmer (\`nophead\`). Introduced **circumscribed polyholes** (\`r_poly(d, n) = (d/2) / cos(180/n)\`) so polygon holes never print undersized, plus **45° truncated teardrop bores** (\`fdm_teardrop_2d\`) for support-free horizontal holes |
+| **[openscad/openscad — Official OpenSCAD Engine & Manifold Kernel](https://github.com/openscad/openscad)** ([Customizer Spec](https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Customizer)) | \`GPL-2.0\` · Core Compiler & Container (\`openscad/openscad:dev\`) | Provides the modern C++ **Manifold** boolean geometry kernel (\`--backend=Manifold\`, rendering complex 3D intersections 100× faster than legacy CGAL) and the comment-driven **Customizer UI** standard |
+| **[openscad/MCAD — Official OpenSCAD Mechanical CAD Library](https://github.com/openscad/MCAD)** | \`LGPL-2.1\` · Classic Mechanical Components | Classic community library for involute gears, rounded boxes, stepper motor mounts, and standard metric hardware |
+| **[JulianStirling/sca2d — SCA2D OpenSCAD Static Analyzer & Linter](https://gitlab.com/JulianStirling/sca2d)** ([PyPI sca2d](https://pypi.org/project/sca2d/)) | \`GPL-3.0\` · Static Code Linter | Parses \`.scad\` abstract syntax trees to catch compile-time variable redefinition bugs, shadowed parameters, and scoping mistakes before rendering geometry |
+| **[kennetek/gridfinity-rebuilt-openscad](https://github.com/kennetek/gridfinity-rebuilt-openscad)** & **[mrWheel/YAPP_Box](https://github.com/mrWheel/YAPP_Box)** | \`MIT\` · Parametric Community Benchmarks | Exemplary open-source repositories showing how modular \`42 × 42 mm\` Gridfinity storage bins (used in our [ecb10_gridfinity_starship_drawer_organizers.scad](https://github.com/sks/3d-prints/blob/main/models/engineering_command_bay/ecb10_gridfinity_starship_drawer_organizers.scad)) and snap-fit electronics enclosures are structured for Customizer users |
+| **[sks/3d-prints — 3D Prints Studio Repository](https://github.com/sks/3d-prints)** ([Standards Doc](https://github.com/sks/3d-prints/blob/main/docs/scad-standards.md)) | \`MIT\` · This Repository & Shared FDM Stack | Combines \`lib/BOSL2\` (Git submodule) with [lib/fdm_std.scad](https://github.com/sks/3d-prints/blob/main/lib/fdm_std.scad), [lib/startrek_lcars.scad](https://github.com/sks/3d-prints/blob/main/lib/startrek_lcars.scad), [lib/engineering_decor_lib.scad](https://github.com/sks/3d-prints/blob/main/lib/engineering_decor_lib.scad), and [scripts/validate_scad.py](https://github.com/sks/3d-prints/blob/main/scripts/validate_scad.py) |
+
+---
+
+## 3. Before vs. After: Writing Clean OpenSCAD with \`BOSL2\` & \`fdm_std.scad\`
+
+Compare how the exact same magnetic desk bracket looks in raw legacy OpenSCAD versus our standardized \`BOSL2\` + \`fdm_std.scad\` pattern:
+
+\`\`\`openscad
+// ============================================================================
+// Starfleet Magnetic Cable Bracket
+// ============================================================================
+// Support-free desk bracket with 3x underside 8x3 mm neodymium magnet pockets
+// and 51-degree vaulted honeycomb core resting flat on Z = 0.
+// ============================================================================
+
+include <fdm_std.scad>
+include <startrek_lcars.scad>
+
+/* [Bracket Dimensions] */
+// Overall bracket width in mm
+bracket_w = 80.0; // [50.0:2.0:160.0]
+// Overall bracket depth in mm
+bracket_d = 50.0; // [35.0:2.0:110.0]
+// Structural base height in mm
+base_h = 6.0;     // [4.8:0.2:10.0]
+
+/* [Hidden] */
+mag_orbit_r = 18.0;
+
+module starfleet_mag_bracket() {
+    fdm_assert_wall(base_h, FDM_MIN_WALL_STRUCTURAL, "base_h");
+
+    difference() {
+        // 1. BOSL2 rounded rectangle extruded in 1 fast 2D-first operation
+        st_color(ST_HULL_DARK)
+            linear_extrude(height = base_h, convexity = 6)
+                st_rounded_rect_2d(bracket_w, bracket_d, r = 4.0);
+
+        // 2. BOSL2 zrot_copies() + polyhole-compensated 45°-vaulted magnet pockets
+        zrot_copies(n = 3, r = mag_orbit_r)
+            st_mag_pocket_bottom(d = 8.28, h = 3.2);
+    }
+}
+
+starfleet_mag_bracket();
+\`\`\`
+
+---
+
+## 4. The 5 Customizer & MakerWorld Rules Every \`.scad\` File Must Follow
+
+1. **Start with a \`// ===...\` Header Banner**: Extracted by \`parse_scad_header\` for showcase titles and SEO metadata.
+2. **Use \`/* [Tab Name] */\` Section Headers & Simple Literal Values**: Place user parameters before the first \`{\` or \`module\`/\`function\`.
+3. **Always Annotate Numeric Parameters with \`// [min:step:max]\` Slider Ranges**: Parsed by \`discover_customizer_params\` for OpenSCAD Customizer and Bambu Lab MakerWorld.
+4. **Isolate Internal Constants After \`/* [Hidden] */\`**: Prevents internal constants (\`$fa\`, \`$fs\`, \`eps\`, \`render_color\`, \`ST_*\`) from cluttering user forms.
+5. **Standardize Multi-Part Routing (\`part = "assembly"\`)**: Discovered by \`discover_printable_variants\`; every printable part rests flat on \`Z = 0\`.
+
+---
+
+## 5. Utility Functions & Modules Referenced in This Guide
+
+| Utility Function / Constant | Library File & Prefix Meaning | Technical Purpose & Default Signature | 💡 ELI5 (Explain Like I'm 5) |
+| :--- | :--- | :--- | :--- |
+| \`lint_scad_source\` | \`scripts/scad_utils.py\` (Python static \`.scad\` code linter) | Statically checks \`.scad\` files in \`< 0.1s\` for header banners, preview-aware \`$fa\`/\`$fs\`, \`// [min:step:max]\` slider ranges, \`/* [Hidden] */\` isolation, zero \`#\`/\`!\`/\`%\` debug modifiers, and registered \`st_color()\` tokens | A spell-checker for 3D CAD code that reads every \`.scad\` file in a blink to catch missing slider ranges, leftover debug flags, or slow settings before you even press render. |
+| \`discover_customizer_params\` | \`scripts/scad_utils.py\` (Python Customizer metadata parser) | Extracts top-level OpenSCAD Customizer variables grouped by \`/* [Section] */\` tabs (excluding \`/* [Hidden] */\`) with defaults, \`// [min:step:max]\` options, and descriptions | Reads the special comments at the top of an OpenSCAD file and turns them into a neat table of user-adjustable sliders and dropdowns on the website. |
+| \`parse_scad_header\` | \`scripts/scad_utils.py\` (Python header banner parser) | Parses the leading \`// ===...\` comment block of a \`.scad\` file into \`(title, description)\` | Reads the title sign at the very top of a \`.scad\` file so the website and search engines know what the 3D model is called and what it does. |
+| \`discover_printable_variants\` | \`scripts/scad_utils.py\` (Python variant/mode router parser) | Discovers all printable \`part\` options (skipping \`"assembly"\`) and \`*_mode\` generator enums from Customizer comments | Automatically finds every separate printable piece (like a box's body, door, and wings) inside a single \`.scad\` file so the build script can export and test each piece on its own. |
+| \`st_rounded_rect_2d\` | \`lib/startrek_lcars.scad\` (\`st_\` = Star Trek LCARS Shared Library; backed by BOSL2 \`rect()\`) | Centered 2D rectangle of width \`w\`, height \`h\`, and clamped corner fillet radius \`r\` (\`rect([w, h], rounding = cr)\`) | Draws a flat 2D rectangle with smooth rounded corners using BOSL2 so sharp corners don't snag or peel up from the print bed. |
+| \`r_poly\` | \`lib/fdm_std.scad\` (NopSCADlib circumscribed polyhole radius formula) | \`r_poly(d, n = 32) = (d * 0.5) / cos(180 / n)\` expanding an \`n\`-sided polygon to circumscribe diameter \`d\` | Computer circles are actually polygons whose flat sides lean inward and make holes slightly too tight—this formula nudges the corners outward just enough so a real round screw or peg fits on the first try. |
+| \`fdm_teardrop_2d\` | \`lib/fdm_std.scad\` (\`fdm_\` = Fused Deposition Modeling Standard Library; backed by BOSL2 \`teardrop2d()\`) | 2D horizontal hole profile topped with a \`45°\` truncated tent roof (\`cap_h = 0.575 * d\`) for support-free horizontal bores | A 2D hole stencil shaped like an upside-down water drop with a 45° tent roof on top so sideways tunnels print round without the ceiling caving in. |
+| \`analyze_mesh\` | \`scripts/scad_utils.py\` (Python binary \`.STL\` topology & DFM analyzer) | Computes watertightness, connected shells, \`min_z\`, \`bed_area_mm2\`, \`steep_overhang_mm2\`, and \`min_cavity_roof_mm\` | An automated X-ray inspector that checks a 3D model file to make sure it has no leaks, sits flat on the print bed, needs no messy support scaffolding, and won't poke holes through thin floors. |`,
   },
 ];

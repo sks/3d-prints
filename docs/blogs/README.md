@@ -9,7 +9,7 @@ Welcome to the **3D Prints Studio Self-Paced Engineering Curriculum**—a techni
 ```mermaid
 flowchart LR
   T1["Track 1: Starter Essentials\nGuide 01: 3D Printing 101\nGuide 03: 45° Overhangs & Vaults"] --> T2["Track 2: Structural Mechanics & Fit\nGuide 02: 5-Mode Lightweighting\nGuide 04: Polyholes & Clearances"]
-  T2 --> T3["Track 3: Mechanisms, .3MF & Parametric CAD\nGuide 05: Compliant Ratchets & Sliders\nGuide 06: Multi-Color .3MF Purity\nGuide 07: Ambigrams & Planetary Gears\nGuide 08: 2D SVG to 5-Tier 3D Relief"]
+  T2 --> T3["Track 3: Mechanisms, .3MF & Parametric CAD\nGuide 05: Compliant Ratchets & Sliders\nGuide 06: Multi-Color .3MF Purity\nGuide 07: Ambigrams & Planetary Gears\nGuide 08: 2D SVG to 5-Tier 3D Relief\nGuide 09: OpenSCAD Standards, BOSL2 & CI Linting"]
 ```
 
 ---
@@ -48,3 +48,7 @@ flowchart LR
    - Single-extruder **Automatic Material System (AMS)** color swaps, why uncolored **Constructive Solid Geometry (CSG)** cutters leak `#9DCB51` green into `.3MF` **Extensible Markup Language (XML)** `<basematerials>`, strict 1-color-per-`.3MF` normalization (`normalize_single_color_3mf`), and 1-click **ZIP Archive (`.ZIP`)** import into Bambu Studio.
 7. **[Code as CAD: How Parametric OpenSCAD, 3D Ambigrams & Planetary Kinetic Gears Work](./07-parametric-openscad-ambigrams-and-kinetic-gears.md)**
    - Constructive Solid Geometry (CSG), **Two-Dimensional (2D)**-first extrusions, whole-cell analytic lattice placement, 4-mode 3D ambigram geometry (`cal_glyph_def`, `cal_solve_word_plan`), and meshed `1:1` / `3:2` planetary epicyclic gear trains (`ks_s_n_dual_2d`).
+8. **[From 2D SVG to 3D-Printable Relief: Kawaii Multi-Color Plaques & Browser STL/SCAD Generation](./08-svg-to-3d-relief-kawaii-and-multicolor-plaques.md)**
+   - Flattening 2D Bézier vector paths, Shoelace hole subtraction, 5-tier Z-axis relief mapping (`z = 0..15.0 mm`), raised cloisonné borders, and flush-mounted rotary dials.
+9. **[OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting](./09-openscad-coding-standards-bosl2-and-ci-linting.md)**
+   - How to write clean, maintainable `.scad` files using **[`BelfrySCAD/BOSL2`](https://github.com/BelfrySCAD/BOSL2)** (pinned as a Git submodule at `lib/BOSL2`), **[`nophead/NopSCADlib`](https://github.com/nophead/NopSCADlib)** polyholes & teardrops, **[`openscad/MCAD`](https://github.com/openscad/MCAD)**, **[`JulianStirling/sca2d`](https://gitlab.com/JulianStirling/sca2d)** scoping rules, Customizer / MakerWorld `// [min:step:max]` slider conventions, and automated static linting (`lint_scad_source` via `make lint`).

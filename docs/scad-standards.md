@@ -1,6 +1,6 @@
 # OpenSCAD Coding, Library & FDM Engineering Standards
 
-This document defines the coding conventions, open-source library architecture, and Design-for-Additive-Manufacturing (DFM) standards enforced across all `.scad` files in this repository.
+This document defines the coding conventions, open-source library architecture, and Design-for-Additive-Manufacturing (DFM) standards enforced across all `.scad` files in this repository. For a beginner-friendly walkthrough with interactive diagrams and before/after examples, see **[Guide 09: OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting](./blogs/09-openscad-coding-standards-bosl2-and-ci-linting.md)**.
 
 These standards synthesize best practices from:
 - **[OpenSCAD User Manual & Customizer Specification](https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Customizer)** (OpenSCAD GUI, Thingiverse, and Bambu Lab MakerWorld Parametric Model Maker)

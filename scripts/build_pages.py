@@ -1422,6 +1422,40 @@ BLOG_GUIDE_SPECS: list[dict] = [
             },
         ],
     },
+    {
+        "id": "guide-09",
+        "slug": "09-openscad-coding-standards-bosl2-and-ci-linting",
+        "order": 9,
+        "track": "advanced",
+        "trackLabel": "Advanced Mechanisms & Parametric CAD",
+        "readingTimeMin": 10,
+        "title": "OpenSCAD Coding Standards, Open-Source Libraries (BOSL2 & NopSCADlib) & Automated CI Linting",
+        "subtitle": "How to write clean, maintainable, parametric OpenSCAD (.scad) files using BOSL2, NopSCADlib, MakerWorld/Customizer slider standards, and automated DFM linters—explained simply with direct GitHub links.",
+        "summary": "Master modern OpenSCAD software engineering: pin BelfrySCAD/BOSL2 as a Git submodule, apply NopSCADlib polyhole & teardrop standards, structure Customizer // [min:step:max] sliders and /* [Hidden] */ blocks, and enforce quality with make lint and make validate.",
+        "exampleModels": [
+            {"id": "ecb10_gridfinity_starship_drawer_organizers", "title": "Gridfinity Starship Drawer Organizers"},
+            {"id": "st10_starfleet_headphone_hanger", "title": "Starfleet Nacelle Headphone Hanger"},
+            {"id": "er15_daystrom_raspberry_pi_lcars_server_bay", "title": "Daystrom Raspberry Pi Server Bay"},
+            {"id": "golden_snitch", "title": "Golden Snitch Parametric Keepsake Orb"},
+        ],
+        "glossaryTerms": [
+            "parametric-cad", "manifold", "clearance-fit", "z-zero-bed", "3mf", "structural-lightweighting"
+        ],
+        "faqs": [
+            {
+                "q": "What are the best open-source libraries for OpenSCAD on GitHub?",
+                "a": "The gold-standard open-source OpenSCAD libraries are BelfrySCAD/BOSL2 (https://github.com/BelfrySCAD/BOSL2) for directional transforms, attachments, rounding, joiners, gears, and threads; nophead/NopSCADlib (https://github.com/nophead/NopSCADlib) for circumscribed polyhole compensation (r_poly) and 45-degree teardrop bores; openscad/MCAD (https://github.com/openscad/MCAD) for standard mechanical components; JulianStirling/sca2d (https://gitlab.com/JulianStirling/sca2d) for static scoping analysis; and kennetek/gridfinity-rebuilt-openscad (https://github.com/kennetek/gridfinity-rebuilt-openscad) for modular 42x42 mm organizers.",
+            },
+            {
+                "q": "How should OpenSCAD (.scad) files be structured for Customizer and Bambu Lab MakerWorld?",
+                "a": "Start with a '// ===...' header banner (title on line 1, summary on following lines), include shared libraries via OPENSCADPATH=lib (include <fdm_std.scad>), group user parameters under '/* [Section] */' tabs with literal defaults and mandatory '// [min:step:max]' slider range comments, place internal constants and derived math after '/* [Hidden] */', and route multi-part exports through 'part = \"assembly\";' where every printable part rests flat on Z = 0.",
+            },
+            {
+                "q": "How do you lint and validate OpenSCAD (.scad) files automatically in CI?",
+                "a": "Run 'make lint' (python3 scripts/validate_scad.py --lint-only) to statically check all .scad files in <0.15s for header banners, preview-aware $fa/$fs, '// [min:step:max]' slider ranges, '/* [Hidden] */' isolation, zero leftover '#/!/%' debug modifiers, and registered st_color() tokens, followed by 'make validate' to verify 2-manifold watertightness, shells == 1, and Z = 0 bed contact using the OpenSCAD Manifold kernel.",
+            },
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [
