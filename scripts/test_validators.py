@@ -720,6 +720,22 @@ class MeshValidatorTests(unittest.TestCase):
             css_issues, _ = audit_and_fix_model_source(css_fit_model, apply_fix=False)
             self.assertEqual(css_issues, [], msg=f"Unexpected issues on CSS box-model fixture: {css_issues}")
 
+            # Verify new_model.py scaffolds CSS box-model functions out of the box
+            from new_model import render_model_scad
+
+            for arch in ("tray", "rotary_dial", "superformula_dial", "slider", "cherry_mx_pad"):
+                scaffolded = render_model_scad(
+                    model_id=f"test_{arch}",
+                    title=f"Test {arch}",
+                    summary="Scaffold test",
+                    archetype=arch,
+                    theme="retro",
+                )
+                self.assertTrue(
+                    any(fn in scaffolded for fn in ("dom_content_span(", "dom_adjacent_center(", "dom_sprue_anchor(")),
+                    msg=f"Expected CSS box-model functions in scaffolded archetype '{arch}'",
+                )
+
     def test_per_part_sprue_snip_and_keyhole_lip_mesh_verification(self) -> None:
         import shutil
 

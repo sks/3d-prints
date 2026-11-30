@@ -368,9 +368,27 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
             "dom_adjacent_center",
             "dom_pawl_arm_len",
             "dom_dovetail_rail_y_off",
+            "dom_assert_in_bounds",
         ):
             if req_sym not in tok_text:
                 issues.append(f"lib/domains/design_tokens.scad: missing CSS box-model token/function '{req_sym}'")
+
+    mech_path = repo_root / "lib" / "domains" / "mechanisms.scad"
+    if mech_path.exists():
+        mech_text = mech_path.read_text(encoding="utf-8")
+        for req_mod in (
+            "mech_click_pawl_rotor_3d",
+            "mech_internal_ratchet_click_pair",
+            "mech_turret_pedestal_ratchet_mount",
+            "mech_tslot_throttle_slot_cutter",
+            "mech_tslot_throttle_detents",
+            "mech_tslot_tuning_fork_knob_3d",
+            "mech_assert_dovetail_fit",
+            "mech_assert_pawl_ratchet_fit",
+            "mech_assert_turret_well_fit",
+        ):
+            if req_mod not in mech_text:
+                issues.append(f"lib/domains/mechanisms.scad: missing self-coupled mechanism module/guard '{req_mod}'")
 
     return issues, fixes
 
