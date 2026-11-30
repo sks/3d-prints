@@ -35,9 +35,14 @@ module st24_warp_factor_fidget_throttle() {
 
 
     base_h = 5.8;
-    pitch = 9.5;
+    slot_len = min(88.0, dom_content_span(throttle_l, 12.0));
+    pitch = min(9.5, (slot_len - 12.0) / max(1, warp_stops - 1));
+    bar_w = min(5.2, pitch * 0.56);
+    diff_w = min(2.8, pitch * 0.30);
+    bar_y = dom_edge_inset(throttle_w, 18.0, 6.0);
+    track_y = -min(9.0, dom_edge_inset(throttle_w, 12.0, 3.0));
     x0 = -((warp_stops - 1) * pitch) * 0.5;
-    knob_y = throttle_w * 0.5 + 18.0;
+    knob_y = dom_adjacent_center(throttle_w, 8.0, 10.0);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -52,26 +57,26 @@ module st24_warp_factor_fidget_throttle() {
                 // 9 Graduated LCARS Warp Power Bars (Warp 1..9)
                 for (i = [0 : warp_stops - 1]) {
                     bx = x0 + i * pitch;
-                    bar_len = 12.0 + i * 1.4;
+                    bar_len = min(throttle_w * 0.45, 12.0 + i * (11.2 / max(1, warp_stops - 1)));
                     st_color((i >= 7) ? ST_CMD_RED : (i >= 4) ? ST_LCARS_AMBER : ST_LCARS_GOLD)
-                        translate([bx, 11.0, base_h - 0.2])
+                        translate([bx, bar_y, base_h - 0.2])
                             linear_extrude(height = 2.0)
-                                st_lcars_pill_2d(5.2, bar_len);
+                                st_lcars_pill_2d(bar_w, bar_len);
                 }
 
                 // Opal Diffuser White Warp 1-9 WLED Telemetry Diffuser Bars
                 st_color(ER_DIFFUSER_WHITE)
                     for (i = [0 : warp_stops - 1]) {
                         bx = x0 + i * pitch;
-                        bar_len = 8.0 + i * 1.2;
-                        translate([bx, 11.0, base_h + 1.6])
+                        bar_len = min(throttle_w * 0.35, 8.0 + i * (9.6 / max(1, warp_stops - 1)));
+                        translate([bx, bar_y, base_h + 1.6])
                             linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
-                                st_lcars_pill_2d(2.8, bar_len);
+                                st_lcars_pill_2d(diff_w, bar_len);
                     }
             }
 
             // Right-End KY-003 Hall-Effect / Microswitch "WARP 9 FOCUS MODE" Sensor Port (at z = 3.6 mm)
-            translate([throttle_l * 0.42, -9.0, 3.6])
+            translate([throttle_l * 0.42, track_y, 3.6])
                 rotate([90, 0, 90])
                     linear_extrude(height = 18.0, center = true, convexity = 4)
                         polygon([
@@ -83,21 +88,21 @@ module st24_warp_factor_fidget_throttle() {
                         ]);
 
             // Linear Throttle Guide Slot with Underside 45-Deg Vaulted T-Slot Undercut (keeps Part B 100% captive!)
-            translate([0, -9.0, -0.5])
+            translate([0, track_y, -0.5])
                 linear_extrude(height = base_h + 2.0)
-                    st_lcars_pill_2d(88.0, 8.4);
+                    st_lcars_pill_2d(slot_len, 8.4);
             hull() {
-                translate([0, -9.0, -0.2])
+                translate([0, track_y, -0.2])
                     linear_extrude(height = 1.6)
-                        st_lcars_pill_2d(88.0, 11.2);
-                translate([0, -9.0, 2.8])
+                        st_lcars_pill_2d(slot_len, 11.2);
+                translate([0, track_y, 2.8])
                     linear_extrude(height = 0.1)
-                        st_lcars_pill_2d(88.0, 8.4);
+                        st_lcars_pill_2d(slot_len, 8.4);
             }
 
             // 2x Underside 8x3 mm Magnet Pockets
-            for (mx = [-32.0, 32.0])
-                translate([mx, 8.0, 0])
+            for (mx = [-min(32.0, throttle_l * 0.32), min(32.0, throttle_l * 0.32)])
+                translate([mx, bar_y - 3.0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
@@ -105,8 +110,8 @@ module st24_warp_factor_fidget_throttle() {
         st_color(ST_SCI_BLUE)
             for (i = [0 : warp_stops - 1])
                 for (sy = [-1, 1])
-                    translate([x0 + i * pitch, -9.0 + sy * 4.35, 2.8])
-                        cylinder(h = base_h - 2.8, r = 0.85, $fn = 16);
+                    translate([x0 + i * pitch, track_y + sy * 4.35, 2.8])
+                        cylinder(h = base_h - 2.8, r = min(0.85, pitch * 0.15), $fn = 16);
 
         // PART B: Snap-Captive Open-Ended Tuning-Fork Click-Detent Warp Throttle Slider Knob
         translate([0, knob_y, 0]) {
@@ -167,7 +172,7 @@ module st24_warp_factor_fidget_throttle() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 112.0,
+            scale_xy = [min([throttle_l / 112.0, throttle_w / 52.0, warp_stops / 9]), max([throttle_l / 112.0, throttle_w / 52.0, warp_stops / 9])], w = 112.0,
             d = 79.0,
             h = 4.6,
             mode = core_pattern,

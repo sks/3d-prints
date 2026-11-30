@@ -197,7 +197,7 @@ module gt02_flashlight_battery_caddy_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 176.0,
+            scale_xy = [min([torch_length / 126.0, torch_width / 58.0, aa_bore_d / 14.8, aaa_bore_d / 11.0]), max([torch_length / 126.0, torch_width / 58.0, aa_bore_d / 14.8, aaa_bore_d / 11.0])], w = 176.0,
             d = 58.0,
             h = 4.0,
             mode = core_pattern,

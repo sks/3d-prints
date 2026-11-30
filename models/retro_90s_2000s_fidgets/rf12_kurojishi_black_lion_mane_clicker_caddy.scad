@@ -46,11 +46,18 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
     switch_h = 16.6;
     mane_pos = [0.0, -8.0];
     sw_pos = [0.0, 24.0];
-    rotor_x = lion_width * 0.5 + 19.0;
+    ir_r_in = 12.4;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.8);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 1.0, 1.0);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.5);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r);
+    axle_r = 4.4;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    rotor_x = dom_adjacent_center(lion_width, pawl_hub_r, 10.4);
     rotor_pos = [rotor_x, -10.0];
     cap_pos = [rotor_x, 18.0];
-    aa_xs = [-35.0, 35.0];
-    aaa_xs = [-24.0, 24.0];
+    aa_xs = [-dom_edge_inset(lion_width, 0.0, 13.0), dom_edge_inset(lion_width, 0.0, 13.0)];
+    aaa_xs = [-dom_edge_inset(lion_width, 0.0, 24.0), dom_edge_inset(lion_width, 0.0, 24.0)];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -81,15 +88,16 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                 st_color(ST_LCARS_GOLD) {
                     translate([mane_pos[0], mane_pos[1], mane_z - 0.2])
                         linear_extrude(height = 3.8, convexity = 8)
-                            st_internal_ratchet_2d(16.2, 12.4, 12, 1.0);
+                            st_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 1.0);
 
                     translate([mane_pos[0], mane_pos[1], 0])
-                        st_rotary_axle_post(mane_z, 4.4, 7.6, 6.0, flange_h = 0.0);
+                        st_rotary_axle_post(mane_z, axle_r, 7.6, 6.0, flange_h = 0.0);
 
                     // Twin Sculpted Golden Lion Cheek Fang Crests
-                    for (sx = [-1, 1])
-                        translate([sx * 22.0, -32.0, silo_h - 0.2])
-                            linear_extrude(height = 1.8)
+                    translate([0, 0, silo_h - 0.2])
+                        linear_extrude(height = 1.8)
+                            for (sx = [-1, 1])
+                                translate([sx * 22.0, -32.0])
                                 st_delta_2d(10.0, 14.0, 0.7);
                 }
 
@@ -137,19 +145,19 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 8.6, $fn = 40);
+                                circle(r = pawl_hub_r, $fn = 40);
                                 zrot_copies(rots = [0, 120, 240])
-                                    st_click_pawl_2d(11.2, 1.5, 1.0, 1.0);
+                                    st_click_pawl_2d(pawl_arm, 1.5, 1.0, 1.0);
                             }
 
-                    // 12-Lug Bullet-Mane Turret Crown (kept within r = 8.5 so tangential pawls flex freely!)
+                    // 12-Lug Bullet-Mane Turret Crown (kept within r = pawl_drum_r so tangential pawls flex freely!)
                     st_color(ST_LCARS_AMBER)
                         up(3.0)
                             linear_extrude(height = 3.6, convexity = 8)
                                 union() {
-                                    circle(r = 8.5, $fn = 40);
+                                    circle(r = pawl_drum_r, $fn = 40);
                                     zrot_copies(n = 12)
-                                        translate([8.3, 0])
+                                        translate([pawl_drum_r - 0.2, 0])
                                             circle(d = 2.0, $fn = 12);
                                 }
 
@@ -160,11 +168,11 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.35, r2 = 4.65, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.0 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 10.0, r = 4.65, $fn = 36);
+                    cylinder(h = 10.0, r = r_bore, $fn = 36);
                 translate([0, 0, 5.8])
-                    cylinder(h = 2.4, r1 = 4.65, r2 = 5.35, $fn = 36);
+                    cylinder(h = 2.4, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH, $fn = 36);
             }
         }
 
@@ -182,7 +190,7 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 127.2,
+            scale_xy = [min([lion_width / 96.0, lion_depth / 86.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, key_pitch / 19.05]), max([lion_width / 96.0, lion_depth / 86.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, key_pitch / 19.05])], w = 127.2,
             d = 86.0,
             h = 4.0,
             mode = core_pattern,

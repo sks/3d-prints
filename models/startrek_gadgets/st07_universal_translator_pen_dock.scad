@@ -38,10 +38,11 @@ module st07_universal_translator_pen_dock() {
 
 
 
-    r_base = base_diameter * 0.5;
-    turret_cx = base_diameter + 10.0;
     base_h = 5.8;
-    r_pen = 15.0;
+    r_pen = max(15.0, (pen_bore_d + DOM_BORDER_WALL + 0.5) / (2.0 * sin(180.0 / pen_slots)));
+    r_spire = max(base_diameter * 0.5 - 14.5, r_pen + pen_bore_d * 0.5 + DOM_BORDER_WALL + 1.3);
+    r_base = max(base_diameter * 0.5, r_spire + 14.5);
+    turret_cx = dom_adjacent_center(r_base * 2.0, r_spire, 25.5);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -145,7 +146,7 @@ module st07_universal_translator_pen_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 155.7,
+            scale_xy = [min([base_diameter / 78.0, pen_bore_d / 12.2, pen_slots / 6, click_teeth / 12, pop_up_lift / 15.0]), max([base_diameter / 78.0, pen_bore_d / 12.2, pen_slots / 6, click_teeth / 12, pop_up_lift / 15.0])], w = 155.7,
             d = 86.0,
             h = 4.0,
             mode = core_pattern,

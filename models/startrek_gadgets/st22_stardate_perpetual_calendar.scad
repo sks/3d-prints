@@ -130,7 +130,7 @@ module st22_stardate_perpetual_calendar() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 128.0,
+            scale_xy = [min([calendar_w / 128.0, calendar_d / 64.0, base_h / 5.8]), max([calendar_w / 128.0, calendar_d / 64.0, base_h / 5.8])], w = 128.0,
             d = 89.7,
             h = 4.0,
             mode = core_pattern,

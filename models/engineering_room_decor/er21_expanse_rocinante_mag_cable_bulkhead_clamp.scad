@@ -125,7 +125,7 @@ module er21_expanse_rocinante_mag_cable_bulkhead_clamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 136.0,
+            scale_xy = [min([clamp_w / 136.0, clamp_d / 54.0, clamp_h / 20.0]), max([clamp_w / 136.0, clamp_d / 54.0, clamp_h / 20.0])], w = 136.0,
             d = 54.0,
             h = 4.0,
             mode = core_pattern,

@@ -39,11 +39,14 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
     base_h = 6.4;
     vault_h = 18.0;
     track_y = -11.0;
+    slot_throat_w = 8.4;
+    shoe_neck_w = slot_throat_w - 2.0 * DOM_PAD_TSLOT_CLEAR;
+    shoe_barb_w = shoe_neck_w + 2.0 * DOM_PAD_TSLOT_BARB;
     stops = 7;
     pitch = 9.0;
     x0 = -((stops - 1) * pitch) * 0.5;
-    knob_y = dragon_width * 0.5 + 18.0;
-    btn_pos = [38.0, -11.0];
+    knob_y = dom_adjacent_center(dragon_width, 10.0, 8.0);
+    btn_pos = [dom_edge_inset(dragon_length, 22.0, 10.0), -11.0];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -121,15 +124,17 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
                     linear_extrude(height = 10.0)
                         st_rounded_rect_2d(11.8, 1.65, 0.4);
             }
-            for (sy = [18.5, 23.5])
-                translate([0.0, sy, base_h + 0.2])
-                    linear_extrude(height = 14.0)
+            translate([0, 0, base_h + 0.2])
+                linear_extrude(height = 14.0)
+                    for (sy = [18.5, 23.5])
+                        translate([0.0, sy])
                         st_rounded_rect_2d(25.0, 2.65, 0.6);
 
             // 2x Front-to-Back Pass-Through Compliant USB-C Charging Cord Jaws at Outer Rear Wingtips
-            for (sx = [-1, 1])
-                translate([sx * (dragon_length * 0.5 - 11.0), 17.0, 2.8])
-                    linear_extrude(height = vault_h + 4.0, convexity = 6)
+            translate([0, 0, 2.8])
+                linear_extrude(height = vault_h + 4.0, convexity = 6)
+                    for (sx = [-1, 1])
+                        translate([sx * (dragon_length * 0.5 - 11.0), 17.0])
                         st_pass_through_cable_jaw_2d(28.0, cable_slot_d, 0.78);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (under 18 mm tall vault deck -> >11 mm septum!)
@@ -151,20 +156,20 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
                 difference() {
                     union() {
                         linear_extrude(height = base_h + 2.0, convexity = 8)
-                            st_lcars_pill_2d(16.0, 7.6);
+                            st_lcars_pill_2d(16.0, shoe_neck_w);
                         for (sy = [-1, 1])
-                            translate([0, sy * 4.05, 2.8])
+                            translate([0, sy * (shoe_neck_w * 0.5 + 0.25), 2.8])
                                 cylinder(h = base_h - 1.0, r = 0.80, $fn = 16);
                         // Lower 45-deg diamond snap-retention barb (7.6 mm lead-in at z=0 -> 9.2 mm barb -> 7.6 mm neck)
                         hull() {
                             linear_extrude(height = 0.3)
-                                st_lcars_pill_2d(12.0, 7.6);
+                                st_lcars_pill_2d(12.0, shoe_neck_w);
                             up(1.1)
                                 linear_extrude(height = 0.3)
-                                    st_lcars_pill_2d(12.0, 9.2);
+                                    st_lcars_pill_2d(12.0, shoe_barb_w);
                             up(2.2)
                                 linear_extrude(height = 0.1)
-                                    st_lcars_pill_2d(12.0, 7.6);
+                                    st_lcars_pill_2d(12.0, shoe_neck_w);
                         }
                     }
                     // Open-ended full-length tuning-fork flexure slot (x = -10..+10 mm) with 45-deg gabled arch roof
@@ -192,7 +197,7 @@ module rf14_bakuryu_burst_dragon_lightning_throttle() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 124.0,
+            scale_xy = [min([dragon_length / 124.0, dragon_width / 72.0, cable_slot_d / 4.4]), max([dragon_length / 124.0, dragon_width / 72.0, cable_slot_d / 4.4])], w = 124.0,
             d = 100.0,
             h = 4.6,
             mode = core_pattern,

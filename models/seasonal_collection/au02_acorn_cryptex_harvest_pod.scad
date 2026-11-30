@@ -180,7 +180,7 @@ module au02_acorn_cryptex_harvest_pod() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 179.8,
+            scale_xy = [min([vault_d / 84.0, vault_h / 34.0, bay_count / 4]), max([vault_d / 84.0, vault_h / 34.0, bay_count / 4])], w = 179.8,
             d = 88.7,
             h = 4.0,
             mode = core_pattern,

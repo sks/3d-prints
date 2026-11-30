@@ -37,10 +37,13 @@ module gt22_wanted_star_wled_game_room_beacon() {
 
 
 
-    rail_y = -11.0;
+    rail_len = dom_content_span(sign_length, 15.0);
+    rail_y = -min(11.0, dom_edge_inset(sign_width, 25.0, 3.5));
     rail_h = 3.0;
-    shutter_y = sign_width * 0.5 + 20.0;
-    star_xs = [-44.0, -22.0, 0.0, 22.0, 44.0];
+    shutter_y = dom_adjacent_center(sign_width, 7.2, 12.8);
+    star_xs = dom_distribute_1d(5, rail_len - 30.0, 22.0);
+    star_y = dom_edge_inset(sign_width, 15.0, 7.5);
+    kx_off = dom_edge_inset(sign_length, 0.0, 16.0);
     star_colors = [ST_BORG_GREEN, ST_WARP_CYAN, ST_LCARS_GOLD, ST_LCARS_AMBER, ST_CMD_RED];
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -64,17 +67,17 @@ module gt22_wanted_star_wled_game_room_beacon() {
                 // 3. Leonida Gold 5-Star Wanted Level Medallions at +Y & Captive 45-Deg Dovetail Guide Rails
                 st_color(ST_LCARS_GOLD) {
                     for (sx = star_xs)
-                        translate([sx, 14.0, base_h - 0.2])
+                        translate([sx, star_y, base_h - 0.2])
                             cylinder(h = 2.0, d = 15.0, $fn = 5);
 
                     for (sy = [-1, 1])
                         translate([0, rail_y + sy * 9.8, base_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
-                                    st_lcars_pill_2d(118.0, 4.4);
+                                    st_lcars_pill_2d(rail_len, 4.4);
                                 translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(118.0, 5.25);
+                                        st_lcars_pill_2d(rail_len, 5.25);
                             }
                 }
             }
@@ -85,18 +88,18 @@ module gt22_wanted_star_wled_game_room_beacon() {
                     translate([sx, rail_y + sy * 7.4, base_h + 0.1])
                         cylinder(h = rail_h + 2.0, r = 1.25, $fn = 16);
 
-            // 2 Straight-Bridged Rear Wall-Screw Keyholes (at x = +-58.0, y = +12.0 -> strictly disjoint from WLED!)
-            for (kx = [-58.0, 58.0])
-                translate([kx, 12.0, 0])
+            // 2 Straight-Bridged Rear Wall-Screw Keyholes (at x = +-kx_off, y = star_y - 2.0 -> strictly disjoint from WLED!)
+            for (kx = [-kx_off, kx_off])
+                translate([kx, star_y - 2.0, 0])
                     er_keyhole_thru(plate_h = base_h, total_h = base_h);
 
-            // Central Rear 12.4 mm WLED Strip Channel at x = -38..+38, y = +14.0 (strictly disjoint from keyholes at x = +-58!)
-            translate([0, 14.0, 0])
-                er_led_strip_channel(len = 72.0, strip_w = 12.4, depth = 2.8);
+            // Central Rear 12.4 mm WLED Strip Channel at x = -30..+30, y = star_y (strictly disjoint from keyholes!)
+            translate([0, star_y, 0])
+                er_led_strip_channel(len = min(72.0, kx_off * 2.0 - 24.0), strip_w = 12.4, depth = 2.8);
 
-            // 2x Underside 8x3 mm Magnet Pockets (at x = +-34.0, y = -11.0 -> under solid 7.8 mm base!)
+            // 2x Underside 8x3 mm Magnet Pockets (at x = +-34.0, y = rail_y -> under solid 7.8 mm base!)
             for (mx = [-34.0, 34.0])
-                translate([mx, -11.0, 0])
+                translate([mx, rail_y, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
@@ -116,9 +119,10 @@ module gt22_wanted_star_wled_game_room_beacon() {
                             translate([0, sy * 6.6, 0])
                                 cylinder(h = 2.6, r = 1.2, $fn = 16);
                     }
-                    for (sy = [-1, 1])
-                        translate([0, sy * 4.2, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * 4.2])
                                 st_lcars_pill_2d(13.0, 1.3);
                 }
 
@@ -135,7 +139,7 @@ module gt22_wanted_star_wled_game_room_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 148.0,
+            scale_xy = [min([sign_length / 148.0, sign_width / 58.0, base_h / 7.8]), max([sign_length / 148.0, sign_width / 58.0, base_h / 7.8])], w = 148.0,
             d = 85.8,
             h = 4.0,
             mode = core_pattern,

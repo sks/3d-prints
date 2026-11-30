@@ -102,9 +102,10 @@ module su02_golden_hour_acoustic_phone_amp() {
 
                     // LCARS Gold Solstice Sunburst Rays on Top Deck & Backrest Crown
                     st_color(ST_LCARS_GOLD) {
-                        for (sx = [-1, 1])
-                            translate([sx * 44.0, -18.0, 21.9])
-                                linear_extrude(height = 1.6)
+                        translate([0, 0, 21.9])
+                            linear_extrude(height = 1.6)
+                                for (sx = [-1, 1])
+                                    translate([sx * 44.0, -18.0])
                                     st_rounded_rect_2d(22.0, 18.0, 4.0);
                         translate([0, 22.0, amp_h - 0.2])
                             linear_extrude(height = 1.8)
@@ -166,9 +167,10 @@ module su02_golden_hour_acoustic_phone_amp() {
                     }
 
                 // 3x Rear Convective Solar-Chimney Cooling Slots behind phone backrest
-                for (cx = [-22.0, 0.0, 22.0])
-                    translate([cx, 25.0, 18.0])
-                        linear_extrude(height = 40.0)
+                translate([0, 0, 18.0])
+                    linear_extrude(height = 40.0)
+                        for (cx = [-22.0, 0.0, 22.0])
+                            translate([cx, 25.0])
                             st_lcars_pill_2d(5.6, 13.0);
 
                 // Cut-Open Front (-Y) 45-Deg Sunset Amphitheatre Alcove between the Twin Acoustic Horns
@@ -187,7 +189,7 @@ module su02_golden_hour_acoustic_phone_amp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 122.0,
+            scale_xy = [min([amp_w / 122.0, amp_d / 84.0, amp_h / 66.0, phone_slot_w / 86.0, phone_slot_t / 13.5, magsafe_puck_d / 56.4, tilt_deg / 18.0]), max([amp_w / 122.0, amp_d / 84.0, amp_h / 66.0, phone_slot_w / 86.0, phone_slot_t / 13.5, magsafe_puck_d / 56.4, tilt_deg / 18.0])], w = 122.0,
             d = 84.0,
             h = 4.0,
             mode = core_pattern,

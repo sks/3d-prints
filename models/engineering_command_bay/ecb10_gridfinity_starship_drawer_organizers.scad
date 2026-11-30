@@ -184,7 +184,7 @@ module ecb10_gridfinity_starship_drawer_organizers() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 83.5,
+            scale_xy = [min([gf_pitch / 42.0, gf_clear / 0.5, wall_t / 1.6, corner_r / 3.75, shelf_w / 11.5]), max([gf_pitch / 42.0, gf_clear / 0.5, wall_t / 1.6, corner_r / 3.75, shelf_w / 11.5])], w = 83.5,
             d = 90.5,
             h = 4.0,
             mode = core_pattern,

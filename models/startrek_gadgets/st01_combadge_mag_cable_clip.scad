@@ -38,9 +38,11 @@ module st01_combadge_mag_cable_dock() {
 
 
 
-    base_h = 5.8;
+    base_h = max(5.8, magnet_h + 2.6);
     oval_h = 3.0;
     delta_h = 3.2;
+    jaw_xs = [-dom_edge_inset(dock_width, 0.0, 22.5), 0.0, dom_edge_inset(dock_width, 0.0, 22.5)];
+    mag_x = min(25.0, dom_edge_inset(dock_width, magnet_d, 6.0));
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -66,9 +68,9 @@ module st01_combadge_mag_cable_dock() {
         }
 
         // 3 Front-to-Back Pass-Through Compliant Click-Jaw Cable Channels (Left, Center, Right)
-        for (cx = [-15.5, 0.0, 15.5]) {
-            translate([cx, 0, 2.6])
-                linear_extrude(height = base_h + oval_h + delta_h + 2.0, convexity = 6)
+        for (cx = jaw_xs) {
+            translate([cx, 0, base_h - 3.2])
+                linear_extrude(height = oval_h + delta_h + 5.2, convexity = 6)
                     union() {
                         // Front narrowed compliant pinch throat (clicks cable in and blocks USB-C head!)
                         translate([0, -dock_depth * 0.28])
@@ -81,20 +83,20 @@ module st01_combadge_mag_cable_dock() {
                             square([cable_slot_d + 0.2, dock_depth * 0.56], center = true);
                         // Flexure relief slits flanking the front jaw for compliant spring action
                         for (sx = [-1, 1])
-                            translate([sx * (cable_slot_d * 0.80), -9.0])
-                                st_lcars_pill_2d(1.3, 15.0);
+                            translate([sx * (cable_slot_d * 0.80), -min(9.0, dock_depth * 0.18)])
+                                st_lcars_pill_2d(1.3, min(15.0, dock_depth * 0.30));
                     }
         }
 
         // Dual 8x3 mm Neodymium Magnet Pockets on Z=0 (45-deg vaulted roof)
-        for (mx = [-25.0, 25.0])
+        for (mx = [-mag_x, mag_x])
             translate([mx, -2.0, 0])
                 st_mag_pocket_bottom(magnet_d, magnet_h);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 76.0,
+            scale_xy = [min([dock_width / 76.0, dock_depth / 52.0, cable_slot_d / 4.4, magnet_d / 8.28, magnet_h / 3.2]), max([dock_width / 76.0, dock_depth / 52.0, cable_slot_d / 4.4, magnet_d / 8.28, magnet_h / 3.2])], w = 76.0,
             d = 52.0,
             h = 1.7,
             mode = core_pattern,

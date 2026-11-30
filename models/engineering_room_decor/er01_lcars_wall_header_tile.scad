@@ -166,7 +166,7 @@ module er01_lcars_wall_header_tile() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 182.0,
+            scale_xy = [min([tile_w / 170.0, tile_h / 85.0, base_h / 4.8, lcars_h / 1.8, accent_h / 2.8]), max([tile_w / 170.0, tile_h / 85.0, base_h / 4.8, lcars_h / 1.8, accent_h / 2.8])], w = 182.0,
             d = 86.0,
             h = 3.4,
             mode = core_pattern,

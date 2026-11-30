@@ -106,7 +106,7 @@ module st48_guardian_of_forever_tape_dispenser() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 122.0,
+            scale_xy = [min([tape_core_d / 25.2, max_roll_d / 62.0, tape_w / 21.0]), max([tape_core_d / 25.2, max_roll_d / 62.0, tape_w / 21.0])], w = 122.0,
             d = 88.0,
             h = 4.6,
             mode = core_pattern,

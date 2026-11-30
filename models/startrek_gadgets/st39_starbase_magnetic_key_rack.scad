@@ -105,7 +105,7 @@ module st39_starbase_magnetic_key_rack() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 134.0,
+            scale_xy = [min([rack_length / 134.0, rack_height / 66.0, hook_count / 4]), max([rack_length / 134.0, rack_height / 66.0, hook_count / 4])], w = 134.0,
             d = 66.0,
             h = 4.6,
             mode = core_pattern,

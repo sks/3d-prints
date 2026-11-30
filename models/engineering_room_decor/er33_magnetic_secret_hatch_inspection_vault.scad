@@ -172,7 +172,7 @@ module er33_magnetic_secret_hatch_inspection_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 189.3,
+            scale_xy = [min([vault_d / 98.0, vault_h / 18.0, door_d / 72.0]), max([vault_d / 98.0, vault_h / 18.0, door_d / 72.0])], w = 189.3,
             d = 98.0,
             h = 3.4,
             mode = core_pattern,

@@ -527,7 +527,7 @@ module ks_base_frame() {
 
         // 45-Deg Vaulted Structural Lightweighting Core along central arch & foot pads
         fdm_structural_core_cutter(
-            w = main_pitch_r * 2.0 + 50.0,
+            scale_xy = [min([main_pitch_r / 50.0, main_teeth / 50, orbit_r / 25.0, letter_size / 45.0, letter_thickness / 6.6, rotary_clearance / 0.22, press_clearance / 0.12, gear_backlash / 0.16]), max([main_pitch_r / 50.0, main_teeth / 50, orbit_r / 25.0, letter_size / 45.0, letter_thickness / 6.6, rotary_clearance / 0.22, press_clearance / 0.12, gear_backlash / 0.16])], w = main_pitch_r * 2.0 + 50.0,
             d = stand_leg_drop * 2.0 + 30.0,
             h = 2.6,
             mode = core_pattern,

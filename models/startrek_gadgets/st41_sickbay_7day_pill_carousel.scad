@@ -114,7 +114,7 @@ module st41_sickbay_7day_pill_carousel() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 162.0,
+            scale_xy = [min([carousel_d / 76.0, carousel_h / 16.0, days_count / 7]), max([carousel_d / 76.0, carousel_h / 16.0, days_count / 7])], w = 162.0,
             d = 76.0,
             h = 1.7,
             mode = core_pattern,

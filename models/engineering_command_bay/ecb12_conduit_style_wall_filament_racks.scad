@@ -158,9 +158,10 @@ module ecb12_conduit_style_wall_filament_racks() {
 
             // Color 4: Warp Cyan Rear Spine Identification Pips
             st_color(ST_WARP_CYAN)
-                for (sy = [-31.0, 31.0])
-                    translate([x_wall + 3.0, sy, rack_w - 0.6])
-                        linear_extrude(height = 0.8, convexity = 6)
+                translate([0, 0, rack_w - 0.6])
+                    linear_extrude(height = 0.8, convexity = 6)
+                        for (sy = [-31.0, 31.0])
+                            translate([x_wall + 3.0, sy])
                             st_lcars_pill_2d(3.2, 22.0);
 
             // Color 5: Translucent Diffuser White (0.8 mm) Backlit WLED Spool-Status Truss Window & NFC Reader Ring
@@ -206,7 +207,7 @@ module ecb12_conduit_style_wall_filament_racks() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 166.0,
+            scale_xy = [min([rack_w / 22.0, rack_d / 165.0, rack_h / 155.0, perimeter_t / 4.6, truss_t / 3.2, saddle_id / 26.4, rod_offset / 120.0, screw_pitch / 62.0]), max([rack_w / 22.0, rack_d / 165.0, rack_h / 155.0, perimeter_t / 4.6, truss_t / 3.2, saddle_id / 26.4, rod_offset / 120.0, screw_pitch / 62.0])], w = 166.0,
             d = 170.0,
             h = 2.2,
             mode = core_pattern,

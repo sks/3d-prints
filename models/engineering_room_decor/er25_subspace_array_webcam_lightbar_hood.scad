@@ -74,9 +74,10 @@ module er25_subspace_array_webcam_lightbar_hood() {
 
             // Color 2: Sciences Blue Subspace Sensor Array Louver Grid on Outer Decks & Canopy Crown
             st_color(ST_SCI_BLUE) {
-                for (sx = [-1, 1])
-                    translate([sx * 48.0, -2.0, 4.8])
-                        linear_extrude(height = 2.0, convexity = 8)
+                translate([0, 0, 4.8])
+                    linear_extrude(height = 2.0, convexity = 8)
+                        for (sx = [-1, 1])
+                            translate([sx * 48.0, -2.0])
                             st_pill_2d(10.0, hood_d * 0.56);
                 // Top canopy sensor louver array
                 translate([0, -2.0, hood_h - 0.4])
@@ -88,9 +89,10 @@ module er25_subspace_array_webcam_lightbar_hood() {
 
             // Color 3: LCARS Gold Front Sensor Aperture Bezel & Top Canopy Starfleet Delta
             st_color(ST_LCARS_GOLD) {
-                for (sx = [-1, 1])
-                    translate([sx * 46.0, -hood_d * 0.39, 4.8])
-                        linear_extrude(height = 2.4, convexity = 8)
+                translate([0, 0, 4.8])
+                    linear_extrude(height = 2.4, convexity = 8)
+                        for (sx = [-1, 1])
+                            translate([sx * 46.0, -hood_d * 0.39])
                             st_pill_2d(24.0, 8.0);
                 translate([0, -2.0, hood_h + 0.8])
                     linear_extrude(height = 1.4, convexity = 8)
@@ -99,16 +101,18 @@ module er25_subspace_array_webcam_lightbar_hood() {
 
             // Color 4: Warp Cyan Wingtip Navigation Beacons
             st_color(ST_WARP_CYAN)
-                for (sx = [-hood_w * 0.43, hood_w * 0.43])
-                    translate([sx, -2.0, 24.4])
-                        linear_extrude(height = 1.6, convexity = 6)
+                translate([0, 0, 24.4])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        for (sx = [-hood_w * 0.43, hood_w * 0.43])
+                            translate([sx, -2.0])
                             st_pill_2d(6.0, hood_d - 28);
 
             // Color 5: Opal Diffuser White Front Video-Call Key-Light WLED Bars & Top "ON AIR" Beacon
             st_color(ER_DIFFUSER_WHITE) {
-                for (sx = [-1, 1])
-                    translate([sx * 46.0, -hood_d * 0.39, 7.0])
-                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                translate([0, 0, 7.0])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * 46.0, -hood_d * 0.39])
                             st_pill_2d(20.0, 4.6);
                 translate([0, -20.0, hood_h - 0.4])
                     linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
@@ -146,7 +150,7 @@ module er25_subspace_array_webcam_lightbar_hood() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 136.0,
+            scale_xy = [min([hood_w / 136.0, hood_d / 68.0, hood_h / 42.0]), max([hood_w / 136.0, hood_d / 68.0, hood_h / 42.0])], w = 136.0,
             d = 68.0,
             h = 3.4,
             mode = core_pattern,

@@ -477,7 +477,12 @@ class MeshValidatorTests(unittest.TestCase):
                 "$fn = 96;\n"
                 "unbounded_width = 50.0;\n"
                 "INTERNAL_CONST = 42;\n"
-                "st_color(UNKNOWN_TOKEN) #cube([10, 10, 10]);\n",
+                "st_color(UNKNOWN_TOKEN) #cube([10, 10, 10]);\n"
+                "union();\n"
+                "for (sx = [-1, 1])\n"
+                "    translate([sx * 10, 0, 4.0])\n"
+                "        linear_extrude(height = 2.0)\n"
+                "            circle(r = 3);\n",
                 encoding="utf-8",
             )
             bad_issues = lint_scad_source(bad_scad)
@@ -488,6 +493,8 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertTrue(any("INTERNAL_CONST" in x for x in bad_issues))
             self.assertTrue(any("debug modifier '#'" in x for x in bad_issues))
             self.assertTrue(any("UNKNOWN_TOKEN" in x for x in bad_issues))
+            self.assertTrue(any("Empty 'union();'" in x for x in bad_issues))
+            self.assertTrue(any("Loop-invariant Z-axis linear_extrude()" in x for x in bad_issues))
 
     def test_fdm_std_library_resolves_via_openscadpath(self) -> None:
         import shutil

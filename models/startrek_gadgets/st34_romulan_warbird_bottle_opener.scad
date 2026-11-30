@@ -29,6 +29,12 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 module st34_romulan_warbird_bottle_opener() {
+    cap_d = min(31.5, hull_length * 0.5 - 6.0);
+    cap_y = -min(9.2, hull_length * 0.105);
+    coin_y = min(14.0, dom_edge_inset(hull_length, 24.6, 12.0));
+    coin_z = min(4.0, max(1.6, hull_h * 0.35));
+    coin_cone_h = min(4.6, max(1.0, hull_h - coin_z - 2.8));
+    mag_x = min(22.0, dom_edge_inset(wingspan, 8.28, 12.0));
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
@@ -55,11 +61,15 @@ module st34_romulan_warbird_bottle_opener() {
                             translate([ wingspan * 0.5 - 7.0, 4.0]) circle(d = 14.0, $fn = 28);
                             translate([ 16.0, -hull_length * 0.5 + 8.0]) circle(d = 12.0, $fn = 28);
                         }
-                        // Central tail bridge & bottle-cap fulcrum bar
+                        // Central tail bridge & continuous bottle-cap fulcrum spine up to beak
                         translate([0, -hull_length * 0.5 + 10.0])
-                            st_rounded_rect_2d(40.0, 16.0, 4.0);
-                        translate([0, 12.0])
-                            st_rounded_rect_2d(26.0, 22.0, 4.0);
+                            st_rounded_rect_2d(min(40.0, wingspan - 18.0), 16.0, 4.0);
+                        hull() {
+                            translate([0, coin_y])
+                                st_rounded_rect_2d(28.0, 22.0, 4.0);
+                            translate([0, hull_length * 0.5 - 10.0])
+                                circle(d = 22.0, $fn = 36);
+                        }
                     }
 
             // 2. Bronze Warbird Raptor Beak & Feather Wing Ribs
@@ -78,27 +88,27 @@ module st34_romulan_warbird_bottle_opener() {
                         }
         }
 
-        // Central Bottle-Cap Catch Aperture (d = 31.5 mm -> leaves 26.9 mm cap clearance in front of coin lip!)
-        translate([0, -9.2, -0.5])
-            cylinder(h = hull_h + 4.0, d = 31.5, $fn = 48);
+        // Central Bottle-Cap Catch Aperture
+        translate([0, cap_y, -0.5])
+            cylinder(h = hull_h + 4.0, d = cap_d, $fn = 48);
 
-        // Metal Coin / M8 Washer Reinforcement Slot under forward beak lip (y = +14.0 -> self-retaining & 45-deg vaulted!)
-        translate([0, 14.0, 4.0]) {
+        // Metal Coin / M8 Washer Reinforcement Slot under forward beak lip (self-retaining & 45-deg vaulted!)
+        translate([0, coin_y, coin_z]) {
             cylinder(h = 2.3, d = 24.6, $fn = 40);
             // 45-deg self-supporting conical roof over the coin slot (zero unsupported flat ceiling!)
             up(2.25)
-                cylinder(h = 4.6, d1 = 24.6, d2 = 2.0, $fn = 40);
+                cylinder(h = coin_cone_h, d1 = 24.6, d2 = 2.0, $fn = 40);
         }
 
         // 2x Underside 8x3 mm Neodymium Fridge Magnet Pockets
-        for (mx = [-22.0, 22.0])
-            translate([mx, 8.0, 0])
+        for (mx = [-mag_x, mag_x])
+            translate([mx, 6.0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 94.0,
+            scale_xy = [min([wingspan / 94.0, hull_length / 88.0, hull_h / 11.0]), max([wingspan / 94.0, hull_length / 88.0, hull_h / 11.0])], w = 94.0,
             d = 88.0,
             h = 2.8,
             mode = core_pattern,

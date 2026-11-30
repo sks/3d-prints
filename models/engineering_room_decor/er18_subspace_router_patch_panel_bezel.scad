@@ -112,7 +112,7 @@ module er18_subspace_router_patch_panel_bezel() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 172.0,
+            scale_xy = [min([panel_w / 172.0, panel_h / 64.0, base_h / 6.0]), max([panel_w / 172.0, panel_h / 64.0, base_h / 6.0])], w = 172.0,
             d = 64.0,
             h = 4.0,
             mode = core_pattern,

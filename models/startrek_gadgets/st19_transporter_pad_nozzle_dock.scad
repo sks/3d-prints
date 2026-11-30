@@ -55,10 +55,11 @@ module st19_transporter_pad_nozzle_dock() {
 
             // 2. Warp Plasma Cyan 6-Pad Concentric Hexagonal Transporter Pads
             st_color(ST_WARP_CYAN)
-                for (a = [0 : 60 : 300])
-                    rotate([0, 0, a])
-                        translate([pad_r, 0, base_h - 0.2])
-                            linear_extrude(height = 3.2, convexity = 6)
+                translate([0, 0, base_h - 0.2])
+                    linear_extrude(height = 3.2, convexity = 6)
+                        for (a = [0 : 60 : 300])
+                            rotate([0, 0, a])
+                                translate([pad_r, 0])
                                 st_hex_2d(22.0);
 
             // 3. LCARS Gold Transporter Console Rim, Pad Rings & 12-Tooth Annular Confinement Ratchet Collar
@@ -157,7 +158,7 @@ module st19_transporter_pad_nozzle_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 106.0,
+            scale_xy = [min([platform_d / 106.0, center_cup_d / 29.5, pad_socket_d / 7.4]), max([platform_d / 106.0, center_cup_d / 29.5, pad_socket_d / 7.4])], w = 106.0,
             d = 106.0,
             h = 4.6,
             mode = core_pattern,

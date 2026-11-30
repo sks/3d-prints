@@ -209,7 +209,7 @@ module bf06_cymatic_lotus_harmonic_throttle_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 192.7,
+            scale_xy = [min([coaster_d / 98.0, lotus_stops / 12, lotus_lobes / 8]), max([coaster_d / 98.0, lotus_stops / 12, lotus_lobes / 8])], w = 192.7,
             d = 100.0,
             h = 4.6,
             mode = core_pattern,

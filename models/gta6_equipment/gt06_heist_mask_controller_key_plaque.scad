@@ -145,9 +145,10 @@ module gt06_heist_mask_controller_key_plaque() {
                                 cylinder(h = 2.6, r = 1.2, $fn = 16);
                     }
                     // Flexure relief slots behind detent bumps
-                    for (sy = [-1, 1])
-                        translate([0, sy * 5.2, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * 5.2])
                                 st_lcars_pill_2d(15.0, 1.3);
                 }
 
@@ -165,7 +166,7 @@ module gt06_heist_mask_controller_key_plaque() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 114.0,
+            scale_xy = [min([mask_width / 114.0, mask_length / 96.0, base_h / 7.8]), max([mask_width / 114.0, mask_length / 96.0, base_h / 7.8])], w = 114.0,
             d = 125.8,
             h = 4.6,
             mode = core_pattern,

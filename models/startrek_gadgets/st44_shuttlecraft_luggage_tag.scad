@@ -100,9 +100,10 @@ module st44_shuttlecraft_luggage_tag() {
                             linear_extrude(height = 0.3)
                                 st_rounded_rect_2d(46.0, 23.8, 3.5);
                     }
-                    for (sy = [-1, 1])
-                        translate([0, sy * 10.0, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * 10.0])
                                 st_lcars_pill_2d(18.0, 1.4);
                 }
 
@@ -126,7 +127,7 @@ module st44_shuttlecraft_luggage_tag() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 90.0,
+            scale_xy = [min([tag_length / 94.0, tag_width / 58.0, strap_slot_w / 14.0]), max([tag_length / 94.0, tag_width / 58.0, strap_slot_w / 14.0])], w = 90.0,
             d = 93.0,
             h = 2.2,
             mode = core_pattern,

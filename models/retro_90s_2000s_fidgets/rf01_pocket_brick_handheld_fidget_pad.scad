@@ -38,8 +38,15 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
     base_h = max(6.2, vit_min_septum_z("mag_8x3"));
     switch_h = 16.6;
+    ir_r_in = 10.2;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.3);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 0.95, 0.95);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.45);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r);
+    axle_r = 4.2;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
     dial_pos = [0.0, 38.5];
-    rotor_x = pad_width * 0.5 + 16.0;
+    rotor_x = dom_adjacent_center(pad_width, pawl_hub_r, 9.6);
     rotor_pos = [rotor_x, 26.0];
     dpad_pos = [-17.0, -24.0];
     sw_a_pos = [6.0, -25.0];
@@ -88,7 +95,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.6, convexity = 8)
-                            mech_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
+                            mech_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 0.95);
                 }
 
                 // 3. Compliant S-Spring Suspended 4-Way Cross D-Pad & Select/Start Pill Reliefs
@@ -103,17 +110,18 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                                 dom_rounded_rect_2d(5.2, 14.6, 1.2);
                             }
 
-                    for (sx = [-7.0, 7.0])
-                        translate([sx, -46.0, base_h - 0.2])
-                            rotate([0, 0, 28])
-                                linear_extrude(height = 1.6)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 1.6)
+                            for (sx = [-7.0, 7.0])
+                                translate([sx, -46.0])
+                                    rotate([0, 0, 28])
                                     dom_pill_2d(9.0, 3.2);
                 }
 
                 // 4. Golden Contrast Split-Fork Snap Axle Post & Power LED Pip
                 fdm_color(RETRO_GOLD) {
                     translate([dial_pos[0], dial_pos[1], 0])
-                        mech_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+                        mech_rotary_axle_post(base_h, axle_r, 6.2, 5.8, flange_h = 1.2);
 
                     translate([-(pad_width * 0.5 - 11.0), 13.0, base_h + 11.4])
                         cylinder(h = 1.6, d = 3.6, $fn = 20);
@@ -129,9 +137,10 @@ module rf01_pocket_brick_handheld_fidget_pad() {
             translate([-10.0, 17.5, base_h + 0.2])
                 linear_extrude(height = 14.0)
                     dom_rounded_rect_2d(vit_val("sd_full", "slot_w"), vit_val("sd_full", "slot_t"), 0.6);
-            for (mx = [11.0, 24.5])
-                translate([mx, 17.5, base_h + 4.2])
-                    linear_extrude(height = 10.0)
+            translate([0, 0, base_h + 4.2])
+                linear_extrude(height = 10.0)
+                    for (mx = [11.0, 24.5])
+                        translate([mx, 17.5])
                         dom_rounded_rect_2d(vit_val("microsd", "slot_w"), vit_val("microsd", "slot_t"), 0.4);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets with compile-time septum guard
@@ -151,28 +160,28 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                     fdm_color(RETRO_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 6.5, $fn = 36);
+                                circle(r = pawl_hub_r, $fn = 36);
                                 zrot_copies(rots = [0, 120, 240])
-                                    mech_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
+                                    mech_click_pawl_2d(pawl_arm, 1.45, 0.95, 0.95);
                             }
 
                     fdm_color(RETRO_ACTION_RED)
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.4, $fn = 36);
+                                    circle(r = pawl_drum_r, $fn = 36);
                                     zrot_copies(n = 12)
-                                        translate([6.3, 0])
+                                        translate([pawl_drum_r - 0.1, 0])
                                             circle(d = 1.6, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
+                    cylinder(h = 1.6, r1 = 5.8 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 9.0, r = 4.45, $fn = 36);
+                    cylinder(h = 9.0, r = r_bore, $fn = 36);
                 translate([0, 0, 4.9])
-                    cylinder(h = 1.8, r1 = 4.45, r2 = 5.15, $fn = 36);
+                    cylinder(h = 1.8, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH, $fn = 36);
             }
         }
 
@@ -182,7 +191,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
             cap_x = rotor_x,
             start_y = 0.0,
             pitch_y = 22.0,
-            sprue_from_x = pad_width * 0.5 - 1.5,
+            sprue_from_x = dom_sprue_anchor(pad_width * 0.5),
             sprue_w = 2.2,
             sprue_h = 1.0,
             cap_colors = [RETRO_ACTION_RED],
@@ -191,12 +200,12 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
         // Rotor Breakaway Print Sprue
         fdm_color(RETRO_CART_GREY)
-            mech_breakaway_sprue([pad_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 6.1, rotor_pos[1]], 2.2, 1.0);
+            mech_breakaway_sprue([dom_sprue_anchor(pad_width * 0.5), rotor_pos[1]], [dom_sprue_target(rotor_pos[0], pawl_hub_r), rotor_pos[1]], 2.2, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 101.7,
+            scale_xy = [min([pad_width / 76.0, pad_length / 112.0, key_pitch / 19.05]), max([pad_width / 76.0, pad_length / 112.0, key_pitch / 19.05])], w = 101.7,
             d = 112.0,
             h = 4.0,
             mode = core_pattern,

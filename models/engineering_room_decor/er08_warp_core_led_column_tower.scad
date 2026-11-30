@@ -175,7 +175,7 @@ module er08_warp_core_led_column_tower() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 88.0,
+            scale_xy = [min([base_span / 88.0, tower_h / 124.0, core_d / 46.0]), max([base_span / 88.0, tower_h / 124.0, core_d / 46.0])], w = 88.0,
             d = 85.5,
             h = 2.8,
             mode = core_pattern,

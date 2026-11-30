@@ -40,10 +40,11 @@ module st46_delta_flyer_cord_organizer_clip() {
 
             // 2. Command Red Dorsal Pennant Stripes on Left & Right Wings
             st_color(ST_CMD_RED)
-                for (sx = [-1, 1])
-                    translate([sx * 10.5, -2.0, clip_h - 0.2])
-                        rotate([0, 0, sx * -18])
-                            linear_extrude(height = 1.6)
+                translate([0, 0, clip_h - 0.2])
+                    linear_extrude(height = 1.6)
+                        for (sx = [-1, 1])
+                            translate([sx * 10.5, -2.0])
+                                rotate([0, 0, sx * -18])
                                 st_lcars_pill_2d(4.5, 36.0);
 
             // 3. Sciences Blue Borg-Enhanced Cockpit Canopy mounted on the central pivot fulcrum (y = -3.0)
@@ -88,7 +89,7 @@ module st46_delta_flyer_cord_organizer_clip() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 45.7,
+            scale_xy = [min([flyer_length / 72.0, flyer_wingspan / 54.0, clip_h / 10.0]), max([flyer_length / 72.0, flyer_wingspan / 54.0, clip_h / 10.0])], w = 45.7,
             d = 63.1,
             h = 3.4,
             mode = core_pattern,

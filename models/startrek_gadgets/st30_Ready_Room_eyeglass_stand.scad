@@ -68,9 +68,10 @@ module st30_Ready_Room_eyeglass_stand() {
         }
 
         // Shallow Accessory Valet Wells (starts at z = 6.0 mm -> solid floor above underside magnets!)
-        for (sx = [-24.0, 24.0])
-            translate([sx, -4.0, 6.0])
-                linear_extrude(height = base_h + 2.0)
+        translate([0, 0, 6.0])
+            linear_extrude(height = base_h + 2.0)
+                for (sx = [-24.0, 24.0])
+                    translate([sx, -4.0])
                     st_lcars_pill_2d(20.0, 42.0);
 
         // Self-Supporting 45-Deg V-Saddle Nose-Pad Notch near top of Delta Spire (zero overhang!)
@@ -87,7 +88,7 @@ module st30_Ready_Room_eyeglass_stand() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 84.0,
+            scale_xy = [min([stand_w / 84.0, stand_d / 68.0, spire_h / 54.0]), max([stand_w / 84.0, stand_d / 68.0, spire_h / 54.0])], w = 84.0,
             d = 68.0,
             h = 4.0,
             mode = core_pattern,

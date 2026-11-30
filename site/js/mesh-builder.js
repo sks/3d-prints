@@ -987,21 +987,50 @@ function buildCalligraphic3D(cfg) {
       const inOuterFiligree = baseStyle !== "classic_rounded" && dCartouche <= -1.1 && dCartouche >= -2.35 && dSanctuary > 0;
       const inInnerFiligree = baseStyle !== "classic_rounded" && dSanctuary >= 0.25 && dSanctuary <= 1.45;
       const inFiligree = inOuterFiligree || inInnerFiligree;
+      const useHollowBase = cfg.hollowBase !== false && cfg.corePattern !== "solid";
 
       let inStroke = false;
+      let inDotBridge = false;
+      const yRail = Math.min(keepoutD * 0.36, pitch * 1.1);
       if (dCartouche <= -1.2) {
         for (let s = 0; s < segments.length; s++) {
-          if (pointInSegmentStroke(px, py, segments[s], cfg.style)) {
+          const seg = segments[s];
+          if (pointInSegmentStroke(px, py, seg, cfg.style)) {
             inStroke = true;
             break;
           }
+          if (useHollowBase && seg.isDot && Math.abs(px - seg.x1) <= 0.85) {
+            if ((seg.y1 > 0 && py >= yRail - 0.4 && py <= keepoutD * 0.5 + 0.6) ||
+                (seg.y1 < 0 && py <= -yRail + 0.4 && py >= -keepoutD * 0.5 - 0.6)) {
+              inDotBridge = true;
+            }
+          }
         }
+      }
+
+      const inTraceryRail =
+        useHollowBase &&
+        dSanctuary <= 0.6 &&
+        (Math.abs(Math.abs(py) - yRail) <= 0.8 ||
+          (Math.abs(py) >= yRail - 0.2 &&
+            (Math.abs(px) <= 0.75 || Math.abs(Math.abs(px) - keepoutW * 0.3) <= 0.75)) ||
+          inDotBridge);
+
+      if (useHollowBase && dSanctuary < -0.15 && !inStroke && !inTraceryRail) {
+        continue;
       }
 
       const edgeInset = -dBase;
       const rawTopZ = edgeInset >= cham ? zPlate : zPlate - (cham - edgeInset);
       const baseTopZ = dCartouche <= -3.4 && recessH > 0 ? zPlate - recessH : rawTopZ;
-      const colTopZ = inStroke ? zTotal : inFiligree ? zPlate + trimH : Math.max(0.4, baseTopZ);
+      const zTracery = Math.max(1.4, zPlate - recessH - 0.45);
+      const colTopZ = inStroke
+        ? zTotal
+        : inFiligree
+          ? zPlate + trimH
+          : inTraceryRail && dSanctuary < -0.15
+            ? zTracery
+            : Math.max(0.4, baseTopZ);
       const hCore = Math.min(2.0, zPlate - 1.15);
       const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
 
@@ -1009,6 +1038,7 @@ function buildCalligraphic3D(cfg) {
       for (let iz = 0; iz <= maxIz; iz++) {
         const zCur = (iz + 0.5) * stepZ;
         if (
+          !useHollowBase &&
           zCur < hCore &&
           isPointInVaultedCoreCell(px, py, zCur, hCore, cfg.corePattern, 4.8, 1.6, 3.4, insetPlaqueFn)
         ) {

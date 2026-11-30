@@ -38,7 +38,12 @@ module gt04_vice_headphones_stand_cord_clip() {
     base_h = 7.6;
     dial_pos = [0.0, 12.0];
     dial_r = 21.0;
-    rotor_pos = [hanger_width * 0.5 + dial_r + 8.0, 12.0];
+    rotor_pos = [dom_adjacent_center(hanger_width, dial_r, DOM_MARGIN_PART_GAP), 12.0];
+    jaw_x = dom_edge_inset(hanger_width, 0.0, 12.0);
+    jaw_y = -dom_edge_inset(hanger_depth, 0.0, 22.0);
+    kx_off = dom_edge_inset(hanger_width, 0.0, 20.0);
+    ky_off = dom_edge_inset(hanger_depth, 0.0, 20.0);
+    cradle_y = -dom_edge_inset(hanger_depth, 0.0, 18.0);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -57,18 +62,18 @@ module gt04_vice_headphones_stand_cord_clip() {
                         }
 
                     // Contoured Lower Over-Ear Headphone Cradle Hook & Upturned Retaining Lip at -Y
-                    translate([0, -24.0, base_h - 0.2])
+                    translate([0, cradle_y, base_h - 0.2])
                         hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(58.0, 16.0, 6.0);
+                                st_rounded_rect_2d(min(58.0, hanger_width - 20.0), 16.0, 6.0);
                             up(cradle_h - base_h - 6.0)
                                 linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(50.0, 13.0, 5.0);
+                                    st_rounded_rect_2d(min(50.0, hanger_width - 24.0), 13.0, 5.0);
                         }
                     // Upturned front headphone anti-slip retention pommel
-                    translate([0, -26.5, cradle_h - 6.5])
+                    translate([0, cradle_y - 2.5, cradle_h - 6.5])
                         linear_extrude(height = 6.5, convexity = 6)
-                            st_rounded_rect_2d(52.0, 10.0, 4.0);
+                            st_rounded_rect_2d(min(52.0, hanger_width - 22.0), 10.0, 4.0);
                 }
 
                 // 2. Ocean Beach Cyan Synthwave Equalizer Spectrum Bars & 16-Tooth Internal Ratchet Ring
@@ -78,10 +83,11 @@ module gt04_vice_headphones_stand_cord_clip() {
                             st_internal_ratchet_2d(17.5, 13.5, 16, 1.0);
 
                     // Left & Right Vice Radio EQ Bars
-                    for (sx = [-1, 1])
-                        for (i = [0 : 2])
-                            translate([sx * (28.0 + i * 6.0), 8.0 - i * 3.0, base_h - 0.2])
-                                linear_extrude(height = 2.2)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.2)
+                            for (sx = [-1, 1])
+                                for (i = [0 : 2])
+                                    translate([sx * (min(28.0, hanger_width * 0.5 - 20.0) + i * 6.0), 8.0 - i * 3.0])
                                     st_lcars_pill_2d(4.0, 18.0 - i * 3.5);
                 }
 
@@ -90,30 +96,31 @@ module gt04_vice_headphones_stand_cord_clip() {
                     translate([dial_pos[0], dial_pos[1], 0])
                         st_rotary_axle_post(base_h, 4.6, 6.8, 6.4, flange_h = 1.4);
 
-                    translate([0, -26.5, cradle_h - 0.2])
+                    translate([0, cradle_y - 2.5, cradle_h - 0.2])
                         linear_extrude(height = 1.8)
-                            st_rounded_rect_2d(44.0, 6.5, 2.5);
+                            st_rounded_rect_2d(min(44.0, hanger_width - 28.0), 6.5, 2.5);
                 }
             }
 
             // 3 Front-to-Back Compliant USB-C Charging Cord Jaws at Bottom Left & Right Flanks
-            for (cx = [-36.0, 36.0])
-                translate([cx, -20.0, 2.8])
-                    linear_extrude(height = base_h + 4.0, convexity = 6)
-                        st_pass_through_cable_jaw_2d(36.0, cable_slot_d, 0.78);
+            translate([0, 0, 2.8])
+                linear_extrude(height = base_h + 4.0, convexity = 6)
+                    for (cx = [-jaw_x, jaw_x])
+                        translate([cx, jaw_y])
+                        st_pass_through_cable_jaw_2d(min(36.0, hanger_depth * 0.45), cable_slot_d, 0.78);
 
             // 2 Straight-Bridged Rear Wall-Screw Keyholes (strictly disjoint from magnets & 3M pocket!)
-            for (kx = [-28.0, 28.0])
-                translate([kx, 22.0, 0])
+            for (kx = [-kx_off, kx_off])
+                translate([kx, ky_off, 0])
                     er_keyhole_thru(plate_h = base_h, total_h = base_h);
 
             // Central Renter-Friendly 3M Command-Strip Recess (x = 0, y = -2.0 -> disjoint from keyholes!)
             translate([0, -2.0, 0])
                 er_command_strip_recess(17.0, 36.0, 1.0);
 
-            // 2x Underside 8x3 mm Magnet Pockets (x = ±24.0, y = -24.0 -> under 34 mm tall cradle!)
-            for (mx = [-20.0, 20.0])
-                translate([mx, -24.0, 0])
+            // 2x Underside 8x3 mm Magnet Pockets (x = ±20.0, y = cradle_y -> under 34 mm tall cradle!)
+            for (mx = [-min(20.0, jaw_x - 8.0), min(20.0, jaw_x - 8.0)])
+                translate([mx, cradle_y, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
@@ -162,7 +169,7 @@ module gt04_vice_headphones_stand_cord_clip() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 146.0,
+            scale_xy = [min([hanger_width / 96.0, hanger_depth / 84.0, cradle_h / 34.0, cable_slot_d / 4.4]), max([hanger_width / 96.0, hanger_depth / 84.0, cradle_h / 34.0, cable_slot_d / 4.4])], w = 146.0,
             d = 92.0,
             h = 4.6,
             mode = core_pattern,

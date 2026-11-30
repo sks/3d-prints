@@ -35,8 +35,8 @@ module rf04_monster_capture_orb_twist_vault() {
 
     base_h = 6.4;
     r_orb = orb_d * 0.5;
-    r_lid = r_orb - 2.5;
-    rotor_cx = r_orb + r_lid + 8.0;
+    r_lid = r_orb - DOM_PAD_INSET - 0.5;
+    rotor_cx = dom_adjacent_center(orb_d, r_lid, DOM_MARGIN_PART_GAP);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -149,7 +149,7 @@ module rf04_monster_capture_orb_twist_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 151.6,
+            scale_xy = [min([orb_d / 74.0, bowl_h / 24.0]), max([orb_d / 74.0, bowl_h / 24.0])], w = 151.6,
             d = 75.2,
             h = 4.0,
             mode = core_pattern,

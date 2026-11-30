@@ -85,20 +85,22 @@ module er17_computer_core_mac_mini_pedestal() {
                             circle(r = r_out * 0.54, $fn = 64);
                         }
                 // Level seating deck segments on top of the 8 pillars (z = deck_z - 1.8 .. deck_z)
-                for (a = [0 : 45 : 315])
-                    rotate([0, 0, a])
-                        translate([r_out * 0.68, 0, deck_z - 1.8])
-                            linear_extrude(height = 1.8, convexity = 6)
+                translate([0, 0, deck_z - 1.8])
+                    linear_extrude(height = 1.8, convexity = 6)
+                        for (a = [0 : 45 : 315])
+                            rotate([0, 0, a])
+                                translate([r_out * 0.68, 0])
                                 st_rounded_rect_2d(22.0, 12.0, 2.5);
             }
 
             // Color 3: LCARS Gold Outer Anti-Slip Retaining Lip (z = deck_z .. ped_h) & Center Core Emblem
             // (Inner radius r = 64.5 mm / 129 mm diameter securely cradles Mac Mini M4 127mm & Intel NUC 117mm!)
             st_color(ST_LCARS_GOLD) {
-                for (a = [0 : 45 : 315])
-                    rotate([0, 0, a])
-                        translate([r_out * 0.86, 0, deck_z - 0.4])
-                            linear_extrude(height = ped_h - deck_z + 0.4, convexity = 6)
+                translate([0, 0, deck_z - 0.4])
+                    linear_extrude(height = ped_h - deck_z + 0.4, convexity = 6)
+                        for (a = [0 : 45 : 315])
+                            rotate([0, 0, a])
+                                translate([r_out * 0.86, 0])
                                 st_rounded_rect_2d(8.5, 11.5, 2.0);
 
                 up(5.0)
@@ -114,10 +116,11 @@ module er17_computer_core_mac_mini_pedestal() {
                             rotate([0, 0, a])
                                 translate([r_out * 0.70, 0])
                                     st_pill_2d(16.0, 4.5);
-                for (a = [0 : 45 : 315])
-                    rotate([0, 0, a])
-                        translate([r_out * 0.62, 0, deck_z - 0.2])
-                            linear_extrude(height = 0.6, convexity = 6)
+                translate([0, 0, deck_z - 0.2])
+                    linear_extrude(height = 0.6, convexity = 6)
+                        for (a = [0 : 45 : 315])
+                            rotate([0, 0, a])
+                                translate([r_out * 0.62, 0])
                                 st_pill_2d(10.0, 6.0);
             }
 
@@ -146,7 +149,7 @@ module er17_computer_core_mac_mini_pedestal() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 144.1,
+            scale_xy = [min([ped_d / 156.0, ped_h / 24.0]), max([ped_d / 156.0, ped_h / 24.0])], w = 144.1,
             d = 144.1,
             h = 3.4,
             mode = core_pattern,

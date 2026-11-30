@@ -49,6 +49,9 @@ Always follow the **8 Mechanical Engineering Laws** below, compose **all new des
   - Always cut an arched **`1.3 × 8.2 mm` compliant flexure relief slit** (`1.45 mm` radially behind each detent nub, roofed with a self-supporting `45°` chamfer) inside the part's `difference()` block (built automatically into `st_rotary_ratchet_socket`), turning the wall behind each detent nub into a double-clamped leaf-spring bridge.
   - **Skirt Roof & Blind-Apex Rule on Sculpted Knobs / Figurines**: The arched flexure relief slits inside `mech_rotary_ratchet_socket(..., h_ratchet)` reach `z = h_ratchet + 0.85 mm` at radius `r_pitch + tooth_h + 2.1 mm`. Keep the surrounding base skirt/collar `>= h_ratchet + 1.7 mm` tall (e.g., `>= 4.5 mm` for `h_ratchet = 2.8 mm`) so the slits stay `100%` roofed, and pass a bounded `total_h` (`7.5–8.5 mm`) capped with a `>= 51°` blind conical vault rather than punching an axle hole out the top of a sculpted figure.
   - Always call `st_rotary_ratchet_nubs(...)` **outside** `difference()` (after `st_rotary_ratchet_socket(...)`) so the socket subtraction never erases the detent nubs.
+  - **FreeCAD `.CSG` Compatibility for Mechanisms (`polyhedron()` & `_mech_capsule_2d()`)**:
+    - Vaulted relief slits inside `mech_rotary_ratchet_socket` and annular wave tracks in `mech_circular_wave_track_3d` are constructed as single closed `polyhedron()` solids (and 2D ratchet teeth / J-loop click pawls / breakaway sprues use analytic tangent polygons via `_mech_capsule_2d()`), avoiding multi-segment 3D/2D `hull()` chains that fail OpenCASCADE BRep booleans or trigger FreeCAD 1.1.x's `importDXF` / `CGALFeature` bugs.
+    - Never place a loop-invariant Z-axis `linear_extrude()` inside a `for` loop (`for (sx = [-1, 1]) translate([..., z]) linear_extrude(height = h)`), and never write empty `union();` / `union() {}` statements (both enforced by `make lint`).
 
 ---
 

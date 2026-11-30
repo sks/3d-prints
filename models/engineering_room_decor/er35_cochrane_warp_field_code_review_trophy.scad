@@ -152,7 +152,7 @@ module er35_cochrane_warp_field_code_review_trophy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            scale_xy = [min([base_d / 96.0, trophy_h / 112.0]), max([base_d / 96.0, trophy_h / 112.0])], w = 96.0,
             d = 96.0,
             h = 4.6,
             mode = core_pattern,

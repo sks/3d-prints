@@ -102,9 +102,10 @@ module gt09_snap_gun_hex_driver_mx_clicker() {
 
                 // 4. Yasmani Jewelry Gold 5-Pin Lock Tumbler Cutaway Stack & Split-Fork Axle Post
                 st_color(ST_LCARS_GOLD) {
-                    for (px = [22.0 : 5.5 : 44.0])
-                        translate([px, 10.0, frame_h - 0.2])
-                            linear_extrude(height = 1.6)
+                    translate([0, 0, frame_h - 0.2])
+                        linear_extrude(height = 1.6)
+                            for (px = [22.0 : 5.5 : 44.0])
+                                translate([px, 10.0])
                                 st_lcars_pill_2d(3.4, 15.0);
 
                     translate([dial_pos[0], dial_pos[1], 0])
@@ -167,7 +168,7 @@ module gt09_snap_gun_hex_driver_mx_clicker() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 116.0,
+            scale_xy = [min([gun_length / 116.0, gun_width / 68.0, frame_h / 18.0, hex_bit_af / 6.60]), max([gun_length / 116.0, gun_width / 68.0, frame_h / 18.0, hex_bit_af / 6.60])], w = 116.0,
             d = 90.0,
             h = 4.6,
             mode = core_pattern,

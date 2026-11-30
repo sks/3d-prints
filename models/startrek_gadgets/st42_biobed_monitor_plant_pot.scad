@@ -159,7 +159,7 @@ module st42_biobed_monitor_plant_pot() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 123.6,
+            scale_xy = [min([pod_d / 86.0, pod_h / 62.0, gauge_tube_d / 20.0]), max([pod_d / 86.0, pod_h / 62.0, gauge_tube_d / 20.0])], w = 123.6,
             d = 86.0,
             h = 4.0,
             mode = core_pattern,

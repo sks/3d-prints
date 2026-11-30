@@ -126,7 +126,7 @@ module st05_uhura_earpiece_pod_case() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 126.0,
+            scale_xy = [min([vault_d / 58.0, vault_h / 20.0]), max([vault_d / 58.0, vault_h / 20.0])], w = 126.0,
             d = 58.0,
             h = 4.6,
             mode = core_pattern,

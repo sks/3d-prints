@@ -130,7 +130,7 @@ module st09_hailing_frequency_mute_button() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 72.0,
+            scale_xy = [min([console_w / 72.0, console_d / 48.0]), max([console_w / 72.0, console_d / 48.0])], w = 72.0,
             d = 48.0,
             h = 4.6,
             mode = core_pattern,

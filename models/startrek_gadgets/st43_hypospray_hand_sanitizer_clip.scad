@@ -76,7 +76,7 @@ module st43_hypospray_hand_sanitizer_clip() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 34.5,
+            scale_xy = [min([vial_bore_d / 16.5, holster_h / 56.0, carabiner_d / 6.5]), max([vial_bore_d / 16.5, holster_h / 56.0, carabiner_d / 6.5])], w = 34.5,
             d = 25.9,
             h = 1.3,
             mode = core_pattern,

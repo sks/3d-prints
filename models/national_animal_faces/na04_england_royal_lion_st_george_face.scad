@@ -671,7 +671,7 @@ module na04_england_royal_lion_st_george_face() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 161.1,
+            scale_xy = [min([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0]), max([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0])], w = 161.1,
             d = 119.9,
             h = 3.4,
             mode = core_pattern,

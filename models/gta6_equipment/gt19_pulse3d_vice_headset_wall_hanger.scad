@@ -40,7 +40,12 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
 
 
     dial_pos = [0.0, 14.0];
-    rotor_pos = [hanger_width * 0.5 + 18.0, 14.0];
+    rotor_pos = [dom_adjacent_center(hanger_width, 7.4, 10.6), 14.0];
+    dongle_x = dom_edge_inset(hanger_width, 0.0, 20.0);
+    dongle_y = dom_edge_inset(hanger_length, 0.0, 14.0);
+    hook_x = dom_edge_inset(hanger_width, 0.0, 24.0);
+    hook_y = -dom_edge_inset(hanger_length, 0.0, 12.0);
+    kx_off = dom_edge_inset(hanger_width, 0.0, 18.0);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -73,9 +78,9 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                         linear_extrude(height = 6.5, convexity = 6)
                             st_rounded_rect_2d(56.0, 10.0, 4.0);
 
-                    // Twin Lower Heist Pry-Bar Cable & Lanyard Hooks at x = +-28.0, y = -34.0
+                    // Twin Lower Heist Pry-Bar Cable & Lanyard Hooks at x = +-hook_x, y = hook_y
                     for (sx = [-1, 1])
-                        translate([sx * 28.0, -34.0, base_h - 0.2]) {
+                        translate([sx * hook_x, hook_y, base_h - 0.2]) {
                             linear_extrude(height = 14.0, convexity = 6)
                                 st_rounded_rect_2d(12.0, 10.0, 3.5);
                             translate([0, -2.0, 13.8])
@@ -83,10 +88,11 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                                     st_rounded_rect_2d(14.0, 12.0, 4.0);
                         }
 
-                    // Upper USB-A & USB-C Wireless Audio Dongle Parking Bosses at y = +32.0
-                    for (sx = [-1, 1])
-                        translate([sx * 32.0, 32.0, base_h - 0.2])
-                            linear_extrude(height = 8.5, convexity = 6)
+                    // Upper USB-A & USB-C Wireless Audio Dongle Parking Bosses at y = dongle_y
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 8.5, convexity = 6)
+                            for (sx = [-1, 1])
+                                translate([sx * dongle_x, dongle_y])
                                 st_rounded_rect_2d(22.0, 14.0, 4.0);
                 }
 
@@ -96,9 +102,10 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(14.5, 10.8, 12, 1.0);
 
-                    for (sx = [-1, 1])
-                        translate([sx * 26.0, 10.0, base_h - 0.2])
-                            linear_extrude(height = 2.0)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.0)
+                            for (sx = [-1, 1])
+                                translate([sx * 26.0, 10.0])
                                 st_lcars_pill_2d(5.0, 20.0);
                 }
 
@@ -113,23 +120,23 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
                 }
             }
 
-            // Left Top Socket: PS5 Wireless USB-A Audio Dongle (12.6 x 5.0 mm, floor at z = 6.2 mm!)
-            translate([-32.0, 32.0, 6.2])
+            // Left Top Socket: PS5 Wireless USB-A Audio Dongle (12.6 x 5.0 mm, floor at z = base_h - 0.2!)
+            translate([-dongle_x, dongle_y, base_h - 0.2])
                 linear_extrude(height = 14.0)
                     st_rounded_rect_2d(12.6, 5.0, 0.8);
 
-            // Right Top Socket: PS5 Pulse / VR2 USB-C Audio Dongle (9.0 x 3.1 mm, floor at z = 6.2 mm!)
-            translate([32.0, 32.0, 6.2])
+            // Right Top Socket: PS5 Pulse / VR2 USB-C Audio Dongle (9.0 x 3.1 mm, floor at z = base_h - 0.2!)
+            translate([dongle_x, dongle_y, base_h - 0.2])
                 linear_extrude(height = 14.0)
                     st_rounded_rect_2d(9.0, 3.1, 0.8);
 
-            // 2 Straight-Bridged Rear Wall-Screw Keyholes (at x = +-34.0, y = +12.0 -> disjoint from 3M & magnets!)
-            for (kx = [-34.0, 34.0])
+            // 2 Straight-Bridged Rear Wall-Screw Keyholes (at x = +-kx_off, y = +12.0 -> disjoint from 3M & magnets!)
+            for (kx = [-kx_off, kx_off])
                 translate([kx, 12.0, 0])
                     er_keyhole_thru(plate_h = base_h, total_h = base_h);
 
-            // Central Rear 3M Command-Strip Recess (x = 0, y = -28.0 -> strictly disjoint from keyholes!)
-            translate([0, -28.0, 0])
+            // Central Rear 3M Command-Strip Recess (x = 0, y = hook_y + 6.0 -> strictly disjoint from keyholes!)
+            translate([0, hook_y + 6.0, 0])
                 er_command_strip_recess(17.0, 28.0, 1.0);
 
             // 2x Underside 8x3 mm Magnet Pockets (at x = +-20.0, y = -12.0 -> under 38 mm tall saddle!)
@@ -174,7 +181,7 @@ module gt19_pulse3d_vice_headset_wall_hanger() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 132.2,
+            scale_xy = [min([hanger_width / 104.0, hanger_length / 92.0, saddle_h / 38.0, base_h / 6.4]), max([hanger_width / 104.0, hanger_length / 92.0, saddle_h / 38.0, base_h / 6.4])], w = 132.2,
             d = 92.0,
             h = 4.6,
             mode = core_pattern,

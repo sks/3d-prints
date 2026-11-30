@@ -755,7 +755,7 @@ module na01_india_bengal_tiger_tricolor_face() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 159.3,
+            scale_xy = [min([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0]), max([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0])], w = 159.3,
             d = 117.3,
             h = 3.4,
             mode = core_pattern,

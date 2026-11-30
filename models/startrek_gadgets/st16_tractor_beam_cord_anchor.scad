@@ -90,7 +90,7 @@ module st16_tractor_beam_cord_anchor() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 66.0,
+            scale_xy = [min([emitter_d / 66.0, emitter_h / 16.0, cord_d / 4.6]), max([emitter_d / 66.0, emitter_h / 16.0, cord_d / 4.6])], w = 66.0,
             d = 66.0,
             h = 3.4,
             mode = core_pattern,

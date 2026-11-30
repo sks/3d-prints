@@ -118,7 +118,7 @@ module er29_main_engineering_deck_doorframe_header() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 222.0,
+            scale_xy = [min([header_w / 210.0, header_h / 68.0, base_h / 4.8]), max([header_w / 210.0, header_h / 68.0, base_h / 4.8])], w = 222.0,
             d = 68.0,
             h = 3.4,
             mode = core_pattern,

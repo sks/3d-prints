@@ -39,13 +39,20 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 module sp02_rain_gauge_weather_dial() {
 
     r_base = station_d * 0.5;
-    r_funnel = funnel_d * 0.5;
+    r_funnel = min(funnel_d * 0.5, r_base - 8.0);
+    funnel_cx = min(14.0, r_base - r_funnel - DOM_PAD_INSET);
     base_h = 5.8;
     dial_r = 22.0;
-    dial_cx = r_base + dial_r + 8.0;
+    dial_cx = dom_adjacent_center(station_d, 9.4, 20.6);
     bucket_l = 32.0;
     bucket_w = 14.0;
-    bucket_cy = -r_base - bucket_w * 0.5 - 10.0;
+    bucket_cy = -dom_adjacent_center(station_d, bucket_w * 0.5, 10.0);
+    avail_tower_h = tower_h - base_h;
+    cone_h = min(23.0, avail_tower_h * 0.42);
+    arch_side_h = min(13.5, avail_tower_h * 0.25);
+    arch_peak_h = min(24.0, avail_tower_h * 0.46);
+    win_side_h = min(12.0, avail_tower_h * 0.22);
+    win_peak_h = min(19.0, avail_tower_h * 0.38);
             // PART A: Stationary Meteorological Plinth, 45-Deg Rain Funnel & Barometric Ratchet Turret
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -61,16 +68,16 @@ module sp02_rain_gauge_weather_dial() {
                                 st_internal_ratchet_2d(18.0, 13.8, weather_stops, 1.0);
                     }
 
-                    // Sciences Blue Rain Collector Cylinder & Trunnion Saddle Pillars at (+14, 0)
+                    // Sciences Blue Rain Collector Cylinder & Trunnion Saddle Pillars at (+funnel_cx, 0)
                     st_color(ST_SCI_BLUE) {
-                        translate([14.0, 0, base_h - 0.2])
+                        translate([funnel_cx, 0, base_h - 0.2])
                             cylinder(h = tower_h - base_h + 0.2, r = r_funnel, $fn = 56);
                     }
 
                     // LCARS Gold Graduation Scale Ticks, Barometric Index Pips & Rotary Snap Axle
                     st_color(ST_LCARS_GOLD) {
                         // Top rain funnel rim collar
-                        translate([14.0, 0, tower_h - 0.2])
+                        translate([funnel_cx, 0, tower_h - 0.2])
                             linear_extrude(height = 1.8, convexity = 6)
                                 difference() {
                                     circle(r = r_funnel, $fn = 56);
@@ -78,7 +85,7 @@ module sp02_rain_gauge_weather_dial() {
                                 }
                         // 5 Rainfall volume graduation ticks along front of sight tower
                         for (zi = [0 : 4])
-                            translate([14.0, -r_funnel + 0.4, base_h + 7.0 + zi * 7.5])
+                            translate([funnel_cx, -r_funnel + 0.4, base_h + 5.0 + zi * ((avail_tower_h - 10.0) / 4.0)])
                                 cube([(zi % 2 == 0) ? 9.0 : 5.5, 1.8, 1.4], center = true);
                         // Barometric bezel pips & central snap-fit axle at (-15, 0)
                         for (ti = [0 : weather_stops - 1])
@@ -92,39 +99,39 @@ module sp02_rain_gauge_weather_dial() {
                 }
 
                 // Upper 45-Deg Self-Supporting Rain Collector Funnel Cone (1.85 mm thin-shell rim per Rule 8.1)
-                translate([14.0, 0, tower_h - 23.0])
-                    cylinder(h = 24.0, r1 = 3.2, r2 = r_funnel - 1.85, $fn = 56);
+                translate([funnel_cx, 0, tower_h - cone_h])
+                    cylinder(h = cone_h + 1.0, r1 = 3.2, r2 = r_funnel - 1.85, $fn = 56);
 
                 // Vertical Rain Drop Nozzle Bore feeding the lower tipping-bucket chamber
-                translate([14.0, 0, base_h + 14.0])
-                    cylinder(h = tower_h - base_h - 26.0, d = 8.4, $fn = 28);
+                translate([funnel_cx, 0, base_h + arch_side_h])
+                    cylinder(h = max(2.0, tower_h - base_h - cone_h - arch_side_h + 2.0), d = 8.4, $fn = 28);
 
                 // Lower 45-Deg Vaulted Tipping-Bucket Archway & Dual Spillway Runways (along X)
-                translate([14.0, 0, base_h])
+                translate([funnel_cx, 0, base_h])
                     rotate([90, 0, 90])
                         linear_extrude(height = funnel_d + 8.0, center = true, convexity = 6)
                             polygon([
                                 [-11.5,  0.0],
-                                [-11.5, 13.5],
-                                [  0.0, 25.0],
-                                [ 11.5, 13.5],
+                                [-11.5, arch_side_h],
+                                [  0.0, arch_peak_h],
+                                [ 11.5, arch_side_h],
                                 [ 11.5,  0.0]
                             ]);
 
                 // Front & Rear Sight-Arch Windows into the Tipping-Bucket Chamber
-                translate([14.0, 0, base_h])
+                translate([funnel_cx, 0, base_h])
                     rotate([90, 0, 0])
                         linear_extrude(height = funnel_d + 8.0, center = true, convexity = 6)
                             polygon([
                                 [-8.0,  0.0],
-                                [-8.0, 12.0],
-                                [ 0.0, 20.0],
-                                [ 8.0, 12.0],
+                                [-8.0, win_side_h],
+                                [ 0.0, win_peak_h],
+                                [ 8.0, win_side_h],
                                 [ 8.0,  0.0]
                             ]);
 
                 // KY-003 Hall-Effect Rain Pulse Sensor Pocket on Z=0 under the tipping bucket
-                translate([14.0, 0, 0])
+                translate([funnel_cx, 0, 0])
                     st_iot_sensor_pocket_vaulted(len = 18.0, w = 4.0, h_wall = 1.2);
 
                 // 2x Underside 8x3 mm Magnet Pockets (floor above is z = 5.8 mm)
@@ -193,9 +200,10 @@ module sp02_rain_gauge_weather_dial() {
                                     st_rounded_rect_2d(3.2, bucket_w - 0.8, 1.0);
                     }
                     // Left & Right calibrated rain-tipping chambers (floor at z = 2.0 mm)
-                    for (sx = [-1, 1])
-                        translate([sx * 8.2, 0, 2.0])
-                            linear_extrude(height = 9.0)
+                    translate([0, 0, 2.0])
+                        linear_extrude(height = 9.0)
+                            for (sx = [-1, 1])
+                                translate([sx * 8.2, 0])
                                 st_rounded_rect_2d(11.6, bucket_w - 3.2, 1.5);
                 }
             }
@@ -218,7 +226,7 @@ module sp02_rain_gauge_weather_dial() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 137.2,
+            scale_xy = [min([station_d / 94.0, funnel_d / 54.0, tower_h / 52.0, weather_stops / 12]), max([station_d / 94.0, funnel_d / 54.0, tower_h / 52.0, weather_stops / 12])], w = 137.2,
             d = 120.8,
             h = 4.0,
             mode = core_pattern,

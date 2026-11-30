@@ -88,7 +88,7 @@ module st08_combadge_airtag_keyfob() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 52.9,
+            scale_xy = [min([airtag_d / 32.35, airtag_h / 8.2, keyring_hole_d / 5.4]), max([airtag_d / 32.35, airtag_h / 8.2, keyring_hole_d / 5.4])], w = 52.9,
             d = 56.3,
             h = 3.4,
             mode = core_pattern,

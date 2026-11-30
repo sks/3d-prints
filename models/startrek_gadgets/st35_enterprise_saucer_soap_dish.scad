@@ -83,16 +83,17 @@ module st35_enterprise_saucer_soap_dish() {
         translate([0, 4.0, 5.0])
             cylinder(h = 6.8, r1 = 12.0, r2 = 8.0, $fn = 36);
 
-        for (a = [22.5 : 45 : 337.5])
-            rotate([0, 0, a])
-                translate([25.0, 0, 5.0])
-                    linear_extrude(height = 5.8)
+        translate([0, 0, 5.0])
+            linear_extrude(height = 5.8)
+                for (a = [22.5 : 45 : 337.5])
+                    rotate([0, 0, a])
+                        translate([25.0, 0])
                         st_lcars_pill_2d(24.0, 3.2);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 112.0,
+            scale_xy = [min([saucer_d / 112.0, dish_h / 16.5, spout_w / 22.0]), max([saucer_d / 112.0, dish_h / 16.5, spout_w / 22.0])], w = 112.0,
             d = 138.0,
             h = 4.0,
             mode = core_pattern,

@@ -31,11 +31,15 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 module st17_dilithium_chamber_battery_caddy() {
 
 
-    w = 114.0;
-    d = 58.0;
-    bar_len = w - 20.0;
+    aa_pitch = max(17.8, aa_bore_d + DOM_BORDER_WALL + 1.0);
+    aaa_pitch = max(15.0, aaa_bore_d + DOM_BORDER_WALL + 2.0);
+    w = max(114.0, 6.0 * aa_pitch + 2.0 * DOM_BORDER_WALL + 3.2);
+    d = max(58.0, aa_bore_d + aaa_bore_d + 32.2);
+    aa_cy = dom_edge_inset(d, aa_bore_d, 7.4);
+    aaa_cy = -dom_edge_inset(d, aaa_bore_d, 7.3);
+    bar_len = dom_content_span(w, 10.0);
     bar_d = 8.8;
-    wave_bar_y = d * 0.5 + 10.0;
+    wave_bar_y = dom_adjacent_center(d, bar_d * 0.5, 5.6);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -68,8 +72,8 @@ module st17_dilithium_chamber_battery_caddy() {
 
         // 6x AA Battery Compliant C-Clip Silos (Back Row, calibrated 13.8 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
-            cx = ix * 17.8;
-            cy = 14.2;
+            cx = ix * aa_pitch;
+            cy = aa_cy;
             translate([cx, cy, 3.0]) {
                 cylinder(h = caddy_h + 4.0, d = aa_bore_d, $fn = 36);
                 // Calibrated compliant front snap-entry throat (13.8 mm for 14.2 mm AA cells!)
@@ -79,15 +83,16 @@ module st17_dilithium_chamber_battery_caddy() {
             }
         }
         // Compliant flexure relief slots inside the AA divider posts so C-clip arms flex smoothly
-        for (ix = [-3 : 3])
-            translate([ix * 17.8, 19.0, 3.0])
-                linear_extrude(height = caddy_h + 4.0)
+        translate([0, 0, 3.0])
+            linear_extrude(height = caddy_h + 4.0)
+                for (ix = [-3 : 3])
+                    translate([ix * aa_pitch, aa_cy + 4.8])
                     st_lcars_pill_2d(1.3, 11.0);
 
         // 6x AAA Battery Compliant C-Clip Silos (Front Row, calibrated 10.1 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
-            cx = ix * 15.0;
-            cy = -16.2;
+            cx = ix * aaa_pitch;
+            cy = aaa_cy;
             translate([cx, cy, 3.0]) {
                 cylinder(h = caddy_h + 4.0, d = aaa_bore_d, $fn = 32);
                 translate([0, -10.0, 0])
@@ -96,9 +101,10 @@ module st17_dilithium_chamber_battery_caddy() {
             }
         }
         // Compliant flexure relief slots inside the AAA divider posts
-        for (ix = [-3 : 3])
-            translate([ix * 15.0, -20.5, 3.0])
-                linear_extrude(height = caddy_h + 4.0)
+        translate([0, 0, 3.0])
+            linear_extrude(height = caddy_h + 4.0)
+                for (ix = [-3 : 3])
+                    translate([ix * aaa_pitch, aaa_cy - 4.3])
                     st_lcars_pill_2d(1.3, 10.0);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets
@@ -135,7 +141,7 @@ module st17_dilithium_chamber_battery_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 114.0,
+            scale_xy = [min([aa_bore_d / 14.8, aaa_bore_d / 11.0, caddy_h / 18.0]), max([aa_bore_d / 14.8, aaa_bore_d / 11.0, caddy_h / 18.0])], w = 114.0,
             d = 58.0,
             h = 2.2,
             mode = core_pattern,

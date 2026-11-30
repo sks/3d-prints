@@ -212,7 +212,7 @@ module bf03_nautilus_golden_spiral_torsion_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 224.0,
+            scale_xy = [min([vault_d / 76.0, airtag_d / 32.35, spiral_chambers / 6]), max([vault_d / 76.0, airtag_d / 32.35, spiral_chambers / 6])], w = 224.0,
             d = 140.0,
             h = 4.0,
             mode = core_pattern,

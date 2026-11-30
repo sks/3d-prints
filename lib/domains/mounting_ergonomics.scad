@@ -29,19 +29,18 @@ module mnt_keyhole_thru(plate_h = 8.0, total_h = undef, head_d = 8.8, shaft_d = 
     apex_h     = min(5.6, max(3.3, h_eff - 1.0));
     uc_w       = head_d + 0.4;
     union() {
-        hull() {
-            down(eps)
-                cylinder(h = undercut_h + eps, d = head_d, $fn = 28);
-            up(undercut_h)
-                cylinder(h = (apex_h - undercut_h), d1 = head_d, d2 = 2.4, $fn = 28);
-        }
-
         down(eps)
-            hull() {
+            cylinder(h = undercut_h + eps * 2, d = head_d, $fn = 28);
+        up(undercut_h)
+            cylinder(h = (apex_h - undercut_h), d1 = head_d, d2 = 2.4, $fn = 28);
+
+        down(eps) {
+            cylinder(h = lip_h + 0.2, d = shaft_d, $fn = 24);
+            translate([-shaft_d * 0.5, 0.0, 0.0])
+                cube([shaft_d, slot_len, lip_h + 0.2]);
+            back(slot_len)
                 cylinder(h = lip_h + 0.2, d = shaft_d, $fn = 24);
-                back(slot_len)
-                    cylinder(h = lip_h + 0.2, d = shaft_d, $fn = 24);
-            }
+        }
 
         translate([0, slot_len * 0.5 + shaft_d * 0.15, lip_h])
             rotate([90, 0, 180])
@@ -156,16 +155,18 @@ module mnt_pass_through_cable_jaw_2d(dock_depth = 52.0, cord_d = 4.4, throat_rat
 }
 
 module mnt_cable_omega_cutout_2d(bore_d = 6.8, throat_w = 4.8, flare_w = 7.6, throat_h = 3.2) {
+    y1 = bore_d * 0.32 + throat_h * 0.35 - 0.2;
+    y2 = bore_d * 0.32 + throat_h * 0.85 + 0.3;
     union() {
         circle(d = bore_d, $fn = 28);
         translate([0, bore_d * 0.32])
             square([throat_w, throat_h], center = true);
-        hull() {
-            translate([0, bore_d * 0.32 + throat_h * 0.35])
-                square([throat_w, 0.4], center = true);
-            translate([0, bore_d * 0.32 + throat_h * 0.85])
-                square([flare_w, 0.6], center = true);
-        }
+        _polygon([
+            [-throat_w * 0.5, y1],
+            [ throat_w * 0.5, y1],
+            [ flare_w * 0.5,  y2],
+            [-flare_w * 0.5,  y2]
+        ]);
     }
 }
 

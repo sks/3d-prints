@@ -186,7 +186,7 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 168.2,
+            scale_xy = [min([octagon_d / 98.0, card_bay_w / 94.0, zodiac_stops / 12]), max([octagon_d / 98.0, card_bay_w / 94.0, zodiac_stops / 12])], w = 168.2,
             d = 102.0,
             h = 4.0,
             mode = core_pattern,

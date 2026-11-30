@@ -98,9 +98,10 @@ module wi03_alpine_frost_battery_desk_silo() {
 
                     // Starfleet Silver Alpine Peak Crown Collar & Readiness Status Ticks
                     st_color(ST_STAR_SILVER) {
-                        for (dx = [-16.0, 0.0, 16.0])
-                            translate([-18.0 + dx, -3.5, base_h - 0.2])
-                                linear_extrude(height = 1.6)
+                        translate([0, 0, base_h - 0.2])
+                            linear_extrude(height = 1.6)
+                                for (dx = [-16.0, 0.0, 16.0])
+                                    translate([-18.0 + dx, -3.5])
                                     st_rounded_rect_2d(2.4, 4.0, 0.6);
                     }
                 }
@@ -136,9 +137,10 @@ module wi03_alpine_frost_battery_desk_silo() {
                     cube([vial_bore_d * 0.68, vial_bore_d, silo_h + 6.5], center = true);
 
                 // 4x Calibrated 1/4-inch Hex Screwdriver Bit Sockets (6.60 mm AF) starting at z = 6.2 mm
-                for (by = [-12.0, -1.5, 9.0, 19.5])
-                    translate([53.0, by, 6.2])
-                        linear_extrude(height = 16.0)
+                translate([0, 0, 6.2])
+                    linear_extrude(height = 16.0)
+                        for (by = [-12.0, -1.5, 9.0, 19.5])
+                            translate([53.0, by])
                             st_hex_2d(hex_bit_af);
 
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm; magnetizes hex bits!)
@@ -187,7 +189,7 @@ module wi03_alpine_frost_battery_desk_silo() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 134.0,
+            scale_xy = [min([dock_w / 134.0, dock_d / 68.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, vial_bore_d / 16.5, hex_bit_af / 6.60]), max([dock_w / 134.0, dock_d / 68.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, vial_bore_d / 16.5, hex_bit_af / 6.60])], w = 134.0,
             d = 91.2,
             h = 4.0,
             mode = core_pattern,

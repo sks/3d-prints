@@ -220,9 +220,10 @@ module pbsd_bridge_and_basin() {
 
             // 2. Crisp Periyar River Ripple Ribs & Slim Bridge Deck Border Trim (Cyan Accent)
             dom_theme_color("accent_secondary") {
-                for (wy = [-21.5, -2.5])
-                    translate([0.0, wy, floor_z - 0.2])
-                        linear_extrude(height = 0.9, convexity = 6)
+                translate([0, 0, floor_z - 0.2])
+                    linear_extrude(height = 0.9, convexity = 6)
+                        for (wy = [-21.5, -2.5])
+                            translate([0.0, wy])
                             dom_pill_2d(62.0, 1.5);
 
                 // Slim 1.4 mm wide perimeter bead on top of the thin basin wall
@@ -383,7 +384,7 @@ module pbsd_bridge_and_basin() {
 
         // 10. 45-Deg Vaulted Structural Core Cutter under the slim 3.8 mm riverbed slab
         fdm_structural_core_cutter(
-            w = bridge_span,
+            scale_xy = [min([bridge_span / 128.0, basin_depth / 54.0, pump_bore_d / 16.4, nozzle_d / 1.65, pen_bore_d / 13.5, hex_bit_af / 6.60]), max([bridge_span / 128.0, basin_depth / 54.0, pump_bore_d / 16.4, nozzle_d / 1.65, pen_bore_d / 13.5, hex_bit_af / 6.60])], w = bridge_span,
             d = basin_depth,
             h = 2.45,
             mode = core_pattern,
@@ -852,9 +853,10 @@ module pbsd_traveler_slider() {
                     translate([0.0, sy * 4.22, 0.45])
                         cylinder(h = 1.45, r = 0.86, $fn = 16);
             }
-            for (sy = [-1, 1])
-                translate([0.0, sy * 2.55, -0.5])
-                    linear_extrude(height = 3.6)
+            translate([0, 0, -0.5])
+                linear_extrude(height = 3.6)
+                    for (sy = [-1, 1])
+                        translate([0.0, sy * 2.55])
                         dom_pill_2d(11.4, 1.30);
         }
 

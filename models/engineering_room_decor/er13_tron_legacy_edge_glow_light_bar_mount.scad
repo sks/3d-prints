@@ -119,9 +119,10 @@ module er13_tron_legacy_edge_glow_light_bar_mount() {
                                 [bar_w * 0.27, bar_h - 17.5],
                                 [bar_w * 0.29, bar_h - 15.2]
                             ]);
-                for (sx = [-bar_len * 0.26, 0, bar_len * 0.26])
-                    translate([sx, -bar_w * 0.18, bar_h - 3.2])
-                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                translate([0, 0, bar_h - 3.2])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        for (sx = [-bar_len * 0.26, 0, bar_len * 0.26])
+                            translate([sx, -bar_w * 0.18])
                             difference() {
                                 circle(d = 8.8, $fn = 24);
                                 circle(d = 5.4, $fn = 24);
@@ -144,7 +145,7 @@ module er13_tron_legacy_edge_glow_light_bar_mount() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 160.0,
+            scale_xy = [min([bar_len / 160.0, bar_w / 54.0, bar_h / 26.0]), max([bar_len / 160.0, bar_w / 54.0, bar_h / 26.0])], w = 160.0,
             d = 54.0,
             h = 4.0,
             mode = core_pattern,

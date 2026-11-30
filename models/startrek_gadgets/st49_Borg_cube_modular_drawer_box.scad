@@ -67,9 +67,10 @@ module st49_Borg_cube_modular_drawer_box() {
             // 3. Gunmetal Borg Hull Greeble Piping Ribs on Top Rim
             st_color(ST_HULL_GREY)
                 zrot_copies(rots = [0, 90, 180, 270])
-                        for (gx = [-18.0, 0.0, 18.0])
-                            translate([gx, cube_span * 0.5 - 1.4, cube_h + 1.4])
-                                linear_extrude(height = 1.2)
+                        translate([0, 0, cube_h + 1.4])
+                            linear_extrude(height = 1.2)
+                                for (gx = [-18.0, 0.0, 18.0])
+                                    translate([gx, cube_span * 0.5 - 1.4])
                                     square([6.0, 2.0], center = true);
         }
 
@@ -100,9 +101,10 @@ module st49_Borg_cube_modular_drawer_box() {
 
         // Surface Borg Greeble Channels on Outer Vertical Walls (0.6 mm relief so 1.9 mm wall stays >= 1.3 mm solid!)
         zrot_copies(rots = [0, 90, 180, 270])
-                for (gx = [-18.0, 18.0])
-                    translate([gx, cube_span * 0.5, 6.0])
-                        linear_extrude(height = cube_h - 10.0)
+                translate([0, 0, 6.0])
+                    linear_extrude(height = cube_h - 10.0)
+                        for (gx = [-18.0, 18.0])
+                            translate([gx, cube_span * 0.5])
                             square([4.0, 1.2], center = true);
 
         // 4x Side Self-Supporting Teardrop 8x3 mm Magnet Pockets on the 4 outer walls (where the internal cross-dividers meet the walls!)
@@ -120,7 +122,7 @@ module st49_Borg_cube_modular_drawer_box() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 68.0,
+            scale_xy = [min([cube_span / 68.0, cube_h / 38.0]), max([cube_span / 68.0, cube_h / 38.0])], w = 68.0,
             d = 68.0,
             h = 2.8,
             mode = core_pattern,

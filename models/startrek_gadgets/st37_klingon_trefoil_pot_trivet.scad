@@ -82,7 +82,7 @@ module st37_klingon_trefoil_pot_trivet() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 136.0,
+            scale_xy = [min([trivet_d / 136.0, trivet_h / 10.0]), max([trivet_d / 136.0, trivet_h / 10.0])], w = 136.0,
             d = 136.0,
             h = 4.0,
             mode = core_pattern,

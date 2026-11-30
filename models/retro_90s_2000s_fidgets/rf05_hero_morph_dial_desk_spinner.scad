@@ -38,7 +38,14 @@ module rf05_hero_morph_dial_desk_spinner() {
     base_h = 6.4;
     r_watch = watch_d * 0.5;
     r_rotor = 21.0;
-    rotor_cx = watch_span * 0.5 + r_rotor + 8.0;
+    ir_r_in = 14.5;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 4.0);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 1.05, 1.05);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.5);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r, 0.2);
+    axle_r = 4.6;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    rotor_cx = dom_adjacent_center(watch_span, r_rotor, DOM_MARGIN_PART_GAP);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -55,9 +62,10 @@ module rf05_hero_morph_dial_desk_spinner() {
                         }
 
                     // Raised Left & Right Gauntlet Cable-Anchor Cheek Bolsters (z = 6.2..16.4 mm)
-                    for (sx = [-1, 1])
-                        translate([sx * (watch_span * 0.5 - 12.0), 0, base_h - 0.2])
-                            linear_extrude(height = 10.2, convexity = 6)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 10.2, convexity = 6)
+                            for (sx = [-1, 1])
+                                translate([sx * (watch_span * 0.5 - 12.0), 0])
                                 st_rounded_rect_2d(20.0, 38.0, 6.0);
 
                     // Raised Outer Guard Bezel Ring with Gielis Superformula 4-Lobe Bolster Crown
@@ -80,7 +88,7 @@ module rf05_hero_morph_dial_desk_spinner() {
                 st_color(ST_BORG_GREEN) {
                     up(base_h - 0.2)
                         linear_extrude(height = 3.8, convexity = 8)
-                            st_internal_ratchet_2d(18.5, 14.5, 12, 1.05);
+                            st_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 1.05);
 
                     for (a = [45, 135, 225, 315])
                         rotate([0, 0, a])
@@ -90,13 +98,14 @@ module rf05_hero_morph_dial_desk_spinner() {
 
                 // 3. Gold Central Split-Fork Snap Axle Post
                 st_color(ST_LCARS_GOLD)
-                    st_rotary_axle_post(base_h, 4.6, 7.0, 6.4, flange_h = 1.4);
+                    st_rotary_axle_post(base_h, axle_r, 7.0, 6.4, flange_h = 1.4);
             }
 
             // 2x Front-to-Back Pass-Through Compliant USB-C Charging Cable Jaws in Gauntlet Wings
-            for (sx = [-1, 1])
-                translate([sx * (watch_span * 0.5 - 12.0), 0, 2.8])
-                    linear_extrude(height = base_h + 12.0, convexity = 6)
+            translate([0, 0, 2.8])
+                linear_extrude(height = base_h + 12.0, convexity = 6)
+                    for (sx = [-1, 1])
+                        translate([sx * (watch_span * 0.5 - 12.0), 0])
                         st_pass_through_cable_jaw_2d(40.0, cable_slot_d, 0.78);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.4 mm solid floor!)
@@ -113,18 +122,18 @@ module rf05_hero_morph_dial_desk_spinner() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 10.4, $fn = 44);
+                                circle(r = pawl_hub_r, $fn = 44);
                                 zrot_copies(rots = [0, 120, 240])
-                                    st_click_pawl_2d(13.1, 1.5, 1.05, 1.1);
+                                    st_click_pawl_2d(pawl_arm, 1.5, 1.05, 1.1);
                             }
 
-                    // Upper Harmonic Epicycloid Watch Dial Drum (kept within r <= 10.4 so pawls flex freely in open air!)
+                    // Upper Harmonic Epicycloid Watch Dial Drum (kept within r <= pawl_hub_r so pawls flex freely in open air!)
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 3.8, convexity = 8)
                                 union() {
-                                    circle(r = 10.2, $fn = 44);
-                                    dom_epicycloid_lobe_2d(r_pitch = 9.9, lobes = 12, lobe_amp = 0.65, steps = 72);
+                                    circle(r = pawl_drum_r, $fn = 44);
+                                    dom_epicycloid_lobe_2d(r_pitch = pawl_drum_r - 0.3, lobes = 12, lobe_amp = 0.65, steps = 72);
                                 }
 
                     // Iconic Geometric Hourglass Hero Morph Emblem & Phyllotaxis Tactile Pips on Top Face
@@ -146,22 +155,22 @@ module rf05_hero_morph_dial_desk_spinner() {
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.8, r1 = 6.75, r2 = 4.85, $fn = 36);
+                    cylinder(h = 1.8, r1 = 6.4 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 10.0, r = 4.85, $fn = 36);
+                    cylinder(h = 10.0, r = r_bore, $fn = 36);
                 translate([0, 0, 5.8])
-                    cylinder(h = 2.8, r1 = 4.85, r2 = 5.60, $fn = 36);
+                    cylinder(h = 2.8, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH + 0.05, $fn = 36);
             }
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([watch_span * 0.5 - 1.5, 0], [rotor_cx - 10.2, 0], 2.4, 1.0);
+            st_breakaway_sprue([dom_sprue_anchor(watch_span * 0.5), 0], [dom_sprue_target(rotor_cx, pawl_hub_r, 1.0, 0.2), 0], 2.4, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 147.2,
+            scale_xy = [min([watch_span / 104.0, watch_d / 66.0, cable_slot_d / 4.4]), max([watch_span / 104.0, watch_d / 66.0, cable_slot_d / 4.4])], w = 147.2,
             d = 66.0,
             h = 4.0,
             mode = core_pattern,

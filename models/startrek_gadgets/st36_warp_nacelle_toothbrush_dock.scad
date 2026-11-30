@@ -100,7 +100,7 @@ module st36_warp_nacelle_toothbrush_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            scale_xy = [min([stand_w / 96.0, stand_d / 54.0, nacelle_h / 56.0, brush_bore_d / 18.0]), max([stand_w / 96.0, stand_d / 54.0, nacelle_h / 56.0, brush_bore_d / 18.0])], w = 96.0,
             d = 54.0,
             h = 2.8,
             mode = core_pattern,

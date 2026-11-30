@@ -139,17 +139,19 @@ module ecb03_under_desk_orange_pi_sled() {
                             cylinder(h = 5.0 + eps, d1 = 7.4, d2 = 6.0, $fn = 24);
 
                 // Raised Front & Rear Under-Desk WLED Status Light-Bar Channels (z = wall_t .. wall_t + 3.2 mm)
-                for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
-                    translate([0, sy, wall_t - eps])
-                        linear_extrude(height = 3.2 + eps, convexity = 4)
+                translate([0, 0, wall_t - eps])
+                    linear_extrude(height = 3.2 + eps, convexity = 4)
+                        for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
+                            translate([0, sy])
                             st_rounded_rect_2d(tray_in_w - 20.0, 8.0, 2.0);
             }
 
             // Color 2: LCARS Gold Front/Rear Bulkhead Edge Lips & Standoff Collars
             st_color(ST_LCARS_GOLD) {
-                for (sy = [-sled_d * 0.5 + 1.8, sled_d * 0.5 - 1.8])
-                    translate([0, sy, wall_t - 0.2])
-                        linear_extrude(height = 1.6, convexity = 6)
+                translate([0, 0, wall_t - 0.2])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        for (sy = [-sled_d * 0.5 + 1.8, sled_d * 0.5 - 1.8])
+                            translate([0, sy])
                             st_lcars_pill_2d(tray_in_w - 16.0, 2.8);
                 translate([div_x, 0, wall_t + 13.6])
                     linear_extrude(height = 1.6, convexity = 6)
@@ -158,10 +160,11 @@ module ecb03_under_desk_orange_pi_sled() {
 
             // Color 3: Operations Amber Top Flange Telemetry Strips
             st_color(ST_LCARS_AMBER)
-                for (sx = [-1, 1])
-                    for (sy = [-30.0, 30.0])
-                        translate([sx * (sled_w * 0.5 - flange_w * 0.5), sy, sled_h - 0.2])
-                            linear_extrude(height = 1.0, convexity = 6)
+                translate([0, 0, sled_h - 0.2])
+                    linear_extrude(height = 1.0, convexity = 6)
+                        for (sx = [-1, 1])
+                            for (sy = [-30.0, 30.0])
+                                translate([sx * (sled_w * 0.5 - flange_w * 0.5), sy])
                                 st_lcars_pill_2d(10.0, 18.0);
 
             // Color 4: Warp Cyan Bay Identification Badges (Left: Orange Pi, Right: 5V PSU)
@@ -169,17 +172,19 @@ module ecb03_under_desk_orange_pi_sled() {
                 translate([opi_cx, 0, wall_t - 0.2])
                     linear_extrude(height = 1.4, convexity = 6)
                         st_delta_2d(w = 14.0, h = 18.0);
-                for (sy = [-20.0, 20.0])
-                    translate([psu_cx, sy, wall_t - 0.2])
-                        linear_extrude(height = 1.4, convexity = 6)
+                translate([0, 0, wall_t - 0.2])
+                    linear_extrude(height = 1.4, convexity = 6)
+                        for (sy = [-20.0, 20.0])
+                            translate([psu_cx, sy])
                             st_lcars_pill_2d(32.0, 5.0);
             }
 
             // Color 5: Translucent Diffuser White (0.8 mm) Front & Rear Under-Desk WLED Status Light Bars
             st_color(ER_DIFFUSER_WHITE)
-                for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
-                    translate([0, sy, wall_t + 3.0])
-                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                translate([0, 0, wall_t + 3.0])
+                    linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                        for (sy = [-sled_d * 0.5 + 6.5, sled_d * 0.5 - 6.5])
+                            translate([0, sy])
                             st_lcars_pill_2d(tray_in_w - 26.0, 5.2);
         }
 
@@ -193,10 +198,11 @@ module ecb03_under_desk_orange_pi_sled() {
                     fdm_poly_cylinder(h = 8.0, d = 2.6, n = 18);
 
         // 3. Right Bay Velcro Strap Slots (4.0 x 14.0 mm punched at 40.0 mm intervals)
-        for (sy = [-40.0, 0.0, 40.0])
-            for (dx = [-22.0, 22.0])
-                translate([psu_cx + dx, sy, -eps])
-                    linear_extrude(height = wall_t + 2 * eps)
+        translate([0, 0, -eps])
+            linear_extrude(height = wall_t + 2 * eps)
+                for (sy = [-40.0, 0.0, 40.0])
+                    for (dx = [-22.0, 22.0])
+                        translate([psu_cx + dx, sy])
                         st_rounded_rect_2d(4.0, 14.0, 1.2);
 
         // 4. Top Mounting Flanges: 3x 4.5 mm countersunk screw holes (8.5 mm counterbore) per side
@@ -232,7 +238,7 @@ module ecb03_under_desk_orange_pi_sled() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 210.0,
+            scale_xy = [min([sled_w / 210.0, sled_d / 145.0, sled_h / 52.0, wall_t / 2.0, flange_w / 20.0, rib_w / 1.9, screw_pitch / 60.0]), max([sled_w / 210.0, sled_d / 145.0, sled_h / 52.0, wall_t / 2.0, flange_w / 20.0, rib_w / 1.9, screw_pitch / 60.0])], w = 210.0,
             d = 146.0,
             h = 1.3,
             mode = core_pattern,

@@ -197,7 +197,7 @@ module ce06_eid_hilal_crescent_fanous_moon_phase_lamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 165.2,
+            scale_xy = [min([plinth_w / 124.0, plinth_d / 76.0, arch_h / 58.0, lunar_stops / 12]), max([plinth_w / 124.0, plinth_d / 76.0, arch_h / 58.0, lunar_stops / 12])], w = 165.2,
             d = 76.0,
             h = 4.6,
             mode = core_pattern,

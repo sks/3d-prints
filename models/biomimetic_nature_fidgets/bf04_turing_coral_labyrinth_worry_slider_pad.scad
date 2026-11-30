@@ -23,7 +23,7 @@ console_w = 114.0; // [96.0:2.0:148.0]
 // Overall console depth in mm
 console_d = 66.0; // [56.0:2.0:88.0]
 // Standard Cherry MX 1u center-to-center key pitch in mm
-key_pitch = 19.05; // [18.5:0.05:19.5]
+key_pitch = 19.05; // [18.8:0.05:19.3]
 // Business / reference card display slot width in mm
 card_bay_w = 94.0; // [92.0:0.5:96.5]
 
@@ -175,7 +175,7 @@ module bf04_turing_coral_labyrinth_worry_slider_pad() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 140.2,
+            scale_xy = [min([console_w / 114.0, console_d / 66.0, key_pitch / 19.05, card_bay_w / 94.0]), max([console_w / 114.0, console_d / 66.0, key_pitch / 19.05, card_bay_w / 94.0])], w = 140.2,
             d = 95.2,
             h = 4.0,
             mode = core_pattern,

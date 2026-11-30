@@ -58,9 +58,10 @@ module gt13_vice_flamingo_buoyancy_planter() {
 
                 // 3. Vice Crimson/Pink Flamingo Wing Relief Badges & Gold Rim Collar
                 st_color(ST_CMD_RED)
-                    for (sy = [-1, 1])
-                        translate([0, sy * (r_out - 0.5), 36.0])
-                            linear_extrude(height = 14.0, convexity = 6)
+                    translate([0, 0, 36.0])
+                        linear_extrude(height = 14.0, convexity = 6)
+                            for (sy = [-1, 1])
+                                translate([0, sy * (r_out - 0.5)])
                                 st_rounded_rect_2d(24.0, 2.8, 1.2);
 
                 st_color(ST_LCARS_GOLD)
@@ -144,7 +145,7 @@ module gt13_vice_flamingo_buoyancy_planter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 125.6,
+            scale_xy = [min([pod_d / 88.0, pod_h / 62.0, gauge_tube_d / 20.0]), max([pod_d / 88.0, pod_h / 62.0, gauge_tube_d / 20.0])], w = 125.6,
             d = 89.8,
             h = 4.0,
             mode = core_pattern,

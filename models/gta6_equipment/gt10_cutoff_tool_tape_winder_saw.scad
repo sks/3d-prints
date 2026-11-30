@@ -155,7 +155,7 @@ module gt10_cutoff_tool_tape_winder_saw() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 131.5,
+            scale_xy = [min([tape_core_d / 25.2, max_roll_d / 60.0, tape_w / 21.0]), max([tape_core_d / 25.2, max_roll_d / 60.0, tape_w / 21.0])], w = 131.5,
             d = 129.9,
             h = 4.6,
             mode = core_pattern,

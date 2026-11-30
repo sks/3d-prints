@@ -702,7 +702,7 @@ module na05_uganda_crowned_crane_flag_crest_face() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 136.4,
+            scale_xy = [min([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0]), max([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0])], w = 136.4,
             d = 125.0,
             h = 3.4,
             mode = core_pattern,

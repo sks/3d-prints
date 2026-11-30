@@ -143,7 +143,7 @@ module er31_lcars_light_switch_wall_plate_bezel() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 104.0,
+            scale_xy = [min([plate_w / 104.0, plate_h / 136.0, plate_z / 5.8, decora_w / 33.6, decora_h / 67.0, screw_pitch_y / 96.8]), max([plate_w / 104.0, plate_h / 136.0, plate_z / 5.8, decora_w / 33.6, decora_h / 67.0, screw_pitch_y / 96.8])], w = 104.0,
             d = 136.0,
             h = 4.6,
             mode = core_pattern,

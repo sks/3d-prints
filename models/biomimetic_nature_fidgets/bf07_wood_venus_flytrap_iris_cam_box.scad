@@ -316,7 +316,7 @@ module vbox_inner_cam_core() {
 
         // 5. 51-Deg Vaulted Radial-Web Structural Core under [A] 12-Point Star Base (0.0 mm^2 overhang)
         fdm_structural_core_cutter(
-            w            = (r_flange - 5.0) * 2.0,
+            scale_xy = [min([twist_angle / 24, box_d / 72.0, base_flutes / 12]), max([twist_angle / 24, box_d / 72.0, base_flutes / 12])], w            = (r_flange - 5.0) * 2.0,
             d            = (r_flange - 5.0) * 2.0,
             h            = 4.0,
             mode         = core_pattern,
@@ -352,10 +352,10 @@ module vbox_outer_twist_cover() {
                     cylinder(h = cover_h - 16.2, r1 = r_cover_out - 1.6, r2 = r_cover_out - 9.2, $fn = 80);
 
                 // 4x Internal Cardinal Pivot Socket Buttress Piers (a = 0, 90, 180, 270)
-                for (q = [0 : 3])
-                    rotate([0, 0, q * 90])
-                        translate([r_cover_in - 1.3, 0.0, 0.0])
-                            linear_extrude(height = 17.2, convexity = 6)
+                linear_extrude(height = 17.2, convexity = 6)
+                    for (q = [0 : 3])
+                        rotate([0, 0, q * 90])
+                            translate([r_cover_in - 1.3, 0.0])
                                 dom_rounded_rect_2d(3.6, 9.2, 1.3);
 
                 // Gielis Superformula 8-Sepal Wood-Grain Relief Band (catches wood stain!)
@@ -403,10 +403,11 @@ module vbox_outer_twist_cover() {
                     cylinder(h = cover_h - 16.2 + 2.0, r1 = r_cover_in, r2 = r_cover_out - 12.2, $fn = 80);
             }
             // Preserve the 4 internal cardinal pivot socket piers inside the chamber
-            for (q = [0 : 3])
-                rotate([0, 0, q * 90])
-                    translate([r_cover_in - 1.3, 0.0, -0.2])
-                        linear_extrude(height = 17.6, convexity = 6)
+            translate([0, 0, -0.2])
+                linear_extrude(height = 17.6, convexity = 6)
+                    for (q = [0 : 3])
+                        rotate([0, 0, q * 90])
+                            translate([r_cover_in - 1.3, 0.0])
                             dom_rounded_rect_2d(3.6, 9.2, 1.3);
         }
 

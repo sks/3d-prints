@@ -287,7 +287,7 @@ module ecb11_slim_side_mount_purge_chute_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 116.0,
+            scale_xy = [min([chute_w / 68.0, chute_d / 165.0, chute_h / 195.0, chute_wall / 1.85, holster_w / 104.0, holster_d / 21.0, holster_h / 56.0]), max([chute_w / 68.0, chute_d / 165.0, chute_h / 195.0, chute_wall / 1.85, holster_w / 104.0, holster_d / 21.0, holster_h / 56.0])], w = 116.0,
             d = 166.0,
             h = 2.2,
             mode = core_pattern,

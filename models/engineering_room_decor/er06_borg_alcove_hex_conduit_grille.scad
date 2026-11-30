@@ -134,7 +134,7 @@ module er06_borg_alcove_hex_conduit_grille() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 148.0,
+            scale_xy = [min([alcove_d / 148.0, alcove_h / 11.0]), max([alcove_d / 148.0, alcove_h / 11.0])], w = 148.0,
             d = 148.0,
             h = 3.4,
             mode = core_pattern,

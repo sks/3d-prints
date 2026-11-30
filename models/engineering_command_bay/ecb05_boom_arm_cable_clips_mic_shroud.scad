@@ -131,10 +131,11 @@ module ecb05_mic_collar_shroud() {
 
             // Color 4: Warp Cyan Subspace Carrier Pips
             st_color(ST_WARP_CYAN)
-                for (sx = [-1, 1])
-                    translate([sx * (shroud_od * 0.33), shroud_od * 0.33, shroud_h - 1.0])
-                        rotate([0, 0, -sx * 45])
-                            linear_extrude(height = 1.0, convexity = 6)
+                translate([0, 0, shroud_h - 1.0])
+                    linear_extrude(height = 1.0, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * (shroud_od * 0.33), shroud_od * 0.33])
+                                rotate([0, 0, -sx * 45])
                                 st_lcars_pill_2d(12.0, 3.0);
 
             // Color 5: Command Red "ON AIR" Broadcast Status Ring Crown
@@ -218,7 +219,7 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 133.1,
+            scale_xy = [min([shroud_od / 62.0, shroud_id / 52.4, shroud_h / 45.0, rear_slot_w / 14.0, boom_id / 15.2, cable_id / 7.5, clip_h / 22.0, clip_wall / 1.85]), max([shroud_od / 62.0, shroud_id / 52.4, shroud_h / 45.0, rear_slot_w / 14.0, boom_id / 15.2, cable_id / 7.5, clip_h / 22.0, clip_wall / 1.85])], w = 133.1,
             d = 62.9,
             h = 3.4,
             mode = core_pattern,

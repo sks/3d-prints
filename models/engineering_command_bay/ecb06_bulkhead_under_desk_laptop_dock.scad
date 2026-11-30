@@ -108,9 +108,10 @@ module ecb06_single_j_bracket() {
 
             // Color 3: Operations Amber Top Flange Alignment Chevrons
             st_color(ST_LCARS_AMBER)
-                for (ix = [-1, 0, 1])
-                    translate([ix * screw_pitch, y_top - flange_t * 0.5, brkt_w - 0.2])
-                        linear_extrude(height = 0.8, convexity = 6)
+                translate([0, 0, brkt_w - 0.2])
+                    linear_extrude(height = 0.8, convexity = 6)
+                        for (ix = [-1, 0, 1])
+                            translate([ix * screw_pitch, y_top - flange_t * 0.5])
                             st_lcars_pill_2d(24.0, 2.4);
 
             // Color 4: Warp Cyan Lower Support Lip Telemetry Strip
@@ -206,7 +207,7 @@ module ecb06_bulkhead_under_desk_laptop_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 246.0,
+            scale_xy = [min([brkt_w / 38.0, brkt_d / 245.0, brkt_h / 37.5, flange_t / 3.2, slot_h / 28.0, lip_w / 28.0, backstop_d / 8.0, screw_pitch / 65.0]), max([brkt_w / 38.0, brkt_d / 245.0, brkt_h / 37.5, flange_t / 3.2, slot_h / 28.0, lip_w / 28.0, backstop_d / 8.0, screw_pitch / 65.0])], w = 246.0,
             d = 88.0,
             h = 1.7,
             mode = core_pattern,

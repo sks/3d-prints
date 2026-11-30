@@ -146,7 +146,7 @@ module gt23_snap_gun_cherry_mx_stream_macro_pad() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 141.7,
+            scale_xy = [min([key_pitch / 19.05, console_width / 114.0, console_depth / 62.0, base_h / 18.0]), max([key_pitch / 19.05, console_width / 114.0, console_depth / 62.0, base_h / 18.0])], w = 141.7,
             d = 62.0,
             h = 2.8,
             mode = core_pattern,

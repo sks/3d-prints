@@ -203,7 +203,7 @@ module er02_msd_starship_cutaway_plaque() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 186.0,
+            scale_xy = [min([plaque_w / 186.0, plaque_h / 96.0, base_h / 4.8]), max([plaque_w / 186.0, plaque_h / 96.0, base_h / 4.8])], w = 186.0,
             d = 96.0,
             h = 3.4,
             mode = core_pattern,

@@ -153,7 +153,7 @@ module er22_lcars_monitor_corner_bezel_wing() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 186.0,
+            scale_xy = [min([wing_w / 152.0, wing_h / 104.0, arm_w / 34.0]), max([wing_w / 152.0, wing_h / 104.0, arm_w / 34.0])], w = 186.0,
             d = 104.0,
             h = 4.6,
             mode = core_pattern,

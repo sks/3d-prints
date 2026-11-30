@@ -194,7 +194,7 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 181.9,
+            scale_xy = [min([pumpkin_d / 86.0, vault_h / 34.0, rib_count / 12]), max([pumpkin_d / 86.0, vault_h / 34.0, rib_count / 12])], w = 181.9,
             d = 88.0,
             h = 4.0,
             mode = core_pattern,

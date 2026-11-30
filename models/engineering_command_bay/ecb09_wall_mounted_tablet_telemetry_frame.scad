@@ -223,9 +223,9 @@ module ecb09_left_half() {
         }
         // Male 8.0 x 4.0 mm dovetail keys on top and bottom rails at X = +half_w*0.5
         st_color(ST_HULL_DARK)
-            for (sy = [-1, 1])
-                translate([half_w * 0.5 - eps, sy * (frame_h * 0.5 - 8.0), 0])
-                    linear_extrude(height = frame_d - 2.0, convexity = 4)
+            linear_extrude(height = frame_d - 2.0, convexity = 4)
+                for (sy = [-1, 1])
+                    translate([half_w * 0.5 - eps, sy * (frame_h * 0.5 - 8.0)])
                         ecb09_dovetail_key_2d(clearance = 0.15);
     }
 }
@@ -240,9 +240,10 @@ module ecb09_right_half() {
                 cube([half_w, frame_h + 4.0, frame_d + 4.0], center = true);
         }
         // Female 8.0 x 4.0 mm dovetail sockets on top and bottom rails at X = -half_w*0.5
-        for (sy = [-1, 1])
-            translate([-half_w * 0.5 - eps, sy * (frame_h * 0.5 - 8.0), -eps])
-                linear_extrude(height = frame_d + 2 * eps, convexity = 4)
+        translate([0, 0, -eps])
+            linear_extrude(height = frame_d + 2 * eps, convexity = 4)
+                for (sy = [-1, 1])
+                    translate([-half_w * 0.5 - eps, sy * (frame_h * 0.5 - 8.0)])
                     ecb09_dovetail_key_2d(clearance = -0.15);
     }
 }
@@ -313,7 +314,7 @@ module ecb09_wall_mounted_tablet_telemetry_frame() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 242.0,
+            scale_xy = [min([frame_w / 296.0, frame_h / 215.0, frame_d / 12.6, pkt_w / 251.0, pkt_h / 176.0, pkt_d / 8.8, lip_w / 3.5]), max([frame_w / 296.0, frame_h / 215.0, frame_d / 12.6, pkt_w / 251.0, pkt_h / 176.0, pkt_d / 8.8, lip_w / 3.5])], w = 242.0,
             d = 247.0,
             h = 4.6,
             mode = core_pattern,

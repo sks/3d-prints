@@ -208,7 +208,7 @@ module er04_jefferies_elbow_junction_hub() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 170.6,
+            scale_xy = [min([hub_span / 98.0, hub_h / 22.0, dial_d / 58.0]), max([hub_span / 98.0, hub_h / 22.0, dial_d / 58.0])], w = 170.6,
             d = 102.2,
             h = 2.8,
             mode = core_pattern,

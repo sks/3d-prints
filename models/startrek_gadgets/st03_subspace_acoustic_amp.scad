@@ -108,7 +108,7 @@ module st03_subspace_acoustic_amp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            scale_xy = [min([amp_width / 96.0, amp_depth / 68.0, phone_slot_w / 84.0, phone_slot_t / 12.5]), max([amp_width / 96.0, amp_depth / 68.0, phone_slot_w / 84.0, phone_slot_t / 12.5])], w = 96.0,
             d = 68.0,
             h = 4.0,
             mode = core_pattern,

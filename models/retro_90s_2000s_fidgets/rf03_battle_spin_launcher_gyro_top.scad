@@ -39,8 +39,8 @@ module rf03_battle_spin_launcher_gyro_top() {
     hub_z = base_h + 12.7;
     r_base = launcher_d * 0.5;
     r_blade = blade_d * 0.5;
-    rotor_cx = r_base + r_blade + 8.0;
-    bit_r = r_base - 10.5;
+    rotor_cx = dom_adjacent_center(launcher_d, r_blade, DOM_MARGIN_PART_GAP);
+    bit_r = dom_edge_inset(launcher_d, 0.0, 10.5);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -89,10 +89,11 @@ module rf03_battle_spin_launcher_gyro_top() {
             }
 
             // 6x Calibrated 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (floor at z = base_h = 6.2 mm!)
-            for (a = [0 : 60 : 300])
-                rotate([0, 0, a])
-                    translate([bit_r, 0, base_h])
-                        linear_extrude(height = 14.0)
+            translate([0, 0, base_h])
+                linear_extrude(height = 14.0)
+                    for (a = [0 : 60 : 300])
+                        rotate([0, 0, a])
+                            translate([bit_r, 0])
                             st_hex_2d(hex_bit_af);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
@@ -185,7 +186,7 @@ module rf03_battle_spin_launcher_gyro_top() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 142.5,
+            scale_xy = [min([launcher_d / 78.0, blade_d / 56.0, hex_bit_af / 6.60]), max([launcher_d / 78.0, blade_d / 56.0, hex_bit_af / 6.60])], w = 142.5,
             d = 79.0,
             h = 4.0,
             mode = core_pattern,

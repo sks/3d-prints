@@ -119,7 +119,7 @@ module st10_starfleet_headphone_hanger() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 98.0,
+            scale_xy = [min([desk_thickness / 26.0, cradle_length / 48.0, hanger_thickness / 22.0]), max([desk_thickness / 26.0, cradle_length / 48.0, hanger_thickness / 22.0])], w = 98.0,
             d = 42.0,
             h = 4.0,
             mode = core_pattern,

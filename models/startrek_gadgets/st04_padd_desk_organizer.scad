@@ -100,9 +100,10 @@ module st04_padd_desk_organizer() {
 
             // 3. Sciences Blue LCARS Telemetry Status Buttons
             st_color(ST_SCI_BLUE)
-                for (iy = [-12.0, 0.0, 12.0, 24.0])
-                    translate([-padd_width * 0.5 + 11.0, iy, base_h + 2.0])
-                        linear_extrude(height = 1.6)
+                translate([0, 0, base_h + 2.0])
+                    linear_extrude(height = 1.6)
+                        for (iy = [-12.0, 0.0, 12.0, 24.0])
+                            translate([-padd_width * 0.5 + 11.0, iy])
                             st_lcars_pill_2d(12.0, 7.0);
 
             // 4. Opal Diffuser White WLED Backrest Ambilight Bar & Front NTAG215 NFC Tap Target
@@ -134,7 +135,7 @@ module st04_padd_desk_organizer() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 116.0,
+            scale_xy = [min([padd_width / 116.0, padd_depth / 84.0, tablet_slot_t / 13.5, stylus_d / 9.6]), max([padd_width / 116.0, padd_depth / 84.0, tablet_slot_t / 13.5, stylus_d / 9.6])], w = 116.0,
             d = 84.0,
             h = 2.8,
             mode = core_pattern,

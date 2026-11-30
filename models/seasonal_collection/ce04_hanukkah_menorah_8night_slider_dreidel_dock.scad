@@ -93,9 +93,10 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
 
                     // LCARS Gold Candle Cup Crowns, 8-Night Graduation Ticks & Dreidel Ratchet Post at (+48, -14)
                     st_color(ST_LCARS_GOLD) {
-                        for (dx = [-28.0 : 8.0 : 28.0])
-                            translate([-10.0 + dx, -3.5, base_h - 0.2])
-                                linear_extrude(height = 1.6)
+                        translate([0, 0, base_h - 0.2])
+                            linear_extrude(height = 1.6)
+                                for (dx = [-28.0 : 8.0 : 28.0])
+                                    translate([-10.0 + dx, -3.5])
                                     st_rounded_rect_2d(2.0, 3.8, 0.5);
                         // Dreidel docking hub at (+48, -14)
                         translate([48.0, -14.0, base_h - 0.2])
@@ -233,7 +234,7 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 176.0,
+            scale_xy = [min([menorah_w / 138.0, menorah_d / 66.0, shamash_h / 48.0]), max([menorah_w / 138.0, menorah_d / 66.0, shamash_h / 48.0])], w = 176.0,
             d = 88.0,
             h = 4.0,
             mode = core_pattern,

@@ -103,7 +103,7 @@ module st14_borg_alcove_mag_parts_tray() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 116.9,
+            scale_xy = [min([alcove_span / 108.0, alcove_h / 11.8, magnet_d / 8.28]), max([alcove_span / 108.0, alcove_h / 11.8, magnet_d / 8.28])], w = 116.9,
             d = 116.9,
             h = 4.0,
             mode = core_pattern,

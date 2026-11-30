@@ -134,9 +134,10 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
                             translate([0, sy * 6.4, 0])
                                 cylinder(h = 2.6, r = 1.2, $fn = 16);
                     }
-                    for (sy = [-1, 1])
-                        translate([0, sy * 4.0, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * 4.0])
                                 st_lcars_pill_2d(14.0, 1.3);
                 }
 
@@ -153,7 +154,7 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 120.0,
+            scale_xy = [min([ps5_remote_w / 47.0, tv_remote_w / 54.0, remote_depth / 31.0, caddy_h / 36.0]), max([ps5_remote_w / 47.0, tv_remote_w / 54.0, remote_depth / 31.0, caddy_h / 36.0])], w = 120.0,
             d = 103.6,
             h = 4.0,
             mode = core_pattern,

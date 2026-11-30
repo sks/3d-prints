@@ -30,6 +30,7 @@ Follow these **7 Mechanical Usability Laws**, compose new designs using **`inclu
        - Seat any top rim collar or WLED halo ring on a rotary jar/vault (`au02`, `ce02`, `ce08`) **flush with the lid seating plane (`z = vault_h`)** so it never protrudes into Part B's underside.
        - Center every `Z = 0` moving part around an explicit `translate([ox, oy, 0]) { ... }` local origin so 3-pawl (`[0°, 120°, 240°]`) rotors and tapered sliders align coaxially without bounding-box eccentricity in `site/js/domains/viewport/assembly-animator.js`.
   6. After virtual sprue-snip (`st_breakaway_sprue` neutralized), **every individual separated component shell** must be watertight, rest flat on `Z = 0` (`|min_z| <= 0.05 mm`), have `bed_area >= 8.0 mm²`, and pass `verify_assembled_mechanism_clearance()` with **zero stationary-vs-moving swept-volume triangle collisions**.
+  7. **2D-First Booleans & FreeCAD `.CSG` Compatibility (Enforced by `make lint`)**: Always hoist loop-invariant Z-axis `translate([0, 0, z]) linear_extrude(height = h)` outside 2D `for (...)` loops, never emit empty `union();` / `union() {}` nodes, and use closed `polyhedron()` / `_mech_capsule_2d()` primitives instead of multi-segment `hull()` chains so every gadget opens and renders cleanly as a valid 3D solid in FreeCAD as well as OpenSCAD.
 
 ---
 

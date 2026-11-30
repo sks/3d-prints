@@ -36,7 +36,9 @@ module st13_jefferies_tube_cable_winder() {
 
     base_h = 5.8;
     wall_h = 13.0;
-    spool_cx = winder_span + 10.0;
+    spool_d = max(43.0, winder_span - 11.0);
+    spool_cx = dom_adjacent_center(winder_span, spool_d * 0.5, 15.5);
+    finger_off = min(20.0, dom_edge_inset(spool_d, 11.0, 6.0));
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -86,7 +88,7 @@ module st13_jefferies_tube_cable_winder() {
                 union() {
                     // Spool top flange
                     st_color(ST_STAR_SILVER)
-                        cylinder(h = 2.8, d = winder_span - 11.0, $fn = 56);
+                        cylinder(h = 2.8, d = spool_d, $fn = 56);
 
                     // Spool winding drum + center cable-catch fork
                     st_color(ST_LCARS_GOLD)
@@ -113,9 +115,9 @@ module st13_jefferies_tube_cable_winder() {
                         linear_extrude(height = 10.0)
                             square([38.0, cable_throat], center = true);
 
-                // Dual finger-spin holes
-                for (fx = [-20.0, 20.0])
-                    translate([fx, 0, -0.5])
+                // Dual finger-spin holes (placed along Y so they never intersect the X-axis sprue at MIN span!)
+                for (fy = [-finger_off, finger_off])
+                    translate([0, fy, -0.5])
                         cylinder(h = 5.0, d = 11.0, $fn = 28);
             }
 
@@ -128,12 +130,12 @@ module st13_jefferies_tube_cable_winder() {
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([winder_span * 0.5 - 1.5, 0], [spool_cx - (winder_span - 11.0) * 0.5 + 1.5, 0], 2.4, 1.0);
+            st_breakaway_sprue([dom_sprue_anchor(winder_span * 0.5), 0], [dom_sprue_target(spool_cx, spool_d * 0.5), 0], 2.4, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 155.5,
+            scale_xy = [min([winder_span / 74.0, cable_throat / 4.6, ratchet_teeth / 12]), max([winder_span / 74.0, cable_throat / 4.6, ratchet_teeth / 12])], w = 155.5,
             d = 80.1,
             h = 4.0,
             mode = core_pattern,

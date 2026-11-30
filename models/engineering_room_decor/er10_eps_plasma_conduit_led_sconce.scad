@@ -78,9 +78,10 @@ module er10_eps_plasma_conduit_led_sconce() {
                                         st_rounded_rect_2d(sconce_w * 0.24, 6.5, 2.0);
                                 }
                 // Left & right LCARS EPS manifold end caps
-                for (sx = [-1, 1])
-                    translate([sx * (sconce_len * 0.42), 0, 4.4])
-                        linear_extrude(height = 3.2, convexity = 6)
+                translate([0, 0, 4.4])
+                    linear_extrude(height = 3.2, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * (sconce_len * 0.42), 0])
                             st_rounded_rect_2d(14.0, sconce_w * 0.62, 3.0);
             }
 
@@ -120,7 +121,7 @@ module er10_eps_plasma_conduit_led_sconce() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 168.0,
+            scale_xy = [min([sconce_len / 168.0, sconce_w / 62.0, sconce_h / 22.0]), max([sconce_len / 168.0, sconce_w / 62.0, sconce_h / 22.0])], w = 168.0,
             d = 62.0,
             h = 3.4,
             mode = core_pattern,

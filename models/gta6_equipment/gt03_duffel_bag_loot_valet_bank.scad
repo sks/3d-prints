@@ -40,10 +40,14 @@ module gt03_duffel_bag_loot_valet_bank() {
     base_h = 3.8;
     mag_boss_h = 5.8;
     wall_t = fdm_shape_wall_t("rect", bag_length, "structural"); // ~1.85 mm Arachne shell
-    rail_y = bag_depth * 0.5 - 9.0;
+    rail_y = dom_edge_inset(bag_depth, 18.0, 0.0);
+    rail_len = dom_content_span(bag_length, 16.0);
     rail_h = 3.0;
-    shutter_y = bag_depth * 0.5 + 22.0;
-    zip_xs = [-36.0, -24.0, -12.0, 0.0, 12.0, 24.0, 36.0];
+    shutter_y = dom_adjacent_center(bag_depth, 5.3, 16.7);
+    zip_xs = dom_distribute_1d(7, rail_len - 24.0, 12.0);
+    basin_d_bot = max(24.0, bag_depth - 34.0);
+    basin_d_top = max(29.0, bag_depth - 29.0);
+    card_slot_y = dom_edge_inset(bag_depth, 4.2, 21.4);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -62,31 +66,33 @@ module gt03_duffel_bag_loot_valet_bank() {
                     }
 
                     // Sculpted Front & Rear Canvas Carry-Handle Loops & End D-Ring Tabs
-                    for (sy = [-1, 1])
-                        translate([0, sy * (bag_depth * 0.5 + 2.2), 0])
-                            linear_extrude(height = 11.0, convexity = 6)
+                    linear_extrude(height = 11.0, convexity = 6)
+                        for (sy = [-1, 1])
+                            translate([0, sy * (bag_depth * 0.5 + 2.2)])
                                 difference() {
                                     st_rounded_rect_2d(46.0, 8.0, 3.5);
                                     st_rounded_rect_2d(32.0, 3.6, 1.5);
                                 }
-                    for (sx = [-1, 1])
-                        translate([sx * (bag_length * 0.5 + 2.5), 0, 0])
-                            linear_extrude(height = 8.5, convexity = 6)
+                    linear_extrude(height = 8.5, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * (bag_length * 0.5 + 2.5), 0])
                                 st_rounded_rect_2d(9.0, 24.0, 3.5);
                 }
 
                 // 2. Fleeca Emerald "Marked Cash Bricks" Relief Stack on Tray Floor (z = base_h..base_h+2.4, also doubles as localized magnet septum!)
                 st_color(ST_BORG_GREEN)
-                    for (bx = [-26.0, 0.0, 26.0])
-                        translate([bx, -8.0, base_h - 0.2])
-                            linear_extrude(height = 2.4, convexity = 6)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.4, convexity = 6)
+                            for (bx = [-26.0, 0.0, 26.0])
+                                translate([bx, -8.0])
                                 st_rounded_rect_2d(22.0, 32.0, 2.5);
 
                 // 3. Leonida Gold Currency Wrapper Bands & Captive 45-Deg Dovetail Zipper Track Rails
                 st_color(ST_LCARS_GOLD) {
-                    for (bx = [-26.0, 0.0, 26.0])
-                        translate([bx, -8.0, base_h + 2.0])
-                            linear_extrude(height = 0.8)
+                    translate([0, 0, base_h + 2.0])
+                        linear_extrude(height = 0.8)
+                            for (bx = [-26.0, 0.0, 26.0])
+                                translate([bx, -8.0])
                                 st_rounded_rect_2d(22.4, 7.0, 1.2);
 
                     // Upper & Lower 45-Deg Overhanging Captive Zipper Guide Rails along +Y Rim Deck (11.4 mm bottom channel, 9.7 mm top opening)
@@ -94,10 +100,10 @@ module gt03_duffel_bag_loot_valet_bank() {
                         translate([0, rail_y + sy * 7.9, bag_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
-                                    st_lcars_pill_2d(96.0, 4.4);
+                                    st_lcars_pill_2d(rail_len, 4.4);
                                 translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(96.0, 5.25);
+                                        st_lcars_pill_2d(rail_len, 5.25);
                             }
                 }
             }
@@ -107,10 +113,10 @@ module gt03_duffel_bag_loot_valet_bank() {
                 translate([0, -9.0, base_h])
                     hull() {
                         linear_extrude(height = 0.5)
-                            st_rounded_rect_2d(max(card_inner_l, bag_length - 6.0 - 2.0 * wall_t), max(card_inner_w - 10.0, 44.0), 10.0);
+                            st_rounded_rect_2d(dom_content_span(bag_length - 6.0, wall_t), basin_d_bot, 10.0);
                         up(bag_h - base_h + 1.0)
                             linear_extrude(height = 0.5)
-                                st_rounded_rect_2d(max(card_inner_l + 6.0, bag_length - 2.0 * wall_t - 0.8), 49.0, 12.0);
+                                st_rounded_rect_2d(dom_content_span(bag_length, wall_t, 0.4), basin_d_top, 12.0);
                     }
                 // Preserve localized 5.8 mm septum pads strictly over the 2 underside 8x3 mm magnets (x = +-34, y = -8)
                 for (mx = [-34.0, 34.0])
@@ -118,10 +124,10 @@ module gt03_duffel_bag_loot_valet_bank() {
                         cylinder(h = mag_boss_h + eps, d = 16.0, $fn = 36);
             }
 
-            // Upright Rear ISO Credit Card / Hotel Keycard Stand Slot (86.8 x 4.5 mm at y = +15.5, z >= base_h)
-            translate([0, 15.5, base_h])
+            // Upright Rear ISO Credit Card / Hotel Keycard Stand Slot (86.8 x 4.5 mm at y = card_slot_y, z >= base_h)
+            translate([0, card_slot_y, base_h])
                 linear_extrude(height = bag_h + 4.0)
-                    st_rounded_rect_2d(card_inner_l, 4.2, 1.5);
+                    st_rounded_rect_2d(min(card_inner_l, bag_length - 12.0), 4.2, 1.5);
 
             // 7 Tactile Zipper-Tooth Detent Notches along the Captive Dovetail Zipper Track
             for (zx = zip_xs)
@@ -154,9 +160,10 @@ module gt03_duffel_bag_loot_valet_bank() {
                                 cylinder(h = 2.6, r = 1.15, $fn = 16);
                     }
                     // Flexure relief slots behind detent bumps so the zipper slider clicks briskly!
-                    for (sy = [-1, 1])
-                        translate([0, sy * 2.5, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * 2.5])
                                 st_lcars_pill_2d(13.0, 1.3);
                 }
 
@@ -178,7 +185,7 @@ module gt03_duffel_bag_loot_valet_bank() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 142.0,
+            scale_xy = [min([bag_length / 128.0, bag_depth / 78.0, bag_h / 22.0, card_inner_w / 55.2, card_inner_l / 86.8]), max([bag_length / 128.0, bag_depth / 78.0, bag_h / 22.0, card_inner_w / 55.2, card_inner_l / 86.8])], w = 142.0,
             d = 112.2,
             h = 2.8,
             mode = core_pattern,

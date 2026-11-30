@@ -354,7 +354,7 @@ module ecb02_mini_warp_core_telemetry_lamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 92.0,
+            scale_xy = [min([base_od / 92.0, body_od / 78.0, base_h / 28.0, diff_od / 46.0, diff_id / 42.6, diff_h / 175.0, spine_w / 16.0, spine_h / 170.0, ring_od / 70.0, ring_t / 5.4, ring_pitch / 20.0, mara_od / 78.0, rod_bc / 59.0, rod_d / 4.6, cap_od / 74.0, cap_h / 12.0]), max([base_od / 92.0, body_od / 78.0, base_h / 28.0, diff_od / 46.0, diff_id / 42.6, diff_h / 175.0, spine_w / 16.0, spine_h / 170.0, ring_od / 70.0, ring_t / 5.4, ring_pitch / 20.0, mara_od / 78.0, rod_bc / 59.0, rod_d / 4.6, cap_od / 74.0, cap_h / 12.0])], w = 92.0,
             d = 92.0,
             h = 2.8,
             mode = core_pattern,

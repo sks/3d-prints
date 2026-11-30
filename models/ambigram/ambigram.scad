@@ -78,6 +78,9 @@ bridge_floating_dots = true;
 // Include unified printable base plate
 include_base = true;
 
+// Hollow / see-through open-work filigree & Gothic tracery base plate (pierced through Z-axis instead of a solid Z-slab)
+hollow_base = true;
+
 // Ancient artistic base plate cartouche & scrollwork style
 base_style = "ancient_cartouche"; // ["ancient_cartouche", "illuminated_scroll", "gothic_rosette", "classic_rounded"]
 
@@ -98,8 +101,11 @@ base_chamfer = 1.0; // [0.4:0.2:2.4]
 ridge_pitch = 2.0; // [1.2:0.2:4.0]
 
 /* [Structural Lightweighting] */
-// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+// Structural lightweighting core pattern (visible in slicer layer preview & underside; set "solid" for a solid Z-slab)
 core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+// Effective hollow-base predicate: true when hollow_base is enabled and core_pattern is not forced to "solid"
+function amb_use_hollow_base() = hollow_base && (core_pattern != "solid");
 
 /* [Hidden] */
 AMB_BASE_COLOR = "#1e293b";
@@ -218,20 +224,20 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
     }
 }
 
-// Chamfered 2D footprint extruded into a clean printable base plate
+// Stepped-bevel 2D footprint extrusion that preserves all non-convex coves and hollow through-holes (never hull()!)
 module chamfered_extrude(h, chamfer = 1.0) {
-    c = min(chamfer, h * 0.45);
-    if (c > 0.05) {
-        hull() {
-            linear_extrude(height = h - c)
+    c = min(chamfer, h * 0.35);
+    if (c > 0.08) {
+        union() {
+            linear_extrude(height = h - c * 0.55, convexity = 10)
                 children();
-            up(h - c)
-                linear_extrude(height = c)
-                    offset(delta = -c)
+            up(h - c * 0.65)
+                linear_extrude(height = c * 0.65, convexity = 10)
+                    offset(r = -c * 0.55)
                         children();
         }
     } else {
-        linear_extrude(height = h)
+        linear_extrude(height = h, convexity = 10)
             children();
     }
 }
@@ -431,17 +437,17 @@ module amb_ancient_filigree_trim_2d(
             union() {
                 // 1. Continuous outer filigree sanctuary frame following the exact cartouche contour
                 difference() {
-                    offset(r = -1.10)
+                    offset(delta = -1.10, chamfer = true)
                         amb_ancient_cartouche_2d(w, d, corner_r, style, false);
-                    offset(r = -2.35)
+                    offset(delta = -2.35, chamfer = true)
                         amb_ancient_cartouche_2d(w, d, corner_r, style, false);
                 }
 
                 // 2. Ornate Gothic ogee inner sanctuary border framing the ambigram lettering
                 difference() {
-                    offset(r = 1.45)
+                    offset(delta = 1.45, chamfer = true)
                         amb_sanctuary_aperture_2d(kw, kd, cr);
-                    offset(r = 0.25)
+                    offset(delta = 0.25, chamfer = true)
                         amb_sanctuary_aperture_2d(kw, kd, cr);
                 }
 
@@ -477,9 +483,18 @@ module amb_ancient_filigree_trim_2d(
                             }
                         }
 
-                        // Top & bottom crown medallion jewel + flanking acanthus scrolls & quarter rosettes
+                        // Top & bottom crown medallion jewel + continuous gallery vine + flanking acanthus scrolls
+                        translate([0, (d * 0.5 + kd * 0.5) * 0.5])
+                            dom_bezier_wave_ribbon_2d(
+                                span = max(12.0, kw - cr * 1.5),
+                                thickness = 1.45,
+                                amp = min(1.1, (d - kd) * 0.14),
+                                waves = 4.0,
+                                steps = 36
+                            );
                         translate([0, d * 0.5 - 0.3]) {
                             dom_superformula_preset_2d("lotus", r = crest_r * 0.58, steps = 48);
+                            square([2.0, (d - kd) + 2.4], center = true);
                             for (sx = [-1, 1]) {
                                 scale([sx, 1]) {
                                     translate([crest_r * 0.36, -0.3])
@@ -490,8 +505,10 @@ module amb_ancient_filigree_trim_2d(
                                                 sway = 1.1,
                                                 steps = 14
                                             );
-                                    translate([w * 0.24, -0.5])
-                                        dom_superformula_preset_2d("starfish", r = crest_r * 0.40, steps = 36);
+                                    translate([w * 0.24, -(d - kd) * 0.22]) {
+                                        dom_superformula_preset_2d("starfish", r = crest_r * 0.44, steps = 36);
+                                        square([1.8, (d - kd) + 2.0], center = true);
+                                    }
                                 }
                             }
                         }
@@ -527,13 +544,126 @@ module amb_ancient_filigree_trim_2d(
             }
 
             // Keep central calligraphy sanctuary 100% clear so words have maximum contrast
-            offset(r = 0.25)
+            offset(delta = 0.25, chamfer = true)
                 amb_sanctuary_aperture_2d(kw, kd, cr);
         }
     }
 }
 
-// Complete 3D printable ancient cartouche base plate with stepped sanctuary deck & gold filigree trim
+// Open-work see-through Gothic filigree tie-tracery spanning the hollow sanctuary window
+// Leaves the entire central reading band (-1.05*pitch < y < +1.05*pitch) 100% open air with ZERO midline strikethrough!
+module amb_openwork_sanctuary_tracery_2d(kw, kd, pitch = 8.36, rib_w = 1.45) {
+    y_rail = min(kd * 0.36, pitch * 1.10);
+    h_clerestory = max(1.0, kd * 0.5 - y_rail + 1.2);
+
+    intersection() {
+        offset(delta = 0.6, chamfer = true)
+            amb_sanctuary_aperture_2d(kw, kd, 3.0);
+
+        union() {
+            // 1. Recessed dark-stone manuscript cap-line (+y_rail) and baseline (-y_rail) scroll-ledges
+            //    running directly behind the top crowns and bottom feet of the letters (never across the middle!)
+            for (sy = [-1, 1]) {
+                translate([0, sy * y_rail])
+                    square([kw + 2.4, rib_w * 1.10], center = true);
+
+                // 2. Short outer clerestory Gothic mullions strictly ABOVE the cap-line and BELOW the baseline
+                for (sx = [-0.30, 0, 0.30]) {
+                    translate([sx * kw, sy * (y_rail + h_clerestory * 0.5 - 0.2)])
+                        square([rib_w, h_clerestory + 0.6], center = true);
+                }
+            }
+        }
+    }
+}
+
+// 2D open-work see-through footprint of the ancient cartouche base (pierced through Z everywhere except rims & filigree)
+module amb_ancient_hollow_footprint_2d(
+    w,
+    d,
+    corner_r = 4.0,
+    style = "ancient_cartouche",
+    is_keychain = false,
+    tab_r = 5.5,
+    text_keepout_w = 0,
+    text_keepout_d = 0
+) {
+    cr = max(1.5, min(corner_r, min(w, d) * 0.35));
+    ear_r = min(11.5, max(6.4, d * 0.18));
+    kw = (text_keepout_w > 0) ? text_keepout_w : (w - 8.2);
+    kd = (text_keepout_d > 0) ? text_keepout_d : (d - 7.6);
+
+    intersection() {
+        amb_ancient_cartouche_2d(w, d, corner_r, style, is_keychain, tab_r);
+
+        union() {
+            // 1. Slim outer cartouche contour rim (hollows out the interior of scroll ears, crests & corner bastions!)
+            difference() {
+                amb_ancient_cartouche_2d(w, d, corner_r, style, is_keychain, tab_r);
+                offset(delta = -2.45, chamfer = true)
+                    amb_ancient_cartouche_2d(w, d, corner_r, style, false);
+            }
+
+            // 2. Slim inner Gothic ogee sanctuary frame ring
+            difference() {
+                offset(delta = 1.60, chamfer = true)
+                    amb_sanctuary_aperture_2d(kw, kd, cr);
+                offset(delta = 0.10, chamfer = true)
+                    amb_sanctuary_aperture_2d(kw, kd, cr);
+            }
+
+            // 3. Contoured Z=0 foundation strictly beneath the gold filigree scrollwork & corner rosettes
+            if (style != "classic_rounded") {
+                offset(delta = 0.18, chamfer = true)
+                    amb_ancient_filigree_trim_2d(
+                        w = w,
+                        d = d,
+                        corner_r = corner_r,
+                        style = style,
+                        text_keepout_w = kw,
+                        text_keepout_d = kd
+                    );
+            }
+
+            // 4. Slender cardinal & corner tie-spokes bridging the outer cartouche rim to the inner sanctuary ring
+            difference() {
+                union() {
+                    square([w + ear_r * 2, 1.8], center = true);
+                    square([2.0, d + 12.0], center = true);
+                    for (sx = [-1, 1]) {
+                        translate([sx * w * 0.24, 0])
+                            square([1.5, d + 8.0], center = true);
+                        for (sy = [-1, 1]) {
+                            hull() {
+                                translate([sx * (kw * 0.5 - cr * 0.35), sy * (kd * 0.5 - cr * 0.35)])
+                                    circle(d = 1.8, $fn = 16);
+                                translate([sx * (w * 0.5 - cr * 0.35), sy * (d * 0.5 - cr * 0.35)])
+                                    circle(d = 2.0, $fn = 16);
+                            }
+                        }
+                    }
+                }
+                offset(delta = 0.10, chamfer = true)
+                    amb_sanctuary_aperture_2d(kw, kd, cr);
+            }
+
+            // 5. Keychain lanyard lug foundation
+            if (is_keychain) {
+                lug_x = (style == "classic_rounded")
+                    ? (-w * 0.5 - tab_r * 0.45)
+                    : (-w * 0.5 - ear_r * 0.82 - tab_r * 0.35);
+                hull() {
+                    translate([lug_x, 0])
+                        circle(r = tab_r, $fn = 32);
+                    translate([-w * 0.5 + 1.0, 0])
+                        circle(r = tab_r * 0.65, $fn = 24);
+                }
+            }
+        }
+    }
+}
+
+// Complete 3D printable ancient cartouche base plate (supports hollow/see-through Z-surface or stepped solid sanctuary)
 module amb_ancient_base_plate_3d(
     w,
     d,
@@ -546,40 +676,71 @@ module amb_ancient_base_plate_3d(
     is_keychain = false,
     tab_r = 5.5,
     text_keepout_w = 0,
-    text_keepout_d = 0
+    text_keepout_d = 0,
+    hollow = amb_use_hollow_base(),
+    include_sanctuary_tracery = true
 ) {
     cham = min(chamfer, z_plate * 0.35);
     recess_h = (style != "classic_rounded" && z_plate >= 2.6) ? 0.35 : 0.0;
     z_sanctuary = z_plate - recess_h;
+    z_tracery = max(1.4, z_sanctuary - 0.45);
+    kw = (text_keepout_w > 0) ? text_keepout_w : (w - 8.2);
+    kd = (text_keepout_d > 0) ? text_keepout_d : (d - 7.6);
 
     union() {
-        // Dark obsidian/slate stone cartouche plinth with recessed inner sanctuary table
-        st_color(AMB_BASE_COLOR)
-            difference() {
-                chamfered_extrude(z_plate, cham)
-                    amb_ancient_cartouche_2d(w, d, corner_r, style, is_keychain, tab_r);
+        if (hollow) {
+            // See-through open-work stone cartouche frame (clean 2D->3D extrusion for zero degenerate triangles)
+            st_color(AMB_BASE_COLOR)
+                render(convexity = 10)
+                    union() {
+                        linear_extrude(height = z_plate, convexity = 10)
+                            amb_ancient_hollow_footprint_2d(
+                                w = w,
+                                d = d,
+                                corner_r = corner_r,
+                                style = style,
+                                is_keychain = is_keychain,
+                                tab_r = tab_r,
+                                text_keepout_w = kw,
+                                text_keepout_d = kd
+                            );
 
-                if (recess_h > 0.05) {
-                    up(z_sanctuary)
-                        linear_extrude(height = recess_h + 0.1, convexity = 8)
-                            offset(r = -3.4)
-                                amb_ancient_cartouche_2d(w, d, corner_r, style, false);
-                }
-            }
+                        if (include_sanctuary_tracery) {
+                            linear_extrude(height = z_tracery, convexity = 10)
+                                amb_openwork_sanctuary_tracery_2d(kw = kw, kd = kd, rib_w = 1.35);
+                        }
+                    }
+        } else {
+            // Solid dark obsidian/slate stone cartouche plinth with recessed inner sanctuary table
+            st_color(AMB_BASE_COLOR)
+                render(convexity = 10)
+                    difference() {
+                        chamfered_extrude(z_plate, cham)
+                            amb_ancient_cartouche_2d(w, d, corner_r, style, is_keychain, tab_r);
+
+                        if (recess_h > 0.05) {
+                            up(z_sanctuary)
+                                linear_extrude(height = recess_h + 0.1, convexity = 8)
+                                    offset(r = -3.4)
+                                        amb_ancient_cartouche_2d(w, d, corner_r, style, false);
+                        }
+                    }
+        }
 
         // Raised gold illuminated-manuscript filigree border & scrollwork (anchored from z_sanctuary - embed)
         if (style != "classic_rounded" && trim_h > 0.05) {
             st_color(AMB_TEXT_COLOR)
-                up(z_sanctuary - embed)
-                    linear_extrude(height = recess_h + trim_h + embed, convexity = 10)
-                        amb_ancient_filigree_trim_2d(
-                            w = w,
-                            d = d,
-                            corner_r = corner_r,
-                            style = style,
-                            text_keepout_w = text_keepout_w,
-                            text_keepout_d = text_keepout_d
-                        );
+                render(convexity = 10)
+                    up(z_sanctuary - embed)
+                        linear_extrude(height = recess_h + trim_h + embed, convexity = 10)
+                            amb_ancient_filigree_trim_2d(
+                                w = w,
+                                d = d,
+                                corner_r = corner_r,
+                                style = style,
+                                text_keepout_w = kw,
+                                text_keepout_d = kd
+                            );
         }
     }
 }
@@ -715,18 +876,44 @@ module ambigram_dual_view_3d(word_a, word_b) {
                         }
                 }
 
-            // Unified printable base plate connecting all letter blocks with whole-cell 45-deg vaulted core
+            // Unified printable base plate connecting all letter blocks (see-through open-work or solid core)
             if (include_base) {
                 difference() {
                     st_color(AMB_BASE_COLOR)
-                        chamfered_extrude(base_height, base_chamfer)
-                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                        linear_extrude(height = base_height, convexity = 10)
+                            if (amb_use_hollow_base()) {
+                                intersection() {
+                                    amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                    union() {
+                                        // 1. Outer perimeter rim of the diagonal cartouche plinth
+                                        difference() {
+                                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                            offset(delta = -2.65, chamfer = true)
+                                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                        }
+                                        // 2. Solid circular foundation pads & radial spokes under each 3D intersected character block
+                                        for (k = [0 : n_blocks - 1]) {
+                                            translate([block_centers[k][0], block_centers[k][1]]) {
+                                                circle(d = letter_width * 0.96, $fn = 32);
+                                                for (ang = [0, 45, 90, 135]) {
+                                                    rotate([0, 0, ang])
+                                                        square([pad * 2.6, 2.0], center = true);
+                                                }
+                                            }
+                                        }
+                                        // 3. Central longitudinal spine tying all character blocks & end scroll ears together
+                                        square([span_x_dual + 24.0, 3.2], center = true);
+                                    }
+                                }
+                            } else {
+                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                            }
 
                     fdm_structural_core_cutter(
-                        w = span_x_dual,
+                        scale_xy = [min([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0]), max([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0])], w = span_x_dual,
                         d = span_y_dual,
                         h = min(2.4, base_height - 1.0),
-                        mode = core_pattern,
+                        mode = amb_use_hollow_base() ? "solid" : core_pattern,
                         cell_size = (base_height >= 3.0) ? 5.0 : 3.8,
                         rib_t = 1.6,
                         target_color = AMB_BASE_COLOR,
@@ -738,11 +925,17 @@ module ambigram_dual_view_3d(word_a, word_b) {
                     st_color(AMB_TEXT_COLOR)
                         up(base_height - 0.3)
                             linear_extrude(height = 1.0, convexity = 10)
-                                difference() {
-                                    offset(r = -1.25)
-                                        amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
-                                    offset(r = -2.55)
-                                        amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                intersection() {
+                                    amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                    union() {
+                                        difference() {
+                                            offset(delta = -0.95, chamfer = true)
+                                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                            offset(delta = -2.25, chamfer = true)
+                                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                        }
+                                        square([span_x_dual + 20.0, 2.0], center = true);
+                                    }
                                 }
                 }
             }
@@ -821,28 +1014,38 @@ module ambigram_rotational_180(word_a, word_b) {
                             square([plate_len + 20.0, plate_dep + 20.0], center = true);
                 }
 
-            // Printable ancient cartouche base plate supporting the V-spine with 45-deg vaulted structural core
+            // Printable ancient cartouche base plate supporting the V-spine (see-through open-work wings or solid core)
             if (include_base) {
                 difference() {
-                    amb_ancient_base_plate_3d(
-                        w = plate_len,
-                        d = plate_dep,
-                        z_plate = actual_base_h,
-                        chamfer = base_chamfer,
-                        corner_r = base_corner_radius,
-                        style = base_style,
-                        trim_h = 0.85,
-                        embed = 0.3,
-                        is_keychain = false,
-                        text_keepout_w = total_w + letter_width + 1.5,
-                        text_keepout_d = letter_height * s * 1.15 + 1.5
-                    );
+                    union() {
+                        amb_ancient_base_plate_3d(
+                            w = plate_len,
+                            d = plate_dep,
+                            z_plate = actual_base_h,
+                            chamfer = base_chamfer,
+                            corner_r = base_corner_radius,
+                            style = base_style,
+                            trim_h = 0.85,
+                            embed = 0.3,
+                            is_keychain = false,
+                            text_keepout_w = total_w + letter_width + 1.5,
+                            text_keepout_d = letter_height * s * 1.15 + 1.5,
+                            hollow = amb_use_hollow_base()
+                        );
+                        if (amb_use_hollow_base()) {
+                            // Solid central Z=0 cradle directly beneath the 45-deg V-spine letters
+                            st_color(AMB_BASE_COLOR)
+                                linear_extrude(height = actual_base_h, convexity = 8)
+                                    offset(r = 1.6)
+                                        square([total_w + letter_width, max(5.2, v_drop * 2.2)], center = true);
+                        }
+                    }
 
                     fdm_structural_core_cutter(
-                        w = plate_len,
+                        scale_xy = [min([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0]), max([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0])], w = plate_len,
                         d = plate_dep,
                         h = min(2.4, actual_base_h - 1.0),
-                        mode = core_pattern,
+                        mode = amb_use_hollow_base() ? "solid" : core_pattern,
                         cell_size = (actual_base_h >= 3.0) ? 4.8 : 3.6,
                         rib_t = 1.6,
                         rim_w = 3.2,
@@ -877,17 +1080,45 @@ module ambigram_lenticular_180(word_a, word_b) {
         z_base = include_base ? max(2.4, base_height * 0.72) : 1.8;
 
         union() {
-            // 1. Solid flat ancient cartouche plaque base + perimeter sanctuary frame (with underside 45-deg vaulted core)
+            // 1. Ancient cartouche plaque base + perimeter sanctuary frame (with open-work see-through gallery)
             difference() {
                 st_color(AMB_BASE_COLOR) {
-                    chamfered_extrude(z_base, min(0.6, base_chamfer))
-                        amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
+                    chamfered_extrude(z_base, amb_use_hollow_base() ? 0 : min(0.6, base_chamfer))
+                        if (amb_use_hollow_base()) {
+                            union() {
+                                amb_ancient_hollow_footprint_2d(
+                                    w = plaque_w,
+                                    d = plaque_d,
+                                    corner_r = base_corner_radius,
+                                    style = base_style,
+                                    is_keychain = false,
+                                    text_keepout_w = inner_w + 1.5,
+                                    text_keepout_d = ridges_span + 1.5
+                                );
+                                // Solid sanctuary bed directly beneath the 45-deg lenticular baffle ridges
+                                square([inner_w + 2.0, ridges_span + 2.0], center = true);
+                            }
+                        } else {
+                            amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
+                        }
 
                     // Outer perimeter frame flush with ridge crests
                     up(z_base - 0.1)
                         linear_extrude(height = h_ridge + 0.1, convexity = 8)
                             difference() {
-                                amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
+                                if (amb_use_hollow_base()) {
+                                    amb_ancient_hollow_footprint_2d(
+                                        w = plaque_w,
+                                        d = plaque_d,
+                                        corner_r = base_corner_radius,
+                                        style = base_style,
+                                        is_keychain = false,
+                                        text_keepout_w = inner_w + 1.5,
+                                        text_keepout_d = ridges_span + 1.5
+                                    );
+                                } else {
+                                    amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
+                                }
                                 square([inner_w, ridges_span], center = true);
                             }
                 }
@@ -895,10 +1126,10 @@ module ambigram_lenticular_180(word_a, word_b) {
                 // 45-deg vaulted structural lightweighting core under the lenticular plaque base
                 if (include_base) {
                     fdm_structural_core_cutter(
-                        w = plaque_w,
+                        scale_xy = [min([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0]), max([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0])], w = plaque_w,
                         d = plaque_d,
                         h = min(2.0, z_base - 0.90),
-                        mode = core_pattern,
+                        mode = amb_use_hollow_base() ? "solid" : core_pattern,
                         cell_size = 4.0,
                         rib_t = 1.5,
                         rim_w = 3.4,
@@ -1039,24 +1270,24 @@ function cal_glyph_def(code) =
     code == "b2"  ? [2, [[0,-0.04,0,2.08,1], [-0.22,2.06,0.04,2.08,0.82], [0,1.22,0.92,1.18,0.92], [0.92,1.18,1,0.92,0.95], [1,-0.04,1,0.92,1]]] :
     code == "b2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.06,0.88,2.02,0.92], [0.88,2.02,0.88,1.14,0.90], [0,1.12,0.98,1.06,0.88], [1,-0.04,1,1.06,1]]] :
     code == "c1"  ? [1, [[0,-0.04,0,1.22,1], [0,1.22,0.42,1.22,0.88], [0.42,1.22,0.42,0.98,0.80]]] :
-    code == "c2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.92,1,1.24,0.90], [1,-0.04,1,0.24,1]]] :
-    code == "c2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.58,1,2.06,0.90], [1,-0.04,1,0.24,1]]] :
+    code == "c2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.92,1,1.24,0.90]]] :
+    code == "c2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.58,1,2.06,0.90]]] :
     code == "d2"  ? [2, [[0,-0.04,0,1.14,1], [0,1.14,1,1.22,0.92], [1,-0.04,1,2.08,1], [0.80,2.08,1.18,2.08,0.80]]] :
     code == "d2i" ? [2, [[0,-0.04,0,2.08,1], [-0.18,2.08,0.76,2.06,0.95], [0.76,2.06,1,1.62,0.95], [1,-0.04,1,1.62,1]]] :
     code == "e1"  ? [1, [[0,-0.04,0,1.24,1], [0,1.24,0.40,1.24,0.85], [0.40,0.70,0.40,1.24,0.80], [0,0.70,0.40,0.70,0.82]]] :
-    code == "e2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.64,1,1.24,0.92], [0,0.64,1,0.64,0.85], [1,-0.04,1,0.20,1]]] :
-    code == "e2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.08,1,2.08,0.95], [0,1.06,0.82,1.06,0.88], [1,-0.04,1,0.24,1]]] :
+    code == "e2"  ? [2, [[0,-0.04,0,1.24,1], [0,1.24,1,1.24,0.92], [1,0.64,1,1.24,0.92], [0,0.64,1,0.64,0.85]]] :
+    code == "e2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.08,1,2.08,0.95], [0,1.06,0.82,1.06,0.88]]] :
     code == "f1"  ? [1, [[0,-0.04,0,1.98,1], [0,1.98,0.48,2.08,0.90], [-0.32,1.20,0.44,1.20,0.86]]] :
     code == "f1i" ? [1, [[0,-0.04,0,2.08,1], [0,2.08,0.62,2.08,0.95], [-0.24,1.16,0.50,1.16,0.88]]] :
-    code == "g2"  ? [2, [[0,0.56,0,1.24,0.95], [0,1.24,1,1.24,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1], [0,-0.04,0,0.22,1]]] :
+    code == "g2"  ? [2, [[0,0.56,0,1.24,0.95], [0,1.24,1,1.24,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1]]] :
     code == "g2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.64,1,2.06,0.88], [0.46,0.88,1,0.88,0.88], [1,-0.04,1,0.88,1]]] :
     code == "h2"  ? [2, [[0,-0.04,0,2.08,1], [-0.20,2.08,0.04,2.08,0.80], [0,1.16,0.45,1.28,0.92], [0.45,1.28,1,1.14,0.92], [1,-0.04,1,1.14,1]]] :
     code == "h2i" ? [2, [[0,-0.04,0,2.08,1], [1,-0.04,1,2.08,1], [0,1.04,1,1.04,0.92]]] :
     code == "i1"  ? [1, [[0,-0.04,0,1.14,1], [-0.16,1.14,0.04,1.14,0.78], [0,1.62,0,1.94,1.05]]] :
     code == "i1i" ? [1, [[0,-0.04,0,2.06,1], [-0.36,2.06,0.36,2.06,0.90]]] :
     code == "j1"  ? [1, [[0,-0.04,0,1.14,1], [0,1.62,0,1.94,1.05]]] :
-    code == "j2"  ? [2, [[0,-0.04,0,0.42,1], [1,-0.04,1,1.16,1], [1,1.62,1,1.94,1.05]]] :
-    code == "j2i" ? [2, [[0,-0.04,0,0.56,1], [1,-0.04,1,2.08,1], [0.64,2.08,1.24,2.08,0.90]]] :
+    code == "j2"  ? [2, [[0,-0.04,0,0.42,1], [0,0.16,1,0.08,0.88], [1,-0.04,1,1.16,1], [1,1.62,1,1.94,1.05]]] :
+    code == "j2i" ? [2, [[0,-0.04,0,0.56,1], [0,0.18,1,0.10,0.88], [1,-0.04,1,2.08,1], [0.64,2.08,1.24,2.08,0.90]]] :
     code == "k2"  ? [2, [[0,-0.04,0,2.08,1], [0.08,0.84,0.98,1.44,0.88], [0.34,0.98,1,0.42,0.90], [1,-0.04,1,0.42,1]]] :
     code == "k2i" ? [2, [[0,-0.04,0,2.08,1], [0.08,0.94,1,2.04,0.90], [0.36,1.14,1,0.44,0.92], [1,-0.04,1,0.44,1]]] :
     code == "l1"  ? [1, [[0,-0.04,0,2.08,1], [-0.22,2.08,0.06,2.08,0.82]]] :
@@ -1069,29 +1300,29 @@ function cal_glyph_def(code) =
     code == "o2"  ? [2, [[0,-0.04,0,1.14,1], [1,-0.04,1,1.14,1], [0,1.14,0.24,1.28,0.92], [0.24,1.28,0.76,1.28,0.92], [0.76,1.28,1,1.14,0.92]]] :
     code == "p1"  ? [1, [[0,-0.04,0,1.28,1], [0,1.24,0.44,1.20,0.86], [0.44,0.58,0.44,1.20,0.82], [0,0.58,0.44,0.58,0.84]]] :
     code == "p1i" ? [1, [[0,-0.04,0,2.08,1], [0,2.06,0.54,2.02,0.90], [0.54,1.12,0.54,2.02,0.88], [0,1.12,0.54,1.12,0.86]]] :
-    code == "p2"  ? [2, [[0,-0.04,0,1.28,1], [0,1.24,1,1.20,0.92], [1,0.58,1,1.20,0.92], [0,0.58,1,0.58,0.86], [1,-0.04,1,0.20,1]]] :
-    code == "q2"  ? [2, [[0,0.56,0,1.22,0.92], [0,1.22,1,1.26,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1], [0,-0.04,0,0.20,1]]] :
+    code == "p2"  ? [2, [[0,-0.04,0,1.28,1], [0,1.24,1,1.20,0.92], [1,0.58,1,1.20,0.92], [0,0.58,1,0.58,0.86]]] :
+    code == "q2"  ? [2, [[0,0.56,0,1.22,0.92], [0,1.22,1,1.26,0.92], [0,0.56,1,0.56,0.86], [1,-0.04,1,1.28,1]]] :
     code == "r1"  ? [1, [[0,-0.04,0,1.28,1], [0,1.04,0.24,1.28,0.88], [0.24,1.28,0.44,1.20,0.84]]] :
-    code == "r2"  ? [2, [[0,-0.04,0,1.28,1], [-0.16,1.24,0.04,1.26,0.80], [0,1.12,0.56,1.28,0.90], [0.56,1.28,1,1.12,0.88], [1,0.88,1,1.12,0.86], [1,-0.04,1,0.20,1]]] :
+    code == "r2"  ? [2, [[0,-0.04,0,1.28,1], [-0.16,1.24,0.04,1.26,0.80], [0,1.12,0.56,1.28,0.90], [0.56,1.28,1,1.12,0.88], [1,0.88,1,1.12,0.86]]] :
     code == "r2i" ? [2, [[0,-0.04,0,2.08,1], [0,2.06,0.94,2.02,0.92], [0.94,1.12,0.94,2.02,0.90], [0,1.12,0.94,1.12,0.88], [0.38,1.12,1,0.38,0.90], [1,-0.04,1,0.38,1]]] :
     code == "s1"  ? [1, [[0,-0.04,0.24,0.38,0.92], [0.24,0.38,-0.26,0.88,0.88], [-0.26,0.88,0,1.26,0.88], [0,1.26,0.36,1.22,0.86]]] :
-    code == "s2"  ? [2, [[0,0.74,0,1.26,0.92], [0,1.26,0.96,1.26,0.92], [0,0.74,1,0.52,0.90], [1,-0.04,1,0.52,1], [0,-0.04,0,0.22,1]]] :
-    code == "s2i" ? [2, [[0,1.16,0,2.06,0.94], [0,2.06,0.98,2.06,0.94], [0,1.16,1,0.82,0.92], [1,-0.04,1,0.82,1], [0,-0.04,0,0.24,1]]] :
+    code == "s2"  ? [2, [[0,0.74,0,1.26,0.92], [0,1.26,0.96,1.26,0.92], [0,0.74,1,0.52,0.90], [1,-0.04,1,0.52,1]]] :
+    code == "s2i" ? [2, [[0,1.16,0,2.06,0.94], [0,2.06,0.98,2.06,0.94], [0,1.16,1,0.82,0.92], [1,-0.04,1,0.82,1]]] :
     code == "t1"  ? [1, [[0,-0.04,0,1.84,1], [-0.40,1.22,0.42,1.22,0.88]]] :
     code == "t1i" ? [1, [[0,-0.04,0,2.08,1], [-0.52,2.08,0.52,2.08,0.95]]] :
     code == "u2"  ? [2, [[0,-0.04,0,1.26,1], [-0.16,1.26,0.04,1.26,0.80], [1,-0.04,1,1.26,1]]] :
     code == "v1"  ? [1, [[-0.34,1.26,0,0.24,0.88], [0.34,1.26,0,0.24,0.88], [0,-0.04,0,0.30,1]]] :
     code == "v1i" ? [1, [[-0.42,2.06,0,0.30,0.92], [0.42,2.06,0,0.30,0.92], [0,-0.04,0,0.34,1]]] :
-    code == "v2"  ? [2, [[-0.08,1.28,0.28,0.26,0.92], [0.28,0.26,0,0.08,0.90], [0,-0.04,0,0.20,1], [1.08,1.28,0.72,0.26,0.92], [0.72,0.26,1,0.08,0.90], [1,-0.04,1,0.20,1]]] :
+    code == "v2"  ? [2, [[-0.08,1.28,0.28,0.26,0.92], [0.28,0.26,0,0.08,0.90], [0,-0.04,0,0.20,1], [0.28,0.26,0.72,0.26,0.86], [1.08,1.28,0.72,0.26,0.92], [0.72,0.26,1,0.08,0.90], [1,-0.04,1,0.20,1]]] :
     code == "w2"  ? [2, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.26,1], [0,0.34,0.50,0.98,0.84], [0.50,0.98,1,0.34,0.84]]] :
-    code == "w3"  ? [3, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.12,0.96], [2,-0.04,2,1.26,1]]] :
+    code == "w3"  ? [3, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.20,0.96], [2,-0.04,2,1.26,1], [0,0.34,0.50,0.96,0.84], [0.50,0.96,1,0.34,0.84], [1,0.34,1.50,0.96,0.84], [1.50,0.96,2,0.34,0.84]]] :
     code == "x2"  ? [2, [[0,1.26,1,0.22,0.90], [1,1.26,0,0.22,0.90], [0,-0.04,0,0.28,1], [1,-0.04,1,0.28,1]]] :
     code == "y1"  ? [1, [[-0.36,1.28,0,0.52,0.88], [0.36,1.28,0,0.52,0.88], [0,-0.04,0,0.56,1]]] :
     code == "y1i" ? [1, [[-0.44,2.06,0,0.76,0.92], [0.44,2.06,0,0.76,0.92], [0,-0.04,0,0.80,1]]] :
-    code == "y2"  ? [2, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.26,1]]] :
+    code == "y2"  ? [2, [[0,-0.04,0,1.26,1], [1,-0.04,1,1.26,1], [0,0.58,0.50,0.32,0.86], [0.50,0.32,1,0.58,0.86]]] :
     code == "z1"  ? [1, [[-0.36,1.26,0.36,1.26,0.88], [0.36,1.26,-0.22,0.36,0.86], [-0.22,0.36,0,0.14,0.88], [0,-0.04,0,0.20,1]]] :
-    code == "z2"  ? [2, [[0,1.26,1,1.26,0.92], [1,1.26,0,0.28,0.90], [0,-0.04,0,0.32,1], [1,-0.04,1,0.24,1]]] :
-    /* swash spacer fallback */ [1, [[0,-0.04,0,0.95,0.88], [-0.24,0.95,0.24,0.95,0.78]]];
+    code == "z2"  ? [2, [[0,1.26,1,1.26,0.92], [1,1.26,0,0.28,0.90], [0,-0.04,0,0.32,1]]] :
+    /* swash spacer fallback */ [1, [[0,-0.04,0,1.20,0.88], [-0.24,1.20,0.24,1.20,0.78]]];
 
 // [min_code, max_code] per letter and position (is_start)
 function cal_char_options(ch, is_start) =
@@ -1190,17 +1421,18 @@ module cal_natural_stroke_2d(gx, s, pitch, base_sw, style_mode) {
     p2 = [gx + x2 * pitch, y2 * pitch];
     w  = base_sw * s[4];
 
-    if (min(y1, y2) >= 1.50 && abs(dx) < 0.08) {
-        // Floating 'i'/'j' dot -> Gothic flame/teardrop botanical petal finial
-        p_mid = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
-        dot_len = max(w * 1.35, norm(p2 - p1) + w * 0.65);
+    if (min(y1, y2) >= 1.45) {
+        // Calligraphic 'i'/'j' dot -> Crisp, distinct Gothic flame/teardrop botanical petal finial
+        // (visually separate in gold for instant readability; supported from below by dark-stone clerestory mullion!)
+        p_mid   = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
+        dot_len = max(w * 1.38, norm(p2 - p1) + w * 0.68);
         hull() {
-            translate(p1) cal_nib_2d(w * 0.85, style_mode);
-            translate(p2) cal_nib_2d(w * 0.85, style_mode);
+            translate(p1) cal_nib_2d(w * 0.86, style_mode);
+            translate(p2) cal_nib_2d(w * 0.86, style_mode);
         }
-        translate([p_mid[0], p1[1] - w * 0.25])
-            rotate([0, 0, -14])
-                dom_bezier_petal_2d(len = dot_len, w = w * 1.18, sway = w * 0.16, steps = 14);
+        translate([p_mid[0], p1[1] - w * 0.22])
+            rotate([0, 0, -10])
+                dom_bezier_petal_2d(len = dot_len, w = w * 1.14, sway = w * 0.14, steps = 14);
     } else if (abs(dx) < 0.08 && abs(dy) > 0.35) {
         // Vertical stem -> Waisted calligraphic entasis + subtle organic S-inflection + Gothic crown finial
         pb = (y1 <= y2) ? p1 : p2;
@@ -1222,10 +1454,10 @@ module cal_natural_stroke_2d(gx, s, pitch, base_sw, style_mode) {
             steps = 6
         );
 
-        // Tall ascender crown: John Langdon style Gothic lance finial + bracketed serif spur
+        // Tall ascender crown: John Langdon style Gothic lance finial kissing the sanctuary ogee arch
         if (y_top >= 1.78) {
             translate([pt[0], pt[1] - w * 0.35])
-                dom_bezier_petal_2d(len = w * 1.38, w = w * 1.08, sway = 0.0, steps = 14);
+                dom_bezier_petal_2d(len = w * 1.52, w = w * 1.08, sway = 0.0, steps = 14);
             translate([pt[0], pt[1] - w * 0.12])
                 rotate([0, 0, 56])
                     dom_bezier_petal_2d(len = w * 0.96, w = w * 0.56, sway = w * 0.14, steps = 12);
@@ -1297,46 +1529,49 @@ module cal_natural_stroke_2d(gx, s, pitch, base_sw, style_mode) {
 }
 
 // Sweeping logarithmic-spiral & acanthus-petal terminal flourishes anchored to outer word stems
-module cal_word_flourishes_2d(total_stems, pitch, base_sw, style_mode) {
+// at the upper shoulder / baseline (never crossing the middle reading band y = 0!)
+module cal_word_flourishes_2d(total_stems, pitch, base_sw, style_mode, frame_half_w = 0, frame_half_d = 0) {
     x0 = -((total_stems - 1) * pitch) / 2;
     x_end = ((total_stems - 1) * pitch) / 2;
-    w_fl = max(0.95, base_sw * 0.62);
+    w_fl = max(1.05, base_sw * 0.60);
+    target_lx = (frame_half_w > 0) ? (-frame_half_w - 0.6) : (x0 - pitch * 0.52);
+    target_rx = (frame_half_w > 0) ? ( frame_half_w + 0.6) : (x_end + pitch * 0.52);
 
-    // Left leading calligraphic scroll & acanthus leaf (welded directly into stem 0 at x = x0)
-    p_anchor_l = [x0, pitch * 0.78];
-    p_curl_l   = [x0 - pitch * 0.42, pitch * 1.12];
+    // 1. Left leading calligraphic scroll & acanthus leaf at upper shoulder (y = 1.12*pitch)
+    p_anchor_l = [x0, pitch * 1.12];
+    p_curl_l   = [target_lx, pitch * 1.16];
     cal_bezier_stroke_2d(
         p0 = p_anchor_l,
-        p1 = [x0 - pitch * 0.18, pitch * 0.74],
-        p2 = [x0 - pitch * 0.44, pitch * 0.88],
+        p1 = [x0 - pitch * 0.22, pitch * 0.96],
+        p2 = [target_lx + pitch * 0.22, pitch * 1.32],
         p3 = p_curl_l,
-        w0 = base_sw * 0.88,
+        w0 = base_sw * 0.82,
         w_mid = w_fl,
-        w1 = w_fl * 0.82,
+        w1 = w_fl * 0.84,
         style_mode = style_mode,
         steps = 6
     );
-    translate(p_curl_l)
-        rotate([0, 0, 28])
-            dom_bezier_petal_2d(len = base_sw * 1.15, w = base_sw * 0.70, sway = base_sw * 0.15, steps = 12);
+    translate([x0 - pitch * 0.34, pitch * 1.14])
+        rotate([0, 0, 32])
+            dom_bezier_petal_2d(len = base_sw * 1.08, w = base_sw * 0.66, sway = base_sw * 0.14, steps = 12);
 
-    // Trailing upper shoulder flourish on rightmost stem (welded directly into stem N-1 at x = x_end)
-    p_anchor_r = [x_end, pitch * 1.02];
-    p_curl_r   = [x_end + pitch * 0.38, pitch * 0.68];
+    // 2. Trailing right calligraphic scroll & acanthus leaf at upper shoulder (y = 1.12*pitch)
+    p_anchor_r = [x_end, pitch * 1.12];
+    p_curl_r   = [target_rx, pitch * 1.16];
     cal_bezier_stroke_2d(
         p0 = p_anchor_r,
-        p1 = [x_end + pitch * 0.22, pitch * 1.06],
-        p2 = [x_end + pitch * 0.40, pitch * 0.88],
+        p1 = [x_end + pitch * 0.22, pitch * 1.28],
+        p2 = [target_rx - pitch * 0.22, pitch * 0.98],
         p3 = p_curl_r,
-        w0 = base_sw * 0.84,
-        w_mid = w_fl * 0.92,
-        w1 = w_fl * 0.78,
+        w0 = base_sw * 0.82,
+        w_mid = w_fl,
+        w1 = w_fl * 0.84,
         style_mode = style_mode,
         steps = 6
     );
-    translate(p_curl_r)
+    translate([x_end + pitch * 0.34, pitch * 1.14])
         rotate([0, 0, -148])
-            dom_bezier_petal_2d(len = base_sw * 1.08, w = base_sw * 0.66, sway = -base_sw * 0.15, steps = 12);
+            dom_bezier_petal_2d(len = base_sw * 1.04, w = base_sw * 0.62, sway = -base_sw * 0.14, steps = 12);
 }
 
 module cal_render_half_plan_2d(
@@ -1346,7 +1581,10 @@ module cal_render_half_plan_2d(
     base_sw,
     style_mode,
     connect_top_rail_y = 0,
-    use_natural_curves = natural_word_curves
+    use_natural_curves = natural_word_curves,
+    frame_half_w = 0,
+    frame_half_d = 0,
+    bridge_dots_to_rail = false
 ) {
     x0 = -((total_stems - 1) * pitch) / 2;
     union() {
@@ -1367,17 +1605,26 @@ module cal_render_half_plan_2d(
                         translate(p2) cal_nib_2d(w, style_mode);
                     }
                 }
-                // In upright_framed mode, bridge floating 'i'/'j' dots cleanly into the upper frame rail
+                // In upright_framed mode (or dark-stone base shadow-plinth), bridge 'i'/'j' dots into the cap-line & upper frame
                 if (connect_top_rail_y > 0 && s[1] > 1.45 && s[3] > 1.45) {
+                    y_start_bridge = bridge_dots_to_rail ? (pitch * 1.05) : p2[1];
                     hull() {
-                        translate(p2) square([w * 0.55, w * 0.55], center = true);
-                        translate([p2[0], connect_top_rail_y]) square([w * 0.55, w * 0.55], center = true);
+                        translate([p2[0], y_start_bridge]) square([w * 0.52, w * 0.52], center = true);
+                        translate([p2[0], connect_top_rail_y]) square([w * 0.52, w * 0.52], center = true);
                     }
                 }
             }
         }
-        if (use_natural_curves && total_stems >= 2) {
-            cal_word_flourishes_2d(total_stems, pitch, base_sw, style_mode);
+
+        if ((use_natural_curves || frame_half_w > 0) && total_stems >= 2) {
+            cal_word_flourishes_2d(
+                total_stems = total_stems,
+                pitch = pitch,
+                base_sw = base_sw,
+                style_mode = style_mode,
+                frame_half_w = frame_half_w,
+                frame_half_d = frame_half_d
+            );
         }
     }
 }
@@ -1444,7 +1691,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
 
             // 45-deg vaulted structural lightweighting core along the bottom Z=0 stadium frame rail
             fdm_structural_core_cutter(
-                w = max(12.0, outer_w - 2 * base_corner_radius),
+                scale_xy = [min([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0]), max([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0])], w = max(12.0, outer_w - 2 * base_corner_radius),
                 d = depth_y,
                 h = min(2.0, rail_t - 0.90),
                 mode = core_pattern,
@@ -1469,23 +1716,68 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         z_sanctuary = z_plate - recess_h;
         embed = include_base ? 0.3 : 0;
 
+        kw_cal = span_x + 2.4;
+        kd_cal = span_y + 2.0;
+        fh_w = amb_use_hollow_base() ? (kw_cal * 0.5) : 0;
+        fh_d = amb_use_hollow_base() ? (kd_cal * 0.5) : 0;
+
         union() {
             if (include_base) {
                 difference() {
-                    amb_ancient_base_plate_3d(
-                        w = plaque_w,
-                        d = plaque_d,
-                        z_plate = z_plate,
-                        chamfer = base_chamfer,
-                        corner_r = base_corner_radius,
-                        style = base_style,
-                        trim_h = min(0.95, relief_h * 0.52),
-                        embed = embed,
-                        is_keychain = is_keychain,
-                        tab_r = tab_r,
-                        text_keepout_w = span_x + 2.4,
-                        text_keepout_d = span_y + 2.0
-                    );
+                    union() {
+                        amb_ancient_base_plate_3d(
+                            w = plaque_w,
+                            d = plaque_d,
+                            z_plate = z_plate,
+                            chamfer = base_chamfer,
+                            corner_r = base_corner_radius,
+                            style = base_style,
+                            trim_h = min(0.95, relief_h * 0.52),
+                            embed = embed,
+                            is_keychain = is_keychain,
+                            tab_r = tab_r,
+                            text_keepout_w = kw_cal,
+                            text_keepout_d = kd_cal,
+                            hollow = amb_use_hollow_base(),
+                            include_sanctuary_tracery = false
+                        );
+
+                        if (amb_use_hollow_base()) {
+                            // 1. Recessed dark-stone manuscript cap-line & baseline scroll-rails + outer clerestory mullions
+                            //    (keeps the entire middle reading band -1.10*pitch < y < +1.10*pitch 100% open see-through air!)
+                            st_color(AMB_BASE_COLOR)
+                                render(convexity = 10)
+                                    union() {
+                                        linear_extrude(height = max(1.4, z_sanctuary - 0.45), convexity = 10)
+                                            amb_openwork_sanctuary_tracery_2d(
+                                                kw = kw_cal,
+                                                kd = kd_cal,
+                                                pitch = pitch,
+                                                rib_w = 1.40
+                                            );
+
+                                        // 2. Contoured Z=0 dark-stone shadow-plinth directly under the calligraphic letters
+                                        //    (with dark-stone clerestory mullion under any floating 'i'/'j' dot)
+                                        linear_extrude(height = z_sanctuary, convexity = 10)
+                                            offset(delta = 0.28, chamfer = true)
+                                                union() {
+                                                    cal_render_half_plan_2d(
+                                                        plan_a, total_stems, pitch, sw, calligraphic_style,
+                                                        connect_top_rail_y = fh_d + 0.8,
+                                                        frame_half_w = fh_w, frame_half_d = fh_d,
+                                                        bridge_dots_to_rail = true
+                                                    );
+                                                    rotate([0, 0, 180])
+                                                        cal_render_half_plan_2d(
+                                                            plan_b, total_stems, pitch, sw, calligraphic_style,
+                                                            connect_top_rail_y = fh_d + 0.8,
+                                                            frame_half_w = fh_w, frame_half_d = fh_d,
+                                                            bridge_dots_to_rail = true
+                                                        );
+                                                }
+                                    }
+                        }
+                    }
 
                     if (is_keychain) {
                         ear_r = min(11.5, max(6.4, plaque_d * 0.18));
@@ -1496,12 +1788,12 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                             cylinder(h = z_plate + relief_h + 2, r = hole_r, $fn = 28);
                     }
 
-                    // Whole-cell 45-deg vaulted structural lightweighting core under the calligraphic plaque base
+                    // Whole-cell 45-deg vaulted structural lightweighting core under the calligraphic plaque base (when solid slab)
                     fdm_structural_core_cutter(
-                        w = plaque_w,
+                        scale_xy = [min([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0]), max([calligraphic_relief / 2.8, letter_width / 16.0, letter_height / 22.0, letter_spacing / 2.4, base_height / 3.6, base_margin / 4.0, base_corner_radius / 4.0, base_chamfer / 1.0, ridge_pitch / 2.0])], w = plaque_w,
                         d = plaque_d,
                         h = min(2.0, z_plate - 1.0),
-                        mode = core_pattern,
+                        mode = amb_use_hollow_base() ? "solid" : core_pattern,
                         cell_size = (z_plate >= 3.0) ? 5.0 : 3.6,
                         rib_t = 1.6,
                         rim_w = 3.4,
@@ -1515,9 +1807,15 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                 up(z_sanctuary - embed)
                     linear_extrude(height = relief_h + recess_h + embed, convexity = 10)
                         union() {
-                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
+                            cal_render_half_plan_2d(
+                                plan_a, total_stems, pitch, sw, calligraphic_style, 0,
+                                frame_half_w = fh_w, frame_half_d = fh_d
+                            );
                             rotate([0, 0, 180])
-                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
+                                cal_render_half_plan_2d(
+                                    plan_b, total_stems, pitch, sw, calligraphic_style, 0,
+                                    frame_half_w = fh_w, frame_half_d = fh_d
+                                );
                         }
         }
     }

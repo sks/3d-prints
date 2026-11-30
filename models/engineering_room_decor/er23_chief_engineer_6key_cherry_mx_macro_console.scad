@@ -207,7 +207,7 @@ module er23_chief_engineer_6key_cherry_mx_macro_console() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 114.0,
+            scale_xy = [min([pad_w / 114.0, pad_d / 84.0, pad_h / 20.0, key_pitch / 19.05]), max([pad_w / 114.0, pad_d / 84.0, pad_h / 20.0, key_pitch / 19.05])], w = 114.0,
             d = 106.9,
             h = 2.8,
             mode = core_pattern,

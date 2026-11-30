@@ -227,7 +227,7 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 191.8,
+            scale_xy = [min([mandala_d / 98.0, tealight_bore_d / 39.2, rangoli_stops / 12, lotus_petals / 8]), max([mandala_d / 98.0, tealight_bore_d / 39.2, rangoli_stops / 12, lotus_petals / 8])], w = 191.8,
             d = 122.0,
             h = 4.0,
             mode = core_pattern,

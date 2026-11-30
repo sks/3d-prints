@@ -97,9 +97,10 @@ module st28_vulcan_idic_webcam_slider() {
                             linear_extrude(height = 0.3)
                                 st_rounded_rect_2d(22.0, frame_width - 12.8, 3.0);
                     }
-                    for (sy = [-1, 1])
-                        translate([0, sy * ((frame_width - 11.4) * 0.5 - 2.4), -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * ((frame_width - 11.4) * 0.5 - 2.4)])
                                 st_lcars_pill_2d(12.0, 1.3);
                 }
 
@@ -117,7 +118,7 @@ module st28_vulcan_idic_webcam_slider() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 64.0,
+            scale_xy = [min([frame_length / 64.0, frame_width / 28.0, lens_aperture_d / 12.0]), max([frame_length / 64.0, frame_width / 28.0, lens_aperture_d / 12.0])], w = 64.0,
             d = 54.6,
             h = 3.4,
             mode = core_pattern,

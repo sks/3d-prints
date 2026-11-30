@@ -39,11 +39,17 @@ module st38_ferengi_latinum_coin_sorter() {
 
     // Graduated coin diameters: Dime (18.5), Penny (19.8), Nickel (22.0), Quarter (25.0)
     coin_diams = [18.5, 19.8, 22.0, 25.0];
+    eff_vault_l = max(112.0, vault_length);
+    eff_vault_d = max(42.0, vault_depth);
     bay_xs = [-44.0, -16.0, 13.0, 44.0];
     base_h = 5.8;
     // Common rear reference line y_ref = +11.5 mm so coins sliding down the ramp hug the rear guide wall
     // and bridge over every bore smaller than their diameter until dropping into their exact silo!
     y_ref = 11.5;
+    arch_side_h = min(19.0, max(8.0, tube_h - 9.0));
+    arch_peak_h = arch_side_h + 4.0;
+    rec_side_h = min(18.0, max(7.0, tube_h - 10.0));
+    rec_peak_h = rec_side_h + 5.5;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -52,20 +58,20 @@ module st38_ferengi_latinum_coin_sorter() {
             // 1. Ferengi Bronze Stepped Vault Plinth
             st_color(ST_BAJOR_COPPER)
                 linear_extrude(height = base_h, convexity = 8)
-                    st_rounded_rect_2d(vault_length, vault_depth, 8.0);
+                    st_rounded_rect_2d(eff_vault_l, eff_vault_d, 8.0);
 
             // 2. Gold-Pressed Latinum Coin Tubes & Walled Inclined Gravity Sorting Chute
             st_color(ST_LCARS_GOLD) {
                 up(base_h - 0.2)
                     linear_extrude(height = tube_h, convexity = 8)
-                        st_rounded_rect_2d(vault_length - 4.0, vault_depth - 4.0, 7.0);
+                        st_rounded_rect_2d(eff_vault_l - 4.0, eff_vault_d - 4.0, 7.0);
 
                 // Sloped Gravity Coin-Sorting Chute spanning across all 4 coin silos (high at -X, low at +X)
                 hull() {
-                    translate([-vault_length * 0.5 + 8.0, -0.5, base_h + tube_h - 0.2])
+                    translate([-eff_vault_l * 0.5 + 8.0, -0.5, base_h + tube_h - 0.2])
                         linear_extrude(height = 11.0)
                             st_rounded_rect_2d(12.0, 36.0, 3.5);
-                    translate([vault_length * 0.5 - 8.0, -0.5, base_h + tube_h - 0.2])
+                    translate([eff_vault_l * 0.5 - 8.0, -0.5, base_h + tube_h - 0.2])
                         linear_extrude(height = 3.0)
                             st_rounded_rect_2d(12.0, 36.0, 3.5);
                 }
@@ -73,19 +79,20 @@ module st38_ferengi_latinum_coin_sorter() {
 
             // 3. Ferengi Commerce Emerald Crest Bars along front edge
             st_color(ST_BORG_GREEN)
-                for (bx = bay_xs)
-                    translate([bx, -vault_depth * 0.5 + 4.5, base_h + tube_h - 0.2])
-                        linear_extrude(height = 1.8)
+                translate([0, 0, base_h + tube_h - 0.2])
+                    linear_extrude(height = 1.8)
+                        for (bx = bay_xs)
+                            translate([bx, -eff_vault_d * 0.5 + 4.5])
                             st_lcars_pill_2d(16.0, 4.5);
         }
 
         // Sloped Coin-Guide Chute Channel along the top ramp (rear wall at y = +12.5 mm, front wall at y = -13.5 mm!)
         hull() {
-            translate([-vault_length * 0.5 - 2.0, -0.5, base_h + tube_h + 5.5])
+            translate([-eff_vault_l * 0.5 - 2.0, -0.5, base_h + tube_h + 5.5])
                 rotate([-4, 0, 0])
                     linear_extrude(height = 12.0)
                         square([4.0, 26.0], center = true);
-            translate([vault_length * 0.5 + 2.0, -0.5, base_h + tube_h - 2.5])
+            translate([eff_vault_l * 0.5 + 2.0, -0.5, base_h + tube_h - 2.5])
                 rotate([-4, 0, 0])
                     linear_extrude(height = 12.0)
                         square([4.0, 26.0], center = true);
@@ -101,33 +108,33 @@ module st38_ferengi_latinum_coin_sorter() {
                 // Front compliant thumb-pinch slot (width = 0.78 * cd so coins click in/out from front!)
                 translate([0, -16.0, 0])
                     linear_extrude(height = tube_h + 1.8)
-                        square([cd * 0.78, 26.0], center = true);
+                        square([cd * 0.78, 36.0], center = true);
             }
         }
 
         // 3x Self-Supporting 45-Deg Vaulted Inter-Silo Colonnade Arches (Rule 8.2: eliminates solid plastic bricks between coin tubes)
         for (ax = [-30.0, -1.8, 28.0])
-            translate([ax, -3.0, base_h])
+            translate([ax, -3.0, base_h + 0.2])
                 rotate([90, 0, 0])
-                    linear_extrude(height = vault_depth + 4.0, center = true, convexity = 4)
+                    linear_extrude(height = eff_vault_d + 4.0, center = true, convexity = 4)
                         polygon([
                             [-3.6, 0.0],
-                            [-3.6, 19.0],
-                            [ 0.0, 23.0],
-                            [ 3.6, 19.0],
+                            [-3.6, arch_side_h],
+                            [ 0.0, arch_peak_h],
+                            [ 3.6, arch_side_h],
                             [ 3.6, 0.0]
                         ]);
 
         // Front-Left & Front-Right Lower Relief Recesses davanti to smaller Dime/Penny tubes (Rule 8.1)
         for (bx_i = [0, 1])
-            translate([bay_xs[bx_i], -vault_depth * 0.5 + 3.0, base_h])
+            translate([bay_xs[bx_i], -eff_vault_d * 0.5 + 3.0, base_h + 0.2])
                 rotate([90, 0, 90])
                     linear_extrude(height = 14.0, center = true, convexity = 4)
                         polygon([
                             [-5.0, 0.0],
-                            [-5.0, 18.0],
-                            [ 0.0, 23.5],
-                            [ 5.0, 18.0],
+                            [-5.0, rec_side_h],
+                            [ 0.0, rec_peak_h],
+                            [ 5.0, rec_side_h],
                             [ 5.0, 0.0]
                         ]);
 
@@ -139,7 +146,7 @@ module st38_ferengi_latinum_coin_sorter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 128.0,
+            scale_xy = [min([vault_length / 128.0, vault_depth / 42.0, tube_h / 28.0]), max([vault_length / 128.0, vault_depth / 42.0, tube_h / 28.0])], w = 128.0,
             d = 42.0,
             h = 2.2,
             mode = core_pattern,

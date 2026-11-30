@@ -314,7 +314,7 @@ module ecb01_lcars_desktop_control_deck() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 181.2,
+            scale_xy = [min([deck_w / 180.0, deck_d / 110.0, front_h / 15.0, slope_deg / 30.0, wall_t / 1.85, corner_r / 6.0, switch_pitch / 22.0, led_pitch / 14.0]), max([deck_w / 180.0, deck_d / 110.0, front_h / 15.0, slope_deg / 30.0, wall_t / 1.85, corner_r / 6.0, switch_pitch / 22.0, led_pitch / 14.0])], w = 181.2,
             d = 110.8,
             h = 2.8,
             mode = core_pattern,

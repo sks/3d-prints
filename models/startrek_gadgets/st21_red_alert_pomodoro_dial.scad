@@ -50,10 +50,11 @@ module st21_red_alert_pomodoro_dial() {
 
                 // Command Red Alert Chevron Diffuser Bars (Left & Right)
                 st_color(ST_CMD_RED)
-                    for (sx = [-1, 1])
-                        for (iy = [-18.0, -6.0, 6.0, 18.0])
-                            translate([sx * (beacon_w * 0.5 - 11.0), iy, base_h - 0.2])
-                                linear_extrude(height = 2.4)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.4)
+                            for (sx = [-1, 1])
+                                for (iy = [-18.0, -6.0, 6.0, 18.0])
+                                    translate([sx * (beacon_w * 0.5 - 11.0), iy])
                                     st_lcars_pill_2d(12.0, 6.5);
 
                 // Yellow Alert Inner Ring & 12-Tooth Ratchet Hub
@@ -67,10 +68,11 @@ module st21_red_alert_pomodoro_dial() {
 
                 // Opal Diffuser White WLED Pomodoro Alert Diffuser Pips on Left & Right Chevrons
                 st_color(ER_DIFFUSER_WHITE)
-                    for (sx = [-1, 1])
-                        for (iy = [-18.0, -6.0, 6.0, 18.0])
-                            translate([sx * (beacon_w * 0.5 - 11.0), iy, base_h + 2.0])
-                                linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                    translate([0, 0, base_h + 2.0])
+                        linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
+                            for (sx = [-1, 1])
+                                for (iy = [-18.0, -6.0, 6.0, 18.0])
+                                    translate([sx * (beacon_w * 0.5 - 11.0), iy])
                                     st_lcars_pill_2d(8.0, 3.2);
             }
 
@@ -143,7 +145,7 @@ module st21_red_alert_pomodoro_dial() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 140.0,
+            scale_xy = [min([beacon_w / 82.0, beacon_d / 68.0, click_stops / 12]), max([beacon_w / 82.0, beacon_d / 68.0, click_stops / 12])], w = 140.0,
             d = 68.0,
             h = 4.0,
             mode = core_pattern,

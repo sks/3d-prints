@@ -83,9 +83,10 @@ module gt11_key_cloner_magsafe_rfid_dock() {
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(14.5, 10.8, 12, 1.0);
 
-                    for (sx = [-1, 1])
-                        translate([sx * 28.0, 22.0, base_h + 65.6])
-                            linear_extrude(height = 4.5, convexity = 6)
+                    translate([0, 0, base_h + 65.6])
+                        linear_extrude(height = 4.5, convexity = 6)
+                            for (sx = [-1, 1])
+                                translate([sx * 28.0, 22.0])
                                 st_rounded_rect_2d(8.0, 8.0, 2.5);
                 }
 
@@ -131,11 +132,12 @@ module gt11_key_cloner_magsafe_rfid_dock() {
             // Apple AirTag Pocket (d = 32.35 mm, z >= 6.2 mm) + 3 Pairs of Radial Flexure Slits
             translate([airtag_pos[0], airtag_pos[1], base_h]) {
                 cylinder(h = 8.5, d = airtag_d, $fn = 48);
-                for (a = [0, 120, 240])
-                    for (da = [-14, 14])
-                        rotate([0, 0, a + da])
-                            translate([airtag_d * 0.5, 0, 1.2])
-                                linear_extrude(height = 8.0)
+                translate([0, 0, 1.2])
+                    linear_extrude(height = 8.0)
+                        for (a = [0, 120, 240])
+                            for (da = [-14, 14])
+                                rotate([0, 0, a + da])
+                                    translate([airtag_d * 0.5, 0])
                                     square([6.0, 1.3], center = true);
             }
 
@@ -181,7 +183,7 @@ module gt11_key_cloner_magsafe_rfid_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 124.2,
+            scale_xy = [min([stand_width / 96.0, stand_depth / 98.0, magsafe_puck_d / 56.4, card_inner_w / 55.2, airtag_d / 32.35]), max([stand_width / 96.0, stand_depth / 98.0, magsafe_puck_d / 56.4, card_inner_w / 55.2, airtag_d / 32.35])], w = 124.2,
             d = 98.0,
             h = 4.0,
             mode = core_pattern,

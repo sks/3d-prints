@@ -38,9 +38,16 @@ module rf02_virtual_cyber_pet_egg_clicker() {
     base_h = 6.2;
     dial_pos = [0.0, 18.0];
     dial_r = 16.5;
-    rotor_pos = [egg_width * 0.5 + dial_r + 8.0, 14.0];
+    ir_r_in = 12.2;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.8);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 1.0, 1.0);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.5);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r);
+    axle_r = 4.4;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    rotor_pos = [dom_adjacent_center(egg_width, dial_r, DOM_MARGIN_PART_GAP), 14.0];
     tag_pos = [0.0, -21.0];
-    btn_xs = [-16.0, 0.0, 16.0];
+    btn_xs = dom_distribute_1d(3, 32.0, 16.0);
     btn_y = -2.5;
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -73,14 +80,15 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                 st_color(ST_LCARS_AMBER) {
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.8, convexity = 8)
-                            st_internal_ratchet_2d(16.0, 12.2, 12, 1.0);
+                            st_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 1.0);
                 }
 
                 // 3. 3x Compliant S-Spring Care Push Buttons (Feed / Play / Clean)
                 st_color(ST_CMD_RED) {
-                    for (bx = btn_xs)
-                        translate([bx, btn_y, base_h - 0.2])
-                            linear_extrude(height = 4.2, convexity = 8)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 4.2, convexity = 8)
+                            for (bx = btn_xs)
+                                translate([bx, btn_y])
                                 union() {
                                     st_s_spring_2d(11.6, 2.0, 1.3);
                                     circle(d = 5.4, $fn = 24);
@@ -90,7 +98,7 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                 // 4. Gold Split-Fork Rotary Axle Post & 3 Overhanging AirTag Snap Lips
                 st_color(ST_LCARS_GOLD) {
                     translate([dial_pos[0], dial_pos[1], 0])
-                        st_rotary_axle_post(base_h, 4.4, 6.8, 6.0, flange_h = 1.2);
+                        st_rotary_axle_post(base_h, axle_r, 6.8, 6.0, flange_h = 1.2);
 
                     for (a = [30, 150, 270])
                         translate([tag_pos[0], tag_pos[1], base_h + 5.2])
@@ -114,9 +122,10 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                                     st_lcars_pill_2d(5.2, 1.35);
 
             // 3 Open Deflection Pockets around the S-Spring Care Buttons (z >= base_h)
-            for (bx = btn_xs)
-                translate([bx, btn_y, base_h])
-                    linear_extrude(height = 6.0)
+            translate([0, 0, base_h])
+                linear_extrude(height = 6.0)
+                    for (bx = btn_xs)
+                        translate([bx, btn_y])
                         difference() {
                             st_rounded_rect_2d(10.0, 6.8, 1.8);
                             st_s_spring_2d(12.0, 2.0, 1.45);
@@ -139,9 +148,9 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 8.4, $fn = 40);
+                                circle(r = pawl_hub_r, $fn = 40);
                                 zrot_copies(rots = [0, 120, 240])
-                                    st_click_pawl_2d(11.0, 1.5, 1.0, 1.0);
+                                    st_click_pawl_2d(pawl_arm, 1.5, 1.0, 1.0);
                             }
 
                     // Upper Pixel-Pet Screen Dial Drum with 8-Bit Pet Crown Relief
@@ -149,9 +158,9 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 8.3, $fn = 40);
+                                    circle(r = pawl_drum_r, $fn = 40);
                                     zrot_copies(n = 12)
-                                        translate([8.1, 0])
+                                        translate([pawl_drum_r - 0.2, 0])
                                             circle(d = 1.8, $fn = 12);
                                 }
 
@@ -171,22 +180,22 @@ module rf02_virtual_cyber_pet_egg_clicker() {
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.35, r2 = 4.65, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.0 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 10.0, r = 4.65, $fn = 36);
+                    cylinder(h = 10.0, r = r_bore, $fn = 36);
                 translate([0, 0, 5.4])
-                    cylinder(h = 2.4, r1 = 4.65, r2 = 5.35, $fn = 36);
+                    cylinder(h = 2.4, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH, $fn = 36);
             }
         }
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([egg_width * 0.36, rotor_pos[1]], [rotor_pos[0] - 8.0, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([egg_width * 0.36, rotor_pos[1]], [dom_sprue_target(rotor_pos[0], pawl_hub_r, 1.0, 0.4), rotor_pos[1]], 2.2, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 104.5,
+            scale_xy = [min([egg_width / 68.0, egg_length / 88.0, airtag_d / 32.35]), max([egg_width / 68.0, egg_length / 88.0, airtag_d / 32.35])], w = 104.5,
             d = 95.0,
             h = 4.0,
             mode = core_pattern,

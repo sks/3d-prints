@@ -156,7 +156,7 @@ module er14_borg_transwarp_conduit_desk_pillar() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 84.0,
+            scale_xy = [min([base_d / 84.0, pillar_h / 116.0]), max([base_d / 84.0, pillar_h / 116.0])], w = 84.0,
             d = 72.7,
             h = 2.8,
             mode = core_pattern,

@@ -53,10 +53,11 @@ module st27_astrometrics_page_holder() {
 
             // 3. Starfleet Silver Delta Page-Clip Insignia on left & right wings
             st_color(ST_STAR_SILVER)
-                for (sx = [-1, 1])
-                    translate([sx * 28.0, 4.0, holder_h - 0.2])
-                        rotate([0, 0, sx * -65])
-                            linear_extrude(height = 1.6)
+                translate([0, 0, holder_h - 0.2])
+                    linear_extrude(height = 1.6)
+                        for (sx = [-1, 1])
+                            translate([sx * 28.0, 4.0])
+                                rotate([0, 0, sx * -65])
                                 st_delta_2d(12.0, 18.0, 0.8);
         }
 
@@ -65,10 +66,11 @@ module st27_astrometrics_page_holder() {
             cylinder(h = holder_h + 4.0, d = thumb_bore_d, $fn = 56);
 
         // Compliant Page-Pinch Bookmark Slots in Left & Right Wings (open through top wing edge for sliding onto pages!)
-        for (sx = [-1, 1])
-            translate([sx * 24.0, 8.0, -0.5])
-                rotate([0, 0, sx * -20])
-                    linear_extrude(height = holder_h + 4.0)
+        translate([0, 0, -0.5])
+            linear_extrude(height = holder_h + 4.0)
+                for (sx = [-1, 1])
+                    translate([sx * 24.0, 8.0])
+                        rotate([0, 0, sx * -20])
                         union() {
                             st_lcars_pill_2d(1.2, 16.0);
                             translate([0, 8.0])
@@ -82,7 +84,7 @@ module st27_astrometrics_page_holder() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 94.0,
+            scale_xy = [min([wing_span / 96.0, thumb_bore_d / 22.4, holder_h / 8.0]), max([wing_span / 96.0, thumb_bore_d / 22.4, holder_h / 8.0])], w = 94.0,
             d = 42.0,
             h = 4.6,
             mode = core_pattern,

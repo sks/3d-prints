@@ -140,9 +140,10 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                 );
 
                 st_color(ST_LCARS_GOLD) {
-                    for (sx = [-1, 1])
-                        translate([sx * (rack_w * 0.5 - 2.2), 0, base_h - 0.2])
-                            linear_extrude(height = 3.2)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 3.2)
+                            for (sx = [-1, 1])
+                                translate([sx * (rack_w * 0.5 - 2.2), 0])
                                 st_rounded_rect_2d(3.6, rack_depth - 6.0, 1.5);
 
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
@@ -215,7 +216,7 @@ module gt18_scoop_container_ps5_game_disc_rack() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 155.1,
+            scale_xy = [min([disc_slot_w / 15.2, rack_depth / 92.0, rack_h / 38.0, wave_lift_h / 13.5]), max([disc_slot_w / 15.2, rack_depth / 92.0, rack_h / 38.0, wave_lift_h / 13.5])], w = 155.1,
             d = 132.0,
             h = 2.8,
             mode = core_pattern,

@@ -81,9 +81,10 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
 
                     // LCARS Gold Flowing Sinusoidal Wheat-Ear Crown Trim, 12 Gratitude Pips & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
-                        for (ny = [8.0, 26.0])
-                            translate([-14.0, ny, base_h + wall_h - 0.4])
-                                linear_extrude(height = 1.6, convexity = 6)
+                        translate([0, 0, base_h + wall_h - 0.4])
+                            linear_extrude(height = 1.6, convexity = 6)
+                                for (ny = [8.0, 26.0])
+                                    translate([-14.0, ny])
                                     dom_bezier_wave_ribbon_2d(
                                         span = 60.0,
                                         thickness = 3.4,
@@ -178,7 +179,7 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 168.2,
+            scale_xy = [min([caddy_w / 126.0, caddy_d / 74.0, card_bay_w / 94.0, gratitude_stops / 12]), max([caddy_w / 126.0, caddy_d / 74.0, card_bay_w / 94.0, gratitude_stops / 12])], w = 168.2,
             d = 74.0,
             h = 4.0,
             mode = core_pattern,

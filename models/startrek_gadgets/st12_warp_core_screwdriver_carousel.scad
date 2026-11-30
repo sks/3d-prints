@@ -34,9 +34,14 @@ module st12_warp_core_screwdriver_carousel() {
 
 
 
-    r_base = core_base_d * 0.5;
-    rotor_cx = core_base_d + 10.0;
     base_h = 5.8;
+    r_bit_ring = max(
+        core_base_d * 0.5 - 9.5,
+        18.2 + hex_bit_af * 0.6 + DOM_BORDER_WALL + 2.5,
+        (hex_bit_af * 1.155 + DOM_BORDER_WALL) / (2.0 * sin(180.0 / bit_count))
+    );
+    r_base = max(core_base_d * 0.5, r_bit_ring + 9.5);
+    rotor_cx = dom_adjacent_center(r_base * 2.0, r_base - 2.0, 12.0);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -151,7 +156,7 @@ module st12_warp_core_screwdriver_carousel() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 156.0,
+            scale_xy = [min([core_base_d / 74.0, hex_bit_af / 6.6, bit_count / 10]), max([core_base_d / 74.0, hex_bit_af / 6.6, bit_count / 10])], w = 156.0,
             d = 74.0,
             h = 4.6,
             mode = core_pattern,

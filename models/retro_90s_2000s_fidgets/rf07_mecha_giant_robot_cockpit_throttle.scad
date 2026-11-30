@@ -37,12 +37,15 @@ module rf07_mecha_giant_robot_cockpit_throttle() {
     base_h = 6.4;
     switch_h = 16.6;
     track_y = -12.0;
+    slot_throat_w = 8.4;
+    shoe_neck_w = slot_throat_w - 2.0 * DOM_PAD_TSLOT_CLEAR;
+    shoe_barb_w = shoe_neck_w + 2.0 * DOM_PAD_TSLOT_BARB;
     pitch = 9.0;
     stops = 7;
     x0 = -((stops - 1) * pitch) * 0.5;
-    knob_y = console_width * 0.5 + 18.0;
-    sw_pos = [38.0, 12.0];
-    cap_pos = [38.0, knob_y];
+    knob_y = dom_adjacent_center(console_width, 11.0, 7.0);
+    sw_pos = [dom_edge_inset(console_length, 24.0, 9.0), 12.0];
+    cap_pos = [sw_pos[0], knob_y];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -119,20 +122,20 @@ module rf07_mecha_giant_robot_cockpit_throttle() {
                 difference() {
                     union() {
                         linear_extrude(height = base_h + 2.0, convexity = 8)
-                            st_lcars_pill_2d(16.0, 7.6);
+                            st_lcars_pill_2d(16.0, shoe_neck_w);
                         for (sy = [-1, 1])
-                            translate([0, sy * 4.05, 2.8])
+                            translate([0, sy * (shoe_neck_w * 0.5 + 0.25), 2.8])
                                 cylinder(h = base_h - 1.0, r = 0.80, $fn = 16);
                         // Lower 45-deg diamond snap-retention barb (7.6 mm lead-in at z=0 -> 9.2 mm barb -> 7.6 mm neck)
                         hull() {
                             linear_extrude(height = 0.3)
-                                st_lcars_pill_2d(12.0, 7.6);
+                                st_lcars_pill_2d(12.0, shoe_neck_w);
                             up(1.1)
                                 linear_extrude(height = 0.3)
-                                    st_lcars_pill_2d(12.0, 9.2);
+                                    st_lcars_pill_2d(12.0, shoe_barb_w);
                             up(2.2)
                                 linear_extrude(height = 0.1)
-                                    st_lcars_pill_2d(12.0, 7.6);
+                                    st_lcars_pill_2d(12.0, shoe_neck_w);
                         }
                     }
                     // Open-ended full-length tuning-fork flexure slot (x = -10..+10 mm) with 45-deg gabled arch roof
@@ -168,7 +171,7 @@ module rf07_mecha_giant_robot_cockpit_throttle() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 118.0,
+            scale_xy = [min([console_length / 118.0, console_width / 74.0, slot_w / 14.5]), max([console_length / 118.0, console_width / 74.0, slot_w / 14.5])], w = 118.0,
             d = 103.0,
             h = 4.0,
             mode = core_pattern,

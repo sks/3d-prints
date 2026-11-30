@@ -210,7 +210,7 @@ module er27_transporter_pad_4slider_eq_console() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 112.0,
+            scale_xy = [min([con_w / 112.0, con_d / 96.0, con_h / 13.0]), max([con_w / 112.0, con_d / 96.0, con_h / 13.0])], w = 112.0,
             d = 124.0,
             h = 4.0,
             mode = core_pattern,

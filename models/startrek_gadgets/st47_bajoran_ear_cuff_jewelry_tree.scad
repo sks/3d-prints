@@ -84,13 +84,13 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
 
         // 3x Underside 8x3 mm Magnet Pockets to hold bobby pins, clasps, and stud backs!
         zrot_copies(rots = [30, 150, 270])
-                translate([26.0, 0, 0])
+                translate([min(26.0, dom_edge_inset(valet_d, 8.28, 9.5)), 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 98.0,
+            scale_xy = [min([valet_d / 98.0, spire_h / 58.0]), max([valet_d / 98.0, spire_h / 58.0])], w = 98.0,
             d = 98.0,
             h = 4.6,
             mode = core_pattern,

@@ -126,7 +126,7 @@ module er32_nfc_smart_home_engineering_tap_plaque() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 106.0,
+            scale_xy = [min([nfc_w / 106.0, nfc_h / 86.0, base_h / 4.8]), max([nfc_w / 106.0, nfc_h / 86.0, base_h / 4.8])], w = 106.0,
             d = 86.0,
             h = 3.4,
             mode = core_pattern,

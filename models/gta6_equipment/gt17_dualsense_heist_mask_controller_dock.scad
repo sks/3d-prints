@@ -58,9 +58,10 @@ module gt17_dualsense_heist_mask_controller_dock() {
                             cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
 
                     // Twin Contoured PS5 DualSense Grip-Horn Cradle Pillars at x = +-55.0 mm (slimmed 30 x 36 mm)
-                    for (sx = [-1, 1])
-                        translate([sx * (horn_pitch * 0.5), -6.0, base_h - 0.2])
-                            linear_extrude(height = 22.0, convexity = 8)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 22.0, convexity = 8)
+                            for (sx = [-1, 1])
+                                translate([sx * (horn_pitch * 0.5), -6.0])
                                 st_rounded_rect_2d(30.0, 36.0, 8.0);
 
                     // Central Angled DualSense Touchpad / Chassis Backrest Pylon (with open 45-deg relief arch below)
@@ -85,9 +86,10 @@ module gt17_dualsense_heist_mask_controller_dock() {
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(14.5, 10.8, 12, 1.0);
 
-                    for (sx = [-1, 1])
-                        translate([sx * (horn_pitch * 0.5), 11.0, base_h + 21.6])
-                            linear_extrude(height = 2.0)
+                    translate([0, 0, base_h + 21.6])
+                        linear_extrude(height = 2.0)
+                            for (sx = [-1, 1])
+                                translate([sx * (horn_pitch * 0.5), 11.0])
                                 st_rounded_rect_2d(28.0, 8.0, 3.0);
                 }
 
@@ -172,7 +174,7 @@ module gt17_dualsense_heist_mask_controller_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 174.2,
+            scale_xy = [min([dock_width / 146.0, dock_depth / 86.0, horn_pitch / 110.0, cap_well_d / 23.0]), max([dock_width / 146.0, dock_depth / 86.0, horn_pitch / 110.0, cap_well_d / 23.0])], w = 174.2,
             d = 86.0,
             h = 2.8,
             mode = core_pattern,

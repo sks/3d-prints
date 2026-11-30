@@ -153,3 +153,131 @@ module dom_theme_color(role = "surface", override = undef) {
     assert(!is_undef(resolved), str("Unknown semantic theme color role '", role, "'"));
     fdm_color(resolved) children();
 }
+
+// ============================================================================
+// CSS Box-Model Spacing, Padding, Margin, Border & Mechanism Coupling Tokens
+// ============================================================================
+// Just as CSS uses `border`, `padding`, `margin`, and `gap` so inner content
+// and sibling elements reflow automatically when a container resizes, OpenSCAD
+// models should derive feature positions, sprue anchors, and mating mechanism
+// clearances from outer Customizer dimensions using these box-model tokens:
+//
+//   +------------------- Outer Container (w, d) -------------------+
+//   |  DOM_BORDER_WALL (structural perimeter wall)                 |
+//   |  +--------------- Inner Cavity / Deck --------------------+  |
+//   |  |  DOM_PAD_INSET (inner padding from wall to feature)    |  |
+//   |  |  [Feature A] <-- DOM_MARGIN_FEATURE_GAP --> [Feature B]|  |
+//   |  +--------------------------------------------------------+  |
+//   +--------------------------------------------------------------+
+//          | <-- DOM_MARGIN_PART_GAP (Z=0 build-plate gap) --> |
+//                                                        +-----------+
+//                                                        |  Part B   |
+//                                                        +-----------+
+// ============================================================================
+
+// 1. Structural Perimeter Borders & Inner Paddings (mm)
+DOM_BORDER_WALL        = 2.00; // Standard structural perimeter wall thickness
+DOM_BORDER_SLIM        = 1.85; // Arachne-calibrated slim perimeter wall thickness
+DOM_PAD_INSET          = 2.00; // Standard inner padding from perimeter wall to deck features
+DOM_PAD_RIM            = 1.50; // Bezel / trim rim inset from outer contour
+DOM_PAD_SPRUE_OVERLAP  = 1.50; // Breakaway sprue anchor overlap into Part A and Part B rims
+
+// 2. Sibling Part & Feature Margins (mm)
+DOM_MARGIN_PART_GAP    = 8.00; // Z=0 build-plate margin between Part A outer edge and Part B outer edge
+DOM_MARGIN_FEATURE_GAP = 2.20; // Minimum clearance margin between adjacent deck features / cutouts
+DOM_MARGIN_SWEPT_CLEAR = 1.20; // Radial keep-out margin around 360-deg rotors and linear slider tracks
+
+// 3. Coupled Rotary Mechanism Paddings & Clearances (mm)
+DOM_PAD_AXLE_CLEAR     = 0.25; // Radial bearing clearance between split-fork axle_r and rotor r_bore
+DOM_PAD_FLANGE_CLEAR   = 0.35; // Radial clearance around conical axle base fillet
+DOM_PAD_SNAP_CATCH     = 0.70; // Radial flare of top 45-deg snap-catch counterbore
+DOM_PAD_PAWL_FLEX_GAP  = 0.45; // Open radial air gap between click-pawl hub and cantilever flexure beam
+DOM_PAD_PAWL_DRUM_INSET= 0.10; // Upper knurled drum radial inset inside pawl carrier hub
+DOM_PAD_RATCHET_WALL   = 3.40; // Radial ring thickness around internal ratchet teeth (r_outer - r_inner)
+
+// 4. Coupled Dovetail & T-Slot Linear Slider Paddings (mm)
+DOM_PAD_SLIDER_BOT     = 0.30; // Per-side bottom clearance inside 45-deg dovetail channel
+DOM_PAD_SLIDER_TOP     = 0.30; // Per-side top clearance inside 45-deg dovetail overhang
+DOM_DOVETAIL_OVERHANG  = 0.90; // Per-side 45-deg inward captive overhang on dovetail guide rails
+DOM_PAD_TSLOT_CLEAR    = 0.40; // Per-side clearance of tuning-fork slider neck inside T-slot throat
+DOM_PAD_TSLOT_BARB     = 0.80; // Per-side 45-deg diamond snap-barb flare inside T-slot undercut
+
+// 5. CSS Box-Model Layout & Sprue Reflow Functions
+// Inner content span after subtracting structural border walls and optional inner padding on both sides
+function dom_content_span(outer_span, border = DOM_BORDER_WALL, pad = 0.0) =
+    outer_span - 2.0 * (border + pad);
+
+// Coordinate of a feature center inset from an outer half-span by `border + pad + feature_span/2`
+function dom_edge_inset(outer_span, feature_span = 0.0, pad = DOM_PAD_INSET, border = 0.0) =
+    outer_span * 0.5 - border - pad - feature_span * 0.5;
+
+// Center coordinate of a Z=0 sibling part (Part B/C) placed outside `parent_span` with `margin` gap
+function dom_adjacent_center(parent_span, child_radius, margin = DOM_MARGIN_PART_GAP) =
+    parent_span * 0.5 + margin + child_radius;
+
+// Breakaway sprue start coordinate (`p1` component) anchored inside the parent rim by `overlap`
+function dom_sprue_anchor(half_span, overlap = DOM_PAD_SPRUE_OVERLAP) =
+    half_span - overlap;
+
+// Breakaway sprue end coordinate (`p2` component) anchored inside the child part's near rim by `overlap`
+function dom_sprue_target(child_center, child_radius, dir_sign = 1.0, overlap = DOM_PAD_SPRUE_OVERLAP) =
+    child_center - dir_sign * (child_radius - overlap);
+
+// Evenly spaced 1D array of `count` feature coordinates centered inside `avail_span`
+function dom_distribute_1d(count, avail_span, max_pitch = 999.0) =
+    (count <= 1) ? [0.0] :
+    let(pitch = min(max_pitch, avail_span / (count - 1)))
+    [for (i = [0 : count - 1]) (i - (count - 1) * 0.5) * pitch];
+
+// 6. Coupled Internal Ratchet + Tangential Click-Pawl Derivation Functions
+function dom_ir_outer_r(r_inner, wall_pad = DOM_PAD_RATCHET_WALL) =
+    r_inner + wall_pad;
+
+function dom_pawl_arm_len(r_inner, tooth_h = 0.95, tip_r = 0.95) =
+    r_inner - tooth_h * 0.58 - tip_r;
+
+function dom_pawl_hub_r(arm_len, arm_w = 1.45, flex_gap = DOM_PAD_PAWL_FLEX_GAP) =
+    let(bw = max(1.15, min(1.45, arm_w * 0.82)))
+    arm_len - 1.30 - bw * 0.5 - flex_gap;
+
+function dom_pawl_drum_r(r_hub, inset = DOM_PAD_PAWL_DRUM_INSET) =
+    r_hub - inset;
+
+// 7. Coupled 45-Deg Dovetail Rail + Shuttle Derivation Functions
+function dom_dovetail_rail_y_off(shutter_bot_d, rail_w = 3.4, pad_bot = DOM_PAD_SLIDER_BOT) =
+    shutter_bot_d * 0.5 + pad_bot + rail_w * 0.5;
+
+function dom_dovetail_rail_top_shift(overhang = DOM_DOVETAIL_OVERHANG) =
+    overhang * 0.5;
+
+function dom_dovetail_rail_top_w(rail_w = 3.4, overhang = DOM_DOVETAIL_OVERHANG) =
+    rail_w + overhang;
+
+function dom_dovetail_shutter_top_d(
+    shutter_bot_d,
+    overhang = DOM_DOVETAIL_OVERHANG,
+    pad_bot = DOM_PAD_SLIDER_BOT,
+    pad_top = DOM_PAD_SLIDER_TOP
+) = (shutter_bot_d + 2.0 * pad_bot) - 2.0 * overhang - 2.0 * pad_top;
+
+function dom_dovetail_detent_rail_y(shutter_bot_d, pad_bot = DOM_PAD_SLIDER_BOT) =
+    shutter_bot_d * 0.5 + pad_bot - 0.15;
+
+function dom_dovetail_detent_bump_y(shutter_bot_d) =
+    shutter_bot_d * 0.5 - 0.25;
+
+function dom_dovetail_relief_y(shutter_bot_d) =
+    max(1.8, shutter_bot_d * 0.5 - 2.3);
+
+// 8. Coupled External Ratchet Socket & Pedestal Hub Derivation Functions
+function dom_socket_r(r_pitch, tooth_h = 0.85) =
+    r_pitch + tooth_h * 0.55 + 0.65;
+
+function dom_socket_min_total_h(
+    r_pitch,
+    tooth_h = 0.85,
+    h_ratchet = 2.8,
+    axle_r = 4.6,
+    axle_clear = DOM_PAD_AXLE_CLEAR
+) = h_ratchet + (dom_socket_r(r_pitch, tooth_h) - (axle_r + axle_clear)) + 1.50;
+

@@ -40,16 +40,27 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
 
     base_h = 3.8;
     mag_boss_h = 5.8;
-    cannon_dx = 38.0;
-    cannon_y = 0.0;
     cannon_r = 15.0;
+    cannon_dx = dom_edge_inset(wingspan_w, cannon_r * 2.0, 8.0);
+    rail_y = dom_edge_inset(chassis_d, 16.0, 4.0);
+    cannon_y = min(0.0, rail_y - cannon_r - 8.0);
     cannon_wall = max(1.85, fdm_shape_wall_t("cyl", cannon_r * 2.0, "structural")); // Thin cylindrical hoop shell!
     dial_pos = [0.0, -2.0];
-    rail_y = 24.0;
+    rail_w = 3.4;
     rail_h = 2.8;
-    shutter_pos = [-18.0, chassis_d * 0.5 + 17.0];
-    rotor_pos = [22.0, chassis_d * 0.5 + 17.0];
-    flame_xs = [-16.0, -8.0, 0.0, 8.0, 16.0];
+    shutter_bot_d = 8.8;
+    shutter_top_d = dom_dovetail_shutter_top_d(shutter_bot_d);
+    rail_y_off = dom_dovetail_rail_y_off(shutter_bot_d, rail_w);
+    ir_r_in = 10.2;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.3);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 0.95, 0.95);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.45);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r);
+    axle_r = 4.2;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    shutter_pos = [-18.0, dom_adjacent_center(chassis_d, shutter_bot_d * 0.5, 12.6)];
+    rotor_pos = [22.0, dom_adjacent_center(chassis_d, pawl_hub_r, 10.6)];
+    flame_xs = dom_distribute_1d(5, 32.0, 8.0);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -73,9 +84,10 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                             cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
 
                     // Left & Right Thin-Walled Phoenix Wing-Cannon Pen Silo Towers with Swept Feather Fins (y = -15..+15, clear of y=24 rail!)
-                    for (sx = [-1, 1])
-                        translate([sx * cannon_dx, cannon_y, base_h - 0.2])
-                            linear_extrude(height = cannon_h - base_h + 0.2, convexity = 8)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = cannon_h - base_h + 0.2, convexity = 8)
+                            for (sx = [-1, 1])
+                                translate([sx * cannon_dx, cannon_y])
                                 union() {
                                     difference() {
                                         circle(r = cannon_r, $fn = 56);
@@ -103,11 +115,12 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                 st_color(ST_LCARS_AMBER) {
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.6, convexity = 8)
-                            st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
+                            st_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 0.95);
 
-                    for (sx = [-1, 1])
-                        translate([sx * cannon_dx, cannon_y, cannon_h - 0.2])
-                            linear_extrude(height = 2.0, convexity = 6)
+                    translate([0, 0, cannon_h - 0.2])
+                        linear_extrude(height = 2.0, convexity = 6)
+                            for (sx = [-1, 1])
+                                translate([sx * cannon_dx, cannon_y])
                                 difference() {
                                     circle(r = cannon_r, $fn = 56);
                                     circle(r = cannon_r - cannon_wall - 0.2, $fn = 48);
@@ -117,16 +130,16 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                 // 3. Ladorian Gold Split-Fork Axle Post & Captive 45-Deg Dovetail Flame-Span Wing Rails (9.4 mm bottom channel, 7.6 mm top opening)
                 st_color(ST_LCARS_GOLD) {
                     translate([dial_pos[0], dial_pos[1], 0])
-                        st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+                        st_rotary_axle_post(base_h, axle_r, 6.2, 5.8, flange_h = 1.2);
 
                     for (sy = [-1, 1])
-                        translate([0, rail_y + sy * 6.4, base_h - 0.2])
+                        translate([0, rail_y + sy * rail_y_off, base_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
-                                    st_lcars_pill_2d(48.0, 3.4);
-                                translate([0, -sy * 0.45, rail_h])
+                                    st_lcars_pill_2d(48.0, rail_w);
+                                translate([0, -sy * dom_dovetail_rail_top_shift(), rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(48.0, 4.3);
+                                        st_lcars_pill_2d(48.0, dom_dovetail_rail_top_w(rail_w));
                             }
                 }
             }
@@ -147,7 +160,7 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
             // 5 Tactile Flame-Wing Detent Notches along Captive Dovetail Track
             for (fx = flame_xs)
                 for (sy = [-1, 1])
-                    translate([fx, rail_y + sy * 4.55, base_h + 0.1])
+                    translate([fx, rail_y + sy * dom_dovetail_detent_rail_y(shutter_bot_d), base_h + 0.1])
                         cylinder(h = rail_h + 2.0, r = 1.0, $fn = 16);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 5.8 mm solid floor!)
@@ -163,19 +176,20 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                     union() {
                         hull() {
                             linear_extrude(height = 0.4)
-                                st_rounded_rect_2d(20.0, 8.8, 2.5);
+                                st_rounded_rect_2d(20.0, shutter_bot_d, 2.5);
                             up(2.2)
                                 linear_extrude(height = 0.4)
-                                    st_rounded_rect_2d(20.0, 7.0, 2.5);
+                                    st_rounded_rect_2d(20.0, shutter_top_d, 2.5);
                         }
                         for (sy = [-1, 1])
-                            translate([0, sy * 4.15, 0])
+                            translate([0, sy * dom_dovetail_detent_bump_y(shutter_bot_d), 0])
                                 cylinder(h = 2.4, r = 0.90, $fn = 16);
                     }
                     // Compliant leaf-spring relief slots behind detent bumps
-                    for (sy = [-1, 1])
-                        translate([0, sy * 2.1, -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * dom_dovetail_relief_y(shutter_bot_d)])
                                 st_lcars_pill_2d(12.0, 1.25);
                 }
 
@@ -193,41 +207,41 @@ module rf13_houraioh_phoenix_thunderhawk_wing_slider() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 6.5, $fn = 36);
+                                circle(r = pawl_hub_r, $fn = 36);
                                 zrot_copies(rots = [0, 120, 240])
-                                    st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
+                                    st_click_pawl_2d(pawl_arm, 1.45, 0.95, 0.95);
                             }
 
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.4, $fn = 36);
+                                    circle(r = pawl_drum_r, $fn = 36);
                                     zrot_copies(n = 12)
-                                        translate([6.3, 0])
+                                        translate([pawl_drum_r - 0.1, 0])
                                             circle(d = 1.6, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
+                    cylinder(h = 1.6, r1 = 5.8 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 9.0, r = 4.45, $fn = 36);
+                    cylinder(h = 9.0, r = r_bore, $fn = 36);
                 translate([0, 0, 4.9])
-                    cylinder(h = 1.8, r1 = 4.45, r2 = 5.15, $fn = 36);
+                    cylinder(h = 1.8, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH, $fn = 36);
             }
         }
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([shutter_pos[0], chassis_d * 0.5 - 1.5], [shutter_pos[0], shutter_pos[1] - 3.9], 2.2, 1.0);
-            st_breakaway_sprue([rotor_pos[0], chassis_d * 0.5 - 1.5], [rotor_pos[0], rotor_pos[1] - 6.1], 2.2, 1.0);
+            st_breakaway_sprue([shutter_pos[0], dom_sprue_anchor(chassis_d * 0.5)], [shutter_pos[0], dom_sprue_target(shutter_pos[1], shutter_bot_d * 0.5)], 2.2, 1.0);
+            st_breakaway_sprue([rotor_pos[0], dom_sprue_anchor(chassis_d * 0.5)], [rotor_pos[0], dom_sprue_target(rotor_pos[1], pawl_hub_r)], 2.2, 1.0);
         }
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 122.0,
+            scale_xy = [min([wingspan_w / 122.0, chassis_d / 72.0, cannon_h / 44.0, pen_bore_d / 13.5]), max([wingspan_w / 122.0, chassis_d / 72.0, cannon_h / 44.0, pen_bore_d / 13.5])], w = 122.0,
             d = 97.6,
             h = 2.8,
             mode = core_pattern,

@@ -148,7 +148,7 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 160.0,
+            scale_xy = [min([star_dock_d / 84.0, wheel_r / 18.0, hex_bit_af / 6.60, cable_slot_d / 4.4]), max([star_dock_d / 84.0, wheel_r / 18.0, hex_bit_af / 6.60, cable_slot_d / 4.4])], w = 160.0,
             d = 80.1,
             h = 4.0,
             mode = core_pattern,

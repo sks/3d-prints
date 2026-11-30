@@ -157,7 +157,7 @@ module gt05_pry_bar_scraper_bottle_opener() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 142.0,
+            scale_xy = [min([pry_length / 142.0, pry_width / 52.0, pry_h / 10.0, scraper_lip_h / 0.8]), max([pry_length / 142.0, pry_width / 52.0, pry_h / 10.0, scraper_lip_h / 0.8])], w = 142.0,
             d = 80.6,
             h = 4.6,
             mode = core_pattern,

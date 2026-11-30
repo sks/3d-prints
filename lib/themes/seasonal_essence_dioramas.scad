@@ -461,9 +461,9 @@ module se_diorama_wi01_winter_snowflake() {
 module se_diorama_wi02_winter_hearth() {
     // Curved Crossed Yule Hearth Logs
     st_color(ST_HULL_DARK)
-        for (a = [-26, 26])
-            rotate([0, 0, a])
-                linear_extrude(height = 3.4, convexity = 6)
+        linear_extrude(height = 3.4, convexity = 6)
+            for (a = [-26, 26])
+                rotate([0, 0, a])
                     dom_bezier_wave_ribbon_2d(span = 11.8, thickness = 3.1, amp = 0.65, waves = 1.0);
     // 3 Helically Flickering Golden Yule Flames
     st_color(ST_LCARS_GOLD) {

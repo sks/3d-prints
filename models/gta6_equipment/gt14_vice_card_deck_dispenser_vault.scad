@@ -99,9 +99,10 @@ module gt14_vice_card_deck_dispenser_vault() {
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
 
-                    for (sx = [-1, 1])
-                        translate([sx * (vault_w * 0.5 - 1.2), -6.0, vault_h - 0.2])
-                            linear_extrude(height = 1.6)
+                    translate([0, 0, vault_h - 0.2])
+                        linear_extrude(height = 1.6)
+                            for (sx = [-1, 1])
+                                translate([sx * (vault_w * 0.5 - 1.2), -6.0])
                                 st_lcars_pill_2d(2.0, 34.0);
                 }
 
@@ -188,7 +189,7 @@ module gt14_vice_card_deck_dispenser_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 125.8,
+            scale_xy = [min([card_bay_w / 94.0, vault_depth / 68.0, vault_h / 34.0]), max([card_bay_w / 94.0, vault_depth / 68.0, vault_h / 34.0])], w = 125.8,
             d = 69.5,
             h = 2.8,
             mode = core_pattern,

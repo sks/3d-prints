@@ -59,9 +59,10 @@ module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
 
                 // 2. Fleeca Emerald ECM Signal Strips & Cable-Channel Marker Bars
                 st_color(ST_BORG_GREEN)
-                    for (cx = [-40.0, -24.0, 24.0, 40.0])
-                        translate([cx, 14.0, hub_h - 0.2])
-                            linear_extrude(height = 1.4)
+                    translate([0, 0, hub_h - 0.2])
+                        linear_extrude(height = 1.4)
+                            for (cx = [-40.0, -24.0, 24.0, 40.0])
+                                translate([cx, 14.0])
                                 st_lcars_pill_2d(5.0, 16.0);
 
                 // 3. Leonida Gold 16-Tooth ECM Turret Ratchet & Split-Fork Axle Post (flange_h = 0!)
@@ -75,22 +76,25 @@ module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
             }
 
             // Outer Left & Right Channels: Wide Compliant Jaws for PS5 HDMI 2.1 / Power Cords (7.2 mm, z >= 6.2 mm!)
-            for (cx = [-40.0, 40.0])
-                translate([cx, 0, base_h])
-                    linear_extrude(height = hub_h + 4.0, convexity = 6)
+            translate([0, 0, base_h])
+                linear_extrude(height = hub_h + 4.0, convexity = 6)
+                    for (cx = [-40.0, 40.0])
+                        translate([cx, 0])
                         st_pass_through_cable_jaw_2d(hub_depth, hdmi_cord_d, 0.78);
 
             // Inner Left & Right Channels: Compliant Jaws for DualSense USB-C Charging Cords (4.4 mm, z >= 6.2 mm!)
-            for (cx = [-24.0, 24.0])
-                translate([cx, 0, base_h])
-                    linear_extrude(height = hub_h + 4.0, convexity = 6)
+            translate([0, 0, base_h])
+                linear_extrude(height = hub_h + 4.0, convexity = 6)
+                    for (cx = [-24.0, 24.0])
+                        translate([cx, 0])
                         st_pass_through_cable_jaw_2d(hub_depth, usb_cord_d, 0.78);
 
             // 4x Top 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets for PS5 M.2 SSD Cover Screws (z >= 6.2 mm!)
-            for (bx = bit_xs)
-                for (by = bit_ys)
-                    translate([bx, by, base_h])
-                        linear_extrude(height = hub_h + 6.0)
+            translate([0, 0, base_h])
+                linear_extrude(height = hub_h + 6.0)
+                    for (bx = bit_xs)
+                        for (by = bit_ys)
+                            translate([bx, by])
                             st_hex_2d(hex_bit_af);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
@@ -141,7 +145,7 @@ module gt21_dye_pack_jammer_ps5_cable_hub_tower() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 156.0,
+            scale_xy = [min([hub_width / 112.0, hub_depth / 68.0, hub_h / 20.0, hex_bit_af / 6.60, usb_cord_d / 4.4, hdmi_cord_d / 7.2]), max([hub_width / 112.0, hub_depth / 68.0, hub_h / 20.0, hex_bit_af / 6.60, usb_cord_d / 4.4, hdmi_cord_d / 7.2])], w = 156.0,
             d = 68.0,
             h = 4.0,
             mode = core_pattern,

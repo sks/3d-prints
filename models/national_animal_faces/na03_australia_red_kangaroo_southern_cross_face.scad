@@ -657,7 +657,7 @@ module na03_australia_red_kangaroo_southern_cross_face() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 142.8,
+            scale_xy = [min([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0]), max([face_width / 166.0, face_height / 104.0, base_h / 4.6, relief_scale / 1.0])], w = 142.8,
             d = 124.4,
             h = 3.4,
             mode = core_pattern,

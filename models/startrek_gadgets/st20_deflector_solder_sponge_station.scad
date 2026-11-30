@@ -76,9 +76,10 @@ module st20_deflector_solder_sponge_station() {
 
             // 4. LCARS Gold Compliant Wire-Pinch Fingers on top of guide arch
             st_color(ST_LCARS_GOLD)
-                for (wx = [-24.0, -8.0, 8.0, 24.0])
-                    translate([wx, station_d * 0.5 - 7.0, base_h + 7.6])
-                        linear_extrude(height = 2.0)
+                translate([0, 0, base_h + 7.6])
+                    linear_extrude(height = 2.0)
+                        for (wx = [-24.0, -8.0, 8.0, 24.0])
+                            translate([wx, station_d * 0.5 - 7.0])
                             difference() {
                                 circle(d = 8.5, $fn = 24);
                                 circle(d = 3.2, $fn = 20);
@@ -87,9 +88,10 @@ module st20_deflector_solder_sponge_station() {
 
             // 5. Opal Diffuser White "HOT IRON" WLED Warning Status Bars Flanking Deflector Cup
             st_color(ER_DIFFUSER_WHITE)
-                for (sx = [-37.0, 37.0])
-                    translate([sx, 14.0, base_h - 0.2])
-                        linear_extrude(height = ER_DIFFUSER_H + 0.6, convexity = 6)
+                translate([0, 0, base_h - 0.2])
+                    linear_extrude(height = ER_DIFFUSER_H + 0.6, convexity = 6)
+                        for (sx = [-37.0, 37.0])
+                            translate([sx, 14.0])
                             st_lcars_pill_2d(10.0, 4.5);
         }
 
@@ -111,7 +113,7 @@ module st20_deflector_solder_sponge_station() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            scale_xy = [min([station_w / 96.0, station_d / 76.0, sponge_cup_d / 46.0]), max([station_w / 96.0, station_d / 76.0, sponge_cup_d / 46.0])], w = 96.0,
             d = 76.0,
             h = 2.2,
             mode = core_pattern,

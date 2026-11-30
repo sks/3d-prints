@@ -190,7 +190,7 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 164.0,
+            scale_xy = [min([base_d / 86.0, ring_d / 68.0, dome_h / 26.0]), max([base_d / 86.0, ring_d / 68.0, dome_h / 26.0])], w = 164.0,
             d = 83.5,
             h = 4.0,
             mode = core_pattern,

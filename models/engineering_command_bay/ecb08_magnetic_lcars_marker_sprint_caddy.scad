@@ -311,7 +311,7 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 166.0,
+            scale_xy = [min([caddy_w / 165.0, caddy_d / 42.0, caddy_h / 75.0, wall_t / 1.85, marker_bore / 17.5, tip_bore / 8.0, badge_w / 78.0, badge_h / 24.0, badge_t / 4.4]), max([caddy_w / 165.0, caddy_d / 42.0, caddy_h / 75.0, wall_t / 1.85, marker_bore / 17.5, tip_bore / 8.0, badge_w / 78.0, badge_h / 24.0, badge_t / 4.4])], w = 166.0,
             d = 148.0,
             h = 4.0,
             mode = core_pattern,

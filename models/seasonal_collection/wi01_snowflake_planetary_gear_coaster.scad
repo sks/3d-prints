@@ -197,7 +197,7 @@ module wi01_snowflake_planetary_gear_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 191.2,
+            scale_xy = [min([coaster_d / 98.0, crystal_stops / 12, branch_count / 6]), max([coaster_d / 98.0, crystal_stops / 12, branch_count / 6])], w = 191.2,
             d = 122.0,
             h = 4.0,
             mode = core_pattern,

@@ -160,7 +160,7 @@ module ecb07_ws2812b_45deg_diffuser_clips() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 44.4,
+            scale_xy = [min([clip_leg / 18.0, clip_len / 20.0, track_w / 12.4, tab_overhang / 1.2, vhb_depth / 0.8]), max([clip_leg / 18.0, clip_len / 20.0, track_w / 12.4, tab_overhang / 1.2, vhb_depth / 0.8])], w = 44.4,
             d = 72.0,
             h = 1.3,
             mode = core_pattern,

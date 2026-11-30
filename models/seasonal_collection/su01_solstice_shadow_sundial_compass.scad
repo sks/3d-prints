@@ -172,15 +172,15 @@ module su01_solstice_shadow_sundial_compass() {
             // First-Layer Z=0 Breakaway Print Sprue connecting Part B (Gnomon) to Part A (Sundial)
             st_color(ST_HULL_GREY)
                 st_breakaway_sprue(
-                    [slider_x, -r_dial + 1.2],
-                    [slider_x, gnomon_cy + 8.2 - 0.8],
+                    [0.0, -dom_sprue_anchor(r_dial)],
+                    [slider_x, dom_sprue_target(gnomon_cy, 8.2, -1.0, 0.8)],
                     2.2,
                     1.0
                 );
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 104.0,
+            scale_xy = [min([sundial_d / 104.0, base_h / 5.8]), max([sundial_d / 104.0, base_h / 5.8])], w = 104.0,
             d = 132.2,
             h = 4.0,
             mode = core_pattern,

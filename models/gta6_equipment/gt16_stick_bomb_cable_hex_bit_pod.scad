@@ -84,17 +84,19 @@ module gt16_stick_bomb_cable_hex_bit_pod() {
             }
 
             // 4 Radial Compliant USB-C Cord Jaws on Outer Perimeter (at 45, 135, 225, 315 deg, z >= 6.2 mm!)
-            for (a = [45, 135, 225, 315])
-                rotate([0, 0, a])
-                    translate([0, pod_r - 10.0, base_h])
-                        linear_extrude(height = pod_h + 4.0, convexity = 6)
+            translate([0, 0, base_h])
+                linear_extrude(height = pod_h + 4.0, convexity = 6)
+                    for (a = [45, 135, 225, 315])
+                        rotate([0, 0, a])
+                            translate([0, pod_r - 10.0])
                             st_pass_through_cable_jaw_2d(24.0, cable_slot_d, 0.78);
 
             // 6x 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (at r = 26.0 mm, z >= 6.2 mm!)
-            for (a = [30 : 60 : 330])
-                rotate([0, 0, a])
-                    translate([26.0, 0, base_h])
-                        linear_extrude(height = pod_h + 6.0)
+            translate([0, 0, base_h])
+                linear_extrude(height = pod_h + 6.0)
+                    for (a = [30 : 60 : 330])
+                        rotate([0, 0, a])
+                            translate([26.0, 0])
                             st_hex_2d(hex_bit_af);
 
             // 3x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm solid floor!)
@@ -146,7 +148,7 @@ module gt16_stick_bomb_cable_hex_bit_pod() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 133.0,
+            scale_xy = [min([pod_d / 88.0, pod_h / 22.0, hex_bit_af / 6.60, cable_slot_d / 4.4]), max([pod_d / 88.0, pod_h / 22.0, hex_bit_af / 6.60, cable_slot_d / 4.4])], w = 133.0,
             d = 90.0,
             h = 4.6,
             mode = core_pattern,

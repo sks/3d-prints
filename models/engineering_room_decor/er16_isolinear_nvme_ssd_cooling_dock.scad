@@ -211,7 +211,7 @@ module er16_isolinear_nvme_ssd_cooling_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 126.0,
+            scale_xy = [min([dock_l / 126.0, dock_w / 82.0, fin_h / 38.0, slot_w / 15.0, wave_lift_h / 11.0]), max([dock_l / 126.0, dock_w / 82.0, fin_h / 38.0, slot_w / 15.0, wave_lift_h / 11.0])], w = 126.0,
             d = 82.0,
             h = 4.0,
             mode = core_pattern,

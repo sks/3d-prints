@@ -25,7 +25,7 @@ console_d = 62.0; // [52.0:2.0:84.0]
 // Gielis diatom rotary click wheel radius in mm
 wheel_r = 17.5; // [14.5:0.5:23.0]
 // Standard Cherry MX 1u center-to-center key pitch in mm
-key_pitch = 19.05; // [18.5:0.05:19.5]
+key_pitch = 19.05; // [18.8:0.05:19.3]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
@@ -179,15 +179,16 @@ module bf05_radiolarian_diatom_superformula_macro_dial() {
                     sprue_color  = CLR_OLIVE
                 );
                 dom_theme_color("highlight")
-                    for (ky = [11.0, -11.0])
-                        translate([cap_x, ky, 7.4])
-                            linear_extrude(height = 0.8, convexity = 6)
+                    translate([0, 0, 7.4])
+                        linear_extrude(height = 0.8, convexity = 6)
+                            for (ky = [11.0, -11.0])
+                                translate([cap_x, ky])
                                 dom_superformula_preset_2d(preset = "diatom", r = 4.8, steps = 48);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 200.0,
+            scale_xy = [min([console_w / 118.0, console_d / 62.0, wheel_r / 17.5, key_pitch / 19.05]), max([console_w / 118.0, console_d / 62.0, wheel_r / 17.5, key_pitch / 19.05])], w = 200.0,
             d = 62.0,
             h = 4.6,
             mode = core_pattern,

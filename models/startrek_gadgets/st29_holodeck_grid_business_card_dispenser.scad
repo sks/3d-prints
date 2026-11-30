@@ -63,9 +63,10 @@ module st29_holodeck_grid_business_card_dispenser() {
                     linear_extrude(height = arch_height, convexity = 8)
                         st_rounded_rect_2d(outer_w - 4.0, 9.0, 3.5);
 
-                for (sx = [-1, 1])
-                    translate([sx * (outer_w * 0.5 - 4.5), 0, base_h - 0.2])
-                        linear_extrude(height = 18.0, convexity = 6)
+                translate([0, 0, base_h - 0.2])
+                    linear_extrude(height = 18.0, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * (outer_w * 0.5 - 4.5), 0])
                             st_rounded_rect_2d(7.0, outer_d - 6.0, 3.0);
 
                 // Front card-retaining lip
@@ -155,7 +156,7 @@ module st29_holodeck_grid_business_card_dispenser() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 106.0,
+            scale_xy = [min([card_bay_w / 94.0, card_bay_d / 32.0, arch_height / 42.0]), max([card_bay_w / 94.0, card_bay_d / 32.0, arch_height / 42.0])], w = 106.0,
             d = 48.0,
             h = 4.0,
             mode = core_pattern,

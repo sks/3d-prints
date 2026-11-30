@@ -95,7 +95,7 @@ module st26_delta_magnetic_bookends() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 74.0,
+            scale_xy = [min([bookend_height / 108.0, bookend_width / 74.0, tongue_depth / 56.0]), max([bookend_height / 108.0, bookend_width / 74.0, tongue_depth / 56.0])], w = 74.0,
             d = 114.0,
             h = 4.0,
             mode = core_pattern,

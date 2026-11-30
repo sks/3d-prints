@@ -95,9 +95,10 @@ module st02_tricorder_magsafe_stand() {
                         st_rotary_axle_post(base_h, 4.4, 6.4, 6.2, 1.4);
 
                     // Side LCARS telemetry pills on base
-                    for (py = [-32.0, -21.0, -10.0])
-                        translate([-stand_width * 0.5 + 9.5, py, base_h - 0.2])
-                            linear_extrude(height = 2.0)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.0)
+                            for (py = [-32.0, -21.0, -10.0])
+                                translate([-stand_width * 0.5 + 9.5, py])
                                 st_lcars_pill_2d(11.0, 6.0);
                 }
 
@@ -106,9 +107,10 @@ module st02_tricorder_magsafe_stand() {
                     translate([0, 20.0, base_h + 67.8])
                         linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                             st_lcars_pill_2d(stand_width - 20.0, 6.5);
-                    for (py = [-32.0, -21.0, -10.0])
-                        translate([stand_width * 0.5 - 9.5, py, base_h - 0.2])
-                            linear_extrude(height = 1.6, convexity = 6)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 1.6, convexity = 6)
+                            for (py = [-32.0, -21.0, -10.0])
+                                translate([stand_width * 0.5 - 9.5, py])
                                 st_lcars_pill_2d(11.0, 5.0);
                 }
             }
@@ -193,7 +195,7 @@ module st02_tricorder_magsafe_stand() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 104.6,
+            scale_xy = [min([stand_width / 78.0, stand_depth / 92.0, magsafe_puck_d / 56.4, phone_shelf_depth / 14.0]), max([stand_width / 78.0, stand_depth / 92.0, magsafe_puck_d / 56.4, phone_shelf_depth / 14.0])], w = 104.6,
             d = 92.0,
             h = 4.0,
             mode = core_pattern,

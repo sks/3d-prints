@@ -40,9 +40,9 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
     hub_z = base_h + 12.8;
     r_dock = dock_d * 0.5;
     r_star = shuriken_d * 0.5;
-    rotor_cx = r_dock + r_star + 8.0;
-    bit_r = r_dock - 10.5;
-    btn_pos = [0.0, -r_dock + 11.5];
+    rotor_cx = dom_adjacent_center(dock_d, r_star, DOM_MARGIN_PART_GAP);
+    bit_r = dom_edge_inset(dock_d, 0.0, 10.5);
+    btn_pos = [0.0, -dom_edge_inset(dock_d, 0.0, 11.5)];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -95,10 +95,11 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
             }
 
             // 6x Calibrated 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (at 0, 60, 120, 180, 240, 300 deg, z >= 6.2 mm!)
-            for (a = [0, 60, 120, 180, 240, 300])
-                rotate([0, 0, a])
-                    translate([bit_r, 0, base_h])
-                        linear_extrude(height = 15.0)
+            translate([0, 0, base_h])
+                linear_extrude(height = 15.0)
+                    for (a = [0, 60, 120, 180, 240, 300])
+                        rotate([0, 0, a])
+                            translate([bit_r, 0])
                             st_hex_2d(hex_bit_af);
 
             // Open Deflection Pocket around Front S-Spring Summon Button (z >= base_h = 6.2 mm!)
@@ -185,7 +186,7 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 151.2,
+            scale_xy = [min([dock_d / 82.0, shuriken_d / 60.0, hex_bit_af / 6.60]), max([dock_d / 82.0, shuriken_d / 60.0, hex_bit_af / 6.60])], w = 151.2,
             d = 84.4,
             h = 4.0,
             mode = core_pattern,

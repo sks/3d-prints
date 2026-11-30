@@ -134,7 +134,7 @@ module st06_communicator_flip_wallet() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 131.5,
+            scale_xy = [min([card_inner_w / 55.2, card_inner_l / 86.8, card_stack_h / 5.4]), max([card_inner_w / 55.2, card_inner_l / 86.8, card_stack_h / 5.4])], w = 131.5,
             d = 94.0,
             h = 1.3,
             mode = core_pattern,

@@ -62,9 +62,10 @@ module gt12_dye_pack_jammer_macro_media_box() {
 
                 // 2. Fleeca Bank Emerald ECM Status Bars (flush-inlaid so the fader track floor is step-free!)
                 st_color(ST_BORG_GREEN) {
-                    for (fx = [12.0, 26.0, 40.0])
-                        translate([fx, rail_y, base_h - 0.55])
-                            linear_extrude(height = 0.6)
+                    translate([0, 0, base_h - 0.55])
+                        linear_extrude(height = 0.6)
+                            for (fx = [12.0, 26.0, 40.0])
+                                translate([fx, rail_y])
                                 st_rounded_rect_2d(10.0, 12.0, 2.0);
                 }
 
@@ -91,27 +92,31 @@ module gt12_dye_pack_jammer_macro_media_box() {
             }
 
             // 4x Full-Size SD Card Slots (25.0 x 2.65 mm, depth 11.8 mm -> floor at z = 6.2 mm!)
-            for (sy = [6.0 : 5.6 : 23.0])
-                translate([-34.0, sy, 6.2])
-                    linear_extrude(height = base_h + 2.0)
+            translate([0, 0, 6.2])
+                linear_extrude(height = base_h + 2.0)
+                    for (sy = [6.0 : 5.6 : 23.0])
+                        translate([-34.0, sy])
                         st_rounded_rect_2d(25.0, 2.65, 0.6);
 
             // 4x MicroSD Card Slots (11.8 x 1.65 mm, depth 8.0 mm -> floor at z = 10.0 mm!)
-            for (sy = [6.0 : 5.6 : 23.0])
-                translate([-11.0, sy, 10.0])
-                    linear_extrude(height = base_h + 2.0)
+            translate([0, 0, 10.0])
+                linear_extrude(height = base_h + 2.0)
+                    for (sy = [6.0 : 5.6 : 23.0])
+                        translate([-11.0, sy])
                         st_rounded_rect_2d(11.8, 1.65, 0.4);
 
             // 2x USB-A Flash Drive Parking Sockets (12.6 x 5.0 mm, floor at z = 6.2 mm!)
-            for (uy = [8.0, 20.0])
-                translate([24.0, uy, 6.2])
-                    linear_extrude(height = base_h + 2.0)
+            translate([0, 0, 6.2])
+                linear_extrude(height = base_h + 2.0)
+                    for (uy = [8.0, 20.0])
+                        translate([24.0, uy])
                         st_rounded_rect_2d(12.6, 5.0, 0.8);
 
             // 2x USB-C Dongle Parking Sockets (9.0 x 3.1 mm, floor at z = 8.0 mm!)
-            for (uy = [8.0, 20.0])
-                translate([42.0, uy, 8.0])
-                    linear_extrude(height = base_h + 2.0)
+            translate([0, 0, 8.0])
+                linear_extrude(height = base_h + 2.0)
+                    for (uy = [8.0, 20.0])
+                        translate([42.0, uy])
                         st_rounded_rect_2d(9.0, 3.1, 0.8);
 
             // Central 14.05 x 14.05 mm Cherry MX "JAM / OVERRIDE" Switch Socket
@@ -191,7 +196,7 @@ module gt12_dye_pack_jammer_macro_media_box() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 164.8,
+            scale_xy = [min([jammer_width / 118.0, jammer_depth / 76.0, base_h / 16.4]), max([jammer_width / 118.0, jammer_depth / 76.0, base_h / 16.4])], w = 164.8,
             d = 104.1,
             h = 4.0,
             mode = core_pattern,

@@ -71,29 +71,33 @@ module er26_starfleet_comms_boom_arm_cable_shroud() {
 
             // Color 2: Operations Amber Side Telemetry Rib Strips
             st_color(ST_LCARS_AMBER)
-                for (sy = [-fair_w * 0.36, fair_w * 0.36])
-                    translate([0, sy, 16.6])
-                        linear_extrude(height = 1.6, convexity = 6)
+                translate([0, 0, 16.6])
+                    linear_extrude(height = 1.6, convexity = 6)
+                        for (sy = [-fair_w * 0.36, fair_w * 0.36])
+                            translate([0, sy])
                             st_pill_2d(fair_l - 28, 3.8);
 
             // Color 3: LCARS Gold Cross-Flank Telemetry Saddles & Top Cable Jaw Trim
             st_color(ST_LCARS_GOLD) {
-                for (sy = [-1, 1])
-                    for (i = [-2 : 2])
-                        translate([i * 28.0, sy * 15.0, 8.0])
-                            linear_extrude(height = 2.4, convexity = 6)
+                translate([0, 0, 8.0])
+                    linear_extrude(height = 2.4, convexity = 6)
+                        for (sy = [-1, 1])
+                            for (i = [-2 : 2])
+                                translate([i * 28.0, sy * 15.0])
                                 st_rounded_rect_2d(10.0, 9.0, 2.0);
-                for (sy = [-6.4, 6.4])
-                    translate([0, sy, fair_h - 0.4])
-                        linear_extrude(height = 1.4, convexity = 6)
+                translate([0, 0, fair_h - 0.4])
+                    linear_extrude(height = 1.4, convexity = 6)
+                        for (sy = [-6.4, 6.4])
+                            translate([0, sy])
                             st_pill_2d(fair_l - 22, 3.2);
             }
 
             // Color 4: Warp Cyan Subspace Carrier Wave Indicators along Flanks
             st_color(ST_WARP_CYAN)
-                for (sy = [-15.0, 15.0])
-                    translate([0, sy, 8.0])
-                        linear_extrude(height = 1.8, convexity = 6)
+                translate([0, 0, 8.0])
+                    linear_extrude(height = 1.8, convexity = 6)
+                        for (sy = [-15.0, 15.0])
+                            translate([0, sy])
                             for (i = [-1.5, -0.5, 0.5, 1.5])
                                 translate([i * 28.0, 0])
                                     st_pill_2d(12.0, 5.5);
@@ -141,7 +145,7 @@ module er26_starfleet_comms_boom_arm_cable_shroud() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 154.0,
+            scale_xy = [min([fair_l / 154.0, fair_w / 48.0, fair_h / 26.0]), max([fair_l / 154.0, fair_w / 48.0, fair_h / 26.0])], w = 154.0,
             d = 48.0,
             h = 4.6,
             mode = core_pattern,

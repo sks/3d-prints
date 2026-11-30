@@ -41,10 +41,14 @@ module st15_fillet_gauge_beam_2d(w, h) {
 module st15_scotty_caliper_gauge() {
 
 
-    slider_y = gauge_width * 0.5 + 26.0;
-    // Fixed jaw right measuring face is at x = -38.0 mm; moving jaw is 16.0 mm wide (x_rel = -8..+8),
-    // so closed-jaw 0 mm cursor center is at x = -30.0 mm!
-    x_zero = -30.0;
+    slider_y = dom_adjacent_center(gauge_width, 19.0, 7.0);
+    jaw_x = -dom_edge_inset(gauge_length, 16.0, 5.0);
+    x_zero = jaw_x + 16.0;
+    slot_len = dom_content_span(gauge_length, 14.5);
+    max_mm = floor((slot_len - 19.0) / 5.0) * 5;
+    screw_xs = dom_distribute_1d(6, gauge_length - 38.0, 16.0);
+    screw_y = -dom_edge_inset(gauge_width, 6.2, 6.4);
+    sprue_x = min(20.0, dom_edge_inset(gauge_length, 16.0, 10.0));
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -56,56 +60,57 @@ module st15_scotty_caliper_gauge() {
                     linear_extrude(height = gauge_h, convexity = 8)
                         union() {
                             st15_fillet_gauge_beam_2d(gauge_length, gauge_width);
-                            // Fixed left caliper jaw with right measuring face at x = -38.0 mm
-                            translate([-46.0, gauge_width * 0.5 + 6.0])
+                            // Fixed left caliper jaw with right measuring face at x = jaw_x + 8.0
+                            translate([jaw_x, gauge_width * 0.5 + 6.0])
                                 st_rounded_rect_2d(16.0, 16.0, 2.5);
                         }
 
-                // High-contrast Charcoal 5 mm & 10 mm Raised Ruler Tick Bars (0..70 mm aligned to x_zero = -30.0!)
+                // High-contrast Charcoal 5 mm & 10 mm Raised Ruler Tick Bars (0..max_mm aligned to x_zero!)
                 st_color(ST_HULL_DARK)
-                    for (mm = [0 : 5 : 70])
-                        translate([x_zero + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
-                            linear_extrude(height = 1.2)
+                    translate([0, 0, gauge_h - 0.2])
+                        linear_extrude(height = 1.2)
+                            for (mm = [0 : 5 : max_mm])
+                                translate([x_zero + mm, gauge_width * 0.5 - 5.0])
                                 square([1.2, (mm % 10 == 0) ? 7.5 : 4.5], center = true);
 
-                // Phase-Aligned 5 mm Pitch Clicky Detent Teeth along the central slider slot (0..70 mm)
+                // Phase-Aligned 5 mm Pitch Clicky Detent Teeth along the central slider slot (0..max_mm)
                 st_color(ST_CMD_RED)
-                    for (mm = [0 : 5 : 70])
+                    for (mm = [0 : 5 : max_mm])
                         translate([x_zero + mm, 3.8, 0])
                             cylinder(h = gauge_h, r = 0.85, $fn = 16);
             }
 
-            // Central Guide Track for the Sliding Caliper Cursor (x = -39.5 to +49.5 -> full 0..70 mm travel!)
+            // Central Guide Track for the Sliding Caliper Cursor
             // with underside 45-deg vaulted T-slot undercut so the snap-in cursor stays 100% captive in +-Z!
             translate([5.0, 0, -0.5])
                 linear_extrude(height = gauge_h + 2.0)
-                    st_lcars_pill_2d(89.0, 7.6);
+                    st_lcars_pill_2d(slot_len, 7.6);
             hull() {
                 translate([5.0, 0, -0.2])
                     linear_extrude(height = 1.4)
-                        st_lcars_pill_2d(89.0, 9.8);
+                        st_lcars_pill_2d(slot_len, 9.8);
                 translate([5.0, 0, 2.3])
                     linear_extrude(height = 0.1)
-                        st_lcars_pill_2d(89.0, 7.6);
+                        st_lcars_pill_2d(slot_len, 7.6);
             }
 
             // Precision Metric Screw Sizing Bores (M2, M2.5, M3, M4, M5, M6)
             for (idx = [0 : 5]) {
                 diams = [2.2, 2.7, 3.2, 4.2, 5.2, 6.2];
-                xs = [-42.0, -28.0, -14.0, 2.0, 20.0, 38.0];
-                translate([xs[idx], -11.5, -0.5])
+                translate([screw_xs[idx], screw_y, -0.5])
                     cylinder(h = gauge_h + 2.0, r = st_poly_r(diams[idx] * 0.5, 28), $fn = 28);
             }
 
             // Underside 6x2 mm Magnet Pocket for sticking to 3D printer frame (leaves >1.1 mm solid top roof!)
-            translate([-46.0, 9.0, 0])
-                st_mag_pocket_bottom(6.28, 2.2);
+            if (gauge_h >= 4.0)
+                translate([jaw_x, 9.0, 0])
+                    st_mag_pocket_bottom(6.28, 2.2);
         }
 
         // PART B: Straddle-Bridge Sliding Starfleet Delta Vernier Cursor
         // Bridge plate (z = 0..2.2 mm) spans across Part A's 17.2 mm upper beam while the compliant
         // runner tenon (y_rel = -12.8) drops into the y=0 slot and the moving jaw (y_rel = +14.8) drops outside y=+21!
-        translate([20.0, slider_y, 0]) {
+        translate([sprue_x, slider_y, 0]) {
             st_color(ST_CMD_RED) {
                 // Full-length bridge plate connecting jaw and slot runner
                 linear_extrude(height = 2.2, convexity = 8)
@@ -156,12 +161,12 @@ module st15_scotty_caliper_gauge() {
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([20.0, gauge_width * 0.5 - 1.5], [20.0, slider_y - 19.0 + 1.5], 2.4, 1.0);
+            st_breakaway_sprue([sprue_x, dom_sprue_anchor(gauge_width * 0.5)], [sprue_x, dom_sprue_target(slider_y, 19.0)], 2.4, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 118.0,
+            scale_xy = [min([gauge_length / 118.0, gauge_width / 42.0, gauge_h / 5.0]), max([gauge_length / 118.0, gauge_width / 42.0, gauge_h / 5.0])], w = 118.0,
             d = 87.8,
             h = 4.0,
             mode = core_pattern,

@@ -220,9 +220,10 @@ module ecb04_desk_bracket() {
                         cylinder(h = joint_w + 2.0, d = pin_d, center = true, $fn = 28);
             }
             st_color(ST_LCARS_AMBER)
-                for (sy = [-18.0, 18.0])
-                    translate([0, sy, 3.3])
-                        linear_extrude(height = 1.0, convexity = 6)
+                translate([0, 0, 3.3])
+                    linear_extrude(height = 1.0, convexity = 6)
+                        for (sy = [-18.0, 18.0])
+                            translate([0, sy])
                             st_lcars_pill_2d(30.0, 4.5);
         }
         // 4x 4.2 mm countersunk screw holes
@@ -271,7 +272,7 @@ module ecb04_articulated_vertebrae_cable_spine() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 150.0,
+            scale_xy = [min([link_w / 65.0, link_d / 36.0, link_h / 48.0, wall_t / 1.85, entry_gap / 3.5, base_od / 130.0, base_h / 15.0]), max([link_w / 65.0, link_d / 36.0, link_h / 48.0, wall_t / 1.85, entry_gap / 3.5, base_od / 130.0, base_h / 15.0])], w = 150.0,
             d = 204.0,
             h = 2.2,
             mode = core_pattern,

@@ -336,10 +336,11 @@ module mech_dovetail_shutter_plate(
                 linear_extrude(height = 0.3)
                     dom_rounded_rect_2d(w, h_bot - bevel * 2, corner_r);
         }
-        for (sy = [-1, 1])
-            translate([0, sy * (h_bot * 0.5 - relief_inset), -0.5])
-                linear_extrude(height = thickness + 1.0)
-                    dom_pill_2d(relief_len, relief_w);
+        translate([0, 0, -0.5])
+            linear_extrude(height = thickness + 1.0)
+                for (sy = [-1, 1])
+                    translate([0, sy * (h_bot * 0.5 - relief_inset)])
+                        dom_pill_2d(relief_len, relief_w);
     }
 }
 
@@ -504,6 +505,58 @@ module mech_rotary_click_dial_pair(
 
     fdm_color(bd_c)
         mech_breakaway_sprue(p1 = sprue_p1, p2 = sprue_p2, w = sprue_w, h = sprue_h);
+}
+
+//! @component mech_click_pawl_rotor_3d
+//! @domain Mechanisms
+//! @summary Parametric Z=0 internal-ratchet click-pawl rotor whose pawl arm_len, carrier hub radius, upper knurled drum radius, and 45-deg axle/snap-catch counterbores auto-scale from `r_inner` and `axle_r` using CSS box-model padding tokens (`DOM_PAD_*`).
+//! @snippet_z0 mech_click_pawl_rotor_3d(r_inner = 13.0, axle_r = 4.4, total_h = 8.8);
+//! @snippet_bosl2 translate([rotor_cx, 0, 0]) mech_click_pawl_rotor_3d(r_inner = 13.0, axle_r = 4.4, total_h = 8.8);
+module mech_click_pawl_rotor_3d(
+    r_inner = 13.0,
+    tooth_h = 0.95,
+    pawl_count = 3,
+    pawl_h = 3.2,
+    arm_w = 1.45,
+    tip_r = 0.95,
+    tip_drop = 1.1,
+    axle_r = 4.4,
+    total_h = 8.8,
+    knurl_count = 12,
+    knurl_l = 1.6,
+    knurl_w = 2.0
+) {
+    arm_len = dom_pawl_arm_len(r_inner, tooth_h, tip_r);
+    r_hub   = dom_pawl_hub_r(arm_len, arm_w, DOM_PAD_PAWL_FLEX_GAP);
+    r_drum  = dom_pawl_drum_r(r_hub, DOM_PAD_PAWL_DRUM_INSET);
+    r_bore  = axle_r + DOM_PAD_AXLE_CLEAR;
+    r_cham  = axle_r + 1.4 + DOM_PAD_FLANGE_CLEAR;
+    r_snap  = r_bore + DOM_PAD_SNAP_CATCH;
+    difference() {
+        union() {
+            linear_extrude(height = pawl_h, convexity = 8)
+                union() {
+                    circle(r = r_hub, $fn = 48);
+                    zrot_copies(n = pawl_count)
+                        mech_click_pawl_2d(arm_len = arm_len, arm_w = arm_w, tip_r = tip_r, tip_drop = tip_drop);
+                }
+            translate([0, 0, pawl_h - 0.2])
+                linear_extrude(height = total_h - (pawl_h - 0.2), convexity = 8)
+                    union() {
+                        circle(r = r_drum, $fn = 48);
+                        if (knurl_count > 0)
+                            zrot_copies(n = knurl_count)
+                                translate([r_drum - 0.2, 0])
+                                    dom_rounded_rect_2d(knurl_l, knurl_w, 0.5);
+                    }
+        }
+        translate([0, 0, -0.5])
+            cylinder(h = total_h + 2.0, r = r_bore, $fn = 36);
+        translate([0, 0, -0.1])
+            cylinder(h = 1.7, r1 = r_cham, r2 = r_bore, $fn = 36);
+        translate([0, 0, total_h - 1.3])
+            cylinder(h = 1.8, r1 = r_bore, r2 = r_snap, $fn = 36);
+    }
 }
 
 //! @component mech_captive_slider_pair
@@ -675,12 +728,11 @@ module mech_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35) {
     union() {
         circle(r = r_pitch - tooth_h * 0.55, $fn = max(48, teeth * 4));
         zrot_copies(n = teeth)
-            hull() {
-                right(r_pitch - tooth_h * 0.55)
-                    circle(r = tooth_h * 0.78, $fn = 16);
-                right(r_pitch + tooth_h * 0.50)
-                    circle(r = tooth_h * 0.40, $fn = 16);
-            }
+            _mech_capsule_2d(
+                [r_pitch - tooth_h * 0.55, 0], tooth_h * 0.78,
+                [r_pitch + tooth_h * 0.50, 0], tooth_h * 0.40,
+                16
+            );
     }
 }
 
@@ -932,11 +984,8 @@ module mech_rotary_wave_pinion_knob(
                     fdm_color(pt_c)
                         translate([0, wheel_r - 5.5, pinion_h - 0.2])
                             linear_extrude(height = 1.6)
-                                hull() {
-                                    translate([0, 3.8]) circle(r = 0.6, $fn = 16);
-                                    translate([-3.4, -3.4]) circle(r = 0.6, $fn = 16);
-                                    translate([ 3.4, -3.4]) circle(r = 0.6, $fn = 16);
-                                }
+                                offset(r = 0.6, $fn = 16)
+                                    _polygon([[0, 3.8], [-3.4, -3.4], [3.4, -3.4]]);
             }
 
             mech_rotary_ratchet_socket(

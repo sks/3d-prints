@@ -72,9 +72,10 @@ module st18_phaser_ergonomic_box_cutter() {
 
                 // 4. LCARS Gold Power Bar Sight
                 st_color(ST_LCARS_GOLD)
-                    for (bx = [-34 : 7 : -6])
-                        translate([bx, 0, body_h + 2.2])
-                            linear_extrude(height = 1.2)
+                    translate([0, 0, body_h + 2.2])
+                        linear_extrude(height = 1.2)
+                            for (bx = [-34 : 7 : -6])
+                                translate([bx, 0])
                                 st_lcars_pill_2d(4.2, 14.0);
             }
 
@@ -117,7 +118,7 @@ module st18_phaser_ergonomic_box_cutter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 104.0,
+            scale_xy = [min([phaser_length / 104.0, blade_width / 36.0, body_h / 12.0]), max([phaser_length / 104.0, blade_width / 36.0, body_h / 12.0])], w = 104.0,
             d = 58.5,
             h = 4.6,
             mode = core_pattern,

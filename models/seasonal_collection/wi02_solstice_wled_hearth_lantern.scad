@@ -159,10 +159,11 @@ module wi02_solstice_wled_hearth_lantern() {
                         }
                         // Starfleet Silver Frost Finial Ribs on Starlight Rays
                         st_color(ST_STAR_SILVER)
-                            for (si = [0 : 5])
-                                rotate([0, 0, si * 60])
-                                    translate([18.5, 0, 2.4])
-                                        linear_extrude(height = 1.6)
+                            translate([0, 0, 2.4])
+                                linear_extrude(height = 1.6)
+                                    for (si = [0 : 5])
+                                        rotate([0, 0, si * 60])
+                                            translate([18.5, 0])
                                             st_lcars_pill_2d(10.0, 3.2);
                     }
                     // Flush-seated underside rotary ratchet socket + compliant relief slits
@@ -196,7 +197,7 @@ module wi02_solstice_wled_hearth_lantern() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 148.0,
+            scale_xy = [min([lantern_d / 88.0, lantern_h / 78.0, pillar_count / 6]), max([lantern_d / 88.0, lantern_h / 78.0, pillar_count / 6])], w = 148.0,
             d = 76.2,
             h = 4.0,
             mode = core_pattern,

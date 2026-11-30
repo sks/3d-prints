@@ -39,9 +39,9 @@ module rf08_power_question_block_clicker_vault() {
 
     base_h = 6.2;
     r_coin = 22.0;
-    rotor_cx = block_span * 0.5 + r_coin + 8.0;
-    aa_xs = [-22.0, 22.0];
-    aaa_xs = [-19.0, 19.0];
+    rotor_cx = dom_adjacent_center(block_span, r_coin, DOM_MARGIN_PART_GAP);
+    aa_xs = [-dom_edge_inset(block_span, 0.0, 11.0), dom_edge_inset(block_span, 0.0, 11.0)];
+    aaa_xs = [-dom_edge_inset(block_span, 0.0, 14.0), dom_edge_inset(block_span, 0.0, 14.0)];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -177,7 +177,7 @@ module rf08_power_question_block_clicker_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 186.0,
+            scale_xy = [min([block_span / 82.0, block_h / 24.0, aa_bore_d / 14.8, aaa_bore_d / 11.0]), max([block_span / 82.0, block_h / 24.0, aa_bore_d / 14.8, aaa_bore_d / 11.0])], w = 186.0,
             d = 82.0,
             h = 4.6,
             mode = core_pattern,

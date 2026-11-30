@@ -117,9 +117,10 @@ module er30_red_alert_on_air_led_door_beacon() {
                             st_chamfer_rect_2d(alert_w - 22, alert_h - 20, 8);
                         }
 
-                for (sx = [-alert_w * 0.36, alert_w * 0.36])
-                    translate([sx, 0, 4.8])
-                        linear_extrude(height = 2.6, convexity = 8)
+                translate([0, 0, 4.8])
+                    linear_extrude(height = 2.6, convexity = 8)
+                        for (sx = [-alert_w * 0.36, alert_w * 0.36])
+                            translate([sx, 0])
                             st_delta_2d(w = 10, h = 14);
             }
         }
@@ -146,7 +147,7 @@ module er30_red_alert_on_air_led_door_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 148.0,
+            scale_xy = [min([alert_w / 148.0, alert_h / 84.0, alert_z / 22.0]), max([alert_w / 148.0, alert_h / 84.0, alert_z / 22.0])], w = 148.0,
             d = 84.0,
             h = 3.4,
             mode = core_pattern,

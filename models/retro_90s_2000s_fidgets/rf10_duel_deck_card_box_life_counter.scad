@@ -41,8 +41,15 @@ module rf10_duel_deck_card_box_life_counter() {
     dock_w = card_bay_w + 10.0;
     dock_d = 84.0;
     dial_y = -18.0;
-    dial_xs = [-22.0, 22.0];
-    rotor_y = -dock_d * 0.5 - 17.0;
+    dial_xs = [-dom_edge_inset(dock_w, 0.0, 30.0), dom_edge_inset(dock_w, 0.0, 30.0)];
+    ir_r_in = 10.4;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.4);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 0.95, 0.95);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.45);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r, 0.0);
+    axle_r = 4.2;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    rotor_y = -dom_adjacent_center(dock_d, pawl_hub_r, 10.4);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -74,10 +81,11 @@ module rf10_duel_deck_card_box_life_counter() {
 
                 // 2. Crimson Duelist Trim Crest & Twin 10-Tooth (0-9) Internal Ratchet Counter Rings
                 st_color(ST_CMD_RED) {
-                    for (dx = dial_xs)
-                        translate([dx, dial_y, base_h - 0.2])
-                            linear_extrude(height = 3.6, convexity = 8)
-                                st_internal_ratchet_2d(13.8, 10.4, 10, 0.95);
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 3.6, convexity = 8)
+                            for (dx = dial_xs)
+                                translate([dx, dial_y])
+                                st_internal_ratchet_2d(ir_r_out, ir_r_in, 10, 0.95);
 
                     // Center "LP" Duelist Shield Emblem between the Counter Dials
                     translate([0, dial_y, base_h - 0.2])
@@ -104,7 +112,7 @@ module rf10_duel_deck_card_box_life_counter() {
                 st_color(ST_LCARS_GOLD)
                     for (dx = dial_xs)
                         translate([dx, dial_y, 0])
-                            st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
+                            st_rotary_axle_post(base_h, axle_r, 6.2, 5.8, flange_h = 1.2);
             }
 
             // 8-Deg Backward-Tilted Trading / Business Card Gravity Bay (card_bay_w = 94.0 mm, z >= 6.4 mm!)
@@ -136,9 +144,9 @@ module rf10_duel_deck_card_box_life_counter() {
                         st_color(ST_LCARS_GOLD)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.6, $fn = 36);
+                                    circle(r = pawl_hub_r, $fn = 36);
                                     zrot_copies(rots = [0, 120, 240])
-                                        st_click_pawl_2d(8.9, 1.45, 0.95, 0.95);
+                                        st_click_pawl_2d(pawl_arm, 1.45, 0.95, 0.95);
                                 }
 
                         // 10-Tick Numbered Life-Point Drum & Pointer Pip
@@ -146,9 +154,9 @@ module rf10_duel_deck_card_box_life_counter() {
                             up(3.0)
                                 linear_extrude(height = 3.2, convexity = 8)
                                     union() {
-                                        circle(r = 6.6, $fn = 36);
+                                        circle(r = pawl_drum_r, $fn = 36);
                                         zrot_copies(n = 10)
-                                            translate([6.5, 0])
+                                            translate([pawl_drum_r - 0.1, 0])
                                                 circle(d = 1.6, $fn = 12);
                                     }
 
@@ -158,11 +166,11 @@ module rf10_duel_deck_card_box_life_counter() {
                     }
 
                     translate([0, 0, -0.2])
-                        cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
+                        cylinder(h = 1.6, r1 = 5.8 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                     translate([0, 0, -0.5])
-                        cylinder(h = 9.0, r = 4.45, $fn = 36);
+                        cylinder(h = 9.0, r = r_bore, $fn = 36);
                     translate([0, 0, 5.0])
-                        cylinder(h = 1.5, r1 = 4.45, r2 = 5.00, $fn = 36);
+                        cylinder(h = 1.5, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH - 0.15, $fn = 36);
                 }
             }
 
@@ -193,7 +201,7 @@ module rf10_duel_deck_card_box_life_counter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 110.0,
+            scale_xy = [min([card_bay_w / 94.0, card_inner_w / 55.2, card_inner_l / 86.8]), max([card_bay_w / 94.0, card_inner_w / 55.2, card_inner_l / 86.8])], w = 110.0,
             d = 111.0,
             h = 2.8,
             mode = core_pattern,

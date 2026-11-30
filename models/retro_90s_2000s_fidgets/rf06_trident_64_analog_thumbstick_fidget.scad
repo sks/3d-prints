@@ -40,7 +40,14 @@ module rf06_trident_64_analog_thumbstick_fidget() {
     stick_pos = [0.0, -14.0];
     sw_pos = [0.0, 24.0];
     start_pos = [-25.0, 4.0];
-    rotor_x = grip_width * 0.5 + 17.0;
+    ir_r_in = 11.5;
+    ir_r_out = dom_ir_outer_r(ir_r_in, 3.7);
+    pawl_arm = dom_pawl_arm_len(ir_r_in, 1.0, 0.98);
+    pawl_hub_r = dom_pawl_hub_r(pawl_arm, 1.45);
+    pawl_drum_r = dom_pawl_drum_r(pawl_hub_r);
+    axle_r = 4.4;
+    r_bore = axle_r + DOM_PAD_AXLE_CLEAR;
+    rotor_x = dom_adjacent_center(grip_width, pawl_hub_r, 9.2);
     rotor_pos = [rotor_x, -12.0];
     cap_pos = [rotor_x, 16.0];
 
@@ -78,7 +85,7 @@ module rf06_trident_64_analog_thumbstick_fidget() {
                 st_color(ST_SCI_BLUE) {
                     translate([stick_pos[0], stick_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.8, convexity = 8)
-                            st_internal_ratchet_2d(15.2, 11.5, 12, 1.0);
+                            st_internal_ratchet_2d(ir_r_out, ir_r_in, 12, 1.0);
                 }
 
                 // 3. Crimson Compliant S-Spring "START" Push Button on Left Wing
@@ -94,7 +101,7 @@ module rf06_trident_64_analog_thumbstick_fidget() {
                 // 4. Solar Gold Split-Fork Analog Axle Post & 4 Classic C-Button Cluster Reliefs
                 st_color(ST_LCARS_GOLD) {
                     translate([stick_pos[0], stick_pos[1], 0])
-                        st_rotary_axle_post(base_h, 4.4, 6.8, 6.0, flange_h = 1.2);
+                        st_rotary_axle_post(base_h, axle_r, 6.8, 6.0, flange_h = 1.2);
 
                     // 4 Yellow C-Button Cluster Domes on Right Wing
                     for (cp = [[25.0, 12.0], [25.0, -4.0], [17.0, 4.0], [33.0, 4.0]])
@@ -139,29 +146,29 @@ module rf06_trident_64_analog_thumbstick_fidget() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 7.8, $fn = 40);
+                                circle(r = pawl_hub_r, $fn = 40);
                                 zrot_copies(rots = [0, 120, 240])
-                                    st_click_pawl_2d(10.3, 1.45, 0.98, 1.0);
+                                    st_click_pawl_2d(pawl_arm, 1.45, 0.98, 1.0);
                             }
 
-                    // Upper Concentric-Ring Thumbstick Cap (kept within r = 7.7 so pawls flex freely!)
+                    // Upper Concentric-Ring Thumbstick Cap (kept within r = pawl_drum_r so pawls flex freely!)
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 4.2, convexity = 8)
                                 union() {
-                                    circle(r = 7.7, $fn = 40);
+                                    circle(r = pawl_drum_r, $fn = 40);
                                     zrot_copies(n = 8)
-                                        translate([7.5, 0])
+                                        translate([pawl_drum_r - 0.2, 0])
                                             circle(d = 1.8, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.35, r2 = 4.65, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.0 + DOM_PAD_FLANGE_CLEAR, r2 = r_bore, $fn = 36);
                 translate([0, 0, -0.5])
-                    cylinder(h = 10.0, r = 4.65, $fn = 36);
+                    cylinder(h = 10.0, r = r_bore, $fn = 36);
                 translate([0, 0, 5.4])
-                    cylinder(h = 2.1, r1 = 4.65, r2 = 5.35, $fn = 36);
+                    cylinder(h = 2.1, r1 = r_bore, r2 = r_bore + DOM_PAD_SNAP_CATCH, $fn = 36);
             }
         }
 
@@ -172,14 +179,14 @@ module rf06_trident_64_analog_thumbstick_fidget() {
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([21.5, rotor_pos[1]], [rotor_pos[0] - 7.4, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([21.5, rotor_pos[1]], [dom_sprue_target(rotor_pos[0], pawl_hub_r, 1.0, 0.4), rotor_pos[1]], 2.2, 1.0);
             st_breakaway_sprue([grip_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
         }
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 120.3,
+            scale_xy = [min([grip_width / 92.0, grip_length / 98.0, key_pitch / 19.05]), max([grip_width / 92.0, grip_length / 98.0, key_pitch / 19.05])], w = 120.3,
             d = 98.0,
             h = 4.0,
             mode = core_pattern,

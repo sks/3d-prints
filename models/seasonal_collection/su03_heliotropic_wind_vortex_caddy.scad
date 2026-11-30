@@ -87,37 +87,43 @@ module su03_heliotropic_wind_vortex_caddy() {
                 }
 
                 // 3x Calibrated Full-Size SD Card Slots on Left Wing (25.0 x 2.65 mm, depth 11.5 mm)
-                for (sy = [-12.0, 0.0, 12.0])
-                    translate([-38.0, sy, deck_h - 11.0])
-                        linear_extrude(height = 13.0)
+                translate([0, 0, deck_h - 11.0])
+                    linear_extrude(height = 13.0)
+                        for (sy = [-12.0, 0.0, 12.0])
+                            translate([-38.0, sy])
                             st_rounded_rect_2d(25.0, 2.65, 0.5);
 
                 // 3x Calibrated MicroSD Card Slots beside Full-Size SD Slots (11.8 x 1.65 mm, depth 8.0 mm)
-                for (sy = [-12.0, 0.0, 12.0])
-                    translate([-38.0, sy + 5.5, deck_h - 7.5])
-                        linear_extrude(height = 9.5)
+                translate([0, 0, deck_h - 7.5])
+                    linear_extrude(height = 9.5)
+                        for (sy = [-12.0, 0.0, 12.0])
+                            translate([-38.0, sy + 5.5])
                             st_rounded_rect_2d(11.8, 1.65, 0.4);
 
                 // 2x USB-A Flash-Drive Parking Sockets on Right Wing (12.6 x 5.0 mm, depth 10.5 mm)
-                for (sy = [-8.0, 10.0])
-                    translate([38.0, sy, deck_h - 10.0])
-                        linear_extrude(height = 12.0)
+                translate([0, 0, deck_h - 10.0])
+                    linear_extrude(height = 12.0)
+                        for (sy = [-8.0, 10.0])
+                            translate([38.0, sy])
                             st_rounded_rect_2d(12.6, 5.0, 0.8);
 
                 // 2x USB-C Dongle Parking Sockets on Right Wing (9.0 x 3.1 mm, depth 8.5 mm)
-                for (sy = [-18.0, 1.0])
-                    translate([38.0, sy, deck_h - 8.0])
-                        linear_extrude(height = 10.0)
+                translate([0, 0, deck_h - 8.0])
+                    linear_extrude(height = 10.0)
+                        for (sy = [-18.0, 1.0])
+                            translate([38.0, sy])
                             st_rounded_rect_2d(9.0, 3.1, 0.7);
 
                 // Recessed Coastal Accessory & Lens-Cap Valet Wells in unused upper deck zones (Rule 8.1: 1.85 mm walls)
-                for (sx = [-1, 1])
-                    translate([sx * 21.0, -14.0, base_h + 1.2])
-                        linear_extrude(height = 10.0)
+                translate([0, 0, base_h + 1.2])
+                    linear_extrude(height = 10.0)
+                        for (sx = [-1, 1])
+                            translate([sx * 21.0, -14.0])
                             st_rounded_rect_2d(18.0, 18.0, 4.0);
-                for (sx = [-1, 1])
-                    translate([sx * 21.0, 18.0, base_h + 1.2])
-                        linear_extrude(height = 10.0)
+                translate([0, 0, base_h + 1.2])
+                    linear_extrude(height = 10.0)
+                        for (sx = [-1, 1])
+                            translate([sx * 21.0, 18.0])
                             st_rounded_rect_2d(16.0, 20.0, 4.0);
 
                 // Front Open-Throat Compliant USB-C Charging Cable Jaw at (0, -24)
@@ -132,8 +138,9 @@ module su03_heliotropic_wind_vortex_caddy() {
             }
 
             // Cut-Open Summer Heliotropic Sunflower Alcove ("Blooming Sunflower & Zephyr Breeze Swirl") on Rear Outer Perimeter
-            mech_assert_rotary_clearance([0, 1.0], r_rotor, [0, 30.5], 4.25, 1.0, "su03_sunflower_alcove");
-            translate([0, 30.5, deck_h - 0.2]) {
+            alcove_y = max(dom_edge_inset(caddy_d, 8.5, 2.25), 1.0 + r_rotor + 4.25 + DOM_MARGIN_SWEPT_CLEAR);
+            mech_assert_rotary_clearance([0, 1.0], r_rotor, [0, alcove_y], 4.25, 1.0, "su03_sunflower_alcove");
+            translate([0, alcove_y, deck_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
                     d = 8.5,
@@ -203,7 +210,7 @@ module su03_heliotropic_wind_vortex_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 171.2,
+            scale_xy = [min([caddy_w / 118.0, caddy_d / 74.0, rotor_d / 44.0, blade_count / 6]), max([caddy_w / 118.0, caddy_d / 74.0, rotor_d / 44.0, blade_count / 6])], w = 171.2,
             d = 74.0,
             h = 4.0,
             mode = core_pattern,

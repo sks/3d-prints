@@ -149,7 +149,7 @@ module er05_hex_isolator_acoustic_wall_tile() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 148.0,
+            scale_xy = [min([hex_r / 74.0, tile_h / 12.0, mag_d / 8.0]), max([hex_r / 74.0, tile_h / 12.0, mag_d / 8.0])], w = 148.0,
             d = 128.2,
             h = 2.8,
             mode = core_pattern,

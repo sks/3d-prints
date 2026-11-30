@@ -64,9 +64,10 @@ module gt15_waink_horn_phone_scanner_amp() {
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(14.0, 10.5, 12, 0.95);
 
-                    for (sx = [-1, 1])
-                        translate([sx * 32.0, -4.0, amp_h - 0.2])
-                            linear_extrude(height = 1.8)
+                    translate([0, 0, amp_h - 0.2])
+                        linear_extrude(height = 1.8)
+                            for (sx = [-1, 1])
+                                translate([sx * 32.0, -4.0])
                                 st_rounded_rect_2d(26.0, 18.0, 4.0);
                 }
 
@@ -154,7 +155,7 @@ module gt15_waink_horn_phone_scanner_amp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 143.8,
+            scale_xy = [min([amp_width / 116.0, amp_depth / 66.0, amp_h / 30.0, phone_slot_w / 85.0, phone_slot_t / 13.5]), max([amp_width / 116.0, amp_depth / 66.0, amp_h / 30.0, phone_slot_w / 85.0, phone_slot_t / 13.5])], w = 143.8,
             d = 66.0,
             h = 4.0,
             mode = core_pattern,

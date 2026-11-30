@@ -53,9 +53,10 @@ module st40_replicator_measurement_scoop() {
 
                 // LCARS Amber Volume Scale Bars on Handle (5 mL / 15 mL / 30 mL)
                 st_color(ST_LCARS_AMBER)
-                    for (ix = [18.0, 30.0, 42.0])
-                        translate([ix, 0, 9.8])
-                            linear_extrude(height = 1.6)
+                    translate([0, 0, 9.8])
+                        linear_extrude(height = 1.6)
+                            for (ix = [18.0, 30.0, 42.0])
+                                translate([ix, 0])
                                 st_lcars_pill_2d(6.0, 14.0);
             }
 
@@ -94,7 +95,7 @@ module st40_replicator_measurement_scoop() {
                         // Flexure relief slots behind side-ears so they compress smoothly when sliding into bowl grooves!
                         for (sy = [-1, 1])
                             translate([0, sy * ((bowl_width - 7.4) * 0.5 - 2.6)])
-                                st_lcars_pill_2d(12.0, 1.4);
+                                st_lcars_pill_2d(min(12.0, (bowl_height - 3.2) * 0.52), 1.4);
                     }
 
             st_color(ST_LCARS_GOLD)
@@ -110,7 +111,7 @@ module st40_replicator_measurement_scoop() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 114.0,
+            scale_xy = [min([scoop_length / 126.0, bowl_width / 42.0, bowl_height / 24.0]), max([scoop_length / 126.0, bowl_width / 42.0, bowl_height / 24.0])], w = 114.0,
             d = 84.7,
             h = 2.2,
             mode = core_pattern,

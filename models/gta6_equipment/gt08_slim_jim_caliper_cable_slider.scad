@@ -63,9 +63,10 @@ module gt08_slim_jim_caliper_cable_slider() {
 
                 // 2. Matte Charcoal 5 mm & 10 mm Ruler Scale Ticks (0..70 mm aligned to x_zero = -34.0)
                 st_color(ST_HULL_DARK)
-                    for (mm = [0 : 5 : 70])
-                        translate([x_zero + mm, gauge_width * 0.5 - 5.0, gauge_h - 0.2])
-                            linear_extrude(height = 1.2)
+                    translate([0, 0, gauge_h - 0.2])
+                        linear_extrude(height = 1.2)
+                            for (mm = [0 : 5 : 70])
+                                translate([x_zero + mm, gauge_width * 0.5 - 5.0])
                                 square([1.2, (mm % 10 == 0) ? 7.5 : 4.5], center = true);
 
                 // 3. Highlighted "Pink/Crimson Unlock Sweet-Spot Zone" (45..65 mm) + 5 mm Clicky Ratchet Teeth
@@ -170,7 +171,7 @@ module gt08_slim_jim_caliper_cable_slider() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 132.0,
+            scale_xy = [min([gauge_length / 132.0, gauge_width / 42.0, gauge_h / 5.2]), max([gauge_length / 132.0, gauge_width / 42.0, gauge_h / 5.2])], w = 132.0,
             d = 87.8,
             h = 4.0,
             mode = core_pattern,

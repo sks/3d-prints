@@ -53,9 +53,10 @@ module st33_klingon_bathleth_bag_clip() {
 
             // 2. Command Crimson Leather-Wrap Grip Accents between handholds
             st_color(ST_CMD_RED)
-                for (gx = [-12.0, 12.0])
-                    translate([gx, 11.5, clip_h - 0.2])
-                        linear_extrude(height = 1.8)
+                translate([0, 0, clip_h - 0.2])
+                    linear_extrude(height = 1.8)
+                        for (gx = [-12.0, 12.0])
+                            translate([gx, 11.5])
                             st_rounded_rect_2d(8.0, 11.0, 2.0);
 
             // 3. LCARS Gold Klingon Trefoil Crest Medallion at center
@@ -96,7 +97,7 @@ module st33_klingon_bathleth_bag_clip() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 118.0,
+            scale_xy = [min([bathleth_span / 122.0, seal_slot_len / 74.0, clip_h / 10.0]), max([bathleth_span / 122.0, seal_slot_len / 74.0, clip_h / 10.0])], w = 118.0,
             d = 54.0,
             h = 4.6,
             mode = core_pattern,

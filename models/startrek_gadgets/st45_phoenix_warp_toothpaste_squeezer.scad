@@ -150,7 +150,7 @@ module st45_phoenix_warp_toothpaste_squeezer() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 108.0,
+            scale_xy = [min([tube_slot_len / 66.0, cradle_len / 86.0, cradle_w / 38.0]), max([tube_slot_len / 66.0, cradle_len / 86.0, cradle_w / 38.0])], w = 108.0,
             d = 70.0,
             h = 4.0,
             mode = core_pattern,

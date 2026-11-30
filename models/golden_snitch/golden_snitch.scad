@@ -163,7 +163,7 @@ module snitch_body_and_pedestal() {
                 cylinder(h = 27.0 + eps, r1 = 21.5, r2 = 0.0, $fn = 48);
         }
         fdm_structural_core_cutter(
-            w = 74.0,
+            scale_xy = [min([r_outer / 58.0, wall_t / 2.4, pedestal_h / 29.5, sphere_z / 70.0, wing_peg_clearance / 0.20, door_gap / 0.38, hinge_axial_gap / 0.32, filament_pin_d / 1.75]), max([r_outer / 58.0, wall_t / 2.4, pedestal_h / 29.5, sphere_z / 70.0, wing_peg_clearance / 0.20, door_gap / 0.38, hinge_axial_gap / 0.32, filament_pin_d / 1.75])], w = 74.0,
             d = 74.0,
             h = 4.8,
             mode = core_pattern,

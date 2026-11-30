@@ -134,7 +134,7 @@ module er11_bussard_ramscoop_corner_led_beacon() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 153.0,
+            scale_xy = [min([beacon_r / 92.0, beacon_h / 34.0]), max([beacon_r / 92.0, beacon_h / 34.0])], w = 153.0,
             d = 115.0,
             h = 4.0,
             mode = core_pattern,

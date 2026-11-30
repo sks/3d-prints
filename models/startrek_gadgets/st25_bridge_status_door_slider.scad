@@ -60,9 +60,10 @@ module st25_bridge_status_door_slider() {
 
                 // Opal Diffuser White WLED / NFC Door Status Indicator Windows (flush-inlaid!)
                 st_color(ER_DIFFUSER_WHITE)
-                    for (i = [0 : 2])
-                        translate([zone_xs[i], 0, base_h - 0.35])
-                            linear_extrude(height = 0.4, convexity = 6)
+                    translate([0, 0, base_h - 0.35])
+                        linear_extrude(height = 0.4, convexity = 6)
+                            for (i = [0 : 2])
+                                translate([zone_xs[i], 0])
                                 st_lcars_pill_2d(18.0, 4.5);
 
                 // Upper & Lower Captive 45-Deg Dovetail Guide Rails (captures shutter vertically on doors!)
@@ -109,9 +110,10 @@ module st25_bridge_status_door_slider() {
                                 cylinder(h = 2.8, r = 1.3, $fn = 16);
                     }
                     // Flexure relief slots behind the top & bottom detent bumps so they compress and click!
-                    for (sy = [-1, 1])
-                        translate([0, sy * ((sign_width - 19.6) * 0.5 - 2.2), -0.5])
-                            linear_extrude(height = 4.0)
+                    translate([0, 0, -0.5])
+                        linear_extrude(height = 4.0)
+                            for (sy = [-1, 1])
+                                translate([0, sy * ((sign_width - 19.6) * 0.5 - 2.2)])
                                 st_lcars_pill_2d(16.0, 1.3);
                 }
 
@@ -128,7 +130,7 @@ module st25_bridge_status_door_slider() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 132.0,
+            scale_xy = [min([sign_length / 132.0, sign_width / 46.0]), max([sign_length / 132.0, sign_width / 46.0])], w = 132.0,
             d = 85.3,
             h = 4.6,
             mode = core_pattern,

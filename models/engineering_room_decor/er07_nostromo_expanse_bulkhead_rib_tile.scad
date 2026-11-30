@@ -164,7 +164,7 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 160.0,
+            scale_xy = [min([bulk_w / 160.0, bulk_h / 96.0, base_h / 4.6, rib_h / 6.0]), max([bulk_w / 160.0, bulk_h / 96.0, base_h / 4.6, rib_h / 6.0])], w = 160.0,
             d = 96.0,
             h = 3.4,
             mode = core_pattern,

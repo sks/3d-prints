@@ -36,6 +36,7 @@ export function generateCustomScadSource(baseScadCode, opts = {}) {
     ["letter_width", Number(opts.letterWidth ?? 16.0).toFixed(1)],
     ["letter_height", Number(opts.letterHeight ?? 22.0).toFixed(1)],
     ["letter_spacing", Number(opts.letterSpacing ?? 2.4).toFixed(1)],
+    ["hollow_base", opts.hollowBase === false ? "false" : "true"],
     ["base_style", `"${escapeScadString(opts.baseStyle || "ancient_cartouche")}"`],
     ["base_height", Number(opts.baseHeight ?? 3.6).toFixed(1)],
     ["base_margin", Number(opts.baseMargin ?? 4.0).toFixed(1)],

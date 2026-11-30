@@ -31,7 +31,9 @@ module st23_captains_log_sticky_stencil() {
 
     tray_span = pad_inner_span + 12.0;
     base_h = 5.8;
-    stencil_cx = tray_span + 6.0;
+    stencil_span = pad_inner_span - DOM_PAD_INSET;
+    stencil_cx = dom_adjacent_center(tray_span, stencil_span * 0.5, 13.0);
+    st_sc = stencil_span / 76.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -75,43 +77,43 @@ module st23_captains_log_sticky_stencil() {
                 union() {
                     st_color(ST_SCI_BLUE)
                         linear_extrude(height = 2.2, convexity = 10)
-                            st_rounded_rect_2d(pad_inner_span - 2.0, pad_inner_span - 2.0, 4.0);
+                            st_rounded_rect_2d(stencil_span, stencil_span, 4.0);
 
                     // Raised LCARS Gold Finger-Lift Handle Bar at bottom of stencil
                     st_color(ST_LCARS_GOLD)
-                        translate([0, -31.0, 2.0])
+                        translate([0, -31.0 * st_sc, 2.0])
                             linear_extrude(height = 2.4)
-                                st_lcars_pill_2d(28.0, 5.5);
+                                st_lcars_pill_2d(28.0 * st_sc, 5.5 * st_sc);
                 }
 
                 // Top LCARS Priority Header Bar + Starfleet Delta Stencil Cutout
-                translate([-23.0, 26.0, -0.5])
+                translate([-23.0 * st_sc, 26.0 * st_sc, -0.5])
                     linear_extrude(height = 4.0)
-                        st_delta_2d(12.0, 15.0, 0.6);
-                translate([7.0, 26.0, -0.5])
+                        st_delta_2d(12.0 * st_sc, 15.0 * st_sc, 0.6 * st_sc);
+                translate([7.0 * st_sc, 26.0 * st_sc, -0.5])
                     linear_extrude(height = 4.0)
-                        st_lcars_pill_2d(36.0, 4.5);
+                        st_lcars_pill_2d(36.0 * st_sc, 4.5 * st_sc);
 
                 // 4 Task Checkbox Stencil Squares + 4 Line Guide Slots
                 for (iy = [-18 : 11 : 15]) {
-                    translate([-24.0, iy, -0.5])
+                    translate([-24.0 * st_sc, iy * st_sc, -0.5])
                         linear_extrude(height = 4.0)
-                            square([6.5, 6.5], center = true);
-                    translate([6.0, iy, -0.5])
+                            square([6.5 * st_sc, 6.5 * st_sc], center = true);
+                    translate([6.0 * st_sc, iy * st_sc, -0.5])
                         linear_extrude(height = 4.0)
-                            st_lcars_pill_2d(38.0, 2.4);
+                            st_lcars_pill_2d(38.0 * st_sc, 2.4 * st_sc);
                 }
             }
         }
 
         // First-Layer Z=0 Breakaway Print Sprue (snip to drop stencil directly onto any height Post-it stack!)
         st_color(ST_LCARS_AMBER)
-            st_breakaway_sprue([tray_span * 0.5 - 1.5, 0], [stencil_cx - (pad_inner_span - 2.0) * 0.5 + 1.5, 0], 2.4, 1.0);
+            st_breakaway_sprue([dom_sprue_anchor(tray_span * 0.5), 0], [dom_sprue_target(stencil_cx, stencil_span * 0.5), 0], 2.4, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 179.0,
+            scale_xy = [min([pad_inner_span / 78.0, pad_stack_h / 11.0]), max([pad_inner_span / 78.0, pad_stack_h / 11.0])], w = 179.0,
             d = 90.0,
             h = 4.0,
             mode = core_pattern,

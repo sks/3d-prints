@@ -58,9 +58,10 @@ module st11_isolinear_sd_usb_vault() {
 
             // 3. Warp Cyan Isolinear Optical Guide Rails
             st_color(ST_WARP_CYAN)
-                for (rx = [-34.0, -17.0, 0.0, 17.0, 34.0])
-                    translate([rx, -4.5, matrix_height - 0.2])
-                        linear_extrude(height = 2.0)
+                translate([0, 0, matrix_height - 0.2])
+                    linear_extrude(height = 2.0)
+                        for (rx = [-34.0, -17.0, 0.0, 17.0, 34.0])
+                            translate([rx, -4.5])
                             st_lcars_pill_2d(5.0, 32.0);
         }
 
@@ -77,14 +78,16 @@ module st11_isolinear_sd_usb_vault() {
         }
 
         // Front Row: 2x USB-A Flash Drive Sockets (12.6 x 5.0 mm) + 2x USB-C Dongle Sockets (9.0 x 3.1 mm)
-        for (ux = [-25.5, -8.5])
-            translate([ux, -17.5, 3.5])
-                linear_extrude(height = matrix_height + 3.0)
+        translate([0, 0, 3.5])
+            linear_extrude(height = matrix_height + 3.0)
+                for (ux = [-25.5, -8.5])
+                    translate([ux, -17.5])
                     st_rounded_rect_2d(12.6, 5.0, 0.9);
 
-        for (ux = [8.5, 25.5])
-            translate([ux, -17.5, 4.5])
-                linear_extrude(height = matrix_height + 3.0)
+        translate([0, 0, 4.5])
+            linear_extrude(height = matrix_height + 3.0)
+                for (ux = [8.5, 25.5])
+                    translate([ux, -17.5])
                     st_rounded_rect_2d(9.0, 3.1, 0.8);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets under the solid outer guide rails
@@ -121,7 +124,7 @@ module st11_isolinear_sd_usb_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 96.0,
+            scale_xy = [min([matrix_width / 96.0, matrix_depth / 56.0, matrix_height / 14.0]), max([matrix_width / 96.0, matrix_depth / 56.0, matrix_height / 14.0])], w = 96.0,
             d = 56.0,
             h = 2.2,
             mode = core_pattern,

@@ -190,7 +190,7 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 177.5,
+            scale_xy = [min([egg_d / 84.0, chalice_h / 36.0, facet_count / 12]), max([egg_d / 84.0, chalice_h / 36.0, facet_count / 12])], w = 177.5,
             d = 87.0,
             h = 4.0,
             mode = core_pattern,

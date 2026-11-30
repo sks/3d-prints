@@ -153,10 +153,11 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
                         }
                         // Starfleet Silver Bethlehem Star Ray Facets
                         st_color(ST_STAR_SILVER)
-                            for (si = [0 : 3])
-                                rotate([0, 0, si * 90])
-                                    translate([17.5, 0, 3.0])
-                                        linear_extrude(height = 1.6)
+                            translate([0, 0, 3.0])
+                                linear_extrude(height = 1.6)
+                                    for (si = [0 : 3])
+                                        rotate([0, 0, si * 90])
+                                            translate([17.5, 0])
                                             st_lcars_pill_2d(10.0, 3.0);
                     }
                     // Flush-seated underside rotary ratchet socket + compliant relief slits
@@ -190,7 +191,7 @@ module ce05_christmas_advent_star_carousel_ornament_tree() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 154.0,
+            scale_xy = [min([plinth_d / 96.0, tree_h / 66.0, bough_count / 8]), max([plinth_d / 96.0, tree_h / 66.0, bough_count / 8])], w = 154.0,
             d = 96.0,
             h = 4.0,
             mode = core_pattern,

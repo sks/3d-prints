@@ -161,7 +161,7 @@ module gt07_metal_detector_mag_screw_sweeper() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 178.0,
+            scale_xy = [min([coil_d / 104.0, coil_h / 13.0, click_stops / 18]), max([coil_d / 104.0, coil_h / 13.0, click_stops / 18])], w = 178.0,
             d = 104.0,
             h = 4.0,
             mode = core_pattern,

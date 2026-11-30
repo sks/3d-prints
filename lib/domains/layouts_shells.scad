@@ -155,9 +155,9 @@ module dom_enclosure_tray_shell(
                         for (p = mag_pts)
                             translate([p[0], p[1], 0.0])
                                 cylinder(h = mag_boss_h, d = 15.6, $fn = 40);
-                        for (p = kh_pts)
-                            translate([p[0], p[1] + 4.0, 0.0])
-                                linear_extrude(height = kh_boss_h, convexity = 4)
+                        linear_extrude(height = kh_boss_h, convexity = 4)
+                            for (p = kh_pts)
+                                translate([p[0], p[1] + 4.0])
                                     dom_rounded_rect_2d(15.0, 21.0, 4.0);
                         up(deck_z - 0.2)
                             linear_extrude(height = h - deck_z + 0.2, convexity = 6)

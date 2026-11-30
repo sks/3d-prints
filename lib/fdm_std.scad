@@ -15,57 +15,125 @@
 /* [Hidden] */
 include <BOSL2/std.scad>
 
-// Override BOSL2's built-in geometry wrappers so empty attachment slots emit
-// `group();` instead of `union();` in OpenSCAD `.csg` exports (FreeCAD's
-// importCSG parser turns empty `union();` into a null-shape placeholder).
-module _fdm_empty_attach_child() {}
+// Allow attachable() to accept 1 child when no_children=true (evaluating
+// children(1) only when !no_children) and override BOSL2's built-in geometry
+// wrappers so non-attaching primitives omit dummy empty union children in `.csg` exports.
+module attachable(
+    anchor, spin, orient,
+    size, size2, shift,
+    r, r1, r2, d, d1, d2, l, h,
+    vnf, path, region, scale,
+    extent=true,
+    cp=[0, 0, 0],
+    offset=[0, 0, 0],
+    anchors=[],
+    two_d=false,
+    axis=UP, override,
+    geom,
+    parts=[],
+    expose_tags=false, keep_color=false, no_children=false
+) {
+    dummy1 =
+        assert(is_bool(no_children))
+        assert(!no_children && $children == 2 || no_children && $children == 1,
+               no_children ? "\nattachable() with no_children=true expects only one child (the shape to manage)."
+                           : "\nattachable() expects exactly two children: the shape to manage, and the union of all attachments.")
+        assert(is_undef(anchor) || is_vector(anchor) || is_string(anchor), str("Invalid anchor: ", anchor))
+        assert(is_undef(spin) || is_finite(spin), str("\nInvalid spin: ", spin))
+        assert(is_undef(orient) || is_vector(orient, 3), str("\nInvalid orient: ", orient))
+        assert(in_list(v_abs(axis), [UP, RIGHT, BACK]), "\n'axis' must be a coordinate direction.");
+    anchor = default(anchor, CENTER);
+    spin = default(spin, 0);
+    orient = is_def($anchor_override) ? UP : default(orient, UP);
+    region = !is_undef(region) ? region :
+        !is_undef(path) ? [path] :
+        undef;
+    geom = is_def(geom) ? geom :
+        attach_geom(
+            size=size, size2=size2, shift=shift,
+            r=r, r1=r1, r2=r2, h=h,
+            d=d, d1=d1, d2=d2, l=l, scale=scale,
+            vnf=vnf, region=region, extent=extent,
+            cp=cp, offset=offset, anchors=anchors,
+            two_d=two_d, axis=axis, override=override
+        );
+    final_geom = _change_anchors(geom);
+    m = _attach_transform(anchor, spin, orient, final_geom);
+    multmatrix(m) {
+        $parent_anchor = anchor;
+        $parent_spin   = spin;
+        $parent_orient = orient;
+        $parent_geom   = final_geom;
+        $parent_size   = _attach_geom_size(final_geom);
+        $attach_to   = undef;
+        $anchor_override = undef;
+        $attach_alignment = undef;
+        $parent_parts = parts;
+        $anchor_inside = false;
+        $change_anchors = undef;
+        if (!$hide_this && (expose_tags || _is_shown())) {
+            if (!keep_color)
+                _color($color[0], $color[1])
+                    _show_ghost() children(0);
+            else {
+                $save_color = undef;
+                _show_ghost() children(0);
+            }
+        }
+        if (!no_children)
+            let(
+                $hide_this=false,
+                $ghost_this=false,
+                $highlight_this=false,
+                $tag=default($save_tag, $tag),
+                $save_tag=undef,
+                $color=default($save_color, $color),
+                $save_color=undef
+            )
+            children(1);
+    }
+}
 
 module polygon(points=undef, paths=undef, convexity=1)
-    attachable(two_d=true) {
+    attachable(two_d=true, no_children=true) {
         if ($children > 0)
             _polygon(points=points, paths=paths, convexity=convexity) children();
         else
             _polygon(points=points, paths=paths, convexity=convexity);
-        _fdm_empty_attach_child();
     }
 
 module projection(cut, convexity)
-    attachable() {
+    attachable(no_children=true) {
         _projection(cut=cut, convexity=convexity) children();
-        _fdm_empty_attach_child();
     }
 
 module polyhedron(points, faces, convexity)
-    attachable() {
+    attachable(no_children=true) {
         if ($children > 0)
             _polyhedron(points=points, faces=faces, convexity=convexity) children();
         else
             _polyhedron(points=points, faces=faces, convexity=convexity);
-        _fdm_empty_attach_child();
     }
 
 module surface(file, center, convexity, invert)
-    attachable() {
+    attachable(no_children=true) {
         if ($children > 0)
             _surface(file=file, center=center, convexity=convexity, invert=invert) children();
         else
             _surface(file=file, center=center, convexity=convexity, invert=invert);
-        _fdm_empty_attach_child();
     }
 
 module linear_extrude(height, v, scale, center, twist, slices, segments, convexity, h)
-    attachable() {
+    attachable(no_children=true) {
         _linear_extrude(
             height=height, h=h, v=v, center=center, convexity=convexity,
             twist=twist, slices=slices, segments=segments, scale=scale
         ) children();
-        _fdm_empty_attach_child();
     }
 
 module rotate_extrude(angle, start, convexity, a)
-    attachable() {
+    attachable(no_children=true) {
         _rotate_extrude(angle=angle, convexity=convexity, start=start, a=a) children();
-        _fdm_empty_attach_child();
     }
 
 $fa = $preview ? 8 : 3;
@@ -673,9 +741,17 @@ module fdm_structural_core_cutter(
     offset_xy = [0.0, 0.0],
     z_base = 0.0,
     target_color = "#1e293b",
-    shape_adaptive = true
+    shape_adaptive = true,
+    scale_xy = [1.0, 1.0]
 ) {
-    if (mode != "solid" && h >= 1.2 && (render_color == "all" || render_color == target_color)) {
+    sx_eff = is_list(scale_xy) ? scale_xy[0] : scale_xy;
+    sy_eff = is_list(scale_xy) ? scale_xy[1] : scale_xy;
+    // Pre-computed SDF `zones` are calibrated at nominal (>= 1.0x) chassis dimensions;
+    // when Customizer sliders shrink the outer hull below nominal while fixed-size
+    // vitamin cavities (AirTag, AA, Cherry MX, 8x3 magnets) remain constant, keep the
+    // shrunken perimeter shell solid so core cells never breach walls or sprues.
+    zones_scale_safe = (len(zones) == 0) || (min(sx_eff, sy_eff) >= 0.99 && max(sx_eff, sy_eff) <= 1.01);
+    if (mode != "solid" && h >= 1.2 && zones_scale_safe && (render_color == "all" || render_color == target_color)) {
         h_max     = _fdm_max_zone_h(zones, h);
         rib_t_eff = shape_adaptive ? fdm_shape_rib_t(mode, cell_size, shape, h_max, rib_t) : rib_t;
         rim_w_eff = shape_adaptive ? fdm_shape_rim_w(shape, w, d, rim_w) : rim_w;

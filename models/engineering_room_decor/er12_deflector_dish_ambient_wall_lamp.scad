@@ -178,7 +178,7 @@ module er12_deflector_dish_ambient_wall_lamp() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 146.0,
+            scale_xy = [min([dish_d / 146.0, dish_h / 26.0]), max([dish_d / 146.0, dish_h / 26.0])], w = 146.0,
             d = 146.0,
             h = 3.4,
             mode = core_pattern,

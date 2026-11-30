@@ -130,7 +130,7 @@ module er20_server_rack_120mm_fan_deflector_grille() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 120.0,
+            scale_xy = [min([hole_pitch / 105.0, frame_h / 6.5]), max([hole_pitch / 105.0, frame_h / 6.5])], w = 120.0,
             d = 120.0,
             h = 3.4,
             mode = core_pattern,

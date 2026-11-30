@@ -743,4 +743,45 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                 "which adds a raised bottom flange that prevents the mating part from seating flush"
             )
 
+    if re.search(r"\bunion\s*\(\s*\)\s*(\{\s*\}|;)", active_code):
+        issues.append(
+            "Empty 'union();' or 'union() {}' detected; omit dummy union children or use 1-child attachable() "
+            "so .csg exports do not create null-shape OpenSCADPlaceholder nodes in FreeCAD"
+        )
+
+    for_le_patterns = (
+        re.compile(
+            r"\bfor\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*=[^)\n]+\)\s*\n"
+            r"\s*translate\s*\(\s*\[\s*[^,\n]+,\s*[^,\n]+,\s*([^\]\n]+)\]\s*\)\s*\n"
+            r"\s*linear_extrude\s*\(([^)\n]+)\)"
+        ),
+        re.compile(
+            r"\bfor\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*=[^)\n]+\)\s*\n"
+            r"\s*rotate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*0(?:\.0)?\s*,[^\]\n]+\]\s*\)\s*\n"
+            r"\s*translate\s*\(\s*\[\s*[^,\n]+,\s*[^,\n]+,\s*([^\]\n]+)\]\s*\)\s*\n"
+            r"\s*linear_extrude\s*\(([^)\n]+)\)"
+        ),
+        re.compile(
+            r"\bfor\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*=[^)\n]+\)\s*\n"
+            r"\s*translate\s*\(\s*\[\s*[^,\n]+,\s*[^,\n]+,\s*([^\]\n]+)\]\s*\)\s*\n"
+            r"\s*rotate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*0(?:\.0)?\s*,[^\]\n]+\]\s*\)\s*\n"
+            r"\s*linear_extrude\s*\(([^)\n]+)\)"
+        ),
+    )
+    for pat in for_le_patterns:
+        for m_fl in pat.finditer(active_code):
+            loop_var, z_expr, le_args = m_fl.group(1), m_fl.group(2), m_fl.group(3)
+            var_re = re.compile(r"\b" + re.escape(loop_var) + r"\b")
+            if (
+                not var_re.search(z_expr)
+                and not var_re.search(le_args)
+                and not re.search(r"\b(scale|twist|v)\s*=", le_args)
+            ):
+                issues.append(
+                    f"Loop-invariant Z-axis linear_extrude() inside 'for ({loop_var} = ...)' violates 2D-First Booleans "
+                    "and triggers FreeCAD importCSG Null input shape errors; hoist 'translate([0, 0, z]) linear_extrude(...)' "
+                    "outside the 2D for loop"
+                )
+                break
+
     return issues

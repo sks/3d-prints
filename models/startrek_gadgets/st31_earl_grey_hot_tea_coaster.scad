@@ -119,7 +119,7 @@ module st31_earl_grey_hot_tea_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 191.2,
+            scale_xy = [min([coaster_d / 98.0, mug_well_d / 78.0, cup_stops / 8]), max([coaster_d / 98.0, mug_well_d / 78.0, cup_stops / 8])], w = 191.2,
             d = 98.0,
             h = 4.0,
             mode = core_pattern,

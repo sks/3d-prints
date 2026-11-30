@@ -95,9 +95,10 @@ module er19_sce_caliper_and_antenna_wall_rack() {
                                     st_pill_2d(38.0, 11.0);
                         }
                 // Gold retaining tips on the dual upper digital caliper hooks
-                for (sx = [-48.0, 48.0])
-                    translate([sx, rack_h * 0.16 + 3.0, 19.2])
-                        linear_extrude(height = 2.0, convexity = 6)
+                translate([0, 0, 19.2])
+                    linear_extrude(height = 2.0, convexity = 6)
+                        for (sx = [-48.0, 48.0])
+                            translate([sx, rack_h * 0.16 + 3.0])
                             st_rounded_rect_2d(13.6, 4.0, 1.2);
             }
 
@@ -139,7 +140,7 @@ module er19_sce_caliper_and_antenna_wall_rack() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 166.0,
+            scale_xy = [min([rack_w / 166.0, rack_h / 74.0, fork_h / 26.0]), max([rack_w / 166.0, rack_h / 74.0, fork_h / 26.0])], w = 166.0,
             d = 74.0,
             h = 4.6,
             mode = core_pattern,

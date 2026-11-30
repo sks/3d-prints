@@ -93,13 +93,15 @@ module sp03_fibonacci_seed_propagation_station() {
 
                     // LCARS Gold Depth-Scale Graduation Ticks (10, 20, 30, 40 mm) & Crown Rings
                     st_color(ST_LCARS_GOLD) {
-                        for (dx = [-18.0, -6.0, 6.0, 18.0])
-                            translate([-20.0 + dx, -5.5, base_h - 0.2])
-                                linear_extrude(height = 1.6)
+                        translate([0, 0, base_h - 0.2])
+                            linear_extrude(height = 1.6)
+                                for (dx = [-18.0, -6.0, 6.0, 18.0])
+                                    translate([-20.0 + dx, -5.5])
                                     st_rounded_rect_2d(2.0, 4.0, 0.6);
-                        for (vx = vial_xs)
-                            translate([vx, vial_y, base_h + vial_h - 0.4])
-                                linear_extrude(height = 1.6, convexity = 6)
+                        translate([0, 0, base_h + vial_h - 0.4])
+                            linear_extrude(height = 1.6, convexity = 6)
+                                for (vx = vial_xs)
+                                    translate([vx, vial_y])
                                     difference() {
                                         circle(d = vial_bore_d + 3.4, $fn = 36);
                                         circle(d = vial_bore_d + 0.4, $fn = 36);
@@ -126,9 +128,10 @@ module sp03_fibonacci_seed_propagation_station() {
                         cylinder(h = 2.4, r1 = 1.1, r2 = 2.0, $fn = 16);
 
                 // 3x Angled Dual-Color Plant Label Marker Slots behind Vial Silos
-                for (vx = vial_xs)
-                    translate([vx, 28.5, base_h + 1.2])
-                        linear_extrude(height = 8.0)
+                translate([0, 0, base_h + 1.2])
+                    linear_extrude(height = 8.0)
+                        for (vx = vial_xs)
+                            translate([vx, 28.5])
                             st_rounded_rect_2d(14.0, 2.2, 0.6);
 
                 // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z >= 5.8 mm)
@@ -177,9 +180,10 @@ module sp03_fibonacci_seed_propagation_station() {
                     up(2.2)
                         linear_extrude(height = 1.8)
                             st_rounded_rect_2d(14.0, 10.0, 2.4);
-                    for (gx = [-35.0, -29.0, -23.0, -17.0])
-                        translate([gx, 0, 2.0])
-                            linear_extrude(height = 1.0)
+                    translate([0, 0, 2.0])
+                        linear_extrude(height = 1.0)
+                            for (gx = [-35.0, -29.0, -23.0, -17.0])
+                                translate([gx, 0])
                                 st_rounded_rect_2d(1.6, 6.4, 0.5);
                 }
             }
@@ -195,7 +199,7 @@ module sp03_fibonacci_seed_propagation_station() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 136.0,
+            scale_xy = [min([station_w / 136.0, station_d / 66.0, vial_bore_d / 16.5]), max([station_w / 136.0, station_d / 66.0, vial_bore_d / 16.5])], w = 136.0,
             d = 102.5,
             h = 4.0,
             mode = core_pattern,

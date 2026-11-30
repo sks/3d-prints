@@ -140,7 +140,7 @@ module er34_starfleet_heavy_headset_vr_wall_bollard() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 88.0,
+            scale_xy = [min([flange_w / 88.0, flange_h / 108.0, saddle_z / 48.0]), max([flange_w / 88.0, flange_h / 108.0, saddle_z / 48.0])], w = 88.0,
             d = 108.0,
             h = 4.6,
             mode = core_pattern,

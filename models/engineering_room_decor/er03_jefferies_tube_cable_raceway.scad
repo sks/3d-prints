@@ -145,7 +145,7 @@ module er03_jefferies_tube_cable_raceway() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 170.0,
+            scale_xy = [min([seg_len / 165.0, seg_w / 52.0, seg_h / 22.0, rib_count / 5]), max([seg_len / 165.0, seg_w / 52.0, seg_h / 22.0, rib_count / 5])], w = 170.0,
             d = 52.0,
             h = 2.8,
             mode = core_pattern,

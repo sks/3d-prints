@@ -37,7 +37,11 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
     r_out = fidget_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 9.0;
-    rotor_cx = r_out + rotor_r + 8.0;
+    r_ring_in = min(18.0, rotor_r - 4.5);
+    r_hub_in = min(10.2, r_ring_in - 3.8);
+    spring_r = (r_ring_in + r_hub_in) * 0.5;
+    spring_span = (r_ring_in - r_hub_in) + 1.7;
+    rotor_cx = dom_adjacent_center(fidget_d, rotor_r, DOM_MARGIN_PART_GAP);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -74,18 +78,18 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
                                 // Outer rotor ring
                                 difference() {
                                     circle(r = rotor_r, $fn = 64);
-                                    circle(r = 18.0, $fn = 48);
+                                    circle(r = r_ring_in, $fn = 48);
                                 }
                                 // Inner axle bearing hub
-                                circle(r = 10.2, $fn = 36);
+                                circle(r = r_hub_in, $fn = 36);
                                 // 4 Outer Compliant Click Pawls engaging Part A's 16-tooth Command Red ratchet ring
                                 zrot_copies(rots = [0, 90, 180, 270])
                                         translate([r_out - 15.0, 0])
                                             st_click_pawl_2d(8.2, 1.6, 1.1, -0.8);
                                 // 4 Inner Compliant S-Curve Torsion Flexures linking the rotor ring to the center hub!
                                 zrot_copies(rots = [45, 135, 225, 315])
-                                        translate([14.1, 0])
-                                            st_s_spring_2d(9.5, 2.2, 1.6);
+                                        translate([spring_r, 0])
+                                            st_s_spring_2d(spring_span, 2.2, 1.6);
                             }
 
                     // Starfleet Silver Central Academy Delta Button on the Inner Hub
@@ -108,7 +112,7 @@ module st50_Kobayashi_Maru_fidget_puzzle_cube() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 145.3,
+            scale_xy = [min([fidget_d / 76.0, fidget_h / 8.4, ratchet_teeth / 16]), max([fidget_d / 76.0, fidget_h / 8.4, ratchet_teeth / 16])], w = 145.3,
             d = 76.0,
             h = 4.0,
             mode = core_pattern,

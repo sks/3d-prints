@@ -123,9 +123,10 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                                 }
                         }
                 // Silver anti-slip caps on the front retaining lips
-                for (sx = [-dock_w * 0.24, dock_w * 0.24])
-                    translate([sx, -27.5, 28.3])
-                        linear_extrude(height = 1.4, convexity = 6)
+                translate([0, 0, 28.3])
+                    linear_extrude(height = 1.4, convexity = 6)
+                        for (sx = [-dock_w * 0.24, dock_w * 0.24])
+                            translate([sx, -27.5])
                             st_rounded_rect_2d(25.5, 5.2, 1.8);
             }
 
@@ -137,9 +138,10 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
                             circle(d = 32.0, $fn = 48);
                             circle(d = 26.5, $fn = 48);
                         }
-                for (sx = [-dock_w * 0.42, dock_w * 0.42])
-                    translate([sx, -12.0, 5.6])
-                        linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
+                translate([0, 0, 5.6])
+                    linear_extrude(height = ER_DIFFUSER_H + 0.8, convexity = 6)
+                        for (sx = [-dock_w * 0.42, dock_w * 0.42])
+                            translate([sx, -12.0])
                             st_pill_2d(5.0, 14.0);
             }
         }
@@ -149,9 +151,10 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
         translate([0, -18.0, 18.0])
             linear_extrude(height = 5.0, convexity = 6)
                 st_rounded_rect_2d(dock_w - 28, 13.5, 3.0);
-        for (sx = [-dock_w * 0.24, dock_w * 0.24])
-            translate([sx, -26.0, 16.5])
-                linear_extrude(height = 3.2, convexity = 4)
+        translate([0, 0, 16.5])
+            linear_extrude(height = 3.2, convexity = 4)
+                for (sx = [-dock_w * 0.24, dock_w * 0.24])
+                    translate([sx, -26.0])
                     st_rounded_rect_2d(14.0, 18.0, 2.5);
 
         // Central Front-to-Back USB-C Charging Cable Trench on Z = 0
@@ -174,7 +177,7 @@ module er28_mass_effect_cic_hologram_phone_hud_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 128.0,
+            scale_xy = [min([dock_w / 128.0, dock_d / 92.0, back_h / 54.0]), max([dock_w / 128.0, dock_d / 92.0, back_h / 54.0])], w = 128.0,
             d = 92.0,
             h = 4.0,
             mode = core_pattern,

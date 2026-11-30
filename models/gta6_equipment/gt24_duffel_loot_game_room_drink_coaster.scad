@@ -60,9 +60,10 @@ module gt24_duffel_loot_game_room_drink_coaster() {
 
                 // 2. Fleeca Emerald "Marked Cash Brick" Anti-Stick Mug Support Bars inside Coaster Well
                 st_color(ST_BORG_GREEN)
-                    for (cy = [-22.0, 0.0, 22.0])
-                        translate([0, cy, base_h - 0.2])
-                            linear_extrude(height = 2.4)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = 2.4)
+                            for (cy = [-22.0, 0.0, 22.0])
+                                translate([0, cy])
                                 st_rounded_rect_2d(56.0, 10.0, 3.0);
 
                 // 3. Leonida Gold Coaster Rim Crown, 18-Tooth Score Ratchet & Split-Fork Axle Post
@@ -140,7 +141,7 @@ module gt24_duffel_loot_game_room_drink_coaster() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 184.0,
+            scale_xy = [min([coaster_d / 104.0, coaster_h / 12.0, click_stops / 18]), max([coaster_d / 104.0, coaster_h / 12.0, click_stops / 18])], w = 184.0,
             d = 104.0,
             h = 2.8,
             mode = core_pattern,

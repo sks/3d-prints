@@ -77,9 +77,10 @@ module gt01_binoculars_eyeglass_pen_dock() {
                             cylinder(h = mag_boss_h, d = 16.0, $fn = 36);
 
                     // Left & Right Thin-Walled Armored Objective Barrels with Side Grip Ribs
-                    for (sx = [-1, 1])
-                        translate([sx * barrel_dx, barrel_y, base_h - 0.2])
-                            linear_extrude(height = barrel_h - base_h + 0.2, convexity = 8)
+                    translate([0, 0, base_h - 0.2])
+                        linear_extrude(height = barrel_h - base_h + 0.2, convexity = 8)
+                            for (sx = [-1, 1])
+                                translate([sx * barrel_dx, barrel_y])
                                 union() {
                                     difference() {
                                         circle(r = barrel_r, $fn = 56);
@@ -107,9 +108,10 @@ module gt01_binoculars_eyeglass_pen_dock() {
 
                 // 2. Ocean Beach Cyan Objective Lens Bezels & Rangefinder Scale Bars
                 fdm_color(VICE_OCEAN_CYAN) {
-                    for (sx = [-1, 1])
-                        translate([sx * barrel_dx, barrel_y, barrel_h - 0.2])
-                            linear_extrude(height = 2.0, convexity = 8)
+                    translate([0, 0, barrel_h - 0.2])
+                        linear_extrude(height = 2.0, convexity = 8)
+                            for (sx = [-1, 1])
+                                translate([sx * barrel_dx, barrel_y])
                                 difference() {
                                     circle(r = barrel_r, $fn = 56);
                                     circle(r = barrel_r - 2.2, $fn = 48);
@@ -126,9 +128,10 @@ module gt01_binoculars_eyeglass_pen_dock() {
                     translate([focus_pos[0], focus_pos[1], 0])
                         mech_rotary_axle_post(base_h, 4.4, 6.6, 6.2, flange_h = 1.4);
 
-                    for (sx = [-1, 1])
-                        translate([sx * 24.0, -dock_depth * 0.5 + 6.5, base_h + 8.1])
-                            linear_extrude(height = 1.4)
+                    translate([0, 0, base_h + 8.1])
+                        linear_extrude(height = 1.4)
+                            for (sx = [-1, 1])
+                                translate([sx * 24.0, -dock_depth * 0.5 + 6.5])
                                 dom_pill_2d(14.0, 4.2);
                 }
             }
@@ -200,7 +203,7 @@ module gt01_binoculars_eyeglass_pen_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 140.2,
+            scale_xy = [min([dock_width / 112.0, dock_depth / 68.0, barrel_h / 46.0, pen_bore_d / 13.5]), max([dock_width / 112.0, dock_depth / 68.0, barrel_h / 46.0, pen_bore_d / 13.5])], w = 140.2,
             d = 68.0,
             h = 2.8,
             mode = core_pattern,

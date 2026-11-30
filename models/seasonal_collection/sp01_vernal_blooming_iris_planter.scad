@@ -255,7 +255,7 @@ module sp01_vernal_blooming_iris_planter() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 126.4,
+            scale_xy = [min([pod_d / 88.0, pod_h / 60.0, gauge_tube_d / 20.0, petal_count / 6]), max([pod_d / 88.0, pod_h / 60.0, gauge_tube_d / 20.0, petal_count / 6])], w = 126.4,
             d = 167.7,
             h = 4.0,
             mode = core_pattern,

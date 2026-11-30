@@ -117,9 +117,11 @@ if (part == "body") {
 
 ## 4. Manifold Geometry & Performance Rules
 
-1. **2D-First Booleans**:
+1. **2D-First Booleans & FreeCAD `.CSG` Export Compatibility**:
    - Combine same-thickness profiles with 2D `union()`, `difference()`, and `offset(r = ...)` before a single `linear_extrude(height = ..., convexity = 6)`.
-   - Never call `linear_extrude()` inside a `for()` loop when children share the same height.
+   - **Never call loop-invariant Z-axis `linear_extrude()` inside a `for()` loop when children share the same Z plane and height** (enforced by `make lint`). In addition to slowing OpenSCAD Manifold booleans, a 2-iteration `for (s = [-1, 1]) translate([..., z]) linear_extrude(height = h)` emits a 2-child `group()` of `[LinearExtrude_A, LinearExtrude_B]` in `.csg`, which causes FreeCAD's `importCSG.py` (`Single Fuse` -> non-recursive `checkObjShape`) to crash with `ValueError: Null input shape` on un-recomputed `RefineLinearExtrude` nodes. Always hoist `translate([0, 0, z]) linear_extrude(height = h)` outside the 2D `for` loop.
+   - **Never emit empty `union();` or `union() {}` statements** (enforced by `make lint`). In OpenSCAD `.csg` exports, an empty `group();` is a no-op in FreeCAD's `importCSG.py`, whereas an empty `union();` becomes a null-shape `OpenSCADPlaceholder` object that crashes boolean operations. `lib/fdm_std.scad` overrides `attachable()` to accept 1 or 2 children (matching upstream `BelfrySCAD/BOSL2#2121`) so non-attaching primitives omit dummy `union()` children.
+   - **Prefer single closed `polyhedron()` primitives & analytic 2D `_polygon()` capsules over `hull()` chains or `r2 = 0.0` cones**: `_fdm_vaulted_cell_3d`, `mech_circular_wave_track_3d`, and `mech_rotary_ratchet_socket` relief slits use direct closed `polyhedron()` meshes and `_mech_capsule_2d()` uses analytic tangent polygons so FreeCAD imports `.csg` files in ~1–2s without spawning external OpenSCAD subprocesses per `hull()` or hitting FreeCAD's `Frustum` `Radius2 == 0` null-shape bug.
    - Avoid 3D `minkowski()`; prefer 2D `offset()` + extrusion or BOSL2 `cuboid(..., rounding=...)` / `cyl(..., chamfer=...)`.
 2. **Mandatory Cutter Epsilon (`eps = 0.02`)**:
    - Every subtracted cutter in `difference()` must extend by `eps` past every face it penetrates (`translate([0, 0, -eps]) cylinder(h = depth + eps * 2, ...)`).

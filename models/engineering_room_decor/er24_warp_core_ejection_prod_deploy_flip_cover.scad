@@ -217,7 +217,7 @@ module er24_warp_core_ejection_prod_deploy_flip_cover() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 82.7,
+            scale_xy = [min([guard_w / 58.0, guard_l / 66.0, base_h / 18.0]), max([guard_w / 58.0, guard_l / 66.0, base_h / 18.0])], w = 82.7,
             d = 126.0,
             h = 4.0,
             mode = core_pattern,

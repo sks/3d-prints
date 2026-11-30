@@ -98,7 +98,6 @@ export const GLYPH_LIBRARY = {
       [0, -0.04, 0, 1.24, 1.0],
       [0, 1.24, 1, 1.24, 0.92],
       [1, 0.92, 1, 1.24, 0.90],
-      [1, -0.04, 1, 0.24, 1.0],
     ],
   },
   c2i: {
@@ -110,7 +109,6 @@ export const GLYPH_LIBRARY = {
       [0, -0.04, 0, 2.06, 1.0],
       [0, 2.06, 1, 2.06, 0.95],
       [1, 1.58, 1, 2.06, 0.90],
-      [1, -0.04, 1, 0.24, 1.0],
     ],
   },
 
@@ -163,7 +161,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.24, 1, 1.24, 0.92],
       [1, 0.64, 1, 1.24, 0.92],
       [0, 0.64, 1, 0.64, 0.85],
-      [1, -0.04, 1, 0.20, 1.0],
     ],
   },
   e2i: {
@@ -175,7 +172,6 @@ export const GLYPH_LIBRARY = {
       [0, -0.04, 0, 2.08, 1.0],
       [0, 2.08, 1, 2.08, 0.95],
       [0, 1.06, 0.82, 1.06, 0.88],
-      [1, -0.04, 1, 0.24, 1.0],
     ],
   },
 
@@ -214,7 +210,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.24, 1, 1.24, 0.92],
       [0, 0.56, 1, 0.56, 0.86],
       [1, -0.04, 1, 1.28, 1.0],
-      [0, -0.04, 0, 0.22, 1.0],
     ],
   },
   g2i: {
@@ -301,6 +296,7 @@ export const GLYPH_LIBRARY = {
     hasDot: true,
     segs: [
       [0, -0.04, 0, 0.42, 1.0],
+      [0, 0.16, 1, 0.08, 0.88],
       [1, -0.04, 1, 1.16, 1.0],
       [1, 1.62, 1, 1.94, 1.05],
     ],
@@ -312,6 +308,7 @@ export const GLYPH_LIBRARY = {
     needsBottomBridge: true,
     segs: [
       [0, -0.04, 0, 0.56, 1.0],
+      [0, 0.18, 1, 0.10, 0.88],
       [1, -0.04, 1, 2.08, 1.0],
       [0.64, 2.08, 1.24, 2.08, 0.90],
     ],
@@ -486,7 +483,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.24, 1, 1.20, 0.92],
       [1, 0.58, 1, 1.20, 0.92],
       [0, 0.58, 1, 0.58, 0.86],
-      [1, -0.04, 1, 0.20, 1.0],
     ],
   },
 
@@ -501,7 +497,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.22, 1, 1.26, 0.92],
       [0, 0.56, 1, 0.56, 0.86],
       [1, -0.04, 1, 1.28, 1.0],
-      [0, -0.04, 0, 0.20, 1.0],
     ],
   },
 
@@ -528,7 +523,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.12, 0.56, 1.28, 0.90],
       [0.56, 1.28, 1, 1.12, 0.88],
       [1, 0.88, 1, 1.12, 0.86],
-      [1, -0.04, 1, 0.20, 1.0],
     ],
   },
   r2i: {
@@ -569,7 +563,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.26, 0.96, 1.26, 0.92],
       [0, 0.74, 1, 0.52, 0.90],
       [1, -0.04, 1, 0.52, 1.0],
-      [0, -0.04, 0, 0.22, 1.0],
     ],
   },
   s2i: {
@@ -582,7 +575,6 @@ export const GLYPH_LIBRARY = {
       [0, 2.06, 0.98, 2.06, 0.94],
       [0, 1.16, 1, 0.82, 0.92],
       [1, -0.04, 1, 0.82, 1.0],
-      [0, -0.04, 0, 0.24, 1.0],
     ],
   },
 
@@ -653,6 +645,7 @@ export const GLYPH_LIBRARY = {
       [-0.08, 1.28, 0.28, 0.26, 0.92],
       [0.28, 0.26, 0, 0.08, 0.90],
       [0, -0.04, 0, 0.20, 1.0],
+      [0.28, 0.26, 0.72, 0.26, 0.86],
       [1.08, 1.28, 0.72, 0.26, 0.92],
       [0.72, 0.26, 1, 0.08, 0.90],
       [1, -0.04, 1, 0.20, 1.0],
@@ -679,8 +672,12 @@ export const GLYPH_LIBRARY = {
     needsBottomBridge: true,
     segs: [
       [0, -0.04, 0, 1.26, 1.0],
-      [1, -0.04, 1, 1.12, 0.96],
+      [1, -0.04, 1, 1.20, 0.96],
       [2, -0.04, 2, 1.26, 1.0],
+      [0, 0.34, 0.50, 0.96, 0.84],
+      [0.50, 0.96, 1, 0.34, 0.84],
+      [1, 0.34, 1.50, 0.96, 0.84],
+      [1.50, 0.96, 2, 0.34, 0.84],
     ],
   },
 
@@ -729,6 +726,8 @@ export const GLYPH_LIBRARY = {
     segs: [
       [0, -0.04, 0, 1.26, 1.0],
       [1, -0.04, 1, 1.26, 1.0],
+      [0, 0.58, 0.50, 0.32, 0.86],
+      [0.50, 0.32, 1, 0.58, 0.86],
     ],
   },
 
@@ -754,7 +753,6 @@ export const GLYPH_LIBRARY = {
       [0, 1.26, 1, 1.26, 0.92],
       [1, 1.26, 0, 0.28, 0.90],
       [0, -0.04, 0, 0.32, 1.0],
-      [1, -0.04, 1, 0.24, 1.0],
     ],
   },
 };
@@ -1036,7 +1034,7 @@ export function buildCalligraphicSegmentsMm(
         }
 
         if (isDot) {
-          pushSeg(p1[0], p1[1], p2[0] + w * 0.16, p2[1] + w * 0.22, w * 1.05, rotated180, true);
+          pushSeg(p1[0], p1[1], p2[0] + w * 0.16, p2[1] + w * 0.24, w * 1.05, rotated180, true);
         } else if (Math.abs(dx) < 0.08 && Math.abs(dy) > 0.35) {
           // Vertical stem -> waisted calligraphic entasis + subtle S-inflection + Gothic crown finial
           const pb = sy1 <= sy2 ? p1 : p2;
@@ -1087,26 +1085,28 @@ export function buildCalligraphicSegmentsMm(
     }
 
     if (naturalWordCurves && totalStems >= 2) {
-      const wFl = Math.max(0.95, baseWidth * 0.62);
+      const wFl = Math.max(1.05, baseWidth * 0.6);
+      const targetLx = x0 - stemPitchMm * 0.95;
+      const targetRx = xEnd + stemPitchMm * 0.95;
       pushBezierStroke(
-        [x0, stemPitchMm * 0.78],
-        [x0 - stemPitchMm * 0.18, stemPitchMm * 0.74],
-        [x0 - stemPitchMm * 0.44, stemPitchMm * 0.88],
-        [x0 - stemPitchMm * 0.42, stemPitchMm * 1.12],
-        baseWidth * 0.88,
+        [x0, stemPitchMm * 1.12],
+        [x0 - stemPitchMm * 0.22, stemPitchMm * 0.96],
+        [targetLx + stemPitchMm * 0.22, stemPitchMm * 1.32],
+        [targetLx, stemPitchMm * 1.16],
+        baseWidth * 0.82,
         wFl,
-        wFl * 0.78,
+        wFl * 0.84,
         rotated180,
         4
       );
       pushBezierStroke(
-        [xEnd, stemPitchMm * 1.02],
-        [xEnd + stemPitchMm * 0.22, stemPitchMm * 1.06],
-        [xEnd + stemPitchMm * 0.4, stemPitchMm * 0.88],
-        [xEnd + stemPitchMm * 0.38, stemPitchMm * 0.68],
-        baseWidth * 0.84,
-        wFl * 0.92,
-        wFl * 0.75,
+        [xEnd, stemPitchMm * 1.12],
+        [xEnd + stemPitchMm * 0.22, stemPitchMm * 1.28],
+        [targetRx - stemPitchMm * 0.22, stemPitchMm * 0.98],
+        [targetRx, stemPitchMm * 1.16],
+        baseWidth * 0.82,
+        wFl,
+        wFl * 0.84,
         rotated180,
         4
       );

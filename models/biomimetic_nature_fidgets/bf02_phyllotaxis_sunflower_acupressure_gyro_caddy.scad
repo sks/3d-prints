@@ -149,7 +149,7 @@ module bf02_phyllotaxis_sunflower_acupressure_gyro_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 210.0,
+            scale_xy = [min([caddy_w / 122.0, caddy_d / 66.0, pen_bore_d / 13.5, wheel_r / 18.5]), max([caddy_w / 122.0, caddy_d / 66.0, pen_bore_d / 13.5, wheel_r / 18.5])], w = 210.0,
             d = 66.0,
             h = 4.0,
             mode = core_pattern,

@@ -108,9 +108,10 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
             // Color 3: LCARS Gold Left Computer Core Telemetry Pillars & Low-Profile Right I/O Lane Guides
             st_color(ST_LCARS_GOLD) {
                 // Left (-X) Daystrom LCARS status bolsters flanking the open microSD access slot
-                for (sy = [-22.0, 22.0])
-                    translate([-sled_l * 0.40, sy, base_h + 8.0])
-                        linear_extrude(height = 2.2, convexity = 8)
+                translate([0, 0, base_h + 8.0])
+                    linear_extrude(height = 2.2, convexity = 8)
+                        for (sy = [-22.0, 22.0])
+                            translate([-sled_l * 0.40, sy])
                             st_rounded_rect_2d(10.5, 17.5, 2.5);
                 // Starfleet delta on left microSD floor (flush at z = base_h + 1.4 mm)
                 translate([-sled_l * 0.40, 0, base_h - 0.4])
@@ -127,9 +128,10 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
 
             // Color 4: Warp Cyan Isolinear Bus Activity Strips on Rear & Corner Rails
             st_color(ST_WARP_CYAN) {
-                for (sx = [-1, 1])
-                    translate([sx * (sled_l * 0.32), sled_w * 0.42, base_h + 12.0])
-                        linear_extrude(height = 1.4, convexity = 6)
+                translate([0, 0, base_h + 12.0])
+                    linear_extrude(height = 1.4, convexity = 6)
+                        for (sx = [-1, 1])
+                            translate([sx * (sled_l * 0.32), sled_w * 0.42])
                             st_pill_2d(18.0, 4.0);
                 translate([sled_l * 0.39, 0, base_h - 0.4])
                     linear_extrude(height = 2.0, convexity = 6)
@@ -183,7 +185,7 @@ module er15_daystrom_raspberry_pi_lcars_server_bay() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            w = 122.0,
+            scale_xy = [min([sled_l / 122.0, sled_w / 88.0, base_h / 5.8]), max([sled_l / 122.0, sled_w / 88.0, base_h / 5.8])], w = 122.0,
             d = 88.0,
             h = 4.6,
             mode = core_pattern,
