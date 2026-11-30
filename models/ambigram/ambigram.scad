@@ -258,6 +258,7 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
     if (serif_narrow_chars && (ch == "I" || ch == "|")) {
         stem_w = w * 0.28;
         serif_h = h * 0.17;
+        corbel_drop = (w - stem_w) * 0.52;
         if (natural_word_curves) {
             for (i = [0 : 5]) {
                 t0 = i / 6; t1 = (i + 1) / 6;
@@ -266,14 +267,21 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
                     translate([0, t1 * h]) square([stem_w * (1.16 - 0.24 * sin(t1 * 180)), 0.4], center = true);
                 }
             }
-            for (y_pos = [serif_h * 0.52, h - serif_h * 0.52])
-                translate([0, y_pos])
-                    dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.16, waves = 1.0, steps = 20);
+            translate([0, serif_h * 0.52])
+                dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.16, waves = 1.0, steps = 20);
+            translate([-w / 2, h - serif_h]) square([w, serif_h]);
         } else {
             translate([-stem_w / 2, 0]) square([stem_w, h]);
             translate([-w / 2, 0]) square([w, serif_h]);
             translate([-w / 2, h - serif_h]) square([w, serif_h]);
         }
+        // Self-supporting 45-deg corbel brackets under upper serif wings so 3D dual_view_3d & rotational_180 never cantilever in mid-air
+        polygon([
+            [-w * 0.5,      h - serif_h + 0.1],
+            [ w * 0.5,      h - serif_h + 0.1],
+            [ stem_w * 0.5, max(serif_h, h - serif_h - corbel_drop)],
+            [-stem_w * 0.5, max(serif_h, h - serif_h - corbel_drop)]
+        ]);
     } else if (serif_narrow_chars && (ch == "1" || ch == "l")) {
         stem_w = w * 0.28;
         serif_h = h * 0.16;
@@ -281,16 +289,15 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
         if (natural_word_curves) {
             translate([0, serif_h * 0.52])
                 dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.15, waves = 1.0, steps = 20);
-            translate([stem_w * 0.20, h - serif_h * 0.45])
-                rotate([0, 0, 122])
-                    dom_bezier_petal_2d(len = w * 0.54, w = serif_h * 1.15, sway = serif_h * 0.22, steps = 16);
         } else {
             translate([-w / 2, 0]) square([w, serif_h]);
-            hull() {
-                translate([stem_w * 0.15, h - serif_h * 0.6]) circle(d = serif_h * 1.1, $fn = 20);
-                translate([-w * 0.36, h * 0.70]) circle(d = serif_h * 0.95, $fn = 20);
-            }
         }
+        polygon([
+            [-w * 0.42,       h - serif_h * 1.35],
+            [ stem_w * 0.65,  h],
+            [ stem_w * 0.65,  max(serif_h, h - serif_h * 1.35 - (w * 0.42) * 1.05)],
+            [-stem_w * 0.35,  max(serif_h, h - serif_h * 1.35 - (w * 0.42) * 1.05)]
+        ]);
     } else {
         tm = textmetrics(ch, size = h, font = font_spec);
         if (!is_undef(tm) && tm.size[0] > 0.01 && tm.size[1] > 0.01) {
@@ -313,6 +320,15 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
         if (bridge_floating_dots && is_dotted_char(ch)) {
             bridge_w = max(1.4, w * 0.10);
             translate([-bridge_w / 2, 0]) square([bridge_w, h * 0.60]);
+        }
+        if (bridge_floating_dots && (ch == "G" || ch == "g")) {
+            // Support-free 45-deg inner corbel connecting the hanging upper-right terminal lip of 'G' to its lower crossbar
+            polygon([
+                [w * 0.14, h * 0.44],
+                [w * 0.48, h * 0.44],
+                [w * 0.48, h * 0.78],
+                [w * 0.22, h * 0.78]
+            ]);
         }
     }
 }

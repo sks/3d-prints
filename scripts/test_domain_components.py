@@ -580,6 +580,67 @@ assert.ok(fScad.includes('form_factor = "sculpted_bust"'));
 assert.ok(fScad.includes('mechanism_mode = "articulated"'));
 assert.ok(fScad.includes("turn_angle = 40"));
 assert.ok(fScad.includes('face_shape = "diamond"'));
+
+// 5. Webcam MediaPipe FaceLandmarker 478-Point Anatomy, 52-Blendshape FACS & Hark Active-Speaker ("Who Is Talking") Tracker
+const faceCamMod = await import("{js_root}/domains/face/face-webcam-tracker.js");
+const lmDiamond = faceCamMod.buildSynthetic478Landmarks({{
+  templeRatio: 0.78,
+  jawRatio: 0.66,
+  chinRatio: 0.42,
+  noseWidthRatio: 0.28,
+  lipFullRatio: 0.30,
+  eyeTiltDeg: 7.0,
+}});
+const lmSquare = faceCamMod.buildSynthetic478Landmarks({{
+  templeRatio: 0.96,
+  jawRatio: 0.90,
+  chinRatio: 0.62,
+  noseWidthRatio: 0.22,
+  lipFullRatio: 0.20,
+  eyeTiltDeg: -4.0,
+}});
+const anatDiamond = faceMod.extractAnatomyFromLandmarks(lmDiamond);
+const anatSquare = faceMod.extractAnatomyFromLandmarks(lmSquare);
+assert.equal(anatDiamond.face_shape, "diamond");
+assert.equal(anatSquare.face_shape, "square");
+assert.ok(anatDiamond.nose_width > anatSquare.nose_width);
+assert.ok(anatDiamond.lip_fullness > anatSquare.lip_fullness);
+
+const exprSmile = faceMod.extractExpressionFromBlendshapes({{
+  categories: [
+    {{ categoryName: "mouthSmileLeft", score: 0.85 }},
+    {{ categoryName: "mouthSmileRight", score: 0.82 }},
+    {{ categoryName: "jawOpen", score: 0.32 }},
+    {{ categoryName: "cheekPuff", score: 0.45 }},
+  ],
+}});
+assert.equal(exprSmile.detected_preset, "happy");
+assert.ok(exprSmile.mouth_smile > 0.7);
+assert.ok(exprSmile.mouth_openness > 0.25);
+
+const spkTracker = new faceMod.ActiveSpeakerTracker({{ windowSize: 8, switchHoldMs: 100 }});
+let spkRes = null;
+for (let frame = 0; frame < 8; frame++) {{
+  const silentBs = {{ categories: [{{ categoryName: "jawOpen", score: 0.01 }}] }};
+  const talkingBs = {{
+    categories: [
+      {{ categoryName: "jawOpen", score: frame % 2 === 0 ? 0.58 : 0.12 }},
+      {{ categoryName: "mouthFunnel", score: frame % 2 === 0 ? 0.42 : 0.08 }},
+    ],
+  }};
+  spkRes = spkTracker.update({{
+    faceLandmarks: [lmDiamond, lmSquare],
+    faceBlendshapes: [silentBs, talkingBs],
+    audioSpeaking: true,
+    audioLevel: 0.82,
+    timestampMs: 1000 + frame * 50,
+  }});
+}}
+assert.equal(spkRes.faceCount, 2);
+assert.equal(spkRes.activeSpeakerIndex, 1);
+assert.equal(spkRes.activeFace.isSpeaking, true);
+assert.equal(spkRes.activeFace.anatomy.face_shape, "square");
+assert.ok(spkRes.faces[1].speakerScore > spkRes.faces[0].speakerScore * 4);
 """
         res = subprocess.run([shutil.which("node"), "--input-type=module", "-e", node_script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)

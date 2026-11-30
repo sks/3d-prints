@@ -88,8 +88,7 @@ module st03_subspace_acoustic_amp() {
         hull() {
             translate([0, amp_depth * 0.5 - 11.0, 6.5])
                 rotate([0, 90, 0])
-                    rotate([0, 0, 45])
-                        cylinder(h = phone_slot_w - 22.0, d = 10.0, center = true, $fn = 4);
+                    cylinder(h = phone_slot_w - 22.0, d = 10.0, center = true, $fn = 4);
             translate([0, -5.0, 6.5])
                 scale([1.25, 0.85, 1.0])
                     cylinder(h = 11.0, d1 = 18.0, d2 = 28.0, $fn = 48);

@@ -11,8 +11,8 @@
 include <../../lib/fdm_std.scad>
 
 /* [Export Settings] */
-// Select "assembly" for visual preview, or individual parts oriented flat on Z=0 for STL/3MF export
-part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
+// Select individual parts oriented flat on Z=0 for STL/3MF export, or "assembly" for visual preview
+part = "body"; // ["body", "door", "wing_left", "wing_right", "assembly"]
 
 /* [Main Proportions (mm)] */
 // Golden Snitch outer sphere radius (mm)

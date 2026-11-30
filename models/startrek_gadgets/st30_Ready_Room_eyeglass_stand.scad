@@ -75,10 +75,9 @@ module st30_Ready_Room_eyeglass_stand() {
                     st_lcars_pill_2d(20.0, 42.0);
 
         // Self-Supporting 45-Deg V-Saddle Nose-Pad Notch near top of Delta Spire (zero overhang!)
-        translate([0, -14.0, base_h + spire_h - 10.0])
+        translate([0, -16.5, base_h + spire_h - 9.0])
             rotate([0, 90, 0])
-                rotate([0, 0, 45])
-                    cylinder(h = 24.0, d = 10.0, center = true, $fn = 4);
+                cylinder(h = 24.0, d = 11.0, center = true, $fn = 4);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets
         for (mx = [-24.0, 24.0])

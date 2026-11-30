@@ -1029,3 +1029,412 @@ export function generateFaceReliefTriangles(state = {}) {
 
   return new Float32Array(coords);
 }
+
+// ============================================================================
+// WEBCAM MEDIAPIPE FACELANDMARKER + HARK ACTIVE-SPEAKER ADAPTER
+// ============================================================================
+
+/**
+ * Normalize MediaPipe FaceLandmarker `faceBlendshapes[k]` (`{ categories: [{ categoryName, score }] }`)
+ * or a plain key-value map into a lookup object `{ jawOpen: 0..1, ... }`.
+ */
+export function blendshapeCategoriesToMap(blendshapes) {
+  if (!blendshapes) return {};
+  if (Array.isArray(blendshapes.categories)) {
+    const out = {};
+    for (const c of blendshapes.categories) {
+      if (c && c.categoryName) out[c.categoryName] = Number(c.score) || 0;
+    }
+    return out;
+  }
+  if (Array.isArray(blendshapes)) {
+    const out = {};
+    for (const c of blendshapes) {
+      if (c && c.categoryName) out[c.categoryName] = Number(c.score) || 0;
+    }
+    return out;
+  }
+  return typeof blendshapes === "object" ? { ...blendshapes } : {};
+}
+
+function dist3d(a, b) {
+  if (!a || !b) return 0;
+  return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0), (a.z || 0) - (b.z || 0));
+}
+
+function dist2d(a, b) {
+  if (!a || !b) return 0;
+  return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0));
+}
+
+/**
+ * Map MediaPipe FaceLandmarker's 52 pre-computed ARKit/FACS blendshapes + 4x4 head transformation matrix
+ * directly to our OpenSCAD FACS expression & kinetic pose parameters.
+ */
+export function extractExpressionFromBlendshapes(blendshapeInput, transformMatrix = null) {
+  const b = blendshapeCategoriesToMap(blendshapeInput);
+
+  const blinkL = clamp(b.eyeBlinkLeft ?? 0, 0, 1);
+  const blinkR = clamp(b.eyeBlinkRight ?? 0, 0, 1);
+  const wideL = clamp(b.eyeWideLeft ?? 0, 0, 1);
+  const wideR = clamp(b.eyeWideRight ?? 0, 0, 1);
+  const squintL = clamp(b.eyeSquintLeft ?? 0, 0, 1);
+  const squintR = clamp(b.eyeSquintRight ?? 0, 0, 1);
+
+  const openL = clamp(0.92 - blinkL * 0.82 + wideL * 0.35 - squintL * 0.18, 0.1, 1.3);
+  const openR = clamp(0.92 - blinkR * 0.82 + wideR * 0.35 - squintR * 0.18, 0.1, 1.3);
+  const eye_openness = Number(((openL + openR) * 0.5).toFixed(2));
+
+  // Conjugate 3D eye gaze from MediaPipe eyeLookIn/Out/Up/Down blendshapes
+  const gazeRight = ((b.eyeLookOutRight ?? 0) + (b.eyeLookInLeft ?? 0)) * 0.5;
+  const gazeLeft = ((b.eyeLookOutLeft ?? 0) + (b.eyeLookInRight ?? 0)) * 0.5;
+  const gazeUp = ((b.eyeLookUpLeft ?? 0) + (b.eyeLookUpRight ?? 0)) * 0.5;
+  const gazeDown = ((b.eyeLookDownLeft ?? 0) + (b.eyeLookDownRight ?? 0)) * 0.5;
+  const pupil_gaze_x = Number(clamp((gazeRight - gazeLeft) * 1.45, -1, 1).toFixed(2));
+  const pupil_gaze_y = Number(clamp((gazeUp - gazeDown) * 1.45, -1, 1).toFixed(2));
+
+  // Brow Action Units (AU1 inner brow raiser, AU2 outer brow raiser, AU4 brow lowerer)
+  const browInUp = clamp(b.browInnerUp ?? 0, 0, 1);
+  const browOutUp = clamp(((b.browOuterUpLeft ?? 0) + (b.browOuterUpRight ?? 0)) * 0.5, 0, 1);
+  const browDown = clamp(((b.browDownLeft ?? 0) + (b.browDownRight ?? 0)) * 0.5, 0, 1);
+  const brow_height = Number(clamp((browInUp * 0.55 + browOutUp * 0.55) - browDown * 0.85, -0.8, 1.0).toFixed(2));
+  const brow_arch = Number(clamp(0.25 + browOutUp * 0.75 - browDown * 0.25, -0.2, 1.0).toFixed(2));
+  const brow_furrow = Number(clamp(browDown * 1.15 - browInUp * 0.65, -0.8, 1.0).toFixed(2));
+
+  // Mouth, Cheek & Mandible Action Units (AU6, AU12, AU15, AU25, AU26)
+  const smileAvg = ((b.mouthSmileLeft ?? 0) + (b.mouthSmileRight ?? 0)) * 0.5;
+  const frownAvg = ((b.mouthFrownLeft ?? 0) + (b.mouthFrownRight ?? 0)) * 0.5;
+  const stretchAvg = ((b.mouthStretchLeft ?? 0) + (b.mouthStretchRight ?? 0)) * 0.5;
+  const mouth_smile = Number(clamp(smileAvg * 1.15 - frownAvg * 1.05 - stretchAvg * 0.25, -1.0, 1.0).toFixed(2));
+
+  const jawOpen = clamp(b.jawOpen ?? 0, 0, 1);
+  const mouthClose = clamp(b.mouthClose ?? 0, 0, 1);
+  const mouthFunnel = clamp(b.mouthFunnel ?? 0, 0, 1);
+  const upperUp = ((b.mouthUpperUpLeft ?? 0) + (b.mouthUpperUpRight ?? 0)) * 0.5;
+  const lowerDown = ((b.mouthLowerDownLeft ?? 0) + (b.mouthLowerDownRight ?? 0)) * 0.5;
+
+  const mouth_openness = Number(
+    clamp(Math.max(0, jawOpen - mouthClose * 0.5) * 0.95 + mouthFunnel * 0.35 + (upperUp + lowerDown) * 0.25, 0, 1).toFixed(2)
+  );
+  const jaw_drop = Number(clamp(jawOpen * 0.92 + mouthFunnel * 0.15, 0, 1).toFixed(2));
+  const cheekSquint = ((b.cheekSquintLeft ?? 0) + (b.cheekSquintRight ?? 0)) * 0.5;
+  const cheek_puff = Number(clamp((b.cheekPuff ?? 0) * 0.95 + cheekSquint * 0.55 + Math.max(0, mouth_smile) * 0.35, 0, 1).toFixed(2));
+
+  // Extract 3D head yaw from MediaPipe 4x4 facialTransformationMatrices (if provided) for kinetic turn_angle
+  let turn_angle = 25;
+  const matData = transformMatrix?.data || (Array.isArray(transformMatrix) ? transformMatrix : null);
+  if (matData && matData.length >= 11) {
+    const yawRad = Math.atan2(matData[8], matData[10]);
+    turn_angle = Math.round(clamp(180 + (yawRad * 180) / Math.PI * 2.2, 0, 360));
+  } else if (Math.abs(pupil_gaze_x) > 0.05 || jaw_drop > 0.05) {
+    turn_angle = Math.round(clamp(45 + pupil_gaze_x * 45 + jaw_drop * 35, 0, 360));
+  }
+
+  // Classify dominant FACS preset label
+  const isWink = Math.abs(blinkL - blinkR) > 0.38 && Math.max(blinkL, blinkR) > 0.5;
+  const isSkeptical = Math.abs((b.browOuterUpLeft ?? 0) - (b.browOuterUpRight ?? 0)) > 0.28;
+  let detected_preset = "neutral";
+  if (isWink) detected_preset = "wink";
+  else if (jawOpen > 0.45 && (browInUp > 0.35 || wideL > 0.25)) detected_preset = "surprised";
+  else if (mouth_smile > 0.42) detected_preset = "happy";
+  else if (browDown > 0.38 && mouth_smile < -0.15) detected_preset = "angry";
+  else if (frownAvg > 0.32 || (browInUp > 0.35 && mouth_smile < -0.2)) detected_preset = "sad";
+  else if (isSkeptical) detected_preset = "skeptical";
+
+  // Instantaneous mouth aperture score used for Active-Speaker ("who is talking") tracking
+  const mouthActivity = clamp(jawOpen * 0.72 + mouthFunnel * 0.38 + (upperUp + lowerDown) * 0.35, 0, 1);
+
+  return {
+    expr_preset: "custom",
+    detected_preset,
+    eye_openness,
+    pupil_gaze_x,
+    pupil_gaze_y,
+    brow_height,
+    brow_arch,
+    brow_furrow,
+    mouth_smile,
+    mouth_openness,
+    jaw_drop,
+    cheek_puff,
+    turn_angle,
+    mouthActivity,
+  };
+}
+
+/**
+ * Extract personal anatomical facial proportions (`face_shape`, `nose_width`, `nose_length`,
+ * `nose_bridge_curve`, `nose_tip_tilt`, `lip_fullness`, `eye_tilt`, `iris_size`) from
+ * MediaPipe FaceLandmarker's 478 3D canonical landmarks.
+ */
+export function extractAnatomyFromLandmarks(landmarks) {
+  if (!Array.isArray(landmarks) || landmarks.length < 400) {
+    return {
+      face_shape: "oval",
+      nose_width: 1.0,
+      nose_length: 1.0,
+      nose_bridge_curve: 0.0,
+      nose_tip_tilt: 0.0,
+      lip_fullness: 1.0,
+      eye_tilt: 4.0,
+      iris_size: 1.0,
+    };
+  }
+
+  // Canonical MediaPipe Face Mesh indices:
+  // 10 = trichion (forehead top), 152 = menton (chin bottom)
+  // 234 / 454 = left / right bizygomatic cheek prominence
+  // 54 / 284 = left / right temple forehead width
+  // 172 / 397 = left / right gonion mandibular jaw angle
+  // 149 / 378 = left / right lower chin taper
+  const wCheek = Math.max(1e-4, dist3d(landmarks[234], landmarks[454]));
+  const hFace = Math.max(1e-4, dist3d(landmarks[10], landmarks[152]));
+  const wTemple = dist3d(landmarks[54], landmarks[284]);
+  const wJaw = dist3d(landmarks[172], landmarks[397]);
+  const wChin = dist3d(landmarks[149], landmarks[378]);
+
+  const hwRatio = hFace / wCheek;
+  const templeRatio = wTemple / wCheek;
+  const jawRatio = wJaw / wCheek;
+  const chinRatio = wChin / Math.max(1e-4, wJaw);
+
+  let face_shape = "oval";
+  if (jawRatio >= 0.85 && chinRatio >= 0.56) {
+    face_shape = "square";
+  } else if (hwRatio <= 1.17 && jawRatio >= 0.79) {
+    face_shape = "round";
+  } else if (templeRatio <= 0.84 && jawRatio <= 0.73) {
+    face_shape = "diamond";
+  } else if (templeRatio >= 0.90 && jawRatio <= 0.72 && chinRatio <= 0.50) {
+    face_shape = "heart";
+  }
+
+  // Nose proportions: 129 / 358 alar wings, 168 nasion, 6 rhinion, 1 pronasale tip, 2 subnasale
+  const alarSpan = dist3d(landmarks[129], landmarks[358]);
+  const noseLen = dist3d(landmarks[168], landmarks[2]);
+  const nose_width = Number(clamp(alarSpan / (wCheek * 0.255), 0.65, 1.45).toFixed(2));
+  const nose_length = Number(clamp(noseLen / (hFace * 0.31), 0.75, 1.30).toFixed(2));
+
+  const pNasion = landmarks[168];
+  const pRhinion = landmarks[6] || landmarks[197];
+  const pTip = landmarks[1];
+  const pSub = landmarks[2];
+  const midZ = ((pNasion?.z || 0) + (pTip?.z || 0)) * 0.5;
+  const bridgeBump = (midZ - (pRhinion?.z || midZ)) / Math.max(1e-4, wCheek);
+  const nose_bridge_curve = Number(clamp(bridgeBump * 4.5, -0.5, 0.5).toFixed(2));
+
+  const tipRelY = ((pSub?.y || 0) - (pTip?.y || 0)) / Math.max(1e-4, noseLen);
+  const nose_tip_tilt = Number(clamp((tipRelY - 0.14) * 3.2, -0.5, 0.5).toFixed(2));
+
+  // Vermilion lip fullness: 0 upper tubercle, 13 upper inner, 14 lower inner, 17 lower mentolabial, 61 / 291 commissures
+  const mouthW = Math.max(1e-4, dist3d(landmarks[61], landmarks[291]));
+  const upperLipH = dist3d(landmarks[0], landmarks[13]);
+  const lowerLipH = dist3d(landmarks[14], landmarks[17]);
+  const lip_fullness = Number(clamp(((upperLipH + lowerLipH) / mouthW) / 0.26, 0.5, 1.8).toFixed(2));
+
+  // Canthal eye tilt (degrees): 133 medial -> 33 lateral (right eye), 362 medial -> 263 lateral (left eye)
+  const rollAngle = Math.atan2(
+    (landmarks[263]?.y || 0) - (landmarks[33]?.y || 0),
+    (landmarks[263]?.x || 1) - (landmarks[33]?.x || 0)
+  );
+  const tiltR =
+    Math.atan2(
+      (landmarks[133]?.y || 0) - (landmarks[33]?.y || 0),
+      Math.abs((landmarks[33]?.x || 0) - (landmarks[133]?.x || 0))
+    ) + rollAngle;
+  const tiltL =
+    Math.atan2(
+      (landmarks[362]?.y || 0) - (landmarks[263]?.y || 0),
+      Math.abs((landmarks[263]?.x || 0) - (landmarks[362]?.x || 0))
+    ) - rollAngle;
+  const eye_tilt = Number(clamp((((tiltR + tiltL) * 0.5) * 180) / Math.PI * 1.4, -15, 15).toFixed(1));
+
+  // Iris scale from landmarks 469..471 (if 478 iris landmarks present)
+  let iris_size = 1.0;
+  if (landmarks.length >= 474 && landmarks[469] && landmarks[471]) {
+    const irisD = dist2d(landmarks[469], landmarks[471]);
+    const eyeW = Math.max(1e-4, dist2d(landmarks[33], landmarks[133]));
+    iris_size = Number(clamp((irisD / eyeW) / 0.41, 0.7, 1.4).toFixed(2));
+  }
+
+  return {
+    face_shape,
+    nose_width,
+    nose_length,
+    nose_bridge_curve,
+    nose_tip_tilt,
+    lip_fullness,
+    eye_tilt,
+    iris_size,
+  };
+}
+
+/**
+ * Multi-Face Active-Speaker ("Who Is Talking") Tracker.
+ * Combines MediaPipe FaceLandmarker per-face mouth blendshape dynamics (`jawOpen`, `mouthFunnel`)
+ * with `hark` WebRTC/Web-Audio voice activity (`isAudioSpeaking`, `volumeDb`) across up to 4 faces.
+ */
+export class ActiveSpeakerTracker {
+  constructor({ windowSize = 16, switchHoldMs = 350, speakingThreshold = 0.045 } = {}) {
+    this.windowSize = windowSize;
+    this.switchHoldMs = switchHoldMs;
+    this.speakingThreshold = speakingThreshold;
+    this.tracks = [];
+    this.activeSpeakerIndex = 0;
+    this.lastSwitchTimeMs = 0;
+  }
+
+  reset() {
+    this.tracks = [];
+    this.activeSpeakerIndex = 0;
+    this.lastSwitchTimeMs = 0;
+  }
+
+  /**
+   * Process a frame of MediaPipe FaceLandmarker detections (`faceLandmarks`, `faceBlendshapes`,
+   * `facialTransformationMatrices`) plus current `hark` audio state.
+   */
+  update({
+    faceLandmarks = [],
+    faceBlendshapes = [],
+    facialTransformationMatrices = [],
+    audioSpeaking = true,
+    audioLevel = 0.5,
+    timestampMs = Date.now(),
+  } = {}) {
+    const count = Math.max(faceLandmarks.length, faceBlendshapes.length);
+    if (count === 0) {
+      return {
+        faceCount: 0,
+        activeSpeakerIndex: -1,
+        activeFace: null,
+        faces: [],
+      };
+    }
+
+    while (this.tracks.length < count) {
+      this.tracks.push({ history: [], smoothAnat: null });
+    }
+    this.tracks.length = count;
+
+    const audioGate = audioSpeaking ? 0.65 + 0.35 * clamp(audioLevel, 0, 1) : 0.45;
+    const faces = [];
+
+    for (let i = 0; i < count; i++) {
+      const lm = faceLandmarks[i] || [];
+      const bs = faceBlendshapes[i] || {};
+      const mat = facialTransformationMatrices[i] || null;
+      const expr = extractExpressionFromBlendshapes(bs, mat);
+      const rawAnat = extractAnatomyFromLandmarks(lm);
+
+      // Fallback mouth activity from landmarks (13 upper inner lip, 14 lower inner lip, 61/291 commissures)
+      let mouthOpenMetric = expr.mouthActivity;
+      if (mouthOpenMetric === 0 && lm.length > 291) {
+        const mar = dist3d(lm[13], lm[14]) / Math.max(1e-4, dist3d(lm[61], lm[291]));
+        mouthOpenMetric = clamp(mar * 1.8, 0, 1);
+        expr.mouth_openness = Number(clamp(mar * 1.6, 0, 1).toFixed(2));
+        expr.jaw_drop = Number(clamp(mar * 1.2, 0, 1).toFixed(2));
+      }
+
+      const track = this.tracks[i];
+      track.history.push(mouthOpenMetric);
+      if (track.history.length > this.windowSize) {
+        track.history.shift();
+      }
+
+      // Compute lip velocity (mean |delta|) + variance over the sliding window
+      const hist = track.history;
+      let deltaSum = 0;
+      let mean = 0;
+      for (let k = 0; k < hist.length; k++) {
+        mean += hist[k];
+        if (k > 0) deltaSum += Math.abs(hist[k] - hist[k - 1]);
+      }
+      mean /= hist.length;
+      let variance = 0;
+      for (let k = 0; k < hist.length; k++) {
+        variance += (hist[k] - mean) ** 2;
+      }
+      const stdDev = Math.sqrt(variance / hist.length);
+      const meanDelta = hist.length > 1 ? deltaSum / (hist.length - 1) : mouthOpenMetric * 0.25;
+
+      // Active-speaker kinetic score (lip oscillation velocity + opening variance + current aperture)
+      const visualKinetic = meanDelta * 0.55 + stdDev * 0.35 + mouthOpenMetric * 0.15;
+      const speakerScore = Number((visualKinetic * audioGate).toFixed(4));
+      const isSpeaking = speakerScore >= this.speakingThreshold && (audioSpeaking || visualKinetic >= this.speakingThreshold * 1.25);
+
+      // Exponential moving average (EMA) stabilization on continuous anatomical ratios
+      if (!track.smoothAnat) {
+        track.smoothAnat = { ...rawAnat };
+      } else {
+        const alpha = 0.22;
+        track.smoothAnat.face_shape = rawAnat.face_shape;
+        for (const key of [
+          "nose_width",
+          "nose_length",
+          "nose_bridge_curve",
+          "nose_tip_tilt",
+          "lip_fullness",
+          "eye_tilt",
+          "iris_size",
+        ]) {
+          track.smoothAnat[key] = Number(
+            (track.smoothAnat[key] * (1 - alpha) + rawAnat[key] * alpha).toFixed(2)
+          );
+        }
+      }
+
+      // Bounding box in normalized [0..1] video coordinates
+      let minX = 0.25 + i * 0.2, maxX = 0.75, minY = 0.15, maxY = 0.85;
+      if (lm.length > 0) {
+        minX = 1; maxX = 0; minY = 1; maxY = 0;
+        for (const p of lm) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+      }
+
+      faces.push({
+        index: i,
+        isSpeaking,
+        speakerScore,
+        mouthActivity: mouthOpenMetric,
+        anatomy: { ...track.smoothAnat },
+        expression: expr,
+        bbox: { minX, maxX, minY, maxY },
+      });
+    }
+
+    // Select the face with highest active-speaker score (with hysteresis hold window)
+    let bestIdx = 0;
+    let bestScore = -1;
+    for (const f of faces) {
+      if (f.speakerScore > bestScore) {
+        bestScore = f.speakerScore;
+        bestIdx = f.index;
+      }
+    }
+
+    if (
+      this.activeSpeakerIndex >= count ||
+      bestIdx === this.activeSpeakerIndex ||
+      timestampMs - this.lastSwitchTimeMs >= this.switchHoldMs ||
+      bestScore > (faces[this.activeSpeakerIndex]?.speakerScore || 0) + 0.025
+    ) {
+      if (bestIdx !== this.activeSpeakerIndex) {
+        this.lastSwitchTimeMs = timestampMs;
+      }
+      this.activeSpeakerIndex = bestIdx;
+    }
+
+    return {
+      faceCount: count,
+      activeSpeakerIndex: this.activeSpeakerIndex,
+      activeFace: faces[this.activeSpeakerIndex] || faces[0],
+      faces,
+    };
+  }
+}
+

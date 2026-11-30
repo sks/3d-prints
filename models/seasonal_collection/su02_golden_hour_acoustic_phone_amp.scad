@@ -156,7 +156,7 @@ module su02_golden_hour_acoustic_phone_amp() {
 
                 // Self-Supporting Rear Solar-Chimney Vault inside Backrest Tower (Rule 8.2 & 8.4)
                 translate([0, 34.0, base_h])
-                    se_cutaway_arch_window_3d(w = 64.0, d_cut = 26.0, h_rect = 14.0);
+                    se_cutaway_arch_window_3d(w = 64.0, d_cut = 16.0, h_rect = 14.0);
 
                 // Normal-Aligned Apple MagSafe Charger Puck Recess (56.4 x 4.2 mm) + 6.5 mm Cord Channel
                 translate([0, 10.5, 42.0])
@@ -168,10 +168,10 @@ module su02_golden_hour_acoustic_phone_amp() {
 
                 // 3x Rear Convective Solar-Chimney Cooling Slots behind phone backrest
                 translate([0, 0, 18.0])
-                    linear_extrude(height = 40.0)
+                    linear_extrude(height = 18.0)
                         for (cx = [-22.0, 0.0, 22.0])
                             translate([cx, 25.0])
-                            st_lcars_pill_2d(5.6, 13.0);
+                            st_lcars_pill_2d(5.6, 11.0);
 
                 // Cut-Open Front (-Y) 45-Deg Sunset Amphitheatre Alcove between the Twin Acoustic Horns
                 translate([0, -37.0, base_h])

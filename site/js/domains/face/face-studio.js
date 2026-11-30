@@ -11,6 +11,7 @@ import {
   buildFaceFilename,
   generateFaceScadSource,
 } from "./face-scad-generator.js";
+import { FaceWebcamController } from "./face-webcam-tracker.js";
 import { trianglesToSingleColor3mf } from "../wasm-lab/threemf-reverse-engineer.js";
 
 const state = defaultFaceState();
@@ -945,4 +946,116 @@ document.getElementById("download3mfBtn").addEventListener("click", async () => 
 loadBaseScad().then(() => {
   syncInputsFromState();
   drawFacePreview();
+});
+
+// ============================================================================
+// WEBCAM MEDIAPIPE FACELANDMARKER + HARK ACTIVE-SPEAKER WIRING
+// ============================================================================
+const webcamVideoEl = document.getElementById("webcamVideo");
+const webcamOverlayEl = document.getElementById("webcamOverlay");
+const speakerTelemetryEl = document.getElementById("speakerTelemetry");
+const vadMeterFillEl = document.getElementById("vadMeterFill");
+const autoLockSpeakerEl = document.getElementById("autoLockSpeaker");
+const fitPersonalAnatomyEl = document.getElementById("fitPersonalAnatomy");
+const freezePoseBtn = document.getElementById("freezePoseBtn");
+
+const webcamCtrl = new FaceWebcamController({
+  videoEl: webcamVideoEl,
+  overlayCanvasEl: webcamOverlayEl,
+  onStatusChange: (msg) => {
+    if (statusEl) statusEl.textContent = msg;
+  },
+  onFrameResult: (res) => {
+    const vadPct = Math.round(Math.min(100, Math.max(4, (res.audioLevel || 0) * 100)));
+    if (vadMeterFillEl) vadMeterFillEl.style.width = `${vadPct}%`;
+
+    if (!res.activeFace) {
+      if (speakerTelemetryEl) {
+        speakerTelemetryEl.innerHTML = `<strong>No face detected in frame.</strong> Position 1–4 faces in front of the camera.`;
+      }
+      return;
+    }
+
+    const autoLock = autoLockSpeakerEl ? autoLockSpeakerEl.checked : true;
+    const fitAnat = fitPersonalAnatomyEl ? fitPersonalAnatomyEl.checked : true;
+    const targetFace = autoLock ? res.activeFace : res.faces[0] || res.activeFace;
+
+    if (fitAnat && targetFace.anatomy) {
+      Object.assign(state, targetFace.anatomy);
+    }
+    if (targetFace.expression) {
+      const {
+        eye_openness,
+        pupil_gaze_x,
+        pupil_gaze_y,
+        brow_height,
+        brow_arch,
+        brow_furrow,
+        mouth_smile,
+        mouth_openness,
+        jaw_drop,
+        cheek_puff,
+        turn_angle,
+      } = targetFace.expression;
+      Object.assign(state, {
+        expr_preset: "custom",
+        eye_openness,
+        pupil_gaze_x,
+        pupil_gaze_y,
+        brow_height,
+        brow_arch,
+        brow_furrow,
+        mouth_smile,
+        mouth_openness,
+        jaw_drop,
+        cheek_puff,
+        turn_angle,
+      });
+    }
+
+    if (speakerTelemetryEl) {
+      const badges = res.faces
+        .map(
+          (f) =>
+            `<span style="display:inline-block;margin-right:6px;padding:1px 6px;border-radius:4px;background:${
+              f.index === targetFace.index ? "rgba(16,185,129,0.25)" : "rgba(51,65,85,0.4)"
+            };border:1px solid ${f.index === targetFace.index ? "#10b981" : "#475569"};">` +
+            `${f.isSpeaking ? "🗣️" : "😶"} #${f.index + 1} (${f.anatomy.face_shape}, score ${f.speakerScore.toFixed(2)})</span>`
+        )
+        .join("");
+      speakerTelemetryEl.innerHTML =
+        `<div><strong>Active Target: Speaker #${targetFace.index + 1}</strong> · ` +
+        `Shape <code>${targetFace.anatomy.face_shape}</code> · ` +
+        `Expression <code>${targetFace.expression.detected_preset}</code> · ` +
+        `Mouth Open <code>${Math.round(targetFace.expression.mouth_openness * 100)}%</code></div>` +
+        `<div style="margin-top:4px;">${badges}</div>`;
+    }
+
+    syncInputsFromState();
+    drawFacePreview();
+  },
+});
+
+document.getElementById("startWebcamBtn")?.addEventListener("click", () => {
+  webcamCtrl.startWebcam();
+});
+
+document.getElementById("simSpeakersBtn")?.addEventListener("click", () => {
+  webcamCtrl.startSimulatedSpeakers();
+});
+
+freezePoseBtn?.addEventListener("click", () => {
+  const isFrozen = webcamCtrl.toggleFreeze();
+  freezePoseBtn.textContent = isFrozen ? "▶ Resume Live Tracking" : "❄️ Freeze Pose";
+  if (statusEl) {
+    statusEl.textContent = isFrozen
+      ? "Frozen active speaker's 3D facial anatomy & expression — ready to download .SCAD or .3MF!"
+      : "Resumed live webcam & active-speaker tracking.";
+  }
+});
+
+document.getElementById("stopWebcamBtn")?.addEventListener("click", () => {
+  webcamCtrl.stop();
+  if (vadMeterFillEl) vadMeterFillEl.style.width = "0%";
+  if (statusEl) statusEl.textContent = "Webcam & active-speaker tracking stopped.";
 });

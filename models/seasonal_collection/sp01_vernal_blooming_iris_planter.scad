@@ -141,10 +141,9 @@ module sp01_vernal_blooming_iris_planter() {
                     rotate([0, 0, a]) {
                         translate([21.0, 0, 11.2])
                             rotate([0, 90, 0])
-                                rotate([0, 0, 45])
-                                    cylinder(h = 28.0, d = 14.0, center = true, $fn = 4);
-                        translate([22.0, 0, 15.5])
-                            linear_extrude(height = 8.5)
+                                cylinder(h = 28.0, d = 10.0, center = true, $fn = 4);
+                        translate([22.0, 0, 14.5])
+                            linear_extrude(height = 9.5)
                                 st_lcars_pill_2d(18.5, 3.8);
                     }
 
@@ -165,8 +164,7 @@ module sp01_vernal_blooming_iris_planter() {
                     cylinder(h = pod_h + 6.0, d = gauge_tube_d, $fn = 36);
                 translate([r_out * 0.5, 0, 10.4])
                     rotate([0, 90, 0])
-                        rotate([0, 0, 45])
-                            cylinder(h = r_out + 4.0, d = 8.8, center = true, $fn = 4);
+                        cylinder(h = r_out + 4.0, d = 8.8, center = true, $fn = 4);
 
                 // Cut-Open Front (-Y) 45-Deg Botanical Cutaway Window into Upper Planter Wall
                 translate([0, -r_out + 4.0, 22.2])

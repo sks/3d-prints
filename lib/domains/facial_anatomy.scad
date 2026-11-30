@@ -1850,18 +1850,24 @@ module face_upright_bust_3d(
                         translate([s * 2.1 * sc, 32.0 * sc, 53.2 * sc])
                             sphere(r = 1.05 * sc, $fn = 14);
                     }
-                    // Nasolabial fold sweeping from alar wing outside oral commissure
+                    // Nasolabial fold sweeping from alar wing outside oral commissure (anchored into cheek so lower fold never hangs in mid-air)
                     nl_r = (1.15 + 0.55 * max(0.0, smile)) * sc;
                     hull() {
                         translate([s * 6.0 * sc * nw_m, 29.2 * sc, 58.2 * sc])
                             sphere(r = nl_r, $fn = 16);
-                        translate([s * (mw_3d * 0.46 + 3.2 * sc), 27.2 * sc, 54.5 * sc + smile_dz * 0.3])
+                        translate([s * 5.5 * sc * nw_m, 24.0 * sc, 55.0 * sc])
+                            sphere(r = nl_r, $fn = 16);
+                        translate([s * (mw_3d * 0.46 + 2.2 * sc), 25.2 * sc, 54.5 * sc + smile_dz * 0.3])
+                            sphere(r = nl_r * 1.15, $fn = 16);
+                        translate([s * (mw_3d * 0.38), 20.5 * sc, 51.5 * sc])
                             sphere(r = nl_r * 1.15, $fn = 16);
                     }
                     hull() {
-                        translate([s * (mw_3d * 0.46 + 3.2 * sc), 27.2 * sc, 54.5 * sc + smile_dz * 0.3])
+                        translate([s * (mw_3d * 0.46 + 2.2 * sc), 25.2 * sc, 54.5 * sc + smile_dz * 0.3])
                             sphere(r = nl_r * 1.15, $fn = 16);
-                        translate([s * (mw_3d * 0.52 + 2.4 * sc), 24.8 * sc, 50.2 * sc + smile_dz * 0.5])
+                        translate([s * (mw_3d * 0.38), 20.5 * sc, 51.5 * sc])
+                            sphere(r = nl_r * 1.15, $fn = 16);
+                        translate([s * (mw_3d * 0.48 + 1.4 * sc), 22.4 * sc, 51.2 * sc + smile_dz * 0.5])
                             sphere(r = nl_r * 0.85, $fn = 16);
                     }
                 }
@@ -1871,11 +1877,15 @@ module face_upright_bust_3d(
                     for (s = [-1, 1])
                         translate([s * 27.5 * sc * tt, -2.5 * sc, 62.5 * sc])
                         rotate([0, s * -6, s * -(16 + 24 * ear_p + kin_ear_ang)]) {
-                            // Self-supporting 45-deg ear root & lobule (earlobe)
+                            // Self-supporting 45-deg ear root & lobule anchored inside mastoid/jaw (zero mid-air earlobe island!)
                             hull() {
-                                translate([0, 0, -7.5 * sc * ear_s])
+                                translate([-s * 6.5 * sc, 1.5 * sc, -9.2 * sc * ear_s])
+                                    sphere(r = 2.6 * sc, $fn = 16);
+                                translate([-s * 4.5 * sc, 1.0 * sc, -2.0 * sc * ear_s])
+                                    sphere(r = 3.0 * sc, $fn = 16);
+                                translate([0, 0, -6.5 * sc * ear_s])
                                     sphere(r = 2.0 * sc, $fn = 16);
-                                translate([s * 2.8 * sc * ear_s, 0.5 * sc, -5.2 * sc * ear_s])
+                                translate([s * 2.8 * sc * ear_s, 0.5 * sc, -4.8 * sc * ear_s])
                                     sphere(r = 2.6 * sc * ear_s, $fn = 18);
                                 translate([s * 1.5 * sc * ear_s, -1.0 * sc, 1.0 * sc * ear_s])
                                     sphere(r = 3.2 * sc * ear_s, $fn = 18);
@@ -2249,28 +2259,36 @@ module face_upright_bust_3d(
             }
         }
 
-        // 3D Cylindrically Wrapped Mustache Plumes
+        // 3D Cylindrically Wrapped Mustache Plumes (anchored into cheek/modiolus with >=45-deg corbel so outer tips never hang in mid-air)
         if (bstyle == "chevron_mustache" || bstyle == "handlebar_mustache" || bstyle == "full_beard" || bstyle == "goatee") {
             is_bar = (bstyle == "handlebar_mustache") || (mcurl > 0.45);
-            curl_dz = is_bar ? ((0.6 + mcurl * 2.8) * sc) : (-1.6 * sc);
+            curl_dz = is_bar ? ((0.8 + mcurl * 2.6) * sc) : (0.0);
             for (s = [-1, 1]) {
                 hull() {
                     translate([s * 1.1 * sc, 32.8 * sc, 54.8 * sc])
                         sphere(r = 1.65 * sc, $fn = 16);
                     translate([s * 6.5 * sc, 31.6 * sc, 54.4 * sc])
                         sphere(r = 1.85 * sc, $fn = 16);
+                    translate([s * 5.2 * sc, 27.5 * sc, 52.2 * sc])
+                        sphere(r = 1.75 * sc, $fn = 16);
                 }
                 hull() {
                     translate([s * 6.5 * sc, 31.6 * sc, 54.4 * sc])
                         sphere(r = 1.85 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.48 + 1.5 * sc), 26.8 * sc, 52.0 * sc])
+                    translate([s * 5.2 * sc, 27.5 * sc, 52.2 * sc])
+                        sphere(r = 1.75 * sc, $fn = 16);
+                    translate([s * (mw_3d * 0.46 + 1.0 * sc), 25.4 * sc, 52.4 * sc])
                         sphere(r = 1.55 * sc, $fn = 16);
+                    translate([s * (mw_3d * 0.38), 21.0 * sc, 50.0 * sc])
+                        sphere(r = 1.85 * sc, $fn = 16);
                 }
                 hull() {
-                    translate([s * (mw_3d * 0.48 + 1.5 * sc), 26.8 * sc, 52.0 * sc])
+                    translate([s * (mw_3d * 0.46 + 1.0 * sc), 25.4 * sc, 52.4 * sc])
                         sphere(r = 1.55 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.58 + 3.2 * sc), 24.8 * sc, 52.0 * sc + curl_dz])
-                        sphere(r = 1.10 * sc, $fn = 14);
+                    translate([s * (mw_3d * 0.38), 21.0 * sc, 50.0 * sc])
+                        sphere(r = 1.85 * sc, $fn = 16);
+                    translate([s * (mw_3d * 0.56 + 2.4 * sc), 22.8 * sc, 52.8 * sc + curl_dz])
+                        sphere(r = 1.15 * sc, $fn = 14);
                 }
             }
         }

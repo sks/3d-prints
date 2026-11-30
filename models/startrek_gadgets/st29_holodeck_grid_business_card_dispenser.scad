@@ -127,7 +127,7 @@ module st29_holodeck_grid_business_card_dispenser() {
         for (wx = [-32 : 16 : 32])
             for (wz = [18, 32])
                 translate([wx, outer_d * 0.5 - 5.5, wz])
-                    rotate([90, 45, 0])
+                    rotate([90, 0, 0])
                         cylinder(h = 14.0, d = 8.0, center = true, $fn = 4);
 
         // 2x Underside 8x3 mm Magnet Pockets

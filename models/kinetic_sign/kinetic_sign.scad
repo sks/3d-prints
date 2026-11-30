@@ -31,8 +31,8 @@ word_2 = "CLOSED";
 turn_angle = 0; // [0:5:180]
 
 /* [Export Settings] */
-// Select "assembly" for upright desk-standing 3D inspection, or individual Z=0 print-ready parts
-part = "assembly"; // ["assembly", "base_frame", "gear_left", "gear_right", "sun_gear", "planet_1to1", "planet_3to2", "letter_1", "letter_2", "letter_3", "letter_4"]
+// Select individual Z=0 print-ready parts, or "assembly" for upright desk-standing 3D inspection
+part = "base_frame"; // ["base_frame", "gear_left", "gear_right", "sun_gear", "planet_1to1", "planet_3to2", "letter_1", "letter_2", "letter_3", "letter_4", "assembly"]
 
 /* [Mechanism Dimensions] */
 // Main carrier gear pitch radius in mm (center-to-center = 2 * main_pitch_r)

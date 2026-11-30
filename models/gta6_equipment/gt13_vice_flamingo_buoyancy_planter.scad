@@ -90,10 +90,9 @@ module gt13_vice_flamingo_buoyancy_planter() {
                 rotate([0, 0, a]) {
                     translate([21.0, 0, 11.5])
                         rotate([0, 90, 0])
-                            rotate([0, 0, 45])
-                                cylinder(h = 26.0, d = 13.0, center = true, $fn = 4);
-                    translate([22.0, 0, 16.0])
-                        linear_extrude(height = 9.0)
+                            cylinder(h = 26.0, d = 9.5, center = true, $fn = 4);
+                    translate([22.0, 0, 15.0])
+                        linear_extrude(height = 10.0)
                             st_lcars_pill_2d(18.0, 3.2);
                 }
 
@@ -114,8 +113,7 @@ module gt13_vice_flamingo_buoyancy_planter() {
                 cylinder(h = pod_h + 6.0, d = gauge_tube_d, $fn = 36);
             translate([r_out * 0.5, 0, 10.5])
                 rotate([0, 90, 0])
-                    rotate([0, 0, 45])
-                        cylinder(h = r_out + 4.0, d = 9.0, center = true, $fn = 4);
+                    cylinder(h = r_out + 4.0, d = 9.0, center = true, $fn = 4);
 
             // Underside 8x3 mm Neodymium Magnet Pocket (z = 0..5.08 mm under z = 6.0 mm solid floor!)
             st_mag_pocket_bottom(8.28, 3.2);

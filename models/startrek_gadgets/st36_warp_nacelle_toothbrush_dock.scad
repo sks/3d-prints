@@ -89,7 +89,7 @@ module st36_warp_nacelle_toothbrush_dock() {
         // Self-Supporting 45-Deg Chimney Airflow & Drainage Vents at base of Nacelles
         for (nx = [-28.0, 28.0])
             translate([nx, 0, 6.5])
-                rotate([90, 45, 0])
+                rotate([90, 0, 0])
                     cylinder(h = 34.0, d = 8.0, center = true, $fn = 4);
 
         // 2x Underside 8x3 mm Magnet Pockets
