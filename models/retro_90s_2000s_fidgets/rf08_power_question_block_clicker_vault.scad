@@ -135,20 +135,18 @@ module rf08_power_question_block_clicker_vault() {
                             cylinder(h = 2.4, r1 = 12.5, r2 = 8.8, $fn = 48);
                     }
 
-                    // Classic Platformer Coin Outer Ring & 4 Star-Burst Rays on Top Face (clear of center axle bore!)
-                    st_color(ST_STAR_SILVER) {
-                        up(5.2)
-                            linear_extrude(height = 1.6, convexity = 6)
-                                union() {
-                                    difference() {
-                                        circle(r = r_coin - 2.5, $fn = 56);
-                                        circle(r = r_coin - 5.2, $fn = 56);
-                                    }
-                                    zrot_copies(n = 4)
-                                        translate([14.5, 0])
-                                            st_rounded_rect_2d(5.2, 3.2, 1.0);
-                                }
-                    }
+                    // Reusable 4-Crest Circular Harmonic Power-Up Coin Wave Ring & Star-Burst Rays on Top Face
+                    st_circular_wave_track_3d(
+                        r_in = 14.0,
+                        r_out = r_coin - 1.8,
+                        base_z = 5.2,
+                        low_h = 0.6,
+                        lift_h = 3.4,
+                        lobes = 4,
+                        phase_deg = 90.0,
+                        track_color = ST_STAR_SILVER,
+                        crest_color = ST_LCARS_AMBER
+                    );
                 }
 
                 // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits

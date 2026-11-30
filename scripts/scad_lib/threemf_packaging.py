@@ -384,11 +384,11 @@ def generate_3mf_guide_markdown(
             f"**Press-Fit Neodymium Magnets**: This model includes self-supporting 45°-vaulted pockets for {' and '.join(mag_desc)}. Press each neodymium magnet firmly flush into its pocket (add a tiny drop of CA superglue if your filament shrinks slightly). Verify N/S polarity alignment before seating mating magnetic parts."
         )
 
-    if "st07_helical_cam_track(" in scad_text:
+    if any(tok in scad_text for tok in ("st07_helical_cam_track(", "st_circular_wave_track_3d(", "mech_circular_wave_track_3d(")):
         asm_steps.append(
             "**Snap-Fit the Helical Pop-Up Pen Turret**: Align Part B (the 6-silo fluted translator spire) coaxially over Part A's tall central `36 mm` split-fork snap-axle post and press straight down until the retaining barb clicks into the upper bearing bore. Load up to 6 pens, styluses, or hobby knives (`<= 12 mm` OD) into the vertical through-bores. Their bottom tips rest directly on Part A's stationary helical cam track: as you click-rotate the turret, the pen entering the front **Starfleet Delta (`-Y`) selector tab** automatically rides up the cosine cam ramp and **pops up `+15 mm`** for effortless one-handed grabbing!"
         )
-    elif "st_rotary_ratchet_socket(" in scad_text or "st_rotary_ratchet_nubs(" in scad_text:
+    elif "st_rotary_ratchet_socket(" in scad_text or "st_rotary_ratchet_nubs(" in scad_text or "st_rotary_wave_pinion_knob(" in scad_text:
         asm_steps.append(
             "**Snap-Fit Flush Rotary Lid / Bezel Assembly**: Align Part B's underside 45°-tapered ratchet socket over Part A's central ratchet wheel and split-fork snap-axle post. Press firmly until the split axle prongs flex inward and click into the top retaining bevel. Rotate the dial/lid 2–3 full turns to seat the 3 compliant inward detent nubs against the ratchet teeth."
         )

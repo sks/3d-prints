@@ -155,14 +155,18 @@ module gt02_flashlight_battery_caddy_beacon() {
                             cylinder(h = 2.4, r1 = 12.0, r2 = 8.5, $fn = 48);
                     }
 
-                    // 6 Crenelated Tactical Strike-Bezel Crown Lugs & Beam Mode Pointer
-                    st_color(ST_WARP_CYAN) {
-                        for (a = [0 : 60 : 300])
-                            rotate([0, 0, a])
-                                translate([bezel_r - 3.6, 0, 5.2])
-                                    linear_extrude(height = 2.2)
-                                        st_rounded_rect_2d(4.8, 7.5, 1.5);
-                    }
+                    // Reusable 3-Crest Circular Harmonic Strike-Bezel Beam-Wave Crown
+                    st_circular_wave_track_3d(
+                        r_in = 13.5,
+                        r_out = bezel_r - 1.2,
+                        base_z = 5.2,
+                        low_h = 0.6,
+                        lift_h = 3.6,
+                        lobes = 3,
+                        phase_deg = 90.0,
+                        track_color = ST_WARP_CYAN,
+                        crest_color = ST_LCARS_GOLD
+                    );
                 }
 
                 // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits

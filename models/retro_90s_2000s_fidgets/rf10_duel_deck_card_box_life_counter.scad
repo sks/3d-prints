@@ -85,7 +85,22 @@ module rf10_duel_deck_card_box_life_counter() {
                             st_delta_2d(12.0, 16.0, 0.8);
                 }
 
-                // 3. Millennium Gold Twin Split-Fork Snap Axle Posts
+                // 3. Millennium Gold Twin Split-Fork Snap Axle Posts & Reusable Front Duel-Wave Dovetail Track
+                st_wave_cam_rails_mount(
+                    track_len = 64.0,
+                    track_y = -35.5,
+                    base_z = base_h,
+                    bar_d = 7.4,
+                    rail_w = 2.0,
+                    rail_h = 2.2,
+                    overhang = 0.70,
+                    pinion_window_w = 0.0,
+                    bay_count = 5,
+                    bay_pitch = 12.0,
+                    detent_r = 0.80,
+                    rail_color = ST_LCARS_GOLD
+                );
+
                 st_color(ST_LCARS_GOLD)
                     for (dx = dial_xs)
                         translate([dx, dial_y, 0])
@@ -149,10 +164,29 @@ module rf10_duel_deck_card_box_life_counter() {
                 }
             }
 
-        // First-Layer Z=0 Breakaway Print Sprues connecting Both Life-Point Dials
-        st_color(ST_HULL_GREY)
+        // PART D: Reusable Traveling 5-Lobe Sinusoidal Duel-Wave Slider Bar on Z = 0
+        wave_bar_y = dock_d * 0.5 + 9.5;
+        translate([0, wave_bar_y, 0])
+            st_wave_cam_rack_bar(
+                bar_len = 56.0,
+                bar_d = 7.4,
+                runner_h = 2.2,
+                lift_h = 6.5,
+                wavelength = 12.0,
+                rack_teeth = 0,
+                ridge_w = 4.5,
+                body_color = ST_HULL_DARK,
+                wave_color = ST_LCARS_GOLD,
+                crest_color = ST_CMD_RED,
+                swell_color = ST_STAR_SILVER
+            );
+
+        // First-Layer Z=0 Breakaway Print Sprues connecting Both Life-Point Dials & Duel-Wave Bar
+        st_color(ST_HULL_GREY) {
             for (dx = dial_xs)
                 st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.7], 2.2, 1.0);
+            st_breakaway_sprue([0.0, dock_d * 0.5 - 1.5], [0.0, wave_bar_y - 3.7 + 1.0], 2.2, 1.0);
+        }
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

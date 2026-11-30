@@ -286,3 +286,51 @@ module mnt_card_bay_mask(
                 cylinder(h = stack_h + 1.0, r = thumb_notch_r, $fn = 36);
     }
 }
+
+//! @component mnt_tealight_airgap_cradle_3d
+//! @domain Mounting & Ergonomics
+//! @summary Fire-safe convective air-gapped IKEA GLIMMA / Dollar Store 38mm tealight & diya cradle with 8 radial thermal stand-off fin ribs, bottom air-intake vents, and low-profile open-top retaining crown.
+//! @snippet_z0 mnt_tealight_airgap_cradle_3d(bore_d = 39.2, z_floor = 7.4, wall_h = 7.4, airgap_h = 1.4);
+//! @snippet_bosl2 mnt_tealight_airgap_cradle_3d(bore_d = vit_val("tealight_candle", "recommended"), z_floor = 7.4);
+module mnt_tealight_airgap_cradle_3d(
+    bore_d = 39.2,
+    z_floor = 7.4,
+    wall_t = 1.85,
+    wall_h = 7.4,
+    airgap_h = 1.4,
+    vent_count = 8,
+    rib_w = 1.6,
+    cup_color = undef,
+    rib_color = undef
+) {
+    vit_assert_range(bore_d, "tealight_candle", "tealight_bore_d");
+    assert(wall_h <= 9.5, "Tealight retaining wall_h above stand-off ribs must stay <= 9.5 mm so the 15.5 mm cup rim & flame sit clear of plastic");
+    assert(airgap_h >= 1.0, "Tealight bottom convective airgap_h must be >= 1.0 mm to prevent conductive PLA softening");
+    c_cup = is_undef(cup_color) ? dom_token("danger", CLR_CRIMSON) : cup_color;
+    c_rib = is_undef(rib_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : rib_color;
+    r_in  = bore_d * 0.5;
+    r_out = r_in + wall_t;
+
+    // 1. Ventilated low-profile retaining crown with 8 convective air-intake clefts & opposing finger-pinch slots
+    fdm_color(c_cup)
+        up(z_floor - 0.2)
+            difference() {
+                cylinder(h = airgap_h + wall_h + 0.2, r1 = r_out + 0.4, r2 = r_out, $fn = 64);
+                up(0.2)
+                    cylinder(h = airgap_h + wall_h + 1.0, r = r_in, $fn = 64);
+                // Radial bottom-reaching convective air-intake & cooling vents
+                for (vi = [0 : vent_count - 1])
+                    rotate([0, 0, vi * 360 / vent_count + 180 / vent_count])
+                        translate([r_in, 0, 0.2 + (airgap_h + wall_h + 1.0) * 0.5])
+                            cube([wall_t * 3.0, (vi % (vent_count / 2) == 0) ? 7.6 : 3.8, airgap_h + wall_h + 1.2], center = true);
+            }
+
+    // 2. Radial thermal stand-off fin ribs elevating the aluminum cup above a 1.4 mm convective air cushion
+    fdm_color(c_rib)
+        up(z_floor - 0.2)
+            linear_extrude(height = airgap_h + 0.2, convexity = 6)
+                for (vi = [0 : vent_count - 1])
+                    rotate([0, 0, vi * 360 / vent_count])
+                        translate([(r_in + 6.8) * 0.5, 0])
+                            dom_rounded_rect_2d(r_in - 7.2, rib_w, 0.6);
+}

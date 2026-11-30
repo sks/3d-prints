@@ -136,11 +136,22 @@ module st24_warp_factor_fidget_throttle() {
                             st_lcars_pill_2d(11.5, 3.6);
                 }
 
-            // Upper Ergonomic Helm Finger Grip Cap
-            st_color(ST_CMD_RED)
+            // Upper Ergonomic Helm Finger Grip Cap with 3-Crest Sinusoidal Warp-Field Wave Profile (wavelength = 9.5 mm)
+            st_color(ST_CMD_RED) {
                 up(base_h + 1.8)
-                    linear_extrude(height = 3.2, convexity = 6)
-                        st_rounded_rect_2d(18.0, 18.0, 4.0);
+                    linear_extrude(height = 2.0, convexity = 6)
+                        st_rounded_rect_2d(24.0, 16.0, 4.0);
+                rotate([90, 0, 0])
+                    linear_extrude(height = 11.0, center = true, convexity = 6)
+                        polygon(concat(
+                            [[-11.0, base_h + 3.4]],
+                            [for (s = [0 : 32])
+                                let(px = -11.0 + s * (22.0 / 32.0))
+                                [px, base_h + 3.6 + st_wave_cam_z(px, 5.4, pitch)]
+                            ],
+                            [[ 11.0, base_h + 3.4]]
+                        ));
+            }
         }
 
         // First-Layer Z=0 Breakaway Print Sprue

@@ -61,13 +61,19 @@ module st19_transporter_pad_nozzle_dock() {
                             linear_extrude(height = 3.2, convexity = 6)
                                 st_hex_2d(22.0);
 
-            // 3. LCARS Gold Transporter Console Rim & Pad Rings
+            // 3. LCARS Gold Transporter Console Rim, Pad Rings & 12-Tooth Annular Confinement Ratchet Collar
             st_color(ST_LCARS_GOLD) {
                 up(base_h - 0.2)
                     linear_extrude(height = 1.6)
                         difference() {
                             circle(d = platform_d - 3.0, $fn = 72);
                             circle(d = platform_d - 8.0, $fn = 72);
+                        }
+                up(base_h - 0.2)
+                    linear_extrude(height = 2.8, convexity = 8)
+                        difference() {
+                            st_ratchet_wheel_2d(center_cup_d * 0.5 + cup_wall + 1.1, 12, 0.85);
+                            circle(d = center_cup_d + 0.4, $fn = 48);
                         }
                 up(base_h + 9.6)
                     linear_extrude(height = 1.6)
@@ -101,6 +107,53 @@ module st19_transporter_pad_nozzle_dock() {
                 translate([pad_r, 0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
     }
+
+    // PART B: Rotary 3-Crest Annular Confinement Harmonic Wave Ring on Z = 0 (snaps around central cup ratchet!)
+    r_ring_in  = center_cup_d * 0.5 + cup_wall + 1.8;
+    r_ring_out = r_ring_in + 6.8;
+    ring_cx    = platform_d * 0.5 + r_ring_out + 7.0;
+
+    translate([ring_cx, 0, 0]) {
+        difference() {
+            union() {
+                st_color(ST_HULL_DARK)
+                    linear_extrude(height = 3.2, convexity = 6)
+                        difference() {
+                            circle(r = r_ring_out, $fn = 64);
+                            circle(r = r_ring_in, $fn = 48);
+                        }
+                st_circular_wave_track_3d(
+                    r_in = r_ring_in + 0.4,
+                    r_out = r_ring_out - 0.4,
+                    base_z = 3.0,
+                    low_h = 0.6,
+                    lift_h = 5.2,
+                    lobes = 3,
+                    phase_deg = 180.0,
+                    track_color = ST_WARP_CYAN,
+                    crest_color = ST_LCARS_GOLD
+                );
+            }
+            // 3 Compliant Flexure Relief Slits behind the inward detent nubs
+            zrot_copies(rots = [0, 120, 240])
+                translate([r_ring_in + 1.4, 0, -0.2])
+                    linear_extrude(height = 4.2)
+                        st_lcars_pill_2d(1.3, 8.2);
+        }
+        st_color(ST_LCARS_GOLD)
+            zrot_copies(rots = [0, 120, 240])
+                translate([r_ring_in - 0.15, 0, 0])
+                    cylinder(h = 2.7, r = 0.85, $fn = 16);
+    }
+
+    // First-Layer Z=0 Breakaway Print Sprue uniting Part A & Part B
+    st_color(ST_HULL_DARK)
+        st_breakaway_sprue(
+            [platform_d * 0.5 - 1.5, 0],
+            [ring_cx - r_ring_out + 1.2, 0],
+            2.4,
+            1.0
+        );
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(

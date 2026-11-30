@@ -832,7 +832,7 @@ module mech_wave_cam_rack_bar(
 ) {
     bd_c   = is_undef(body_color)  ? dom_token("surface", CLR_HULL_DARK)          : body_color;
     wv_c   = is_undef(wave_color)  ? dom_token("accent_primary", CLR_ACCENT_GOLD) : wave_color;
-    cr_c   = is_undef(crest_color) ? dom_token("danger", CLR_ACCENT_RED)          : crest_color;
+    cr_c   = is_undef(crest_color) ? dom_token("danger", CLR_SIGNAL_RED)          : crest_color;
     sw_c   = is_undef(swell_color) ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : swell_color;
     z_root = runner_h - 0.2;
     x_span = max(12.0, bar_len - 5.0);
@@ -856,8 +856,8 @@ module mech_wave_cam_rack_bar(
                     }
 
                     if (rack_teeth > 0 && rack_pitch > 1.5)
-                        for (ti = [-half_n : half_n])
-                            translate([ti * rack_pitch, -bar_d * 0.5 - 0.1, -0.2])
+                        for (ti = [-half_n : max(-half_n, half_n - 1)])
+                            translate([(ti + 0.5) * rack_pitch, -bar_d * 0.5 - 0.1, -0.2])
                                 cylinder(h = runner_h + 0.6, r = min(1.45, rack_pitch * 0.25), $fn = 16);
 
                     translate([0, bar_d * 0.5 - 2.3, -0.5])
@@ -936,8 +936,8 @@ module mech_rotary_wave_pinion_knob(
     pointer_color = undef,
     nub_color = undef
 ) {
-    bd_c  = is_undef(body_color)    ? dom_token("highlight", CLR_STAR_SILVER)      : body_color;
-    pt_c  = is_undef(pointer_color) ? dom_token("danger", CLR_ACCENT_RED)          : pointer_color;
+    bd_c  = is_undef(body_color)    ? dom_token("highlight", CLR_SILVER)          : body_color;
+    pt_c  = is_undef(pointer_color) ? dom_token("danger", CLR_SIGNAL_RED)         : pointer_color;
     nb_c  = is_undef(nub_color)     ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : nub_color;
     tot_h = pinion_h + hub_h - 0.2;
 

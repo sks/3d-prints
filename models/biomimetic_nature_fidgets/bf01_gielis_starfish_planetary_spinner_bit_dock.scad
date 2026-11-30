@@ -79,15 +79,18 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
                                         cylinder(h = 11.4, r = 5.55, $fn = 32);
                         }
 
-                        // 2. Botanical Olive Harmonic Epicycloid Central Atoll Ring
-                        dom_theme_color("surface_alt")
-                            up(base_h - 0.2)
-                                linear_extrude(height = 2.0, convexity = 8)
-                                    difference() {
-                                        rotate([0, 0, 18])
-                                            dom_epicycloid_lobe_2d(r_pitch = 19.5, lobes = 5, lobe_amp = 2.0, steps = 75);
-                                        circle(r = 12.8, $fn = 48);
-                                    }
+                        // 2. Botanical Olive 5-Lobe Circular Harmonic Wave Atoll Ring (reusable wave track around starfish spinner!)
+                        mech_circular_wave_track_3d(
+                            r_in        = 13.0,
+                            r_out       = 19.6,
+                            base_z      = base_h - 0.2,
+                            low_h       = 1.0,
+                            lift_h      = 3.4,
+                            lobes       = 5,
+                            phase_deg   = 270.0,
+                            track_color = dom_token("surface_alt"),
+                            crest_color = dom_token("highlight")
+                        );
 
                         // 3. Bioluminescent Cyan 5-Fold Superformula Crown Collars on Bit Turrets
                         dom_theme_color("accent_secondary")

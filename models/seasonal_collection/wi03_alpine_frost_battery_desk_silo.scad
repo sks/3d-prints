@@ -160,24 +160,21 @@ module wi03_alpine_frost_battery_desk_silo() {
                 se_diorama_wi03_winter_alpine();
             }
 
-            // PART B: Captive 45-Deg Dovetail Alpine Storm-Readiness Slider on Z = 0
-            translate([-18.0 + slider_x, shutter_cy, 0]) {
-                st_color(ST_LCARS_GOLD)
-                    st_dovetail_shutter_plate(
-                        w = 42.0,
-                        h_bot = 14.4,
-                        thickness = 2.4,
-                        bevel = 1.0,
-                        corner_r = 2.8,
-                        relief_len = 16.0,
-                        relief_w = 1.35,
-                        relief_inset = 2.5
-                    );
-                st_color(ST_STAR_SILVER)
-                    up(2.2)
-                        linear_extrude(height = 1.6)
-                            st_rounded_rect_2d(16.0, 8.4, 2.0);
-            }
+            // PART B: Reusable Captive 45-Deg Dovetail Alpine Snow-Drift Sinusoidal Wave-Cam Slider on Z = 0
+            translate([-18.0 + slider_x, shutter_cy, 0])
+                st_wave_cam_rack_bar(
+                    bar_len = 42.0,
+                    bar_d = 14.4,
+                    runner_h = 2.4,
+                    lift_h = 7.5,
+                    wavelength = 13.5,
+                    rack_teeth = 0,
+                    ridge_w = 5.4,
+                    body_color = ST_LCARS_GOLD,
+                    wave_color = ST_STAR_SILVER,
+                    crest_color = ST_WARP_CYAN,
+                    swell_color = ST_SCI_BLUE
+                );
 
             // First-Layer Z=0 Breakaway Print Sprue
             st_color(ST_HULL_GREY)

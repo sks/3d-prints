@@ -33,9 +33,13 @@ module st17_dilithium_chamber_battery_caddy() {
 
     w = 114.0;
     d = 58.0;
+    bar_len = w - 20.0;
+    bar_d = 8.8;
+    wave_bar_y = d * 0.5 + 10.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
+    union() {
     difference() {
         union() {
             // 1. Hull Slate Dilithium Chamber Frame
@@ -49,23 +53,23 @@ module st17_dilithium_chamber_battery_caddy() {
                     linear_extrude(height = 2.0, convexity = 8)
                         st_rounded_rect_2d(w - 3.0, d - 3.0, 7.0);
 
-            // 3. Dilithium Violet/Magenta Central Crystal Matrix Medallion
-            st_color(ST_LCARS_VIOLET)
-                translate([0, -1.0, caddy_h + 1.6])
-                    linear_extrude(height = 2.2, convexity = 8)
-                        union() {
-                            difference() {
-                                st_hex_2d(18.0);
-                                st_hex_2d(12.0);
-                            }
-                            st_hex_2d(7.5);
-                        }
+            // 3. Reusable Captive 45-Deg Dovetail Dilithium Wave-Cam Rails & 6 Column Detents along Central Spine
+            st_wave_cam_rails_mount(
+                track_len = w - 16.0,
+                track_y = -1.2,
+                base_z = caddy_h + 1.8,
+                bar_d = bar_d,
+                pinion_window_w = 0.0,
+                bay_count = 6,
+                bay_pitch = 16.0,
+                rail_color = ST_LCARS_VIOLET
+            );
         }
 
         // 6x AA Battery Compliant C-Clip Silos (Back Row, calibrated 13.8 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
             cx = ix * 17.8;
-            cy = 13.5;
+            cy = 14.2;
             translate([cx, cy, 3.0]) {
                 cylinder(h = caddy_h + 4.0, d = aa_bore_d, $fn = 36);
                 // Calibrated compliant front snap-entry throat (13.8 mm for 14.2 mm AA cells!)
@@ -76,14 +80,14 @@ module st17_dilithium_chamber_battery_caddy() {
         }
         // Compliant flexure relief slots inside the AA divider posts so C-clip arms flex smoothly
         for (ix = [-3 : 3])
-            translate([ix * 17.8, 18.5, 3.0])
+            translate([ix * 17.8, 19.0, 3.0])
                 linear_extrude(height = caddy_h + 4.0)
-                    st_lcars_pill_2d(1.3, 12.0);
+                    st_lcars_pill_2d(1.3, 11.0);
 
         // 6x AAA Battery Compliant C-Clip Silos (Front Row, calibrated 10.1 mm snap throat + divider flexure slits!)
         for (ix = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
             cx = ix * 15.0;
-            cy = -15.5;
+            cy = -16.2;
             translate([cx, cy, 3.0]) {
                 cylinder(h = caddy_h + 4.0, d = aaa_bore_d, $fn = 32);
                 translate([0, -10.0, 0])
@@ -93,14 +97,40 @@ module st17_dilithium_chamber_battery_caddy() {
         }
         // Compliant flexure relief slots inside the AAA divider posts
         for (ix = [-3 : 3])
-            translate([ix * 15.0, -20.0, 3.0])
+            translate([ix * 15.0, -20.5, 3.0])
                 linear_extrude(height = caddy_h + 4.0)
-                    st_lcars_pill_2d(1.3, 11.0);
+                    st_lcars_pill_2d(1.3, 10.0);
 
         // 2x Underside 8x3 mm Neodymium Magnet Pockets
         for (mx = [-34.0, 34.0])
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
+    }
+
+    // PART B: Reusable Traveling 6-Column Dilithium Sinusoidal Wave-Cam Slider Bar on Z = 0
+    translate([0, wave_bar_y, 0])
+        st_wave_cam_rack_bar(
+            bar_len = bar_len,
+            bar_d = bar_d,
+            runner_h = 2.6,
+            lift_h = 8.2,
+            wavelength = 16.0,
+            rack_teeth = 0,
+            ridge_w = 5.0,
+            body_color = ST_HULL_DARK,
+            wave_color = ST_LCARS_VIOLET,
+            crest_color = ST_LCARS_GOLD,
+            swell_color = ST_WARP_CYAN
+        );
+
+    // First-Layer Z=0 Breakaway Print Sprue uniting Part A & Part B
+    st_color(ST_HULL_DARK)
+        st_breakaway_sprue(
+            [0.0, d * 0.5 - 1.5],
+            [0.0, wave_bar_y - bar_d * 0.5 + 1.2],
+            2.4,
+            1.0
+        );
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

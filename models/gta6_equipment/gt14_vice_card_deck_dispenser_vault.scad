@@ -81,6 +81,18 @@ module gt14_vice_card_deck_dispenser_vault() {
                     }
                 }
 
+                // Reusable Captive 45-Deg Dovetail Card-Wave Track inside the Rear Card Bay (z = base_h)
+                st_wave_cam_rails_mount(
+                    track_len = card_bay_w - 8.0,
+                    track_y = 6.0,
+                    base_z = base_h + 0.2,
+                    bar_d = 8.8,
+                    pinion_window_w = 0.0,
+                    bay_count = 5,
+                    bay_pitch = 16.0,
+                    rail_color = ST_LCARS_GOLD
+                );
+
                 // 2. Ocean Beach Cyan 12-Tooth Internal Ratchet Ring on Rear Crown Deck & Side Neon Strips
                 st_color(ST_WARP_CYAN) {
                     translate([dial_pos[0], dial_pos[1], vault_h - 0.2])
@@ -150,9 +162,28 @@ module gt14_vice_card_deck_dispenser_vault() {
             }
         }
 
-        // First-Layer Z=0 Breakaway Print Sprue
-        st_color(ST_HULL_GREY)
+        // PART C: Reusable Traveling 5-Lobe Sinusoidal Card-Fanning Wave-Cam Bar on Z = 0
+        wave_bar_y = vault_depth * 0.5 + 10.5;
+        translate([0, wave_bar_y, 0])
+            st_wave_cam_rack_bar(
+                bar_len = card_bay_w - 10.0,
+                bar_d = 8.8,
+                runner_h = 2.4,
+                lift_h = 7.2,
+                wavelength = 16.0,
+                rack_teeth = 0,
+                ridge_w = 5.0,
+                body_color = ST_HULL_DARK,
+                wave_color = ST_LCARS_GOLD,
+                crest_color = ST_WARP_CYAN,
+                swell_color = ST_CMD_RED
+            );
+
+        // First-Layer Z=0 Breakaway Print Sprues uniting Part A, Part B & Part C
+        st_color(ST_HULL_GREY) {
             st_breakaway_sprue([vault_w * 0.5 - 1.5, 0], [rotor_pos[0] - 6.8, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([0.0, vault_depth * 0.5 - 1.5], [0.0, wave_bar_y - 4.4 + 1.0], 2.2, 1.0);
+        }
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

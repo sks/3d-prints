@@ -53,6 +53,19 @@ module st12_warp_core_screwdriver_carousel() {
                         linear_extrude(height = 3.2, convexity = 8)
                             st_ratchet_wheel_2d(16.8, bit_count, 0.85);
 
+                // Reusable 3-Crest Circular Harmonic Wave Track under the 10 Hex-Bit Silos (r = r_base - 9.5):
+                // Undulates all 10 screwdriver bits in a 3-wave plasma pulse and pops up the front bit (-Y / 270 deg) by +6.5 mm!
+                st_circular_wave_track_3d(
+                    r_in = r_base - 13.0,
+                    r_out = r_base - 6.0,
+                    base_z = base_h - 0.2,
+                    low_h = 0.8,
+                    lift_h = 6.5,
+                    lobes = 3,
+                    phase_deg = 270.0,
+                    track_color = ST_LCARS_AMBER
+                );
+
                 // Warp Plasma Cyan Ribbed Intercooler Column
                 st_color(ST_WARP_CYAN)
                     for (iz = [0 : 2])
@@ -80,16 +93,16 @@ module st12_warp_core_screwdriver_carousel() {
                         st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Rotary Magnetic Constriction Ring Holding 10 Hex Bits (Z=0)
+        // PART B: Rotary Magnetic Constriction Ring Holding 10 Through-Bore Hex Bits & 45-Deg Wave-Cam Annulus (Z=0)
         translate([rotor_cx, 0, 0]) {
             difference() {
                 union() {
                     st_color(ST_LCARS_GOLD)
-                        cylinder(h = 12.0, r = r_base - 2.0, $fn = 64);
+                        cylinder(h = 16.0, r = r_base - 2.0, $fn = 64);
 
                     // Top Command Red Warp Field Index Ring
                     st_color(ST_CMD_RED)
-                        up(11.8)
+                        up(15.8)
                             linear_extrude(height = 1.8, convexity = 6)
                                 difference() {
                                     circle(r = r_base - 3.5, $fn = 64);
@@ -99,7 +112,17 @@ module st12_warp_core_screwdriver_carousel() {
 
                 // Center clearance bore to slip over the Warp Core column
                 translate([0, 0, -0.5])
-                    cylinder(h = 16.0, r = 18.2, $fn = 48);
+                    cylinder(h = 20.0, r = 18.2, $fn = 48);
+
+                // Underside 45-Deg Vaulted Annular Wave-Track Clearance Groove (clears Part A's 3-crest circular wave track!)
+                rotate_extrude(convexity = 6, $fn = 64)
+                    polygon([
+                        [r_base - 13.4, -0.2],
+                        [r_base -  5.6, -0.2],
+                        [r_base -  5.6,  8.0],
+                        [r_base -  9.5, 11.9],
+                        [r_base - 13.4,  8.0]
+                    ]);
 
                 // 3 Compliant Flexure Relief Slits behind the inner click-detent nubs
                 zrot_copies(rots = [0, 120, 240])
@@ -107,10 +130,10 @@ module st12_warp_core_screwdriver_carousel() {
                             linear_extrude(height = 4.0)
                                 st_lcars_pill_2d(1.3, 9.0);
 
-                // 10 Hex Screwdriver Bit Sockets around the perimeter
+                // 10 Through-Bore Hex Screwdriver Bit Silos around the perimeter (bits rest on Part A's 3-crest wave track!)
                 zrot_copies(n = bit_count)
-                        translate([r_base - 9.5, 0, 2.2])
-                            linear_extrude(height = 14.0)
+                        translate([r_base - 9.5, 0, -0.5])
+                            linear_extrude(height = 20.0)
                                 st_hex_2d(hex_bit_af);
             }
 

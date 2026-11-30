@@ -38,7 +38,8 @@ function vit_catalog_ids() = [
     "microsd",
     "pen_silo",
     "stylus_apple",
-    "scotch_tape_1in"
+    "scotch_tape_1in",
+    "tealight_candle"
 ];
 
 //! @component vit_spec
@@ -214,6 +215,12 @@ function vit_spec(id) =
         "nominal_d", 25.4, "tape_w", 19.0, "recommended", 25.2, "bay_w", 21.0,
         "fit_min", 24.8, "fit_max", 25.6,
         "source", "Standard 1-inch ID desktop & washi tape core"
+    ]) :
+    (id == "tealight_candle") ? struct_set([], [
+        "id", "tealight_candle", "name", "IKEA GLIMMA / Dollar Store Standard Tealight Candle Cup", "category", "everyday",
+        "nominal_d", 38.0, "cup_h", 15.5, "led_h", 18.0, "recommended", 39.2,
+        "airgap_h", 1.4, "max_wall_h", 8.5, "fit_min", 38.5, "fit_max", 41.0,
+        "source", "IKEA GLIMMA (500.979.95 / 803.889.45) & Dollar Store 38.0 x 15.5 mm aluminum-cup / LED tealight"
     ]) :
     assert(false, str("Unknown vitamin spec ID: '", id, "'. Check vit_catalog_ids()."));
 

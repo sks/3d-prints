@@ -131,7 +131,19 @@ module rf11_tobikage_cybertron_shuriken_gyro_bit_dock() {
                             cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
                     }
 
-                    // Crimson & Gold Tobikage Shinobi Forehead Crest on Shuriken Faces (clear of center bore!)
+                    // Crimson & Gold Tobikage 4-Crest Circular Harmonic Shuriken Wave Ring & Forehead Crests
+                    st_circular_wave_track_3d(
+                        r_in = 14.2,
+                        r_out = 19.5,
+                        base_z = 5.0,
+                        low_h = 0.6,
+                        lift_h = 3.2,
+                        lobes = 4,
+                        phase_deg = 90.0,
+                        track_color = ST_LCARS_GOLD,
+                        crest_color = ST_CMD_RED
+                    );
+
                     st_color(ST_CMD_RED)
                         up(5.0)
                             linear_extrude(height = 1.6, convexity = 8)

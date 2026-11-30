@@ -6,15 +6,18 @@
 //   Rangoli mandala base with a central 12-tooth sun ratchet, an underside
 //   NTAG215 NFC festive WLED scene sticker recess (19.0 x 0.55 mm), dual 8x3 mm
 //   stacking magnets, and a right-side-up 8-Petal Blooming Lotus Diya Turret
-//   with a standard 38.4 mm LED tealight cradle, 3 tangential J-loop click
-//   pawls, and a 0.80 mm translucent Opal Diffuser White Jyoti flame halo.
+//   featuring a fire-safe convective air-gapped IKEA GLIMMA / Dollar Store
+//   tealight & diya cradle (39.2 mm bore above the blind-capped center ratchet
+//   hub with 8 radial 1.4 mm thermal stand-off fin ribs, 8 bottom-reaching
+//   convective air-intake petal clefts, and a low-profile 7.4 mm open-top
+//   retaining rim keeping the 15.5 mm cup rim & flame clear of plastic).
 // Multi-Color 3MF: Hull Charcoal (#1e293b), LCARS Gold (#f59e0b),
 //   Operations Amber (#f97316), Dilithium Violet (#a855f7), Alliance N7 Crimson (#dc2626),
 //   Starfleet Grey (#64748b), and Opal Diffuser White (#f8fafc).
-// Real-Life Hook: Celebrate Diwali with a kinetic blooming lotus diya and 16-petal Rangoli mandala featuring a cut-open Deepavali victory alcove showing Lord Rama's golden bow & diyas triumphing over darkness.
-// Problem Solved: Traditional clay diyas can drip oil onto furniture, and static plastic LED holders lack the festive storytelling and artistry of a handmade Rangoli centerpiece.
-// How to Use at Home: Drop a standard 38 mm LED tealight (or WLED pixel) into the 8-petal crimson lotus cradle, admire the cut-open front alcove housing Lord Rama's Kodanda bow & twin victory diyas (the joy of light conquering evil), and snap the lotus turret onto the 16-petal Rangoli mandala base. Spin the lotus crown through its 12 tactile ratchet stops to align the golden flame beak. (Cut-Open Essence Inside: Joy of Fighting Evil — Lord Rama's golden Kodanda bow & piercing arrow of light vanquishing the split shadow of darkness between twin victory diyas.)
-// What Fits: Standard 38 mm LED tealight candle, 19 mm NTAG215 NFC sticker & 2× 8×3 mm magnets.
+// Real-Life Hook: Celebrate Diwali with a kinetic blooming lotus diya and 16-petal Rangoli mandala engineered to hold an IKEA GLIMMA or Dollar Store tealight candle on an air-gapped thermal fin cradle.
+// Problem Solved: Traditional clay diyas drip oil, and ordinary flat 3D-printed holders soften or warp under an aluminum tealight cup—or block the center of the candle cup with the rotary axle boss.
+// How to Use at Home: Drop a standard 38 mm IKEA GLIMMA / Dollar Store tealight candle (LED or aluminum-cup tealight / small glass or brass diya) onto the 8 golden thermal stand-off fin ribs inside the elevated crimson lotus cup—cool air flows through the 8 petal clefts underneath the cup, and the low-profile 7.4 mm rim keeps the flame high above the plastic. Snap the lotus turret onto the 16-petal Rangoli mandala base and spin through 12 tactile click stops. (Cut-Open Essence Inside: Joy of Fighting Evil — Lord Rama's golden Kodanda bow & piercing arrow of light vanquishing the split shadow of darkness between twin victory diyas.)
+// What Fits: Standard 38.0×15.5 mm IKEA GLIMMA / Dollar Store tealight candle (or LED tealight), 19 mm NTAG215 NFC sticker & 2× 8×3 mm magnets.
 // Best Spot at Home: Diwali Puja Altar, Entryway Console & Dining Table Centerpiece
 // ============================================================================
 
@@ -22,15 +25,19 @@ include <../../lib/engineering_decor_lib.scad>
 
 /* [Diwali Lotus Diya & Rangoli Dimensions] */
 // Outer 16-petal Rangoli mandala diameter (mm)
-mandala_d = 98.0;    // [78:2:136]
+mandala_d = 98.0;        // [78:2:136]
+// Calibrated IKEA GLIMMA / Dollar Store 38mm tealight candle cup cradle bore (mm)
+tealight_bore_d = 39.2;  // [38.5:0.1:41.0]
 // Number of Rangoli rotary click stops
-rangoli_stops = 12;  // [8:2:16]
+rangoli_stops = 12;      // [8:2:16]
 // Number of blooming lotus diya petals
-lotus_petals = 8;    // [6:2:12]
+lotus_petals = 8;        // [6:2:12]
 
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+
 
 
 
@@ -43,6 +50,7 @@ module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
 }
 
 module ce01_diwali_lotus_diya_rangoli_wled_turret() {
+
 
 
     r_out = mandala_d * 0.5;
@@ -111,11 +119,15 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                 se_diorama_ce01_diwali();
             }
 
-            // PART B: Right-Side-Up 8-Petal Blooming Lotus Diya Turret & LED Tealight Cradle on Z = 0
+            // PART B: Right-Side-Up 8-Petal Blooming Lotus Diya Turret & Fire-Safe Air-Gapped Tealight Cradle on Z = 0
             translate([rotor_cx, 0, 0]) {
+                r_cup_in  = tealight_bore_d * 0.5;
+                r_cup_out = r_cup_in + 1.85;
+                z_deck    = 7.4;
+
                 difference() {
                     union() {
-                        // Operations Amber Lotus Corolla Disc (slimmed to 2.4 mm plate) & 3 Tangential J-Loop Click Pawls
+                        // Operations Amber Lotus Corolla Disc (2.4 mm plate), 3 Tangential J-Loop Click Pawls & Elevated Flat-Top Tealight Calyx Pedestal (z = 0..7.4 mm, roofing blind ratchet socket!)
                         st_color(ST_LCARS_AMBER) {
                             linear_extrude(height = 2.4, convexity = 8)
                                 union() {
@@ -124,63 +136,74 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                                         translate([r_out - 13.0, 0])
                                             st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
                                 }
-                            // Raised center hub housing the 45-deg ratchet transition
+                            // Raised tealight calyx pedestal (z = 2.2..7.4 mm) creating a 100% flat, unobstructed center floor above the blind ratchet socket
                             up(2.2)
-                                cylinder(h = 4.4, r1 = 12.2, r2 = 9.0, $fn = 48);
+                                cylinder(h = z_deck - 2.2, r1 = r_cup_out + 1.2, r2 = r_cup_out, $fn = 64);
                         }
 
-                        // Alliance N7 Crimson 8-Petal Sculpted Lotus Diya Crown & LED Tealight Retaining Ring
-                        st_color(ER_N7_CRIMSON)
+                        // Alliance N7 Crimson Outer Blooming Lotus Petals & Ventilated Low-Profile Tealight Cup Crown
+                        st_color(ER_N7_CRIMSON) {
+                            // Outer 8 sculpted lotus corolla petals radiating around the calyx pedestal
                             up(2.2)
                                 linear_extrude(height = 2.2, convexity = 8)
                                     difference() {
                                         union() {
                                             for (pi = [0 : lotus_petals - 1])
                                                 rotate([0, 0, pi * 360 / lotus_petals])
-                                                    ce01_lotus_petal_2d(13.0, rotor_r - 1.2, 12.8);
+                                                    ce01_lotus_petal_2d(r_cup_out - 1.0, rotor_r - 1.2, 12.8);
                                         }
-                                        // Annular LED tealight / diya cup ring seating around center boss
-                                        difference() {
-                                            circle(d = 38.6, $fn = 56);
-                                            circle(d = 26.0, $fn = 48);
-                                        }
-                                        circle(r = 12.4, $fn = 48);
+                                        circle(r = r_cup_out - 0.2, $fn = 64);
                                     }
+                        }
 
-                        // LCARS Gold Diya Flame Beak Spout & Gielis Superformula Stamen Crown
+                        // Fire-Safe Convective Air-Gapped IKEA GLIMMA / Dollar Store 38mm Tealight & Diya Cradle
+                        // (8 radial 1.4 mm thermal stand-off fin ribs + 8 convective air-intake clefts + low-profile 7.4 mm open-top rim)
+                        mnt_tealight_airgap_cradle_3d(
+                            bore_d = tealight_bore_d,
+                            z_floor = z_deck,
+                            wall_t = 1.85,
+                            wall_h = 7.4,
+                            airgap_h = 1.4,
+                            vent_count = lotus_petals,
+                            rib_w = 1.6,
+                            cup_color = ER_N7_CRIMSON,
+                            rib_color = ST_LCARS_GOLD
+                        );
+
+                        // LCARS Gold Diya Flame Beak Spout & Gielis Superformula Outer Stamen Ring
                         st_color(ST_LCARS_GOLD) {
                             translate([rotor_r - 4.2, 0, 4.2])
                                 linear_extrude(height = 1.6)
                                     st_lcars_pill_2d(8.4, 4.4);
-                            up(4.2)
-                                linear_extrude(height = 1.5, convexity = 6)
-                                    dom_superformula_ring_2d(r = 11.4, wall = 2.0, m = 8, n1 = 1.4, n2 = 1.2, n3 = 2.1, steps = 64);
                         }
 
-                        // Opal Diffuser White Sacred Jyoti WLED Halo Ring (0.80 mm)
+                        // Opal Diffuser White Sacred Jyoti WLED Center Halo Ring (0.80 mm at z = 7.4..8.2 mm, recessed 0.6 mm below the z_seat = 8.8 mm tealight stand-off ribs and outside the r = 5.3 mm snap counterbore!)
                         st_color(ER_DIFFUSER_WHITE)
-                            up(6.4)
+                            up(z_deck - 0.1)
                                 linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                                     difference() {
-                                        circle(r = 8.8, $fn = 40);
-                                        circle(r = 5.6, $fn = 40);
+                                        circle(r = 11.2, $fn = 48);
+                                        circle(r = 7.2, $fn = 40);
                                     }
                     }
 
-                    // 8x Point-Apex >= 51-Deg Pyramidal Vault Pockets on Part B Lotus Disc (Rule 3 & 8.4: r2 = 0.0)
+                    // 8x Point-Apex >= 51-Deg Pyramidal Thermal-Insulation Vaults under Calyx Pedestal (r = 15.2 mm, z = 0..4.6 mm)
                     for (pi = [0 : 7])
-                        rotate([0, 0, pi * 45 + 22.5])
-                            translate([24.0, 0, -0.05])
+                        rotate([0, 0, pi * 45 + 22.5]) {
+                            translate([15.2, 0, -0.05])
+                                cylinder(h = 4.6, r1 = 2.8, r2 = 0.0, $fn = 6);
+                            translate([28.5, 0, -0.05])
                                 cylinder(h = 1.65, r1 = 1.32, r2 = 0.0, $fn = 6);
+                        }
 
-                    // Flush-seated underside rotary ratchet socket + compliant relief slits
+                    // Flush-seated underside rotary ratchet socket + top 45-deg snap counterbore (total_h = 7.4 mm = z_deck; axle tip at z = 6.8 mm sits 2.0 mm below the z_seat = 8.8 mm tealight stand-off plane!)
                     st_rotary_ratchet_socket(
                         r_pitch = 6.8,
                         tooth_h = 0.85,
                         h_ratchet = 2.8,
                         axle_r = 4.4,
                         axle_clear = 0.25,
-                        total_h = 7.4
+                        total_h = z_deck
                     );
                 }
                 // Inward compliant detent nubs added OUTSIDE difference()

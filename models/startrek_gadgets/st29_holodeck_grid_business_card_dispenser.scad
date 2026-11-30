@@ -92,11 +92,21 @@ module st29_holodeck_grid_business_card_dispenser() {
                         st_rounded_rect_2d(outer_w - 6.0, 9.0, 3.5);
             }
 
-            // 3. Starfleet Silver Holodeck Control Arch Keystone
-            st_color(ST_STAR_SILVER)
-                translate([0, outer_d * 0.5 - 5.5, base_h + arch_height + 1.4])
-                    linear_extrude(height = 2.4)
-                        st_lcars_pill_2d(34.0, 9.0);
+            // 3. Reusable Captive 45-Deg Dovetail Holodeck Wave-Cam Track on Top Arch Crown
+            st_wave_cam_rails_mount(
+                track_len = outer_w - 16.0,
+                track_y = outer_d * 0.5 - 5.5,
+                base_z = base_h + arch_height + 1.4,
+                bar_d = 6.6,
+                rail_w = 1.8,
+                rail_h = 2.0,
+                overhang = 0.65,
+                pinion_window_w = 0.0,
+                bay_count = 5,
+                bay_pitch = 15.0,
+                detent_r = 0.75,
+                rail_color = ST_STAR_SILVER
+            );
         }
 
         // Front Thumb-Scoop Dispensing Cutout
@@ -116,6 +126,32 @@ module st29_holodeck_grid_business_card_dispenser() {
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
     }
+
+    // PART B: Reusable Traveling 5-Crest Holodeck Sinusoidal Wave-Cam Slider Bar on Z = 0
+    wave_bar_y = outer_d * 0.5 + 9.5;
+    translate([0, wave_bar_y, 0])
+        st_wave_cam_rack_bar(
+            bar_len = outer_w - 22.0,
+            bar_d = 6.6,
+            runner_h = 2.0,
+            lift_h = 6.8,
+            wavelength = 15.0,
+            rack_teeth = 0,
+            ridge_w = 4.4,
+            body_color = ST_HULL_DARK,
+            wave_color = ST_LCARS_GOLD,
+            crest_color = ST_STAR_SILVER,
+            swell_color = ST_LCARS_AMBER
+        );
+
+    // First-Layer Z=0 Breakaway Print Sprue uniting Part A & Part B
+    st_color(ST_HULL_DARK)
+        st_breakaway_sprue(
+            [0.0, outer_d * 0.5 - 1.5],
+            [0.0, wave_bar_y - 3.3 + 1.0],
+            2.4,
+            1.0
+        );
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(

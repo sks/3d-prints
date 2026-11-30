@@ -291,6 +291,54 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
             self.assertTrue(mech_res.metrics.is_watertight)
             self.assertEqual(mech_res.metrics.shells, 1)
 
+            # Verify Traveling Sinusoidal Wave-Cam & Circular Harmonic Wave Domain Components (lib/domains/mechanisms.scad)
+            wave_scad = tmp_dir / "wave_mechanisms_demo.scad"
+            wave_scad.write_text(
+                "// Wave Mechanisms Domain 3D Test\n"
+                "// Validates linear sinusoidal wave-cam rack bar, rotary wave pinion knob, wave tunnel cutter, and circular harmonic wave track.\n"
+                "include <domains/std_domains.scad>\n"
+                "assert(abs(mech_wave_cam_z(0, 12.0, 16.0) - 12.0) < 0.01);\n"
+                "assert(mech_wave_cam_z(16.0, 12.0, 16.0) > 6.0 && mech_wave_cam_z(16.0, 12.0, 16.0) < 8.5);\n"
+                "assert(mech_wave_cam_z(8.0, 12.0, 16.0) < 2.0);\n"
+                "assert(abs(mech_circular_wave_z(270.0, 10.0, 3, 270.0) - 10.0) < 0.01);\n"
+                "assert(mech_circular_wave_z(210.0, 10.0, 3, 270.0) < 0.01);\n"
+                "assert(mech_circular_wave_z(150.0, 10.0, 3, 270.0) > 3.5 && mech_circular_wave_z(150.0, 10.0, 3, 270.0) < 4.2);\n"
+                'with_theme("vice") {\n'
+                "    union() {\n"
+                '        dom_theme_color("surface")\n'
+                "            linear_extrude(height = 4.0, convexity = 6)\n"
+                "                dom_rounded_rect_2d(84.0, 52.0, 6.0);\n"
+                "        mech_wave_cam_rails_mount(track_len = 74.0, track_y = -14.0, base_z = 4.0, bar_d = 10.4, pinion_window_w = 34.0, bay_count = 4, bay_pitch = 16.0);\n"
+                "        translate([0.0, 9.0, 0.0])\n"
+                "            mech_circular_wave_track_3d(r_in = 6.0, r_out = 12.0, base_z = 3.8, low_h = 0.8, lift_h = 5.0, lobes = 3, phase_deg = 270.0);\n"
+                "        translate([62.0, -8.0, 0])\n"
+                "            mech_rotary_wave_pinion_knob(wheel_r = 15.0, pinion_teeth = 16, r_pitch = 6.8, axle_r = 4.2);\n"
+                "        translate([0.0, 36.0, 0])\n"
+                "            mech_wave_cam_rack_bar(bar_len = 72.0, bar_d = 10.4, lift_h = 9.0, wavelength = 16.0, rack_teeth = 11);\n"
+                '        dom_theme_color("surface_alt") {\n'
+                "            mech_breakaway_sprue([40.5, -8.0], [62.0 - 14.0, -8.0], 2.2, 0.8);\n"
+                "            mech_breakaway_sprue([0.0, 24.5], [0.0, 36.0 - 4.2], 2.2, 0.8);\n"
+                "        }\n"
+                "    }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(lint_scad_source(wave_scad), [])
+            wave_stl = tmp_dir / "wave_mechanisms_demo.stl"
+            wave_res = export_and_validate_scad(
+                runner=runner,
+                scad_path=wave_scad,
+                stl_out=wave_stl,
+                variant="default",
+                defines=[],
+                bed_xyz=(256.0, 256.0, 256.0),
+            )
+            self.assertTrue(wave_res.compile_ok, msg=f"wave_mechanisms compile failed: {wave_res.errors} {wave_res.warnings}")
+            wave_dfm_ok, wave_dfm_issues, _ = evaluate_dfm(wave_res.metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertTrue(wave_dfm_ok, msg=f"wave_mechanisms DFM failed: {wave_dfm_issues}")
+            self.assertTrue(wave_res.metrics.is_watertight)
+            self.assertEqual(wave_res.metrics.shells, 1)
+
 
     @unittest.skipUnless(shutil.which("node") is not None, "Node.js required for frontend components domain test")
     def test_components_payload_and_frontend_explorer(self) -> None:
@@ -314,6 +362,12 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         by_id = {c["id"]: c for c in payload["components"]}
         self.assertIn("mech_rotary_click_dial_pair", by_id)
         self.assertIn("mech_superformula_dial_pair", by_id)
+        self.assertIn("mech_wave_cam_rack_bar", by_id)
+        self.assertIn("mech_rotary_wave_pinion_knob", by_id)
+        self.assertIn("mech_wave_cam_rails_mount", by_id)
+        self.assertIn("mech_wave_tunnel_cutout_3d", by_id)
+        self.assertIn("mech_circular_wave_track_3d", by_id)
+        self.assertIn("mech_circular_wave_chamber_cutter", by_id)
         self.assertIn("dom_superformula_spec", by_id)
         self.assertIn("dom_superformula_2d", by_id)
         self.assertIn("dom_phyllotaxis_layout", by_id)

@@ -120,7 +120,19 @@ module rf03_battle_spin_launcher_gyro_top() {
                             cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
                     }
 
-                    // Crimson Gielis Superformula Bit-Crest Center Medallion & 6 Attack-Blade Energy Lugs
+                    // Crimson Gielis Superformula Bit-Crest Center Medallion, 3-Crest Circular Harmonic Attack-Wave Ring & 6 Energy Lugs
+                    st_circular_wave_track_3d(
+                        r_in = 14.2,
+                        r_out = 19.2,
+                        base_z = 5.0,
+                        low_h = 0.6,
+                        lift_h = 3.2,
+                        lobes = 3,
+                        phase_deg = 90.0,
+                        track_color = ST_LCARS_GOLD,
+                        crest_color = ST_CMD_RED
+                    );
+
                     st_color(ST_CMD_RED) {
                         up(5.0)
                             linear_extrude(height = 1.6, convexity = 8)

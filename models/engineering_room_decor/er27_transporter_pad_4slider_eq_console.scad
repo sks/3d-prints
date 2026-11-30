@@ -179,11 +179,22 @@ module er27_transporter_pad_4slider_eq_console() {
                         }
                 }
 
-                // Color 2: LCARS Gold Top Energize T-Bar Grip (z = 8.0..11.4 mm, w = 20.0 mm)
-                st_color(ST_LCARS_GOLD)
+                // Color 2: LCARS Gold Top Energize T-Bar Grip + Phase-Shifted Sinusoidal Confinement Wave Crest!
+                st_color(ST_LCARS_GOLD) {
                     up(8.0)
-                        linear_extrude(height = 3.4, convexity = 6)
+                        linear_extrude(height = 2.2, convexity = 6)
                             st_rounded_rect_2d(20.0, 11.0, 2.5);
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 8.4, center = true, convexity = 6)
+                            polygon(concat(
+                                [[-9.2, 9.8]],
+                                [for (s = [0 : 24])
+                                    let(px = -9.2 + s * (18.4 / 24.0))
+                                    [px, 10.0 + st_wave_cam_z(px - i * 3.2, 4.2, 9.5)]
+                                ],
+                                [[ 9.2, 9.8]]
+                            ));
+                }
             }
 
             // Color 5: First-Layer Breakaway Print Sprue uniting Console & Fader Handle

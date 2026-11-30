@@ -450,7 +450,7 @@ def audit_cam_lift_follower_mechanism(
 
     has_cam_call = any(
         len(re.findall(rf"\b{re.escape(m_name)}\s*\(", code)) >= 2 for m_name in cam_mod_defs
-    ) or bool(re.search(r"\b[A-Za-z0-9_]*cam_track[A-Za-z0-9_]*\s*\(", code))
+    ) or bool(re.search(r"\b[A-Za-z0-9_]*(?:cam_track|wave_track|wave_cam_rack_bar)[A-Za-z0-9_]*\s*\(", code))
     if not has_cam_call:
         issues.append(
             "Cam-lift mechanism defines a lift parameter or cam_track module without instantiating the cam track in the stationary base"

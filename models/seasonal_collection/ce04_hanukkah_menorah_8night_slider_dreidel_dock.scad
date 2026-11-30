@@ -154,23 +154,25 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
                 se_diorama_ce04_hanukkah();
             }
 
-            // PART B: Captive 45-Deg Dovetail Star-of-David 8-Night Counter Slider on Z = 0
+            // PART B: Reusable Captive 45-Deg Dovetail 8-Night Sinusoidal Flame-Wave Slider & Star-of-David Crest on Z = 0
             translate([-10.0 + slider_x, slider_cy, 0]) {
-                st_color(ST_STAR_SILVER)
-                    st_dovetail_shutter_plate(
-                        w = 34.0,
-                        h_bot = 14.0,
-                        thickness = 2.4,
-                        bevel = 1.0,
-                        corner_r = 2.8,
-                        relief_len = 15.0,
-                        relief_w = 1.35,
-                        relief_inset = 2.4
-                    );
+                st_wave_cam_rack_bar(
+                    bar_len = 34.0,
+                    bar_d = 14.0,
+                    runner_h = 2.4,
+                    lift_h = 6.8,
+                    wavelength = 11.0,
+                    rack_teeth = 0,
+                    ridge_w = 5.2,
+                    body_color = ST_STAR_SILVER,
+                    wave_color = ST_LCARS_GOLD,
+                    crest_color = ST_WARP_CYAN,
+                    swell_color = ST_SCI_BLUE
+                );
                 st_color(ST_LCARS_GOLD)
-                    up(2.2)
-                        linear_extrude(height = 1.6, convexity = 6)
-                            ce04_star_of_david_2d(5.2);
+                    up(9.0)
+                        linear_extrude(height = 1.4, convexity = 6)
+                            ce04_star_of_david_2d(4.6);
             }
 
             // PART C: 4-Sided Rotary Dreidel (Sevivon: Nun, Gimel, Hei, Shin/Pei) Spinner Crown on Z = 0
