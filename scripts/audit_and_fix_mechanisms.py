@@ -635,6 +635,27 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
     issues.extend(ring_issues)
     fixes.extend(ring_fixes)
 
+    # 5b. Auto-fix 45-deg axial roll on horizontal cylinder(..., $fn = 4) diamond cutters
+    if apply_fix:
+        chained_fn4_re = re.compile(
+            r"(rotate\s*\(\s*\[\s*(?:0(?:\.0)?\s*,\s*-?90|-?90(?:\.0)?\s*,\s*0)(?:\.0)?\s*,\s*0(?:\.0)?\s*\]\s*\)\s*)"
+            r"rotate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*0(?:\.0)?\s*,\s*-?45(?:\.0)?\s*\]\s*\)\s*"
+            r"((?:scale\s*\([^)]+\)\s*)?cylinder\s*\([^;]*\$fn\s*=\s*4\b)",
+            re.DOTALL,
+        )
+        new_text, cnt1 = chained_fn4_re.subn(r"\1\2", text)
+        inline_fn4_re = re.compile(
+            r"rotate\s*\(\s*\[\s*(-?90(?:\.0)?)\s*,\s*-?45(?:\.0)?\s*,\s*0(?:\.0)?\s*\]\s*\)"
+            r"(\s*(?:scale\s*\([^)]+\)\s*)?cylinder\s*\([^;]*\$fn\s*=\s*4\b)",
+            re.DOTALL,
+        )
+        new_text, cnt2 = inline_fn4_re.subn(r"rotate([\1, 0, 0])\2", new_text)
+        if cnt1 + cnt2 > 0:
+            text = new_text
+            fixes.append(
+                f"{scad_path.name}: removed {cnt1 + cnt2} 45-deg axial rotation(s) on horizontal cylinder(..., $fn=4) diamond cutter(s)"
+            )
+
     if apply_fix and text != orig_text:
         scad_path.write_text(text, encoding="utf-8")
 
@@ -955,6 +976,12 @@ def verify_virtual_sprue_snip_per_part(
                     False,
                     len(part_shells),
                     f"Separated part #{idx} has insufficient Z=0 bed contact after sprue-snip ({pm.bed_area_mm2:.1f} mm^2 < 8.0 mm^2)",
+                )
+            if pm.mid_air_islands > 0:
+                return (
+                    False,
+                    len(part_shells),
+                    f"Separated part #{idx} after sprue-snip has {pm.mid_air_islands} unanchored mid-air spaghetti island(s)",
                 )
 
         return True, len(part_shells), f"sprue->{len(part_shells)} parts"

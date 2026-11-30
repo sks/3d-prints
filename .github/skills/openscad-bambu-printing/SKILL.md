@@ -14,15 +14,20 @@ Follow these engineering, performance, and Design-for-Manufacturability (DFM) st
    - Scaffold new designs with `make new-model SECTION=... ID=... TITLE="..." ARCHETYPE=app_shell|tray|rotary_dial|superformula_dial|slider|cherry_mx_pad|wall_plaque THEME=neutral|startrek|scifi|vice|retro|biophilic` (see `.github/skills/domain-driven-openscad-design/SKILL.md`).
    - Wrap models in `with_theme("<theme>")` and use `dom_theme_color("<role>")` + `dom_enclosure_tray_shell()` / `dom_grid_layout()` / `dom_print_plate_sprue_row()` so colors, container bounds (`$shell_*`), and structural core keepouts stay synchronized without boilerplate.
    - Compose functional features from verified Vitamin Value Objects (`vit_spec`, `vit_min_septum_z`, `vit_assert_range`) and composite widgets (`mech_rotary_click_dial_pair`, `mech_superformula_dial_pair`, `mech_captive_slider_pair`, `io_cherry_mx_cluster_mount` / `_mask`, `mnt_keyhole_thru`, `mnt_mag_pocket_bottom`).
-1. **Customizer Export Router**: Every multi-part `.scad` file must expose a top-level `part` selector with OpenSCAD Customizer metadata:
+1. **Customizer Export Router (Never Default `part` to `"assembly"`)**: Every multi-part `.scad` file must expose a top-level `part` selector that defaults to `"print_plate"` (or its primary `Z = 0` printable part—**never** `"assembly"`, enforced by `make lint` and `validate_scad.py`):
    ```openscad
    /* [Export Settings] */
-   part = "assembly"; // ["assembly", "body", "door", "wing_left", "wing_right"]
+   part = "print_plate"; // ["print_plate", "assembly", "body", "door", "wing_left", "wing_right"]
    ```
-2. **Assembly vs. Print Orientation**:
-   - `part == "assembly"` displays all parts in their assembled/posed positions with `color()` hints for visual inspection only. Never slice an `"assembly"` export directly unless it is an intentional print-in-place mechanism.
-   - **Every printable `part` option must render in its exact print orientation**, resting flat on the `Z = 0` plane (`min_z == 0.0 mm`) with a stable first-layer footprint.
-3. **Single Connected Shell**: Each printable part must produce **1 connected mesh shell** (unless intentionally print-in-place with `>= 0.35 mm` clearance everywhere). Floating details (rings, lugs, trim) must overlap the parent solid by at least `0.4 mm`.
+2. **Assembly vs. Print Orientation & Anti-Spaghetti Laws**:
+   - `part == "assembly"` displays all parts in their assembled/posed positions with `color()` hints for visual inspection only. Never default `part` to `"assembly"`, because exporting the `.scad` file directly without `-D part=...` would produce floating mid-air parts that fail with spaghetti prints.
+   - **Every printable `part` option (and `"print_plate"`) must render in its exact print orientation**, resting flat on the `Z = 0` plane (`min_z == 0.0 mm`) with `mid_air_islands == 0` and every `Z = 0` island having `>= 12.0–15.0 mm²` of first-layer bed contact (`min_z0_island_area_mm2`).
+3. **Single Connected Shell & Zero Mid-Air Starting Islands (`detect_mid_air_spaghetti_islands`)**:
+   - Each printable part must produce **1 connected mesh shell** (`shells == 1`), AND every layer from `Z = 0` upward must remain continuously anchored to the `Z = 0` footprint (`mid_air_islands == 0`).
+   - **No Drooping Mid-Air Cantilevers or Ungrounded Rings**: Never model a horizontal pin, cam-follower lug, earlobe, mustache tip, serif wing, or decorative band that starts printing at `z_start > 0.40 mm` in empty air before merging with the parent body at a higher `z_merge` (`drop_mm >= 0.45 mm`). Either ground the feature down to `Z = 0` with a vertical keel or support its underside with a `<= 45°` corbel/gusset anchored into the parent wall.
+   - **No Split `Z = 0` Sliver Islands**: Never punch an arch cutout through `Z = 0` on a thin curved door or shell (`bf07`) that splits a small footprint into multiple narrow unbraced islands, and never wrap a non-convex 2-square `+` cross inside a single `hull()` (which convex-hulls the `+` cross into a wide octagon and erodes `Z = 0` stem walls; use two separate X-arm and Y-arm `hull()` blocks).
+   - **No `45°` Axial Roll on Horizontal `cylinder(..., $fn = 4)` Diamond Cutters**: In OpenSCAD, `cylinder(..., $fn = 4)` already places its 4 vertices at `0°, 90°, 180°, 270°` (a self-supporting `45°` pointed diamond when rotated horizontally with `rotate([0, 90, 0])` or `rotate([90, 0, 0])`). Adding `rotate([0, 0, 45])` or `rotate([90, 45, 0])` rotates the diamond's `45°` sides back to `0°/90°`, turning it into a **flat-roofed horizontal square (`0°` roof = `90°` mid-air overhang)** (enforced by `make lint` and auto-fixed by `audit_and_fix_mechanisms.py --fix`).
+   - **Helical Cam Slots & Blind Sockets on Spheres/Domes**: A straight horizontal radial cylinder (`r1 == r2`) has a flat top ridge (`dZ/dR = 0`), creating steep `75–80°` overhangs when swept helically around a dome (`bf07`). Use a global-`+Z`-aligned radial diamond frustum (`r2 = r1 + 1.15 * h` with `$fn = 4` and no `45°` axial roll) so the top ridge slopes upward at `>= 49°` (`0.0 mm²` overhang), and match any lower vertical cylinder bore to the sphere equator chord radius `R * cos(180 / $fn)`.
 
 ## 2. OpenSCAD Rendering Performance (Manifold Engine)
 

@@ -154,6 +154,76 @@ def analyze_mesh(tris: list[tuple[tuple[float, float, float], ...]], overhang_de
         if best < 999.0:
             min_septum = round(best, 3)
 
+    # Layer-by-layer Z sweep for unanchored mid-air starting islands (downward local Z-minima)
+    layer_h = 0.20
+    tri_min_z = [min(t[0][2], t[1][2], t[2][2]) for t in tris]
+    tri_area_l = []
+    tri_nz_l = []
+    for v1, v2, v3 in tris:
+        ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+        bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+        cx, cy, cz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx
+        norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+        tri_area_l.append(0.5 * norm)
+        tri_nz_l.append(cz / norm if norm > 1e-9 else 0.0)
+
+    order = sorted(range(len(tris)), key=lambda i: tri_min_z[i])
+    z_parent = {}
+    c_min_z = {}
+    c_area = {}
+    c_down = {}
+    c_up = {}
+    c_grounded = {}
+    v_root = {}
+
+    def z_find(x):
+        while z_parent[x] != x:
+            z_parent[x] = z_parent[z_parent[x]]
+            x = z_parent[x]
+        return x
+
+    buckets = collections.defaultdict(list)
+    for i in order:
+        buckets[int(round((tri_min_z[i] - min_z) / layer_h))].append(i)
+
+    mid_air_islands = 0
+    for b in sorted(buckets.keys()):
+        z_cur = min_z + b * layer_h
+        for i in buckets[b]:
+            z_parent[i] = i
+            tz = tri_min_z[i]
+            c_min_z[i] = tz
+            c_area[i] = tri_area_l[i]
+            c_down[i] = tri_area_l[i] if tri_nz_l[i] < -0.15 else 0.0
+            c_up[i] = tri_area_l[i] if tri_nz_l[i] > 0.15 else 0.0
+            c_grounded[i] = tz <= min_z + 0.25
+        for i in buckets[b]:
+            for v in tris[i]:
+                if v in v_root:
+                    ra = z_find(i)
+                    rb = z_find(v_root[v])
+                    if ra != rb:
+                        for r_un, r_gr in ((ra, rb), (rb, ra)):
+                            if not c_grounded[r_un] and c_grounded[r_gr]:
+                                if (
+                                    (z_cur - c_min_z[r_un]) >= 0.45
+                                    and c_area[r_un] >= 1.5
+                                    and c_down[r_un] > c_up[r_un]
+                                    and c_down[r_un] >= 0.4
+                                ):
+                                    mid_air_islands += 1
+                        if abs(c_min_z[ra] - c_min_z[rb]) <= layer_h * 1.5:
+                            c_down[ra] += c_down[rb]
+                            c_up[ra] += c_up[rb]
+                        elif c_min_z[rb] < c_min_z[ra]:
+                            c_down[ra] = c_down[rb]
+                            c_up[ra] = c_up[rb]
+                        c_min_z[ra] = min(c_min_z[ra], c_min_z[rb])
+                        c_area[ra] += c_area[rb]
+                        c_grounded[ra] = c_grounded[ra] or c_grounded[rb]
+                        z_parent[rb] = ra
+                v_root[v] = z_find(i)
+
     return {
         "tris": len(tris),
         "shells": len(comps),
@@ -164,6 +234,7 @@ def analyze_mesh(tris: list[tuple[tuple[float, float, float], ...]], overhang_de
         "steep_overhang_mm2": round(steep_overhang_area, 1),
         "total_area_mm2": round(total_area, 1),
         "min_cavity_roof_mm": min_septum,
+        "mid_air_islands": mid_air_islands,
     }
 
 
@@ -282,6 +353,7 @@ def main() -> int:
         single_shell = metrics["shells"] == 1
         min_septum = metrics.get("min_cavity_roof_mm")
         septum_ok = min_septum is None or min_septum >= 0.60
+        mid_air_ok = metrics.get("mid_air_islands", 0) == 0
 
         supports_hint = (
             "None needed"
@@ -289,7 +361,7 @@ def main() -> int:
             else f"Tree(auto) recommended (~{metrics['steep_overhang_mm2']:.0f} mm^2 >50 deg overhang)"
         )
 
-        status_ok = manifold_ok and fits_bed and on_bed and single_shell and septum_ok
+        status_ok = manifold_ok and fits_bed and on_bed and single_shell and septum_ok and mid_air_ok
         if not status_ok:
             failed = True
         tag = "PASS" if status_ok else "FAIL"
@@ -307,6 +379,8 @@ def main() -> int:
             print(f"         -> Exceeds build volume {bed_x}x{bed_y}x{bed_z} mm")
         if not septum_ok:
             print(f"         -> Underside magnet/cavity roof septum too thin ({min_septum:.2f} mm < 0.60 mm)")
+        if not mid_air_ok:
+            print(f"         -> Unanchored mid-air spaghetti island(s) detected: {metrics['mid_air_islands']}")
         stl_paths.append(stl_out)
 
     if args.render_dir:

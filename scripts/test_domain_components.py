@@ -215,22 +215,24 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
                 "include <domains/std_domains.scad>\n"
                 "r_vessel = 32.0; // [24:2:48]\n"
                 'with_theme("vice") {\n'
-                "    difference() {\n"
-                "        union() {\n"
-                '            dom_theme_color("surface")\n'
-                "                linear_extrude(height = 4.8, convexity = 6)\n"
-                "                    dom_superformula_2d(r = r_vessel + 4.0, m = 8, n1 = 1.9, n2 = 1.9, n3 = 1.9);\n"
-                '            dom_theme_color("accent_primary")\n'
-                "                up(4.6)\n"
-                "                    dom_organic_ribbed_vessel_3d(r = r_vessel, h = 18.0, lobes = 12, belly_bulge = 1.8);\n"
-                '            dom_theme_color("highlight")\n'
-                "                up(4.6)\n"
-                "                    dom_organic_flame_spire_3d(r_base = 3.2, h = 10.0, twist_deg = 45.0);\n"
+                "    union() {\n"
+                "        difference() {\n"
+                "            union() {\n"
+                '                dom_theme_color("surface")\n'
+                "                    linear_extrude(height = 4.8, convexity = 6)\n"
+                "                        dom_superformula_2d(r = r_vessel + 10.0, m = 8, n1 = 1.9, n2 = 1.9, n3 = 1.9);\n"
+                '                dom_theme_color("accent_primary")\n'
+                "                    up(4.75)\n"
+                "                        dom_organic_ribbed_vessel_3d(r = r_vessel, h = 18.0, lobes = 12, belly_bulge = 1.8);\n"
+                "            }\n"
+                "            translate([0, 0, 4.8])\n"
+                "                cylinder(h = 20.0, r = r_vessel - 4.2, $fn = 48);\n"
+                "            translate([0, -r_vessel * 0.7, 4.8])\n"
+                "                dom_catenary_arch_window_3d(w = 16.0, d_cut = 24.0, h_rect = 7.5);\n"
                 "        }\n"
-                "        translate([0, 0, 4.8])\n"
-                "            cylinder(h = 20.0, r = r_vessel - 4.2, $fn = 48);\n"
-                "        translate([0, -r_vessel * 0.7, 4.8])\n"
-                "            dom_catenary_arch_window_3d(w = 16.0, d_cut = 18.0, h_rect = 7.5);\n"
+                '        dom_theme_color("highlight")\n'
+                "            up(4.6)\n"
+                "                dom_organic_flame_spire_3d(r_base = 3.2, h = 10.0, twist_deg = 45.0);\n"
                 "    }\n"
                 "}\n",
                 encoding="utf-8",

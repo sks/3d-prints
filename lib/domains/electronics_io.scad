@@ -173,39 +173,50 @@ module io_cherry_mx_keycap(w = 17.4, d = 17.4, h = 7.6) {
                     linear_extrude(height = 0.2)
                         dom_rounded_rect_2d(6.8, 6.8, 1.2);
             }
-            // Calibrated d = 5.5 mm stem boss clears Cherry MX top housing cleanly
-            translate([0, 0, -eps])
+            // Calibrated d = 5.5 mm stem boss clears Cherry MX top housing cleanly (+ flared z=0..0.85 mm base foot for >=15 mm^2 bed contact)
+            translate([0, 0, -eps]) {
                 cylinder(h = stem_h + 1.6, d = 5.5, $fn = 28);
+                cylinder(h = 0.85, d1 = 6.2, d2 = 5.5, $fn = 28);
+            }
         }
         translate([0, 0, -eps])
             linear_extrude(height = stem_h - 0.3) {
                 square([4.22, 1.36], center = true);
                 square([1.36, 4.22], center = true);
             }
+        // Separate X-arm and Y-arm hulls preserve the true '+' cross roof without convex-hulling into an octagon
         hull() {
             translate([0, 0, stem_h - 0.4])
-                linear_extrude(height = 0.1) {
+                linear_extrude(height = 0.1)
                     square([4.22, 1.36], center = true);
-                    square([1.36, 4.22], center = true);
-                }
             translate([0, 0, stem_h + 0.25])
-                linear_extrude(height = 0.1) {
+                linear_extrude(height = 0.1)
                     square([3.2, 0.4], center = true);
-                    square([0.4, 3.2], center = true);
-                }
         }
-        // Full '+' cross lead-in chamfer on Z=0 prevents first-layer elephant's foot pinch
+        hull() {
+            translate([0, 0, stem_h - 0.4])
+                linear_extrude(height = 0.1)
+                    square([1.36, 4.22], center = true);
+            translate([0, 0, stem_h + 0.25])
+                linear_extrude(height = 0.1)
+                    square([0.4, 3.2], center = true);
+        }
+        // Full '+' cross lead-in chamfer on Z=0 (separate X & Y hulls so concave '+' quadrants stay solid on Z=0!)
         hull() {
             translate([0, 0, -eps])
-                linear_extrude(height = 0.1) {
+                linear_extrude(height = 0.1)
                     square([4.65, 1.80], center = true);
-                    square([1.80, 4.65], center = true);
-                }
             translate([0, 0, 0.45])
-                linear_extrude(height = 0.1) {
+                linear_extrude(height = 0.1)
                     square([4.22, 1.36], center = true);
+        }
+        hull() {
+            translate([0, 0, -eps])
+                linear_extrude(height = 0.1)
+                    square([1.80, 4.65], center = true);
+            translate([0, 0, 0.45])
+                linear_extrude(height = 0.1)
                     square([1.36, 4.22], center = true);
-                }
         }
     }
 }

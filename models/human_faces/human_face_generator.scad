@@ -71,6 +71,8 @@ mouth_openness = 0.30;         // [0.00:0.05:1.00]
 lip_fullness = 1.00;           // [0.50:0.10:1.80]
 // Mandibular jaw drop multiplier (AU26/AU27 jaw drop)
 jaw_drop = 0.15;               // [0.00:0.05:1.00]
+// Lingual tongue protrusion multiplier (AU19 tongue show / stick out)
+tongue_protrusion = 0.00;      // [0.00:0.05:1.00]
 // Zygomatic cheek apple lift & puff (AU6 Duchenne cheek raiser)
 cheek_puff = 0.65;             // [0.00:0.05:1.00]
 
@@ -132,12 +134,14 @@ expr = (expr_preset == "custom")
         jaw_drop = jaw_drop,
         cheek_puff = cheek_puff,
         pupil_gaze_x = pupil_gaze_x,
-        pupil_gaze_y = pupil_gaze_y
+        pupil_gaze_y = pupil_gaze_y,
+        tongue_protrusion = tongue_protrusion
     )
     : face_expression_spec(
         preset = expr_preset,
         pupil_gaze_x = pupil_gaze_x,
-        pupil_gaze_y = pupil_gaze_y
+        pupil_gaze_y = pupil_gaze_y,
+        tongue_protrusion = tongue_protrusion
     );
 
 hair = face_hair_spec(

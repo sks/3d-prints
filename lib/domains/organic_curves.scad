@@ -733,12 +733,15 @@ module dom_organic_ribbed_vessel_3d(
         // Sinusoidal barrel/egg meridian curve (clamped so slope never exceeds 45 deg)
         r0 = r - belly_bulge * (1.0 - sin(u0 * 165.0 + 15.0));
         r1 = r - belly_bulge * (1.0 - sin(u1 * 165.0 + 15.0));
+        ov_down = (bi > 0 && r1 <= r0) ? 0.08 : 0.0;
+        ov_up = (bi < nb - 1 && r1 > r0) ? 0.08 : 0.0;
+        h_band = dh + ov_down + ov_up;
         sc = max(0.75, min(1.25, r1 / max(1.0, r0)));
         tw0 = u0 * twist_deg;
         dtw = (u1 - u0) * twist_deg;
-        translate([0, 0, max(0.0, z0 - 0.15)])
+        translate([0, 0, z0 - ov_down])
             rotate([0, 0, tw0])
-                linear_extrude(height = dh + (bi > 0 ? 0.15 : 0.0), twist = dtw, scale = sc, slices = 3, convexity = 8)
+                linear_extrude(height = h_band, twist = dtw, scale = sc, slices = 3, convexity = 8)
                     dom_superformula_2d(r = r0, m = lobes, n1 = lobe_n1, n2 = lobe_n2, n3 = lobe_n3, steps = 72);
     }
 }

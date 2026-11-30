@@ -407,12 +407,12 @@ module pbsd_bridge_and_basin() {
             cylinder(h = 1.4, d1 = pump_bore_d, d2 = pump_bore_d + 2.0, $fn = 64);
 
         // 6. Deeply Submerged Upper-Stroke River Priming Ports (z = 14.3..17.3 mm, 4.5 mm below waterline & above 12.2 mm blind barrel!)
-        for (ang = [35, 145, -45, -135])
+        for (ang = [35, 145, -35, -145])
             translate([pump_pos[0], pump_pos[1], 15.8])
                 rotate([0, 0, ang])
                     translate([0.0, -pump_bore_d * 0.5 - 0.9, 0.0])
                         rotate([90, 0, 0])
-                            cylinder(h = 6.0, r = 1.45, center = true, $fn = 4);
+                            cylinder(h = 8.0, r = 1.35, center = true, $fn = 4);
 
         // 7. Flared Lead-In Funnels at Both Bridge Rail Ends
         for (ex = [-rail_span_x * 0.5 + 0.6, rail_span_x * 0.5 - 0.6])

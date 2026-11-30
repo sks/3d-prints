@@ -180,6 +180,12 @@ def verify_virtual_sprue_snip(
                     len(part_shells),
                     f"Separated part #{idx} has insufficient Z=0 bed contact ({pm.bed_area_mm2:.1f} mm^2 < 8.0 mm^2)",
                 )
+            if pm.mid_air_islands > 0:
+                return (
+                    False,
+                    len(part_shells),
+                    f"Separated part #{idx} after sprue-snip has {pm.mid_air_islands} unanchored mid-air spaghetti island(s)",
+                )
         swept_issues = verify_assembled_mechanism_clearance(scad_path, part_shells)
         if swept_issues:
             return False, len(part_shells), "; ".join(swept_issues)
@@ -544,6 +550,28 @@ def main(argv: list[str] | None = None) -> int:
             issues.extend(res.errors)
             issues.extend(res.warnings)
             issues.extend(dfm_issues)
+
+            # For multi-part models with individual part variants, verify every printable part variant for mid-air islands & DFM
+            for sub_name, sub_defs in variants[1:]:
+                sub_stl = out_dir / f"{scad_path.stem}_{sub_name}.stl"
+                sub_res = export_and_validate_scad(
+                    runner=runner,
+                    scad_path=scad_path,
+                    stl_out=sub_stl,
+                    variant=sub_name,
+                    defines=sub_defs,
+                    bed_xyz=bed_xyz,
+                    allow_multi_shell=False,
+                )
+                sub_dfm_ok, sub_dfm_issues, _ = evaluate_dfm(
+                    sub_res.metrics,
+                    bed_xyz=bed_xyz,
+                    min_septum_mm=args.min_septum_mm,
+                )
+                if not sub_res.compile_ok or not sub_dfm_ok:
+                    dfm_ok = False
+                for e in [*sub_res.errors, *sub_res.warnings, *sub_dfm_issues]:
+                    issues.append(f"[{sub_name}] {e}")
 
             sprue_note = "1-part"
             scad_text = scad_path.read_text(encoding="utf-8")

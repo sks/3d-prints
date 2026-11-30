@@ -48,7 +48,8 @@ function face_expression_spec(
     jaw_drop = undef,
     cheek_puff = undef,
     pupil_gaze_x = 0.0,
-    pupil_gaze_y = 0.0
+    pupil_gaze_y = 0.0,
+    tongue_protrusion = 0.0
 ) =
     let(
         base = (preset == "happy") ? [
@@ -93,7 +94,8 @@ function face_expression_spec(
         "jaw_drop", is_undef(jaw_drop) ? struct_val(base, "jaw_drop") : jaw_drop,
         "cheek_puff", is_undef(cheek_puff) ? struct_val(base, "cheek_puff") : cheek_puff,
         "pupil_gaze_x", pupil_gaze_x,
-        "pupil_gaze_y", pupil_gaze_y
+        "pupil_gaze_y", pupil_gaze_y,
+        "tongue_protrusion", is_undef(tongue_protrusion) ? 0.0 : tongue_protrusion
     ]);
 
 //! @component face_anatomy_spec
@@ -602,10 +604,12 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
     smile = _face_clamp(struct_val(expr, "mouth_smile"), -1.0, 1.0);
     openness = _face_clamp(struct_val(expr, "mouth_openness"), 0.0, 1.0);
     jaw_drop = _face_clamp(struct_val(expr, "jaw_drop"), 0.0, 1.0);
+    raw_tp = struct_val(expr, "tongue_protrusion");
+    tongue_out = _face_clamp(is_undef(raw_tp) ? 0.0 : raw_tp, 0.0, 1.0);
 
     mw = fw * (0.37 + 0.05 * max(0.0, smile));
     corner_y = smile * mw * 0.20;
-    open_h = (openness * 0.24 + (include_lower_lip ? jaw_drop * 0.14 : 0.06)) * mw;
+    open_h = (max(openness, tongue_out * 0.55) * 0.24 + (include_lower_lip ? jaw_drop * 0.14 : 0.06)) * mw;
     tu = max(1.6, fw * 0.033 * lip_full);
     tl = max(1.8, fw * 0.039 * lip_full);
     my = include_lower_lip ? (mouth_y - jaw_drop * 2.6) : mouth_y;
@@ -691,20 +695,38 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                     }
                 }
 
-            // Bilobed 3D tongue with median lingual groove clipped to oral cavity (rendered on stationary base only when lower jaw is static)
+            // Bilobed 3D tongue with median lingual sulcus groove & optional tongue protrusion over the lower lip
             if (include_lower_lip) {
-                fdm_color(CLR_SIGNAL_RED)
-                translate([0, 0, relief_z * 0.28])
-                linear_extrude(height = relief_z * 0.19, convexity = 4)
-                    intersection() {
-                        offset(r = -0.35) polygon(points = cavity_pts);
-                        union() {
-                            for (s = [-1, 1])
-                                translate([s * mw * 0.075, -open_h * 0.42])
-                                scale([1.05, 0.90])
-                                    circle(r = mw * 0.145, $fn = 18);
+                fdm_color(CLR_SIGNAL_RED) {
+                    translate([0, 0, relief_z * 0.28])
+                    linear_extrude(height = relief_z * (0.19 + tongue_out * 0.28), scale = 0.94, convexity = 4)
+                        difference() {
+                            union() {
+                                intersection() {
+                                    offset(r = -0.35) polygon(points = cavity_pts);
+                                    union() {
+                                        for (s = [-1, 1])
+                                            translate([s * mw * 0.075, -open_h * 0.42])
+                                            scale([1.05, 0.90])
+                                                circle(r = mw * 0.145, $fn = 18);
+                                    }
+                                }
+                                if (tongue_out > 0.05) {
+                                    for (s = [-1, 1])
+                                        hull() {
+                                            translate([s * mw * 0.065, -open_h * 0.30])
+                                                circle(r = mw * 0.135, $fn = 18);
+                                            translate([s * mw * 0.045, -open_h * 0.55 - tl * (0.45 + tongue_out * 1.15)])
+                                                circle(r = mw * (0.115 + tongue_out * 0.025), $fn = 18);
+                                        }
+                                }
+                            }
+                            // Median lingual sulcus (central longitudinal tongue groove)
+                            if (tongue_out > 0.12)
+                                translate([0, -open_h * 0.35 - tl * tongue_out * 0.35])
+                                    square([0.55, open_h * 0.55 + tl * tongue_out * 1.10], center = true);
                         }
-                    }
+                }
             }
         }
 
@@ -1283,12 +1305,14 @@ module face_movable_jaw_slider_3d(anat, expr, hair, relief_z = 6.0, z_deck = 2.8
     chin_y = struct_val(anat, "chin_y");
     smile = _face_clamp(struct_val(expr, "mouth_smile"), -1.0, 1.0);
     openness = _face_clamp(struct_val(expr, "mouth_openness"), 0.0, 1.0);
+    raw_tp = struct_val(expr, "tongue_protrusion");
+    tongue_out = _face_clamp(is_undef(raw_tp) ? 0.0 : raw_tp, 0.0, 1.0);
     lip_full = _face_clamp(struct_val(anat, "lip_fullness"), 0.5, 1.8);
     ct = struct_val(anat, "chin_taper");
 
     mw = fw * (0.37 + 0.05 * max(0.0, smile));
     corner_y = smile * mw * 0.20;
-    open_h = (openness * 0.24 + 0.06) * mw;
+    open_h = (max(openness, tongue_out * 0.55) * 0.24 + 0.06) * mw;
     tl = max(1.8, fw * 0.039 * lip_full);
     lip_z = relief_z * z_lip_scale;
 
@@ -1385,11 +1409,23 @@ module face_movable_jaw_slider_3d(anat, expr, hair, relief_z = 6.0, z_deck = 2.8
 
             fdm_color(CLR_SIGNAL_RED)
             translate([0, 0, lip_z * 0.22])
-            linear_extrude(height = lip_z * 0.18, scale = 0.92, convexity = 4)
-                for (s = [-1, 1])
-                    translate([s * mw * 0.068, -open_h * 0.36])
-                    scale([1.05, 0.85])
-                        circle(r = mw * 0.095, $fn = 16);
+            linear_extrude(height = lip_z * (0.18 + tongue_out * 0.34), scale = 0.92, convexity = 4)
+                difference() {
+                    union() {
+                        for (s = [-1, 1])
+                            hull() {
+                                translate([s * mw * 0.068, -open_h * 0.36])
+                                scale([1.05, 0.85])
+                                    circle(r = mw * 0.095, $fn = 16);
+                                if (tongue_out > 0.05)
+                                    translate([s * mw * 0.048, -open_h * 0.55 - tl * (0.35 + tongue_out * 0.95)])
+                                        circle(r = mw * (0.090 + tongue_out * 0.025), $fn = 16);
+                            }
+                    }
+                    if (tongue_out > 0.12)
+                        translate([0, -open_h * 0.42 - tl * tongue_out * 0.35])
+                            square([0.55, open_h * 0.45 + tl * tongue_out * 0.95], center = true);
+                }
 
             // Lower dental arch (4 sculpted lower incisors just behind lower lip inner margin)
             fdm_color(CLR_DIFFUSER_WHITE)
@@ -1586,6 +1622,8 @@ module face_upright_bust_3d(
     raw_gy = struct_val(expr, "pupil_gaze_y");
     gaze_x = _face_clamp(is_undef(raw_gx) ? 0.0 : raw_gx, -1.0, 1.0);
     gaze_y = _face_clamp(is_undef(raw_gy) ? 0.0 : raw_gy, -1.0, 1.0);
+    raw_tp = struct_val(expr, "tongue_protrusion");
+    tongue_out = _face_clamp(is_undef(raw_tp) ? 0.0 : raw_tp, 0.0, 1.0);
 
     hstyle = is_undef(struct_val(hair, "hair_style")) ? "none" : struct_val(hair, "hair_style");
     bstyle = is_undef(struct_val(hair, "beard_style")) ? "none" : struct_val(hair, "beard_style");
@@ -1603,7 +1641,7 @@ module face_upright_bust_3d(
     r_eye_globe = 4.9 * sc;
     mw_3d = 24.0 * sc * (1.0 + 0.12 * max(0.0, smile));
     smile_dz = smile * 2.8 * sc;
-    open_dz = openness * 3.8 * sc + jdrop * 0.45;
+    open_dz = max(openness, tongue_out * 0.55) * 3.8 * sc + jdrop * 0.45;
     r_plinth = 28.5 * sc;
 
     // Rotate 180 deg around Z so the front of the 3D bust faces -Y (standard OpenSCAD front & iso_front camera view)
@@ -2136,13 +2174,26 @@ module face_upright_bust_3d(
         for (ti = [-1.5 : 1.0 : 1.5])
             translate([ti * 2.2 * sc, 30.8 * sc - abs(ti) * 0.6 * sc, 52.3 * sc + open_dz * 0.12])
                 sphere(r = 1.05 * sc, $fn = 14);
-        // 3D Bilobed Tongue
+        // 3D Bilobed Tongue (Lingual Dorsum, Median Lingual Sulcus Groove & Protruding Lingual Apex Tip)
         if (!(is_art && part != "assembly")) {
             fdm_color(CLR_SIGNAL_RED)
-            for (s = [-1, 1])
-                translate([s * 1.6 * sc, 30.2 * sc, 50.6 * sc - open_dz * 0.48])
-                scale([1.1, 1.2, 0.7])
-                    sphere(r = 1.65 * sc, $fn = 16);
+            for (s = [-1, 1]) {
+                hull() {
+                    translate([s * 1.65 * sc, 30.2 * sc, 50.6 * sc - open_dz * 0.48])
+                    scale([1.1, 1.2, 0.7])
+                        sphere(r = 1.65 * sc, $fn = 16);
+                    if (tongue_out > 0.05) {
+                        // Protruding bilobed tongue tip extending forward (+Y) & downward (-Z) over the lower lip with median lingual sulcus separation
+                        translate([
+                            s * (1.35 + tongue_out * 0.25) * sc,
+                            (31.8 + tongue_out * 4.4) * sc,
+                            50.2 * sc - open_dz * 0.58 - tongue_out * 2.8 * sc
+                        ])
+                        scale([1.05, 1.25, 0.68])
+                            sphere(r = (1.55 + tongue_out * 0.22) * sc, $fn = 18);
+                    }
+                }
+            }
         }
     }
 

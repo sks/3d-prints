@@ -44,6 +44,7 @@ mouth_smile = 0.85;            // [-1.00:0.05:1.00]
 mouth_openness = 0.30;         // [0.00:0.05:1.00]
 lip_fullness = 1.00;           // [0.50:0.10:1.80]
 jaw_drop = 0.15;               // [0.00:0.05:1.00]
+tongue_protrusion = 0.00;      // [0.00:0.05:1.00]
 cheek_puff = 0.65;             // [0.00:0.05:1.00]
 
 /* [Nose & Ears] */
@@ -93,12 +94,14 @@ expr = (expr_preset == "custom")
         jaw_drop = jaw_drop,
         cheek_puff = cheek_puff,
         pupil_gaze_x = pupil_gaze_x,
-        pupil_gaze_y = pupil_gaze_y
+        pupil_gaze_y = pupil_gaze_y,
+        tongue_protrusion = tongue_protrusion
     )
     : face_expression_spec(
         preset = expr_preset,
         pupil_gaze_x = pupil_gaze_x,
-        pupil_gaze_y = pupil_gaze_y
+        pupil_gaze_y = pupil_gaze_y,
+        tongue_protrusion = tongue_protrusion
     );
 
 hair = face_hair_spec(
@@ -163,6 +166,7 @@ export function generateFaceScadSource(baseScadCode, state = {}) {
     ["mouth_openness", Number(state.mouth_openness ?? 0.30).toFixed(2)],
     ["lip_fullness", Number(state.lip_fullness ?? 1.0).toFixed(2)],
     ["jaw_drop", Number(state.jaw_drop ?? 0.15).toFixed(2)],
+    ["tongue_protrusion", Number(state.tongue_protrusion ?? 0.0).toFixed(2)],
     ["cheek_puff", Number(state.cheek_puff ?? 0.65).toFixed(2)],
     ["nose_width", Number(state.nose_width ?? 1.0).toFixed(2)],
     ["nose_length", Number(state.nose_length ?? 1.0).toFixed(2)],

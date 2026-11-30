@@ -129,6 +129,114 @@ export class FaceWebcamController {
     this.rafId = null;
     this.lastVideoTime = -1;
     this.simStartMs = 0;
+
+    // 16x16 offscreen canvas for real-time inner-mouth/lower-lip tongue chromaticity detection
+    this.tongueProbeCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
+    if (this.tongueProbeCanvas) {
+      this.tongueProbeCanvas.width = 16;
+      this.tongueProbeCanvas.height = 16;
+      this.tongueProbeCtx = this.tongueProbeCanvas.getContext("2d", { willReadFrequently: true });
+    } else {
+      this.tongueProbeCtx = null;
+    }
+  }
+
+  /**
+   * Estimate visual tongue protrusion (0..1) from the live webcam video frame + 478 landmarks.
+   * MediaPipe's base `face_landmarker.task` often reports `tongueOut = 0` on browser delegates;
+   * sampling the lower oral cavity & lower-lip region (landmarks 13..17..18 between mouth corners 78..308)
+   * detects the warm pink/crimson tongue dorsum & protruding tip reliably whenever the mouth is open.
+   */
+  estimateVisualTongueProtrusion(landmarks, blendshapeCategories = null) {
+    if (!this.videoEl || !this.tongueProbeCtx || !Array.isArray(landmarks) || landmarks.length < 400) {
+      return 0;
+    }
+    const vw = this.videoEl.videoWidth || 640;
+    const vh = this.videoEl.videoHeight || 480;
+    if (vw < 32 || vh < 32) return 0;
+
+    const pUpperInner = landmarks[13];
+    const pLowerInner = landmarks[14];
+    const pLowerOuter = landmarks[17];
+    const pChinTop = landmarks[18] || landmarks[152];
+    const pLeftCorner = landmarks[78] || landmarks[61];
+    const pRightCorner = landmarks[308] || landmarks[291];
+    const pNoseBase = landmarks[2];
+    const pMenton = landmarks[152];
+    if (!pUpperInner || !pLowerInner || !pLowerOuter || !pLeftCorner || !pRightCorner) return 0;
+
+    const mouthW = Math.max(1e-4, Math.hypot(pRightCorner.x - pLeftCorner.x, pRightCorner.y - pLeftCorner.y));
+    const innerOpen = Math.max(0, pLowerInner.y - pUpperInner.y);
+    const mar = innerOpen / mouthW;
+    if (mar < 0.11) return 0; // Mouth closed — tongue cannot protrude
+
+    // Geometric lower-lip / chin downward stretch ratio when sticking tongue out over lower lip
+    const lowerFaceH = Math.max(1e-4, (pMenton?.y || 0.8) - (pNoseBase?.y || 0.5));
+    const lowerVermilionSpan = Math.max(0, (pChinTop?.y || pLowerOuter.y) - pUpperInner.y) / lowerFaceH;
+
+    // Sample a 16x16 ROI covering the lower half of the open oral cavity + lower lip (where a protruding tongue sits)
+    const cx = (pLeftCorner.x + pRightCorner.x) * 0.5;
+    const roiW = Math.max(12, mouthW * vw * 0.46);
+    const roiTopY = (pUpperInner.y * 0.35 + pLowerInner.y * 0.65) * vh;
+    const roiBotY = (pLowerOuter.y * 0.75 + (pChinTop?.y || pLowerOuter.y) * 0.25) * vh;
+    const roiH = Math.max(10, roiBotY - roiTopY + innerOpen * vh * 0.55);
+    const sx = Math.max(0, Math.min(vw - roiW, cx * vw - roiW * 0.5));
+    const sy = Math.max(0, Math.min(vh - roiH, roiTopY));
+
+    try {
+      this.tongueProbeCtx.drawImage(this.videoEl, sx, sy, roiW, roiH, 0, 0, 16, 16);
+      const img = this.tongueProbeCtx.getImageData(0, 0, 16, 16).data;
+      let pinkPixels = 0;
+      let darkCavityPixels = 0;
+      let totalValid = 0;
+      let redExcessSum = 0;
+
+      for (let idx = 0; idx < img.length; idx += 4) {
+        const r = img[idx];
+        const g = img[idx + 1];
+        const b = img[idx + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        totalValid++;
+
+        if (lum < 38) {
+          darkCavityPixels++;
+          continue;
+        }
+        // Exclude bright white teeth (high G and B, low R-G difference)
+        const isTeeth = lum > 155 && r - g < 22 && Math.abs(g - b) < 22;
+        if (isTeeth) continue;
+
+        // Warm pink/crimson lingual mucosa chromaticity signature:
+        const rgDiff = r - g;
+        const rbDiff = r - b;
+        const rgRatio = r / Math.max(1, g);
+        if (r > 72 && rgDiff > 18 && rbDiff > 14 && rgRatio > 1.21 && lum < 235) {
+          pinkPixels++;
+          redExcessSum += Math.min(1, (rgDiff - 14) / 48);
+        }
+      }
+
+      if (totalValid === 0) return 0;
+      const pinkFillRatio = pinkPixels / totalValid;
+      const darkRatio = darkCavityPixels / totalValid;
+      const avgRedness = pinkPixels > 0 ? redExcessSum / pinkPixels : 0;
+
+      // When mouth is open normally, the inner cavity has high darkRatio; when tongue fills & protrudes over lower lip,
+      // pinkFillRatio is high (> 0.34), darkRatio drops, and mar / lowerVermilionSpan are elevated.
+      if (pinkFillRatio < 0.30) return 0;
+      const openFactor = Math.min(1, Math.max(0, (mar - 0.11) / 0.24));
+      const fillFactor = Math.min(1, Math.max(0, (pinkFillRatio - 0.28) / 0.44));
+      const nonCavityBonus = darkRatio < 0.28 ? 0.18 : 0.0;
+      const stretchBonus = lowerVermilionSpan > 0.36 ? Math.min(0.22, (lowerVermilionSpan - 0.36) * 1.1) : 0.0;
+
+      const score = Math.min(
+        1.0,
+        openFactor * (fillFactor * 0.72 + avgRedness * 0.28) + nonCavityBonus + stretchBonus
+      );
+      return Number(score.toFixed(2));
+    } catch (_) {
+      return 0;
+    }
   }
 
   async ensureMediaPipeLoaded() {
@@ -296,15 +404,34 @@ export class FaceWebcamController {
       if (this.videoEl.currentTime !== this.lastVideoTime) {
         this.lastVideoTime = this.videoEl.currentTime;
         const detections = this.faceLandmarker.detectForVideo(this.videoEl, nowMs);
+        const rawLandmarks = detections.faceLandmarks || [];
+        const rawBlendshapes = detections.faceBlendshapes || [];
+
+        // Fuse MediaPipe's `tongueOut` blendshape with live mouth-ROI visual tongue protrusion detection
+        const enrichedBlendshapes = rawLandmarks.map((lm, idx) => {
+          const bsEntry = rawBlendshapes[idx];
+          const categories = Array.isArray(bsEntry?.categories)
+            ? bsEntry.categories.map((c) => ({ ...c }))
+            : [];
+          const visualTongue = this.estimateVisualTongueProtrusion(lm, categories);
+          const existingIdx = categories.findIndex((c) => c.categoryName === "tongueOut");
+          if (existingIdx >= 0) {
+            categories[existingIdx].score = Math.max(Number(categories[existingIdx].score) || 0, visualTongue);
+          } else {
+            categories.push({ categoryName: "tongueOut", score: visualTongue });
+          }
+          return { categories };
+        });
+
         const result = this.speakerTracker.update({
-          faceLandmarks: detections.faceLandmarks || [],
-          faceBlendshapes: detections.faceBlendshapes || [],
+          faceLandmarks: rawLandmarks,
+          faceBlendshapes: enrichedBlendshapes,
           facialTransformationMatrices: detections.facialTransformationMatrices || [],
           audioSpeaking: this.audioSpeaking,
           audioLevel: this.audioLevel,
           timestampMs: nowMs,
         });
-        this.drawOverlay(detections.faceLandmarks || [], result);
+        this.drawOverlay(rawLandmarks, result, false);
         if (!this.frozen) {
           this.onFrameResult({
             ...result,
@@ -357,9 +484,11 @@ export class FaceWebcamController {
       eyeTiltDeg: -3.0,
     });
 
+    const spk1Tongue = spk1Talking ? Math.max(0, Math.sin(tSec * 2.2) * 0.78) : 0;
     const bs1 = {
       categories: [
-        { categoryName: "jawOpen", score: mouth1 },
+        { categoryName: "jawOpen", score: Math.max(mouth1, spk1Tongue * 0.55) },
+        { categoryName: "tongueOut", score: spk1Tongue },
         { categoryName: "mouthFunnel", score: mouth1 * 0.55 },
         { categoryName: "mouthSmileLeft", score: 0.72 },
         { categoryName: "mouthSmileRight", score: 0.72 },
@@ -424,7 +553,12 @@ export class FaceWebcamController {
 
     const FL = this.FaceLandmarkerClass;
     for (let i = 0; i < faceLandmarksList.length; i++) {
-      const lm = faceLandmarksList[i];
+      const rawLm = faceLandmarksList[i];
+      // Mirror X coordinates when drawing over the horizontally mirrored live `#webcamVideo` (`transform: scaleX(-1)`)
+      const lm =
+        !isSimulated && Array.isArray(rawLm)
+          ? rawLm.map((p) => ({ ...p, x: 1.0 - p.x }))
+          : rawLm;
       const fInfo = trackerResult.faces[i];
       const isActive = i === trackerResult.activeSpeakerIndex;
 
@@ -484,24 +618,29 @@ export class FaceWebcamController {
       }
 
       if (fInfo && fInfo.bbox) {
-        const bx = fInfo.bbox.minX * w;
+        const minX = isSimulated ? fInfo.bbox.minX : 1.0 - fInfo.bbox.maxX;
+        const maxX = isSimulated ? fInfo.bbox.maxX : 1.0 - fInfo.bbox.minX;
+        const bx = minX * w;
         const by = fInfo.bbox.minY * h;
-        const bw = (fInfo.bbox.maxX - fInfo.bbox.minX) * w;
+        const bw = (maxX - minX) * w;
         const bh = (fInfo.bbox.maxY - fInfo.bbox.minY) * h;
 
         ctx.strokeStyle = isActive ? "#10b981" : "#64748b";
         ctx.lineWidth = isActive ? 2.4 : 1.2;
         ctx.strokeRect(bx - 4, by - 4, bw + 8, bh + 8);
 
+        const tonguePct = Math.round((fInfo.expression?.tongue_protrusion || 0) * 100);
+        const tongueSuffix = tonguePct >= 15 ? ` · 👅 ${tonguePct}%` : "";
         ctx.fillStyle = isActive ? "rgba(16, 185, 129, 0.92)" : "rgba(30, 41, 59, 0.85)";
         const tagText = isActive
-          ? `🗣️ Speaker #${i + 1} (${fInfo.anatomy.face_shape}, ${fInfo.expression.detected_preset})`
-          : `Face #${i + 1} (${fInfo.anatomy.face_shape})`;
+          ? `🗣️ Speaker #${i + 1} (${fInfo.anatomy.face_shape}, ${fInfo.expression.detected_preset}${tongueSuffix})`
+          : `Face #${i + 1} (${fInfo.anatomy.face_shape}${tongueSuffix})`;
         ctx.font = "bold 11px system-ui, sans-serif";
         const tw = ctx.measureText(tagText).width + 10;
-        ctx.fillRect(bx - 4, Math.max(2, by - 22), tw, 18);
+        const labelX = Math.max(4, Math.min(w - tw - 4, bx - 4));
+        ctx.fillRect(labelX, Math.max(2, by - 22), tw, 18);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(tagText, bx + 1, Math.max(15, by - 9));
+        ctx.fillText(tagText, labelX + 5, Math.max(15, by - 9));
       }
     }
   }

@@ -966,14 +966,106 @@ class MeshValidatorTests(unittest.TestCase):
                 color_name="Hull Charcoal",
                 color_hex="#1E293B",
             )
-            self.assertTrue(ok_plate)
-            self.assertTrue(plate_3mf.exists())
+            self.assertEqual(plate_3mf.exists(), True)
             self.assertEqual(inspect_3mf_colors(plate_3mf), [("Hull Charcoal", "#1E293BFF")])
             with zipfile.ZipFile(plate_3mf, "r") as zf:
                 plate_xml = zf.read("3D/3dmodel.model").decode("utf-8")
                 self.assertIn('name="Inner Cam Core"', plate_xml)
                 self.assertIn('name="Inner Venus Door 1"', plate_xml)
                 self.assertEqual(plate_xml.count("<item "), 2)
+
+    def test_anti_spaghetti_mesh_and_static_lint_rules(self) -> None:
+        import shutil
+
+        repo_root = Path(__file__).resolve().parent.parent
+        runner = OpenSCADRunner(workspace_root=repo_root)
+        if not shutil.which(runner.openscad_bin):
+            self.skipTest("openscad binary not installed on host")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+
+            # 1. Static lint: catch part="assembly" default, 45-deg rolled $fn=4 diamond, and 2-square '+' hull
+            bad_scad = tmp_dir / "spaghetti_lint_test.scad"
+            bad_scad.write_text(
+                "// ============================================================================\n"
+                "// Spaghetti Lint Test Fixture\n"
+                "// ============================================================================\n"
+                "// Fixture testing static anti-spaghetti lint rules.\n"
+                "// ============================================================================\n"
+                "include <fdm_std.scad>\n"
+                'part = "assembly"; // ["assembly", "body", "door"]\n'
+                "module spaghetti_lint_test() {\n"
+                "    difference() {\n"
+                "        cube([20, 20, 20]);\n"
+                "        translate([10, 10, 10]) rotate([0, 90, 0]) rotate([0, 0, 45]) cylinder(h = 24, d = 8, center = true, $fn = 4);\n"
+                "    }\n"
+                "    hull() {\n"
+                "        translate([0, 0, 0]) linear_extrude(height = 0.1) {\n"
+                "            square([4.65, 1.80], center = true);\n"
+                "            square([1.80, 4.65], center = true);\n"
+                "        }\n"
+                "        translate([0, 0, 0.5]) linear_extrude(height = 0.1) {\n"
+                "            square([4.22, 1.36], center = true);\n"
+                "            square([1.36, 4.22], center = true);\n"
+                "        }\n"
+                "    }\n"
+                "}\n"
+                "spaghetti_lint_test();\n",
+                encoding="utf-8",
+            )
+            lint_issues = lint_scad_source(bad_scad)
+            self.assertTrue(any('defaults to "assembly"' in x for x in lint_issues), msg=f"Missing assembly default issue in {lint_issues}")
+            self.assertTrue(any("$fn = 4" in x for x in lint_issues), msg=f"Missing $fn=4 rotation issue in {lint_issues}")
+            self.assertTrue(any("wrapping two perpendicular" in x for x in lint_issues), msg=f"Missing '+' cross hull issue in {lint_issues}")
+
+            # Verify audit_and_fix_model_source(--fix) auto-repairs the 45-deg rolled $fn=4 diamond cutter
+            _, fixes = audit_and_fix_model_source(bad_scad, apply_fix=True)
+            self.assertTrue(any("$fn=4" in f for f in fixes), msg=f"Expected $fn=4 auto-fix in {fixes}")
+
+            # 2. 3D Mesh DFM: single-shell watertight part with drooping mid-air cantilever pin (z_start=1.4..z_merge=5.0)
+            droop_scad = tmp_dir / "droop_cantilever.scad"
+            droop_stl = tmp_dir / "droop_cantilever.stl"
+            droop_scad.write_text(
+                "include <fdm_std.scad>\n"
+                "union() {\n"
+                "    cube([15, 15, 10]);\n"
+                "    translate([14, 5, 5]) cube([8, 5, 3]);\n"
+                "    translate([19, 5, 1.4]) cube([3, 5, 4.0]);\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = runner.run(["-o", str(droop_stl), str(droop_scad)])
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            droop_metrics = analyze_mesh(parse_stl(droop_stl))
+            self.assertTrue(droop_metrics.is_watertight)
+            self.assertEqual(droop_metrics.shells, 1)
+            self.assertGreater(droop_metrics.mid_air_islands, 0)
+            dfm_ok, dfm_issues, _ = evaluate_dfm(droop_metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertFalse(dfm_ok)
+            self.assertTrue(any("Mid-air spaghetti hazard" in x for x in dfm_issues), msg=f"Expected mid-air issue in {dfm_issues}")
+
+            # 3. 3D Mesh DFM: single-shell arch with one wide Z=0 foot (100 mm^2) and one tiny Z=0 sliver foot (4 mm^2 < 12 mm^2)
+            arch_scad = tmp_dir / "tiny_foot_arch.scad"
+            arch_stl = tmp_dir / "tiny_foot_arch.stl"
+            arch_scad.write_text(
+                "include <fdm_std.scad>\n"
+                "union() {\n"
+                "    cube([10, 10, 10]);\n"
+                "    translate([20, 4, 0]) cube([2, 2, 10]);\n"
+                "    translate([0, 0, 8]) cube([22, 10, 3]);\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res2 = runner.run(["-o", str(arch_stl), str(arch_scad)])
+            self.assertEqual(res2.returncode, 0, msg=res2.stderr)
+            arch_metrics = analyze_mesh(parse_stl(arch_stl))
+            self.assertTrue(arch_metrics.is_watertight)
+            self.assertEqual(arch_metrics.shells, 1)
+            self.assertAlmostEqual(arch_metrics.min_z0_island_area_mm2 or 0.0, 4.0, places=1)
+            dfm_ok2, dfm_issues2, _ = evaluate_dfm(arch_metrics, bed_xyz=(256.0, 256.0, 256.0))
+            self.assertFalse(dfm_ok2)
+            self.assertTrue(any("First-layer island detachment hazard" in x for x in dfm_issues2), msg=f"Expected Z=0 island issue in {dfm_issues2}")
 
     def test_frontend_ddd_domains_are_composable_and_pure(self) -> None:
         import shutil

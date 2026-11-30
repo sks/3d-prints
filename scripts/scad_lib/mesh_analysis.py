@@ -181,6 +181,10 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
         and vol_mm3 > 0.0
     )
 
+    mid_air_events = detect_mid_air_spaghetti_islands(tris) if is_watertight else []
+    z0_island_areas = compute_z0_island_areas(tris)
+    min_z0_island = round(min(z0_island_areas), 2) if z0_island_areas else None
+
     return MeshMetrics(
         tris=len(tris),
         vertices=len(parent),
@@ -195,10 +199,186 @@ def analyze_mesh(tris: Sequence[Triangle], overhang_deg: float = 50.0) -> MeshMe
         bed_area_mm2=round(bed_area, 1),
         steep_overhang_mm2=round(steep_overhang_area, 1),
         min_cavity_roof_mm=min_cavity_roof_mm,
+        mid_air_islands=len(mid_air_events),
+        min_z0_island_area_mm2=min_z0_island,
         bbox_min=(round(min_x, 3), round(min_y, 3), round(min_z, 3)),
         bbox_max=(round(max_x, 3), round(max_y, 3), round(max_z, 3)),
         size_mm=(round(max_x - min_x, 3), round(max_y - min_y, 3), round(max_z - min_z, 3)),
     )
+
+
+def detect_mid_air_spaghetti_islands(
+    tris: Sequence[Triangle],
+    layer_h: float = 0.20,
+    min_drop_mm: float = 0.45,
+) -> list[dict]:
+    """Sweep Z upward in FDM layer steps and detect unanchored mid-air starting islands (downward local Z-minima).
+
+    In support-free FDM printing, any connected component in the prefix mesh `{tri : min_z(tri) <= Z_cut}`
+    whose local bottom `z_start > min_z + 0.25` has downward-facing exterior skin (`down_area > up_area`,
+    distinguishing an exterior mid-air protrusion from an interior upward-facing pocket floor) and prints
+    unconnected for `drop_mm >= min_drop_mm` before merging into a Z=0 grounded body will extrude into empty
+    air and cause spaghetti prints.
+    """
+    if not tris:
+        return []
+    all_zs = [v[2] for t in tris for v in t]
+    min_z = min(all_zs)
+
+    tri_min_z: list[float] = []
+    tri_area: list[float] = []
+    tri_nz: list[float] = []
+    for v1, v2, v3 in tris:
+        tri_min_z.append(min(v1[2], v2[2], v3[2]))
+        ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+        bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+        cx = ay * bz - az * by
+        cy = az * bx - ax * bz
+        cz = ax * by - ay * bx
+        norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+        tri_area.append(0.5 * norm)
+        tri_nz.append(cz / norm if norm > 1e-9 else 0.0)
+
+    order = sorted(range(len(tris)), key=lambda i: tri_min_z[i])
+    parent: dict[int, int] = {}
+    comp_min_z: dict[int, float] = {}
+    comp_area: dict[int, float] = {}
+    comp_down_area_at_min: dict[int, float] = {}
+    comp_up_area_at_min: dict[int, float] = {}
+    comp_grounded: dict[int, bool] = {}
+    comp_sample_pt: dict[int, tuple[float, float, float]] = {}
+    active_v_root: dict[Vertex, int] = {}
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    buckets: dict[int, list[int]] = collections.defaultdict(list)
+    for i in order:
+        b = int(round((tri_min_z[i] - min_z) / layer_h))
+        buckets[b].append(i)
+
+    events: list[dict] = []
+    for b in sorted(buckets.keys()):
+        z_cur = min_z + b * layer_h
+        for i in buckets[b]:
+            parent[i] = i
+            tz = tri_min_z[i]
+            comp_min_z[i] = tz
+            comp_area[i] = tri_area[i]
+            comp_down_area_at_min[i] = tri_area[i] if tri_nz[i] < -0.15 else 0.0
+            comp_up_area_at_min[i] = tri_area[i] if tri_nz[i] > 0.15 else 0.0
+            comp_grounded[i] = tz <= min_z + 0.25
+            v1, v2, v3 = tris[i]
+            comp_sample_pt[i] = (
+                (v1[0] + v2[0] + v3[0]) / 3.0,
+                (v1[1] + v2[1] + v3[1]) / 3.0,
+                tz,
+            )
+
+        for i in buckets[b]:
+            for v in tris[i]:
+                if v in active_v_root:
+                    r_a = find(i)
+                    r_b = find(active_v_root[v])
+                    if r_a != r_b:
+                        for r_un, r_gr in ((r_a, r_b), (r_b, r_a)):
+                            if not comp_grounded[r_un] and comp_grounded[r_gr]:
+                                drop = z_cur - comp_min_z[r_un]
+                                if (
+                                    drop >= min_drop_mm
+                                    and comp_area[r_un] >= 1.5
+                                    and comp_down_area_at_min[r_un] > comp_up_area_at_min[r_un]
+                                    and comp_down_area_at_min[r_un] >= 0.4
+                                ):
+                                    events.append(
+                                        {
+                                            "z_start": round(comp_min_z[r_un], 2),
+                                            "z_merge": round(z_cur, 2),
+                                            "drop_mm": round(drop, 2),
+                                            "area_mm2": round(comp_area[r_un], 1),
+                                            "down_mm2": round(comp_down_area_at_min[r_un], 1),
+                                            "pt": tuple(round(c, 1) for c in comp_sample_pt[r_un]),
+                                        }
+                                    )
+                        if abs(comp_min_z[r_a] - comp_min_z[r_b]) <= layer_h * 1.5:
+                            comp_down_area_at_min[r_a] += comp_down_area_at_min[r_b]
+                            comp_up_area_at_min[r_a] += comp_up_area_at_min[r_b]
+                        elif comp_min_z[r_b] < comp_min_z[r_a]:
+                            comp_down_area_at_min[r_a] = comp_down_area_at_min[r_b]
+                            comp_up_area_at_min[r_a] = comp_up_area_at_min[r_b]
+                            comp_sample_pt[r_a] = comp_sample_pt[r_b]
+                        comp_min_z[r_a] = min(comp_min_z[r_a], comp_min_z[r_b])
+                        comp_area[r_a] += comp_area[r_b]
+                        comp_grounded[r_a] = comp_grounded[r_a] or comp_grounded[r_b]
+                        parent[r_b] = r_a
+                active_v_root[v] = find(i)
+
+    seen_roots: set[int] = set()
+    for i in parent:
+        r = find(i)
+        if r not in seen_roots:
+            seen_roots.add(r)
+            if not comp_grounded[r] and comp_area[r] >= 1.0:
+                events.append(
+                    {
+                        "z_start": round(comp_min_z[r], 2),
+                        "z_merge": None,
+                        "drop_mm": 999.0,
+                        "area_mm2": round(comp_area[r], 1),
+                        "down_mm2": round(comp_down_area_at_min[r], 1),
+                        "pt": tuple(round(c, 1) for c in comp_sample_pt[r]),
+                    }
+                )
+    return events
+
+
+def compute_z0_island_areas(tris: Sequence[Triangle]) -> list[float]:
+    """Return sorted Z=0 bed contact areas (mm^2, largest first) for each connected first-layer island."""
+    if not tris:
+        return []
+    all_zs = [v[2] for t in tris for v in t]
+    min_z = min(all_zs)
+
+    bed_tris: list[tuple[int, float]] = []
+    for idx, (v1, v2, v3) in enumerate(tris):
+        if max(v1[2], v2[2], v3[2]) <= min_z + 0.05:
+            ax, ay, az = v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]
+            bx, by, bz = v3[0] - v1[0], v3[1] - v1[1], v3[2] - v1[2]
+            cx = ay * bz - az * by
+            cy = az * bx - ax * bz
+            cz = ax * by - ay * bx
+            norm = math.sqrt(cx * cx + cy * cy + cz * cz)
+            if norm > 1e-9 and (cz / norm) < -0.95:
+                bed_tris.append((idx, 0.5 * norm))
+
+    if not bed_tris:
+        return []
+
+    parent: dict[Vertex, Vertex] = {}
+
+    def find(x: Vertex) -> Vertex:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for v1, v2, v3 in tris:
+        if min(v1[2], v2[2], v3[2]) <= min_z + 0.25:
+            for v in (v1, v2, v3):
+                parent.setdefault(v, v)
+            parent[find(v1)] = find(v2)
+            parent[find(v2)] = find(v3)
+
+    island_areas: dict[Vertex, float] = collections.defaultdict(float)
+    for idx, area in bed_tris:
+        v0 = tris[idx][0]
+        if v0 in parent:
+            island_areas[find(v0)] += area
+
+    return sorted(island_areas.values(), reverse=True)
 
 
 def split_mesh_shells(tris: Sequence[Triangle]) -> list[list[Triangle]]:
@@ -337,6 +517,25 @@ def evaluate_dfm(
         issues.append(
             f"Underside magnet/cavity roof septum too thin ({metrics.min_cavity_roof_mm:.2f} mm < "
             f"{min_septum_mm:.2f} mm; increase base_h or raise top bowl/socket floor Z)"
+        )
+
+    if not allow_multi_shell and metrics.mid_air_islands > 0:
+        issues.append(
+            f"Mid-air spaghetti hazard: found {metrics.mid_air_islands} unanchored mid-air starting island(s) "
+            f"above Z=0 (cantilevered pins, ungrounded outer rings, or drooping ledges that start printing in "
+            f"empty air before joining the main body; ground features to Z=0 or add a <=45-deg corbel/gusset)"
+        )
+
+    min_island_req = min(min_bed_area, 12.0)
+    if (
+        metrics.min_z0_island_area_mm2 is not None
+        and metrics.bed_area_mm2 >= min_bed_area
+        and metrics.min_z0_island_area_mm2 < min_island_req
+    ):
+        issues.append(
+            f"First-layer island detachment hazard: smallest Z=0 bed island has only "
+            f"{metrics.min_z0_island_area_mm2:.1f} mm^2 bed contact (< {min_island_req:.1f} mm^2; "
+            f"join split Z=0 walls into a continuous footprint or widen the base collar)"
         )
 
     fits_xy = (sx <= bed_x and sy <= bed_y) or (sy <= bed_x and sx <= bed_y)

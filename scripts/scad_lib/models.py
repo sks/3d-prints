@@ -40,6 +40,8 @@ class MeshMetrics:
     bed_area_mm2: float = 0.0
     steep_overhang_mm2: float = 0.0
     min_cavity_roof_mm: float | None = None
+    mid_air_islands: int = 0
+    min_z0_island_area_mm2: float | None = None
     bbox_min: tuple[float, float, float] = (0.0, 0.0, 0.0)
     bbox_max: tuple[float, float, float] = (0.0, 0.0, 0.0)
     size_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)

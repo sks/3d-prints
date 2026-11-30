@@ -113,6 +113,7 @@ export function defaultFaceState() {
     iris_size: 1.0,
     pupil_gaze_x: 0.0,
     pupil_gaze_y: 0.0,
+    tongue_protrusion: 0.0,
     lip_fullness: 1.0,
     nose_width: 1.0,
     nose_length: 1.0,
@@ -363,10 +364,17 @@ export function evaluateFaceReliefHeight(x, y, state = {}, anat = null, pose = n
       const toothMod = Math.abs(((lx + mw * 0.26) % (mw * 0.085)) - mw * 0.0425);
       if (toothMod < mw * 0.036) z = Math.max(z, shoeH + reliefD * 0.26);
     }
-    // Bilobed tongue
+    // Bilobed tongue & median lingual sulcus groove
+    const tongueOut = clamp(state.tongue_protrusion ?? 0.0, 0.0, 1.0);
     for (const s of [-1, 1]) {
-      const dTongue = Math.hypot(lx - s * mw * 0.07, ly - p.shoeD * 0.38);
-      if (dTongue <= mw * 0.095) z = Math.max(z, shoeH + reliefD * 0.22);
+      const dTongue = Math.hypot(
+        lx - s * mw * (0.07 - tongueOut * 0.015),
+        (ly - p.shoeD * (0.38 - tongueOut * 0.24)) / (1.0 + tongueOut * 0.65)
+      );
+      if (dTongue <= mw * (0.095 + tongueOut * 0.025)) {
+        const sulcusGroove = Math.abs(lx) < 0.45 ? 0.35 : 0.0;
+        z = Math.max(z, shoeH + reliefD * (0.22 + tongueOut * 0.36) - sulcusGroove);
+      }
     }
     // Menton chin boss
     const chinNorm = (lx / (p.shoeW * 0.36)) ** 2 + ((ly + p.shoeD * 0.22) / (p.shoeD * 0.24)) ** 2;
@@ -664,7 +672,8 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
   const fshape = state.face_shape || "oval";
   const cw = fshape === "diamond" || fshape === "heart" ? 1.05 : 1.0;
   const smile = clamp(state.mouth_smile ?? 0.85, -1, 1);
-  const openness = clamp(state.mouth_openness ?? 0.3, 0, 1);
+  const tongueOut = clamp(state.tongue_protrusion ?? 0.0, 0, 1);
+  const openness = Math.max(clamp(state.mouth_openness ?? 0.3, 0, 1), tongueOut * 0.55);
   const jdrop = (clamp(state.jaw_drop ?? 0.15, 0, 1) * 3.0 + Math.abs(p.jawSlideMm || 0) * 0.45);
   const puff = clamp(state.cheek_puff ?? 0.65, 0, 1) * 1.8;
   const nwM = clamp(state.nose_width ?? 1.0, 0.65, 1.45);
@@ -763,6 +772,19 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
       const lipArch = Math.cos(clamp(mxN, -1, 1) * Math.PI * 0.45);
       r += 2.3 * lipFull * lipArch * Math.exp(-(((z - zUpperLip) / 1.25) ** 2));
       r += 2.5 * lipFull * lipArch * Math.exp(-(((z - zLowerLip) / 1.35) ** 2));
+
+      // 3D Bilobed Protruding Tongue with Median Lingual Sulcus Groove (z = 47.5..51.8)
+      if (tongueOut > 0.05 || openDz > 0.8) {
+        const zTongue = 50.8 - openDz * 0.48 - tongueOut * 1.65;
+        const wTongue = 3.8 + tongueOut * 1.4;
+        const hTongue = 1.35 + tongueOut * 1.25;
+        if (Math.abs(xMm) <= wTongue * 1.3 && Math.abs(z - zTongue) <= hTongue * 1.8) {
+          const sulcusDip = 1.0 - 0.24 * Math.exp(-((xMm / 0.55) ** 2));
+          const tongueDome =
+            Math.exp(-(((z - zTongue) / hTongue) ** 2) - ((xMm / wTongue) ** 2)) * sulcusDip;
+          r += (1.8 + tongueOut * 4.2) * tongueDome * frontY;
+        }
+      }
     }
 
     // Nasolabial folds & Zygomatic Malar Cheekbones (AU6)
@@ -1114,9 +1136,17 @@ export function extractExpressionFromBlendshapes(blendshapeInput, transformMatri
   const lowerDown = ((b.mouthLowerDownLeft ?? 0) + (b.mouthLowerDownRight ?? 0)) * 0.5;
 
   const mouth_openness = Number(
-    clamp(Math.max(0, jawOpen - mouthClose * 0.5) * 0.95 + mouthFunnel * 0.35 + (upperUp + lowerDown) * 0.25, 0, 1).toFixed(2)
+    clamp(
+      Math.max(0, jawOpen - mouthClose * 0.5) * 0.95 +
+        mouthFunnel * 0.35 +
+        (upperUp + lowerDown) * 0.25 +
+        clamp(b.tongueOut ?? 0, 0, 1) * 0.35,
+      0,
+      1
+    ).toFixed(2)
   );
   const jaw_drop = Number(clamp(jawOpen * 0.92 + mouthFunnel * 0.15, 0, 1).toFixed(2));
+  const tongue_protrusion = Number(clamp(b.tongueOut ?? b.tongue_protrusion ?? 0, 0, 1).toFixed(2));
   const cheekSquint = ((b.cheekSquintLeft ?? 0) + (b.cheekSquintRight ?? 0)) * 0.5;
   const cheek_puff = Number(clamp((b.cheekPuff ?? 0) * 0.95 + cheekSquint * 0.55 + Math.max(0, mouth_smile) * 0.35, 0, 1).toFixed(2));
 
@@ -1156,6 +1186,7 @@ export function extractExpressionFromBlendshapes(blendshapeInput, transformMatri
     mouth_smile,
     mouth_openness,
     jaw_drop,
+    tongue_protrusion,
     cheek_puff,
     turn_angle,
     mouthActivity,

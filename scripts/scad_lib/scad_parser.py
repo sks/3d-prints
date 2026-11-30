@@ -821,4 +821,56 @@ def lint_scad_source(scad_path: Path) -> list[str]:
                 )
                 break
 
+    # Anti-Spaghetti Rule 1: Customizer 'part' must never default to "assembly" (which exports floating mid-air parts)
+    enums = discover_customizer_enums(scad_path)
+    if "part" in enums:
+        part_default, part_opts = enums["part"]
+        if part_default == "assembly" and any(o != "assembly" for o in part_opts):
+            issues.append(
+                'Customizer \'part\' defaults to "assembly" (exports floating mid-air parts that cause spaghetti prints '
+                'when sliced directly); default \'part\' to "print_plate" or a Z=0 printable part'
+            )
+
+    # Anti-Spaghetti Rule 2: Never apply an extra 45-deg axial roll to horizontal cylinder(..., $fn = 4) diamond cutters.
+    # In OpenSCAD, cylinder(..., $fn = 4) already places vertices at 0/90/180/270 deg (a 45-deg pointed diamond);
+    # rotating by 45 deg around the cylinder axis turns the 45-deg diamond back into a flat-roofed square (0-deg roof overhang!).
+    flat_fn4_patterns = (
+        re.compile(
+            r"rotate\s*\(\s*\[\s*-?90(?:\.0)?\s*,\s*-?45(?:\.0)?\s*,\s*0(?:\.0)?\s*\]\s*\)\s*"
+            r"(?:scale\s*\([^)]+\)\s*)?cylinder\s*\([^;]*\$fn\s*=\s*4\b",
+            re.DOTALL,
+        ),
+        re.compile(
+            r"rotate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*-?90(?:\.0)?\s*,\s*-?45(?:\.0)?\s*\]\s*\)\s*"
+            r"(?:scale\s*\([^)]+\)\s*)?cylinder\s*\([^;]*\$fn\s*=\s*4\b",
+            re.DOTALL,
+        ),
+        re.compile(
+            r"rotate\s*\(\s*\[\s*(?:0(?:\.0)?\s*,\s*-?90|-?90(?:\.0)?\s*,\s*0)(?:\.0)?\s*,\s*0(?:\.0)?\s*\]\s*\)\s*"
+            r"rotate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*0(?:\.0)?\s*,\s*-?45(?:\.0)?\s*\]\s*\)\s*"
+            r"(?:scale\s*\([^)]+\)\s*)?cylinder\s*\([^;]*\$fn\s*=\s*4\b",
+            re.DOTALL,
+        ),
+    )
+    for fn4_pat in flat_fn4_patterns:
+        if fn4_pat.search(active_code):
+            issues.append(
+                "45-deg axial rotation on horizontal 'cylinder(..., $fn = 4)' rotates OpenSCAD's 0/90/180/270-deg "
+                "diamond vertices into a flat-roofed horizontal square (0-deg overhang / spaghetti ceiling); "
+                "remove the 45-deg roll so the diamond apex points along +Z"
+            )
+            break
+
+    # Anti-Spaghetti Rule 3: Never wrap a non-convex 2-square '+' cross inside a single hull() (convex-hulls into an octagon)
+    cross_hull_re = re.compile(
+        r"\bhull\s*\(\s*\)\s*\{\s*translate\s*\([^)]+\)\s*linear_extrude\s*\([^)]+\)\s*\{\s*"
+        r"square\s*\([^;]+;\s*square\s*\([^;]+;\s*\}",
+        re.DOTALL,
+    )
+    if cross_hull_re.search(active_code):
+        issues.append(
+            "Single 'hull()' wrapping two perpendicular 'square(...)' cross bars convex-hulls the '+' cross into "
+            "an octagon (eroding Z=0 stem walls); use two separate X-arm and Y-arm 'hull()' blocks"
+        )
+
     return issues
