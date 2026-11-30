@@ -131,6 +131,22 @@ export function extractScadAssemblyTargets(scadCode = "") {
   }
 
   const targets = [];
+  const printOrigins = [];
+
+  // Collect explicit Z=0 print-plate part origins: translate([ox, oy, 0]) { ... }
+  const transZ0Re = /translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*(?:0|0\.0)\s*\]\s*\)\s*\{/g;
+  for (const m of code.matchAll(transZ0Re)) {
+    const ox = num(m[1], NaN);
+    const oy = num(m[2], NaN);
+    if (Number.isFinite(ox) && Number.isFinite(oy) && Math.hypot(ox, oy) > 12.0) {
+      printOrigins.push([ox, oy]);
+    }
+  }
+  if (arrays.dial_xs && Number.isFinite(scope.rotor_y)) {
+    for (const dx of arrays.dial_xs) {
+      printOrigins.push([dx, scope.rotor_y]);
+    }
+  }
 
   // 2. Parse rotary axle posts: st_rotary_axle_post / mech_rotary_axle_post(base_z, post_r, post_h, ...)
   // Check if inside a loop over dial_xs (e.g. st22, au01)
@@ -234,6 +250,7 @@ export function extractScadAssemblyTargets(scadCode = "") {
     const p2x = rx - (dirX / dirLen) * (wheelR - 1.2);
     const p2y = ry - (dirY / dirLen) * (wheelR - 1.2);
     sprues.push({ p1: [sx, sy], p2: [p2x, p2y], w: 2.6, h: 1.0 });
+    printOrigins.push([rx, ry]);
     targets.push({
       kind: "rotary",
       x: dx,
@@ -269,6 +286,7 @@ export function extractScadAssemblyTargets(scadCode = "") {
     const p2x = shx - (dirX / dirLen) * (shHalf - 1.0);
     const p2y = shy - (dirY / dirLen) * (shHalf - 1.0);
     sprues.push({ p1: [sx, sy], p2: [p2x, p2y], w: 2.6, h: 1.0 });
+    printOrigins.push([shx, shy]);
     targets.push({
       kind: "slider",
       x: tx,
@@ -306,7 +324,7 @@ export function extractScadAssemblyTargets(scadCode = "") {
     }
   }
 
-  return { sprues, targets, scope };
+  return { sprues, targets, printOrigins, scope };
 }
 
 /**
@@ -345,7 +363,7 @@ export function splitMeshIntoAssemblyParts(scadPositions, scadCode = "") {
     return { canAnimate: false, statorPositions: scadPositions, spruePositions: new Float32Array(0), movingParts: [] };
   }
 
-  const { sprues, targets, scope } = extractScadAssemblyTargets(scadCode);
+  const { sprues, targets, printOrigins, scope } = extractScadAssemblyTargets(scadCode);
 
   const sprueMask = new Uint8Array(triCount);
   let sprueTriCount = 0;
@@ -564,11 +582,26 @@ export function splitMeshIntoAssemblyParts(scadPositions, scadCode = "") {
       };
     }
 
-    // Center the moving part's local geometry around its own XY centroid (shell.cx, shell.cy, Z=0)
+    // Resolve true local pivot origin (pivotX, pivotY) from explicit Z=0 translate([ox, oy, 0]) if within shell bounds,
+    // so 3-pawl rotors ([0, 120, 240] deg) and asymmetric tapered sliders seat coaxially without eccentricity.
+    let pivotX = shell.cx;
+    let pivotY = shell.cy;
+    let bestOriginDist = 12.5;
+    for (const [ox, oy] of printOrigins) {
+      if (ox >= shell.minX && ox <= shell.maxX && oy >= shell.minY && oy <= shell.maxY) {
+        const d = Math.hypot(ox - shell.cx, oy - shell.cy);
+        if (d < bestOriginDist) {
+          bestOriginDist = d;
+          pivotX = ox;
+          pivotY = oy;
+        }
+      }
+    }
+
     const localPositions = extractTriArray(shell.tris);
     for (let i = 0; i < localPositions.length; i += 3) {
-      localPositions[i] -= shell.cx;
-      localPositions[i + 1] -= shell.cy;
+      localPositions[i] -= pivotX;
+      localPositions[i + 1] -= pivotY;
     }
 
     // Determine if a rotated shutter plate (like au01 Part C rotated 90 deg on print plate) needs 90 deg alignment
@@ -580,7 +613,7 @@ export function splitMeshIntoAssemblyParts(scadPositions, scadCode = "") {
       id: `part_${idx + 2}`,
       label: `Part ${String.fromCharCode(66 + idx)}`,
       kind: matchedTarget.kind,
-      fromScad: [shell.cx, shell.cy, 0],
+      fromScad: [pivotX, pivotY, 0],
       toScad: [matchedTarget.x, matchedTarget.y, matchedTarget.z],
       liftHeightMm: Math.max(22, statorShell.maxZ + 14 - matchedTarget.z),
       needsRot90,

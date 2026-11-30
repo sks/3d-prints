@@ -33,8 +33,11 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
+
 
     r_out = octagon_d * 0.5;
     base_h = 5.8;
@@ -49,7 +52,11 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
                     // Hull Charcoal Octagonal Ba-Gua Plinth (z = 0..5.8 mm)
                     st_color(ST_HULL_DARK)
                         linear_extrude(height = base_h, convexity = 6)
-                            st_rounded_rect_2d(octagon_d + 8.0, octagon_d, 14.0);
+                            union() {
+                                st_rounded_rect_2d(octagon_d + 8.0, octagon_d, 14.0);
+                                translate([0, -45.0])
+                                    st_rounded_rect_2d(26.0, 12.0, 4.0);
+                            }
 
                     // Alliance N7 Crimson Rear Hongbao Red-Envelope Arch (1.9 mm Arachne walls) & 12-Zodiac Internal Ratchet Ring
                     st_color(ER_N7_CRIMSON) {
@@ -98,8 +105,9 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
                         st_mag_pocket_bottom(8.28, 3.2);
             }
 
-            // Cut-Open Lunar New Year Reunion Pavilion Alcove (3D Yuanbao Gold Ingot, Dragon Pearl & Reunion Lanterns)
-            translate([0, 12.5, base_h - 0.2]) {
+            // Cut-Open Lunar New Year Reunion Pavilion Alcove (3D Yuanbao Gold Ingot, Dragon Pearl & Reunion Lanterns) on Front Perimeter Tab
+            mech_assert_rotary_clearance([0, -6.0], rotor_r, [0, -45.0], 4.75, 1.0, "ce07_reunion_alcove");
+            translate([0, -45.0, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
                     d = 9.5,
@@ -179,14 +187,14 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 168.2,
-            d = 98.0,
+            d = 102.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 25.0, 92.0, 40.0], [0.0, -31.0, 92.0, 28.0], [-42.5, 0.0, 17.0, 76.0], [42.5, 0.0, 17.0, 76.0], [-16.5, 0.0, 11.0, 94.0], [16.5, 0.0, 11.0, 94.0], [0.0, 26.0, 84.0, 42.0], [0.0, -32.0, 84.0, 30.0], [-29.5, 21.0, 39.0, 42.0], [29.5, 21.0, 39.0, 42.0], [-29.5, -27.0, 39.0, 30.0], [29.5, -27.0, 39.0, 30.0], [-28.0, 22.5, 40.0, 41.0], [27.5, 23.0, 41.0, 40.0], [-27.5, -29.0, 39.0, 30.0], [27.5, -29.0, 39.0, 30.0], [0.0, 25.5, 92.0, 39.0, 4.8], [0.0, -31.5, 92.0, 27.0, 4.8], [-42.5, 0.0, 17.0, 76.0, 4.8], [42.5, 0.0, 17.0, 76.0, 4.8], [-17.0, 0.0, 10.0, 94.0, 4.8], [17.0, 0.0, 10.0, 94.0, 4.8], [0.0, 26.5, 84.0, 41.0, 4.8], [0.0, -32.5, 84.0, 29.0, 4.8], [-29.5, 21.0, 39.0, 42.0, 4.8], [29.5, 21.0, 39.0, 42.0, 4.8]]
+            zones = [[0.0, 25.0, 92.0, 40.0], [0.0, -31.0, 92.0, 28.0], [-42.5, 0.0, 17.0, 76.0], [42.5, 0.0, 17.0, 76.0], [-16.5, 0.0, 11.0, 94.0], [16.5, 0.0, 11.0, 94.0], [0.0, 26.0, 84.0, 42.0], [0.0, -32.0, 84.0, 30.0], [-29.5, 21.0, 39.0, 42.0], [29.5, 21.0, 39.0, 42.0], [-29.5, -27.0, 39.0, 30.0], [29.5, -27.0, 39.0, 30.0], [0.0, -33.0, 18.0, 32.0], [-28.0, 22.5, 40.0, 41.0], [27.5, 23.0, 41.0, 40.0], [-27.5, -29.0, 39.0, 30.0], [0.0, 25.5, 92.0, 39.0, 4.8], [0.0, -31.5, 92.0, 27.0, 4.8], [-42.5, 0.0, 17.0, 76.0, 4.8], [42.5, 0.0, 17.0, 76.0, 4.8], [-17.0, 0.0, 10.0, 94.0, 4.8], [17.0, 0.0, 10.0, 94.0, 4.8], [0.0, 26.5, 84.0, 41.0, 4.8], [0.0, -32.5, 84.0, 29.0, 4.8], [-29.5, 21.0, 39.0, 42.0, 4.8], [29.5, 21.0, 39.0, 42.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

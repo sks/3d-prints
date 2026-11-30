@@ -34,8 +34,11 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 
 
+
+
 /* [Hidden] */
 module au03_samara_leaf_thermal_mug_coaster() {
+
 
     r_out = coaster_d * 0.5;
     base_h = 5.8;
@@ -49,6 +52,14 @@ module au03_samara_leaf_thermal_mug_coaster() {
                 union() {
                     st_color(ST_HULL_DARK) {
                         cylinder(h = base_h, r = r_out, $fn = 64);
+                        // Front outer perimeter pedestal tab for Cut-Open Autumn Samara Alcove (outside rotor & ratchet rim)
+                        hull() {
+                            translate([0, -r_out + 6.0, 0])
+                                cylinder(h = base_h, r = 14.5, $fn = 36);
+                            translate([0, -r_out - 6.5, 0])
+                                linear_extrude(height = base_h)
+                                    st_rounded_rect_2d(26.0, 12.0, 4.0);
+                        }
                         up(base_h - 0.2)
                             linear_extrude(height = 3.4, convexity = 8)
                                 st_internal_ratchet_2d(r_out, r_out - 5.5, steep_stops, 1.0);
@@ -70,8 +81,9 @@ module au03_samara_leaf_thermal_mug_coaster() {
                         st_mag_pocket_bottom(8.28, 3.2);
             }
 
-            // Cut-Open Autumn Samara & Campfire Alcove ("Whirling Maple Samara Wing & Cozy Campfire")
-            translate([0, -24.5, base_h - 0.2]) {
+            // Cut-Open Autumn Samara & Campfire Alcove ("Whirling Maple Samara Wing & Cozy Campfire") on Front Outer Perimeter Tab
+            mech_assert_rotary_clearance([0, 0], rotor_r, [0, -r_out - 6.5], 4.75, 1.0, "au03_samara_alcove");
+            translate([0, -r_out - 6.5, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
                     d = 9.5,
@@ -150,14 +162,14 @@ module au03_samara_leaf_thermal_mug_coaster() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 191.2,
-            d = 98.0,
+            d = 122.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 32.0, 88.0], [0.0, -19.0, 70.0, 26.0], [0.0, 19.0, 70.0, 26.0], [-35.5, 0.0, 15.0, 40.0], [35.5, 0.0, 15.0, 40.0], [0.0, -22.5, 54.0, 33.0], [0.0, 22.5, 54.0, 33.0], [0.0, 0.0, 22.0, 92.0], [-37.0, 0.0, 18.0, 22.0], [37.0, 0.0, 18.0, 22.0], [0.0, -16.5, 78.0, 21.0], [0.0, 16.5, 78.0, 21.0], [0.0, -24.0, 44.0, 36.0], [0.0, 24.0, 44.0, 36.0], [0.0, -20.5, 64.0, 29.0], [0.0, 20.5, 64.0, 29.0], [0.0, 0.0, 32.0, 88.0, 4.8], [0.0, -17.0, 76.0, 22.0, 4.8], [0.0, 17.0, 76.0, 22.0, 4.8], [-36.0, 0.0, 16.0, 34.0, 4.8], [36.0, 0.0, 16.0, 34.0, 4.8], [0.0, -22.0, 56.0, 32.0, 4.8], [0.0, 22.0, 56.0, 32.0, 4.8], [0.0, 0.0, 22.0, 92.0, 4.8], [0.0, -20.0, 66.0, 28.0, 4.8], [0.0, 20.0, 66.0, 28.0, 4.8]]
+            zones = [[0.0, 0.0, 32.0, 88.0], [0.0, -19.0, 70.0, 26.0], [0.0, 19.0, 70.0, 26.0], [-35.5, 0.0, 15.0, 40.0], [35.5, 0.0, 15.0, 40.0], [0.0, -6.5, 22.0, 105.0], [0.0, -22.5, 54.0, 33.0], [0.0, 22.5, 54.0, 33.0], [-37.0, 0.0, 18.0, 22.0], [37.0, 0.0, 18.0, 22.0], [0.0, -16.5, 78.0, 21.0], [0.0, 16.5, 78.0, 21.0], [0.0, -24.0, 44.0, 36.0], [0.0, 24.0, 44.0, 36.0], [0.0, -20.5, 64.0, 29.0], [0.0, 20.5, 64.0, 29.0], [0.0, 0.0, 32.0, 88.0, 4.8], [0.0, -17.0, 76.0, 22.0, 4.8], [0.0, 17.0, 76.0, 22.0, 4.8], [0.0, -6.0, 22.0, 104.0, 4.8], [-36.0, 0.0, 16.0, 34.0, 4.8], [36.0, 0.0, 16.0, 34.0, 4.8], [0.0, -22.0, 56.0, 32.0, 4.8], [0.0, 22.0, 56.0, 32.0, 4.8], [0.0, -20.0, 66.0, 28.0, 4.8], [0.0, 20.0, 66.0, 28.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

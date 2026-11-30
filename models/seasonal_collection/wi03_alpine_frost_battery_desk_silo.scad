@@ -42,8 +42,11 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 module wi03_alpine_frost_battery_desk_silo() {
+
 
     base_h = 5.8;
     silo_h = 34.0;
@@ -81,7 +84,7 @@ module wi03_alpine_frost_battery_desk_silo() {
 
                     // Warp Cyan Captive 45-Deg Dovetail "STORM / CLEAR" Readiness Rails on front deck
                     st_color(ST_WARP_CYAN)
-                        translate([-12.0, -16.0, 0])
+                        translate([-18.0, -16.0, 0])
                             st_dovetail_rail_pair(
                                 len = 72.0,
                                 rail_y = 9.6,
@@ -96,7 +99,7 @@ module wi03_alpine_frost_battery_desk_silo() {
                     // Starfleet Silver Alpine Peak Crown Collar & Readiness Status Ticks
                     st_color(ST_STAR_SILVER) {
                         for (dx = [-16.0, 0.0, 16.0])
-                            translate([-12.0 + dx, -3.5, base_h - 0.2])
+                            translate([-18.0 + dx, -3.5, base_h - 0.2])
                                 linear_extrude(height = 1.6)
                                     st_rounded_rect_2d(2.4, 4.0, 0.6);
                     }
@@ -145,7 +148,8 @@ module wi03_alpine_frost_battery_desk_silo() {
             }
 
             // Cut-Open Winter Alpine Refuge Alcove ("Snow-Peaked Mountains, Glowing Alpine Cabin & Fir")
-            translate([35.0, -17.5, base_h - 0.2]) {
+            mech_assert_slider_clearance([-18.0, -16.0], 72.0, 42.0, 14.4, [38.0, -17.5], 19.0, 9.0, 15.8, 1.0, "wi03_alpine_alcove");
+            translate([38.0, -17.5, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 19.0,
                     d = 9.0,
@@ -157,7 +161,7 @@ module wi03_alpine_frost_battery_desk_silo() {
             }
 
             // PART B: Captive 45-Deg Dovetail Alpine Storm-Readiness Slider on Z = 0
-            translate([-12.0 + slider_x, shutter_cy, 0]) {
+            translate([-18.0 + slider_x, shutter_cy, 0]) {
                 st_color(ST_LCARS_GOLD)
                     st_dovetail_shutter_plate(
                         w = 42.0,
@@ -178,8 +182,8 @@ module wi03_alpine_frost_battery_desk_silo() {
             // First-Layer Z=0 Breakaway Print Sprue
             st_color(ST_HULL_GREY)
                 st_breakaway_sprue(
-                    [-12.0 + slider_x, -dock_d * 0.5 + 1.2],
-                    [-12.0 + slider_x, shutter_cy + 7.2 - 0.8],
+                    [-18.0 + slider_x, -dock_d * 0.5 + 1.2],
+                    [-18.0 + slider_x, shutter_cy + 7.2 - 0.8],
                     2.2,
                     1.0
                 );

@@ -64,13 +64,13 @@ module au02_acorn_cryptex_harvest_pod() {
                                 bands = 5
                             );
 
-                    // LCARS Gold Upper Rim Collar, External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
+                    // LCARS Gold Upper Rim Collar (flush at z = vault_h), External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
-                        up(vault_h - 0.2)
+                        up(vault_h - 1.6)
                             linear_extrude(height = 1.6, convexity = 6)
                                 difference() {
-                                    circle(r = r_vault, $fn = 64);
-                                    circle(r = r_vault - 3.6, $fn = 64);
+                                    circle(r = r_vault + 0.4, $fn = 64);
+                                    circle(r = r_vault - 3.2, $fn = 64);
                                 }
                         up(vault_h - 0.2)
                             linear_extrude(height = 2.8, convexity = 6)

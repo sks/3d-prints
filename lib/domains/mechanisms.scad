@@ -586,3 +586,67 @@ module mech_captive_slider_pair(
                             dom_pill_2d(1.8, sh_h * 0.52);
     }
 }
+
+// ============================================================================
+// 5. REAL-WORLD PHYSICAL ASSEMBLY & SWEPT-VOLUME KEEP-OUT ASSERTIONS
+// ============================================================================
+
+// Minimum radial keep-out radius around a rotary axle center `(axle_xy)` so stationary
+// deck features (stage hoods, dioramas, card ledges, silos, vessel walls) never collide
+// with the 360-deg swept volume of `Part B` (`rotor_r`).
+function mech_rotary_swept_keepout_r(rotor_r, clearance = 1.2) = rotor_r + clearance;
+
+// Compile-time guard asserting that a stationary feature at `feature_xy` (with bounding
+// radius `feature_r` toward the axle) lies strictly outside a rotor's 360-deg swept disc.
+module mech_assert_rotary_clearance(
+    axle_xy = [0.0, 0.0],
+    rotor_r = 20.0,
+    feature_xy = [0.0, 30.0],
+    feature_r = 5.0,
+    clearance = 1.0,
+    name = "stationary_feature"
+) {
+    dist_xy = norm([feature_xy[0] - axle_xy[0], feature_xy[1] - axle_xy[1]]);
+    min_dist = rotor_r + feature_r + clearance;
+    assert(
+        dist_xy >= min_dist,
+        str(
+            "Assembled rotary swept-path collision: '", name, "' at [",
+            feature_xy[0], ", ", feature_xy[1], "] (dist=", dist_xy,
+            " mm from axle [", axle_xy[0], ", ", axle_xy[1],
+            "]) intrudes into rotor_r=", rotor_r, " mm + feature_r=", feature_r,
+            " mm + clearance=", clearance, " mm (requires dist >= ", min_dist, " mm)"
+        )
+    );
+}
+
+// Compile-time guard asserting that a stationary feature box `[feature_w, feature_d]` at
+// `feature_xy` lies outside the full linear travel envelope of a captive dovetail slider.
+module mech_assert_slider_clearance(
+    track_xy = [0.0, 0.0],
+    rail_len = 60.0,
+    shutter_w = 40.0,
+    shutter_d = 16.0,
+    feature_xy = [0.0, 28.0],
+    feature_w = 20.0,
+    feature_d = 10.0,
+    travel = undef,
+    clearance = 1.0,
+    name = "stationary_feature"
+) {
+    tr_mm = is_undef(travel) ? min(20.0, max(8.0, rail_len * 0.22)) : travel;
+    dx = abs(feature_xy[0] - track_xy[0]);
+    dy = abs(feature_xy[1] - track_xy[1]);
+    req_dx = tr_mm + shutter_w * 0.5 + feature_w * 0.5 + clearance;
+    req_dy = shutter_d * 0.5 + feature_d * 0.5 + clearance;
+    assert(
+        (dx >= req_dx) || (dy >= req_dy),
+        str(
+            "Assembled linear-slider collision: '", name, "' at [",
+            feature_xy[0], ", ", feature_xy[1], "] overlaps slider travel corridor around [",
+            track_xy[0], ", ", track_xy[1], "] (dx=", dx, " < ", req_dx,
+            " and dy=", dy, " < ", req_dy, ")"
+        )
+    );
+}
+

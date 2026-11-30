@@ -32,6 +32,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 module wi01_dendritic_branch_2d(len = 36.0, w_stem = 3.6) {
     union() {
@@ -48,6 +50,7 @@ module wi01_dendritic_branch_2d(len = 36.0, w_stem = 3.6) {
 
 module wi01_snowflake_planetary_gear_coaster() {
 
+
     r_out = coaster_d * 0.5;
     base_h = 5.8;
     rotor_r = r_out - 8.5;
@@ -61,6 +64,14 @@ module wi01_snowflake_planetary_gear_coaster() {
                     // Hull Charcoal Coaster Plinth & 12-Stop Outer Ring Gear
                     st_color(ST_HULL_DARK) {
                         cylinder(h = base_h, r = r_out, $fn = 64);
+                        // Front outer perimeter pedestal tab for Cut-Open Glacial Grotto Alcove (outside rotor & ratchet rim)
+                        hull() {
+                            translate([0, -r_out + 6.0, 0])
+                                cylinder(h = base_h, r = 14.5, $fn = 36);
+                            translate([0, -r_out - 6.5, 0])
+                                linear_extrude(height = base_h)
+                                    st_rounded_rect_2d(26.0, 12.0, 4.0);
+                        }
                         up(base_h - 0.2)
                             linear_extrude(height = 3.4, convexity = 8)
                                 st_internal_ratchet_2d(r_out, r_out - 5.5, crystal_stops, 1.0);
@@ -91,8 +102,9 @@ module wi01_snowflake_planetary_gear_coaster() {
                         st_mag_pocket_bottom(8.28, 3.2);
             }
 
-            // Cut-Open Winter Glacial Grotto Alcove ("6-Fold Ice Crystal Nucleation & Alpine Pines")
-            translate([0, -24.5, base_h - 0.2]) {
+            // Cut-Open Winter Glacial Grotto Alcove ("6-Fold Ice Crystal Nucleation & Alpine Pines") on Front Outer Perimeter Tab
+            mech_assert_rotary_clearance([0, 0], rotor_r, [0, -r_out - 6.5], 4.75, 1.0, "wi01_snowflake_alcove");
+            translate([0, -r_out - 6.5, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
                     d = 9.5,
@@ -186,14 +198,14 @@ module wi01_snowflake_planetary_gear_coaster() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 191.2,
-            d = 98.0,
+            d = 122.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -15.5, 36.0, 55.0], [-21.5, 16.0, 27.0, 32.0], [21.5, 16.0, 27.0, 32.0], [0.0, -22.0, 70.0, 20.0], [0.0, 37.0, 40.0, 12.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, -25.5, 54.0, 27.0], [0.0, 35.0, 54.0, 8.0], [0.0, 5.5, 92.0, 11.0], [0.0, -17.0, 22.0, 58.0], [0.0, 38.5, 22.0, 15.0], [0.0, -19.5, 78.0, 15.0], [-37.5, 0.0, 15.0, 30.0], [37.5, 0.0, 15.0, 30.0], [-33.5, 12.5, 11.0, 29.0], [0.0, -15.5, 36.0, 55.0, 4.8], [-21.0, 16.5, 26.0, 33.0, 4.8], [21.0, 16.5, 26.0, 33.0, 4.8], [0.0, -22.5, 68.0, 21.0, 4.8], [0.0, 36.5, 44.0, 11.0, 4.8], [-36.0, 0.0, 12.0, 44.0, 4.8], [36.0, 0.0, 12.0, 44.0, 4.8], [0.0, -25.0, 56.0, 26.0, 4.8], [0.0, 5.5, 92.0, 11.0, 4.8], [0.0, 38.5, 22.0, 15.0, 4.8]]
+            zones = [[0.0, -15.5, 36.0, 55.0], [-21.5, 16.0, 27.0, 32.0], [21.5, 16.0, 27.0, 32.0], [0.0, -22.0, 70.0, 20.0], [0.0, 37.0, 40.0, 12.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, -23.5, 22.0, 71.0], [0.0, -25.5, 54.0, 27.0], [0.0, 35.0, 54.0, 8.0], [0.0, 5.5, 92.0, 11.0], [0.0, 38.5, 22.0, 15.0], [0.0, -19.5, 78.0, 15.0], [-37.5, 0.0, 15.0, 30.0], [37.5, 0.0, 15.0, 30.0], [-33.5, 12.5, 11.0, 29.0], [0.0, -15.5, 36.0, 55.0, 4.8], [-21.0, 16.5, 26.0, 33.0, 4.8], [21.0, 16.5, 26.0, 33.0, 4.8], [0.0, -22.5, 68.0, 21.0, 4.8], [0.0, 36.5, 44.0, 11.0, 4.8], [-36.0, 0.0, 12.0, 44.0, 4.8], [36.0, 0.0, 12.0, 44.0, 4.8], [0.0, -23.0, 22.0, 70.0, 4.8], [0.0, -25.0, 56.0, 26.0, 4.8], [0.0, 5.5, 92.0, 11.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

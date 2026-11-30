@@ -65,13 +65,13 @@ module ce02_halloween_jack_o_lantern_iris_crypt_orb() {
                                 bands = 5
                             );
 
-                    // Opal Diffuser White Eerie Jack-O'-Lantern Rim WLED Glow Ring (0.80 mm)
+                    // Opal Diffuser White Eerie Jack-O'-Lantern Rim WLED Glow Ring (0.80 mm, flush at z = vault_h)
                     st_color(ER_DIFFUSER_WHITE)
-                        up(vault_h - 0.2)
+                        up(vault_h - ER_DIFFUSER_H)
                             linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                                 difference() {
-                                    circle(r = r_pump - 1.0, $fn = 64);
-                                    circle(r = r_pump - 4.0, $fn = 64);
+                                    circle(r = r_pump + 0.4, $fn = 64);
+                                    circle(r = r_pump - 2.6, $fn = 64);
                                 }
 
                     // LCARS Gold External 12-Tooth Ratchet Gear & Split-Fork Snap Axle

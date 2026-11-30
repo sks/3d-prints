@@ -264,6 +264,9 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
                 "assert(fdm_ashby_box_phi(20, 20, 1.85) > 2.5);\n"
                 "assert(fdm_nasa_cyl_knockdown(25, 1.6) > 0.7 && fdm_nasa_cyl_knockdown(25, 1.6) < 0.9);\n"
                 "assert(fdm_nasa_cyl_min_wall(25, 60) >= FDM_MIN_WALL_CURVED);\n"
+                "assert(mech_rotary_swept_keepout_r(40.5, 1.2) == 41.7);\n"
+                'mech_assert_rotary_clearance([0, 0], 40.5, [0, -55.5], 4.75, 1.0, "alcove");\n'
+                'mech_assert_slider_clearance([-20.0, -18.0], 76.0, 48.0, 16.0, [40.0, 36.5], 22.0, 9.5, 16.7, 1.0, "alcove");\n'
                 "linear_extrude(height = 12.0, convexity = 8)\n"
                 "    union() {\n"
                 "        dom_corrugated_wall_2d(len = 60.0, t = 1.25, amp = 1.4, waves = 5);\n"

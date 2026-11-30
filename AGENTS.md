@@ -52,7 +52,7 @@ python3 scripts/validate_scad.py <path/to/model.scad> --discover-modes
 Verify for every printable variant:
 - `compile_ok == True` (zero OpenSCAD `WARNING:`, `DEPRECATED:`, or `ERROR:` lines)
 - `is_watertight == True` (`open_edges == 0`, `non_manifold_edges == 0`)
-- `shells == 1` on the print plate (and when `st_breakaway_sprue` is neutralized, every separated moving part is watertight, rests flat on `Z = 0`, and has `bed_area_mm2 >= 8.0 mm²`)
+- `shells == 1` on the print plate (and when `st_breakaway_sprue` is neutralized, every separated moving part is watertight, rests flat on `Z = 0`, has `bed_area_mm2 >= 8.0 mm²`, and passes `verify_assembled_mechanism_clearance()` with zero stationary Part-A triangles intruding into any rotary disc's `360°` swept annulus or linear slider's travel corridor; use `mech_assert_rotary_clearance()` / `mech_assert_slider_clearance()` in `.scad` code to enforce real-world physical clearance at compile time)
 - `min_cavity_roof_mm >= 0.60 mm` above every underside magnet pocket and intact `Z = 0` keyhole retaining lips (`eroded_lip_area <= 0.5 mm²`)
 - `min_z` within `[-0.05, +0.05] mm` and `bed_area_mm2 >= 15.0 mm²`
 - Bounding box fits within target printer bed (`256 × 256 × 256 mm` default)

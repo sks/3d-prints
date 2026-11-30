@@ -64,12 +64,14 @@ Always follow the **8 Mechanical Engineering Laws** below, compose **all new des
 
 ---
 
-## 5. Right-Side-Up Multi-Part Assembly & Per-Component `Z = 0` Verification
+## 5. Right-Side-Up Multi-Part Assembly, Per-Component `Z = 0` & 360° Swept-Volume De-confliction
 
-- **Failure Mode**: Printing `Part B` right-side-up on `Z = 0` with decorative medallions on top (`z > 0`), while putting its mating ratchet gear on top of `Part B` (or floating `Part B`'s hinge pins at `z = 3.2 mm` held only by a sprue).
+- **Failure Mode 1 (Upside-Down Engagement / Floating Sprue Parts)**: Printing `Part B` right-side-up on `Z = 0` with decorative medallions on top (`z > 0`), while putting its mating ratchet gear on top of `Part B` (or floating `Part B`'s hinge pins at `z = 3.2 mm` held only by a sprue).
+- **Failure Mode 2 (Stationary Obstruction Inside Moving Part's Swept Envelope)**: Placing a cut-open diorama stage hood (`se_cutaway_stage_hood_3d`), card rail ledge, seed basin, or vessel wall on `Part A` inside the `360°` swept disc (`r <= rotor_r`) of a rotating `Part B` (`au03`, `wi01`, `ce01`, `ce07`, `su03`, `sp01`, `ce03`) or across the linear travel corridor of a captive `45°` dovetail slider (`sp03`, `wi03`), or protruding a top rim collar above a rotary lid's seating plane `z = vault_h` (`au02`, `ce02`, `ce08`).
 - **Required Pattern**:
   - When `Part B` is printed right-side-up on `Z = 0` with top artwork (`er04`), `Part B`'s ratchet engagement (`st_rotary_ratchet_socket` + `st_rotary_ratchet_nubs`) must be on `Part B`'s **underside (`z = 0..3.5 mm`)**, mating with an external ratchet ring (`st_ratchet_wheel_2d`) on `Part A`'s upper deck around the split-fork axle post.
-  - After virtual sprue-snip (`st_breakaway_sprue` neutralized), **every individual separated component shell** must be watertight, rest flat on `Z = 0` (`|min_z| <= 0.05 mm`), and have `bed_area >= 8.0 mm²`.
+  - Keep **100% of `Part B`'s 360° swept annulus** (`r in [r_ratchet_hub_clear .. rotor_r + 1.0 mm]` at `z >= base_z`) and **100% of any linear slider's travel corridor** clear of stationary stage hoods, dioramas, card rails, basins, and vessel walls. Place decorative diorama alcoves on **outer perimeter pedestal tabs** outside the ratchet rim and guard them with `mech_assert_rotary_clearance(...)` / `mech_assert_slider_clearance(...)` (`lib/domains/mechanisms.scad`).
+  - After virtual sprue-snip (`st_breakaway_sprue` neutralized), **every individual separated component shell** must be watertight, rest flat on `Z = 0` (`|min_z| <= 0.05 mm`), have `bed_area >= 8.0 mm²`, and pass 3D Z-slice edge-interpolated swept-envelope verification (`verify_assembled_mechanism_clearance()` in `scripts/audit_gadget_usability.py`).
 
 ---
 

@@ -75,13 +75,13 @@ module ce08_easter_vernal_faberge_twist_egg_planter_vault() {
                                     circle(r = r_egg - 3.0, $fn = 64);
                                 }
 
-                    // LCARS Gold Imperial Rim Collar, External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
+                    // LCARS Gold Imperial Rim Collar (flush at z = chalice_h), External 12-Tooth Ratchet Ring & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
-                        up(chalice_h - 0.2)
+                        up(chalice_h - 1.6)
                             linear_extrude(height = 1.6, convexity = 6)
                                 difference() {
-                                    circle(r = r_egg, $fn = 64);
-                                    circle(r = r_egg - 3.6, $fn = 64);
+                                    circle(r = r_egg + 0.4, $fn = 64);
+                                    circle(r = r_egg - 3.2, $fn = 64);
                                 }
                         up(chalice_h - 0.2)
                             linear_extrude(height = 2.8, convexity = 6)

@@ -35,8 +35,11 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
+
 
     base_h = 5.8;
     wall_h = 36.0;
@@ -56,30 +59,30 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                     // Bajoran Copper Sculpted S-Curved Cornucopia Twin Napkin Arch Walls (3.4 mm Arachne rib wall per Rule 8.1)
                     st_color(ST_BAJOR_COPPER) {
                         for (ny = [8.0, 26.0])
-                            translate([-12.0, ny, base_h - 0.2])
+                            translate([-14.0, ny, base_h - 0.2])
                                 dom_organic_cornucopia_wall_3d(
-                                    span = 78.0,
+                                    span = 76.0,
                                     thickness = 3.4,
                                     h = wall_h,
                                     amp = (ny < 15.0) ? 2.8 : -2.8,
                                     waves = 1.0
                                 );
-                        // Right-wing Gratitude Internal-Ratchet Bezel at (+36, -12) (slimmed outer radius 16.6 mm)
-                        translate([36.0, -12.0, base_h - 0.2])
+                        // Right-wing Gratitude Internal-Ratchet Bezel at (+43.5, +6.0) (clear of front place-card ledge & napkin walls!)
+                        translate([43.5, 6.0, base_h - 0.2])
                             linear_extrude(height = 3.6, convexity = 8)
                                 st_internal_ratchet_2d(16.6, 13.8, gratitude_stops, 1.0);
                     }
 
                     // Operations Amber Front Place-Card / Recipe-Card Rail Ledge (slimmed to 6.2 mm with 1.9 mm walls)
                     st_color(ST_LCARS_AMBER)
-                        translate([-12.0, -24.5, base_h - 0.2])
+                        translate([-13.0, -25.5, base_h - 0.2])
                             linear_extrude(height = 8.4, convexity = 6)
                                 st_rounded_rect_2d(card_bay_w + 3.8, 6.2, 2.2);
 
                     // LCARS Gold Flowing Sinusoidal Wheat-Ear Crown Trim, 12 Gratitude Pips & Split-Fork Snap Axle
                     st_color(ST_LCARS_GOLD) {
                         for (ny = [8.0, 26.0])
-                            translate([-12.0, ny, base_h + wall_h - 0.4])
+                            translate([-14.0, ny, base_h + wall_h - 0.4])
                                 linear_extrude(height = 1.6, convexity = 6)
                                     dom_bezier_wave_ribbon_2d(
                                         span = 60.0,
@@ -88,27 +91,27 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
                                         waves = 1.0
                                     );
                         for (ti = [0 : gratitude_stops - 1])
-                            translate([36.0, -12.0, base_h + 3.2])
+                            translate([43.5, 6.0, base_h + 3.2])
                                 rotate([0, 0, ti * 360 / gratitude_stops])
                                     translate([15.2, 0, 0])
                                         cylinder(h = 1.2, d = (ti % 3 == 0) ? 2.6 : 1.6, $fn = 12);
-                        translate([36.0, -12.0, 0])
+                        translate([43.5, 6.0, 0])
                             st_rotary_axle_post(base_h, 4.4, 6.0, 5.8, 0.0);
                     }
                 }
 
                 // Calibrated 94.0 mm Guest Place-Card / Recipe-Card Slot tilted 8 deg backward
-                translate([-12.0, -24.5, base_h + 2.0])
+                translate([-13.0, -25.5, base_h + 2.0])
                     rotate([8, 0, 0])
                         linear_extrude(height = 10.0)
                             st_rounded_rect_2d(card_bay_w, 2.4, 0.6);
 
                 // Central Decorative Harvest Arch Cutout through Front Napkin Wall for Easy Finger Pinch
-                translate([-12.0, 8.0, base_h + 15.0])
+                translate([-14.0, 8.0, base_h + 15.0])
                     cylinder(h = 28.0, r1 = 12.0, r2 = 18.0, $fn = 36);
 
                 // Twin Self-Supporting Catenary Wicker-Lattice Arch Windows through Rear Cornucopia Wall (Rule 8.2)
-                for (ax = [-32.0, 8.0])
+                for (ax = [-34.0, 6.0])
                     translate([ax, 26.0, base_h + 3.0])
                         se_cutaway_arch_window_3d(w = 18.0, d_cut = 14.0, h_rect = 12.0);
 
@@ -119,7 +122,8 @@ module ce03_thanksgiving_cornucopia_gratitude_wheel_napkin_caddy() {
             }
 
             // Cut-Open Thanksgiving Cornucopia Harvest Alcove (3D Pumpkin, Wheat Sheaves & Feast Chalice)
-            translate([-12.0, -9.5, base_h - 0.2]) {
+            mech_assert_rotary_clearance([43.5, 6.0], 13.8, [-14.0, -9.5], 12.0, 1.0, "ce03_harvest_alcove");
+            translate([-14.0, -9.5, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 24.0,
                     d = 10.0,

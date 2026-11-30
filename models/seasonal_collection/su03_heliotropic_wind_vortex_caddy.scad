@@ -35,6 +35,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 module su03_savonius_blade_2d(r_hub = 8.5, r_tip = 21.0, w_blade = 4.6) {
     hull() {
@@ -48,6 +50,7 @@ module su03_savonius_blade_2d(r_hub = 8.5, r_tip = 21.0, w_blade = 4.6) {
 }
 
 module su03_heliotropic_wind_vortex_caddy() {
+
 
     base_h = 5.8;
     deck_h = 13.4;
@@ -69,16 +72,16 @@ module su03_heliotropic_wind_vortex_caddy() {
                         up(base_h - 0.2)
                             linear_extrude(height = deck_h - base_h + 0.2, convexity = 6)
                                 st_rounded_rect_2d(caddy_w - 3.6, caddy_d - 3.6, 8.5);
-                        translate([0, 4.0, deck_h - 0.2])
+                        translate([0, 1.0, deck_h - 0.2])
                             cylinder(h = 4.2, r1 = 15.0, r2 = 12.8, $fn = 48);
                     }
 
                     // LCARS Gold Coastal Sun Trim, External Ratchet Ring & Compliant Snap Axle
                     st_color(ST_LCARS_GOLD) {
-                        translate([0, 4.0, deck_h + 3.8])
+                        translate([0, 1.0, deck_h + 3.8])
                             linear_extrude(height = 2.8, convexity = 6)
                                 st_ratchet_wheel_2d(6.8, 12, 0.85);
-                        translate([0, 4.0, 0])
+                        translate([0, 1.0, 0])
                             st_rotary_axle_post(deck_h + 4.0, 4.4, 7.2, 5.8, 0.0);
                     }
                 }
@@ -128,11 +131,12 @@ module su03_heliotropic_wind_vortex_caddy() {
                         st_mag_pocket_bottom(8.28, 3.2);
             }
 
-            // Cut-Open Summer Heliotropic Sunflower Alcove ("Blooming Sunflower & Zephyr Breeze Swirl")
-            translate([0, 24.5, deck_h - 0.2]) {
+            // Cut-Open Summer Heliotropic Sunflower Alcove ("Blooming Sunflower & Zephyr Breeze Swirl") on Rear Outer Perimeter
+            mech_assert_rotary_clearance([0, 1.0], r_rotor, [0, 30.5], 4.25, 1.0, "su03_sunflower_alcove");
+            translate([0, 30.5, deck_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
-                    d = 9.5,
+                    d = 8.5,
                     h_wall = 9.0,
                     shell_color = ST_SCI_BLUE,
                     trim_color = ST_LCARS_GOLD

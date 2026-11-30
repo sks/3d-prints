@@ -36,6 +36,8 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 module sp01_iris_petal_2d(r_inner = 6.0, r_tip = 17.5, w_max = 9.6) {
     translate([r_inner - 1.0, 0])
@@ -44,12 +46,14 @@ module sp01_iris_petal_2d(r_inner = 6.0, r_tip = 17.5, w_max = 9.6) {
 
 module sp01_vernal_blooming_iris_planter() {
 
+
     r_out = pod_d * 0.5;
     float_d = gauge_tube_d - 2.4;
     tube_od = gauge_tube_d + 3.6;
     float_cx = r_out + tube_od * 0.5 + float_d * 0.5 + 8.0;
     iris_r = 18.5;
-    iris_cy = -r_out - 17.5 - iris_r - 8.0;
+    outrigger_y = -r_out - iris_r - 2.5;
+    iris_cy = outrigger_y - 13.5 - iris_r - 8.0;
             // PART A: Self-Watering Botanical Pod, Sub-Irrigation Reservoir, Sight-Tube & Rotary Iris Hub
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -59,10 +63,10 @@ module sp01_vernal_blooming_iris_planter() {
                     // Hull Charcoal Water Reservoir Plinth & Side Dial Outrigger Shelf (z = 0..5.8 mm)
                     st_color(ST_HULL_DARK) {
                         cylinder(h = 21.0, r1 = r_out - 3.6, r2 = r_out, $fn = 64);
-                        // Front-bottom outrigger shelf housing the rotary iris reminder axle (z = 0..5.8 mm)
+                        // Front-bottom outrigger shelf housing the rotary iris reminder axle (z = 0..5.8 mm, clear of planter wall!)
                         hull() {
                             cylinder(h = 5.8, r = 16.0, $fn = 36);
-                            translate([0, -r_out - 4.0, 0])
+                            translate([0, outrigger_y, 0])
                                 cylinder(h = 5.8, r = 13.5, $fn = 36);
                         }
                     }
@@ -101,10 +105,10 @@ module sp01_vernal_blooming_iris_planter() {
                                         circle(d = gauge_tube_d, $fn = 36);
                                 }
                         // External 12-tooth ratchet ring & compliant split-fork axle on front outrigger
-                        translate([0, -r_out - 4.0, 5.6])
+                        translate([0, outrigger_y, 5.6])
                             linear_extrude(height = 2.8, convexity = 6)
                                 st_ratchet_wheel_2d(6.8, 12, 0.85);
-                        translate([0, -r_out - 4.0, 0])
+                        translate([0, outrigger_y, 0])
                             st_rotary_axle_post(5.8, 4.4, 6.8, 5.8, 0.0);
                     }
 
@@ -173,6 +177,7 @@ module sp01_vernal_blooming_iris_planter() {
             }
 
             // Internal 3D Spring Essence Diorama inside Cut-Open Planter Alcove (Sprouting Seed, Iris Bud & Honeybee)
+            mech_assert_rotary_clearance([0, outrigger_y], iris_r, [0, 0], r_out - 1.5, 1.0, "sp01_planter_body");
             translate([0, -r_out + 6.2, 22.0])
                 se_diorama_sp01_spring_iris();
 
@@ -241,7 +246,7 @@ module sp01_vernal_blooming_iris_planter() {
                     1.0
                 );
                 st_breakaway_sprue(
-                    [0, -r_out - 15.5],
+                    [0, outrigger_y - 11.5],
                     [0, iris_cy + 11.2],
                     2.2,
                     1.0
@@ -251,14 +256,14 @@ module sp01_vernal_blooming_iris_planter() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 126.4,
-            d = 150.7,
+            d = 167.7,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -17.0, 54.0, 22.0], [0.0, 17.0, 54.0, 22.0], [0.0, -29.0, 22.0, 46.0], [-20.5, 0.0, 29.0, 34.0], [20.5, 0.0, 29.0, 34.0], [0.0, 20.5, 34.0, 29.0], [0.0, -19.5, 40.0, 27.0], [0.0, -32.0, 12.0, 52.0], [-22.0, 0.0, 32.0, 16.0], [22.0, 0.0, 32.0, 16.0], [0.0, 22.0, 16.0, 32.0], [-19.0, 0.0, 26.0, 44.0], [19.0, 0.0, 26.0, 44.0], [0.0, 19.0, 44.0, 26.0], [0.0, -27.0, 24.0, 42.0], [0.0, -20.5, 34.0, 29.0], [-11.5, -33.5, 5.0, 5.0, 18.0], [11.5, -33.5, 5.0, 5.0, 18.0], [-33.5, -11.5, 5.0, 5.0, 18.0], [33.5, -11.5, 5.0, 5.0, 18.0], [-33.5, 11.5, 5.0, 5.0, 18.0], [33.5, 11.5, 5.0, 5.0, 18.0], [-11.5, 33.5, 5.0, 5.0, 18.0], [11.5, 33.5, 5.0, 5.0, 18.0], [0.0, -18.0, 48.0, 24.0, 4.8], [0.0, 18.0, 48.0, 24.0, 4.8]]
+            zones = [[0.0, -35.5, 24.0, 59.0], [0.0, 17.0, 54.0, 22.0], [-19.0, 0.0, 26.0, 44.0], [19.0, 0.0, 26.0, 44.0], [0.0, 20.5, 34.0, 29.0], [0.0, -19.0, 44.0, 26.0], [0.0, -39.5, 16.0, 67.0], [-21.5, 0.0, 31.0, 24.0], [21.5, 0.0, 31.0, 24.0], [0.0, -17.0, 54.0, 22.0], [0.0, 22.0, 16.0, 32.0], [0.0, 19.0, 44.0, 26.0], [0.0, -20.5, 34.0, 29.0], [-20.5, 0.0, 29.0, 34.0], [20.5, 0.0, 29.0, 34.0], [0.0, -41.0, 8.0, 70.0], [-10.5, -34.5, 5.0, 5.0, 18.0], [10.5, -34.5, 5.0, 5.0, 18.0], [-33.5, -11.5, 5.0, 5.0, 18.0], [33.5, -11.5, 5.0, 5.0, 18.0], [-33.5, 11.5, 5.0, 5.0, 18.0], [33.5, 11.5, 5.0, 5.0, 18.0], [-11.5, 33.5, 5.0, 5.0, 18.0], [11.5, 33.5, 5.0, 5.0, 18.0], [-11.5, -33.5, 5.0, 5.0, 18.0], [11.5, -33.5, 5.0, 5.0, 18.0], [0.0, -18.0, 48.0, 24.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

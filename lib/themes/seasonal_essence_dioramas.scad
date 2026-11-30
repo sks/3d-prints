@@ -56,6 +56,42 @@ module se_cutaway_stage_hood_3d(
                 dom_bezier_wave_ribbon_2d(span = w_in - 3.8, thickness = ER_DIFFUSER_H + 0.35, amp = 0.45, waves = 1.0);
 }
 
+// 3. Swept-Path-Safe Outer Perimeter Diorama Stage Alcove Wrapper
+// Asserts that `pos` lies strictly outside any rotary `rotor_r` around `rotor_xy` before
+// mounting `se_cutaway_stage_hood_3d` + `children()` at `[pos[0], pos[1], base_h - 0.2]`.
+module se_perimeter_stage_alcove_3d(
+    pos = [0.0, -55.5],
+    base_h = 5.8,
+    w = 22.0,
+    d = 9.5,
+    h_wall = 9.0,
+    rotor_xy = [0.0, 0.0],
+    rotor_r = 0.0,
+    shell_color = ST_HULL_DARK,
+    trim_color = ST_LCARS_GOLD
+) {
+    if (rotor_r > 0) {
+        mech_assert_rotary_clearance(
+            axle_xy = rotor_xy,
+            rotor_r = rotor_r,
+            feature_xy = pos,
+            feature_r = d * 0.5,
+            clearance = 1.0,
+            name = "se_cutaway_stage_hood_3d"
+        );
+    }
+    translate([pos[0], pos[1], base_h - 0.2]) {
+        se_cutaway_stage_hood_3d(
+            w = w,
+            d = d,
+            h_wall = h_wall,
+            shell_color = shell_color,
+            trim_color = trim_color
+        );
+        children();
+    }
+}
+
 // ============================================================================
 // CELEBRATION ESSENCE DIORAMAS (CE01 - CE08) — Curved Organic Sculptures
 // ============================================================================

@@ -680,6 +680,32 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertGreater(kh_eroded, 1.0)
             self.assertIn("undercut at Z=0", kh_msg)
 
+            # 3. Stationary stage hood placed inside rotary Part B's 360-deg swept disc must fail verify_virtual_sprue_snip
+            from audit_gadget_usability import verify_virtual_sprue_snip
+
+            obstructed_coaster_scad = out_dir / "obstructed_coaster.scad"
+            obstructed_coaster_scad.write_text(
+                "include <engineering_decor_lib.scad>\n"
+                "base_h = 5.8;\n"
+                "r_out = 49.0;\n"
+                "rotor_r = 40.5;\n"
+                "rotor_cx = 97.5;\n"
+                "cylinder(h = base_h, r = r_out, $fn = 48);\n"
+                "st_rotary_axle_post(base_h, 5.0, 5.2, 6.6, 0.2);\n"
+                "translate([0, -24.5, base_h - 0.2]) cube([16, 8, 9], center = true);\n"
+                "translate([rotor_cx, 0, 0]) {\n"
+                "    difference() {\n"
+                "        cylinder(h = 2.4, r = rotor_r, $fn = 48);\n"
+                "        translate([0, 0, -0.5]) cylinder(h = 4.0, r = 5.25, $fn = 24);\n"
+                "    }\n"
+                "}\n"
+                "st_breakaway_sprue([r_out - 1.5, 0], [rotor_cx - rotor_r + 1.5, 0], 2.4, 1.0);\n",
+                encoding="utf-8",
+            )
+            ok_obs, _, msg_obs = verify_virtual_sprue_snip(runner, obstructed_coaster_scad, out_dir)
+            self.assertFalse(ok_obs)
+            self.assertIn("Assembled rotary collision", msg_obs)
+
     def test_single_color_3mf_normalization_and_zip_bundle_with_markdown_guide(self) -> None:
         import zipfile
 

@@ -34,6 +34,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
     translate([r_base - 1.5, 0])
@@ -41,6 +43,7 @@ module ce01_lotus_petal_2d(r_base = 12.0, r_tip = 38.5, w_petal = 13.5) {
 }
 
 module ce01_diwali_lotus_diya_rangoli_wled_turret() {
+
 
     r_out = mandala_d * 0.5;
     base_h = 5.8;
@@ -58,6 +61,13 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                             union() {
                                 circle(r = r_out, $fn = 64);
                                 dom_superformula_2d(r = r_out + 0.6, m = 16, n1 = 2.0, n2 = 1.7, n3 = 1.7, steps = 96);
+                                // Front outer perimeter pedestal tab for Cut-Open Deepavali Victory Alcove
+                                hull() {
+                                    translate([0, -r_out + 6.0])
+                                        circle(r = 14.5, $fn = 36);
+                                    translate([0, -r_out - 6.5])
+                                        st_rounded_rect_2d(26.0, 12.0, 4.0);
+                                }
                             }
                         up(base_h - 0.2)
                             linear_extrude(height = 3.4, convexity = 8)
@@ -88,8 +98,9 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                         st_mag_pocket_bottom(8.28, 3.2);
             }
 
-            // Cut-Open Deepavali Victory Alcove ("Joy of Fighting Evil: Rama's Bow & Diyas Conquering Darkness")
-            translate([0, -24.5, base_h - 0.2]) {
+            // Cut-Open Deepavali Victory Alcove ("Joy of Fighting Evil: Rama's Bow & Diyas Conquering Darkness") on Front Outer Perimeter Tab
+            mech_assert_rotary_clearance([0, 0], rotor_r, [0, -r_out - 6.5], 4.75, 1.0, "ce01_diwali_alcove");
+            translate([0, -r_out - 6.5, base_h - 0.2]) {
                 se_cutaway_stage_hood_3d(
                     w = 22.0,
                     d = 9.5,
@@ -194,14 +205,14 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
             w = 191.8,
-            d = 99.2,
+            d = 122.0,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -23.0, 64.0, 24.0], [0.0, 23.0, 64.0, 24.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, -27.5, 36.0, 33.0], [0.0, 27.5, 36.0, 33.0], [-14.5, 0.0, 7.0, 88.0], [14.5, 0.0, 7.0, 88.0], [-24.5, -16.5, 29.0, 21.0], [24.5, -16.5, 29.0, 21.0], [-24.5, 16.5, 29.0, 21.0], [24.5, 16.5, 29.0, 21.0], [0.0, -25.0, 54.0, 28.0], [0.0, 25.0, 54.0, 28.0], [-38.0, 0.0, 16.0, 22.0], [38.0, 0.0, 16.0, 22.0], [0.0, -23.0, 66.0, 22.0, 4.8], [0.0, 23.0, 66.0, 22.0, 4.8], [-37.0, 0.0, 14.0, 36.0, 4.8], [37.0, 0.0, 14.0, 36.0, 4.8], [0.0, -28.0, 36.0, 32.0, 4.8], [0.0, 28.0, 36.0, 32.0, 4.8], [-24.0, -17.0, 28.0, 22.0, 4.8], [24.0, -17.0, 28.0, 22.0, 4.8], [-24.0, 17.0, 28.0, 22.0, 4.8], [24.0, 17.0, 28.0, 22.0, 4.8]]
+            zones = [[0.0, -23.0, 64.0, 24.0], [0.0, 23.0, 64.0, 24.0], [0.0, -35.0, 22.0, 48.0], [-36.5, 0.0, 13.0, 40.0], [36.5, 0.0, 13.0, 40.0], [0.0, 27.5, 36.0, 33.0], [-14.5, 0.0, 7.0, 88.0], [14.5, 0.0, 7.0, 88.0], [-24.5, -16.5, 29.0, 21.0], [24.5, -16.5, 29.0, 21.0], [-24.5, 16.5, 29.0, 21.0], [24.5, 16.5, 29.0, 21.0], [0.0, -25.0, 54.0, 28.0], [0.0, 25.0, 54.0, 28.0], [-38.0, 0.0, 16.0, 22.0], [38.0, 0.0, 16.0, 22.0], [0.0, -23.0, 66.0, 22.0, 4.8], [0.0, 23.0, 66.0, 22.0, 4.8], [0.0, -35.0, 22.0, 46.0, 4.8], [-37.0, 0.0, 14.0, 36.0, 4.8], [37.0, 0.0, 14.0, 36.0, 4.8], [0.0, 28.0, 36.0, 32.0, 4.8], [-15.0, 0.0, 6.0, 88.0, 4.8], [15.0, 0.0, 6.0, 88.0, 4.8], [-24.0, -17.0, 28.0, 22.0, 4.8], [24.0, -17.0, 28.0, 22.0, 4.8]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
