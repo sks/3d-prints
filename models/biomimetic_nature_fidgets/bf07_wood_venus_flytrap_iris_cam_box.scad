@@ -405,46 +405,39 @@ module vbox_venus_petal_door(is_outer = false) {
     dom_theme_color(is_outer ? "surface_alt" : "accent_primary") {
         difference() {
             union() {
-                // 1. True Concentric Spherical Quadrant Petal Shell (clipped flat on Z = 0..door_h)
+                // 1 & 2. Unified Concentric Spherical Quadrant Petal Shell + Swept +X Equatorial Gimbal Arm (zero coplanar seams!)
                 intersection() {
                     translate([0.0, 0.0, door_piv_z])
                         difference() {
                             sphere(r = r_out, $fn = 72);
                             sphere(r = r_in, $fn = 72);
                         }
-                    // Angular quadrant sector (-half_ang .. +half_ang around +Y) & Z=0..door_h build-plate bounds
-                    linear_extrude(height = door_h, convexity = 6)
-                        polygon([
-                            [0.0, 0.0],
-                            [ (r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)],
-                            [0.0, r_out + 6.0],
-                            [-(r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)]
-                        ]);
+                    union() {
+                        // Angular quadrant sector (-half_ang .. +half_ang around +Y) & Z=0..door_h build-plate bounds
+                        linear_extrude(height = door_h, convexity = 6)
+                            polygon([
+                                [0.0, 0.0],
+                                [ (r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)],
+                                [0.0, r_out + 6.0],
+                                [-(r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)]
+                            ]);
+                        // Swept +X Equatorial Gimbal Arm (overlaps petal by +4 deg so union is 100% 2-manifold!)
+                        linear_extrude(height = door_piv_z * 2.0, convexity = 6)
+                            polygon([
+                                [0.0, 0.0],
+                                [r_out + 4.0, 0.0],
+                                [(r_out + 4.0) * sin(half_ang - 4.0), (r_out + 4.0) * cos(half_ang - 4.0)]
+                            ]);
+                    }
                 }
-
-                // 2. Swept +X Equatorial Gimbal Arm & Coaxial Cardinal Pivot Trunnion Pin (axis at y = 0, z = door_piv_z)
-                //    Arm stays strictly inside the door's own radial shell [r_in, r_out] all the way to the +X trunnion!
-                intersection() {
-                    translate([0.0, 0.0, door_piv_z])
-                        difference() {
-                            sphere(r = r_out, $fn = 72);
-                            sphere(r = r_in, $fn = 72);
-                        }
-                    linear_extrude(height = door_piv_z * 2.0, convexity = 6)
-                        polygon([
-                            [0.0, 0.0],
-                            [r_out + 3.0, 0.0],
-                            [(r_out + 3.0) * sin(half_ang), (r_out + 3.0) * cos(half_ang)]
-                        ]);
-                }
-                // Coaxial Horizontal Trunnion Pin along +X axis at [y = 0, z = door_piv_z] (d = 2.8 mm inside d = 5.6 mm socket!)
+                // Coaxial Horizontal Trunnion Pin along +X axis at [y = 0, z = door_piv_z] (d = 2.7 mm inside d = 5.6 mm socket!)
                 hull() {
-                    translate([r_in + 0.2, 0.0, door_piv_z])
+                    translate([r_in + 0.25, 0.0, door_piv_z])
                         rotate([0, 90, 0])
-                            cylinder(h = (r_cover_in + 0.65) - (r_in + 0.2), r = 1.35, $fn = 24);
-                    // Z=0 support keel strictly inside the door's own radial shell [r_in + 0.2 .. r_out - 0.2]
-                    translate([r_in + 0.2, -0.9, 0.0])
-                        cube([(r_out - 0.2) - (r_in + 0.2), 1.8, door_piv_z]);
+                            cylinder(h = (r_cover_in + 0.65) - (r_in + 0.25), r = 1.35, $fn = 24);
+                    // Z=0 support keel strictly inside the door's own radial shell [r_in + 0.25 .. r_out - 0.25]
+                    translate([r_in + 0.25, -0.85, 0.0])
+                        cube([(r_out - 0.25) - (r_in + 0.25), 1.7, door_piv_z]);
                 }
 
                 // 3. Radial Inward Helical-Cam Follower Pin at -22 deg Azimuth (68 deg in local XY -> 100% open air in orthogonal doors!)
@@ -476,15 +469,8 @@ module vbox_venus_petal_door(is_outer = false) {
                 }
 
                 // 5. Molded [C] or [D] Assembly Badge on the +X Gimbal Arm Top Face (at r = r_mid: cos(30)=0.866, sin(30)=0.500 -> r=1.00*r_mid!)
-                intersection() {
-                    translate([0.0, 0.0, door_piv_z])
-                        difference() {
-                            sphere(r = r_out, $fn = 72);
-                            sphere(r = r_in, $fn = 72);
-                        }
-                    translate([r_mid * 0.866, r_mid * 0.500, 0.0])
-                        vbox_assembly_badge(badge_char, door_piv_z * 2.0, s = 0.46, h_rel = 0.45);
-                }
+                translate([r_mid * 0.866, r_mid * 0.500, 0.0])
+                    vbox_assembly_badge(badge_char, door_piv_z * 2.0, s = 0.32, h_rel = 0.45);
             }
 
             // Central 45-Deg Vaulted Equatorial Arch Window at x = [-4.2 .. +4.2], z = 0..7.5 mm:

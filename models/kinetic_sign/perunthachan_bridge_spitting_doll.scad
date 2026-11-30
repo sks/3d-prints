@@ -513,38 +513,43 @@ module pbsd_spitting_doll() {
                 }
 
                 // Comically Puffed-Out Water-Spitting Cheeks (sx = [-1, 1], 42-deg supported from jaw!)
+                fn_cheek = fdm_nozzle_fn(2.15);
                 for (sx = [-1, 1])
                     hull() {
-                        translate([sx * 3.0, 3.2, 23.8]) sphere(r = 1.1, $fn = 20);
-                        translate([sx * 3.9, 4.3, 25.8]) sphere(r = 2.15, $fn = 24);
-                        translate([sx * 3.2, 3.6, 27.3]) sphere(r = 1.2, $fn = 20);
+                        translate([sx * 3.0, 3.2, 23.8]) sphere(r = 1.1, $fn = fn_cheek);
+                        translate([sx * 3.9, 4.3, 25.8]) sphere(r = 2.15, $fn = fn_cheek);
+                        translate([sx * 3.2, 3.6, 27.3]) sphere(r = 1.2, $fn = fn_cheek);
                     }
 
                 // Pursed Water-Spitting Lips framing the mouth jet orifice (+Y at z = 25.6 mm)
+                fn_lip = fdm_nozzle_fn(1.85);
                 hull() {
-                    translate([0.0, 4.4, 24.0]) sphere(r = 1.0, $fn = 20);
-                    translate([0.0, 6.0, 25.6]) rotate([90, 0, 0]) cylinder(h = 1.4, r = 1.85, $fn = 24);
+                    translate([0.0, 4.4, 24.0]) sphere(r = 1.0, $fn = fn_lip);
+                    translate([0.0, 6.0, 25.6]) rotate([90, 0, 0]) cylinder(h = 1.4, r = 1.85, $fn = fn_lip);
                 }
 
                 // Sculpted Human Nose Bridge & Brow Arch (z = 26.5..28.8 mm)
+                fn_nose = fdm_nozzle_fn(0.95);
                 hull() {
-                    translate([0.0, 5.6, 26.5]) sphere(r = 0.75, $fn = 18);
-                    translate([0.0, 6.7, 27.3]) sphere(r = 0.95, $fn = 18);
-                    translate([0.0, 5.9, 28.8]) sphere(r = 0.80, $fn = 18);
+                    translate([0.0, 5.6, 26.5]) sphere(r = 0.75, $fn = fn_nose);
+                    translate([0.0, 6.7, 27.3]) sphere(r = 0.95, $fn = fn_nose);
+                    translate([0.0, 5.9, 28.8]) sphere(r = 0.80, $fn = fn_nose);
                 }
                 // Expressive Raised Brow Ridge
+                fn_brow = fdm_nozzle_fn(0.65);
                 for (sx = [-1, 1])
                     hull() {
-                        translate([sx * 0.9, 5.9, 28.9]) sphere(r = 0.65, $fn = 16);
-                        translate([sx * 3.1, 5.1, 28.7]) sphere(r = 0.60, $fn = 16);
+                        translate([sx * 0.9, 5.9, 28.9]) sphere(r = 0.65, $fn = fn_brow);
+                        translate([sx * 3.1, 5.1, 28.7]) sphere(r = 0.60, $fn = fn_brow);
                     }
 
                 // Sculpted Human Ears on Left & Right Sides of Head
+                fn_ear = fdm_nozzle_fn(1.25);
                 for (sx = [-1, 1])
                     hull() {
-                        translate([sx * 4.8, -0.2, 25.0]) sphere(r = 0.9, $fn = 18);
-                        translate([sx * 6.0, -0.3, 26.8]) sphere(r = 1.25, $fn = 20);
-                        translate([sx * 5.4, -0.2, 28.2]) sphere(r = 0.95, $fn = 18);
+                        translate([sx * 4.8, -0.2, 25.0]) sphere(r = 0.9, $fn = fn_ear);
+                        translate([sx * 6.0, -0.3, 26.8]) sphere(r = 1.25, $fn = fn_ear);
+                        translate([sx * 5.4, -0.2, 28.2]) sphere(r = 0.95, $fn = fn_ear);
                     }
             }
 
@@ -557,9 +562,10 @@ module pbsd_spitting_doll() {
                     translate([0.0, 0.0, 33.2]) cylinder(h = 0.2, r = 5.0, $fn = 40);
                 }
                 // Tucked Thorthu cloth knot on left side of turban
+                fn_knot = fdm_nozzle_fn(1.35);
                 hull() {
-                    translate([-5.2, 0.0, 30.5]) sphere(r = 1.0, $fn = 18);
-                    translate([-6.6, -0.4, 31.8]) sphere(r = 1.35, $fn = 18);
+                    translate([-5.2, 0.0, 30.5]) sphere(r = 1.0, $fn = fn_knot);
+                    translate([-6.6, -0.4, 31.8]) sphere(r = 1.35, $fn = fn_knot);
                 }
             }
         }
@@ -578,14 +584,14 @@ module pbsd_spitting_doll() {
 
         // 1. Bottom 52-Deg Conical Water-Collector Funnel (z = -0.1..2.6 mm, 0.0 mm^2 overhang, ZERO air belly!)
         down(0.1)
-            cylinder(h = 2.7, d1 = 9.2, d2 = 2.9, $fn = 36);
+            cylinder(h = 2.7, d1 = 9.2, d2 = r_poly(2.9, 28) * 2.0, $fn = 28);
 
-        // 2. Narrow Low-Volume Capillary Water Riser (Ø2.9 mm, total volume 0.18 mL vs 1.47 mL piston displacement -> 8x stroke ratio!)
+        // 2. Narrow Low-Volume Capillary Water Riser (Ø2.9 mm, 0.20 mm full-layer overlap & matched $fn = 28!)
         up(2.4)
             cylinder(h = 23.1, r = r_poly(2.9, 28), $fn = 28);
-        // Self-supporting 52-deg micro-cone cap right at mouth height (eliminates dead-end head air pocket!)
-        up(25.4)
-            cylinder(h = 1.9, r1 = r_poly(2.9, 28), r2 = 0.0, $fn = 24);
+        // Self-supporting 52-deg micro-cone cap right at mouth height (matched $fn = 28 + 0.20 mm overlap at z=25.3..25.5!)
+        up(25.3)
+            cylinder(h = 2.0, r1 = r_poly(2.9, 28), r2 = 0.0, $fn = 28);
 
         // 3. Upward-Angled (+22 deg elevation) Coaxial Round Converging Mouth Jet Nozzle exiting dead-center from z=25.6 mm pursed lips!
         translate([0.0, 0.0, 23.15])

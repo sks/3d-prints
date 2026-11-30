@@ -102,11 +102,14 @@ function dom_superformula_r(theta, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.0,
     )
     pow(sum_t, -1.0 / max(0.05, n1));
 
-function dom_superformula_pts(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.0, b = 1.0, steps = 96, m2 = undef) =
+function dom_superformula_pts(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.0, b = 1.0, steps = undef, m2 = undef) =
+    let(
+        steps_eff = is_undef(steps) ? fdm_organic_steps(r, m) : max(12, steps)
+    )
     [
-        for (i = [0 : max(12, steps) - 1])
+        for (i = [0 : steps_eff - 1])
             let(
-                ang = i * 360.0 / max(12, steps),
+                ang = i * 360.0 / steps_eff,
                 rad = r * dom_superformula_r(ang, m, n1, n2, n3, a, b, m2)
             )
             [rad * cos(ang), rad * sin(ang)]
@@ -117,7 +120,7 @@ function dom_superformula_pts(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a =
 //! @summary Johan Gielis 2D Botanical Superformula profile for natural flower corollas, echinoderms, pumpkin lobes, snowflakes, and organic bases.
 //! @snippet_z0 linear_extrude(height = 3.2) dom_superformula_2d(r = 28.0, m = 8, n1 = 1.4, n2 = 1.1, n3 = 2.2);
 //! @snippet_bosl2 linear_extrude(height = 3.2) dom_superformula_2d(r = 28.0, m = 8, n1 = 1.4, n2 = 1.1, n3 = 2.2);
-module dom_superformula_2d(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.0, b = 1.0, steps = 96, m2 = undef) {
+module dom_superformula_2d(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.0, b = 1.0, steps = undef, m2 = undef) {
     polygon(points = dom_superformula_pts(r, m, n1, n2, n3, a, b, steps, m2));
 }
 
@@ -126,7 +129,7 @@ module dom_superformula_2d(r = 24.0, m = 6, n1 = 1.5, n2 = 1.7, n3 = 1.7, a = 1.
 //! @summary Renders a 2D Gielis Superformula profile from a named biological Value Object preset (`"starfish"`, `"lotus"`, `"diatom"`, `"orchid"`, `"scallop"`, etc.).
 //! @snippet_z0 linear_extrude(height = 3.6) dom_superformula_preset_2d(preset = "starfish", r = 26.0);
 //! @snippet_bosl2 linear_extrude(height = 3.6) dom_superformula_preset_2d(preset = "diatom", r = 28.0);
-module dom_superformula_preset_2d(preset = "starfish", r = 24.0, steps = 96) {
+module dom_superformula_preset_2d(preset = "starfish", r = 24.0, steps = undef) {
     s = is_string(preset) ? dom_superformula_spec(preset) : preset;
     dom_superformula_2d(
         r     = r,

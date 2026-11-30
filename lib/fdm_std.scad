@@ -211,6 +211,26 @@ function d_poly(d, n = 32) = d / cos(180 / n);
 // Recommended facet count for a polyhole of diameter `d` (nophead formula)
 function fdm_poly_n(d) = max(12, min(64, ceil(PI * d / 0.4)));
 
+// Nozzle-sagitta-driven facet count $fn for radius `r` so chord error e = r*(1 - cos(180/N)) <= tol_mm
+// (0.04 mm default = invisible on a 0.40 mm FDM nozzle; cuts small sphere hull() triangles by 3-4x!)
+function fdm_nozzle_fn(r, tol_mm = 0.04, min_fn = 10, max_fn = 96) =
+    let(
+        r_safe   = max(0.25, abs(r)),
+        tol_safe = max(0.005, tol_mm),
+        cos_arg  = max(-0.9999, min(0.9999, 1.0 - tol_safe / max(tol_safe * 1.05, r_safe))),
+        n_exact  = ceil(180.0 / max(1.0, acos(cos_arg))),
+        n_clamped = max(min_fn, min(max_fn, n_exact))
+    )
+    $preview ? max(8, min(32, ceil(n_clamped * 0.65))) : n_clamped;
+
+// Curvature- and lobe-adaptive step count for 2D parametric organic profiles (Gielis superformula, Bezier, spirals)
+function fdm_organic_steps(r = 24.0, lobes = 6, tol_mm = 0.04, min_steps = 36, max_steps = 144) =
+    let(
+        n_sag  = fdm_nozzle_fn(r, tol_mm, min_fn = min_steps, max_fn = max_steps),
+        n_lobe = ceil(max(1, abs(lobes)) * 12)
+    )
+    max(min_steps, min(max_steps, max(n_sag, n_lobe)));
+
 // Vertical polyhole cylinder that prints true-to-diameter on FDM machines
 module fdm_poly_cylinder(h, d, n = undef, center = false) {
     fn_eff = is_undef(n) ? fdm_poly_n(d) : n;
