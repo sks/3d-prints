@@ -216,6 +216,40 @@ module mech_rotary_axle_attachable(
     }
 }
 
+//! @component mech_rotary_journal_counterbore
+//! @domain Mechanisms
+//! @summary Stepped zero-drag smooth rotary journal cutter (`r_bore = post_r + clearance < r_lip = post_r + 0.34`) + 45-deg barb-clear snap-catch counterbore (`r_catch > r_lip`) + optional 51-deg blind conical vault.
+//! @snippet_z0 difference() { cylinder(h=15, r=6.2); mech_rotary_journal_counterbore(post_r=4.0, post_h=7.8, clearance=0.20, blind_vault=true); }
+//! @snippet_bosl2 difference() { cyl(h=15, r=6.2, anchor=BOTTOM); mech_rotary_journal_counterbore(post_r=4.0, post_h=7.8, clearance=0.20, blind_vault=true); }
+module mech_rotary_journal_counterbore(
+    post_r = 4.0,
+    post_h = 7.8,
+    clearance = 0.20,
+    lead_in_h = 0.75,
+    blind_vault = true,
+    fn = 36
+) {
+    assert(clearance >= 0.14 && clearance <= 0.26,
+        "mech_rotary_journal_counterbore: clearance must be in [0.14..0.26 mm] so r_bore < r_lip (post_r + 0.34) retains the snap barb!");
+    r_bore       = post_r + clearance;
+    r_catch      = post_r + 0.64; // > r_lip = post_r + 0.34 by +0.30 mm/side (zero 3D barb overlap when seated!)
+    ramp_h       = max(0.50, r_catch - r_bore);
+    z_ramp_start = max(lead_in_h + 0.80, post_h - 2.25);
+    z_catch_top  = post_h + 0.75;
+    down(0.20)
+        cylinder(h = lead_in_h + 0.20, r1 = r_bore + lead_in_h, r2 = r_bore, $fn = fn);
+    up(lead_in_h - 0.05)
+        cylinder(h = z_ramp_start - lead_in_h + 0.10, r = r_bore, $fn = fn);
+    up(z_ramp_start)
+        cylinder(h = ramp_h, r1 = r_bore, r2 = r_catch, $fn = fn);
+    up(z_ramp_start + ramp_h - 0.05)
+        cylinder(h = z_catch_top - (z_ramp_start + ramp_h) + 0.10, r = r_catch, $fn = fn);
+    if (blind_vault) {
+        up(z_catch_top)
+            cylinder(h = r_catch * 1.25, r1 = r_catch, r2 = 0.0, $fn = fn);
+    }
+}
+
 //! @component mech_rotary_ratchet_socket
 //! @domain Mechanisms
 //! @summary Underside Z=0 rotary ratchet pocket cutter tapering at 45 deg into a snap-catch bore with 3 arched flexure relief slits behind detent nubs.

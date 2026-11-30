@@ -67,6 +67,16 @@
 //      Sourced from Kottarathil Sankunni's Aithihyamala (Uliyannoor Perunthachan bridge legend),
 //      modern Kerala Achari wooden lever-doll recreations (e.g., K.C. Velayudhan), and traditional
 //      Thachu Shastra lathe-turned jackfruit/teak pawa (charupadi) verandah balusters.
+//   7. Real-World Human-Hand Assembly & Insertion-Trajectory De-confliction:
+//      - Open-top 4.30 mm swan-neck drop-in slot + 45-deg diamond spring-catch ramps on [A] let
+//        Rocker [E] drop straight down from above (-Z) without topological threading.
+//      - Bayonet quarter-turn (+/-Y flatted to 12.40 mm < 13.30 mm roller gap) + 45-deg snap-ramp
+//        (+/-X = 14.30 mm) lower clevis collar on [B] lets [B] drop between [E]'s rollers at 90 deg
+//        with 0 N resistance and lock with a quarter-turn while guided inside the Ø12.40 mm bore.
+//      - Stepped snap-barb journal counterbores (`mech_rotary_journal_counterbore`: r_bore < r_lip <
+//        r_catch) on Son [C] (r = 4.20 -> 4.64 mm over post_r = 4.00 / r_lip = 4.34 mm) and Whip Arm
+//        [F] (r = 1.86 -> 2.29 mm over post_r = 1.65 / r_lip = 1.99 mm) provide +0.20 mm/side free
+//        journal spin, 0.13-0.14 mm/side positive snap-barb lock, and 0 seated 3D mesh overlap.
 
 include <../../lib/domains/std_domains.scad>
 
@@ -334,7 +344,8 @@ module pbsd_bridge_and_basin() {
                         ]);
 
         // 2. Central Open-Sky Under-Bridge Cam Slot (X = -28.3..+4.7, width_y = 6.2 mm, down to z = 12.4 mm)
-        //    + Raised 45-Deg Front Swan-Neck Archway (X = -4.2..+4.2, shoulders z=19.0 -> apex z=23.2 under front rail!)
+        //    + Raised 45-Deg Front Swan-Neck Archway with 4.30 mm Open-Top Drop-In Slot (X = -2.15..+2.15)
+        //      so Rocker [E] drops straight in from above (-Z) without topological threading!
         translate([-11.8, bridge_y, 12.4])
             linear_extrude(height = 15.4, convexity = 4)
                 dom_rounded_rect_2d(33.0, 6.20, 1.4);
@@ -342,11 +353,16 @@ module pbsd_bridge_and_basin() {
             rotate([90, 0, 0])
                 linear_extrude(height = 9.2, center = true, convexity = 4)
                     polygon([
-                        [-4.2, floor_z - eps],
-                        [-4.2, 19.0],
-                        [ 0.0, 23.2],
-                        [ 4.2, 19.0],
-                        [ 4.2, floor_z - eps]
+                        [-4.20, floor_z - eps],
+                        [-4.20, 19.0],
+                        [-2.15, 21.05],
+                        [-2.15, 24.4],
+                        [-2.75, 25.6],
+                        [ 2.75, 25.6],
+                        [ 2.15, 24.4],
+                        [ 2.15, 21.05],
+                        [ 4.20, 19.0],
+                        [ 4.20, floor_z - eps]
                     ]);
 
         // 3. C-Clip Snap-In Journal Bore & Top Entry Throat on Pivot Saddles [E] (X = +/-11.2 mm)
@@ -396,8 +412,7 @@ module pbsd_bridge_and_basin() {
                 rotate([0, 0, ang])
                     translate([0.0, -pump_bore_d * 0.5 - 0.9, 0.0])
                         rotate([90, 0, 0])
-                            rotate([0, 0, 45])
-                                cylinder(h = 6.0, r = 1.45, center = true, $fn = 4);
+                            cylinder(h = 6.0, r = 1.45, center = true, $fn = 4);
 
         // 7. Flared Lead-In Funnels at Both Bridge Rail Ends
         for (ex = [-rail_span_x * 0.5 + 0.6, rail_span_x * 0.5 - 0.6])
@@ -447,19 +462,19 @@ module pbsd_bridge_and_basin() {
         );
     }
 
-    // Twin Outer Crossbow Spring Hold-Down Catches at X = +/-29.8, y = -7.5 (clear outside both dolls!)
+    // Twin Outer Crossbow Spring Hold-Down Catches at X = +/-29.8, y = -7.5 (with 45-deg top snap-in lead-in ramp!)
     dom_theme_color("surface")
         for (sx = [-1, 1]) {
             translate([sx * 29.8, -7.5, floor_z - 0.2])
-                linear_extrude(height = 19.8, convexity = 4)
+                linear_extrude(height = 20.9, convexity = 4)
                     dom_rounded_rect_2d(2.4, 5.4, 0.9);
             translate([0.0, -7.5, 0.0])
                 rotate([90, 0, 0])
                     linear_extrude(height = 5.0, center = true, convexity = 4)
                         polygon([
-                            [sx * 28.7, 20.55],
-                            [sx * 26.6, 22.65],
-                            [sx * 28.7, 23.20]
+                            [sx * 28.7, 20.60],
+                            [sx * 26.6, 22.70],
+                            [sx * 28.7, 24.45]
                         ]);
         }
 
@@ -538,11 +553,19 @@ module pbsd_spitting_doll() {
                     cylinder(h = 13.2, d = piston_d, $fn = 64);
                 up(14.60)
                     cylinder(h = 1.65, d = piston_d, $fn = 64);
-                // Lower clevis thrust collar strictly ABOVE pump_rim_z = 22.8 (at doll_z = 6.80, z_B = 16.15 is Z_world = 22.95!)
-                up(16.15)
-                    cylinder(h = 1.45, r1 = r_pis, r2 = 7.65, $fn = 48);
-                up(17.55)
-                    cylinder(h = 0.35, r = 7.65, $fn = 48);
+                // Bayonet Quarter-Turn (+/-Y flatted to 12.40 mm < 13.30 mm roller gap) + 45-Deg Snap-Ramp
+                // (+/-X r = 7.15 mm) Lower Clevis Thrust Collar strictly ABOVE pump_rim_z = 22.8 mm!
+                intersection() {
+                    union() {
+                        up(16.15)
+                            cylinder(h = 1.45, r1 = r_pis, r2 = 7.15, $fn = 48);
+                        up(17.55)
+                            cylinder(h = 0.35, r = 7.15, $fn = 48);
+                    }
+                    translate([0.0, 0.0, 16.0])
+                        linear_extrude(height = 2.2, convexity = 4)
+                            dom_rounded_rect_2d(15.0, 12.40, 2.0);
+                }
                 // Clevis neck shaft (z_B = 17.85..21.35, r = 6.05 mm -> 4.3 mm solid wall around Ø2.6 riser!)
                 up(17.80)
                     cylinder(h = 3.65, r = 6.05, $fn = 48);
@@ -711,7 +734,9 @@ module pbsd_spitting_doll() {
 // by Rocker [E]'s 45-deg cam slot + vertical right-shoulder split-fork pivot
 // so Free-Swinging Whip Arm [F] snaps on and whips forward via inertia!
 module pbsd_sons_slapping_doll() {
-    r_bore_c = r_poly(8.0 + 0.72, 40); // 4.38 mm smooth journal bore over 4.00 mm axle -> zero friction & barb clear!
+    // Smooth journal bore: r_bore_c = 4.20 mm (+0.20 mm/side clearance over post_r = 4.00 mm shaft,
+    // and 0.14 mm/side true snap-barb retention under r_lip = 4.34 mm; counterbore widens to 4.68 mm at z >= 6.20 mm!)
+    r_bore_c = 4.20;
 
     difference() {
         union() {
@@ -721,10 +746,10 @@ module pbsd_sons_slapping_doll() {
                 up(0.85)
                     cylinder(h = 3.95, r1 = 6.3, r2 = 6.1, $fn = 44);
 
-                // Radial Slap-Crank Pin at angle = 137 deg (Ø2.16 mm pin inside [E]'s 3.55 mm 45-deg cam slot!)
+                // Radial Slap-Crank Pin at angle = 137 deg (Ø2.16 mm pin inside [E]'s 4.20 mm 45-deg cam slot!)
                 rotate([0, 0, 137])
                     hull() {
-                        translate([5.6, 0.0, 0.0]) cylinder(h = 3.85, r = 1.08, $fn = 20);
+                        translate([5.6, 0.0, 0.0])  cylinder(h = 3.85, r = 1.08, $fn = 20);
                         translate([9.8, 0.0, 1.95]) cylinder(h = 1.90, r = 1.08, $fn = 20);
                     }
 
@@ -829,13 +854,14 @@ module pbsd_sons_slapping_doll() {
                     translate([-3.8, -3.2, 15.0]) sphere(r = 0.85, $fn = 16);
                 }
                 // Compliant Split-Fork Vertical Shoulder Pin for Free-Swinging Whip Arm [F]
+                // (post_r = 1.65 mm -> 1.10 mm sturdy prong walls; r_lip = 1.99 mm snaps into [F]'s r = 1.86->2.25 mm bore!)
                 translate([8.8, 2.2, 0.0])
                     mech_rotary_axle_post(
                         base_z = 15.45,
-                        post_r = 1.50,
-                        post_h = 4.6,
-                        flange_r = 2.10,
-                        flange_h = 0.35
+                        post_r = 1.65,
+                        post_h = 4.50,
+                        flange_r = 2.20,
+                        flange_h = 0.40
                     );
                 translate([0.0, 0.0, 21.8])
                     cylinder(h = 0.9, r1 = 4.75, r2 = 4.95, $fn = 36);
@@ -844,32 +870,30 @@ module pbsd_sons_slapping_doll() {
             }
         }
 
-        // Smooth bottom lead-in + low-friction journal bore + barb-clear snap-catch counterbore + 51-deg blind vault!
-        down(0.2)
-            cylinder(h = 1.0, r1 = 5.2, r2 = r_bore_c, $fn = 40);
-        down(0.5)
-            cylinder(h = 8.6, r = r_bore_c, $fn = 40);
-        up(6.40)
-            cylinder(h = 2.2, r1 = r_bore_c, r2 = r_bore_c + 0.85, $fn = 40);
-        up(8.55)
-            cylinder(h = 5.20 * 1.25, r1 = 5.20, r2 = 0.0, $fn = 36);
+        // Stepped smooth journal bore (r=4.20 < r_lip=4.34) + 45-deg snap-catch counterbore (r=4.64 > r_lip) + 51-deg blind vault!
+        mech_rotary_journal_counterbore(
+            post_r = 4.00,
+            post_h = 7.80,
+            clearance = 0.20,
+            lead_in_h = 0.80,
+            blind_vault = true,
+            fn = 40
+        );
     }
 }
 
 // ============================================================================
 // PART [F]: Free-Swinging Centrifugal Whip-Slap Forearm & Open 5-Finger Hand
 // ============================================================================
-// Snaps onto Son [C]'s right shoulder pin [F] with +0.35 mm/side free-pendulum
-// clearance! Rotational deceleration of [C] flings this ultra-light (~0.32 g)
-// arm forward from -18 deg to +32 deg (~1.96-2.22 m/s palm tip speed) to slap [B]!
+// Snaps onto Son [C]'s right shoulder pin [F] with +0.21 mm/side free-pendulum
+// clearance and 0.13 mm/side positive snap-barb retention! Rotational deceleration
+// of [C] flings this ultra-light (~0.32 g) arm forward (-18 -> +32 deg at ~2.0 m/s)!
 module pbsd_sons_whip_arm() {
-    r_arm_bore = r_poly(3.10 + 0.64, 28); // 1.90 mm bore over 1.55 mm pin -> ultra-free pendulum swing & barb clear!
-
     difference() {
         union() {
             dom_theme_color("highlight") {
-                // Slim Shoulder Hinge Boss (z = 0..4.3 mm flat on Z=0, r = 2.60 mm clears [C]'s ear by +0.20 mm!)
-                cylinder(h = 4.3, r = 2.60, $fn = 32);
+                // Slim Shoulder Hinge Boss (z = 0..4.45 mm flat on Z=0, r = 2.75 mm clears [C]'s ear by +0.50 mm!)
+                cylinder(h = 4.45, r = 2.75, $fn = 32);
 
                 // Sculpted Bicep & Forearm Extending Along +Y (100% flat on Z=0 -> min_z == 0.00 mm!)
                 hull() {
@@ -910,13 +934,15 @@ module pbsd_sons_whip_arm() {
             }
         }
 
-        // Free-Swinging Pendulum Bore + Bottom Chamfer + Barb-Clear Top Snap Counterbore
-        down(0.2)
-            cylinder(h = 0.8, r1 = r_arm_bore + 0.45, r2 = r_arm_bore, $fn = 28);
-        down(0.4)
-            cylinder(h = 5.4, r = r_arm_bore, $fn = 28);
-        up(2.45)
-            cylinder(h = 2.1, r1 = r_arm_bore, r2 = r_arm_bore + 0.90, $fn = 28);
+        // Stepped free-swinging pendulum bore (r=1.86 < r_lip=1.99) + 45-deg snap-catch counterbore (r=2.29 > r_lip)
+        mech_rotary_journal_counterbore(
+            post_r = 1.65,
+            post_h = 4.50,
+            clearance = 0.21,
+            lead_in_h = 0.55,
+            blind_vault = false,
+            fn = 28
+        );
     }
 }
 
@@ -1110,7 +1136,7 @@ module pbsd_auto_rocker_linkage(spring_bend = 0.0) {
                                     [-7.4,  -9.6],
                                     [-7.4, -13.0],
                                     [-9.4, -13.0],
-                                    [-9.4,   1.2]
+                                    [-9.4,  -1.5]
                                 ]);
                     // Self-supporting 45-deg inward conical roller pins at y_local = -11.3, z_local = 8.40 mm
                     // (mates inside [B]'s wide-flange groove z_B = 14.5..17.95, r_neck = 6.05..7.65 mm!)

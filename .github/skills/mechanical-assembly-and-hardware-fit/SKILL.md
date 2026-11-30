@@ -135,10 +135,29 @@ Always follow the **8 Mechanical Engineering Laws** below, compose **all new des
     - **Wide Rotor over Recessed Turret Well**: Use `mech_turret_pedestal_ratchet_mount(base_z, turret_top_z, ...)` + `mech_assert_turret_well_fit(...)` so a central pedestal elevates `hub_z >= turret_top_z`.
     - **Captive 45° Dovetail Slider**: Use `mech_captive_slider_pair(...)` (or `dom_dovetail_rail_y_off`, `dom_dovetail_shutter_top_d`, `dom_dovetail_rail_top_shift`, `dom_dovetail_rail_top_w`, `dom_dovetail_detent_rail_y`, `dom_dovetail_detent_bump_y`, `dom_dovetail_relief_y`) and `mech_assert_dovetail_fit(...)`.
     - **Captive T-Slot Linear Throttle**: Use `mech_tslot_throttle_slot_cutter(...)` inside `difference()`, `mech_tslot_throttle_detents(...)` outside `difference()`, and `mech_tslot_tuning_fork_knob_3d(...)` on `Z = 0`.
+    - **Stepped Zero-Drag Rotary Journal + Snap-Catch Counterbore**: Use `mech_rotary_journal_counterbore(post_r, post_h, clearance = 0.20, blind_vault = true)` over `mech_rotary_axle_post(...)` whenever a rotor or free-swinging pendulum arm needs smooth zero-ratchet rotation. Never widen a straight bore to `r_bore > r_lip` (`post_r + 0.34 mm`), which erases axial snap retention; `mech_rotary_journal_counterbore` steps a lower `+0.20 mm/side` journal (`r_bore < r_lip`, giving `0.13–0.14 mm/side` snap lock) into an upper `45°` counterbore (`r_catch = post_r + 0.64 mm > r_lip`, giving `0` seated 3D mesh overlap). Keep small vertical split-fork pins at **`post_r >= 1.65 mm`** (`Ø3.30 mm`) so the `1.10 mm` compression slot leaves `>= 1.10 mm` (`3` Arachne loops) per prong wall.
 
 ---
 
-## 10. Mandatory Automated Audit & Auto-Fix Workflow
+## 11. 3D Insertion-Trajectory De-confliction, Bayonet Clevis Locks & Coupled Multi-Physics Verification (`perunthachan_bridge_spitting_doll`)
+
+- **Failure Mode 1 (Topological Threading Lock on Dumbbell Linkages)**:
+  - A linkage that passes static 3D `intersection()` checks at `cocked` and `fired` poses can still be **physically impossible to assemble** if a wide front trunnion bar (`53.6 mm`) and a wide rear cam ramp (`25.0 mm`) are connected by a narrow neck (`3.6 mm`) passing through a closed `8.4 mm` archway under a continuous bridge rail.
+  - **Required Pattern**: Cut an **open-top vertical drop-in pass-through slot** (`width = neck_w + 0.70 mm`, with `45°` top rail lead-in chamfers so a longer slider shoe bridges across with `>= 75%` continuous contact) and shape side leaf-spring hold-down catches with **`45°` diamond upper snap-in ramps** so the entire linkage installs via a pure `-Z` vertical drop-in.
+- **Failure Mode 2 (Bore-Guided Plunger Locked Against Sideways Clevis Entry)**:
+  - When a long piston skirt (`16.2 mm` in a `19.0 mm` deep `Ø12.40 mm` bore) is lowered into a cylinder, the lower `12.9 mm` of the skirt is already locked coaxially inside the bore (`±0.13 mm` lateral play) by the time its wider lower clevis collar (`Ø14.3–15.3 mm`) reaches a narrow roller-pin fork (`13.30 mm` clear gap), blocking sideways `Y` entry.
+  - **Required Pattern (Bayonet Quarter-Turn Drop-and-Twist Clevis Collar)**: Flatten the lower clevis collar across the non-load axis (`±Y = 12.40 mm < 13.30 mm` roller gap) while keeping `45°`-ramped wings across the load axis (`±X = 14.30 mm`). The plunger drops between the rollers at `90°` with **`0 N` insertion force (`+0.45 mm/side` clearance)** and locks under the rollers with a `90°` turn (or snaps straight down at `0°` via the `45°` bottom cone).
+- **Failure Mode 3 (Hydro-Mechanical Dribbling, Annular Blow-By & Rigid-Arm Slap Drag)**:
+  - **Required 5-Law Coupled Multi-Physics Pattern**:
+    1. *Hydrostatic + Young–Laplace Capillary Threshold*: $P_{\min} = \rho g h + 2\sigma / R_i$ (`~362 Pa` at `Ø1.60 mm`).
+    2. *Clanet & Lasheras (1999) Dripping-to-Jetting Weber Law*: Use a **sharp-lip protruding spout** ($\mathrm{Bo}_e = \rho g D_e^2 / 8\sigma \le 0.25$) and a **`< 15 ms` `90°` cliff snap escapement** ($\mathrm{We}_D = \rho V_{\text{jet}}^2 D_i / \sigma > 1,000 \gg \mathrm{We}_{\text{crit}} = 3.06$) to detach an airborne jet instead of wetting the cheek.
+    3. *Couette–Poiseuille Cubic Annular Seal Blow-By Law* ($Q_{\text{leak}} = \frac{\pi D_p c^3}{12\mu L_{\text{seal}}}\Delta P$): Keep radial clearance at $c = 0.13\text{ mm/side}$ (`piston_d = pump_bore_d - 0.26`) over a long `13.8–14.8 mm` triple-labyrinth seal land in a submerged blind pressure barrel (`-76.5%` blow-by).
+    4. *Euler–Bernoulli Cantilever + Saint-Venant Torsion Crossbow*: Keep peak PLA bending stress $\sigma_{\max} < 55.0\text{ MPa}$ across the full cam stroke.
+    5. *Euler–Lagrange Double-Pendulum Centrifugal Whip*: Mount an ultra-light (`~0.32 g`) free-pivoting forearm (`mech_rotary_journal_counterbore`) on an offset shoulder pin so torso deceleration flings the hand forward at `~2.0 m/s`.
+
+---
+
+## 12. Mandatory Automated Audit & Auto-Fix Workflow
 
 Run the bundled mechanical audit, lightweighting auditor, and auto-fix script whenever creating, modifying, or reviewing `.scad` libraries, gadgets, or engineering room decor models:
 
