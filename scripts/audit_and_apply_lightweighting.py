@@ -226,6 +226,12 @@ MODEL_CORE_MODES: dict[str, str] = {
     "ambigram": "isogrid",
     "golden_snitch": "radial_web",
     "kinetic_sign": "ortho_rib",
+    # Parametric Human Facial Expressions & FACS Sculptures
+    "human_face_generator": "isogrid",
+    "face_joyful_plaque": "isogrid",
+    "face_surprised_plaque": "isogrid",
+    "face_stoic_bust": "honeycomb",
+    "face_bearded_sage_bust": "honeycomb",
 }
 
 

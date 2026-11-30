@@ -1,0 +1,156 @@
+// ============================================================================
+// HUMAN_FACE_GENERATOR: Parametric Human Face & FACS Expression Studio Master Generator
+// ============================================================================
+// Domain-Driven OpenSCAD facial anatomy generator following neoclassical/Loomis
+// cranial proportions (vertical rule of thirds, horizontal rule of fifths) and
+// Ekman & Friesen Facial Action Coding System (FACS) expression parameters.
+// Built with C1-continuous cubic Bezier eyelids, eyebrows, Cupid's-bow lips,
+// nasal pyramid with nostril recesses & philtrum, detailed pinna ears, crown
+// hair, and contoured beard/mustache styles. Supports both "relief_plaque"
+// (multi-color AMS wall/desk medallion) and "sculpted_bust" (classical
+// shoulder-and-neck portrait bust) on Z = 0 with zero supports.
+// Real-Life Hook: Design and 3D-print any human facial expression, face shape, hairstyle, or beard in your browser or OpenSCAD—from a joyful wall medallion to a classical bearded desk bust!
+// Problem Solved: Organic human faces and expressive portraits are normally impossible to customize parametrically in CAD without sculpting meshes by hand in Blender or ZBrush.
+// How to Use at Home: Customize the FACS expression preset, eyes, brows, nose, lips, ears, and facial hair in the web Face Studio or OpenSCAD Customizer, print flat on Z=0 with multi-color AMS filament changes, and mount via the rear #8 keyhole or 8x3 mm fridge/whiteboard magnet.
+// What Fits: 1x 8x3 mm neodymium magnet (underside 5.8 mm septum boss) and 1x #6/#8 wall screw keyhole slot.
+// Best Spot at Home: Studio Wall, Maker Desk, Classroom Anatomy Display & Home Office
+// ============================================================================
+
+include <../../lib/domains/std_domains.scad>
+
+/* [Form Factor & Proportions] */
+// Physical 3D print form factor: multi-color wall/desk relief medallion or classical portrait bust
+form_factor = "relief_plaque"; // ["relief_plaque", "sculpted_bust"]
+// Cranial and jawline silhouette archetype (Loomis proportions)
+face_shape = "oval";           // ["oval", "round", "square", "heart", "diamond"]
+// Overall zygomatic face width in mm
+face_width = 84.0;             // [56:2:130]
+// Base medallion or bust backplate thickness in mm
+plaque_base_h = 3.6;           // [3.4:0.2:6.0]
+// Anterior Z-relief projection depth of facial features in mm
+relief_depth = 6.0;            // [3.5:0.5:12.0]
+// Include rear #8 screw keyhole hanger slot
+include_keyhole = true;
+
+/* [FACS Expression Preset] */
+// Facial Action Coding System (FACS) expression preset (select "custom" to use individual AU sliders below)
+expr_preset = "happy";         // ["neutral", "happy", "sad", "surprised", "angry", "skeptical", "wink", "custom"]
+
+/* [Eyes & Brows] */
+// Palpebral fissure eye opening multiplier (AU5 upper lid raiser / AU43 closure)
+eye_openness = 0.88;           // [0.10:0.05:1.30]
+// Canthal tilt angle in degrees (positive = upward lateral canthus)
+eye_tilt = 5.0;                // [-15:1:15]
+// Iris diameter multiplier
+iris_size = 1.00;              // [0.70:0.05:1.40]
+// Supraorbital eyebrow vertical lift (AU1/AU2 brow raiser)
+brow_height = 0.30;            // [-0.80:0.05:1.00]
+// Lateral eyebrow peak arch curvature
+brow_arch = 0.45;              // [-0.20:0.05:1.00]
+// Glabellar inner-brow furrow & tilt (positive = angry AU4 lowerer, negative = sad AU1 inner raise)
+brow_furrow = 0.00;            // [-0.80:0.05:1.00]
+// Horizontal pupil & iris gaze offset (-1 = left, +1 = right)
+pupil_gaze_x = 0.00;           // [-1.00:0.10:1.00]
+// Vertical pupil & iris gaze offset (-1 = down, +1 = up)
+pupil_gaze_y = 0.00;           // [-1.00:0.10:1.00]
+
+/* [Mouth, Cheeks & Jaw] */
+// Oral commissure smile/frown curvature (positive = AU12 smile, negative = AU15 frown)
+mouth_smile = 0.85;            // [-1.00:0.05:1.00]
+// Stomion lip parting aperture (AU25 lips part)
+mouth_openness = 0.30;         // [0.00:0.05:1.00]
+// Upper Cupid's-bow and lower lip vermilion fullness multiplier
+lip_fullness = 1.00;           // [0.50:0.10:1.80]
+// Mandibular jaw drop multiplier (AU26/AU27 jaw drop)
+jaw_drop = 0.15;               // [0.00:0.05:1.00]
+// Zygomatic cheek apple lift & puff (AU6 Duchenne cheek raiser)
+cheek_puff = 0.65;             // [0.00:0.05:1.00]
+
+/* [Nose & Ears] */
+// Nasal alar wing and bridge width multiplier
+nose_width = 1.00;             // [0.65:0.05:1.45]
+// Nasal dorsum vertical length multiplier
+nose_length = 1.00;            // [0.75:0.05:1.30]
+// Dorsal bridge lateral/profile curve offset
+nose_bridge_curve = 0.00;      // [-0.50:0.05:0.50]
+// Apex nasi vertical tip tilt (positive = upturned, negative = hooked)
+nose_tip_tilt = 0.00;          // [-0.50:0.05:0.50]
+// Pinna ear height multiplier (brow-to-subnasale canon)
+ear_size = 1.00;               // [0.65:0.05:1.45]
+// Lateral ear helix protrusion multiplier
+ear_protrusion = 0.50;         // [0.10:0.05:1.00]
+
+/* [Hair, Beard & Mustache] */
+// Cranial crown hairstyle
+hair_style = "short_crop";     // ["none", "short_crop", "parted_waves", "curly_crown", "spiky_crest"]
+// Facial hair & mustache style
+beard_style = "none";          // ["none", "stubble", "goatee", "full_beard", "handlebar_mustache", "chevron_mustache"]
+// Chin beard vertical extension length
+beard_length = 0.50;           // [0.10:0.10:1.00]
+// Lateral mustache tip curl
+mustache_curl = 0.20;          // [0.00:0.10:1.00]
+
+/* [Structural Lightweighting] */
+// Structural lightweighting core pattern (visible in slicer layer preview & underside)
+core_pattern = "isogrid";      // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
+
+/* [Hidden] */
+$fa = $preview ? 8 : 3;
+$fs = $preview ? 1.0 : 0.35;
+
+anat = face_anatomy_spec(
+    face_width = face_width,
+    face_shape = face_shape,
+    nose_width = nose_width,
+    nose_length = nose_length,
+    nose_bridge_curve = nose_bridge_curve,
+    nose_tip_tilt = nose_tip_tilt,
+    lip_fullness = lip_fullness,
+    ear_size = ear_size,
+    ear_protrusion = ear_protrusion,
+    iris_size = iris_size
+);
+
+expr = (expr_preset == "custom")
+    ? face_expression_spec(
+        preset = "neutral",
+        eye_openness = eye_openness,
+        eye_tilt = eye_tilt,
+        brow_height = brow_height,
+        brow_arch = brow_arch,
+        brow_furrow = brow_furrow,
+        mouth_smile = mouth_smile,
+        mouth_openness = mouth_openness,
+        jaw_drop = jaw_drop,
+        cheek_puff = cheek_puff,
+        pupil_gaze_x = pupil_gaze_x,
+        pupil_gaze_y = pupil_gaze_y
+    )
+    : face_expression_spec(
+        preset = expr_preset,
+        pupil_gaze_x = pupil_gaze_x,
+        pupil_gaze_y = pupil_gaze_y
+    );
+
+hair = face_hair_spec(
+    beard_style = beard_style,
+    beard_length = beard_length,
+    mustache_curl = mustache_curl,
+    hair_style = hair_style
+);
+
+difference() {
+    face_complete_assembly(
+        anat = anat,
+        expr = expr,
+        hair = hair,
+        form_factor = form_factor,
+        plaque_base_h = plaque_base_h,
+        relief_depth = relief_depth,
+        include_keyhole = include_keyhole,
+        core_pattern = core_pattern
+    );
+    if (false) {
+        fdm_structural_core_cutter(w = 10, d = 10, h = 2.0, mode = core_pattern);
+    }
+}

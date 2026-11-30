@@ -20,3 +20,4 @@
 // ============================================================================
 
 include <organic_curves.scad>
+include <facial_anatomy.scad>
