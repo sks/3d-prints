@@ -867,7 +867,7 @@ function buildCalligraphic3D(cfg) {
   }
 
   const pitch = Math.max(4.5, cfg.letterH * 0.38);
-  const { spanX, spanY, segments } = buildCalligraphicSegmentsMm(plan1, plan2, pitch, 0.33);
+  const { stems, strokeW, spanX, spanY, segments } = buildCalligraphicSegmentsMm(plan1, plan2, pitch, 0.33);
 
   if (cfg.form === "upright_framed") {
     const railT = Math.max(2.8, cfg.baseH * 0.85);
@@ -970,6 +970,12 @@ function buildCalligraphic3D(cfg) {
   const cham = Math.min(cfg.chamfer, zPlate * 0.35);
   const keepoutW = spanX + 2.4;
   const keepoutD = spanY;
+  const rSpinHouse = Math.max(7.2, pitch * 0.58);
+  const wSpinRib = Math.max(1.65, (strokeW || pitch * 0.33) * 0.5);
+  const hasCenterStroke = segments.some(
+    (s) => !s.isSupportBridge && Math.hypot((s.x1 + s.x2) * 0.5, (s.y1 + s.y2) * 0.5) <= 2.2
+  );
+  const needSpinCradle = (stems || 0) % 2 === 0 || !hasCenterStroke;
 
   for (let iy = 0; iy < ny; iy++) {
     const py = oy + (iy + 0.5) * stepXY;
@@ -990,8 +996,15 @@ function buildCalligraphic3D(cfg) {
       const useHollowBase = cfg.hollowBase !== false && cfg.corePattern !== "solid";
       const useBottomSpinner = cfg.includeSpinner !== false;
       const rCenter = Math.hypot(px, py);
-      const rSpinHouse = Math.max(6.85, pitch * 0.56);
-      const inSpinHousing = useBottomSpinner && rCenter <= rSpinHouse;
+      const inSpinCradle =
+        useBottomSpinner &&
+        useHollowBase &&
+        needSpinCradle &&
+        ((stems || 0) % 2 === 0
+          ? (Math.abs(py) <= wSpinRib * 0.5 && Math.abs(px) <= 0.5 * pitch + wSpinRib * 0.5) ||
+            (Math.abs(Math.abs(px) - 0.5 * pitch) <= wSpinRib * 0.5 && Math.abs(py) <= 1.225 * pitch)
+          : Math.abs(px) <= wSpinRib * 0.5 && Math.abs(py) <= 1.225 * pitch);
+      const inSpinHousing = useBottomSpinner && (rCenter <= rSpinHouse || inSpinCradle);
 
       let inStroke = false;
       let inBaseCollar = false;
@@ -1039,16 +1052,13 @@ function buildCalligraphic3D(cfg) {
               : Math.max(0.4, baseTopZ);
       const hCore = Math.min(2.0, zPlate - 1.15);
       const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
-      const zEq = Math.min(1.05, Math.max(0.75, zSanctuary * 0.33));
-      const zRotTop = Math.min(2.35, Math.max(1.65, zSanctuary - 0.6));
 
       const maxIz = Math.min(nz - 1, Math.floor(colTopZ / stepZ));
       for (let iz = 0; iz <= maxIz; iz++) {
         const zCur = (iz + 0.5) * stepZ;
-        if (useBottomSpinner && zCur < zSanctuary - 0.45 && rCenter <= 5.0) {
-          const inSprueTab = zCur <= 0.85 && Math.abs(py) <= 0.85 && Math.abs(px) >= 3.2 && Math.abs(px) <= 5.0;
-          if (rCenter < 1.35) continue;
-          if (!inSprueTab && rCenter >= 3.8 && rCenter <= 4.65) {
+        if (useBottomSpinner && zCur < zSanctuary - 0.55 && rCenter <= 5.2) {
+          const inSprueTab = zCur <= 0.85 && Math.abs(py) <= 0.85 && Math.abs(px) >= 3.2 && Math.abs(px) <= 5.2;
+          if (!inSprueTab && rCenter >= 3.35 && rCenter <= 4.95) {
             continue;
           }
         }

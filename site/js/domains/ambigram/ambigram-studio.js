@@ -220,6 +220,12 @@ export function createAmbigramStudio({
     dom.ambigramDesignerCard.classList.toggle("hidden", !isAmbigram);
     if (isAmbigram) {
       refreshCalligraphicCandidateStrip({ autoSelectFirst: true });
+      const opts = collectDesignerOptions();
+      const customScadCode = generateCustomScadSource(model.scad_code || "", opts);
+      store.setState({ customScadCode, customOpts: opts });
+      if (dom.scadCodeBlock) {
+        dom.scadCodeBlock.textContent = customScadCode;
+      }
     }
   }
 
@@ -228,6 +234,12 @@ export function createAmbigramStudio({
       if (AMBIGRAM_MODES.includes(variant.id)) {
         dom.desMode.value = variant.id;
         syncDesignerFieldVisibility();
+        const opts = collectDesignerOptions();
+        const customScadCode = generateCustomScadSource(model.scad_code || "", opts);
+        store.setState({ customScadCode, customOpts: opts });
+        if (dom.scadCodeBlock) {
+          dom.scadCodeBlock.textContent = customScadCode;
+        }
       }
     }
   }

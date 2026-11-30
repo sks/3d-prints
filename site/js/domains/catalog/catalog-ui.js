@@ -542,10 +542,11 @@ export function createCatalogController({
     const renderBtn = (spec) => {
       const dlAttr = spec.download ? " download" : "";
       const titleAttr = spec.title ? ` title="${escapeHtml(spec.title)}"` : "";
+      const kindAttr = spec.kind ? ` data-dl-kind="${escapeHtml(spec.kind)}"` : "";
       const swatchHtml = spec.swatchHex
         ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${escapeHtml(spec.swatchHex)};margin-right:5px;vertical-align:middle;border:1px solid rgba(148,163,184,0.45)"></span>`
         : "";
-      return `<a class="${spec.className}" href="${escapeHtml(spec.href)}"${dlAttr}${titleAttr}>${swatchHtml}${escapeHtml(spec.label)}</a>`;
+      return `<a class="${spec.className}" href="${escapeHtml(spec.href)}"${dlAttr}${titleAttr}${kindAttr}>${swatchHtml}${escapeHtml(spec.label)}</a>`;
     };
 
     const primarySpecs = specs.filter((s) => s.kind !== "threemf_color");
@@ -575,6 +576,19 @@ export function createCatalogController({
     }
 
     dom.downloadActions.innerHTML = html;
+
+    const scadLink = dom.downloadActions.querySelector?.('[data-dl-kind="scad"]');
+    if (scadLink && model?.id === "ambigram" && dom.downloadCustomScadBtn) {
+      scadLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        dom.downloadCustomScadBtn.click();
+      });
+    } else if (scadLink && model?.id === "kinetic_sign" && dom.kinDownloadScadBtn) {
+      scadLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        dom.kinDownloadScadBtn.click();
+      });
+    }
 
     if (dom.printGuideBlock) {
       const rawGuideMd =

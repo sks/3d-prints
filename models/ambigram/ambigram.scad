@@ -160,55 +160,69 @@ module amb_core_cutter(w, d, h, cell_size = 4.5, rib_t = 1.6, rim_w = 3.4, corne
     }
 }
 
-// Captive print-in-place 45-deg V-groove bottom turntable spinner (free-spinning on Z=0 after snipping 1-layer micro-sprues)
-module amb_bottom_spinner_housing_2d(r_house = 6.85) {
+// Captive print-in-place 45-deg diamond slewing-ring bottom turntable spinner
+// Features a 100% solid dark-stone ceiling above the 45-deg V-groove (zero open holes under top letters)
+module amb_bottom_spinner_housing_2d(r_house = 7.20, pitch = 8.36, total_stems = 0, sw = 2.75, need_cradle = false) {
     if (amb_use_bottom_spinner()) {
+        w_rib = max(1.65, sw * 0.50);
         circle(r = r_house, $fn = 48);
+        if (need_cradle && total_stems > 0) {
+            if (total_stems % 2 == 0) {
+                square([pitch + w_rib, w_rib], center = true);
+                mirror_x()
+                    translate([0.5 * pitch, 0])
+                        square([w_rib, 2.45 * pitch], center = true);
+            } else {
+                square([w_rib, 2.45 * pitch], center = true);
+            }
+        }
     }
 }
 
 module amb_bottom_spinner_cutter_3d(z_base = 3.25) {
     if (amb_use_bottom_spinner()) {
-        z_eq = min(1.05, max(0.75, z_base * 0.33));
-        r_bot_bore = 4.20;
-        r_eq_bore  = r_bot_bore + z_eq;
-        h_upper    = max(z_base - z_eq + 0.15, r_eq_bore * 0.88);
-        st_color(AMB_BASE_COLOR) {
-            down(0.05)
-                cylinder(h = z_eq + 0.07, r1 = r_bot_bore + 0.05, r2 = r_eq_bore + 0.02, $fn = 48);
-            up(z_eq)
-                cylinder(h = h_upper, r1 = r_eq_bore, r2 = max(2.20, r_eq_bore - h_upper), $fn = 48);
-        }
+        r_mid        = 4.15;
+        z_eq         = min(0.70, max(0.50, z_base * 0.22));
+        h_upper_bore = min(1.75, max(1.15, z_base - z_eq - 0.75));
+        w_half_eq    = h_upper_bore;
+        w_half_bot   = max(0.75, w_half_eq - z_eq);
+
+        st_color(AMB_BASE_COLOR)
+            rotate_extrude(convexity = 6, $fn = 48)
+                polygon([
+                    [r_mid - w_half_bot - 0.05, -0.05],
+                    [r_mid + w_half_bot + 0.05, -0.05],
+                    [r_mid + w_half_eq,          z_eq],
+                    [r_mid,                      z_eq + h_upper_bore],
+                    [r_mid - w_half_eq,          z_eq]
+                ]);
     }
 }
 
 module amb_bottom_spinner_rotor_3d(z_base = 3.25) {
     if (amb_use_bottom_spinner()) {
-        z_eq       = min(1.05, max(0.75, z_base * 0.33));
-        z_rot_top  = min(2.35, max(1.65, z_base - 0.60));
-        r_hole     = 1.35;
-        r_bot_rot  = 3.80;
-        r_eq_rot   = r_bot_rot + z_eq;
-        r_top_rot  = max(r_hole + 0.95, r_eq_rot - (z_rot_top - z_eq));
-        r_bot_bore = 4.20;
+        r_mid          = 4.15;
+        c_rad          = 0.40;
+        z_eq           = min(0.70, max(0.50, z_base * 0.22));
+        h_upper_bore   = min(1.75, max(1.15, z_base - z_eq - 0.75));
+        w_half_eq      = h_upper_bore;
+        w_half_bot     = max(0.75, w_half_eq - z_eq);
+        w_rot_half_bot = max(0.45, w_half_bot - c_rad);
+        w_rot_half_eq  = max(0.85, w_half_eq - c_rad);
+        r_rot_out_bot  = r_mid + w_rot_half_bot;
+        r_bore_out_bot = r_mid + w_half_bot;
 
         st_color(AMB_BASE_COLOR) {
-            difference() {
-                union() {
-                    cylinder(h = z_eq, r1 = r_bot_rot, r2 = r_eq_rot, $fn = 48);
-                    up(z_eq - 0.02)
-                        cylinder(h = z_rot_top - z_eq + 0.02, r1 = r_eq_rot, r2 = r_top_rot, $fn = 48);
-                }
-                down(0.1)
-                    cylinder(h = z_rot_top + 0.3, r = r_hole, $fn = 32);
-                for (a = [45, 135])
-                    rotate([0, 0, a])
-                        rotate([90, 0, 0])
-                            linear_extrude(height = r_bot_rot * 2.2, center = true, convexity = 4)
-                                polygon([[-0.48, -0.05], [0.48, -0.05], [0, 0.48]]);
-            }
-            mech_breakaway_sprue([ r_bot_rot - 0.45, 0], [ r_bot_bore + 0.55, 0], w = 1.4, h = 0.55);
-            mech_breakaway_sprue([-r_bot_rot + 0.45, 0], [-r_bot_bore - 0.55, 0], w = 1.4, h = 0.55);
+            rotate_extrude(convexity = 6, $fn = 48)
+                polygon([
+                    [r_mid - w_rot_half_bot, 0.0],
+                    [r_mid + w_rot_half_bot, 0.0],
+                    [r_mid + w_rot_half_eq,  z_eq],
+                    [r_mid,                  z_eq + w_rot_half_eq],
+                    [r_mid - w_rot_half_eq,  z_eq]
+                ]);
+            mech_breakaway_sprue([ r_rot_out_bot - 0.35, 0], [ r_bore_out_bot + 0.45, 0], w = 1.4, h = 0.55);
+            mech_breakaway_sprue([-r_rot_out_bot + 0.35, 0], [-r_bore_out_bot - 0.45, 0], w = 1.4, h = 0.55);
         }
     }
 }
@@ -308,15 +322,17 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
 // ============================================================================
 
 module amb_scroll_ear_2d(ear_r, style = "ancient_cartouche") {
-    dom_superformula_preset_2d(style == "gothic_rosette" ? "diatom" : "orchid", r = ear_r * 0.98, steps = 64);
-    translate([ear_r * 0.15, 0]) rotate([0, 0, -90])
-        dom_bezier_petal_2d(len = ear_r * 1.28, w = ear_r * 0.68, sway = 0.0, steps = 18);
+    offset(r = 0.02) offset(r = -0.02) {
+        dom_superformula_preset_2d(style == "gothic_rosette" ? "diatom" : "orchid", r = ear_r * 0.98, steps = 64);
+        translate([ear_r * 0.15, 0]) rotate([0, 0, -90])
+            dom_bezier_petal_2d(len = ear_r * 1.28, w = ear_r * 0.68, sway = 0.0, steps = 18);
 
-    mirror_y() {
-        translate([-ear_r * 0.22, ear_r * 0.62]) rotate([0, 0, -35])
-            dom_logarithmic_spiral_2d(r_start = max(1.6, ear_r * 0.24), growth = 0.0046, max_ang = 240, thickness = max(1.9, ear_r * 0.30), steps = 28);
-        translate([-ear_r * 0.55, ear_r * 0.24]) rotate([0, 0, -48])
-            dom_bezier_petal_2d(len = ear_r * 1.35, w = ear_r * 0.64, sway = ear_r * 0.20, steps = 16);
+        mirror_y() {
+            translate([-ear_r * 0.22, ear_r * 0.62]) rotate([0, 0, -35])
+                dom_logarithmic_spiral_2d(r_start = max(1.6, ear_r * 0.24), growth = 0.0046, max_ang = 240, thickness = max(1.9, ear_r * 0.30), steps = 28);
+            translate([-ear_r * 0.55, ear_r * 0.24]) rotate([0, 0, -48])
+                dom_bezier_petal_2d(len = ear_r * 1.35, w = ear_r * 0.64, sway = ear_r * 0.20, steps = 16);
+        }
     }
 }
 
@@ -539,7 +555,7 @@ module amb_ancient_base_plate_3d(w, d, z_plate, chamfer = 1.0, corner_r = 4.0, s
 // MODE 1: DUAL-VIEW 3D PERSPECTIVE AMBIGRAM (-45 deg / +45 deg)
 // ============================================================================
 
-module amb_dual_view_footprint_2d(block_centers, n_blocks, pad, corner_r, style = "ancient_cartouche") {
+module amb_dual_view_footprint_2d(block_centers, n_blocks, pad, corner_r, style = "ancient_cartouche", include_ears = true) {
     p_first = [block_centers[0][0], block_centers[0][1]];
     p_last  = [block_centers[n_blocks - 1][0], block_centers[n_blocks - 1][1]];
     chain_ang = (n_blocks > 1) ? atan2(p_last[1] - p_first[1], p_last[0] - p_first[0]) : 45;
@@ -556,7 +572,7 @@ module amb_dual_view_footprint_2d(block_centers, n_blocks, pad, corner_r, style 
         }
     }
 
-    if (style != "classic_rounded") {
+    if (include_ears && style != "classic_rounded") {
         translate(p_first) rotate([0, 0, chain_ang + 180]) translate([pad * 0.78, 0]) amb_scroll_ear_2d(ear_r, style);
         translate(p_last) rotate([0, 0, chain_ang]) translate([pad * 0.78, 0]) amb_scroll_ear_2d(ear_r, style);
         for (k = [0 : n_blocks - 1])
@@ -618,10 +634,14 @@ module ambigram_dual_view_3d(word_a, word_b) {
                 st_color(AMB_BASE_COLOR)
                     linear_extrude(height = base_height, convexity = 10)
                         if (amb_use_hollow_base()) {
+                            difference() {
+                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style, true);
+                                offset(r = -2.65)
+                                    amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style, false);
+                            }
                             intersection() {
-                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style, false);
                                 union() {
-                                    amb_ring_2d(0, -2.65) amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
                                     for (k = [0 : n_blocks - 1])
                                         translate([block_centers[k][0], block_centers[k][1]]) {
                                             circle(d = letter_width * 0.96, $fn = 32);
@@ -631,7 +651,7 @@ module ambigram_dual_view_3d(word_a, word_b) {
                                 }
                             }
                         } else {
-                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style, true);
                         }
 
                 amb_core_cutter(span_x_dual, span_y_dual, min(2.4, base_height - 1.0), cell_size = (base_height >= 3.0) ? 5.0 : 3.8, zones = dual_zones);
@@ -640,13 +660,8 @@ module ambigram_dual_view_3d(word_a, word_b) {
             if (base_style != "classic_rounded") {
                 st_color(AMB_TEXT_COLOR) up(base_height - 0.3)
                     linear_extrude(height = 1.0, convexity = 10)
-                        intersection() {
-                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
-                            union() {
-                                amb_ring_2d(-0.95, -2.25) amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
-                                square([span_x_dual + 20.0, 2.0], center = true);
-                            }
-                        }
+                        amb_ring_2d(-0.95, -2.25)
+                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style, false);
             }
         }
     }
@@ -1214,7 +1229,21 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         fh_w = (amb_use_hollow_base() && need_side_wall_fl) ? (kw_cal * 0.5) : 0;
 
         if (include_base) {
-            r_spin_house = max(6.85, pitch * 0.56);
+            r_spin_house = max(7.20, pitch * 0.58);
+            exp_a_codes = cal_expand_plan_codes(plan_a);
+            exp_a_locs  = cal_expand_plan_locals(plan_a);
+            exp_b_codes = cal_expand_plan_codes(plan_b);
+            exp_b_locs  = cal_expand_plan_locals(plan_b);
+            i_mid_l = floor((total_stems - 1) / 2);
+            i_mid_r = ceil((total_stems - 1) / 2);
+            mid_l_y0 = (total_stems > 0) &&
+                cal_stem_touches_y0(exp_a_codes[i_mid_l], exp_a_locs[i_mid_l]) &&
+                cal_stem_touches_y0(exp_b_codes[total_stems - 1 - i_mid_l], exp_b_locs[total_stems - 1 - i_mid_l]);
+            mid_r_y0 = (total_stems > 0) &&
+                cal_stem_touches_y0(exp_a_codes[i_mid_r], exp_a_locs[i_mid_r]) &&
+                cal_stem_touches_y0(exp_b_codes[total_stems - 1 - i_mid_r], exp_b_locs[total_stems - 1 - i_mid_r]);
+            need_spin_cradle = (total_stems % 2 == 0) ? (!(mid_l_y0 && mid_r_y0) || (0.5 * pitch > r_spin_house - 1.2)) : !mid_l_y0;
+
             difference() {
                 union() {
                     amb_ancient_base_plate_3d(
@@ -1227,7 +1256,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                             linear_extrude(height = max(1.4, z_sanctuary - 0.45), convexity = 10)
                                 cal_smart_support_bridges_2d(plan_a, plan_b, total_stems, pitch, sw, calligraphic_style, true);
                             linear_extrude(height = z_sanctuary, convexity = 10) {
-                                amb_bottom_spinner_housing_2d(r_spin_house);
+                                amb_bottom_spinner_housing_2d(r_spin_house, pitch, total_stems, sw, need_spin_cradle);
                                 offset(delta = 0.28, chamfer = true) {
                                     cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
                                     rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
