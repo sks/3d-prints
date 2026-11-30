@@ -234,7 +234,6 @@ SOURCED_HARDWARE_SPECS: dict[str, tuple[float, float, float, str]] = {
     "decora_h": (66.4, 67.8, 67.0, "NEMA Decora rocker switch aperture height (66.7 mm + clearance)"),
     "screw_pitch_y": (96.3, 97.3, 96.8, "NEMA Decora wall-plate 6-32 screw spacing (3.812 in = 96.82 mm)"),
     "slot_w": (13.0, 17.5, 15.0, "M.2 2280 NVMe external SSD enclosure thickness bay (13-17 mm)"),
-    "tealight_bore_d": (38.5, 41.0, 39.2, "IKEA GLIMMA / Dollar Store standard 38.0 x 15.5 mm tealight candle cup (+0.6 mm radial clearance)"),
 }
 
 SOURCED_HARDWARE_PATTERNS: list[tuple[re.Pattern[str], tuple[float, float, float, str]]] = [
@@ -248,7 +247,10 @@ SOURCED_HARDWARE_PATTERNS: list[tuple[re.Pattern[str], tuple[float, float, float
     (re.compile(r"(?:^|_)key_pitch$"), SOURCED_HARDWARE_SPECS["key_pitch"]),
     (re.compile(r"(?:^|_)decora_w$"), SOURCED_HARDWARE_SPECS["decora_w"]),
     (re.compile(r"(?:^|_)decora_h$"), SOURCED_HARDWARE_SPECS["decora_h"]),
-    (re.compile(r"(?:^|_)tealight(?:_bore|_cup)?_d$"), SOURCED_HARDWARE_SPECS["tealight_bore_d"]),
+    (
+        re.compile(r"(?:^|_)tealight(?:_bore|_cup)?_d$"),
+        (38.5, 41.0, 39.2, "IKEA GLIMMA / Dollar Store standard 38.0 x 15.5 mm tealight candle cup (+0.6 mm radial clearance)"),
+    ),
 ]
 
 
