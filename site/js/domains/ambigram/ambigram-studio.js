@@ -38,6 +38,7 @@ export function drawCandidate2DCanvas(canvas, plan1, plan2, style = "gothic") {
   ctx.lineJoin = style === "rounded" ? "round" : "miter";
 
   for (const seg of segments) {
+    if (seg.isSupportBridge) continue;
     ctx.lineWidth = seg.width;
     ctx.beginPath();
     ctx.moveTo(seg.x1, seg.y1);

@@ -969,7 +969,7 @@ function buildCalligraphic3D(cfg) {
   const grid = new Uint8Array(nx * ny * nz);
   const cham = Math.min(cfg.chamfer, zPlate * 0.35);
   const keepoutW = spanX + 2.4;
-  const keepoutD = spanY + 2.0;
+  const keepoutD = spanY;
 
   for (let iy = 0; iy < ny; iy++) {
     const py = oy + (iy + 0.5) * stepXY;
@@ -990,33 +990,32 @@ function buildCalligraphic3D(cfg) {
       const useHollowBase = cfg.hollowBase !== false && cfg.corePattern !== "solid";
 
       let inStroke = false;
-      let inDotBridge = false;
-      const yRail = Math.min(keepoutD * 0.36, pitch * 1.1);
+      let inBaseCollar = false;
+      let inSupportBridge = false;
       if (dCartouche <= -1.2) {
         for (let s = 0; s < segments.length; s++) {
           const seg = segments[s];
+          if (seg.isSupportBridge) {
+            if (useHollowBase && pointInSegmentStroke(px, py, seg, cfg.style)) {
+              inSupportBridge = true;
+            }
+            continue;
+          }
           if (pointInSegmentStroke(px, py, seg, cfg.style)) {
             inStroke = true;
+            inBaseCollar = true;
             break;
           }
-          if (useHollowBase && seg.isDot && Math.abs(px - seg.x1) <= 0.85) {
-            if ((seg.y1 > 0 && py >= yRail - 0.4 && py <= keepoutD * 0.5 + 0.6) ||
-                (seg.y1 < 0 && py <= -yRail + 0.4 && py >= -keepoutD * 0.5 - 0.6)) {
-              inDotBridge = true;
+          if (useHollowBase && !inBaseCollar) {
+            const collarSeg = { x1: seg.x1, y1: seg.y1, x2: seg.x2, y2: seg.y2, width: seg.width + 0.56 };
+            if (pointInSegmentStroke(px, py, collarSeg, cfg.style)) {
+              inBaseCollar = true;
             }
           }
         }
       }
 
-      const inTraceryRail =
-        useHollowBase &&
-        dSanctuary <= 0.6 &&
-        (Math.abs(Math.abs(py) - yRail) <= 0.8 ||
-          (Math.abs(py) >= yRail - 0.2 &&
-            (Math.abs(px) <= 0.75 || Math.abs(Math.abs(px) - keepoutW * 0.3) <= 0.75)) ||
-          inDotBridge);
-
-      if (useHollowBase && dSanctuary < -0.15 && !inStroke && !inTraceryRail) {
+      if (useHollowBase && dSanctuary < -0.15 && !inStroke && !inBaseCollar && !inSupportBridge) {
         continue;
       }
 
@@ -1028,9 +1027,11 @@ function buildCalligraphic3D(cfg) {
         ? zTotal
         : inFiligree
           ? zPlate + trimH
-          : inTraceryRail && dSanctuary < -0.15
-            ? zTracery
-            : Math.max(0.4, baseTopZ);
+          : inBaseCollar && dSanctuary < -0.15
+            ? zPlate - recessH
+            : inSupportBridge && dSanctuary < -0.15
+              ? zTracery
+              : Math.max(0.4, baseTopZ);
       const hCore = Math.min(2.0, zPlate - 1.15);
       const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
 

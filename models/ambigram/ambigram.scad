@@ -307,14 +307,9 @@ module amb_ancient_cartouche_2d(w, d, corner_r = 4.0, style = "ancient_cartouche
 
 module amb_sanctuary_aperture_2d(kw, kd, cr = 3.0) {
     dom_rounded_rect_2d(kw, kd, max(1.8, cr * 0.65));
-    rot_180() {
-        translate([0, kd * 0.5 - 1.2])
-            dom_catenary_arch_2d(w = min(22.0, kw * 0.20), h_rect = 2.6, steps = 20);
-        translate([0, kd * 0.5 - 0.8])
-            dom_bezier_wave_ribbon_2d(span = max(12.0, kw - cr * 2.2), thickness = 2.4, amp = 1.15, waves = 3.0, steps = 36);
+    mirror_x()
         translate([kw * 0.5 - 0.6, 0])
-            circle(r = min(6.5, kd * 0.14), $fn = 28);
-    }
+            circle(r = min(5.5, kd * 0.12), $fn = 28);
 }
 
 module amb_ring_2d(outer_delta, inner_delta) {
@@ -791,10 +786,10 @@ function cal_glyph_def(code) =
     code == "g2i" ? [2, [[0,-0.04,0,2.06,1], [0,2.06,1,2.06,0.95], [1,1.64,1,2.06,0.88], [0.46,0.88,1,0.88,0.88], [1,-0.04,1,0.88,1]]] :
     code == "h2"  ? [2, [[0,-0.04,0,2.08,1], [-0.20,2.08,0.04,2.08,0.80], [0,1.16,0.45,1.28,0.92], [0.45,1.28,1,1.14,0.92], [1,-0.04,1,1.14,1]]] :
     code == "h2i" ? [2, [[0,-0.04,0,2.08,1], [1,-0.04,1,2.08,1], [0,1.04,1,1.04,0.92]]] :
-    code == "i1"  ? [1, [[0,-0.04,0,1.14,1], [-0.16,1.14,0.04,1.14,0.78], [0,1.62,0,1.94,1.05]]] :
+    code == "i1"  ? [1, [[0,-0.04,0,1.10,1], [-0.16,1.10,0.04,1.10,0.78], [0,1.68,0,2.04,1.05]]] :
     code == "i1i" ? [1, [[0,-0.04,0,2.06,1], [-0.36,2.06,0.36,2.06,0.90]]] :
-    code == "j1"  ? [1, [[0,-0.04,0,1.14,1], [0,1.62,0,1.94,1.05]]] :
-    code == "j2"  ? [2, [[0,-0.04,0,0.42,1], [0,0.16,1,0.08,0.88], [1,-0.04,1,1.16,1], [1,1.62,1,1.94,1.05]]] :
+    code == "j1"  ? [1, [[0,-0.04,0,1.10,1], [0,1.68,0,2.04,1.05]]] :
+    code == "j2"  ? [2, [[0,-0.04,0,0.42,1], [0,0.16,1,0.08,0.88], [1,-0.04,1,1.10,1], [1,1.68,1,2.04,1.05]]] :
     code == "j2i" ? [2, [[0,-0.04,0,0.56,1], [0,0.18,1,0.10,0.88], [1,-0.04,1,2.08,1], [0.64,2.08,1.24,2.08,0.90]]] :
     code == "k2"  ? [2, [[0,-0.04,0,2.08,1], [0.08,0.84,0.98,1.44,0.88], [0.34,0.98,1,0.42,0.90], [1,-0.04,1,0.42,1]]] :
     code == "k2i" ? [2, [[0,-0.04,0,2.08,1], [0.08,0.94,1,2.04,0.90], [0.36,1.14,1,0.44,0.92], [1,-0.04,1,0.44,1]]] :
@@ -816,7 +811,7 @@ function cal_glyph_def(code) =
     code == "s1"  ? [1, [[0,-0.04,0.24,0.38,0.92], [0.24,0.38,-0.26,0.88,0.88], [-0.26,0.88,0,1.26,0.88], [0,1.26,0.36,1.22,0.86]]] :
     code == "s2"  ? [2, [[0,0.74,0,1.26,0.92], [0,1.26,0.96,1.26,0.92], [0,0.74,1,0.52,0.90], [1,-0.04,1,0.52,1]]] :
     code == "s2i" ? [2, [[0,1.16,0,2.06,0.94], [0,2.06,0.98,2.06,0.94], [0,1.16,1,0.82,0.92], [1,-0.04,1,0.82,1]]] :
-    code == "t1"  ? [1, [[0,-0.04,0,1.84,1], [-0.40,1.22,0.42,1.22,0.88]]] :
+    code == "t1"  ? [1, [[0,-0.04,0,2.06,1], [-0.40,1.22,0.42,1.22,0.88]]] :
     code == "t1i" ? [1, [[0,-0.04,0,2.08,1], [-0.52,2.08,0.52,2.08,0.95]]] :
     code == "u2"  ? [2, [[0,-0.04,0,1.26,1], [-0.16,1.26,0.04,1.26,0.80], [1,-0.04,1,1.26,1]]] :
     code == "v1"  ? [1, [[-0.34,1.26,0,0.24,0.88], [0.34,1.26,0,0.24,0.88], [0,-0.04,0,0.30,1]]] :
@@ -855,6 +850,120 @@ function cal_char_options(ch, is_start) =
 function sum_vec(v, i = 0) = i >= len(v) ? 0 : v[i] + sum_vec(v, i + 1);
 function cal_plan_stems(plan) = sum_vec([for (c = plan) cal_glyph_def(c)[0]]);
 function cal_prefix_stems(plan, idx) = idx <= 0 ? 0 : sum_vec([for (j = [0 : idx - 1]) cal_glyph_def(plan[j])[0]]);
+
+// Smart text-aware connectivity analysis for open-work calligraphic ambigrams
+function cal_expand_plan_codes(plan) = [for (i = [0 : len(plan) - 1], l = [0 : cal_glyph_def(plan[i])[0] - 1]) plan[i]];
+function cal_expand_plan_locals(plan) = [for (i = [0 : len(plan) - 1], l = [0 : cal_glyph_def(plan[i])[0] - 1]) l];
+function cal_expand_plan_gidxs(plan) = [for (i = [0 : len(plan) - 1], l = [0 : cal_glyph_def(plan[i])[0] - 1]) i];
+function cal_glyph_bridges_internal(code) = (cal_glyph_def(code)[0] >= 2 && code != "u2");
+
+function cal_stem_touches_y0(code, loc) =
+    len([
+        for (s = cal_glyph_def(code)[1])
+        if ((abs(s[0] - loc) <= 0.15 && min(s[1], s[3]) <= 0.05) ||
+            (abs(s[2] - loc) <= 0.15 && min(s[1], s[3]) <= 0.05)) s
+    ]) > 0;
+
+function cal_stem_touches_frame_y(code, loc) =
+    len([
+        for (s = cal_glyph_def(code)[1])
+        if (min(s[1], s[3]) < 1.45 && max(s[1], s[3]) >= 1.84 &&
+            (abs(s[0] - loc) <= 0.25 || abs(s[2] - loc) <= 0.25)) s
+    ]) > 0;
+
+function cal_stem_anchor_y(code, loc) =
+    code == "s2i" && loc == 1 ? 0.78 :
+    code == "s2"  && loc == 1 ? 0.50 :
+    (code == "j2" || code == "j2i") && loc == 0 ? 0.38 :
+    (code == "k2" || code == "k2i" || code == "r2i") && loc == 1 ? 0.40 :
+    code == "z2"  && loc == 0 ? 0.30 : 1.10;
+
+function cal_cluster_left(k, gap_conn) =
+    (k <= 0 || !gap_conn[k - 1]) ? k : cal_cluster_left(k - 1, gap_conn);
+
+function cal_cluster_right(k, n, gap_conn) =
+    (k >= n - 1 || !gap_conn[k]) ? k : cal_cluster_right(k + 1, n, gap_conn);
+
+function cal_cluster_is_anchored(L, R, col_uni, col_anc) =
+    len([for (i = [L : R]) if (!col_uni[i]) i]) == 0 &&
+    len([for (i = [L : R]) if (col_anc[i]) i]) > 0;
+
+// Returns [need_gap_bridges_vec, need_side_wall_bridge_bool] based on actual glyph topology
+function cal_smart_connectivity(plan_a, plan_b, n, has_frame = true) =
+    n <= 1 ? [[], true] :
+    let(
+        ca = cal_expand_plan_codes(plan_a), la = cal_expand_plan_locals(plan_a), ga = cal_expand_plan_gidxs(plan_a),
+        cb = cal_expand_plan_codes(plan_b), lb = cal_expand_plan_locals(plan_b), gb = cal_expand_plan_gidxs(plan_b),
+        y0_a = [for (k = [0 : n - 1]) cal_stem_touches_y0(ca[k], la[k])],
+        y0_b = [for (k = [0 : n - 1]) cal_stem_touches_y0(cb[n - 1 - k], lb[n - 1 - k])],
+        fused = [for (k = [0 : n - 1]) y0_a[k] && y0_b[k]],
+        tb = [for (k = [0 : n - 2]) (ga[k] == ga[k + 1]) && cal_glyph_bridges_internal(ca[k])],
+        bb = [for (k = [0 : n - 2]) (gb[n - 1 - k] == gb[n - 2 - k]) && cal_glyph_bridges_internal(cb[n - 1 - k])],
+        col_uni = [
+            for (k = [0 : n - 1])
+            fused[k] ||
+            (k > 0 && tb[k - 1] && bb[k - 1] && fused[k - 1]) ||
+            (k + 1 < n && tb[k] && bb[k] && fused[k + 1])
+        ],
+        gap_conn = [
+            for (k = [0 : n - 2])
+            col_uni[k] && col_uni[k + 1] && (
+                (tb[k] && fused[k] && fused[k + 1]) ||
+                (bb[k] && fused[k] && fused[k + 1]) ||
+                (tb[k] && bb[k] && (fused[k] || fused[k + 1]))
+            )
+        ],
+        col_anc = [
+            for (k = [0 : n - 1])
+            has_frame && (
+                cal_stem_touches_frame_y(ca[k], la[k]) ||
+                cal_stem_touches_frame_y(cb[n - 1 - k], lb[n - 1 - k])
+            )
+        ],
+        need_gaps = [
+            for (k = [0 : n - 2])
+            let(
+                L1 = cal_cluster_left(k, gap_conn), R1 = cal_cluster_right(k, n, gap_conn),
+                L2 = cal_cluster_left(k + 1, gap_conn), R2 = cal_cluster_right(k + 1, n, gap_conn),
+                anc1 = cal_cluster_is_anchored(L1, R1, col_uni, col_anc),
+                anc2 = cal_cluster_is_anchored(L2, R2, col_uni, col_anc)
+            )
+            (!gap_conn[k] && !(anc1 && anc2)) || !col_uni[k] || !col_uni[k + 1]
+        ],
+        anc_first = cal_cluster_is_anchored(0, cal_cluster_right(0, n, gap_conn), col_uni, col_anc),
+        anc_last  = cal_cluster_is_anchored(cal_cluster_left(n - 1, gap_conn), n - 1, col_uni, col_anc)
+    )
+    [need_gaps, has_frame && (!anc_first || !anc_last)];
+
+module cal_smart_support_bridges_2d(plan_a, plan_b, total_stems, pitch, base_sw, style_mode, has_frame = true) {
+    if (total_stems >= 2) {
+        conn = cal_smart_connectivity(plan_a, plan_b, total_stems, has_frame);
+        need_gaps = conn[0];
+        ca = cal_expand_plan_codes(plan_a); la = cal_expand_plan_locals(plan_a);
+        cb = cal_expand_plan_codes(plan_b); lb = cal_expand_plan_locals(plan_b);
+        x0 = -((total_stems - 1) * pitch) / 2;
+        w_br = max(1.25, base_sw * 0.50);
+
+        for (k = [0 : total_stems - 2]) {
+            if (need_gaps[k]) {
+                xa = x0 + k * pitch;
+                xb = x0 + (k + 1) * pitch;
+                ya1 = cal_stem_anchor_y(ca[k], la[k]) * pitch;
+                ya2 = cal_stem_anchor_y(ca[k + 1], la[k + 1]) * pitch;
+                yb1 = -cal_stem_anchor_y(cb[total_stems - 1 - k], lb[total_stems - 1 - k]) * pitch;
+                yb2 = -cal_stem_anchor_y(cb[total_stems - 2 - k], lb[total_stems - 2 - k]) * pitch;
+                hull() {
+                    translate([xa, ya1]) cal_nib_2d(w_br, style_mode);
+                    translate([xb, ya2]) cal_nib_2d(w_br, style_mode);
+                }
+                hull() {
+                    translate([xa, yb1]) cal_nib_2d(w_br, style_mode);
+                    translate([xb, yb2]) cal_nib_2d(w_br, style_mode);
+                }
+            }
+        }
+    }
+}
 
 function cal_solve_word_plan(w, target_stems, idx = 0, cur_plan = []) =
     idx >= len(w) ?
@@ -992,7 +1101,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
     pitch = max(4.5, letter_height * 0.38);
     sw = pitch * 0.33;
     span_x = (total_stems + 1.5) * pitch;
-    span_y = 4.45 * pitch;
+    span_y = 4.00 * pitch;
     relief_h = max(1.2, calligraphic_relief);
 
     if (calligraphic_form == "upright_framed") {
@@ -1029,9 +1138,10 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         recess_h = (include_base && base_style != "classic_rounded" && z_plate >= 2.6) ? 0.35 : 0.0;
         z_sanctuary = z_plate - recess_h;
         embed = include_base ? 0.3 : 0;
-        kw_cal = span_x + 2.4; kd_cal = span_y + 2.0;
-        fh_w = amb_use_hollow_base() ? (kw_cal * 0.5) : 0;
-        fh_d = amb_use_hollow_base() ? (kd_cal * 0.5) : 0;
+        kw_cal = span_x + 2.4; kd_cal = span_y;
+        conn_info = cal_smart_connectivity(plan_a, plan_b, total_stems, include_base && amb_use_hollow_base());
+        need_side_wall_fl = conn_info[1];
+        fh_w = (amb_use_hollow_base() && need_side_wall_fl) ? (kw_cal * 0.5) : 0;
 
         if (include_base) {
             difference() {
@@ -1044,11 +1154,11 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                     if (amb_use_hollow_base()) {
                         st_color(AMB_BASE_COLOR) render(convexity = 10) {
                             linear_extrude(height = max(1.4, z_sanctuary - 0.45), convexity = 10)
-                                amb_openwork_sanctuary_tracery_2d(kw_cal, kd_cal, pitch, 1.40);
+                                cal_smart_support_bridges_2d(plan_a, plan_b, total_stems, pitch, sw, calligraphic_style, true);
                             linear_extrude(height = z_sanctuary, convexity = 10)
                                 offset(delta = 0.28, chamfer = true) {
-                                    cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, fh_d + 0.8, fh_w, true);
-                                    rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, fh_d + 0.8, fh_w, true);
+                                    cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
+                                    rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
                                 }
                         }
                     }
@@ -1062,8 +1172,10 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
 
         st_color(AMB_TEXT_COLOR) up(z_sanctuary - embed)
             linear_extrude(height = relief_h + recess_h + embed, convexity = 10) {
-                cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
-                rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
+                if (!include_base)
+                    cal_smart_support_bridges_2d(plan_a, plan_b, total_stems, pitch, sw, calligraphic_style, false);
+                cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, include_base ? 0 : (pitch * 1.10), fh_w, !include_base);
+                rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, include_base ? 0 : (pitch * 1.10), fh_w, !include_base);
             }
     }
 }

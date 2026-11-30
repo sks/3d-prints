@@ -260,9 +260,9 @@ export const GLYPH_LIBRARY = {
     needsBottomBridge: false,
     hasDot: true,
     segs: [
-      [0, -0.04, 0, 1.14, 1.0],
-      [-0.16, 1.14, 0.04, 1.14, 0.78],
-      [0, 1.62, 0, 1.94, 1.05],
+      [0, -0.04, 0, 1.10, 1.0],
+      [-0.16, 1.10, 0.04, 1.10, 0.78],
+      [0, 1.68, 0, 2.04, 1.05],
     ],
   },
   i1i: {
@@ -284,8 +284,8 @@ export const GLYPH_LIBRARY = {
     needsBottomBridge: false,
     hasDot: true,
     segs: [
-      [0, -0.04, 0, 1.14, 1.0],
-      [0, 1.62, 0, 1.94, 1.05],
+      [0, -0.04, 0, 1.10, 1.0],
+      [0, 1.68, 0, 2.04, 1.05],
     ],
   },
   j2: {
@@ -297,8 +297,8 @@ export const GLYPH_LIBRARY = {
     segs: [
       [0, -0.04, 0, 0.42, 1.0],
       [0, 0.16, 1, 0.08, 0.88],
-      [1, -0.04, 1, 1.16, 1.0],
-      [1, 1.62, 1, 1.94, 1.05],
+      [1, -0.04, 1, 1.10, 1.0],
+      [1, 1.68, 1, 2.04, 1.05],
     ],
   },
   j2i: {
@@ -585,7 +585,7 @@ export const GLYPH_LIBRARY = {
     topBridge: false,
     needsBottomBridge: false,
     segs: [
-      [0, -0.04, 0, 1.84, 1.0],
+      [0, -0.04, 0, 2.06, 1.0],
       [-0.40, 1.22, 0.42, 1.22, 0.88],
     ],
   },
@@ -970,6 +970,133 @@ function cubicBezierPt2D(p0, p1, p2, p3, t) {
   ];
 }
 
+function expandPlanStems(plan) {
+  const codes = [];
+  const locals = [];
+  const gidxs = [];
+  plan.forEach((code, idx) => {
+    const g = GLYPH_LIBRARY[code];
+    for (let l = 0; l < g.stems; l++) {
+      codes.push(code);
+      locals.push(l);
+      gidxs.push(idx);
+    }
+  });
+  return { codes, locals, gidxs };
+}
+
+function glyphBridgesInternal(code) {
+  return GLYPH_LIBRARY[code].stems >= 2 && code !== "u2";
+}
+
+function stemTouchesY0(code, loc) {
+  for (const [x1, y1, x2, y2] of GLYPH_LIBRARY[code].segs) {
+    const minY = Math.min(y1, y2);
+    if (minY <= 0.05 && (Math.abs(x1 - loc) <= 0.15 || Math.abs(x2 - loc) <= 0.15)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stemTouchesFrameY(code, loc) {
+  for (const [x1, y1, x2, y2] of GLYPH_LIBRARY[code].segs) {
+    if (Math.min(y1, y2) < 1.45 && Math.max(y1, y2) >= 1.84 && (Math.abs(x1 - loc) <= 0.25 || Math.abs(x2 - loc) <= 0.25)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stemAnchorY(code, loc) {
+  if (code === "s2i" && loc === 1) return 0.78;
+  if (code === "s2" && loc === 1) return 0.5;
+  if ((code === "j2" || code === "j2i") && loc === 0) return 0.38;
+  if ((code === "k2" || code === "k2i" || code === "r2i") && loc === 1) return 0.4;
+  if (code === "z2" && loc === 0) return 0.3;
+  return 1.1;
+}
+
+/**
+ * Smart text-aware connectivity solver for open-work calligraphic ambigrams.
+ * Determines which inter-stem gaps [k, k+1] actually require a short 1-pitch horizontal
+ * support bridge and whether the end clusters require a side-wall flourish bridge.
+ */
+export function computeSmartCalligraphicConnectivity(plan1, plan2, hasFrame = true) {
+  const n = countPlanStems(plan1);
+  if (n <= 1) {
+    return { needGaps: [], needSideWallFlourish: true, expA: expandPlanStems(plan1), expB: expandPlanStems(plan2) };
+  }
+  const expA = expandPlanStems(plan1);
+  const expB = expandPlanStems(plan2);
+  const { codes: ca, locals: la, gidxs: ga } = expA;
+  const { codes: cb, locals: lb, gidxs: gb } = expB;
+
+  const y0A = Array.from({ length: n }, (_, k) => stemTouchesY0(ca[k], la[k]));
+  const y0B = Array.from({ length: n }, (_, k) => stemTouchesY0(cb[n - 1 - k], lb[n - 1 - k]));
+  const fused = Array.from({ length: n }, (_, k) => y0A[k] && y0B[k]);
+  const tb = Array.from({ length: n - 1 }, (_, k) => ga[k] === ga[k + 1] && glyphBridgesInternal(ca[k]));
+  const bb = Array.from({ length: n - 1 }, (_, k) => gb[n - 1 - k] === gb[n - 2 - k] && glyphBridgesInternal(cb[n - 1 - k]));
+
+  const colUni = Array.from(
+    { length: n },
+    (_, k) =>
+      fused[k] ||
+      (k > 0 && tb[k - 1] && bb[k - 1] && fused[k - 1]) ||
+      (k + 1 < n && tb[k] && bb[k] && fused[k + 1])
+  );
+
+  const gapConn = Array.from(
+    { length: n - 1 },
+    (_, k) =>
+      colUni[k] &&
+      colUni[k + 1] &&
+      ((tb[k] && fused[k] && fused[k + 1]) ||
+        (bb[k] && fused[k] && fused[k + 1]) ||
+        (tb[k] && bb[k] && (fused[k] || fused[k + 1])))
+  );
+
+  const colAnc = Array.from(
+    { length: n },
+    (_, k) => hasFrame && (stemTouchesFrameY(ca[k], la[k]) || stemTouchesFrameY(cb[n - 1 - k], lb[n - 1 - k]))
+  );
+
+  const clusterLeft = (k) => {
+    let i = k;
+    while (i > 0 && gapConn[i - 1]) i--;
+    return i;
+  };
+  const clusterRight = (k) => {
+    let i = k;
+    while (i < n - 1 && gapConn[i]) i++;
+    return i;
+  };
+  const isClusterAnchored = (L, R) => {
+    let anyAnc = false;
+    for (let i = L; i <= R; i++) {
+      if (!colUni[i]) return false;
+      if (colAnc[i]) anyAnc = true;
+    }
+    return anyAnc;
+  };
+
+  const needGaps = Array.from({ length: n - 1 }, (_, k) => {
+    const L1 = clusterLeft(k);
+    const R1 = clusterRight(k);
+    const L2 = clusterLeft(k + 1);
+    const R2 = clusterRight(k + 1);
+    const anc1 = isClusterAnchored(L1, R1);
+    const anc2 = isClusterAnchored(L2, R2);
+    return (!gapConn[k] && !(anc1 && anc2)) || !colUni[k] || !colUni[k + 1];
+  });
+
+  const ancFirst = isClusterAnchored(0, clusterRight(0));
+  const ancLast = isClusterAnchored(clusterLeft(n - 1), n - 1);
+  const needSideWallFlourish = hasFrame && (!ancFirst || !ancLast);
+
+  return { needGaps, needSideWallFlourish, expA, expB };
+}
+
 /**
  * Convert a (plan1, plan2) calligraphic candidate into world-space 2D stroke segments
  * centered at (0, 0) in mm. When naturalWordCurves is true (default), strokes are
@@ -980,15 +1107,17 @@ export function buildCalligraphicSegmentsMm(
   plan2,
   stemPitchMm = 8.5,
   strokeRatio = 0.33,
-  naturalWordCurves = true
+  naturalWordCurves = true,
+  hasFrame = true
 ) {
   const totalStems = countPlanStems(plan1);
   const x0 = -((totalStems - 1) * stemPitchMm) / 2;
   const xEnd = ((totalStems - 1) * stemPitchMm) / 2;
   const baseWidth = stemPitchMm * strokeRatio;
   const segments = [];
+  const { needGaps, needSideWallFlourish, expA, expB } = computeSmartCalligraphicConnectivity(plan1, plan2, hasFrame);
 
-  const pushSeg = (ax, ay, bx, by, width, rotated180, isDot = false) => {
+  const pushSeg = (ax, ay, bx, by, width, rotated180, isDot = false, isSupportBridge = false) => {
     segments.push({
       x1: rotated180 ? -ax : ax,
       y1: rotated180 ? -ay : ay,
@@ -996,6 +1125,7 @@ export function buildCalligraphicSegmentsMm(
       y2: rotated180 ? -by : by,
       width: Math.max(0.75, width),
       isDot,
+      isSupportBridge,
     });
   };
 
@@ -1084,10 +1214,11 @@ export function buildCalligraphicSegmentsMm(
       stemCursor += g.stems;
     }
 
-    if (naturalWordCurves && totalStems >= 2) {
+    if ((naturalWordCurves || needSideWallFlourish) && totalStems >= 2) {
       const wFl = Math.max(1.05, baseWidth * 0.6);
-      const targetLx = x0 - stemPitchMm * 0.95;
-      const targetRx = xEnd + stemPitchMm * 0.95;
+      const reach = needSideWallFlourish ? stemPitchMm * 1.35 + 1.5 : stemPitchMm * 0.52;
+      const targetLx = x0 - reach;
+      const targetRx = xEnd + reach;
       pushBezierStroke(
         [x0, stemPitchMm * 1.12],
         [x0 - stemPitchMm * 0.22, stemPitchMm * 0.96],
@@ -1116,10 +1247,28 @@ export function buildCalligraphicSegmentsMm(
   emitPlan(plan1, false);
   emitPlan(plan2, true);
 
+  // Emit smart 1-pitch horizontal support bridges only across unanchored inter-cluster gaps
+  if (totalStems >= 2) {
+    const wBr = Math.max(1.25, baseWidth * 0.5);
+    const { codes: ca, locals: la } = expA;
+    const { codes: cb, locals: lb } = expB;
+    for (let k = 0; k < totalStems - 1; k++) {
+      if (!needGaps[k]) continue;
+      const xa = x0 + k * stemPitchMm;
+      const xb = x0 + (k + 1) * stemPitchMm;
+      const ya1 = stemAnchorY(ca[k], la[k]) * stemPitchMm;
+      const ya2 = stemAnchorY(ca[k + 1], la[k + 1]) * stemPitchMm;
+      const yb1 = -stemAnchorY(cb[totalStems - 1 - k], lb[totalStems - 1 - k]) * stemPitchMm;
+      const yb2 = -stemAnchorY(cb[totalStems - 2 - k], lb[totalStems - 2 - k]) * stemPitchMm;
+      pushSeg(xa, ya1, xb, ya2, wBr, false, false, true);
+      pushSeg(xa, yb1, xb, yb2, wBr, false, false, true);
+    }
+  }
+
   return {
     totalStems,
     spanX: (totalStems + 1.5) * stemPitchMm,
-    spanY: 4.5 * stemPitchMm,
+    spanY: 4.0 * stemPitchMm,
     segments,
   };
 }
