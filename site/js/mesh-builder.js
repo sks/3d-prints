@@ -988,6 +988,10 @@ function buildCalligraphic3D(cfg) {
       const inInnerFiligree = baseStyle !== "classic_rounded" && dSanctuary >= 0.25 && dSanctuary <= 1.45;
       const inFiligree = inOuterFiligree || inInnerFiligree;
       const useHollowBase = cfg.hollowBase !== false && cfg.corePattern !== "solid";
+      const useBottomSpinner = cfg.includeSpinner !== false;
+      const rCenter = Math.hypot(px, py);
+      const rSpinHouse = Math.max(6.85, pitch * 0.56);
+      const inSpinHousing = useBottomSpinner && rCenter <= rSpinHouse;
 
       let inStroke = false;
       let inBaseCollar = false;
@@ -1015,31 +1019,42 @@ function buildCalligraphic3D(cfg) {
         }
       }
 
-      if (useHollowBase && dSanctuary < -0.15 && !inStroke && !inBaseCollar && !inSupportBridge) {
+      if (useHollowBase && dSanctuary < -0.15 && !inStroke && !inBaseCollar && !inSupportBridge && !inSpinHousing) {
         continue;
       }
 
       const edgeInset = -dBase;
       const rawTopZ = edgeInset >= cham ? zPlate : zPlate - (cham - edgeInset);
       const baseTopZ = dCartouche <= -3.4 && recessH > 0 ? zPlate - recessH : rawTopZ;
-      const zTracery = Math.max(1.4, zPlate - recessH - 0.45);
+      const zSanctuary = zPlate - recessH;
+      const zTracery = Math.max(1.4, zSanctuary - 0.45);
       const colTopZ = inStroke
         ? zTotal
         : inFiligree
           ? zPlate + trimH
-          : inBaseCollar && dSanctuary < -0.15
-            ? zPlate - recessH
+          : (inBaseCollar || inSpinHousing) && dSanctuary < -0.15
+            ? zSanctuary
             : inSupportBridge && dSanctuary < -0.15
               ? zTracery
               : Math.max(0.4, baseTopZ);
       const hCore = Math.min(2.0, zPlate - 1.15);
       const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
+      const zEq = Math.min(1.05, Math.max(0.75, zSanctuary * 0.33));
+      const zRotTop = Math.min(2.35, Math.max(1.65, zSanctuary - 0.6));
 
       const maxIz = Math.min(nz - 1, Math.floor(colTopZ / stepZ));
       for (let iz = 0; iz <= maxIz; iz++) {
         const zCur = (iz + 0.5) * stepZ;
+        if (useBottomSpinner && zCur < zSanctuary - 0.45 && rCenter <= 5.0) {
+          const inSprueTab = zCur <= 0.85 && Math.abs(py) <= 0.85 && Math.abs(px) >= 3.2 && Math.abs(px) <= 5.0;
+          if (rCenter < 1.35) continue;
+          if (!inSprueTab && rCenter >= 3.8 && rCenter <= 4.65) {
+            continue;
+          }
+        }
         if (
           !useHollowBase &&
+          !inSpinHousing &&
           zCur < hCore &&
           isPointInVaultedCoreCell(px, py, zCur, hCore, cfg.corePattern, 4.8, 1.6, 3.4, insetPlaqueFn)
         ) {

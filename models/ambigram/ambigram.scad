@@ -81,6 +81,9 @@ include_base = true;
 // Hollow / see-through open-work filigree & Gothic tracery base plate (pierced through Z-axis instead of a solid Z-slab)
 hollow_base = true;
 
+// Include captive print-in-place 45-deg conical bottom turntable spinner so 180-deg ambigrams spin freely on a desk
+include_spinner = true;
+
 // Ancient artistic base plate cartouche & scrollwork style
 base_style = "ancient_cartouche"; // ["ancient_cartouche", "illuminated_scroll", "gothic_rosette", "classic_rounded"]
 
@@ -113,6 +116,11 @@ AMB_TEXT_COLOR = "#f59e0b";
 // ============================================================================
 
 function amb_use_hollow_base() = hollow_base && (core_pattern != "solid");
+function amb_use_bottom_spinner() =
+    include_base && include_spinner && (
+        (ambigram_mode == "calligraphic_180" && calligraphic_form != "upright_framed") ||
+        ambigram_mode == "rotational_180"
+    );
 function amb_ear_r(d) = min(11.5, max(6.4, d * 0.18));
 function amb_keychain_lug_x(w, d, style, tab_r) =
     (style == "classic_rounded")
@@ -145,8 +153,63 @@ module amb_core_cutter(w, d, h, cell_size = 4.5, rib_t = 1.6, rim_w = 3.4, corne
             w = w, d = d, h = h,
             mode = core_pattern,
             cell_size = cell_size, rib_t = rib_t, rim_w = rim_w,
-            corner_r = corner_r, target_color = AMB_BASE_COLOR, zones = zones
+            corner_r = corner_r,
+            keepouts = amb_use_bottom_spinner() ? [[0, 0, 8.5]] : [],
+            target_color = AMB_BASE_COLOR, zones = zones
         );
+    }
+}
+
+// Captive print-in-place 45-deg V-groove bottom turntable spinner (free-spinning on Z=0 after snipping 1-layer micro-sprues)
+module amb_bottom_spinner_housing_2d(r_house = 6.85) {
+    if (amb_use_bottom_spinner()) {
+        circle(r = r_house, $fn = 48);
+    }
+}
+
+module amb_bottom_spinner_cutter_3d(z_base = 3.25) {
+    if (amb_use_bottom_spinner()) {
+        z_eq = min(1.05, max(0.75, z_base * 0.33));
+        r_bot_bore = 4.20;
+        r_eq_bore  = r_bot_bore + z_eq;
+        h_upper    = max(z_base - z_eq + 0.15, r_eq_bore * 0.88);
+        st_color(AMB_BASE_COLOR) {
+            down(0.05)
+                cylinder(h = z_eq + 0.07, r1 = r_bot_bore + 0.05, r2 = r_eq_bore + 0.02, $fn = 48);
+            up(z_eq)
+                cylinder(h = h_upper, r1 = r_eq_bore, r2 = max(2.20, r_eq_bore - h_upper), $fn = 48);
+        }
+    }
+}
+
+module amb_bottom_spinner_rotor_3d(z_base = 3.25) {
+    if (amb_use_bottom_spinner()) {
+        z_eq       = min(1.05, max(0.75, z_base * 0.33));
+        z_rot_top  = min(2.35, max(1.65, z_base - 0.60));
+        r_hole     = 1.35;
+        r_bot_rot  = 3.80;
+        r_eq_rot   = r_bot_rot + z_eq;
+        r_top_rot  = max(r_hole + 0.95, r_eq_rot - (z_rot_top - z_eq));
+        r_bot_bore = 4.20;
+
+        st_color(AMB_BASE_COLOR) {
+            difference() {
+                union() {
+                    cylinder(h = z_eq, r1 = r_bot_rot, r2 = r_eq_rot, $fn = 48);
+                    up(z_eq - 0.02)
+                        cylinder(h = z_rot_top - z_eq + 0.02, r1 = r_eq_rot, r2 = r_top_rot, $fn = 48);
+                }
+                down(0.1)
+                    cylinder(h = z_rot_top + 0.3, r = r_hole, $fn = 32);
+                for (a = [45, 135])
+                    rotate([0, 0, a])
+                        rotate([90, 0, 0])
+                            linear_extrude(height = r_bot_rot * 2.2, center = true, convexity = 4)
+                                polygon([[-0.48, -0.05], [0.48, -0.05], [0, 0.48]]);
+            }
+            mech_breakaway_sprue([ r_bot_rot - 0.45, 0], [ r_bot_bore + 0.55, 0], w = 1.4, h = 0.55);
+            mech_breakaway_sprue([-r_bot_rot + 0.45, 0], [-r_bot_bore - 0.55, 0], w = 1.4, h = 0.55);
+        }
     }
 }
 
@@ -641,8 +704,10 @@ module ambigram_rotational_180(word_a, word_b) {
                         st_color(AMB_BASE_COLOR) linear_extrude(height = z0, convexity = 8)
                             offset(r = 1.6) square([total_w + letter_width, max(5.2, v_drop * 2.2)], center = true);
                 }
+                amb_bottom_spinner_cutter_3d(z0 - 0.65);
                 amb_core_cutter(plate_len, plate_dep, min(2.4, z0 - 1.0), cell_size = (z0 >= 3.0) ? 4.8 : 3.6, rim_w = 3.2);
             }
+            amb_bottom_spinner_rotor_3d(z0 - 0.65);
         }
     }
 }
@@ -684,8 +749,13 @@ module ambigram_lenticular_180(word_a, word_b) {
                         square([inner_w, ridges_span], center = true);
                     }
             }
-            if (include_base) amb_core_cutter(plaque_w, plaque_d, min(2.0, z_base - 0.90), cell_size = 4.0, rib_t = 1.5);
+            if (include_base) {
+                amb_bottom_spinner_cutter_3d(z_base - 0.35);
+                amb_core_cutter(plaque_w, plaque_d, min(2.0, z_base - 0.90), cell_size = 4.0, rib_t = 1.5);
+            }
         }
+        if (include_base)
+            amb_bottom_spinner_rotor_3d(z_base - 0.35);
 
         if (base_style != "classic_rounded") {
             st_color(AMB_TEXT_COLOR) up(z_base + h_ridge - 0.2)
@@ -1144,6 +1214,7 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
         fh_w = (amb_use_hollow_base() && need_side_wall_fl) ? (kw_cal * 0.5) : 0;
 
         if (include_base) {
+            r_spin_house = max(6.85, pitch * 0.56);
             difference() {
                 union() {
                     amb_ancient_base_plate_3d(
@@ -1155,19 +1226,23 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
                         st_color(AMB_BASE_COLOR) render(convexity = 10) {
                             linear_extrude(height = max(1.4, z_sanctuary - 0.45), convexity = 10)
                                 cal_smart_support_bridges_2d(plan_a, plan_b, total_stems, pitch, sw, calligraphic_style, true);
-                            linear_extrude(height = z_sanctuary, convexity = 10)
+                            linear_extrude(height = z_sanctuary, convexity = 10) {
+                                amb_bottom_spinner_housing_2d(r_spin_house);
                                 offset(delta = 0.28, chamfer = true) {
                                     cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
                                     rotate([0, 0, 180]) cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0, fh_w);
                                 }
+                            }
                         }
                     }
                 }
                 if (is_keychain)
                     translate([amb_keychain_lug_x(plaque_w, plaque_d, base_style, tab_r), 0, -0.5])
                         cylinder(h = z_plate + relief_h + 2, r = 2.4, $fn = 28);
+                amb_bottom_spinner_cutter_3d(z_sanctuary);
                 amb_core_cutter(plaque_w, plaque_d, min(2.0, z_plate - 1.0), cell_size = (z_plate >= 3.0) ? 5.0 : 3.6);
             }
+            amb_bottom_spinner_rotor_3d(z_sanctuary);
         }
 
         st_color(AMB_TEXT_COLOR) up(z_sanctuary - embed)
