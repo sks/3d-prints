@@ -243,8 +243,11 @@ module ecb04_articulated_vertebrae_cable_spine() {
 
 
     base_pos = [0.0, -38.0, 0.0];
-    link_pos = [-42.0, 56.0, 0.0];
-    brkt_pos = [42.0, 56.0, 0.0];
+    top_y = base_pos[1] + base_od * 0.5 + 4.0 + max(25.0, link_d * 0.5);
+    link_x = -max(42.0, link_w * 0.5 + 6.0);
+    brkt_x = 42.0;
+    link_pos = [link_x, top_y, 0.0];
+    brkt_pos = [brkt_x, top_y, 0.0];
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -256,14 +259,14 @@ module ecb04_articulated_vertebrae_cable_spine() {
         // First-Layer Breakaway Sprues uniting Floor Base, Vertebrae Link, and Desk Bracket on Z = 0
         st_color(ST_HULL_DARK) {
             st_breakaway_sprue(
-                [-26.0, 20.0],
-                [-34.0, 39.0],
+                [-18.0, base_pos[1] + base_od * 0.5 - 6.0],
+                [link_x + 8.0, top_y - link_d * 0.5 + 1.5],
                 w = 2.4,
                 h = 0.8
             );
             st_breakaway_sprue(
-                [26.0, 20.0],
-                [34.0, 32.0],
+                [18.0, base_pos[1] + base_od * 0.5 - 6.0],
+                [brkt_x - 8.0, top_y - 25.0 + 1.5],
                 w = 2.4,
                 h = 0.8
             );

@@ -85,10 +85,13 @@ son_deck_z    = 18.6; // Elevated above 18.2 mm bridge rails so Son [C] spins 36
 
 pump_pos   = [-13.5, -9.5];
 son_pos    = [ 13.5, -9.5];
-pedal_pos  = [  0.0, -19.2];
+pedal_pos  = [  0.0, -dom_edge_inset(basin_depth, 8.8, 3.4)];
 pen_pos    = [-(bridge_span * 0.5 - 11.5),  basin_depth * 0.5 - 12.0];
 bit_pos    = [ (bridge_span * 0.5 - 11.5),  basin_depth * 0.5 - 12.0];
-bridge_y   = 11.8;
+bridge_y   = dom_edge_inset(basin_depth, 17.2, 6.6);
+stair_x1   = dom_edge_inset(bridge_span, 9.0, 17.0);
+stair_x2   = stair_x1 - 1.5;
+bridge_deck_w = dom_content_span(bridge_span, 25.0);
 rail_h     = 2.8;  // 2.80 mm rail height over 2.15 mm traveler shoe -> +0.65 mm vertical Z clearance!
 piston_d   = pump_bore_d - 0.32; // 0.16 mm per-side hydraulic seal inside r_poly(pump_bore_d, 64) bore
 
@@ -171,13 +174,13 @@ module pbsd_bridge_and_basin() {
 
                 // Slim Stepped Kerala Kadavu Riverbank Stairs flanking the bridge approaches
                 for (sx = [-1, 1]) {
-                    translate([sx * 42.5, bridge_y, floor_z - 0.2])
+                    translate([sx * stair_x1, bridge_y, floor_z - 0.2])
                         linear_extrude(height = 5.4, convexity = 6)
                             difference() {
                                 dom_rounded_rect_2d(9.0, 15.2, 1.8);
                                 dom_rounded_rect_2d(5.6, 11.6, 1.0);
                             }
-                    translate([sx * 41.0, bridge_y, floor_z + 5.0])
+                    translate([sx * stair_x2, bridge_y, floor_z + 5.0])
                         linear_extrude(height = 5.0, convexity = 6)
                             dom_rounded_rect_2d(6.0, 15.2, 1.6);
                 }
@@ -185,7 +188,7 @@ module pbsd_bridge_and_basin() {
                 // Open-Arch Uliyannoor Wooden Bridge Span (17.2 mm wide deck with unobstructed ends for [D]!)
                 translate([0.0, bridge_y, floor_z - 0.2])
                     linear_extrude(height = bridge_deck_z - floor_z + 0.2, convexity = 8)
-                        dom_rounded_rect_2d(78.0, 17.2, 3.0);
+                        dom_rounded_rect_2d(bridge_deck_w, 17.2, 3.0);
 
                 // PORT [B] — Two-Stroke Ported Hydraulic Pump Barrel (z = 3.6..22.6 mm; blind lower barrel z = 3.8..11.2 mm!)
                 translate([pump_pos[0], pump_pos[1], floor_z - 0.2])
@@ -277,7 +280,7 @@ module pbsd_bridge_and_basin() {
                         cylinder(h = 3.4, r1 = 1.5, r2 = 0.85, $fn = 20);
 
                 // Molded Assembly Guide Badges on Base [A] (all outside sliding/sealing surfaces!)
-                translate([-53.0, -18.5, 0.0])
+                translate([-dom_edge_inset(bridge_span, 0.0, 11.0), -dom_edge_inset(basin_depth, 0.0, 8.5), 0.0])
                     pbsd_assembly_badge("A", floor_z, s = 0.90, h_rel = 0.6);
                 translate([pump_pos[0] - pump_outer_r - 3.2, pump_pos[1], 0.0])
                     pbsd_assembly_badge("B", floor_z + 0.8, s = 0.84, h_rel = 0.6);

@@ -198,9 +198,10 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
         ecb05_mic_collar_shroud();
 
         // 4x Back-to-Back Double C-Clips arranged on Z = 0 and linked via breakaway sprues
+        clip_cx = shroud_od * 0.5 + 17.0;
         for (sx = [-1, 1])
             for (sy = [-1, 1]) {
-                cx = sx * 48.0;
+                cx = sx * clip_cx;
                 cy = sy * 22.0;
                 translate([cx, cy, 0])
                     rotate([0, 0, (sx > 0) ? 0 : 180])
@@ -210,7 +211,7 @@ module ecb05_boom_arm_cable_clips_mic_shroud() {
                 st_color(ST_HULL_DARK)
                     st_breakaway_sprue(
                         [sx * (shroud_od * 0.5 - 5.5), sy * 13.5],
-                        [sx * 48.0, sy * 13.5],
+                        [sx * clip_cx, sy * 22.0 - sy * (boom_id * 0.5 + clip_wall - 1.2)],
                         w = 2.2,
                         h = 0.8
                     );

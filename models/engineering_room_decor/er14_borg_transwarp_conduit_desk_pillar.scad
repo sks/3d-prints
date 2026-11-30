@@ -99,10 +99,10 @@ module er14_borg_transwarp_conduit_desk_pillar() {
                     linear_extrude(height = 2.0, convexity = 6)
                         difference() {
                             circle(d = base_d * 0.76, $fn = 6);
-                            circle(d = core_d - 2.0, $fn = 6);
+                            circle(d = core_d - 2.4, $fn = 6);
                         }
                 for (z_c = [27.5, 49.5, 71.5])
-                    if (z_c < pillar_h - 16)
+                    if (z_c < pillar_h - 18)
                         for (a = [0 : 60 : 300])
                             rotate([0, 0, a])
                                 translate([base_d * 0.39, 0, z_c])
@@ -112,11 +112,7 @@ module er14_borg_transwarp_conduit_desk_pillar() {
             // Color 5: Opal Diffuser White Inner Borg Transwarp Plasma Diffuser Sleeve & Base Regeneration Halo Ring
             st_color(ER_DIFFUSER_WHITE) {
                 up(6.0)
-                    difference() {
-                        cylinder(h = pillar_h - 10.0, d = core_d - 1.6, $fn = 6);
-                        down(0.5)
-                            cylinder(h = pillar_h - 9.0, d = core_d - 3.0, $fn = 6);
-                    }
+                    cylinder(h = pillar_h - 9.0, d = core_d - 1.6, $fn = 6);
                 up(7.6)
                     linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                         difference() {

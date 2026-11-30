@@ -55,15 +55,16 @@ core_pattern = "isogrid"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_trus
 
 /* [Hidden] */
 spine_t = 5.2; // Slim Arachne side spine wall on Z = 0
-lip_t = brkt_h - flange_t - slot_h; // 6.3 mm lower support lip thickness (stiff & lightweight)
+eff_brkt_h = max(brkt_h, flange_t + slot_h + 4.5);
+lip_t = eff_brkt_h - flange_t - slot_h; // 6.3 mm lower support lip thickness (stiff & lightweight)
 
 // Single J-profile bracket oriented flat on its outer spine wall on Z = 0
 // X = depth [-brkt_d/2 .. +brkt_d/2] (245.0 mm)
-// Y = height [-brkt_h/2 .. +brkt_h/2] (42.0 mm: top flange at +Y, lower lip at -Y)
+// Y = height [-eff_brkt_h/2 .. +eff_brkt_h/2] (42.0 mm: top flange at +Y, lower lip at -Y)
 // Z = width [0 .. brkt_w] (45.0 mm: outer spine on Z = 0)
 module ecb06_single_j_bracket() {
-    y_top = brkt_h * 0.5;
-    y_bot = -brkt_h * 0.5;
+    y_top = eff_brkt_h * 0.5;
+    y_bot = -eff_brkt_h * 0.5;
     x_front = -brkt_d * 0.5;
     x_rear = brkt_d * 0.5;
 
@@ -73,7 +74,7 @@ module ecb06_single_j_bracket() {
             st_color(ST_HULL_DARK) {
                 // 1. Side Spine Web on Z = 0 (245 x 42 x 7.5 mm)
                 linear_extrude(height = spine_t, convexity = 6)
-                    st_chamfer_rect_2d(brkt_d, brkt_h, 3.0);
+                    st_chamfer_rect_2d(brkt_d, eff_brkt_h, 3.0);
 
                 // 2. Top Mounting Flange (45.0 mm tall in Z x 245.0 mm in X x 4.0 mm thick in Y)
                 translate([0, y_top - flange_t * 0.5, brkt_w * 0.5])
@@ -94,7 +95,7 @@ module ecb06_single_j_bracket() {
 
                 // 4. Rear Backstop Wall (12.0 mm thick at x_rear closing the 235 mm laptop slot)
                 translate([x_rear - backstop_d * 0.5 - 1.5, 0, lip_w * 0.5])
-                    cube([backstop_d, brkt_h - 2.0, lip_w], center = true);
+                    cube([backstop_d, eff_brkt_h - 2.0, lip_w], center = true);
             }
 
             // Color 2: LCARS Gold Warren-Truss Perimeter Frame & Rear Bulkhead Trim
@@ -102,8 +103,8 @@ module ecb06_single_j_bracket() {
                 translate([0, 0, spine_t - 0.2])
                     linear_extrude(height = 1.0, convexity = 6)
                         difference() {
-                            st_chamfer_rect_2d(brkt_d - 8.0, brkt_h - 2 * flange_t - 4.0, 2.0);
-                            st_chamfer_rect_2d(brkt_d - 14.0, brkt_h - 2 * flange_t - 10.0, 1.0);
+                            st_chamfer_rect_2d(brkt_d - 8.0, eff_brkt_h - 2 * flange_t - 4.0, 2.0);
+                            st_chamfer_rect_2d(brkt_d - 14.0, eff_brkt_h - 2 * flange_t - 10.0, 1.0);
                         }
 
             // Color 3: Operations Amber Top Flange Alignment Chevrons
@@ -182,7 +183,7 @@ module ecb06_bulkhead_under_desk_laptop_dock() {
 
 
 
-    y_sep = 25.0;
+    y_sep = eff_brkt_h * 0.5 + 6.25;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -198,8 +199,8 @@ module ecb06_bulkhead_under_desk_laptop_dock() {
         st_color(ST_HULL_DARK)
             for (sx = [-80.0, 0.0, 80.0])
                 st_breakaway_sprue(
-                    [sx, -y_sep + brkt_h * 0.5 - 1.5],
-                    [sx,  y_sep - brkt_h * 0.5 + 1.5],
+                    [sx, -y_sep + eff_brkt_h * 0.5 - 1.5],
+                    [sx,  y_sep - eff_brkt_h * 0.5 + 1.5],
                     w = 2.4,
                     h = 0.8
                 );

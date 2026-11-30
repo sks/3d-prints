@@ -275,6 +275,7 @@ module ecb09_wall_mounted_tablet_telemetry_frame() {
     ly = -16.0;
     rx =  47.0;
     ry =  16.0;
+    rail_in_y = (pkt_h - 20.0) * 0.5;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -288,24 +289,24 @@ module ecb09_wall_mounted_tablet_telemetry_frame() {
 
         // Breakaway Print Sprues connecting Left Half, Right Half, and End Cap on Z = 0
         st_color(ST_HULL_DARK) {
-            // Left Half top rail (Y = +62..+91.5) to Right Half top rail (Y = +94..+123.5) at X = -10
+            // Left Half top rail to Right Half top rail at X = -10
             st_breakaway_sprue(
                 [-10.0, ly + frame_h * 0.5 - 1.5],
-                [-10.0, ry + 78.0 + 1.5],
+                [-10.0, ry + rail_in_y + 1.5],
                 w = 2.6,
                 h = 0.8
             );
-            // Left Half bottom rail (Y = -123.5..-94) to Right Half bottom rail (Y = -91.5..-62) at X = +10
+            // Left Half bottom rail to Right Half bottom rail at X = +10
             st_breakaway_sprue(
-                [10.0, ly - 78.0 - 1.5],
+                [10.0, ly - rail_in_y - 1.5],
                 [10.0, ry - frame_h * 0.5 + 1.5],
                 w = 2.6,
                 h = 0.8
             );
-            // Horizontal End Cap (Y = -7..+7) to Right Half bottom rail (Y = -91.5..-62.0) at X = +10
+            // Horizontal End Cap (Y = -7..+7) to Right Half bottom rail at X = +10
             st_breakaway_sprue(
                 [10.0, -5.0],
-                [10.0, ry - 78.0 - 2.0],
+                [10.0, ry - rail_in_y - 2.0],
                 w = 2.4,
                 h = 0.8
             );

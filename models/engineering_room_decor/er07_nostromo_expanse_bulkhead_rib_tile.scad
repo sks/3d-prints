@@ -45,8 +45,11 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
 
 
 
-    bay_w = 96.0; // Flat unobstructed universal laptop/monitor power-brick bay width
-    bay_h = 54.0; // Flat unobstructed power-brick bay height
+    bay_w = min(96.0, dom_content_span(bulk_w, 18.0)); // Flat unobstructed universal laptop/monitor power-brick bay width
+    bay_h = min(54.0, dom_content_span(bulk_h, 14.0)); // Flat unobstructed power-brick bay height
+    pier_y = min(15.0, bay_h * 0.28);
+    tun_side_h = min(2.5, rib_h * 0.35);
+    tun_peak_h = min(5.5, rib_h - 0.6);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -80,13 +83,13 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
 
                             // 4 Left/Right Velcro Strap Anchor Bridge Piers flanking the docking bay
                             for (sx = [-1, 1])
-                                for (sy = [-15.0, 15.0])
+                                for (sy = [-pier_y, pier_y])
                                     translate([sx * (bay_w * 0.5 + 5.5), sy])
                                         st_rounded_rect_2d(12.0, 16.0, 2.5);
 
                             // 4 Compliant S-Spring Lateral Cushioning Grip Fingers inside the bay
                             for (sx = [-1, 1])
-                                for (sy = [-15.0, 15.0])
+                                for (sy = [-pier_y, pier_y])
                                     translate([sx * (bay_w * 0.5 - 0.5), sy])
                                         scale([sx, 1])
                                             st_spring_finger_2d(len = 14.0, depth = 2.2, wall = 1.6);
@@ -100,7 +103,7 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
                             for (sy = [-bulk_h * 0.37, bulk_h * 0.37])
                                 for (sx = [-1, 1])
                                     for (k = [0 : 2])
-                                        translate([sx * (24 + k * 14), sy])
+                                        translate([sx * (20 + k * min(14.0, (bulk_w - 56.0) / 5.0)), sy])
                                             scale([sx, 1])
                                                 polygon([
                                                     [-4.5, -5.5],
@@ -121,7 +124,7 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
                                         circle(d = 6.5, $fn = 6);
                             // Strap guide caps on the 4 Velcro anchor piers
                             for (sx = [-1, 1])
-                                for (sy = [-15.0, 15.0])
+                                for (sy = [-pier_y, pier_y])
                                     translate([sx * (bay_w * 0.5 + 5.5), sy])
                                         st_rounded_rect_2d(8.0, 12.0, 1.8);
                         }
@@ -130,15 +133,15 @@ module er07_nostromo_expanse_bulkhead_rib_tile() {
         // 4 Self-Supporting 45-Deg Vaulted Velcro / Zip-Tie Strap Tunnels under the Anchor Piers
         // (allows two 16mm Velcro straps to wrap horizontally over the docked power brick!)
         for (sx = [-1, 1])
-            for (sy = [-15.0, 15.0])
+            for (sy = [-pier_y, pier_y])
                 translate([sx * (bay_w * 0.5 + 5.5), sy, base_h - 0.1])
                     rotate([90, 0, 0])
                         linear_extrude(height = 18.0, center = true, convexity = 6)
                             polygon([
                                 [-3.2, 0.0],
-                                [-3.2, 2.5],
-                                [ 0.0, 5.7],
-                                [ 3.2, 2.5],
+                                [-3.2, tun_side_h],
+                                [ 0.0, tun_peak_h],
+                                [ 3.2, tun_side_h],
                                 [ 3.2, 0.0]
                             ]);
 

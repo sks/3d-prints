@@ -183,9 +183,9 @@ module ecb01_lcars_desktop_control_deck() {
         }
 
         // 0a. Front Desk-Underglow WS2812B LED Strip Channel along front lip (-Y face, z = 6.2..10.2 mm)
-        translate([0, -deck_d * 0.5 + 1.2, 6.5])
+        translate([0, -deck_d * 0.5 + 1.2, min(6.5, front_h - 6.0)])
             rotate([90, 0, 90])
-                linear_extrude(height = 92.0, center = true, convexity = 4)
+                linear_extrude(height = min(92.0, deck_w - 58.0), center = true, convexity = 4)
                     polygon([
                         [-2.0, 0.0],
                         [-2.0, 2.2],
@@ -206,6 +206,8 @@ module ecb01_lcars_desktop_control_deck() {
 
         // 1. 2x4 Cherry MX Switch Matrix (8x 14.0 x 14.0 mm square cutouts on 22.0 mm pitch
         //    with 1.5 mm top snap-tab plate thickness and 45-deg under-plate clip undercut)
+        sw_well_depth = min(13.5, max(8.5, front_h - 3.5));
+        sw_cone_depth = min(21.0, sw_well_depth + 4.5);
         translate([0, -deck_d * 0.5, front_h])
             rotate([slope_deg, 0, 0])
                 translate([0, slant_len * 0.5, 0])
@@ -227,15 +229,15 @@ module ecb01_lcars_desktop_control_deck() {
                                         linear_extrude(height = 0.1)
                                             square([14.6, 15.8], center = true);
                                 }
-                                translate([0, 0, -13.5])
-                                    linear_extrude(height = 10.9)
+                                translate([0, 0, -sw_well_depth])
+                                    linear_extrude(height = sw_well_depth - 2.6)
                                         square([14.6, 15.8], center = true);
                                 // 45-deg pyramidal bottom floor for support-free printing
                                 hull() {
-                                    translate([0, 0, -13.5])
+                                    translate([0, 0, -sw_well_depth])
                                         linear_extrude(height = 0.1)
                                             square([14.6, 15.8], center = true);
-                                    translate([0, 0, -21.0])
+                                    translate([0, 0, -sw_cone_depth])
                                         linear_extrude(height = 0.1)
                                             square([1.2, 1.2], center = true);
                                 }
@@ -256,18 +258,21 @@ module ecb01_lcars_desktop_control_deck() {
 
         // 3. Full-Span 45-Deg Self-Supporting Vaulted Electronics Bay & Wire-Routing Tunnels
         //    (Hollows the thick rear trapezoidal wedge while preserving 360-deg switch posts & 5.8 mm magnet bosses!)
+        tunnel_w = min(46.0, deck_d * 0.36);
+        rear_tunnel_y = dom_edge_inset(deck_d, tunnel_w, 5.5);
+        tunnel_h_rect = min(24.0, max(5.0, front_h + (deck_d * 0.5 + rear_tunnel_y - tunnel_w * 0.5) * tan(slope_deg) - base_floor_h - tunnel_w * 0.5 - 4.5));
         difference() {
             union() {
-                translate([0, 26.5, 0])
-                    io_vaulted_wire_tunnel(len = deck_w - 24.0, w = 46.0, h_rect = 24.0, z_base = base_floor_h, axis = "x");
+                translate([0, rear_tunnel_y, 0])
+                    io_vaulted_wire_tunnel(len = deck_w - 24.0, w = tunnel_w, h_rect = tunnel_h_rect, z_base = base_floor_h, axis = "x");
 
                 for (col = [-1.5, -0.5, 0.5, 1.5])
                     translate([col * switch_pitch - 4.0, 2.0, 0])
-                        io_vaulted_wire_tunnel(len = 74.0, w = 8.4, h_rect = 7.0, z_base = base_floor_h + 0.05, axis = "y");
+                        io_vaulted_wire_tunnel(len = min(74.0, deck_d - 24.0), w = 8.4, h_rect = min(7.0, front_h - 7.5), z_base = base_floor_h + 0.05, axis = "y");
 
-                for (sy = [-22.0, -3.0])
+                for (sy = [-min(22.0, deck_d * 0.20), -3.0])
                     translate([-4.0, sy, 0])
-                        io_vaulted_wire_tunnel(len = deck_w - 30.0, w = 8.4, h_rect = 4.5, z_base = base_floor_h + 0.10, axis = "x");
+                        io_vaulted_wire_tunnel(len = deck_w - 30.0, w = 8.4, h_rect = min(4.5, front_h - 8.5), z_base = base_floor_h + 0.10, axis = "x");
             }
 
             // Preserve localized 5.8 mm septum bosses strictly over the 4 underside 8x3 mm magnets

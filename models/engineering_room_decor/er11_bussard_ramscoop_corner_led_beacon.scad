@@ -32,6 +32,11 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 module er11_bussard_ramscoop_corner_led_beacon() {
+    b_sc = beacon_r / 92.0;
+    focal_xy = 22.0 * b_sc;
+    plenum_r_in = 32.0 * b_sc;
+    plenum_off = 18.0 * b_sc;
+    cmd_l = min(44.0, 44.0 * b_sc);
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
@@ -51,9 +56,9 @@ module er11_bussard_ramscoop_corner_led_beacon() {
                             intersection() {
                                 difference() {
                                     circle(r = beacon_r * 0.80, $fn = 64);
-                                    circle(r = 32.0, $fn = 48);
+                                    circle(r = plenum_r_in, $fn = 48);
                                 }
-                                translate([18.0, 18.0])
+                                translate([plenum_off, plenum_off])
                                     square([beacon_r, beacon_r]);
                             }
                 }
@@ -75,12 +80,12 @@ module er11_bussard_ramscoop_corner_led_beacon() {
                         union() {
                             for (k = [0 : 3]) {
                                 r_out_k = beacon_r * (0.90 - k * 0.16);
-                                r_in_k  = r_out_k - 7.5;
+                                r_in_k  = r_out_k - 7.5 * b_sc;
                                 h_k     = 5.5 + k * 3.8;
                                 difference() {
-                                    cylinder(h = h_k, r1 = r_out_k, r2 = r_out_k - 3.0, $fn = 64);
+                                    cylinder(h = h_k, r1 = r_out_k, r2 = r_out_k - 3.0 * b_sc, $fn = 64);
                                     translate([0, 0, -0.5])
-                                        cylinder(h = h_k + 2.0, r1 = r_in_k, r2 = r_in_k - 2.0, $fn = 64);
+                                        cylinder(h = h_k + 2.0, r1 = r_in_k, r2 = r_in_k - 2.0 * b_sc, $fn = 64);
                                 }
                             }
                         }
@@ -98,8 +103,8 @@ module er11_bussard_ramscoop_corner_led_beacon() {
                                 zrot_copies(rots = [15, 30, 45, 60, 75])
                                         translate([beacon_r * 0.50, 0])
                                             st_rounded_rect_2d(beacon_r * 0.72, 4.4, 1.5);
-                                translate([22.0, 22.0])
-                                    circle(r = 14.5, $fn = 36);
+                                translate([focal_xy, focal_xy])
+                                    circle(r = 14.5 * b_sc, $fn = 36);
                             }
                             translate([4, 4])
                                 square([beacon_r, beacon_r]);
@@ -107,29 +112,29 @@ module er11_bussard_ramscoop_corner_led_beacon() {
 
             // Color 4: Warp Cyan Coaxial Ionizer Emitter Spire along 45-Deg Corner Focal Axis
             st_color(ST_WARP_CYAN)
-                translate([22.0, 22.0, 5.5]) {
-                    cylinder(h = beacon_h - 5.5, r1 = 12.5, r2 = 4.5, $fn = 36);
+                translate([focal_xy, focal_xy, 5.5]) {
+                    cylinder(h = beacon_h - 5.5, r1 = 12.5 * b_sc, r2 = 4.5 * b_sc, $fn = 36);
                     for (a = [0 : 45 : 315])
                         rotate([0, 0, a])
-                            translate([11.0, 0, 0])
-                                cylinder(h = beacon_h - 10.0, r1 = 2.8, r2 = 1.2, $fn = 16);
+                            translate([11.0 * b_sc, 0, 0])
+                                cylinder(h = beacon_h - 10.0, r1 = 2.8 * b_sc, r2 = 1.2 * b_sc, $fn = 16);
                 }
         }
 
         // Diagonal Rear 12.4 mm WLED Strip Channel on Z = 0 + Cross Feeder Trench
         translate([beacon_r * 0.45, beacon_r * 0.45, 0])
             rotate([0, 0, -45])
-                er_led_strip_channel(len = beacon_r * 1.25, strip_w = 14.0, depth = 3.8);
+                er_led_strip_channel(len = beacon_r * 1.15, strip_w = 14.0, depth = 3.0);
         translate([beacon_r * 0.36, beacon_r * 0.36, 0])
             rotate([0, 0, 45])
-                er_led_strip_channel(len = beacon_r * 0.90, strip_w = 12.4, depth = 3.8);
+                er_led_strip_channel(len = beacon_r * 0.85, strip_w = 12.4, depth = 3.0);
 
         // Dual 3M Command-Strip Recesses along X and Y Corner Flanges (clear of open sector windows)
         translate([beacon_r * 0.52, 11.0, 0])
             rotate([0, 0, 90])
-                er_command_strip_recess(w = 16.0, l = 44.0, depth = 1.4);
+                er_command_strip_recess(w = 16.0, l = cmd_l, depth = 1.4);
         translate([11.0, beacon_r * 0.52, 0])
-            er_command_strip_recess(w = 16.0, l = 44.0, depth = 1.4);
+            er_command_strip_recess(w = 16.0, l = cmd_l, depth = 1.4);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

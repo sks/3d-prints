@@ -144,9 +144,9 @@ module ecb11_purge_chute() {
                 rotate([90, 0, 90])
                     linear_extrude(height = chute_w, center = true, convexity = 4)
                         polygon([
-                            [-5.0,               base_floor_h - 0.2],
-                            [ chute_d * 0.5,     base_floor_h - 0.2],
-                            [ chute_d * 0.5,     145.0]
+                            [-5.0,                        base_floor_h - 0.2],
+                            [ chute_d * 0.5 - chute_wall, base_floor_h - 0.2],
+                            [ chute_d * 0.5 - chute_wall, 145.0]
                         ]);
         }
 
@@ -261,7 +261,7 @@ module ecb11_slim_side_mount_purge_chute_caddy() {
 
 
     chute_x = -24.0;
-    holster_x = 34.0;
+    holster_x = chute_x + dom_adjacent_center(chute_w, holster_d * 0.5, 13.5);
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {

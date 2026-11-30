@@ -112,9 +112,10 @@ module ecb08_sprint_badge(label_txt = "ACTIVE", accent_col = ST_LCARS_AMBER) {
 
 // Two-Bay Magnetic LCARS Marker & Eraser Caddy (165.0 x 42.0 x 75.0 mm)
 module ecb08_marker_caddy() {
-    eraser_w = 105.0;
-    eraser_d = 34.0;
-    pocket_depth = 55.0; // Floor at z = 75.0 - 55.0 = 20.0 mm
+    eraser_w = min(105.0, caddy_w - 60.0);
+    eraser_d = min(34.0, dom_content_span(caddy_d, wall_t, 2.0));
+    pocket_floor_z = 20.0;
+    pocket_depth = max(25.0, caddy_h - pocket_floor_z); // Floor stays at z = 20.0 mm above z = 6.5 mm tip wells!
     eraser_cx = -caddy_w * 0.5 + wall_t + eraser_w * 0.5;
     marker_cx = caddy_w * 0.5 - wall_t - 25.0;
 
@@ -237,6 +238,11 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
 
 
     caddy_y = 36.0;
+    eraser_w_bar = min(94.0, caddy_w - 71.0);
+    badge_cx = badge_w * 0.5 + 4.0;
+    row1_y = caddy_y - caddy_d * 0.5 - 7.0 - badge_h * 0.5;
+    row2_y = row1_y - badge_h - 5.0;
+    row3_y = row2_y - badge_h - 5.0;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -248,7 +254,7 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         // 2. 5x LCARS Sprint Badges + Traveling 5-Stage Sinusoidal Sprint Wave-Cam Bar on Z = 0 connected via breakaway sprues
         translate([0.0, caddy_y + caddy_d * 0.5 + 11.0, 0])
             st_wave_cam_rack_bar(
-                bar_len = 94.0,
+                bar_len = eraser_w_bar,
                 bar_d = 10.4,
                 runner_h = 2.6,
                 lift_h = 9.5,
@@ -261,15 +267,15 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
                 swell_color = ST_LCARS_AMBER
             );
 
-        translate([-43.0, -4.0, 0])
+        translate([-badge_cx, row1_y, 0])
             ecb08_sprint_badge("TODO", ST_SCI_BLUE);
-        translate([43.0, -4.0, 0])
+        translate([badge_cx, row1_y, 0])
             ecb08_sprint_badge("ACTIVE", ST_LCARS_AMBER);
-        translate([-43.0, -33.0, 0])
+        translate([-badge_cx, row2_y, 0])
             ecb08_sprint_badge("REVIEW", ST_WARP_CYAN);
-        translate([43.0, -33.0, 0])
+        translate([badge_cx, row2_y, 0])
             ecb08_sprint_badge("BLOCKED", ST_CMD_RED);
-        translate([0.0, -62.0, 0])
+        translate([0.0, row3_y, 0])
             ecb08_sprint_badge("DEPLOYED", ST_BORG_GREEN);
 
         // First-Layer Breakaway Print Sprues connecting Caddy, Wave-Cam Bar & 5 Sprint Badges on Z = 0
@@ -280,29 +286,29 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
                 w = 2.2,
                 h = 0.8
             );
-            for (sx = [-43.0, 43.0]) {
+            for (sx = [-badge_cx, badge_cx]) {
                 st_breakaway_sprue(
                     [sx, caddy_y - caddy_d * 0.5 + 1.5],
-                    [sx, -4.0 + badge_h * 0.5 - 1.5],
+                    [sx, row1_y + badge_h * 0.5 - 1.5],
                     w = 2.2,
                     h = 0.8
                 );
                 st_breakaway_sprue(
-                    [sx, -4.0 - badge_h * 0.5 + 1.5],
-                    [sx, -33.0 + badge_h * 0.5 - 1.5],
+                    [sx, row1_y - badge_h * 0.5 + 1.5],
+                    [sx, row2_y + badge_h * 0.5 - 1.5],
                     w = 2.2,
                     h = 0.8
                 );
             }
             st_breakaway_sprue(
-                [-18.0, -33.0 - badge_h * 0.5 + 1.5],
-                [-18.0, -62.0 + badge_h * 0.5 - 1.5],
+                [-18.0, row2_y - badge_h * 0.5 + 1.5],
+                [-18.0, row3_y + badge_h * 0.5 - 1.5],
                 w = 2.2,
                 h = 0.8
             );
             st_breakaway_sprue(
-                [18.0, -33.0 - badge_h * 0.5 + 1.5],
-                [18.0, -62.0 + badge_h * 0.5 - 1.5],
+                [18.0, row2_y - badge_h * 0.5 + 1.5],
+                [18.0, row3_y + badge_h * 0.5 - 1.5],
                 w = 2.2,
                 h = 0.8
             );

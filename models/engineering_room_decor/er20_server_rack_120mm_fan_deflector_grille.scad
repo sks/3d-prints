@@ -36,7 +36,8 @@ module er20_server_rack_120mm_fan_deflector_grille() {
 
 
 
-    r_bore = fan_size * 0.47; // 112.8 mm open fan bore
+    eff_fan_size = max(fan_size, hole_pitch + 15.0);
+    r_bore = eff_fan_size * 0.47; // 112.8 mm open fan bore
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -48,13 +49,13 @@ module er20_server_rack_120mm_fan_deflector_grille() {
                 linear_extrude(height = frame_h - 1.5, convexity = 8)
                     union() {
                         difference() {
-                            st_rounded_rect_2d(fan_size, fan_size, 8);
+                            st_rounded_rect_2d(eff_fan_size, eff_fan_size, 8);
                             circle(r = r_bore, $fn = 72);
                         }
                         // 6 Slim 2.6 mm radial aerodynamic stator spokes
                         for (a = [0 : 60 : 120])
                             rotate([0, 0, a + 30])
-                                square([fan_size - 6, 2.6], center = true);
+                                square([eff_fan_size - 6, 2.6], center = true);
                         // 3 Slim 2.2 mm concentric airflow louver rings (supported on Z=0!)
                         for (rf = [0.54, 0.76, 0.96])
                             difference() {
@@ -124,7 +125,7 @@ module er20_server_rack_120mm_fan_deflector_grille() {
 
         // 4 Underside 8x3 mm Magnet Pockets for Tool-Free Steel Case Attachment
         zrot_copies(rots = [0, 90, 180, 270])
-                translate([fan_size * 0.44, 0, 0])
+                translate([eff_fan_size * 0.44, 0, 0])
                     st_mag_pocket_bottom();
     }
         } // [STRUCTURAL_WRAP_BODY_END]

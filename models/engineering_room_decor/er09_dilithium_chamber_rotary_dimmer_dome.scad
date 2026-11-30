@@ -85,7 +85,7 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
                     up(13.5) {
                         cylinder(h = 6.5, d1 = 26.0, d2 = 18.0, $fn = 6);
                         up(6.5)
-                            cylinder(h = dome_h - 20.0, d1 = 18.0, d2 = 5.0, $fn = 6);
+                            cylinder(h = max(1.5, dome_h - 20.0), d1 = 18.0, d2 = 5.0, $fn = 6);
                     }
                 }
 

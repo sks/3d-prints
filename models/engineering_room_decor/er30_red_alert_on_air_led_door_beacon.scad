@@ -36,6 +36,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 module er30_red_alert_on_air_led_door_beacon() {
+    w_sc = (alert_w - 22.0) / 126.0;
+    h_sc = (alert_h - 20.0) / 64.0;
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
     difference() {
@@ -57,8 +59,8 @@ module er30_red_alert_on_air_led_door_beacon() {
             // Color 2: Opal Diffuser White 0.8mm Translucent Alert Lens Window
             // (Spans the entire central alert bay directly over the dual rear WLED trenches!)
             st_color(ER_DIFFUSER_WHITE)
-                up(4.2)
-                    linear_extrude(height = ER_DIFFUSER_H + 0.4, convexity = 6)
+                up(4.0)
+                    linear_extrude(height = ER_DIFFUSER_H + 0.6, convexity = 6)
                         st_chamfer_rect_2d(alert_w - 18, alert_h - 16, 8);
 
             // Color 3: Command Red TNG/SNW Red-Alert Trapezoid Graphic, Blast Louvers & Stencil Text
@@ -67,7 +69,7 @@ module er30_red_alert_on_air_led_door_beacon() {
                 up(4.8)
                     linear_extrude(height = alert_z - 7.8, convexity = 10)
                         for (sy = [-1, 1])
-                            scale([1, sy])
+                            scale([w_sc, sy * h_sc])
                                 difference() {
                                     polygon([
                                         [-44.0,  8.5],
@@ -85,7 +87,7 @@ module er30_red_alert_on_air_led_door_beacon() {
                 up(4.8)
                     linear_extrude(height = alert_z - 7.8, convexity = 8)
                         for (sx = [-1, 1])
-                            scale([sx, 1])
+                            scale([sx * w_sc, h_sc])
                                 polygon([
                                     [47.0, -14.0],
                                     [55.0, -14.0],
@@ -98,14 +100,15 @@ module er30_red_alert_on_air_led_door_beacon() {
                 // Raised "RED ALERT" Stencil Silhouette Lettering across the glowing center diffuser band
                 up(4.8)
                     linear_extrude(height = 3.2, convexity = 10)
-                        offset(r = 0.15)
-                            text(
-                                "RED ALERT",
-                                size = 9.6,
-                                font = "Liberation Sans:style=Bold",
-                                halign = "center",
-                                valign = "center"
-                            );
+                        scale([min(w_sc, h_sc), min(w_sc, h_sc)])
+                            offset(r = 0.15)
+                                text(
+                                    "RED ALERT",
+                                    size = 9.6,
+                                    font = "Liberation Sans:style=Bold",
+                                    halign = "center",
+                                    valign = "center"
+                                );
             }
 
             // Color 4: LCARS Gold Perimeter Coaming Rim & Starfleet Delta Seals
@@ -121,23 +124,23 @@ module er30_red_alert_on_air_led_door_beacon() {
                     linear_extrude(height = 2.6, convexity = 8)
                         for (sx = [-alert_w * 0.36, alert_w * 0.36])
                             translate([sx, 0])
-                            st_delta_2d(w = 10, h = 14);
+                            st_delta_2d(w = 10 * min(1.0, w_sc), h = 14 * min(1.0, h_sc));
             }
         }
 
-        // 3 Rear 12.4 mm WLED Strip Channels stopping at z = 4.2 directly beneath the 0.8mm Opal Diffuser!
-        for (sy = [-14.0, 0.0, 14.0])
+        // 3 Rear 12.4 mm WLED Strip Channels stopping at z = 3.8 directly beneath the Opal Diffuser!
+        for (sy = [-14.0 * h_sc, 0.0, 14.0 * h_sc])
             translate([0, sy, 0])
-                er_led_strip_channel(len = alert_w - 44, strip_w = 11.5, depth = 4.2);
-        // End Wire Exit Channel at y = -18.0 mm (clear of keyholes at y = +4.0 mm!)
-        translate([0, -18.0, 0])
-            er_led_strip_channel(len = alert_w + 6, strip_w = 7.0, depth = 3.2);
+                er_led_strip_channel(len = alert_w - 44, strip_w = 11.5 * min(1.0, h_sc), depth = 3.8);
+        // End Wire Exit Channel (clear of keyholes at y = +4.0 mm!)
+        translate([0, -18.0 * h_sc, 0])
+            er_led_strip_channel(len = alert_w + 6, strip_w = 7.0 * min(1.0, h_sc), depth = 3.2);
 
         // Rear 3M Command-Strip Recesses on Top & Bottom Flanks
         for (sy = [-alert_h * 0.38, alert_h * 0.38])
             translate([0, sy, 0])
                 rotate([0, 0, 90])
-                    er_command_strip_recess(w = 13.0, l = 52.0, depth = 1.4);
+                    er_command_strip_recess(w = 13.0 * min(1.0, h_sc), l = 52.0 * min(1.0, w_sc), depth = 1.4);
 
         // Blind Rear Left & Right Keyhole Wall Mounts on Solid Outer Flanges (clear of WLED channels!)
         for (sx = [-alert_w * 0.41, alert_w * 0.41])
