@@ -51,17 +51,17 @@ module st25_bridge_status_door_slider() {
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(sign_length, sign_width, 8.0);
 
-                // 3 Flush Multi-Color Status Indicator Pads (Green / Amber / Red)
+                // 3 Flush Multi-Color Status Indicator Pads (Green / Amber / Red, flush-inlaid so shutter glides step-free!)
                 for (i = [0 : 2])
                     st_color(zone_colors[i])
-                        translate([zone_xs[i], 0, base_h - 0.2])
-                            linear_extrude(height = 0.8)
+                        translate([zone_xs[i], 0, base_h - 0.55])
+                            linear_extrude(height = 0.6)
                                 st_rounded_rect_2d(30.0, 22.0, 4.0);
 
-                // Opal Diffuser White WLED / NFC Door Status Indicator Windows
+                // Opal Diffuser White WLED / NFC Door Status Indicator Windows (flush-inlaid!)
                 st_color(ER_DIFFUSER_WHITE)
                     for (i = [0 : 2])
-                        translate([zone_xs[i], 0, base_h + 0.4])
+                        translate([zone_xs[i], 0, base_h - 0.35])
                             linear_extrude(height = 0.4, convexity = 6)
                                 st_lcars_pill_2d(18.0, 4.5);
 
@@ -72,9 +72,9 @@ module st25_bridge_status_door_slider() {
                             hull() {
                                 linear_extrude(height = 0.5)
                                     st_lcars_pill_2d(sign_length - 10.0, 7.0);
-                                translate([0, -sy * 0.9, rail_h])
+                                translate([0, -sy * 0.45, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(sign_length - 10.0, 8.8);
+                                        st_lcars_pill_2d(sign_length - 10.0, 7.9);
                             }
             }
 

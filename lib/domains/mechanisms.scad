@@ -16,6 +16,28 @@ include <shapes_2d.scad>
 // 1. 2D RATCHET GEARS, TANGENTIAL PAWLS & COMPLIANT SPRINGS
 // ============================================================================
 
+module _mech_capsule_2d(p1, r1, p2, r2, fn = 16) {
+    dx   = p2[0] - p1[0];
+    dy   = p2[1] - p1[1];
+    dist = norm([dx, dy]);
+    if (dist <= abs(r1 - r2) + 1e-4) {
+        if (r1 >= r2)
+            translate(p1) circle(r = r1, $fn = fn);
+        else
+            translate(p2) circle(r = r2, $fn = fn);
+    } else {
+        ang = atan2(dy, dx);
+        ca  = max(-0.999, min(0.999, (r1 - r2) / dist));
+        alp = acos(ca);
+        n_h = max(4, round(fn * 0.5));
+        pts = concat(
+            [for (i = [0 : n_h]) let(a = ang + alp + i * (360.0 - 2.0 * alp) / n_h) [p1[0] + r1 * cos(a), p1[1] + r1 * sin(a)]],
+            [for (i = [0 : n_h]) let(a = ang - alp + i * (2.0 * alp) / n_h) [p2[0] + r2 * cos(a), p2[1] + r2 * sin(a)]]
+        );
+        _polygon(pts);
+    }
+}
+
 //! @component mech_ratchet_wheel_2d
 //! @domain Mechanisms
 //! @summary External rounded-tooth 2D ratchet click gear profile for smooth bidirectional tactile detents.
@@ -25,12 +47,11 @@ module mech_ratchet_wheel_2d(r_pitch = 16, teeth = 12, tooth_h = 1.6) {
     union() {
         circle(r = r_pitch - tooth_h * 0.45, $fn = max(36, teeth * 4));
         zrot_copies(n = teeth)
-            hull() {
-                right(r_pitch - tooth_h * 0.5)
-                    circle(r = tooth_h * 0.75, $fn = 16);
-                right(r_pitch + tooth_h * 0.45)
-                    circle(r = tooth_h * 0.38, $fn = 16);
-            }
+            _mech_capsule_2d(
+                [r_pitch - tooth_h * 0.5, 0], tooth_h * 0.75,
+                [r_pitch + tooth_h * 0.45, 0], tooth_h * 0.38,
+                16
+            );
     }
 }
 
@@ -41,12 +62,11 @@ module mech_internal_ratchet_2d(r_outer = 26, r_inner = 20, teeth = 12, tooth_h 
             circle(r = r_inner + tooth_h * 0.35, $fn = 64);
         }
         zrot_copies(n = teeth)
-            hull() {
-                right(r_inner + tooth_h * 0.4)
-                    circle(r = tooth_h * 0.65, $fn = 16);
-                right(r_inner - tooth_h * 0.45)
-                    circle(r = tooth_h * 0.38, $fn = 16);
-            }
+            _mech_capsule_2d(
+                [r_inner + tooth_h * 0.4, 0], tooth_h * 0.65,
+                [r_inner - tooth_h * 0.45, 0], tooth_h * 0.38,
+                16
+            );
     }
 }
 
@@ -56,43 +76,19 @@ module mech_internal_ratchet_2d(r_outer = 26, r_inner = 20, teeth = 12, tooth_h 
 //! @snippet_z0 zrot_copies(n = 3) linear_extrude(height = 3.0) mech_click_pawl_2d(arm_len = 12.0);
 //! @snippet_bosl2 zrot_copies(n = 3) linear_extrude(height = 3.0) mech_click_pawl_2d(arm_len = 12.0);
 module mech_click_pawl_2d(arm_len = 12, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.8) {
-    bw     = max(1.2, min(1.6, arm_w * 0.88));
-    x_beam = max(2.4, arm_len - 0.75);
-    x_root = max(1.2, arm_len - 3.2);
-    y_top  = max(3.8, min(5.4, arm_len * 0.56));
-    y_tip  = -sign(tip_drop) * min(0.8, abs(tip_drop) * 0.35);
+    bw     = max(1.15, min(1.45, arm_w * 0.82));
+    x_beam = max(2.4, arm_len - 1.30);
+    x_top  = max(2.0, arm_len - 1.85);
+    x_root = max(1.2, arm_len - 3.20);
+    y_top  = max(3.3, min(4.1, arm_len * 0.36));
+    y_tip  = -sign(tip_drop) * min(0.6, abs(tip_drop) * 0.30);
     union() {
-        hull() {
-            translate([1.2, 0])
-                circle(d = bw + 0.4, $fn = 16);
-            translate([x_root, y_top * 0.65])
-                circle(d = bw + 0.4, $fn = 16);
-        }
-        hull() {
-            translate([x_root, y_top * 0.65])
-                circle(d = bw + 0.4, $fn = 16);
-            translate([x_root + 0.6, y_top])
-                circle(d = bw + 0.2, $fn = 16);
-        }
-        hull() {
-            translate([x_root + 0.6, y_top])
-                circle(d = bw + 0.2, $fn = 16);
-            translate([x_beam, y_top - 0.3])
-                circle(d = bw, $fn = 16);
-        }
+        _mech_capsule_2d([1.2, 0], (bw + 0.35) * 0.5, [x_root, y_top * 0.65], (bw + 0.30) * 0.5, 16);
+        _mech_capsule_2d([x_root, y_top * 0.65], (bw + 0.30) * 0.5, [x_root + 0.3, y_top], (bw + 0.15) * 0.5, 16);
+        _mech_capsule_2d([x_root + 0.3, y_top], (bw + 0.15) * 0.5, [x_top, y_top - 0.2], bw * 0.5, 16);
         // Tangential cantilever flexure beam outside rotor hub with open radial air gap behind it
-        hull() {
-            translate([x_beam, y_top - 0.3])
-                circle(d = bw, $fn = 16);
-            translate([x_beam, y_tip])
-                circle(d = bw, $fn = 16);
-        }
-        hull() {
-            translate([x_beam, y_tip])
-                circle(d = bw, $fn = 16);
-            translate([arm_len, y_tip])
-                circle(r = tip_r, $fn = 20);
-        }
+        _mech_capsule_2d([x_top, y_top - 0.2], bw * 0.5, [x_beam, y_tip], bw * 0.5, 16);
+        _mech_capsule_2d([x_beam, y_tip], bw * 0.5, [arm_len, y_tip], tip_r, 20);
     }
 }
 
@@ -104,18 +100,9 @@ module mech_click_pawl_2d(arm_len = 12, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.8
 module mech_s_spring_2d(span_x = 16, amp_y = 4.5, beam_w = 1.6) {
     q = span_x * 0.25;
     union() {
-        hull() {
-            translate([-span_x * 0.5, 0]) circle(d = beam_w + 0.6, $fn = 16);
-            translate([-q, amp_y]) circle(d = beam_w, $fn = 16);
-        }
-        hull() {
-            translate([-q, amp_y]) circle(d = beam_w, $fn = 16);
-            translate([ q, -amp_y]) circle(d = beam_w, $fn = 16);
-        }
-        hull() {
-            translate([ q, -amp_y]) circle(d = beam_w, $fn = 16);
-            translate([ span_x * 0.5, 0]) circle(d = beam_w + 0.6, $fn = 16);
-        }
+        _mech_capsule_2d([-span_x * 0.5, 0], (beam_w + 0.6) * 0.5, [-q, amp_y], beam_w * 0.5, 16);
+        _mech_capsule_2d([-q, amp_y], beam_w * 0.5, [q, -amp_y], beam_w * 0.5, 16);
+        _mech_capsule_2d([q, -amp_y], beam_w * 0.5, [span_x * 0.5, 0], (beam_w + 0.6) * 0.5, 16);
     }
 }
 
@@ -124,24 +111,9 @@ module mech_spring_finger_2d(len = 14.0, depth = 2.4, wall = 1.6) {
         for (sy = [-len * 0.42, len * 0.42])
             translate([0, sy])
                 square([wall * 1.4, wall * 1.5], center = true);
-        hull() {
-            translate([0, -len * 0.42])
-                circle(d = wall, $fn = 16);
-            translate([-depth, -len * 0.16])
-                circle(d = wall, $fn = 16);
-        }
-        hull() {
-            translate([-depth, -len * 0.16])
-                circle(d = wall, $fn = 16);
-            translate([-depth,  len * 0.16])
-                circle(d = wall + 0.4, $fn = 16);
-        }
-        hull() {
-            translate([-depth,  len * 0.16])
-                circle(d = wall, $fn = 16);
-            translate([0,  len * 0.42])
-                circle(d = wall, $fn = 16);
-        }
+        _mech_capsule_2d([0, -len * 0.42], wall * 0.5, [-depth, -len * 0.16], wall * 0.5, 16);
+        _mech_capsule_2d([-depth, -len * 0.16], wall * 0.5, [-depth, len * 0.16], (wall + 0.4) * 0.5, 16);
+        _mech_capsule_2d([-depth, len * 0.16], wall * 0.5, [0, len * 0.42], wall * 0.5, 16);
     }
 }
 
@@ -172,18 +144,9 @@ module mech_breakaway_sprue(p1 = [0, 0], p2 = [20, 0], w = 2.2, h = 1.0) {
         p_mid2 = p1 * 0.25 + p2 * 0.75;
         linear_extrude(height = h, convexity = 4)
             union() {
-                hull() {
-                    translate(p1) circle(d = w_neck, $fn = 16);
-                    translate(p_mid1) circle(d = w, $fn = 16);
-                }
-                hull() {
-                    translate(p_mid1) circle(d = w, $fn = 16);
-                    translate(p_mid2) circle(d = w, $fn = 16);
-                }
-                hull() {
-                    translate(p_mid2) circle(d = w, $fn = 16);
-                    translate(p2) circle(d = w_neck, $fn = 16);
-                }
+                _mech_capsule_2d(p1, w_neck * 0.5, p_mid1, w * 0.5, 16);
+                _mech_capsule_2d(p_mid1, w * 0.5, p_mid2, w * 0.5, 16);
+                _mech_capsule_2d(p_mid2, w * 0.5, p2, w_neck * 0.5, 16);
             }
     }
 }
@@ -201,7 +164,7 @@ module mech_rotary_axle_post(base_z = 0, post_r = 4.8, post_h = 8.0, flange_r = 
         difference() {
             union() {
                 if (flange_h > 0)
-                    cylinder(h = flange_h, r = flange_r, $fn = 36);
+                    cylinder(h = flange_h, r1 = flange_r, r2 = post_r, $fn = 36);
                 cylinder(h = total_post_h - 1.0, r = post_r, $fn = 36);
                 // Calibrated snap-fit retaining barb (+0.34 mm radial lip) + 45-deg top lead-in bevel
                 up(total_post_h - 1.5) {
@@ -269,28 +232,42 @@ module mech_rotary_ratchet_socket(
 ) {
     r_sock = r_pitch + tooth_h * 0.55 + 0.65;
     r_bore = axle_r + axle_clear;
-    cone_h = max(0.4, r_sock - r_bore);
-    snap_z = max(h_ratchet + cone_h + 0.4, total_h - 1.5);
+    cone_h = min(max(0.4, r_sock - r_bore), max(1.4, total_h - h_ratchet - 1.7));
+    snap_z = max(h_ratchet + cone_h + 0.4, total_h - 1.3);
     translate([0, 0, -0.2])
         cylinder(h = h_ratchet + 0.3, r = r_sock, $fn = 48);
     translate([0, 0, h_ratchet + 0.05])
         cylinder(h = cone_h, r1 = r_sock, r2 = r_bore, $fn = 48);
     translate([0, 0, -0.5])
         cylinder(h = total_h + 1.0, r = r_bore, $fn = 36);
-    if (total_h > h_ratchet + cone_h + 0.8) {
+    if (total_h > h_ratchet + cone_h + 0.6) {
         translate([0, 0, snap_z])
             cylinder(h = total_h - snap_z + 0.5, r1 = r_bore, r2 = r_bore + 0.65, $fn = 36);
     }
+    slit_bot = rect([1.3, 8.2], rounding = 0.64, $fn = 20);
+    slit_top = rect([0.4, 6.4], rounding = 0.19, $fn = 20);
+    slit_n   = len(slit_bot);
+    slit_pts = concat(
+        [for (p = slit_bot) [p[0], p[1], -0.2]],
+        [for (p = slit_bot) [p[0], p[1], h_ratchet]],
+        [for (p = slit_top) [p[0], p[1], h_ratchet + 0.9]]
+    );
+    slit_faces = concat(
+        [for (i = [1 : slit_n - 2]) [0, i + 1, i]],
+        [
+            for (i = [0 : slit_n - 1])
+                let(j = (i + 1) % slit_n)
+                each [
+                    [i, j, slit_n + j], [i, slit_n + j, slit_n + i],
+                    [slit_n + i, slit_n + j, 2 * slit_n + j], [slit_n + i, 2 * slit_n + j, 2 * slit_n + i]
+                ]
+        ],
+        [for (i = [1 : slit_n - 2]) [2 * slit_n, 2 * slit_n + i, 2 * slit_n + i + 1]]
+    );
     for (a = angles)
         rotate([0, 0, a])
-            translate([r_sock + 1.45, 0, -0.2])
-                hull() {
-                    linear_extrude(height = h_ratchet + 0.2)
-                        dom_pill_2d(1.3, 8.2);
-                    translate([0, 0, h_ratchet + 0.9])
-                        linear_extrude(height = 0.1)
-                            dom_pill_2d(0.4, 6.4);
-                }
+            translate([r_sock + 1.45, 0, 0])
+                polyhedron(points = slit_pts, faces = slit_faces, convexity = 4);
 }
 
 module mech_rotary_ratchet_nubs(
@@ -331,9 +308,9 @@ module mech_dovetail_rail_pair(
             hull() {
                 linear_extrude(height = 0.2)
                     dom_pill_2d(len, rail_w);
-                translate([0, -sy * overhang, rail_h])
+                translate([0, -sy * overhang * 0.5, rail_h])
                     linear_extrude(height = 0.2)
-                        dom_pill_2d(len, rail_w + overhang * 2);
+                        dom_pill_2d(len, rail_w + overhang);
             }
             for (dx = detent_xs)
                 translate([dx, -sy * (rail_w * 0.5 + 0.25), 0])
@@ -774,9 +751,9 @@ module mech_wave_cam_rails_mount(
             hull() {
                 linear_extrude(height = 0.3)
                     dom_pill_2d(track_len, rail_w);
-                translate([0, -overhang, rail_h])
+                translate([0, -overhang * 0.5, rail_h])
                     linear_extrude(height = 0.3)
-                        dom_pill_2d(track_len, rail_w + overhang * 2.0);
+                        dom_pill_2d(track_len, rail_w + overhang);
             }
             if (bay_count > 0)
                 for (b = [0 : bay_count - 1])
@@ -790,9 +767,9 @@ module mech_wave_cam_rails_mount(
                 hull() {
                     linear_extrude(height = 0.3)
                         dom_pill_2d(track_len, rail_w);
-                    translate([0, overhang, rail_h])
+                    translate([0, overhang * 0.5, rail_h])
                         linear_extrude(height = 0.3)
-                            dom_pill_2d(track_len, rail_w + overhang * 2.0);
+                            dom_pill_2d(track_len, rail_w + overhang);
                 }
         } else {
             seg_len = max(8.0, (track_len - pinion_window_w) * 0.5);
@@ -802,9 +779,9 @@ module mech_wave_cam_rails_mount(
                     hull() {
                         linear_extrude(height = 0.3)
                             dom_pill_2d(seg_len, rail_w);
-                        translate([0, overhang, rail_h])
+                        translate([0, overhang * 0.5, rail_h])
                             linear_extrude(height = 0.3)
-                                dom_pill_2d(seg_len, rail_w + overhang * 2.0);
+                                dom_pill_2d(seg_len, rail_w + overhang);
                     }
         }
     }
@@ -1001,57 +978,74 @@ module mech_circular_wave_track_3d(
     track_color = undef,
     crest_color = undef
 ) {
-    tr_c  = is_undef(track_color) ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : track_color;
-    r_mid = (r_in + r_out) * 0.5;
-    w_rad = max(1.6, r_out - r_in);
-    seg_t = max(1.4, 2.0 * 3.14159265 * r_mid * (step_deg / 360.0) * 0.85);
+    tr_c = is_undef(track_color) ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : track_color;
+    n    = max(12, round(360.0 / max(1.0, step_deg)));
+    pts  = [
+        for (i = [0 : n - 1])
+            let(
+                a  = i * 360.0 / n,
+                c  = cos(a),
+                s  = sin(a),
+                zt = base_z + low_h + mech_circular_wave_z(a, lift_h, lobes, phase_deg)
+            )
+            each [
+                [r_in * c,  r_in * s,  base_z],
+                [r_out * c, r_out * s, base_z],
+                [r_out * c, r_out * s, zt],
+                [r_in * c,  r_in * s,  zt]
+            ]
+    ];
+    faces = [
+        for (i = [0 : n - 1])
+            let(j = (i + 1) % n)
+            each [
+                [4 * i + 0, 4 * i + 1, 4 * j + 1], [4 * i + 0, 4 * j + 1, 4 * j + 0],
+                [4 * i + 1, 4 * i + 2, 4 * j + 2], [4 * i + 1, 4 * j + 2, 4 * j + 1],
+                [4 * i + 2, 4 * i + 3, 4 * j + 3], [4 * i + 2, 4 * j + 3, 4 * j + 2],
+                [4 * i + 3, 4 * i + 0, 4 * j + 0], [4 * i + 3, 4 * j + 0, 4 * j + 3]
+            ]
+    ];
 
     fdm_color(tr_c)
         render(convexity = 8)
-            union() {
-                up(base_z)
-                    linear_extrude(height = low_h, convexity = 6)
-                        difference() {
-                            circle(r = r_out, $fn = 64);
-                            circle(r = r_in, $fn = 48);
-                        }
-
-                for (a = [0 : step_deg : 360 - step_deg]) {
-                    h1 = low_h + mech_circular_wave_z(a, lift_h, lobes, phase_deg);
-                    h2 = low_h + mech_circular_wave_z(a + step_deg, lift_h, lobes, phase_deg);
-                    if (h1 > low_h + 0.08 || h2 > low_h + 0.08)
-                        hull() {
-                            rotate([0, 0, a])
-                                translate([r_mid, 0, base_z])
-                                    linear_extrude(height = h1)
-                                        square([w_rad, seg_t], center = true);
-                            rotate([0, 0, a + step_deg])
-                                translate([r_mid, 0, base_z])
-                                    linear_extrude(height = h2)
-                                        square([w_rad, seg_t], center = true);
-                        }
-                }
-            }
+            polyhedron(points = pts, faces = faces, convexity = 8);
 
     if (!is_undef(crest_color) && crest_color != "none") {
+        m      = 4;
+        rc_in  = r_in - 0.1;
+        rc_out = r_out + 0.1;
+        c_pts  = [
+            for (k = [0 : m])
+                let(
+                    a  = phase_deg - 12.0 + k * 6.0,
+                    c  = cos(a),
+                    s  = sin(a),
+                    zk = base_z + low_h + mech_circular_wave_z(a, lift_h, lobes, phase_deg)
+                )
+                each [
+                    [rc_in * c,  rc_in * s,  zk - 1.0],
+                    [rc_out * c, rc_out * s, zk - 1.0],
+                    [rc_out * c, rc_out * s, zk + 0.15],
+                    [rc_in * c,  rc_in * s,  zk + 0.15]
+                ]
+        ];
+        c_faces = concat(
+            [[0, 3, 2], [0, 2, 1]],
+            [
+                for (k = [0 : m - 1])
+                    let(j = k + 1)
+                    each [
+                        [4 * k + 0, 4 * k + 1, 4 * j + 1], [4 * k + 0, 4 * j + 1, 4 * j + 0],
+                        [4 * k + 1, 4 * k + 2, 4 * j + 2], [4 * k + 1, 4 * j + 2, 4 * j + 1],
+                        [4 * k + 2, 4 * k + 3, 4 * j + 3], [4 * k + 2, 4 * j + 3, 4 * j + 2],
+                        [4 * k + 3, 4 * k + 0, 4 * j + 0], [4 * k + 3, 4 * j + 0, 4 * j + 3]
+                    ]
+            ],
+            [[4 * m + 0, 4 * m + 1, 4 * m + 2], [4 * m + 0, 4 * m + 2, 4 * m + 3]]
+        );
         fdm_color(crest_color)
             render(convexity = 6)
-                for (da = [-12 : 6 : 6]) {
-                    a1 = phase_deg + da;
-                    a2 = phase_deg + da + 6;
-                    z1 = base_z + low_h + mech_circular_wave_z(a1, lift_h, lobes, phase_deg);
-                    z2 = base_z + low_h + mech_circular_wave_z(a2, lift_h, lobes, phase_deg);
-                    hull() {
-                        rotate([0, 0, a1])
-                            translate([r_mid, 0, z1 - 1.0])
-                                linear_extrude(height = 1.15)
-                                    square([w_rad + 0.2, seg_t], center = true);
-                        rotate([0, 0, a2])
-                            translate([r_mid, 0, z2 - 1.0])
-                                linear_extrude(height = 1.15)
-                                    square([w_rad + 0.2, seg_t], center = true);
-                    }
-                }
+                polyhedron(points = c_pts, faces = c_faces, convexity = 6);
     }
 }
 

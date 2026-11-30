@@ -15,6 +15,59 @@
 /* [Hidden] */
 include <BOSL2/std.scad>
 
+// Override BOSL2's built-in geometry wrappers so empty attachment slots emit
+// `group();` instead of `union();` in OpenSCAD `.csg` exports (FreeCAD's
+// importCSG parser turns empty `union();` into a null-shape placeholder).
+module _fdm_empty_attach_child() {}
+
+module polygon(points=undef, paths=undef, convexity=1)
+    attachable(two_d=true) {
+        if ($children > 0)
+            _polygon(points=points, paths=paths, convexity=convexity) children();
+        else
+            _polygon(points=points, paths=paths, convexity=convexity);
+        _fdm_empty_attach_child();
+    }
+
+module projection(cut, convexity)
+    attachable() {
+        _projection(cut=cut, convexity=convexity) children();
+        _fdm_empty_attach_child();
+    }
+
+module polyhedron(points, faces, convexity)
+    attachable() {
+        if ($children > 0)
+            _polyhedron(points=points, faces=faces, convexity=convexity) children();
+        else
+            _polyhedron(points=points, faces=faces, convexity=convexity);
+        _fdm_empty_attach_child();
+    }
+
+module surface(file, center, convexity, invert)
+    attachable() {
+        if ($children > 0)
+            _surface(file=file, center=center, convexity=convexity, invert=invert) children();
+        else
+            _surface(file=file, center=center, convexity=convexity, invert=invert);
+        _fdm_empty_attach_child();
+    }
+
+module linear_extrude(height, v, scale, center, twist, slices, segments, convexity, h)
+    attachable() {
+        _linear_extrude(
+            height=height, h=h, v=v, center=center, convexity=convexity,
+            twist=twist, slices=slices, segments=segments, scale=scale
+        ) children();
+        _fdm_empty_attach_child();
+    }
+
+module rotate_extrude(angle, start, convexity, a)
+    attachable() {
+        _rotate_extrude(angle=angle, convexity=convexity, start=start, a=a) children();
+        _fdm_empty_attach_child();
+    }
+
 $fa = $preview ? 8 : 3;
 $fs = $preview ? 1.0 : 0.35;
 $slop = 0.15; // Per-side calibrated printer allowance (mm); drives BOSL2 get_slop()
@@ -580,14 +633,27 @@ module _fdm_vaulted_cell_3d(r_cell, h_wall, h_cone, fn_cell = 6, rot_deg = 0, h_
     r_eff  = r_cell * s_cone;
     hc_eff = h_cone * s_cone;
     hw_eff = max(0.40, h_tot - hc_eff);
-    if (h_tot >= 1.2)
-        rotate([0, 0, rot_deg])
-            hull() {
-                down(eps)
-                    cylinder(h = hw_eff + eps, r = r_eff, $fn = fn_cell);
-                up(hw_eff)
-                    cylinder(h = hc_eff, r1 = r_eff, r2 = 0.0, $fn = fn_cell);
-            }
+    n      = max(3, fn_cell);
+    if (h_tot >= 1.2) {
+        pts = concat(
+            [for (i = [0 : n - 1]) let(a = rot_deg + i * 360.0 / n) [r_eff * cos(a), r_eff * sin(a), -eps]],
+            [for (i = [0 : n - 1]) let(a = rot_deg + i * 360.0 / n) [r_eff * cos(a), r_eff * sin(a), hw_eff]],
+            [[0.0, 0.0, hw_eff + hc_eff]]
+        );
+        faces = concat(
+            [for (i = [1 : n - 2]) [0, i, i + 1]],
+            [
+                for (i = [0 : n - 1])
+                    let(j = (i + 1) % n)
+                    each [
+                        [i, n + i, n + j],
+                        [i, n + j, j],
+                        [n + i, 2 * n, n + j]
+                    ]
+            ]
+        );
+        polyhedron(points = pts, faces = faces, convexity = 4);
+    }
 }
 
 module fdm_structural_core_cutter(

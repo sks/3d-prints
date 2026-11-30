@@ -67,10 +67,11 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
                                 }
 
                             // 2x Raised Side USB-C Cable-Jaw Cheek Bolsters (z = 6.0..15.6 mm)
-                            for (sx = [-1, 1])
-                                translate([sx * jaw_x, 0, base_h - 0.2])
-                                    linear_extrude(height = 9.6, convexity = 6)
-                                        dom_rounded_rect_2d(16.0, 30.0, 5.0);
+                            translate([0, 0, base_h - 0.2])
+                                linear_extrude(height = 9.6, convexity = 6)
+                                    for (sx = [-1, 1])
+                                        translate([sx * jaw_x, 0])
+                                            dom_rounded_rect_2d(16.0, 30.0, 5.0);
 
                             // 5x Raised Echinoderm Ray Hex-Bit Silo Turrets (1.75 mm Arachne hoop wall per Rule 8.1)
                             for (a = [18 : 72 : 306])
@@ -94,28 +95,31 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
 
                         // 3. Bioluminescent Cyan 5-Fold Superformula Crown Collars on Bit Turrets
                         dom_theme_color("accent_secondary")
-                            for (a = [18 : 72 : 306])
-                                rotate([0, 0, a])
-                                    translate([bit_r, 0, base_h + 10.8])
-                                        linear_extrude(height = 1.4, convexity = 6)
-                                            difference() {
-                                                circle(r = 5.45, $fn = 28);
-                                                dom_hex_2d(hex_bit_af + 0.3);
-                                            }
+                            translate([0, 0, base_h + 10.8])
+                                linear_extrude(height = 1.4, convexity = 6)
+                                    for (a = [18 : 72 : 306])
+                                        rotate([0, 0, a])
+                                            translate([bit_r, 0])
+                                                difference() {
+                                                    circle(r = 5.45, $fn = 28);
+                                                    dom_hex_2d(hex_bit_af + 0.3);
+                                                }
                     }
 
                     // 5x Calibrated 1/4-Inch (6.60 mm AF) Hex Screwdriver Bit Sockets (floor at z = 6.2 mm!)
-                    for (a = [18 : 72 : 306])
-                        rotate([0, 0, a])
-                            translate([bit_r, 0, base_h])
-                                linear_extrude(height = 14.0)
-                                    dom_hex_2d(hex_bit_af);
+                    translate([0, 0, base_h])
+                        linear_extrude(height = 14.0, convexity = 6)
+                            for (a = [18 : 72 : 306])
+                                rotate([0, 0, a])
+                                    translate([bit_r, 0])
+                                        dom_hex_2d(hex_bit_af);
 
                     // 2x Front-to-Back Pass-Through Compliant USB-C Charging Cable Jaws
-                    for (sx = [-1, 1])
-                        translate([sx * jaw_x, 0, 2.8])
-                            linear_extrude(height = base_h + 12.0, convexity = 6)
-                                mnt_pass_through_cable_jaw_2d(dock_depth = 32.0, cord_d = cable_slot_d, throat_ratio = 0.78);
+                    translate([0, 0, 2.8])
+                        linear_extrude(height = base_h + 12.0, convexity = 6)
+                            for (sx = [-1, 1])
+                                translate([sx * jaw_x, 0])
+                                    mnt_pass_through_cable_jaw_2d(dock_depth = 32.0, cord_d = cable_slot_d, throat_ratio = 0.78);
 
                     // 2x Underside 8x3 mm Neodymium Magnet Pockets (floor above is z = 6.2 mm >= 5.8 mm)
                     for (mx = [-18.0, 18.0])

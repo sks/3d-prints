@@ -20,7 +20,7 @@
 // Best Spot at Home: Home Office Desk, Bookshelf & Gift Display
 // ============================================================================
 
-include <../../lib/fdm_std.scad>
+include <../../lib/domains/std_domains.scad>
 
 /* [Text Settings] */
 // Primary word or phrase
@@ -34,6 +34,9 @@ force_uppercase = true;
 
 // Font family and style ("Liberation Sans:style=Bold" works across macOS, Windows, and Linux CI containers)
 font_name = "Liberation Sans:style=Bold";
+
+// Sculpt letterforms with natural Cubic-Bezier, catenary ogee arch, and logarithmic-spiral calligraphic curves
+natural_word_curves = true;
 
 /* [Ambigram Mode] */
 // Ambigram geometry style
@@ -74,6 +77,9 @@ bridge_floating_dots = true;
 /* [Base Plate Settings] */
 // Include unified printable base plate
 include_base = true;
+
+// Ancient artistic base plate cartouche & scrollwork style
+base_style = "ancient_cartouche"; // ["ancient_cartouche", "illuminated_scroll", "gothic_rosette", "classic_rounded"]
 
 // Base plate height/thickness (mm)
 base_height = 3.6; // [2.0:0.2:8.0]
@@ -124,12 +130,30 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
         stem_w = w * 0.28;
         serif_h = h * 0.17;
         union() {
-            translate([-stem_w / 2, 0])
-                square([stem_w, h]);
-            translate([-w / 2, 0])
-                square([w, serif_h]);
-            translate([-w / 2, h - serif_h])
-                square([w, serif_h]);
+            if (natural_word_curves) {
+                // Waisted calligraphic pillar with bracketed ogee serifs & botanical petal terminals
+                for (i = [0 : 5]) {
+                    t0 = i / 6;
+                    t1 = (i + 1) / 6;
+                    w0 = stem_w * (1.16 - 0.24 * sin(t0 * 180));
+                    w1 = stem_w * (1.16 - 0.24 * sin(t1 * 180));
+                    hull() {
+                        translate([0, t0 * h]) square([w0, 0.4], center = true);
+                        translate([0, t1 * h]) square([w1, 0.4], center = true);
+                    }
+                }
+                translate([0, serif_h * 0.52])
+                    dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.16, waves = 1.0, steps = 20);
+                translate([0, h - serif_h * 0.52])
+                    dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.16, waves = 1.0, steps = 20);
+            } else {
+                translate([-stem_w / 2, 0])
+                    square([stem_w, h]);
+                translate([-w / 2, 0])
+                    square([w, serif_h]);
+                translate([-w / 2, h - serif_h])
+                    square([w, serif_h]);
+            }
         }
     } else if (serif_narrow_chars && (ch == "1" || ch == "l")) {
         stem_w = w * 0.28;
@@ -137,13 +161,21 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
         union() {
             translate([-stem_w * 0.35, 0])
                 square([stem_w, h]);
-            translate([-w / 2, 0])
-                square([w, serif_h]);
-            hull() {
-                translate([stem_w * 0.15, h - serif_h * 0.6])
-                    circle(d = serif_h * 1.1, $fn = 20);
-                translate([-w * 0.36, h * 0.70])
-                    circle(d = serif_h * 0.95, $fn = 20);
+            if (natural_word_curves) {
+                translate([0, serif_h * 0.52])
+                    dom_bezier_wave_ribbon_2d(span = w, thickness = serif_h * 0.92, amp = serif_h * 0.15, waves = 1.0, steps = 20);
+                translate([stem_w * 0.20, h - serif_h * 0.45])
+                    rotate([0, 0, 122])
+                        dom_bezier_petal_2d(len = w * 0.54, w = serif_h * 1.15, sway = serif_h * 0.22, steps = 16);
+            } else {
+                translate([-w / 2, 0])
+                    square([w, serif_h]);
+                hull() {
+                    translate([stem_w * 0.15, h - serif_h * 0.6])
+                        circle(d = serif_h * 1.1, $fn = 20);
+                    translate([-w * 0.36, h * 0.70])
+                        circle(d = serif_h * 0.95, $fn = 20);
+                }
             }
         }
     } else {
@@ -162,6 +194,18 @@ module normalized_glyph_2d(ch, w, h, font_spec, require_full_x = false) {
             } else {
                 // Fallback if textmetrics is unavailable
                 text(ch, size = h * 0.95, font = font_spec, halign = "center", valign = "bottom");
+            }
+
+            // Sculpted organic calligraphic baseline cradle for 3D intersection modes
+            if (natural_word_curves && require_full_x) {
+                translate([0, h * 0.045])
+                    dom_bezier_wave_ribbon_2d(
+                        span = w * 0.96,
+                        thickness = max(1.4, h * 0.085),
+                        amp = h * 0.022,
+                        waves = 1.0,
+                        steps = 18
+                    );
             }
 
             // Connect floating dots to baseline so 3D prints never drop loose islands
@@ -189,6 +233,404 @@ module chamfered_extrude(h, chamfer = 1.0) {
     } else {
         linear_extrude(height = h)
             children();
+    }
+}
+
+// ============================================================================
+// ANCIENT ARTISTIC CARTOUCHE & FILIGREE SCROLLWORK BASE PLATE ENGINE
+// ============================================================================
+// Composes John Langdon / Angels & Demons-inspired Renaissance & medieval
+// manuscript cartouche silhouettes, Gielis superformula rosettes, logarithmic
+// golden-spiral volutes, Cubic-Bezier acanthus leaves, and catenary ogee arches.
+
+// 180-deg symmetric lateral scroll finial ear placed at x = +w/2 (and rotated 180 deg at -w/2)
+module amb_scroll_ear_2d(ear_r, style = "ancient_cartouche") {
+    union() {
+        // Central Gielis superformula Fleur-de-Lis / Orchid finial medallion
+        if (style == "gothic_rosette") {
+            dom_superformula_preset_2d("diatom", r = ear_r * 0.98, steps = 64);
+        } else {
+            dom_superformula_preset_2d("orchid", r = ear_r * 0.98, steps = 64);
+        }
+
+        // Outward pointed Gothic Fleur-de-Lis lance tip along +X
+        translate([ear_r * 0.15, 0])
+            rotate([0, 0, -90])
+                dom_bezier_petal_2d(
+                    len = ear_r * 1.28,
+                    w = ear_r * 0.68,
+                    sway = 0.0,
+                    steps = 18
+                );
+
+        // Upper & lower logarithmic golden-spiral volutes curling back into the tablet
+        for (sy = [-1, 1]) {
+            scale([1, sy]) {
+                translate([-ear_r * 0.22, ear_r * 0.62])
+                    rotate([0, 0, -35])
+                        dom_logarithmic_spiral_2d(
+                            r_start = max(1.6, ear_r * 0.24),
+                            growth = 0.0046,
+                            max_ang = 240,
+                            thickness = max(1.9, ear_r * 0.30),
+                            steps = 28
+                        );
+                // Sweeping Cubic-Bezier acanthus leaf buttress
+                translate([-ear_r * 0.55, ear_r * 0.24])
+                    rotate([0, 0, -48])
+                        dom_bezier_petal_2d(
+                            len = ear_r * 1.35,
+                            w = ear_r * 0.64,
+                            sway = ear_r * 0.20,
+                            steps = 16
+                        );
+            }
+        }
+    }
+}
+
+// 2D silhouette of the ancient artistic cartouche base plate (180-deg rotational symmetry)
+module amb_ancient_cartouche_2d(
+    w,
+    d,
+    corner_r = 4.0,
+    style = "ancient_cartouche",
+    is_keychain = false,
+    tab_r = 5.5
+) {
+    cr = max(1.5, min(corner_r, min(w, d) * 0.35));
+    ear_r = min(11.5, max(6.4, d * 0.18));
+    crest_r = min(9.5, max(5.4, d * 0.16));
+    bastion_r = max(5.2, cr * 1.38);
+
+    union() {
+        // Core rounded tablet footprint
+        dom_rounded_rect_2d(w, d, cr);
+
+        if (style != "classic_rounded") {
+            // 1. Flowing Cubic-Bezier ogee wave borders along top (+Y) and bottom (-Y) edges
+            for (rot_a = [0, 180]) {
+                rotate([0, 0, rot_a]) {
+                    translate([0, d * 0.5 - 1.2])
+                        dom_bezier_wave_ribbon_2d(
+                            span = max(16.0, w - cr * 1.8),
+                            thickness = 5.2,
+                            amp = min(2.6, d * 0.045),
+                            waves = (style == "illuminated_scroll") ? 2.0 : 3.0,
+                            steps = 40
+                        );
+
+                    // 2. Top & bottom central Gothic Catenary + Gielis Lotus crown crest
+                    translate([0, d * 0.5 - 1.2]) {
+                        dom_catenary_arch_2d(w = crest_r * 2.4, h_rect = crest_r * 0.45, steps = 24);
+                        translate([0, 0.8])
+                            dom_superformula_preset_2d(
+                                preset = (style == "gothic_rosette") ? "lotus" : "sakura",
+                                r = crest_r,
+                                steps = 64
+                            );
+                        for (sx = [-1, 1]) {
+                            scale([sx, 1])
+                                translate([crest_r * 0.42, 0.2])
+                                    rotate([0, 0, -64])
+                                        dom_bezier_petal_2d(
+                                            len = min(15.0, w * 0.135),
+                                            w = crest_r * 0.62,
+                                            sway = 1.4,
+                                            steps = 16
+                                        );
+                        }
+                    }
+
+                    // 3. Quarter-span secondary gothic ogee cusps along top & bottom edges
+                    for (sx = [-1, 1]) {
+                        translate([sx * w * 0.24, d * 0.5 - 0.8])
+                            dom_superformula_preset_2d("lotus", r = crest_r * 0.62, steps = 44);
+                    }
+
+                    // 4. Lateral Illuminated Scrollwork & Fleur-de-Lis finial ears at +/-X
+                    translate([w * 0.5 - ear_r * 0.18, 0])
+                        amb_scroll_ear_2d(ear_r = ear_r, style = style);
+
+                    // 5. Four corner Baroque rosette bastions + acanthus corner leaves
+                    for (sx = [-1, 1]) {
+                        translate([sx * (w * 0.5 - cr * 0.45), d * 0.5 - cr * 0.45]) {
+                            rotate([0, 0, sx * 22.5])
+                                dom_superformula_preset_2d(
+                                    preset = (style == "gothic_rosette") ? "diatom" : "lotus",
+                                    r = bastion_r,
+                                    steps = 56
+                                );
+                            rotate([0, 0, -sx * 45])
+                                dom_bezier_petal_2d(
+                                    len = bastion_r * 1.18,
+                                    w = bastion_r * 0.62,
+                                    sway = 0.0,
+                                    steps = 16
+                                );
+                        }
+                    }
+                }
+            }
+        }
+
+        if (is_keychain) {
+            lug_x = (style == "classic_rounded")
+                ? (-w * 0.5 - tab_r * 0.45)
+                : (-w * 0.5 - ear_r * 0.82 - tab_r * 0.35);
+            translate([lug_x, 0])
+                circle(r = tab_r, $fn = 32);
+        }
+    }
+}
+
+// Ornate Gothic ogee / cathedral-arch inner sanctuary aperture around the calligraphic word
+module amb_sanctuary_aperture_2d(kw, kd, cr = 3.0) {
+    union() {
+        dom_rounded_rect_2d(kw, kd, max(1.8, cr * 0.65));
+        for (rot_a = [0, 180]) {
+            rotate([0, 0, rot_a]) {
+                // Central top/bottom cathedral arch alcove
+                translate([0, kd * 0.5 - 1.2])
+                    dom_catenary_arch_2d(w = min(22.0, kw * 0.20), h_rect = 2.6, steps = 20);
+                // Flowing ogee cusp edge along the sanctuary ceiling/floor
+                translate([0, kd * 0.5 - 0.8])
+                    dom_bezier_wave_ribbon_2d(
+                        span = max(12.0, kw - cr * 2.2),
+                        thickness = 2.4,
+                        amp = 1.15,
+                        waves = 3.0,
+                        steps = 36
+                    );
+                // Lateral scroll alcove at +/-X
+                translate([kw * 0.5 - 0.6, 0])
+                    circle(r = min(6.5, kd * 0.14), $fn = 28);
+            }
+        }
+    }
+}
+
+// Raised gold filigree border & corner acanthus/spiral scrollwork overlay (strictly outside the word keepout)
+module amb_ancient_filigree_trim_2d(
+    w,
+    d,
+    corner_r = 4.0,
+    style = "ancient_cartouche",
+    text_keepout_w = 0,
+    text_keepout_d = 0
+) {
+    if (style != "classic_rounded") {
+        cr = max(1.5, min(corner_r, min(w, d) * 0.35));
+        ear_r = min(11.5, max(6.4, d * 0.18));
+        crest_r = min(9.5, max(5.4, d * 0.16));
+        bastion_r = max(5.2, cr * 1.38);
+        kw = (text_keepout_w > 0) ? text_keepout_w : (w - 8.2);
+        kd = (text_keepout_d > 0) ? text_keepout_d : (d - 7.6);
+
+        difference() {
+            union() {
+                // 1. Continuous outer filigree sanctuary frame following the exact cartouche contour
+                difference() {
+                    offset(r = -1.10)
+                        amb_ancient_cartouche_2d(w, d, corner_r, style, false);
+                    offset(r = -2.35)
+                        amb_ancient_cartouche_2d(w, d, corner_r, style, false);
+                }
+
+                // 2. Ornate Gothic ogee inner sanctuary border framing the ambigram lettering
+                difference() {
+                    offset(r = 1.45)
+                        amb_sanctuary_aperture_2d(kw, kd, cr);
+                    offset(r = 0.25)
+                        amb_sanctuary_aperture_2d(kw, kd, cr);
+                }
+
+                // 3. 180-deg symmetric Renaissance scrollwork, corner volutes, acanthus leaves & crown jewels
+                for (rot_a = [0, 180]) {
+                    rotate([0, 0, rot_a]) {
+                        // Lateral ear interior spiral filigree, lance petal & fleur-de-lis core
+                        translate([w * 0.5 - ear_r * 0.14, 0]) {
+                            dom_superformula_preset_2d("starfish", r = ear_r * 0.52, steps = 48);
+                            translate([ear_r * 0.16, 0])
+                                rotate([0, 0, -90])
+                                    dom_bezier_petal_2d(len = ear_r * 0.96, w = ear_r * 0.42, sway = 0.0, steps = 14);
+                            for (sy = [-1, 1]) {
+                                scale([1, sy]) {
+                                    translate([-ear_r * 0.18, ear_r * 0.60])
+                                        rotate([0, 0, -35])
+                                            dom_logarithmic_spiral_2d(
+                                                r_start = max(1.2, ear_r * 0.18),
+                                                growth = 0.0046,
+                                                max_ang = 230,
+                                                thickness = 1.25,
+                                                steps = 24
+                                            );
+                                    translate([-ear_r * 0.48, ear_r * 0.22])
+                                        rotate([0, 0, -48])
+                                            dom_bezier_petal_2d(
+                                                len = ear_r * 0.95,
+                                                w = ear_r * 0.42,
+                                                sway = ear_r * 0.14,
+                                                steps = 14
+                                            );
+                                }
+                            }
+                        }
+
+                        // Top & bottom crown medallion jewel + flanking acanthus scrolls & quarter rosettes
+                        translate([0, d * 0.5 - 0.3]) {
+                            dom_superformula_preset_2d("lotus", r = crest_r * 0.58, steps = 48);
+                            for (sx = [-1, 1]) {
+                                scale([sx, 1]) {
+                                    translate([crest_r * 0.36, -0.3])
+                                        rotate([0, 0, -68])
+                                            dom_bezier_petal_2d(
+                                                len = min(13.5, w * 0.12),
+                                                w = crest_r * 0.42,
+                                                sway = 1.1,
+                                                steps = 14
+                                            );
+                                    translate([w * 0.24, -0.5])
+                                        dom_superformula_preset_2d("starfish", r = crest_r * 0.40, steps = 36);
+                                }
+                            }
+                        }
+
+                        // Corner spandrel compass-rose jewels + paired golden spirals & acanthus leaves
+                        for (sx = [-1, 1]) {
+                            translate([sx * (w * 0.5 - cr * 0.48), d * 0.5 - cr * 0.48]) {
+                                dom_superformula_preset_2d("starfish", r = bastion_r * 0.54, steps = 40);
+                                scale([sx, 1]) {
+                                    // Horizontal acanthus leaf sweeping inward along top/bottom gallery
+                                    translate([-bastion_r * 0.25, -0.4])
+                                        rotate([0, 0, 82])
+                                            dom_bezier_petal_2d(
+                                                len = min(14.5, w * 0.125),
+                                                w = bastion_r * 0.46,
+                                                sway = -1.0,
+                                                steps = 14
+                                            );
+                                    // Vertical acanthus leaf sweeping downward along side gallery
+                                    translate([-0.4, -bastion_r * 0.25])
+                                        rotate([0, 0, 172])
+                                            dom_bezier_petal_2d(
+                                                len = min(11.5, d * 0.19),
+                                                w = bastion_r * 0.44,
+                                                sway = 0.9,
+                                                steps = 14
+                                            );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Keep central calligraphy sanctuary 100% clear so words have maximum contrast
+            offset(r = 0.25)
+                amb_sanctuary_aperture_2d(kw, kd, cr);
+        }
+    }
+}
+
+// Complete 3D printable ancient cartouche base plate with stepped sanctuary deck & gold filigree trim
+module amb_ancient_base_plate_3d(
+    w,
+    d,
+    z_plate,
+    chamfer = 1.0,
+    corner_r = 4.0,
+    style = "ancient_cartouche",
+    trim_h = 0.85,
+    embed = 0.3,
+    is_keychain = false,
+    tab_r = 5.5,
+    text_keepout_w = 0,
+    text_keepout_d = 0
+) {
+    cham = min(chamfer, z_plate * 0.35);
+    recess_h = (style != "classic_rounded" && z_plate >= 2.6) ? 0.35 : 0.0;
+    z_sanctuary = z_plate - recess_h;
+
+    union() {
+        // Dark obsidian/slate stone cartouche plinth with recessed inner sanctuary table
+        st_color(AMB_BASE_COLOR)
+            difference() {
+                chamfered_extrude(z_plate, cham)
+                    amb_ancient_cartouche_2d(w, d, corner_r, style, is_keychain, tab_r);
+
+                if (recess_h > 0.05) {
+                    up(z_sanctuary)
+                        linear_extrude(height = recess_h + 0.1, convexity = 8)
+                            offset(r = -3.4)
+                                amb_ancient_cartouche_2d(w, d, corner_r, style, false);
+                }
+            }
+
+        // Raised gold illuminated-manuscript filigree border & scrollwork (anchored from z_sanctuary - embed)
+        if (style != "classic_rounded" && trim_h > 0.05) {
+            st_color(AMB_TEXT_COLOR)
+                up(z_sanctuary - embed)
+                    linear_extrude(height = recess_h + trim_h + embed, convexity = 10)
+                        amb_ancient_filigree_trim_2d(
+                            w = w,
+                            d = d,
+                            corner_r = corner_r,
+                            style = style,
+                            text_keepout_w = text_keepout_w,
+                            text_keepout_d = text_keepout_d
+                        );
+        }
+    }
+}
+
+// Dual-view diagonal capsule-chain footprint with optional ancient lotus end-medallions & corner rosettes
+module amb_dual_view_footprint_2d(block_centers, n_blocks, pad, corner_r, style = "ancient_cartouche") {
+    p_first = [block_centers[0][0], block_centers[0][1]];
+    p_last  = [block_centers[n_blocks - 1][0], block_centers[n_blocks - 1][1]];
+    chain_ang = (n_blocks > 1) ? atan2(p_last[1] - p_first[1], p_last[0] - p_first[0]) : 45;
+    ear_r = min(9.5, max(5.2, pad * 0.45));
+
+    union() {
+        offset(r = corner_r)
+            offset(delta = max(0.1, pad - corner_r)) {
+                if (n_blocks == 1) {
+                    translate(p_first)
+                        rotate([0, 0, 45])
+                            square([letter_width * 0.7, letter_width * 0.7], center = true);
+                } else {
+                    for (k = [0 : n_blocks - 2]) {
+                        hull() {
+                            translate([block_centers[k][0], block_centers[k][1]])
+                                circle(d = letter_width * 0.5, $fn = 24);
+                            translate([block_centers[k + 1][0], block_centers[k + 1][1]])
+                                circle(d = letter_width * 0.5, $fn = 24);
+                        }
+                    }
+                }
+            }
+
+        if (style != "classic_rounded") {
+            // Ancient Gielis lotus & scroll medallions at both ends of the diagonal sculpture plinth
+            translate(p_first)
+                rotate([0, 0, chain_ang + 180])
+                    translate([pad * 0.78, 0])
+                        amb_scroll_ear_2d(ear_r = ear_r, style = style);
+            translate(p_last)
+                rotate([0, 0, chain_ang])
+                    translate([pad * 0.78, 0])
+                        amb_scroll_ear_2d(ear_r = ear_r, style = style);
+
+            // Scalloped lotus bosses flanking each character block along the diagonal spine
+            for (k = [0 : n_blocks - 1]) {
+                translate([block_centers[k][0], block_centers[k][1]])
+                    rotate([0, 0, chain_ang])
+                        for (sy = [-1, 1]) {
+                            translate([0, sy * (pad * 0.86)])
+                                dom_superformula_preset_2d("lotus", r = max(4.2, corner_r * 0.95), steps = 40);
+                        }
+            }
+        }
     }
 }
 
@@ -278,24 +720,7 @@ module ambigram_dual_view_3d(word_a, word_b) {
                 difference() {
                     st_color(AMB_BASE_COLOR)
                         chamfered_extrude(base_height, base_chamfer)
-                            offset(r = base_corner_radius)
-                                offset(delta = max(0.1, pad - base_corner_radius)) {
-                                    // Chain hulls between consecutive character footprints so even staggered words stay sleek
-                                    if (n_blocks == 1) {
-                                        translate([block_centers[0][0], block_centers[0][1]])
-                                            rotate([0, 0, 45])
-                                                square([letter_width * 0.7, letter_width * 0.7], center = true);
-                                    } else {
-                                        for (k = [0 : n_blocks - 2]) {
-                                            hull() {
-                                                translate([block_centers[k][0], block_centers[k][1]])
-                                                    circle(d = letter_width * 0.5, $fn = 24);
-                                                translate([block_centers[k + 1][0], block_centers[k + 1][1]])
-                                                    circle(d = letter_width * 0.5, $fn = 24);
-                                            }
-                                        }
-                                    }
-                                }
+                            amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
 
                     fdm_structural_core_cutter(
                         w = span_x_dual,
@@ -307,6 +732,18 @@ module ambigram_dual_view_3d(word_a, word_b) {
                         target_color = AMB_BASE_COLOR,
                         zones = dual_zones
                     );
+                }
+
+                if (base_style != "classic_rounded") {
+                    st_color(AMB_TEXT_COLOR)
+                        up(base_height - 0.3)
+                            linear_extrude(height = 1.0, convexity = 10)
+                                difference() {
+                                    offset(r = -1.25)
+                                        amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                    offset(r = -2.55)
+                                        amb_dual_view_footprint_2d(block_centers, n_blocks, pad, base_corner_radius, base_style);
+                                }
                 }
             }
         }
@@ -384,16 +821,22 @@ module ambigram_rotational_180(word_a, word_b) {
                             square([plate_len + 20.0, plate_dep + 20.0], center = true);
                 }
 
-            // Printable base plate supporting the V-spine with whole-cell 45-deg vaulted structural core
+            // Printable ancient cartouche base plate supporting the V-spine with 45-deg vaulted structural core
             if (include_base) {
                 difference() {
-                    st_color(AMB_BASE_COLOR)
-                        chamfered_extrude(actual_base_h, base_chamfer)
-                            offset(r = base_corner_radius)
-                                square([
-                                    max(1, plate_len - 2 * base_corner_radius),
-                                    max(1, plate_dep - 2 * base_corner_radius)
-                                ], center = true);
+                    amb_ancient_base_plate_3d(
+                        w = plate_len,
+                        d = plate_dep,
+                        z_plate = actual_base_h,
+                        chamfer = base_chamfer,
+                        corner_r = base_corner_radius,
+                        style = base_style,
+                        trim_h = 0.85,
+                        embed = 0.3,
+                        is_keychain = false,
+                        text_keepout_w = total_w + letter_width + 1.5,
+                        text_keepout_d = letter_height * s * 1.15 + 1.5
+                    );
 
                     fdm_structural_core_cutter(
                         w = plate_len,
@@ -433,68 +876,78 @@ module ambigram_lenticular_180(word_a, word_b) {
         ridges_span = n_ridges * p;
         z_base = include_base ? max(2.4, base_height * 0.72) : 1.8;
 
-        difference() {
-            union() {
-                // Solid flat plaque base
+        union() {
+            // 1. Solid flat ancient cartouche plaque base + perimeter sanctuary frame (with underside 45-deg vaulted core)
+            difference() {
                 st_color(AMB_BASE_COLOR) {
                     chamfered_extrude(z_base, min(0.6, base_chamfer))
-                        offset(r = base_corner_radius)
-                            square([
-                                max(1, plaque_w - 2 * base_corner_radius),
-                                max(1, plaque_d - 2 * base_corner_radius)
-                            ], center = true);
+                        amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
 
                     // Outer perimeter frame flush with ridge crests
                     up(z_base - 0.1)
-                        linear_extrude(height = h_ridge + 0.1)
+                        linear_extrude(height = h_ridge + 0.1, convexity = 8)
                             difference() {
-                                offset(r = base_corner_radius)
-                                    square([
-                                        max(1, plaque_w - 2 * base_corner_radius),
-                                        max(1, plaque_d - 2 * base_corner_radius)
-                                    ], center = true);
+                                amb_ancient_cartouche_2d(plaque_w, plaque_d, base_corner_radius, base_style, false);
                                 square([inner_w, ridges_span], center = true);
                             }
                 }
 
-                // Continuous 45-degree triangular baffle ridges spanning the interior (combined in 2D before extruding)
+                // 45-deg vaulted structural lightweighting core under the lenticular plaque base
+                if (include_base) {
+                    fdm_structural_core_cutter(
+                        w = plaque_w,
+                        d = plaque_d,
+                        h = min(2.0, z_base - 0.90),
+                        mode = core_pattern,
+                        cell_size = 4.0,
+                        rib_t = 1.5,
+                        rim_w = 3.4,
+                        corner_r = base_corner_radius,
+                        target_color = AMB_BASE_COLOR
+                    );
+                }
+            }
+
+            // 2. Raised gold filigree scrollwork on the outer cartouche frame (outside difference() for fast CSG)
+            if (base_style != "classic_rounded") {
                 st_color(AMB_TEXT_COLOR)
-                    up(z_base)
-                        rotate([90, 0, 90])
-                            linear_extrude(height = inner_w, center = true, convexity = 6)
-                                union() {
-                                    for (i = [0 : n_ridges - 1]) {
-                                        yc = -ridges_span / 2 + (i + 0.5) * p;
-                                        translate([yc, 0])
-                                            polygon([
-                                                [-p / 2, -0.1],
-                                                [ p / 2, -0.1],
-                                                [ 0,      h_ridge]
-                                            ]);
+                    up(z_base + h_ridge - 0.2)
+                        linear_extrude(height = 0.8, convexity = 10)
+                            amb_ancient_filigree_trim_2d(
+                                w = plaque_w,
+                                d = plaque_d,
+                                corner_r = base_corner_radius,
+                                style = base_style,
+                                text_keepout_w = inner_w + 1.5,
+                                text_keepout_d = ridges_span + 1.5
+                            );
+            }
+
+            // 3. Continuous 45-degree triangular baffle ridges carved with word_a (front) and word_b (back)
+            st_color(AMB_TEXT_COLOR)
+                render(convexity = 8)
+                    difference() {
+                        up(z_base)
+                            rotate([90, 0, 90])
+                                linear_extrude(height = inner_w, center = true, convexity = 6)
+                                    union() {
+                                        for (i = [0 : n_ridges - 1]) {
+                                            yc = -ridges_span / 2 + (i + 0.5) * p;
+                                            translate([yc, 0])
+                                                polygon([
+                                                    [-p / 2, -0.1],
+                                                    [ p / 2, -0.1],
+                                                    [ 0,      h_ridge]
+                                                ]);
+                                        }
                                     }
-                                }
-            }
 
-            // Carve word_a strictly into the FRONT slopes (y in [yc - p/2, yc - crest_guard])
-            lenticular_slope_cutout(word_a, text_span_w, letter_height * 1.22, inner_w, n_ridges, ridges_span, p, h_ridge, z_base, rot_z = 0);
+                        // Carve word_a strictly into the FRONT slopes (y in [yc - p/2, yc - crest_guard])
+                        lenticular_slope_cutout(word_a, text_span_w, letter_height * 1.22, inner_w, n_ridges, ridges_span, p, h_ridge, z_base, rot_z = 0);
 
-            // Carve word_b strictly into the BACK slopes (180-deg rotated!)
-            lenticular_slope_cutout(word_b, text_span_w, letter_height * 1.22, inner_w, n_ridges, ridges_span, p, h_ridge, z_base, rot_z = 180);
-
-            // 45-deg vaulted structural lightweighting core under the lenticular plaque base
-            if (include_base) {
-                fdm_structural_core_cutter(
-                    w = plaque_w,
-                    d = plaque_d,
-                    h = min(2.0, z_base - 0.90),
-                    mode = core_pattern,
-                    cell_size = 4.0,
-                    rib_t = 1.5,
-                    rim_w = 3.4,
-                    corner_r = base_corner_radius,
-                    target_color = AMB_BASE_COLOR
-                );
-            }
+                        // Carve word_b strictly into the BACK slopes (180-deg rotated!)
+                        lenticular_slope_cutout(word_b, text_span_w, letter_height * 1.22, inner_w, n_ridges, ridges_span, p, h_ridge, z_base, rot_z = 180);
+                    }
         }
     }
 }
@@ -703,7 +1156,198 @@ module cal_nib_2d(d, style_mode) {
     }
 }
 
-module cal_render_half_plan_2d(plan, total_stems, pitch, base_sw, style_mode, connect_top_rail_y = 0) {
+// Sweep a calligraphic nib along a Cubic-Bezier path with broad-edge pen pressure modulation
+module cal_bezier_stroke_2d(p0, p1, p2, p3, w0, w_mid, w1, style_mode, steps = 6) {
+    for (i = [0 : steps - 1]) {
+        t_a = i / steps;
+        t_b = (i + 1) / steps;
+        qa = dom_bezier_cubic_pt(p0, p1, p2, p3, t_a);
+        qb = dom_bezier_cubic_pt(p0, p1, p2, p3, t_b);
+        wa = (t_a < 0.5)
+            ? (w0 * (1 - t_a * 2) + w_mid * (t_a * 2))
+            : (w_mid * (1 - (t_a - 0.5) * 2) + w1 * ((t_a - 0.5) * 2));
+        wb = (t_b < 0.5)
+            ? (w0 * (1 - t_b * 2) + w_mid * (t_b * 2))
+            : (w_mid * (1 - (t_b - 0.5) * 2) + w1 * ((t_b - 0.5) * 2));
+        hull() {
+            translate(qa) cal_nib_2d(max(0.75, wa), style_mode);
+            translate(qb) cal_nib_2d(max(0.75, wb), style_mode);
+        }
+    }
+}
+
+// Natural hand-lettered calligraphic stroke renderer using Cubic-Bezier curves & botanical finials
+module cal_natural_stroke_2d(gx, s, pitch, base_sw, style_mode) {
+    x1 = s[0];
+    y1 = s[1];
+    x2 = s[2];
+    y2 = s[3];
+    dx = x2 - x1;
+    dy = y2 - y1;
+    xm = (x1 + x2) * 0.5;
+    ym = (y1 + y2) * 0.5;
+    p1 = [gx + x1 * pitch, y1 * pitch];
+    p2 = [gx + x2 * pitch, y2 * pitch];
+    w  = base_sw * s[4];
+
+    if (min(y1, y2) >= 1.50 && abs(dx) < 0.08) {
+        // Floating 'i'/'j' dot -> Gothic flame/teardrop botanical petal finial
+        p_mid = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
+        dot_len = max(w * 1.35, norm(p2 - p1) + w * 0.65);
+        hull() {
+            translate(p1) cal_nib_2d(w * 0.85, style_mode);
+            translate(p2) cal_nib_2d(w * 0.85, style_mode);
+        }
+        translate([p_mid[0], p1[1] - w * 0.25])
+            rotate([0, 0, -14])
+                dom_bezier_petal_2d(len = dot_len, w = w * 1.18, sway = w * 0.16, steps = 14);
+    } else if (abs(dx) < 0.08 && abs(dy) > 0.35) {
+        // Vertical stem -> Waisted calligraphic entasis + subtle organic S-inflection + Gothic crown finial
+        pb = (y1 <= y2) ? p1 : p2;
+        pt = (y1 <= y2) ? p2 : p1;
+        y_top = max(y1, y2);
+        sway = pitch * 0.032;
+        c1 = [pb[0] - sway, pb[1] + (pt[1] - pb[1]) * 0.33];
+        c2 = [pt[0] + sway, pb[1] + (pt[1] - pb[1]) * 0.68];
+
+        cal_bezier_stroke_2d(
+            p0 = pb,
+            p1 = c1,
+            p2 = c2,
+            p3 = pt,
+            w0 = w * 1.06,
+            w_mid = w * 0.84,
+            w1 = w * 1.05,
+            style_mode = style_mode,
+            steps = 6
+        );
+
+        // Tall ascender crown: John Langdon style Gothic lance finial + bracketed serif spur
+        if (y_top >= 1.78) {
+            translate([pt[0], pt[1] - w * 0.35])
+                dom_bezier_petal_2d(len = w * 1.38, w = w * 1.08, sway = 0.0, steps = 14);
+            translate([pt[0], pt[1] - w * 0.12])
+                rotate([0, 0, 56])
+                    dom_bezier_petal_2d(len = w * 0.96, w = w * 0.56, sway = w * 0.14, steps = 12);
+        } else if (y_top >= 1.10) {
+            // X-height stem shoulder: subtle tilted calligraphic diamond/petal bite
+            translate([pt[0], pt[1] - w * 0.28])
+                rotate([0, 0, -18])
+                    dom_bezier_petal_2d(len = w * 0.92, w = w * 0.88, sway = 0.0, steps = 12);
+        }
+    } else if (abs(dx) >= 0.15 && abs(dy) <= 0.45) {
+        // Horizontal / arch / shoulder / bowl stroke -> Gothic ogee arch or sweeping under-bowl
+        pl = (x1 <= x2) ? p1 : p2;
+        pr = (x1 <= x2) ? p2 : p1;
+        span = abs(dx) * pitch;
+        is_upper_arch = (ym >= 0.85);
+        arch_lift = is_upper_arch
+            ? min(pitch * 0.23, span * 0.22)
+            : -min(pitch * 0.14, span * 0.16);
+
+        c1 = [pl[0] + (pr[0] - pl[0]) * 0.30, pl[1] + (pr[1] - pl[1]) * 0.30 + arch_lift];
+        c2 = [pl[0] + (pr[0] - pl[0]) * 0.70, pl[1] + (pr[1] - pl[1]) * 0.70 + arch_lift * 0.92];
+
+        cal_bezier_stroke_2d(
+            p0 = pl,
+            p1 = c1,
+            p2 = c2,
+            p3 = pr,
+            w0 = w * 0.95,
+            w_mid = w * (is_upper_arch ? 1.08 : 0.90),
+            w1 = w * 0.95,
+            style_mode = style_mode,
+            steps = 6
+        );
+
+        // Terminal serif spurs on free cantilevers (like f, t, l, i, j, c, e top/mid bars)
+        if (x1 < -0.10) {
+            translate(pl)
+                rotate([0, 0, 75])
+                    dom_bezier_petal_2d(len = w * 0.88, w = w * 0.62, sway = 0.0, steps = 12);
+        }
+        if (x2 > 1.05 || (abs(dx) < 0.75 && x2 > 0.32 && y2 >= 1.05)) {
+            translate(pr)
+                rotate([0, 0, -75])
+                    dom_bezier_petal_2d(len = w * 0.85, w = w * 0.58, sway = 0.0, steps = 12);
+        }
+    } else if (abs(dx) >= 0.15 && abs(dy) > 0.45) {
+        // Diagonal / swash stroke -> S-inflected Cubic-Bezier calligraphic curve
+        bend = min(pitch * 0.16, norm(p2 - p1) * 0.14) * (dx * dy >= 0 ? 1 : -1);
+        c1 = [p1[0] + (p2[0] - p1[0]) * 0.28 - bend * 0.55, p1[1] + (p2[1] - p1[1]) * 0.35 + bend * 0.45];
+        c2 = [p1[0] + (p2[0] - p1[0]) * 0.72 + bend * 0.55, p1[1] + (p2[1] - p1[1]) * 0.65 - bend * 0.45];
+
+        cal_bezier_stroke_2d(
+            p0 = p1,
+            p1 = c1,
+            p2 = c2,
+            p3 = p2,
+            w0 = w * 1.02,
+            w_mid = w * 0.90,
+            w1 = w * 1.02,
+            style_mode = style_mode,
+            steps = 6
+        );
+    } else {
+        hull() {
+            translate(p1) cal_nib_2d(w, style_mode);
+            translate(p2) cal_nib_2d(w, style_mode);
+        }
+    }
+}
+
+// Sweeping logarithmic-spiral & acanthus-petal terminal flourishes anchored to outer word stems
+module cal_word_flourishes_2d(total_stems, pitch, base_sw, style_mode) {
+    x0 = -((total_stems - 1) * pitch) / 2;
+    x_end = ((total_stems - 1) * pitch) / 2;
+    w_fl = max(0.95, base_sw * 0.62);
+
+    // Left leading calligraphic scroll & acanthus leaf (welded directly into stem 0 at x = x0)
+    p_anchor_l = [x0, pitch * 0.78];
+    p_curl_l   = [x0 - pitch * 0.42, pitch * 1.12];
+    cal_bezier_stroke_2d(
+        p0 = p_anchor_l,
+        p1 = [x0 - pitch * 0.18, pitch * 0.74],
+        p2 = [x0 - pitch * 0.44, pitch * 0.88],
+        p3 = p_curl_l,
+        w0 = base_sw * 0.88,
+        w_mid = w_fl,
+        w1 = w_fl * 0.82,
+        style_mode = style_mode,
+        steps = 6
+    );
+    translate(p_curl_l)
+        rotate([0, 0, 28])
+            dom_bezier_petal_2d(len = base_sw * 1.15, w = base_sw * 0.70, sway = base_sw * 0.15, steps = 12);
+
+    // Trailing upper shoulder flourish on rightmost stem (welded directly into stem N-1 at x = x_end)
+    p_anchor_r = [x_end, pitch * 1.02];
+    p_curl_r   = [x_end + pitch * 0.38, pitch * 0.68];
+    cal_bezier_stroke_2d(
+        p0 = p_anchor_r,
+        p1 = [x_end + pitch * 0.22, pitch * 1.06],
+        p2 = [x_end + pitch * 0.40, pitch * 0.88],
+        p3 = p_curl_r,
+        w0 = base_sw * 0.84,
+        w_mid = w_fl * 0.92,
+        w1 = w_fl * 0.78,
+        style_mode = style_mode,
+        steps = 6
+    );
+    translate(p_curl_r)
+        rotate([0, 0, -148])
+            dom_bezier_petal_2d(len = base_sw * 1.08, w = base_sw * 0.66, sway = -base_sw * 0.15, steps = 12);
+}
+
+module cal_render_half_plan_2d(
+    plan,
+    total_stems,
+    pitch,
+    base_sw,
+    style_mode,
+    connect_top_rail_y = 0,
+    use_natural_curves = natural_word_curves
+) {
     x0 = -((total_stems - 1) * pitch) / 2;
     union() {
         for (idx = [0 : len(plan) - 1]) {
@@ -715,9 +1359,13 @@ module cal_render_half_plan_2d(plan, total_stems, pitch, base_sw, style_mode, co
                 p1 = [gx + s[0] * pitch, s[1] * pitch];
                 p2 = [gx + s[2] * pitch, s[3] * pitch];
                 w = base_sw * s[4];
-                hull() {
-                    translate(p1) cal_nib_2d(w, style_mode);
-                    translate(p2) cal_nib_2d(w, style_mode);
+                if (use_natural_curves) {
+                    cal_natural_stroke_2d(gx, s, pitch, base_sw, style_mode);
+                } else {
+                    hull() {
+                        translate(p1) cal_nib_2d(w, style_mode);
+                        translate(p2) cal_nib_2d(w, style_mode);
+                    }
                 }
                 // In upright_framed mode, bridge floating 'i'/'j' dots cleanly into the upper frame rail
                 if (connect_top_rail_y > 0 && s[1] > 1.45 && s[3] > 1.45) {
@@ -727,6 +1375,9 @@ module cal_render_half_plan_2d(plan, total_stems, pitch, base_sw, style_mode, co
                     }
                 }
             }
+        }
+        if (use_natural_curves && total_stems >= 2) {
+            cal_word_flourishes_2d(total_stems, pitch, base_sw, style_mode);
         }
     }
 }
@@ -769,16 +1420,12 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
             up(outer_h / 2)
                 rotate([90, 0, 0])
                     union() {
-                        // Full-depth 180-deg symmetric stadium frame + calligraphic letterforms
+                        // Full-depth 180-deg symmetric stadium/cartouche frame + calligraphic letterforms
                         linear_extrude(height = depth_y, center = true, convexity = 10)
                             union() {
                                 inner_r = max(1.0, base_corner_radius - rail_t * 0.5);
                                 difference() {
-                                    offset(r = base_corner_radius)
-                                        square([
-                                            max(1, outer_w - 2 * base_corner_radius),
-                                            max(1, outer_h - 2 * base_corner_radius)
-                                        ], center = true);
+                                    amb_ancient_cartouche_2d(outer_w, outer_h, base_corner_radius, base_style, false);
                                     offset(r = inner_r)
                                         square([
                                             max(1, outer_w - 2 * rail_t - 2 * inner_r),
@@ -809,63 +1456,69 @@ module ambigram_calligraphic_180(raw_a, raw_b) {
             );
         }
     } else {
-        // Flat Relief Plaque / Coaster / Keychain (zero overhangs, 2-color swap ready at z = base_height!)
+        // Flat Relief Plaque / Coaster / Keychain on Ancient Cartouche Base Plate
         is_keychain = (calligraphic_form == "keychain");
         tab_r = 5.5;
         hole_r = 2.4;
-        plaque_w = span_x + 2 * base_margin + 6;
-        plaque_d = span_y + 2 * base_margin + 4;
+        extra_frame_w = (base_style != "classic_rounded") ? 12.0 : 6.0;
+        extra_frame_d = (base_style != "classic_rounded") ? 10.0 : 4.0;
+        plaque_w = span_x + 2 * base_margin + extra_frame_w;
+        plaque_d = span_y + 2 * base_margin + extra_frame_d;
         z_plate = include_base ? max(1.6, base_height) : 0;
+        recess_h = (include_base && base_style != "classic_rounded" && z_plate >= 2.6) ? 0.35 : 0.0;
+        z_sanctuary = z_plate - recess_h;
         embed = include_base ? 0.3 : 0;
 
-        difference() {
-            union() {
-                if (include_base) {
-                    st_color(AMB_BASE_COLOR)
-                        chamfered_extrude(z_plate, min(base_chamfer, z_plate * 0.35))
-                            union() {
-                                offset(r = base_corner_radius)
-                                    square([
-                                        max(1, plaque_w - 2 * base_corner_radius),
-                                        max(1, plaque_d - 2 * base_corner_radius)
-                                    ], center = true);
-                                if (is_keychain) {
-                                    // 180-deg symmetric dual tabs or left lanyard lug
-                                    translate([-plaque_w / 2 - tab_r * 0.45, 0])
-                                        circle(r = tab_r, $fn = 32);
-                                }
-                            }
-                }
-
-                st_color(AMB_TEXT_COLOR)
-                    up(z_plate - embed)
-                        linear_extrude(height = relief_h + embed, convexity = 10)
-                            union() {
-                                cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
-                                rotate([0, 0, 180])
-                                    cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
-                            }
-            }
-
-            if (include_base && is_keychain) {
-                translate([-plaque_w / 2 - tab_r * 0.52, 0, -0.5])
-                    cylinder(h = z_plate + relief_h + 2, r = hole_r, $fn = 28);
-            }
-
-            // Whole-cell 45-deg vaulted structural lightweighting core under the calligraphic plaque base
+        union() {
             if (include_base) {
-                fdm_structural_core_cutter(
-                    w = plaque_w,
-                    d = plaque_d,
-                    h = min(2.4, z_plate - 1.0),
-                    mode = core_pattern,
-                    cell_size = (z_plate >= 3.0) ? 5.0 : 3.6,
-                    rib_t = 1.6,
-                    rim_w = 3.4,
-                    corner_r = base_corner_radius,
-                    target_color = AMB_BASE_COLOR
-                );
+                difference() {
+                    amb_ancient_base_plate_3d(
+                        w = plaque_w,
+                        d = plaque_d,
+                        z_plate = z_plate,
+                        chamfer = base_chamfer,
+                        corner_r = base_corner_radius,
+                        style = base_style,
+                        trim_h = min(0.95, relief_h * 0.52),
+                        embed = embed,
+                        is_keychain = is_keychain,
+                        tab_r = tab_r,
+                        text_keepout_w = span_x + 2.4,
+                        text_keepout_d = span_y + 2.0
+                    );
+
+                    if (is_keychain) {
+                        ear_r = min(11.5, max(6.4, plaque_d * 0.18));
+                        lug_x = (base_style != "classic_rounded")
+                            ? (-plaque_w / 2 - ear_r * 0.82 - tab_r * 0.35)
+                            : (-plaque_w / 2 - tab_r * 0.52);
+                        translate([lug_x, 0, -0.5])
+                            cylinder(h = z_plate + relief_h + 2, r = hole_r, $fn = 28);
+                    }
+
+                    // Whole-cell 45-deg vaulted structural lightweighting core under the calligraphic plaque base
+                    fdm_structural_core_cutter(
+                        w = plaque_w,
+                        d = plaque_d,
+                        h = min(2.0, z_plate - 1.0),
+                        mode = core_pattern,
+                        cell_size = (z_plate >= 3.0) ? 5.0 : 3.6,
+                        rib_t = 1.6,
+                        rim_w = 3.4,
+                        corner_r = base_corner_radius,
+                        target_color = AMB_BASE_COLOR
+                    );
+                }
             }
+
+            st_color(AMB_TEXT_COLOR)
+                up(z_sanctuary - embed)
+                    linear_extrude(height = relief_h + recess_h + embed, convexity = 10)
+                        union() {
+                            cal_render_half_plan_2d(plan_a, total_stems, pitch, sw, calligraphic_style, 0);
+                            rotate([0, 0, 180])
+                                cal_render_half_plan_2d(plan_b, total_stems, pitch, sw, calligraphic_style, 0);
+                        }
         }
     }
 }

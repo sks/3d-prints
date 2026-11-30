@@ -958,15 +958,63 @@ export function generateCalligraphicCandidates(rawWord1, rawWord2, maxResults = 
   return candidates.slice(0, maxResults);
 }
 
+function cubicBezierPt2D(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  const u2 = u * u;
+  const t2 = t * t;
+  const b0 = u2 * u;
+  const b1 = 3 * u2 * t;
+  const b2 = 3 * u * t2;
+  const b3 = t2 * t;
+  return [
+    b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+    b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1],
+  ];
+}
+
 /**
  * Convert a (plan1, plan2) calligraphic candidate into world-space 2D stroke segments
- * centered at (0, 0) in mm.
+ * centered at (0, 0) in mm. When naturalWordCurves is true (default), strokes are
+ * subdivided along Cubic-Bezier calligraphic arches, waisted stems, and outer flourishes.
  */
-export function buildCalligraphicSegmentsMm(plan1, plan2, stemPitchMm = 8.5, strokeRatio = 0.33) {
+export function buildCalligraphicSegmentsMm(
+  plan1,
+  plan2,
+  stemPitchMm = 8.5,
+  strokeRatio = 0.33,
+  naturalWordCurves = true
+) {
   const totalStems = countPlanStems(plan1);
   const x0 = -((totalStems - 1) * stemPitchMm) / 2;
+  const xEnd = ((totalStems - 1) * stemPitchMm) / 2;
   const baseWidth = stemPitchMm * strokeRatio;
   const segments = [];
+
+  const pushSeg = (ax, ay, bx, by, width, rotated180, isDot = false) => {
+    segments.push({
+      x1: rotated180 ? -ax : ax,
+      y1: rotated180 ? -ay : ay,
+      x2: rotated180 ? -bx : bx,
+      y2: rotated180 ? -by : by,
+      width: Math.max(0.75, width),
+      isDot,
+    });
+  };
+
+  const pushBezierStroke = (p0, p1, p2, p3, w0, wMid, w1, rotated180, steps = 5, isDot = false) => {
+    for (let i = 0; i < steps; i++) {
+      const ta = i / steps;
+      const tb = (i + 1) / steps;
+      const qa = cubicBezierPt2D(p0, p1, p2, p3, ta);
+      const qb = cubicBezierPt2D(p0, p1, p2, p3, tb);
+      const tm = (ta + tb) * 0.5;
+      const w =
+        tm < 0.5
+          ? w0 * (1 - tm * 2) + wMid * (tm * 2)
+          : wMid * (1 - (tm - 0.5) * 2) + w1 * ((tm - 0.5) * 2);
+      pushSeg(qa[0], qa[1], qb[0], qb[1], w, rotated180, isDot && i === steps - 1);
+    }
+  };
 
   const emitPlan = (plan, rotated180) => {
     let stemCursor = 0;
@@ -974,26 +1022,94 @@ export function buildCalligraphicSegmentsMm(plan1, plan2, stemPitchMm = 8.5, str
       const g = GLYPH_LIBRARY[code];
       const gx = x0 + stemCursor * stemPitchMm;
       for (const [sx1, sy1, sx2, sy2, wScale] of g.segs) {
-        let x1 = gx + sx1 * stemPitchMm;
-        let y1 = sy1 * stemPitchMm;
-        let x2 = gx + sx2 * stemPitchMm;
-        let y2 = sy2 * stemPitchMm;
-        if (rotated180) {
-          x1 = -x1;
-          y1 = -y1;
-          x2 = -x2;
-          y2 = -y2;
+        const p1 = [gx + sx1 * stemPitchMm, sy1 * stemPitchMm];
+        const p2 = [gx + sx2 * stemPitchMm, sy2 * stemPitchMm];
+        const w = baseWidth * wScale;
+        const dx = sx2 - sx1;
+        const dy = sy2 - sy1;
+        const ym = (sy1 + sy2) * 0.5;
+        const isDot = sy1 > 1.45 && sy2 > 1.45 && Math.abs(dx) < 0.05;
+
+        if (!naturalWordCurves) {
+          pushSeg(p1[0], p1[1], p2[0], p2[1], w, rotated180, isDot);
+          continue;
         }
-        segments.push({
-          x1,
-          y1,
-          x2,
-          y2,
-          width: baseWidth * wScale,
-          isDot: sy1 > 1.45 && sy2 > 1.45 && Math.abs(sx1 - sx2) < 0.05,
-        });
+
+        if (isDot) {
+          pushSeg(p1[0], p1[1], p2[0] + w * 0.16, p2[1] + w * 0.22, w * 1.05, rotated180, true);
+        } else if (Math.abs(dx) < 0.08 && Math.abs(dy) > 0.35) {
+          // Vertical stem -> waisted calligraphic entasis + subtle S-inflection + Gothic crown finial
+          const pb = sy1 <= sy2 ? p1 : p2;
+          const pt = sy1 <= sy2 ? p2 : p1;
+          const yTop = Math.max(sy1, sy2);
+          const sway = stemPitchMm * 0.032;
+          const c1 = [pb[0] - sway, pb[1] + (pt[1] - pb[1]) * 0.33];
+          const c2 = [pt[0] + sway, pb[1] + (pt[1] - pb[1]) * 0.68];
+          pushBezierStroke(pb, c1, c2, pt, w * 1.06, w * 0.84, w * 1.05, rotated180, 5);
+          if (yTop >= 1.78) {
+            pushSeg(pt[0], pt[1], pt[0], pt[1] + w * 0.42, w * 0.86, rotated180, false);
+            pushSeg(pt[0] - w * 0.38, pt[1] - w * 0.12, pt[0] + w * 0.32, pt[1] + w * 0.18, w * 0.58, rotated180, false);
+          }
+        } else if (Math.abs(dx) >= 0.15 && Math.abs(dy) <= 0.45) {
+          // Horizontal / arch / bowl bridge -> Gothic ogee arch or sweeping under-bowl
+          const pl = sx1 <= sx2 ? p1 : p2;
+          const pr = sx1 <= sx2 ? p2 : p1;
+          const span = Math.abs(dx) * stemPitchMm;
+          const isUpperArch = ym >= 0.85;
+          const archLift = isUpperArch
+            ? Math.min(stemPitchMm * 0.23, span * 0.22)
+            : -Math.min(stemPitchMm * 0.14, span * 0.16);
+          const c1 = [pl[0] + (pr[0] - pl[0]) * 0.3, pl[1] + (pr[1] - pl[1]) * 0.3 + archLift];
+          const c2 = [pl[0] + (pr[0] - pl[0]) * 0.7, pl[1] + (pr[1] - pl[1]) * 0.7 + archLift * 0.92];
+          pushBezierStroke(
+            pl,
+            c1,
+            c2,
+            pr,
+            w * 0.95,
+            w * (isUpperArch ? 1.08 : 0.9),
+            w * 0.95,
+            rotated180,
+            5
+          );
+        } else if (Math.abs(dx) >= 0.15 && Math.abs(dy) > 0.45) {
+          // Diagonal / swash stroke -> S-inflected Cubic-Bezier curve
+          const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+          const bend = Math.min(stemPitchMm * 0.16, dist * 0.14) * (dx * dy >= 0 ? 1 : -1);
+          const c1 = [p1[0] + (p2[0] - p1[0]) * 0.28 - bend * 0.55, p1[1] + (p2[1] - p1[1]) * 0.35 + bend * 0.45];
+          const c2 = [p1[0] + (p2[0] - p1[0]) * 0.72 + bend * 0.55, p1[1] + (p2[1] - p1[1]) * 0.65 - bend * 0.45];
+          pushBezierStroke(p1, c1, c2, p2, w * 1.02, w * 0.9, w * 1.02, rotated180, 5);
+        } else {
+          pushSeg(p1[0], p1[1], p2[0], p2[1], w, rotated180, isDot);
+        }
       }
       stemCursor += g.stems;
+    }
+
+    if (naturalWordCurves && totalStems >= 2) {
+      const wFl = Math.max(0.95, baseWidth * 0.62);
+      pushBezierStroke(
+        [x0, stemPitchMm * 0.78],
+        [x0 - stemPitchMm * 0.18, stemPitchMm * 0.74],
+        [x0 - stemPitchMm * 0.44, stemPitchMm * 0.88],
+        [x0 - stemPitchMm * 0.42, stemPitchMm * 1.12],
+        baseWidth * 0.88,
+        wFl,
+        wFl * 0.78,
+        rotated180,
+        4
+      );
+      pushBezierStroke(
+        [xEnd, stemPitchMm * 1.02],
+        [xEnd + stemPitchMm * 0.22, stemPitchMm * 1.06],
+        [xEnd + stemPitchMm * 0.4, stemPitchMm * 0.88],
+        [xEnd + stemPitchMm * 0.38, stemPitchMm * 0.68],
+        baseWidth * 0.84,
+        wFl * 0.92,
+        wFl * 0.75,
+        rotated180,
+        4
+      );
     }
   };
 
@@ -1002,7 +1118,7 @@ export function buildCalligraphicSegmentsMm(plan1, plan2, stemPitchMm = 8.5, str
 
   return {
     totalStems,
-    spanX: (totalStems + 1.4) * stemPitchMm,
+    spanX: (totalStems + 1.5) * stemPitchMm,
     spanY: 4.5 * stemPitchMm,
     segments,
   };

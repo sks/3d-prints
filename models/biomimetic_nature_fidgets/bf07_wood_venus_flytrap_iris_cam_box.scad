@@ -154,9 +154,9 @@ module vbox_star_wheel_2d(r_tip = 42.6, flutes = 12) {
 
 module vbox_inner_cam_core() {
     difference() {
-        union() {
-            // 1. Stained Dark Walnut 12-Point Star-Wheel Base, 8 Snap-Latch Prongs & 4-Tower Spherical Cam Dome
-            dom_theme_color("surface") {
+        // Unified monolithic color per physical part so .3MF export never splits the cam core into partial fragments
+        dom_theme_color("surface") {
+            union() {
                 // Wide 12-point scalloped star-wheel finger-grip flange (z = 0..5.8 mm) with beveled top rim
                 hull() {
                     linear_extrude(height = base_h - 1.2, convexity = 8)
@@ -206,10 +206,8 @@ module vbox_inner_cam_core() {
                             [r_cam - 5.4,  cam_h - (base_h - 0.2)],
                             [r_well - 1.6, cam_h - (base_h - 0.2)]
                         ]);
-            }
 
-            // 2. Botanical Olive 12-Point Star-Wheel Wood-Inlay Bezel & Snap-Collar Accent Ring
-            dom_theme_color("surface_alt") {
+                // 12-Point Star-Wheel Wood-Inlay Bezel Step
                 up(base_h - 0.2)
                     linear_extrude(height = 1.0, convexity = 8)
                         difference() {
@@ -217,10 +215,8 @@ module vbox_inner_cam_core() {
                                 vbox_star_wheel_2d(r_flange, base_flutes);
                             circle(r = r_snap_ring + 0.6, $fn = 80);
                         }
-            }
 
-            // 3. Warm Birch/Gold 4-Tower Cam Rim Crown & Molded [A] Storage Floor Badge
-            dom_theme_color("highlight") {
+                // 4-Tower Cam Rim Crown & Molded [A] Storage Floor Badge
                 difference() {
                     up(cam_h - 0.2)
                         linear_extrude(height = 1.0, convexity = 6)
@@ -344,9 +340,9 @@ module vbox_inner_cam_core() {
 module vbox_outer_twist_cover() {
     r_snap_bore = r_snap_ring + 0.15 + fit_clear;
     difference() {
-        union() {
-            // 1. Stained Walnut Doubly-Curved Spherical Cover Dome (printed right-side-up on Z=0)
-            dom_theme_color("surface") {
+        // Unified monolithic color per physical part so .3MF export never splits the outer cover into partial fragments
+        dom_theme_color("highlight") {
+            union() {
                 // Lower snap-engagement skirt & equatorial spherical band (z = 0..16.4 mm)
                 cylinder(h = 8.2, r1 = r_cover_out - 0.8, r2 = r_cover_out, $fn = 80);
                 up(8.0)
@@ -361,10 +357,8 @@ module vbox_outer_twist_cover() {
                         translate([r_cover_in - 1.3, 0.0, 0.0])
                             linear_extrude(height = 17.2, convexity = 6)
                                 dom_rounded_rect_2d(3.6, 9.2, 1.3);
-            }
 
-            // 2. Botanical Olive Gielis Superformula 8-Sepal Wood-Grain Relief Band (catches wood stain!)
-            dom_theme_color("surface_alt")
+                // Gielis Superformula 8-Sepal Wood-Grain Relief Band (catches wood stain!)
                 up(4.8)
                     linear_extrude(height = 10.6, convexity = 8)
                         difference() {
@@ -379,8 +373,7 @@ module vbox_outer_twist_cover() {
                             circle(r = r_cover_out - 0.6, $fn = 80);
                         }
 
-            // 3. Warm Birch/Gold Top Iris Aperture Crown Collar & Molded [B] Assembly Badge
-            dom_theme_color("highlight") {
+                // Top Iris Aperture Crown Collar & Molded [B] Assembly Badge
                 up(cover_h - 0.2)
                     linear_extrude(height = 1.0, convexity = 6)
                         difference() {
@@ -482,9 +475,9 @@ module vbox_venus_petal_door(is_outer = false) {
     cuff_x     = -r_arc * sin(half_a);
     cuff_y     =  r_arc * cos(half_a) + y_shift;
 
-    union() {
-        // 1. Venus Flytrap Botanical Emerald Curved Spherical Quadrant Petal Shell (z = 0..door_h)
-        dom_theme_color("accent_primary") {
+    // Unified monolithic color per physical door part so .3MF export never splits teeth/pins from the door shell
+    dom_theme_color(is_outer ? "surface_alt" : "accent_primary") {
+        union() {
             translate([0.0, y_shift, 0.0]) {
                 // Band 1 (z = 0..4.8 mm): Equatorial base band & Z=0 first-layer footprint
                 linear_extrude(height = 4.8, convexity = 6)
@@ -532,7 +525,7 @@ module vbox_venus_petal_door(is_outer = false) {
                     cylinder(h = 5.2, r = 2.25, $fn = 28);
             }
 
-            // Swept Inward Helical-Cam Follower Arm & Pin Boss (engages CAM [A]'s 5.4 mm-deep helical slot!)
+            // Swept Inward Helical-Cam Follower Arm & Pin Boss (engages CAM [A]'s 4.2 mm-deep helical slot!)
             translate([0.0, 1.4, 0.0])
                 linear_extrude(height = 2.6, convexity = 6)
                     dom_rounded_rect_2d(8.2, 5.0, 1.6);
@@ -543,10 +536,8 @@ module vbox_venus_petal_door(is_outer = false) {
                 translate([-5.2, -3.2, 0.0])
                     cylinder(h = 5.6, r = 1.85, $fn = 24);
             }
-        }
 
-        // 2. Crimson Venus Flytrap Inner Digesting Lobe & 3 Sensory Trigger-Hair Ribs
-        dom_theme_color("danger")
+            // Venus Flytrap Inner Digesting Lobe & 3 Sensory Trigger-Hair Ribs
             translate([0.0, y_shift, 4.6]) {
                 for (ta = [-18.0, 0.0, 18.0])
                     rotate([0, 0, ta])
@@ -554,8 +545,7 @@ module vbox_venus_petal_door(is_outer = false) {
                             cylinder(h = 8.8, r1 = 0.78, r2 = 0.45, $fn = 16);
             }
 
-        // 3. Warm Birch/Gold Interlocking Venus Flytrap Marginal Cilia Teeth (or Smooth Clamshell Lip) + Badge
-        dom_theme_color("highlight") {
+            // Interlocking Venus Flytrap Marginal Cilia Teeth (or Smooth Clamshell Lip) + Badge
             if (door_edge_style == "venus_teeth") {
                 // 6x Curved Interdigitating Venus Flytrap Marginal Cilia Teeth along the upper jaw rim
                 tooth_offset = is_outer ? 2.6 : -2.6;

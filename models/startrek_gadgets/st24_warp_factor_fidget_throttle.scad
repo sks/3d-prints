@@ -59,13 +59,6 @@ module st24_warp_factor_fidget_throttle() {
                                 st_lcars_pill_2d(5.2, bar_len);
                 }
 
-                // 9 Precision Opposing Clicky Detent Teeth along the throttle slot
-                st_color(ST_SCI_BLUE)
-                    for (i = [0 : warp_stops - 1])
-                        for (sy = [-1, 1])
-                            translate([x0 + i * pitch, -9.0 + sy * 4.4, 0])
-                                cylinder(h = base_h, r = 1.05, $fn = 16);
-
                 // Opal Diffuser White Warp 1-9 WLED Telemetry Diffuser Bars
                 st_color(ER_DIFFUSER_WHITE)
                     for (i = [0 : warp_stops - 1]) {
@@ -108,32 +101,45 @@ module st24_warp_factor_fidget_throttle() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Snap-Captive Compliant Click-Detent Warp Throttle Slider Knob
+        // 9 Precision Opposing Clicky Detent Teeth along the Upper Throttle Slot Throat (added OUTSIDE difference()!)
+        st_color(ST_SCI_BLUE)
+            for (i = [0 : warp_stops - 1])
+                for (sy = [-1, 1])
+                    translate([x0 + i * pitch, -9.0 + sy * 4.35, 2.8])
+                        cylinder(h = base_h - 2.8, r = 0.85, $fn = 16);
+
+        // PART B: Snap-Captive Open-Ended Tuning-Fork Click-Detent Warp Throttle Slider Knob
         translate([0, knob_y, 0]) {
             st_color(ST_LCARS_GOLD)
                 difference() {
                     union() {
                         linear_extrude(height = base_h + 2.0, convexity = 8)
-                            union() {
-                                // Split compliant oval runner that rides inside the 8.4 mm slot
-                                st_lcars_pill_2d(16.0, 7.8);
-                                for (sy = [-1, 1])
-                                    translate([0, sy * 4.1])
-                                        circle(r = 0.95, $fn = 16);
-                            }
-                        // Lower 45-deg snap-retention barbs (compress through the 8.4mm slot and lock into the 11.2mm underside T-slot!)
+                            st_lcars_pill_2d(16.0, 7.6);
+                        for (sy = [-1, 1])
+                            translate([0, sy * 4.05, 2.8])
+                                cylinder(h = base_h - 1.0, r = 0.80, $fn = 16);
+                        // Lower 45-deg diamond snap-retention barb (7.6 mm lead-in at z=0 -> 9.2 mm barb -> 7.6 mm neck)
                         hull() {
-                            linear_extrude(height = 1.0)
-                                st_lcars_pill_2d(12.0, 9.8);
-                            up(2.0)
+                            linear_extrude(height = 0.3)
+                                st_lcars_pill_2d(12.0, 7.6);
+                            up(1.1)
+                                linear_extrude(height = 0.3)
+                                    st_lcars_pill_2d(12.0, 9.2);
+                            up(2.2)
                                 linear_extrude(height = 0.1)
-                                    st_lcars_pill_2d(12.0, 7.8);
+                                    st_lcars_pill_2d(12.0, 7.6);
                         }
                     }
-                    // Center flexure slot so the snap barbs & detent teeth compress with a crisp click!
-                    translate([0, 0, -0.5])
-                        linear_extrude(height = base_h + 3.0)
-                            st_lcars_pill_2d(11.5, 3.6);
+                    // Open-ended full-length tuning-fork flexure slot (x = -10..+10 mm) with 45-deg gabled arch roof
+                    rotate([90, 0, 90])
+                        linear_extrude(height = 20.0, center = true, convexity = 4)
+                            polygon([
+                                [-1.8, -0.5],
+                                [ 1.8, -0.5],
+                                [ 1.8,  base_h - 0.8],
+                                [ 0.0,  base_h + 1.0],
+                                [-1.8,  base_h - 0.8]
+                            ]);
                 }
 
             // Upper Ergonomic Helm Finger Grip Cap with 3-Crest Sinusoidal Warp-Field Wave Profile (wavelength = 9.5 mm)

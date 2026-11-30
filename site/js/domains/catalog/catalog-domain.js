@@ -660,6 +660,19 @@ export function buildVariantDownloadSpecs(model, variant) {
     });
   }
 
+  if (variant.plate_threemf_url) {
+    const pCount = variant.plate_part_count || "All";
+    const pKb = variant.plate_threemf_size_kb ? ` (${variant.plate_threemf_size_kb} KB)` : "";
+    specs.push({
+      kind: "threemf_plate",
+      className: "btn btn-secondary",
+      href: variant.plate_threemf_url,
+      download: true,
+      title: `Download single combined .3MF build plate containing all ${pCount} independent parts arranged on Z = 0`,
+      label: `↓ .3MF (All ${pCount} Parts Plate)${pKb}`,
+    });
+  }
+
   if (Array.isArray(variant.color_threemfs) && variant.color_threemfs.length > 0) {
     for (const c of variant.color_threemfs) {
       specs.push({
@@ -841,6 +854,7 @@ export function rebaseCatalogAssetUrls(catalog, basePrefix = "") {
     for (const v of m.variants || []) {
       v.stl_url = rebaseUrl(v.stl_url);
       v.threemf_url = rebaseUrl(v.threemf_url);
+      v.plate_threemf_url = rebaseUrl(v.plate_threemf_url);
       v.threemf_zip_url = rebaseUrl(v.threemf_zip_url);
       v.threemf_guide_url = rebaseUrl(v.threemf_guide_url);
       v.hero_png = rebaseUrl(v.hero_png);

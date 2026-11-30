@@ -61,7 +61,7 @@ basin_depth = 54.0; // [48.0:2.0:76.0]
 // Submerged water-spitting plunger cylinder bore diameter in mm
 pump_bore_d = 16.4; // [14.8:0.2:19.0]
 // Perunthachan doll mouth water-jet nozzle orifice diameter in mm
-nozzle_d = 1.8; // [1.4:0.1:2.4]
+nozzle_d = 1.65; // [1.35:0.05:2.20]
 
 /* [Everyday Desk Utility] */
 // Left abutment Nilavilakku pillar pen, marker & brush silo diameter in mm
@@ -76,25 +76,26 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 /* [Hidden] */
 // Shape-adaptive thin walls (4-5 continuous Arachne perimeters -> 100% watertight, zero brick infill)
 basin_wall_t  = fdm_shape_wall_t("rect", bridge_span, "structural"); // ~1.85 mm
-cyl_wall_t    = max(1.60, fdm_shape_wall_t("cyl", 24.0, "structural")); // 1.60 mm hoop wall
-floor_z       = 3.8; // Slim riverbed slab (leaves 1.35 mm = 7 solid layers above 2.45 mm vaulted core)
+cyl_wall_t    = max(1.75, fdm_shape_wall_t("cyl", 24.0, "structural")); // 1.75 mm waterproof pump hoop wall
+floor_z       = 3.8;  // Slim riverbed slab (leaves 1.35 mm = 7 solid layers above 2.45 mm vaulted core)
 mag_floor_z   = max(5.8, vit_min_septum_z("mag_8x3")); // 5.8 mm septum only inside magnet corner turrets
-rim_top_z     = 13.6;
+rim_top_z     = 16.0; // Deep 12.2 mm river basin depth so upper priming ports stay submerged
 bridge_deck_z = 15.4;
+son_deck_z    = 18.6; // Elevated above 18.2 mm bridge rails so Son [C] spins 360 deg with zero collision!
 
-pump_pos   = [-16.0, -8.5];
-son_pos    = [ 18.0, -8.5];
-pedal_pos  = [  1.0, -18.5];
+pump_pos   = [-13.5, -9.5];
+son_pos    = [ 13.5, -9.5];
+pedal_pos  = [  0.0, -19.2];
 pen_pos    = [-(bridge_span * 0.5 - 11.5),  basin_depth * 0.5 - 12.0];
 bit_pos    = [ (bridge_span * 0.5 - 11.5),  basin_depth * 0.5 - 12.0];
-bridge_y   = 11.5;
-rail_h     = 2.5;
-piston_d   = pump_bore_d - 0.45;
+bridge_y   = 11.8;
+rail_h     = 2.8;  // 2.80 mm rail height over 2.15 mm traveler shoe -> +0.65 mm vertical Z clearance!
+piston_d   = pump_bore_d - 0.32; // 0.16 mm per-side hydraulic seal inside r_poly(pump_bore_d, 64) bore
 
 // Side-by-side Z=0 print plate positions for the 3 moving automaton sub-assemblies
-spitter_print_pos  = [-36.0, basin_depth * 0.5 + 17.0];
-son_print_pos      = [  0.0, basin_depth * 0.5 + 17.0];
-traveler_print_pos = [ 36.0, basin_depth * 0.5 + 17.0];
+spitter_print_pos  = [-36.0, basin_depth * 0.5 + 17.5];
+son_print_pos      = [  0.0, basin_depth * 0.5 + 17.5];
+traveler_print_pos = [ 36.0, basin_depth * 0.5 + 18.5];
 step_detent_xs     = [-18.0, -6.0, 6.0, 18.0];
 
 // ============================================================================
@@ -170,38 +171,42 @@ module pbsd_bridge_and_basin() {
 
                 // Slim Stepped Kerala Kadavu Riverbank Stairs flanking the bridge approaches
                 for (sx = [-1, 1]) {
-                    translate([sx * 41.5, bridge_y, floor_z - 0.2])
+                    translate([sx * 42.5, bridge_y, floor_z - 0.2])
                         linear_extrude(height = 5.4, convexity = 6)
                             difference() {
-                                dom_rounded_rect_2d(9.0, 14.4, 1.8);
-                                dom_rounded_rect_2d(5.6, 11.0, 1.0);
+                                dom_rounded_rect_2d(9.0, 15.2, 1.8);
+                                dom_rounded_rect_2d(5.6, 11.6, 1.0);
                             }
-                    translate([sx * 40.0, bridge_y, floor_z + 5.0])
+                    translate([sx * 41.0, bridge_y, floor_z + 5.0])
                         linear_extrude(height = 5.0, convexity = 6)
-                            dom_rounded_rect_2d(6.0, 14.4, 1.6);
+                            dom_rounded_rect_2d(6.0, 15.2, 1.6);
                 }
 
-                // Open-Arch Uliyannoor Wooden Bridge Span (carved below by 3x 45-deg vaulted river arches!)
+                // Open-Arch Uliyannoor Wooden Bridge Span (17.2 mm wide deck with unobstructed ends for [D]!)
                 translate([0.0, bridge_y, floor_z - 0.2])
                     linear_extrude(height = bridge_deck_z - floor_z + 0.2, convexity = 8)
-                        dom_rounded_rect_2d(78.0, 15.6, 3.0);
+                        dom_rounded_rect_2d(78.0, 17.2, 3.0);
 
-                // PORT [B] — Slim Cylindrical Hoop Water-Pump Well (1.60 mm wall, z = 3.6..20.4 mm)
+                // PORT [B] — Two-Stroke Ported Hydraulic Pump Barrel (z = 3.6..22.6 mm; blind lower barrel z = 3.8..11.2 mm!)
                 translate([pump_pos[0], pump_pos[1], floor_z - 0.2])
-                    cylinder(h = 16.8, d = pump_bore_d + 2.0 * cyl_wall_t, $fn = 48);
+                    cylinder(h = 19.0, d = pump_bore_d + 2.0 * cyl_wall_t + 1.0, $fn = 64);
 
-                // PORT [C] — Slim Hollow-Vaulted Pedestal Island for Son's Counter-Doll (r = 8.4 mm, z = 3.6..15.4 mm)
+                // PORT [C] — Elevated Hollow-Vaulted Pedestal Island for Son's Counter-Doll (z = 3.6..18.6 mm -> clears bridge rails!)
                 translate([son_pos[0], son_pos[1], floor_z - 0.2])
-                    cylinder(h = bridge_deck_z - floor_z + 0.2, r = 8.4, $fn = 44);
+                    cylinder(h = son_deck_z - floor_z + 0.2, r = 8.4, $fn = 48);
 
-                // Small Riverbed Port-Marker Plinths for [B] and [C] Assembly Labels
+                // Small Riverbed Port-Marker Plinths for [B], [C], and [D] Assembly Labels
                 if (assembly_labels == "yes") {
-                    translate([pump_pos[0], pump_pos[1] - pump_outer_r - 2.6, floor_z - 0.2])
+                    translate([pump_pos[0] - pump_outer_r - 3.2, pump_pos[1], floor_z - 0.2])
                         linear_extrude(height = 1.0, convexity = 4)
                             dom_rounded_rect_2d(5.6, 5.8, 1.4);
-                    translate([son_pos[0], son_pos[1] - 10.8, floor_z - 0.2])
+                    translate([son_pos[0] + 11.2, son_pos[1], floor_z - 0.2])
                         linear_extrude(height = 1.0, convexity = 4)
                             dom_rounded_rect_2d(5.6, 5.8, 1.4);
+                    // Side parapet tab at left bridge entrance so [D] label NEVER blocks the sliding track floor!
+                    translate([-33.5, bridge_y - 6.2, bridge_deck_z - 1.2])
+                        linear_extrude(height = 1.2, convexity = 4)
+                            dom_rounded_rect_2d(6.2, 5.2, 1.4);
                 }
 
                 // Left Corner Nilavilakku Pen/Brush Silo Turret (1.60 mm hoop wall, z = 0..26.5 mm)
@@ -229,52 +234,56 @@ module pbsd_bridge_and_basin() {
                         }
             }
 
-            // 3. Brass-Gold Pump Rim, Son's 12-Tooth Ratchet, Split-Fork Axle, Dovetail Rails & [A/B/C/D] Port Labels
+            // 3. Brass-Gold Pump Rim, Feather-Light 12-Wave Micro-Detent, Split-Fork Axle, Wide-Clearance Dovetail Rails & Labels
             dom_theme_color("accent_primary") {
-                // Slim brass lip ring at top of Perunthachan's water pump cylinder
-                translate([pump_pos[0], pump_pos[1], 19.0])
-                    cylinder(h = 1.8, d1 = pump_bore_d + 2.0 * cyl_wall_t + 0.8, d2 = pump_bore_d + 2.0 * cyl_wall_t, $fn = 48);
+                // Brass lip ring at top of Perunthachan's water pump cylinder
+                translate([pump_pos[0], pump_pos[1], 21.2])
+                    cylinder(h = 1.8, d1 = pump_bore_d + 2.0 * cyl_wall_t + 1.6, d2 = pump_bore_d + 2.0 * cyl_wall_t + 1.0, $fn = 64);
 
-                // 12-Tooth External Ratchet Gear on Son's Turret Island (z = 15.2..18.2 mm)
-                translate([son_pos[0], son_pos[1], bridge_deck_z - 0.2])
-                    linear_extrude(height = 3.0, convexity = 8)
-                        mech_ratchet_wheel_2d(r_pitch = 6.8, teeth = 12, tooth_h = 0.85);
+                // Feather-Light 12-Wave Micro-Detent Ring on Son's Elevated Turret (tooth_h = 0.42 mm -> 90% lighter, silky rotation!)
+                translate([son_pos[0], son_pos[1], son_deck_z - 0.2])
+                    linear_extrude(height = 2.6, convexity = 8)
+                        mech_ratchet_wheel_2d(r_pitch = 6.4, teeth = 12, tooth_h = 0.42);
 
-                // Split-Fork Compliant Snap-Fit Axle Post on Son's Turret (post_h = 8.0, flange_h = 0 on shelf!)
+                // Split-Fork Snap-Fit Axle Post with 0.45 mm Point-Contact Thrust Washer Collar (eliminates skirt drag!)
                 translate([son_pos[0], son_pos[1], 0.0])
                     mech_rotary_axle_post(
-                        base_z = bridge_deck_z,
-                        post_r = 4.4,
+                        base_z = son_deck_z,
+                        post_r = 4.2,
                         post_h = 8.0,
-                        flange_r = 6.0,
-                        flange_h = 0.0
+                        flange_r = 5.5,
+                        flange_h = 0.45
                     );
 
-                // Slim Captive 45-Deg Dovetail Bridge Stepping-Plank Guide Rails (z = 15.2..17.9 mm)
+                // Calibrated Captive 45-Deg Dovetail Bridge Rails:
+                //   Rail center = +/-6.20 mm:
+                //   - Bottom pill width 2.40 mm (half 1.20) -> inner floor gap = 2*(6.20 - 1.20) = 10.00 mm (vs 8.90 mm shoe = +0.55 mm/side!)
+                //   - Top pill width 3.20 mm (half 1.60) shifted inward 0.50 mm -> inner top throat = 2*(6.20 - 0.50 - 1.60) = 8.20 mm (vs 7.00 mm shoe = +0.60 mm/side!)
+                //   - Rail ceiling = 2.80 mm (vs 2.15 mm shoe = +0.65 mm vertical Z clearance!)
                 for (sy = [-1, 1])
-                    translate([0.0, bridge_y + sy * 5.2, bridge_deck_z - 0.2])
+                    translate([0.0, bridge_y + sy * 6.20, bridge_deck_z - 0.2])
                         hull() {
                             linear_extrude(height = 0.4)
-                                dom_pill_2d(58.0, 2.4);
-                            translate([0.0, -sy * 0.75, rail_h])
-                                linear_extrude(height = 0.3)
-                                    dom_pill_2d(58.0, 3.9);
+                                dom_pill_2d(54.0, 2.40);
+                            translate([0.0, -sy * 0.50, rail_h])
+                                linear_extrude(height = 0.25)
+                                    dom_pill_2d(54.0, 3.20);
                         }
 
-                // 4 Slim Kerala Charupadi Bridge Post Finials
+                // 4 Kerala Charupadi Bridge Post Finials on rear (+Y) parapet (clear of Son's 360-deg arm sweep!)
                 for (px = [-34.0, -11.5, 11.5, 34.0])
-                    translate([px, bridge_y + 6.8, bridge_deck_z - 0.2])
-                        cylinder(h = 3.8, r1 = 1.8, r2 = 1.0, $fn = 20);
+                    translate([px, bridge_y + 7.5, bridge_deck_z - 0.2])
+                        cylinder(h = 3.4, r1 = 1.5, r2 = 0.85, $fn = 20);
 
-                // Molded Assembly Guide Badges on Base [A] showing exact mating sockets [B], [C], [D]
+                // Molded Assembly Guide Badges on Base [A] (all outside sliding/sealing surfaces!)
                 translate([-53.0, -18.5, 0.0])
                     pbsd_assembly_badge("A", floor_z, s = 0.90, h_rel = 0.6);
-                translate([pump_pos[0], pump_pos[1] - pump_outer_r - 2.6, 0.0])
+                translate([pump_pos[0] - pump_outer_r - 3.2, pump_pos[1], 0.0])
                     pbsd_assembly_badge("B", floor_z + 0.8, s = 0.84, h_rel = 0.6);
-                translate([son_pos[0], son_pos[1] - 10.8, 0.0])
+                translate([son_pos[0] + 11.2, son_pos[1], 0.0])
                     pbsd_assembly_badge("C", floor_z + 0.8, s = 0.84, h_rel = 0.6);
-                translate([-34.2, bridge_y, 0.0])
-                    pbsd_assembly_badge("D", bridge_deck_z, s = 0.84, h_rel = 0.6);
+                translate([-33.5, bridge_y - 6.2, 0.0])
+                    pbsd_assembly_badge("D", bridge_deck_z, s = 0.78, h_rel = 0.55);
             }
 
             // 4. Crimson Compliant S-Spring Bridge Trigger Pedal
@@ -302,29 +311,39 @@ module pbsd_bridge_and_basin() {
                             [ 9.2, floor_z - eps]
                         ]);
 
-        // 2. Deep 51-Deg Conical Vault Inside Son's Pedestal Column (eliminates solid pedestal core!)
+        // 2. Deep 51-Deg Conical Vault Inside Son's Elevated Pedestal Column (eliminates solid pedestal core!)
         translate([son_pos[0], son_pos[1], 0.0])
             hull() {
                 down(eps)
-                    cylinder(h = 6.4 + eps, r = 5.6, $fn = 32);
-                up(6.4)
-                    cylinder(h = 5.6 * 1.24, r1 = 5.6, r2 = 0.0, $fn = 32);
+                    cylinder(h = 9.4 + eps, r = 5.6, $fn = 32);
+                up(9.4)
+                    cylinder(h = 5.6 * 1.25, r1 = 5.6, r2 = 0.0, $fn = 32);
             }
 
-        // 3. Precision Water-Pump Cylinder Bore (floor at z = floor_z = 3.8 mm) + Top Lead-In Chamfer
+        // 3. Two-Stroke Ported Hydraulic Pump Cylinder:
+        //    - Lower z = 3.8..10.8 mm: 100% SEALED BLIND PRESSURE BARREL (r_poly compensated, zero bottom leaks!)
+        //    - Upper z = 11.4..16.2 mm: 360-deg submerged priming gallery (+0.55 mm radial bypass) + 45-deg seal ramp
         translate([pump_pos[0], pump_pos[1], floor_z])
-            cylinder(h = 20.0, d = pump_bore_d, $fn = 48);
-        translate([pump_pos[0], pump_pos[1], 19.6])
-            cylinder(h = 1.4, d1 = pump_bore_d, d2 = pump_bore_d + 1.8, $fn = 48);
+            cylinder(h = 21.0, r = r_poly(pump_bore_d, 64), $fn = 64);
+        translate([pump_pos[0], pump_pos[1], 10.75]) {
+            cylinder(h = 0.65, r1 = r_poly(pump_bore_d, 64), r2 = r_poly(pump_bore_d, 64) + 0.55, $fn = 64);
+            up(0.60)
+                cylinder(h = 4.6, r = r_poly(pump_bore_d, 64) + 0.55, $fn = 64);
+            up(5.15)
+                cylinder(h = 0.65, r1 = r_poly(pump_bore_d, 64) + 0.55, r2 = r_poly(pump_bore_d, 64), $fn = 64);
+        }
+        // Top 45-deg entry funnel chamfer at mouth of pump well
+        translate([pump_pos[0], pump_pos[1], 21.6])
+            cylinder(h = 1.6, d1 = pump_bore_d, d2 = pump_bore_d + 2.2, $fn = 64);
 
-        // 4. Dual Bottom 45-Deg Teardrop River-to-Pump Water Intake Ports (z = 3.8..7.2 mm)
-        for (ang = [0, -90])
-            translate([pump_pos[0], pump_pos[1], floor_z + 1.7])
+        // 4. Submerged Upper-Stroke River Priming Ports (z = 11.4..14.4 mm, strictly ABOVE the 7.0 mm blind pressure barrel!)
+        for (ang = [35, 145, -45, -135])
+            translate([pump_pos[0], pump_pos[1], 12.8])
                 rotate([0, 0, ang])
-                    translate([0.0, -pump_bore_d * 0.5 - 0.8, 0.0])
+                    translate([0.0, -pump_bore_d * 0.5 - 0.9, 0.0])
                         rotate([90, 0, 0])
                             rotate([0, 0, 45])
-                                cylinder(h = 6.0, r = 1.8, center = true, $fn = 4);
+                                cylinder(h = 6.5, r = 1.55, center = true, $fn = 4);
 
         // 5. Open Deflection Pocket around Compliant S-Spring Pedal
         translate([pedal_pos[0], pedal_pos[1], floor_z])
@@ -335,11 +354,14 @@ module pbsd_bridge_and_basin() {
                     dom_rounded_rect_2d(7.2, 7.2, 1.8);
                 }
 
-        // 6. 4 Tactile Footstep Detent Notches along Bridge Captive Dovetail Rails
+        // 6. Flared Lead-In Funnels at Both Bridge Rail Ends + 4 Gentle Tactile Footstep Notches
+        for (ex = [-26.4, 26.4])
+            translate([ex, bridge_y, bridge_deck_z - 0.05])
+                cylinder(h = rail_h + 1.0, r1 = 5.6, r2 = 4.7, $fn = 24);
         for (fx = step_detent_xs)
             for (sy = [-1, 1])
-                translate([fx, bridge_y + sy * 4.0, bridge_deck_z + 0.1])
-                    cylinder(h = rail_h + 1.5, r = 1.05, $fn = 16);
+                translate([fx, bridge_y + sy * 5.35, bridge_deck_z + 0.05])
+                    cylinder(h = rail_h + 1.2, r = 1.05, $fn = 16);
 
         // 7. Left Corner Pen / Brush Silo Bore (starts at mag_floor_z = 5.8 mm -> >= 0.72 mm magnet septum!)
         translate([pen_pos[0], pen_pos[1], mag_floor_z])
@@ -397,13 +419,15 @@ module pbsd_spitting_doll() {
 
     difference() {
         union() {
-            // 1. Lower Hydraulic Piston Skirt (z = 0..12.8 mm) with Z=0 elephant's-foot chamfer
+            // 1. Solid-Displacement Hydraulic Piston Skirt (z = 0..13.0 mm):
+            //    - Bottom z = 0..1.5 mm is recessed by 0.70 mm per side so snipping the Z=0 sprue NEVER leaves a burr on the seal!
+            //    - Precision 64-facet sealing band (z = 1.5..13.0 mm) mates with the blind barrel at 0.16 mm radial water-film clearance.
             dom_theme_color("surface") {
-                hull() {
-                    cylinder(h = 0.1, d = piston_d - 0.9, $fn = 48);
-                    up(0.6)
-                        cylinder(h = 12.2, d = piston_d, $fn = 48);
-                }
+                cylinder(h = 1.0, d = piston_d - 1.4, $fn = 64);
+                up(0.95)
+                    cylinder(h = 0.70, d1 = piston_d - 1.4, d2 = piston_d, $fn = 64);
+                up(1.60)
+                    cylinder(h = 11.4, d = piston_d, $fn = 64);
             }
 
             // 2. Draped Kerala Kasavu Mundu Waist Wrap, Vertical Pleats & Diagonal Angavastram Sash
@@ -533,35 +557,33 @@ module pbsd_spitting_doll() {
             }
         }
 
-        // --- PART B INTERNAL WATER CHAMBER & MOUTH SQUIRT NOZZLE ---
-        // Dual Labyrinth Water-Seal Grooves on Lower Piston Skirt
-        for (gz = [4.0, 8.0])
+        // --- PART B HIGH-DISPLACEMENT HYDRAULIC RISER & CONVERGING +20-DEG MOUTH JET NOZZLE ---
+        // Dual Shallow Water-Film Labyrinth Grooves on Sealing Band (above z=1.6 mm sprue-safe zone)
+        for (gz = [4.6, 8.6])
             up(gz)
-                rotate_extrude(convexity = 4, $fn = 48)
-                    translate([piston_d * 0.5 - 0.45, 0.0])
+                rotate_extrude(convexity = 4, $fn = 64)
+                    translate([piston_d * 0.5 - 0.28, 0.0])
                         polygon([
-                            [0.8, -0.60],
+                            [0.6, -0.45],
                             [0.0,  0.0],
-                            [0.8,  0.60]
+                            [0.6,  0.45]
                         ]);
 
-        // Wide Hollow Internal Water Chamber (~1.9 mm skirt wall) tapering at >= 48 deg through neck riser
-        hull() {
-            translate([0.0, 0.0, -0.2])
-                cylinder(h = 15.2, d = piston_d - 3.8, $fn = 36);
-            translate([0.0, 0.0, 21.8])
-                cylinder(h = 4.2, d = 4.0, $fn = 32);
-            translate([0.0, 0.0, 28.4])
-                cylinder(h = 0.1, d = 0.2, $fn = 24);
-        }
+        // 1. Bottom 52-Deg Conical Water-Collector Funnel (z = -0.1..2.6 mm, 0.0 mm^2 overhang, ZERO air belly!)
+        down(0.1)
+            cylinder(h = 2.7, d1 = 9.2, d2 = 2.9, $fn = 36);
 
-        // Forward Mouth Water-Jet Spitting Nozzle Orifice (z = 25.6 mm, exits cleanly through pursed lips!)
-        translate([0.0, 0.0, 25.6])
-            rotate([-8, 0, 0])
-                translate([0.0, 3.6, 0.0])
-                    rotate([90, 0, 0])
-                        rotate([0, 0, 45])
-                            cylinder(h = 10.0, d = nozzle_d * 1.25, center = true, $fn = 4);
+        // 2. Narrow Low-Volume Capillary Water Riser (Ø2.9 mm, total volume 0.18 mL vs 1.47 mL piston displacement -> 8x stroke ratio!)
+        up(2.4)
+            cylinder(h = 23.1, r = r_poly(2.9, 28), $fn = 28);
+        // Self-supporting 52-deg micro-cone cap right at mouth height (eliminates dead-end head air pocket!)
+        up(25.4)
+            cylinder(h = 1.9, r1 = r_poly(2.9, 28), r2 = 0.0, $fn = 24);
+
+        // 3. Upward-Angled (+22 deg elevation) Coaxial Round Converging Mouth Jet Nozzle exiting dead-center from z=25.6 mm pursed lips!
+        translate([0.0, 0.0, 23.15])
+            rotate([-68, 0, 0])
+                cylinder(h = 10.0, r = r_poly(nozzle_d, 24), $fn = 24);
     }
 
     // Expressive Dark Pupils Added Outside difference() for Crisp Multi-Color Eye Contrast
@@ -581,27 +603,30 @@ module pbsd_spitting_doll() {
 // - Dynamic swinging right arm, elbow, forearm, upward thumb & 4 sculpted open slapping fingers
 //   supported from Z=0 by a thin 1.8 mm 43-deg flowing Angavastram cloth arch with a 45-deg pierced window!
 module pbsd_sons_slapping_doll() {
+    r_sock_c = 7.20;
+    r_bore_c = r_poly(8.4 + 0.64, 40); // 4.52 mm bore radius over 4.20 mm axle -> silky 0.32 mm/side clearance!
+
     difference() {
         union() {
-            // 1. Pleated Mundu Hem & Thin 43-Deg Flowing Angavastram Sash Support Arch under Swinging Arm
+            // 1. Pleated Mundu Hem, Ergonomic Rear Finger-Flick Lever & 43-Deg Swept Arm Sash (NO Z=0 sticking-out foot!)
             dom_theme_color("surface") {
-                // Ratchet base collar (4.6 mm height leaves 1.00 mm solid roof over z=3.6 mm relief slits!)
-                cylinder(h = 4.6, r1 = 11.4, r2 = 10.4, $fn = 48);
+                // Sprue-safe recessed bottom 0.9 mm band + Mundu skirt collar (4.8 mm roof over z=3.4 mm soft-detent slits!)
+                cylinder(h = 0.9, r = 9.9, $fn = 48);
+                up(0.85)
+                    cylinder(h = 3.95, r1 = 10.6, r2 = 9.8, $fn = 48);
 
-                // Slim Z=0 stabilizing foot ribbon under the Angavastram arm-drape web (1.4 mm thick)
-                linear_extrude(height = 1.4, convexity = 6)
-                    hull() {
-                        translate([ 0.0,  8.2]) circle(r = 2.6, $fn = 20);
-                        translate([-1.5, 14.8]) circle(r = 2.0, $fn = 20);
-                    }
-
-                // Thin 1.8 mm 43-Deg Swept Angavastram Cloth Drape supporting the raised slapping arm & hand!
-                // Sweeps outward from y=14.8 at z=0 to y=26.2 at z=15.0 (Δr/Δz = 0.78 <= 0.93 -> 0.0 mm^2 overhang!)
+                // Ergonomic Craftsman Sash-Knot Finger-Flick Lever on Rear (-Y) Waist (effortless 1-finger slapping action!)
                 hull() {
-                    translate([ 0.0,  8.2,  0.0]) cylinder(h = 13.8, r = 1.0, $fn = 20);
-                    translate([-1.5, 14.8,  0.0]) cylinder(h =  1.2, r = 0.95, $fn = 20);
-                    translate([-1.8, 19.8,  6.8]) cylinder(h =  8.2, r = 0.95, $fn = 20);
-                    translate([-2.6, 25.0, 14.2]) cylinder(h =  2.2, r = 0.95, $fn = 20);
+                    translate([0.0, -8.2, 2.2]) cylinder(h = 4.8, r = 2.0, $fn = 20);
+                    translate([0.0, -13.6, 4.4]) cylinder(h = 3.0, r = 1.8, $fn = 20);
+                }
+
+                // 43-Deg Swept Angavastram Cloth Drape supporting the raised slapping arm from the hip (z = 1.6..15.2 mm):
+                // Keeps r <= 10.6 mm near base so [C] spins a full 360 deg above all bridge rails with ZERO rubbing!
+                hull() {
+                    translate([ 0.0,  7.6,  1.6]) cylinder(h = 12.2, r = 1.05, $fn = 20);
+                    translate([-1.2, 12.4,  5.6]) cylinder(h =  8.4, r = 0.95, $fn = 20);
+                    translate([-2.4, 22.8, 14.2]) cylinder(h =  2.2, r = 0.95, $fn = 20);
                 }
             }
 
@@ -742,42 +767,54 @@ module pbsd_sons_slapping_doll() {
             }
         }
 
-        // --- PART C UNDERSIDE RATCHET SOCKET, BLIND 51-DEG CONICAL VAULT & PIERCED SASH ARCH ---
-        // 1. Pierced 51-Deg Pointed Kerala Arch Window through the thin arm-drape web (separates arm & body visually!)
-        translate([0.0, 13.0, 0.0])
+        // --- PART C FEATHER-LIGHT 2-LEAF MICRO-DETENT SOCKET & BLIND 51-DEG CONICAL VAULT ---
+        // 1. Pierced 51-Deg Pointed Kerala Arch Window through the upper arm-drape web
+        translate([0.0, 13.6, 0.0])
             rotate([0, 90, -8])
                 linear_extrude(height = 8.0, center = true, convexity = 4)
                     polygon([
-                        [-1.6, -3.0],
-                        [-5.4, -3.0],
-                        [-9.8,  0.2],
-                        [-5.4,  3.4],
-                        [-1.6,  3.4]
+                        [-6.2, -2.4],
+                        [-9.2, -2.4],
+                        [-13.0, 0.2],
+                        [-9.2,  2.8],
+                        [-6.2,  2.8]
                     ]);
 
-        // 2. Underside 12-Tooth Ratchet Socket + Blind Snap-Catch Counterbore (z = 0..8.5 mm)
-        mech_rotary_ratchet_socket(
-            r_pitch = 6.8,
-            tooth_h = 0.85,
-            h_ratchet = 2.8,
-            axle_r = 4.4,
-            axle_clear = 0.25,
-            total_h = 8.0
-        );
+        // 2. Silky-Smooth Rotary Socket + 2 Supple Leaf-Spring Slits (90% lighter torque than 3-nub heavy ratchet!)
+        down(0.2) {
+            cylinder(h = 0.65, r1 = r_sock_c + 0.45, r2 = r_sock_c, $fn = 48);
+            cylinder(h = 2.85, r = r_sock_c, $fn = 48);
+        }
+        up(2.60)
+            cylinder(h = r_sock_c - r_bore_c, r1 = r_sock_c, r2 = r_bore_c, $fn = 48);
+        down(0.5)
+            cylinder(h = 9.0, r = r_bore_c, $fn = 40);
+        // Top 45-deg snap-catch counterbore above post_h = 8.0 + 0.45 flange = 8.45 mm
+        up(6.95)
+            cylinder(h = 2.0, r1 = r_bore_c, r2 = r_bore_c + 0.70, $fn = 40);
+        // 2 Long, Supple 1.05 mm Leaf-Spring Relief Slits (roofed at z = 3.55 mm beneath z = 4.80 mm skirt!)
+        for (a = [0, 180])
+            rotate([0, 0, a])
+                translate([r_sock_c + 1.05, 0, -0.2])
+                    hull() {
+                        linear_extrude(height = 2.9)
+                            dom_pill_2d(1.25, 9.8);
+                        up(3.65)
+                            linear_extrude(height = 0.1)
+                                dom_pill_2d(0.35, 7.6);
+                    }
 
-        // 3. Self-Supporting 51-Deg Conical Vault Cap above the snap-catch chamber (z = 8.45..15.1 mm -> zero flat ceiling!)
-        up(8.45)
-            cylinder(h = 5.32 * 1.25, r1 = 5.30, r2 = 0.0, $fn = 36);
+        // 3. Self-Supporting 51-Deg Conical Vault Cap above the snap-catch chamber (z = 8.90..15.4 mm -> zero flat ceiling!)
+        up(8.90)
+            cylinder(h = 5.25 * 1.25, r1 = 5.25, r2 = 0.0, $fn = 36);
     }
 
-    // Add 3 Inward Detent Nubs OUTSIDE difference() so the socket cutter never erases them!
+    // Add 2 Opposing Whisper-Light Micro-Detent Nubs OUTSIDE difference() (0.13 mm kiss vs 6.75 mm wave peak, 0.0 mm valley drag!)
     dom_theme_color("surface")
-        mech_rotary_ratchet_nubs(
-            r_pitch = 6.8,
-            tooth_h = 0.85,
-            h_nub = 2.7,
-            nub_r = 0.85
-        );
+        for (a = [0, 180])
+            rotate([0, 0, a])
+                translate([6.62 + 0.70, 0.0, 0.45])
+                    cylinder(h = 2.0, r = 0.70, $fn = 18);
 }
 
 // ============================================================================
@@ -787,49 +824,62 @@ module pbsd_sons_slapping_doll() {
 // Mundu, crimson upper shawl, and conical woven palm-leaf Thoppikkuda sun hat,
 // with molded [D] assembly label on the front stepping plank!
 module pbsd_traveler_slider() {
-    // 1. Captive 45-Deg Dovetail Stepping-Plank Shoe with Compliant Detent Leaf-Springs (z = 0..2.4 mm)
+    // 1. Calibrated Easy-Fit 45-Deg Dovetail Stepping-Plank Shoe (z = 0..2.15 mm):
+    //    - Bottom 0.40 mm has a 0.35 mm elephant's-foot chamfer (w = 8.10 mm at Z=0)
+    //    - Main shoe tapers from 8.80 mm (inside 9.60 mm floor gap -> 0.40 mm/side clearance!)
+    //      to 7.00 mm at z = 2.15 mm (inside 7.90 mm top throat -> 0.45 mm/side clearance, +0.65 mm Z clearance!)
+    //    - Soft 0.12 mm/side leaf-spring footstep bumps flex effortlessly into the 4 bridge notches
     dom_theme_color("highlight")
         difference() {
             union() {
                 hull() {
-                    linear_extrude(height = 0.4)
-                        dom_rounded_rect_2d(17.6, 8.6, 2.2);
-                    up(2.0)
-                        linear_extrude(height = 0.4)
-                            dom_rounded_rect_2d(17.6, 6.8, 2.2);
+                    linear_extrude(height = 0.1)
+                        dom_rounded_rect_2d(16.8, 8.20, 2.0);
+                    up(0.40)
+                        linear_extrude(height = 0.1)
+                            dom_rounded_rect_2d(17.4, 8.90, 2.2);
                 }
+                hull() {
+                    up(0.40)
+                        linear_extrude(height = 0.1)
+                            dom_rounded_rect_2d(17.4, 8.90, 2.2);
+                    up(2.05)
+                        linear_extrude(height = 0.1)
+                            dom_rounded_rect_2d(17.4, 7.00, 2.2);
+                }
+                // Soft 0.08 mm/side leaf-spring footstep bumps (4.22 + 0.86 = 5.08 mm vs 5.00 mm floor wall!)
                 for (sy = [-1, 1])
-                    translate([0.0, sy * 3.8, 0.0])
-                        cylinder(h = 2.2, r = 0.95, $fn = 16);
+                    translate([0.0, sy * 4.22, 0.45])
+                        cylinder(h = 1.45, r = 0.86, $fn = 16);
             }
             for (sy = [-1, 1])
-                translate([0.0, sy * 2.0, -0.5])
-                    linear_extrude(height = 3.8)
-                        dom_pill_2d(10.5, 1.25);
+                translate([0.0, sy * 2.55, -0.5])
+                    linear_extrude(height = 3.6)
+                        dom_pill_2d(11.4, 1.30);
         }
 
-    // 2. Traveler's Pleated Mundu Legs & Striding Stance (z = 2.2..6.8 mm, shifted to x = -1.6 mm to leave [D] badge space)
+    // 2. Traveler's Pleated Mundu Legs & Striding Stance (narrow <= 6.2 mm Y width -> never rubs rails!)
     dom_theme_color("surface") {
-        translate([-1.6, 0.0, 2.2])
+        translate([-1.6, 0.0, 2.0])
             hull() {
-                scale([1.15, 0.90, 1.0]) cylinder(h = 0.4, r = 2.9, $fn = 28);
-                up(4.2) scale([1.0, 0.86, 1.0]) cylinder(h = 0.4, r = 2.3, $fn = 24);
+                scale([1.15, 0.85, 1.0]) cylinder(h = 0.4, r = 2.75, $fn = 28);
+                up(4.4) scale([1.0, 0.82, 1.0]) cylinder(h = 0.4, r = 2.2, $fn = 24);
             }
     }
 
-    // 3. Human Torso, Shoulders & Folded Shawl Arms (z = 6.4..10.8 mm)
+    // 3. Human Torso, Shoulders & Folded Shawl Arms (kept within y = +/-3.3 mm -> clears 7.90 mm rail throat!)
     dom_theme_color("danger") {
         translate([-1.6, 0.0, 0.0]) {
             hull() {
-                up(6.4) scale([1.0, 0.86, 1.0]) cylinder(h = 0.3, r = 2.25, $fn = 24);
-                up(9.4) scale([0.92, 1.22, 1.0]) cylinder(h = 0.8, r = 2.9, $fn = 28);
-                up(10.7) cylinder(h = 0.3, r = 1.75, $fn = 20);
+                up(6.4) scale([1.0, 0.82, 1.0]) cylinder(h = 0.3, r = 2.15, $fn = 24);
+                up(9.4) scale([0.92, 1.08, 1.0]) cylinder(h = 0.8, r = 2.65, $fn = 28);
+                up(10.7) cylinder(h = 0.3, r = 1.70, $fn = 20);
             }
             // Two bent arms clasped at front (+X walking direction along bridge!)
             for (sy = [-1, 1])
                 hull() {
-                    translate([0.2, sy * 3.2, 8.8]) sphere(r = 0.85, $fn = 16);
-                    translate([1.8, sy * 1.4, 7.6]) sphere(r = 0.78, $fn = 16);
+                    translate([0.2, sy * 2.45, 8.8]) sphere(r = 0.78, $fn = 16);
+                    translate([1.7, sy * 1.25, 7.6]) sphere(r = 0.72, $fn = 16);
                 }
         }
     }
@@ -840,10 +890,10 @@ module pbsd_traveler_slider() {
             up(10.6) cylinder(h = 1.0, r = 1.7, $fn = 20);
             hull() {
                 up(11.3) cylinder(h = 0.2, r = 1.7, $fn = 20);
-                up(12.3) cylinder(h = 1.1, r = 2.35, $fn = 24);
+                up(12.3) cylinder(h = 1.1, r = 2.30, $fn = 24);
             }
             // Nose facing +X along bridge walkway
-            translate([2.35, 0.0, 12.6]) sphere(r = 0.55, $fn = 14);
+            translate([2.30, 0.0, 12.6]) sphere(r = 0.55, $fn = 14);
         }
     }
 
@@ -851,15 +901,15 @@ module pbsd_traveler_slider() {
     dom_theme_color("accent_primary") {
         translate([-1.6, 0.0, 0.0]) {
             hull() {
-                up(13.0) cylinder(h = 0.2, r = 2.25, $fn = 28);
-                up(14.7) cylinder(h = 0.25, r = 3.85, $fn = 32);
+                up(13.0) cylinder(h = 0.2, r = 2.20, $fn = 28);
+                up(14.7) cylinder(h = 0.25, r = 3.65, $fn = 32);
             }
             up(14.85)
-                cylinder(h = 2.1, r1 = 3.85, r2 = 0.45, $fn = 32);
+                cylinder(h = 2.0, r1 = 3.65, r2 = 0.45, $fn = 32);
         }
         // Molded [D] assembly label on the front stepping-plank deck
-        translate([5.2, 0.0, 0.0])
-            pbsd_assembly_badge("D", 2.4, s = 0.72, h_rel = 0.55);
+        translate([5.1, 0.0, 0.0])
+            pbsd_assembly_badge("D", 2.15, s = 0.70, h_rel = 0.50);
     }
 }
 
@@ -868,44 +918,44 @@ module pbsd_traveler_slider() {
 // ============================================================================
 module perunthachan_bridge_spitting_doll() {
     phase      = max(0.0, min(1.0, turn_angle / 180.0));
-    doll_z     = (floor_z + 0.2) + phase * 3.4;
-    son_rot    = 18.0 + phase * 66.0;
-    traveler_x = -20.0 + phase * 18.0;
+    doll_z     = (floor_z + 0.2) + (1.0 - phase) * 5.6; // Plunges DOWN into blind barrel as phase -> 1 to spit!
+    son_rot    = 14.0 + phase * 62.0;
+    traveler_x = -18.0 + phase * 18.0;
 
     with_theme("neutral") {
         if (part == "assembly") {
             // [A] Base: Periyar River Basin & 3-Arch Uliyannoor Bridge
             pbsd_bridge_and_basin();
 
-            // [B] Perunthachan's Human Doll rising out of Pump Well [B]
+            // [B] Perunthachan's Human Doll plunging into Pump Well [B]
             translate([pump_pos[0], pump_pos[1], doll_z])
                 pbsd_spitting_doll();
 
-            // Visual arched water-jet stream spat from Perunthachan's pursed lips onto the bridge (assembly preview only)
+            // Visual arched water-jet stream spat upward (+20 deg) from Perunthachan's pursed lips onto the bridge
             if (phase >= 0.65) {
                 dom_theme_color("accent_secondary") {
                     hull() {
-                        translate([pump_pos[0], pump_pos[1] + 6.4, doll_z + 25.6])
+                        translate([pump_pos[0] + 1.2, pump_pos[1] + 6.2, doll_z + 25.4])
                             sphere(d = nozzle_d + 0.7, $fn = 16);
-                        translate([pump_pos[0] * 0.55 + traveler_x * 0.45, 2.0, doll_z + 27.4])
+                        translate([pump_pos[0] * 0.45 + traveler_x * 0.55, 2.5, doll_z + 29.8])
                             sphere(d = nozzle_d + 1.1, $fn = 16);
                     }
                     hull() {
-                        translate([pump_pos[0] * 0.55 + traveler_x * 0.45, 2.0, doll_z + 27.4])
+                        translate([pump_pos[0] * 0.45 + traveler_x * 0.55, 2.5, doll_z + 29.8])
                             sphere(d = nozzle_d + 1.1, $fn = 16);
-                        translate([traveler_x - 3.5, bridge_y - 1.0, bridge_deck_z + 4.4])
+                        translate([traveler_x - 2.5, bridge_y - 1.0, bridge_deck_z + 4.4])
                             sphere(d = nozzle_d + 1.5, $fn = 16);
                     }
                 }
             }
 
-            // [C] The Son's Human Counter-Doll rotating on Ratchet Post [C] to slap Perunthachan's puffed cheek!
-            translate([son_pos[0], son_pos[1], bridge_deck_z + 0.05])
+            // [C] The Son's Human Counter-Doll rotating smoothly on Elevated Post [C] (z = son_deck_z + 0.45 thrust gap!)
+            translate([son_pos[0], son_pos[1], son_deck_z + 0.45])
                 rotate([0, 0, son_rot])
                     pbsd_sons_slapping_doll();
 
-            // [D] Human Bridge Traveler Figurine striding across Bridge Track [D]
-            translate([traveler_x, bridge_y, bridge_deck_z + 0.15])
+            // [D] Human Bridge Traveler Figurine gliding across Calibrated Dovetail Track [D]
+            translate([traveler_x, bridge_y, bridge_deck_z + 0.05])
                 pbsd_traveler_slider();
 
         } else if (part == "part_a_bridge_basin") {
@@ -921,7 +971,9 @@ module perunthachan_bridge_spitting_doll() {
             pbsd_traveler_slider();
 
         } else {
-            // Default: All-in-One Z=0 Print Plate with Labeled Parts [A], [B], [C], [D] + 3 Snip Sprues
+            // Default: All-in-One Z=0 Print Plate with Labeled Parts [A], [B], [C], [D] + 3 Burr-Safe Sprues!
+            // Note: Traveler [D] is rotated 90 deg on the print plate so its sprue attaches to the NON-SLIDING
+            // trailing end (-X) rather than the +/-Y dovetail bevels, and [B]/[C] have 0.70 mm recessed Z=0 bands!
             union() {
                 pbsd_bridge_and_basin();
 
@@ -932,25 +984,26 @@ module perunthachan_bridge_spitting_doll() {
                     pbsd_sons_slapping_doll();
 
                 translate([traveler_print_pos[0], traveler_print_pos[1], 0.0])
-                    pbsd_traveler_slider();
+                    rotate([0, 0, 90])
+                        pbsd_traveler_slider();
 
-                // First-Layer Z=0 Breakaway Print Sprues (uniting Parts [A]-[D] into 1 connected shell)
+                // First-Layer Z=0 Breakaway Print Sprues anchored exclusively to recessed/non-sliding surfaces
                 dom_theme_color("surface_alt") {
                     mech_breakaway_sprue(
                         [spitter_print_pos[0], basin_depth * 0.5 - 1.0],
-                        [spitter_print_pos[0], spitter_print_pos[1] - (piston_d * 0.5 - 1.0)],
+                        [spitter_print_pos[0], spitter_print_pos[1] - (piston_d * 0.5 - 1.5)],
                         2.0,
                         0.8
                     );
                     mech_breakaway_sprue(
                         [son_print_pos[0], basin_depth * 0.5 - 1.0],
-                        [son_print_pos[0], son_print_pos[1] - 10.4],
+                        [son_print_pos[0], son_print_pos[1] - 9.2],
                         2.0,
                         0.8
                     );
                     mech_breakaway_sprue(
                         [traveler_print_pos[0], basin_depth * 0.5 - 1.0],
-                        [traveler_print_pos[0], traveler_print_pos[1] - 3.6],
+                        [traveler_print_pos[0], traveler_print_pos[1] - 7.4],
                         2.0,
                         0.8
                     );

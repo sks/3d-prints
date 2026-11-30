@@ -42,35 +42,36 @@ from scad_utils import (  # noqa: E402
 
 # Canonical compliant library module implementations used by --fix if a shared library regresses
 CANONICAL_ST_CLICK_PAWL_2D = """module st_click_pawl_2d(arm_len = 12, arm_w = 1.8, tip_r = 1.3, tip_drop = 1.8) {
-    bw     = max(1.2, min(1.6, arm_w * 0.88));
-    x_beam = max(2.4, arm_len - 0.75);
-    x_root = max(1.2, arm_len - 3.2);
-    y_top  = max(3.8, min(5.4, arm_len * 0.56));
-    y_tip  = -sign(tip_drop) * min(0.8, abs(tip_drop) * 0.35);
+    bw     = max(1.15, min(1.45, arm_w * 0.82));
+    x_beam = max(2.4, arm_len - 1.30);
+    x_top  = max(2.0, arm_len - 1.85);
+    x_root = max(1.2, arm_len - 3.20);
+    y_top  = max(3.3, min(4.1, arm_len * 0.36));
+    y_tip  = -sign(tip_drop) * min(0.6, abs(tip_drop) * 0.30);
     union() {
         // 1. Inner anchor root connecting [1.2, 0] (for x=0 wall mounts) to [x_root, y_top] (for rotor hub discs)
         hull() {
             translate([1.2, 0])
-                circle(d = bw + 0.4, $fn = 16);
+                circle(d = bw + 0.35, $fn = 16);
             translate([x_root, y_top * 0.65])
-                circle(d = bw + 0.4, $fn = 16);
+                circle(d = bw + 0.30, $fn = 16);
         }
         hull() {
             translate([x_root, y_top * 0.65])
-                circle(d = bw + 0.4, $fn = 16);
-            translate([x_root + 0.6, y_top])
-                circle(d = bw + 0.2, $fn = 16);
+                circle(d = bw + 0.30, $fn = 16);
+            translate([x_root + 0.3, y_top])
+                circle(d = bw + 0.15, $fn = 16);
         }
-        // 2. Outer shoulder stepping outside the solid rotor hub perimeter at y = y_top
+        // 2. Outer shoulder stepping outside the solid rotor hub perimeter at y = y_top (strictly < r_tooth_peak)
         hull() {
-            translate([x_root + 0.6, y_top])
-                circle(d = bw + 0.2, $fn = 16);
-            translate([x_beam, y_top - 0.3])
+            translate([x_root + 0.3, y_top])
+                circle(d = bw + 0.15, $fn = 16);
+            translate([x_top, y_top - 0.2])
                 circle(d = bw, $fn = 16);
         }
         // 3. Tangential cantilever flexure beam (runs outside the rotor hub with open radial air gap behind it!)
         hull() {
-            translate([x_beam, y_top - 0.3])
+            translate([x_top, y_top - 0.2])
                 circle(d = bw, $fn = 16);
             translate([x_beam, y_tip])
                 circle(d = bw, $fn = 16);
@@ -114,7 +115,7 @@ CANONICAL_ST_ROTARY_AXLE_POST = """module st_rotary_axle_post(base_z = 0, post_r
         difference() {
             union() {
                 if (flange_h > 0)
-                    cylinder(h = flange_h, r = flange_r, $fn = 36);
+                    cylinder(h = flange_h, r1 = flange_r, r2 = post_r, $fn = 36);
                 cylinder(h = total_post_h - 1.0, r = post_r, $fn = 36);
                 // Calibrated snap-fit retaining barb (+0.34 mm radial lip) + 45-deg top lead-in bevel
                 up(total_post_h - 1.5) {
@@ -148,8 +149,8 @@ CANONICAL_ST_ROTARY_RATCHET_SOCKET = """module st_rotary_ratchet_socket(
 ) {
     r_sock = r_pitch + tooth_h * 0.55 + 0.65;
     r_bore = axle_r + axle_clear;
-    cone_h = max(0.4, r_sock - r_bore);
-    snap_z = max(h_ratchet + cone_h + 0.4, total_h - 1.5);
+    cone_h = min(max(0.4, r_sock - r_bore), max(1.4, total_h - h_ratchet - 1.7));
+    snap_z = max(h_ratchet + cone_h + 0.4, total_h - 1.3);
     translate([0, 0, -0.2])
         cylinder(h = h_ratchet + 0.3, r = r_sock, $fn = 48);
     translate([0, 0, h_ratchet + 0.05])
@@ -157,7 +158,7 @@ CANONICAL_ST_ROTARY_RATCHET_SOCKET = """module st_rotary_ratchet_socket(
     translate([0, 0, -0.5])
         cylinder(h = total_h + 1.0, r = r_bore, $fn = 36);
     // Top 45-deg snap-barb catch shoulder so st_rotary_axle_post locks in place!
-    if (total_h > h_ratchet + cone_h + 0.8) {
+    if (total_h > h_ratchet + cone_h + 0.6) {
         translate([0, 0, snap_z])
             cylinder(h = total_h - snap_z + 0.5, r1 = r_bore, r2 = r_bore + 0.65, $fn = 36);
     }
@@ -632,7 +633,89 @@ def audit_and_fix_model_source(scad_path: Path, apply_fix: bool = False) -> tupl
     # 9. General cam-lift / pop-up follower mechanism verification
     issues.extend(audit_cam_lift_follower_mechanism(code=code, text=text, scope=scope))
 
+    # 10. Physical assembly & mating-fit verification (dovetail rail channel vs slider, rotor well vs rotor radius)
+    issues.extend(audit_physical_mating_fit(code=code, text=text, scope=scope))
+
     return issues, fixes
+
+
+def audit_physical_mating_fit(code: str, text: str, scope: dict[str, float]) -> list[str]:
+    """Verify physical assembly compatibility between mating Part A and Part B/C features."""
+    issues: list[str] = []
+
+    # A. Inline dovetail rail pair vs. inline dovetail shutter cross-section fit
+    rail_re = re.compile(
+        r"translate\s*\(\s*\[\s*[^,\]]+\s*,\s*[^,\]]+\+\s*sy\s*\*\s*([^,\]]+)\s*,[^\]]+\]\s*\)\s*"
+        r"hull\s*\(\s*\)\s*\{\s*linear_extrude\s*\([^)]+\)\s*(?:st_lcars_pill_2d|dom_pill_2d)\s*\(\s*[^,]+\s*,\s*([^)]+)\)\s*;\s*"
+        r"translate\s*\(\s*\[\s*0(?:\.0)?\s*,\s*-sy\s*\*\s*([^,\]]+)\s*,[^\]]+\]\s*\)\s*"
+        r"linear_extrude\s*\([^)]+\)\s*(?:st_lcars_pill_2d|dom_pill_2d)\s*\(\s*[^,]+\s*,\s*([^)]+)\)\s*;",
+        re.DOTALL,
+    )
+    shutter_re = re.compile(
+        r"hull\s*\(\s*\)\s*\{\s*linear_extrude\s*\([^)]+\)\s*(?:st_rounded_rect_2d|dom_rounded_rect_2d)\s*\(\s*[^,]+\s*,\s*([^,)]+)\s*,[^)]+\)\s*;\s*"
+        r"(?:up|translate)\s*\([^)]+\)\s*linear_extrude\s*\([^)]+\)\s*(?:st_rounded_rect_2d|dom_rounded_rect_2d)\s*\(\s*[^,]+\s*,\s*([^,)]+)\s*,[^)]+\)\s*;",
+        re.DOTALL,
+    )
+    m_rail = rail_re.search(code)
+    m_shut = shutter_re.search(code[m_rail.end() :]) if m_rail else None
+    if m_rail and m_shut:
+        ry_off = eval_scad_numeric_expr(m_rail.group(1), scope)
+        rw_bot = eval_scad_numeric_expr(m_rail.group(2), scope)
+        shift = eval_scad_numeric_expr(m_rail.group(3), scope)
+        rw_top = eval_scad_numeric_expr(m_rail.group(4), scope)
+        sh_bot = eval_scad_numeric_expr(m_shut.group(1), scope)
+        sh_top = eval_scad_numeric_expr(m_shut.group(2), scope)
+        if all(v is not None for v in (ry_off, rw_bot, shift, rw_top, sh_bot, sh_top)):
+            ch_bot = 2.0 * (float(ry_off) - float(rw_bot) * 0.5)  # type: ignore[arg-type]
+            ch_top = 2.0 * (float(ry_off) - float(shift) - float(rw_top) * 0.5)  # type: ignore[arg-type]
+            if float(sh_bot) > ch_bot - 0.20:  # type: ignore[arg-type]
+                issues.append(
+                    f"Dovetail slider bottom width ({float(sh_bot):.2f} mm) exceeds rail bottom channel ({ch_bot:.2f} mm)"  # type: ignore[arg-type]
+                )
+            if float(sh_top) > ch_top - 0.20:  # type: ignore[arg-type]
+                issues.append(
+                    f"Dovetail slider top width ({float(sh_top):.2f} mm) exceeds rail top opening ({ch_top:.2f} mm)"  # type: ignore[arg-type]
+                )
+            if float(sh_bot) < ch_top + 0.30:  # type: ignore[arg-type]
+                issues.append(
+                    f"Dovetail slider bottom width ({float(sh_bot):.2f} mm) is not wide enough to stay captive under rail top opening ({ch_top:.2f} mm)"  # type: ignore[arg-type]
+                )
+
+    # B. External ratchet socket rotor vs. recessed turret well on Part A
+    if "rotary_ratchet_socket(" in code:
+        ap_m = re.search(r"(?:st|mech)_rotary_axle_post\s*\(([^)]+)\)", code)
+        if ap_m:
+            ap_pos, ap_kw = parse_scad_call_args(ap_m.group(1))
+            base_z_expr = ap_kw.get("base_z") or (ap_pos[0] if ap_pos else "")
+            base_z_val = eval_scad_numeric_expr(base_z_expr, scope)
+            base_h_val = scope.get("base_h")
+            r_rotor_val = (
+                scope.get("r_star")
+                or scope.get("r_blade")
+                or scope.get("r_lid")
+                or scope.get("r_coin")
+                or scope.get("bezel_r")
+            )
+            if (
+                base_z_val is not None
+                and base_h_val is not None
+                and r_rotor_val is not None
+                and abs(base_z_val - base_h_val) <= 0.4
+            ):
+                # Check if Part A extrudes a tall annular wall (> 6 mm) at (0,0) with an inner cutout smaller than r_rotor
+                for m_well in re.finditer(
+                    r"up\s*\(\s*base_h\s*-\s*0\.2\s*\)\s*linear_extrude\s*\(\s*height\s*=\s*([^,)]+)[^)]*\)\s*difference\s*\(\s*\)\s*\{[^}]*circle\s*\(\s*r\s*=\s*([^,)]+)",
+                    code,
+                    re.DOTALL,
+                ):
+                    well_h = eval_scad_numeric_expr(m_well.group(1), scope)
+                    well_r = eval_scad_numeric_expr(m_well.group(2), scope)
+                    if well_h is not None and well_r is not None and well_h > 6.0 and r_rotor_val > well_r - 0.5:
+                        issues.append(
+                            f"Rotor radius ({r_rotor_val:.1f} mm) cannot fit inside Part A's recessed turret well (inner r={well_r:.1f} mm, h={well_h:.1f} mm) to reach axle at z={base_z_val:.1f} mm"
+                        )
+
+    return issues
 
 
 def audit_and_fix_3mf_artifacts(repo_root: Path, apply_fix: bool = False) -> tuple[list[str], list[str]]:

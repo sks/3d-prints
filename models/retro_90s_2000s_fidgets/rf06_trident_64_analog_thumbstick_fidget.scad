@@ -94,7 +94,7 @@ module rf06_trident_64_analog_thumbstick_fidget() {
                 // 4. Solar Gold Split-Fork Analog Axle Post & 4 Classic C-Button Cluster Reliefs
                 st_color(ST_LCARS_GOLD) {
                     translate([stick_pos[0], stick_pos[1], 0])
-                        st_rotary_axle_post(base_h, 4.4, 6.6, 6.0, flange_h = 1.2);
+                        st_rotary_axle_post(base_h, 4.4, 6.8, 6.0, flange_h = 1.2);
 
                     // 4 Yellow C-Button Cluster Domes on Right Wing
                     for (cp = [[25.0, 12.0], [25.0, -4.0], [17.0, 4.0], [33.0, 4.0]])
@@ -139,27 +139,29 @@ module rf06_trident_64_analog_thumbstick_fidget() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 8.2, $fn = 40);
+                                circle(r = 7.8, $fn = 40);
                                 zrot_copies(rots = [0, 120, 240])
                                     st_click_pawl_2d(10.3, 1.45, 0.98, 1.0);
                             }
 
-                    // Upper Concentric-Ring Thumbstick Cap (kept within r = 8.0 so pawls flex freely!)
+                    // Upper Concentric-Ring Thumbstick Cap (kept within r = 7.7 so pawls flex freely!)
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 4.2, convexity = 8)
                                 union() {
-                                    circle(r = 8.0, $fn = 40);
+                                    circle(r = 7.7, $fn = 40);
                                     zrot_copies(n = 8)
-                                        translate([7.8, 0])
+                                        translate([7.5, 0])
                                             circle(d = 1.8, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.5, r1 = 6.3, r2 = 4.65, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.35, r2 = 4.65, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 10.0, r = 4.65, $fn = 36);
+                translate([0, 0, 5.4])
+                    cylinder(h = 2.1, r1 = 4.65, r2 = 5.35, $fn = 36);
             }
         }
 
@@ -170,7 +172,7 @@ module rf06_trident_64_analog_thumbstick_fidget() {
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([21.5, rotor_pos[1]], [rotor_pos[0] - 7.8, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([21.5, rotor_pos[1]], [rotor_pos[0] - 7.4, rotor_pos[1]], 2.2, 1.0);
             st_breakaway_sprue([grip_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
         }
     }

@@ -42,7 +42,7 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
 
     base_h = 6.4;
     cradle_h = 22.0;
-    rail_y = -20.0;
+    rail_y = -21.0;
     rail_h = 2.8;
     dial_pos = [36.0, -18.0];
     shutter_pos = [-16.0, -ship_depth * 0.5 - 17.0];
@@ -72,31 +72,31 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
                             st_rounded_rect_2d(max(card_inner_l + 12.0, ship_width - 14.0), slot_w + 18.0, 6.0);
                 }
 
-                // 2. Ladorian Cyan Bridge Windows, 12-Tooth Warp Engine Ratchet & Prophecy Parchment Half A
+                // 2. Ladorian Cyan Bridge Windows, 12-Tooth Warp Engine Ratchet & Prophecy Parchment Half A (clear of rail_y = -21 track!)
                 st_color(ST_WARP_CYAN) {
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.6, convexity = 8)
                             st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
 
-                    // Stationary Right Half of the Torn Ladorian Prophecy Parchment on Front Deck
-                    translate([10.0, rail_y, base_h - 0.2])
+                    // Stationary Right Half of the Torn Ladorian Prophecy Parchment on Mid Deck (y = -7.5, clear of rail_y = -21!)
+                    translate([8.0, -7.5, base_h - 0.2])
                         linear_extrude(height = 1.6)
-                            st_rounded_rect_2d(14.0, 7.6, 1.5);
+                            st_rounded_rect_2d(14.0, 6.8, 1.5);
                 }
 
-                // 3. Princess Rowena Tiara Gold Split-Fork Axle & Captive 45-Deg Dovetail Prophecy Track Rails
+                // 3. Princess Rowena Tiara Gold Split-Fork Axle & Captive 45-Deg Dovetail Prophecy Track Rails (9.4 mm bottom channel, 7.6 mm top opening)
                 st_color(ST_LCARS_GOLD) {
                     translate([dial_pos[0], dial_pos[1], 0])
                         st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
 
                     for (sy = [-1, 1])
-                        translate([-16.0, rail_y + sy * 5.6, base_h - 0.2])
+                        translate([-16.0, rail_y + sy * 6.4, base_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
-                                    st_lcars_pill_2d(54.0, 3.6);
-                                translate([0, -sy * 0.75, rail_h])
+                                    st_lcars_pill_2d(54.0, 3.4);
+                                translate([0, -sy * 0.45, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(54.0, 5.1);
+                                        st_lcars_pill_2d(54.0, 4.3);
                             }
                 }
             }
@@ -114,8 +114,8 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
             // 3 Tactile Detent Notches along Captive Dovetail Prophecy Rail
             for (px = prophecy_xs)
                 for (sy = [-1, 1])
-                    translate([px, rail_y + sy * 3.8, base_h + 0.1])
-                        cylinder(h = rail_h + 2.0, r = 1.1, $fn = 16);
+                    translate([px, rail_y + sy * 4.55, base_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.0, $fn = 16);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (under 22 mm tall bridge tower -> >15 mm septum!)
             for (mx = [-28.0, 28.0])
@@ -123,21 +123,21 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Captive 45-Deg Dovetail "Princess Rowena Tiara Prophecy Parchment" Slider (on Z=0!)
+        // PART B: Captive 45-Deg Dovetail "Princess Rowena Tiara Prophecy Parchment" Slider (on Z=0, 8.8 mm bottom / 7.0 mm top!)
         translate([shutter_pos[0], shutter_pos[1], 0]) {
             st_color(ST_STAR_SILVER)
                 difference() {
                     union() {
                         hull() {
                             linear_extrude(height = 0.4)
-                                st_rounded_rect_2d(18.0, 9.0, 2.5);
+                                st_rounded_rect_2d(18.0, 8.8, 2.5);
                             up(2.2)
                                 linear_extrude(height = 0.4)
-                                    st_rounded_rect_2d(18.0, 7.2, 2.5);
+                                    st_rounded_rect_2d(18.0, 7.0, 2.5);
                         }
                         for (sy = [-1, 1])
-                            translate([0, sy * 4.0, 0])
-                                cylinder(h = 2.4, r = 1.0, $fn = 16);
+                            translate([0, sy * 4.15, 0])
+                                cylinder(h = 2.4, r = 0.90, $fn = 16);
                     }
                     // Compliant leaf-spring relief slots behind detent bumps
                     for (sy = [-1, 1])
@@ -160,7 +160,7 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 7.0, $fn = 36);
+                                circle(r = 6.5, $fn = 36);
                                 zrot_copies(rots = [0, 120, 240])
                                     st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
                             }
@@ -169,24 +169,26 @@ module rf16_xenos5_elshank_fortress_hud_card_dock() {
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.9, $fn = 36);
+                                    circle(r = 6.4, $fn = 36);
                                     zrot_copies(n = 12)
-                                        translate([6.8, 0])
-                                            circle(d = 1.7, $fn = 12);
+                                        translate([6.3, 0])
+                                            circle(d = 1.6, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 9.0, r = 4.45, $fn = 36);
+                translate([0, 0, 4.9])
+                    cylinder(h = 1.8, r1 = 4.45, r2 = 5.15, $fn = 36);
             }
         }
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([shutter_pos[0], -ship_depth * 0.5 + 1.5], [shutter_pos[0], shutter_pos[1] + 4.0], 2.2, 1.0);
-            st_breakaway_sprue([rotor_pos[0], -ship_depth * 0.5 + 1.5], [rotor_pos[0], rotor_pos[1] + 6.6], 2.2, 1.0);
+            st_breakaway_sprue([shutter_pos[0], -ship_depth * 0.5 + 1.5], [shutter_pos[0], shutter_pos[1] + 3.9], 2.2, 1.0);
+            st_breakaway_sprue([rotor_pos[0], -ship_depth * 0.5 + 1.5], [rotor_pos[0], rotor_pos[1] + 6.1], 2.2, 1.0);
         }
     }
         } // [STRUCTURAL_WRAP_BODY_END]

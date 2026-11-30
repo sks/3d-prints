@@ -60,12 +60,12 @@ module gt12_dye_pack_jammer_macro_media_box() {
                                         st_rounded_rect_2d(3.2, 6.0, 1.2);
                         }
 
-                // 2. Fleeca Bank Emerald ECM Status Bars & Captive 45-Deg Dovetail Fader Track
+                // 2. Fleeca Bank Emerald ECM Status Bars (flush-inlaid so the fader track floor is step-free!)
                 st_color(ST_BORG_GREEN) {
                     for (fx = [12.0, 26.0, 40.0])
-                        translate([fx, rail_y, base_h - 0.2])
-                            linear_extrude(height = 0.8)
-                                st_rounded_rect_2d(10.0, 14.0, 2.0);
+                        translate([fx, rail_y, base_h - 0.55])
+                            linear_extrude(height = 0.6)
+                                st_rounded_rect_2d(10.0, 12.0, 2.0);
                 }
 
                 // 3. Leonida Gold 16-Tooth Scrambler Ratchet Hub, Split-Fork Axle & Captive Dovetail Rails
@@ -83,9 +83,9 @@ module gt12_dye_pack_jammer_macro_media_box() {
                             hull() {
                                 linear_extrude(height = 0.4)
                                     st_lcars_pill_2d(52.0, 4.6);
-                                translate([0, -sy * 0.85, rail_h])
+                                translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(52.0, 6.3);
+                                        st_lcars_pill_2d(52.0, 5.45);
                             }
                 }
             }

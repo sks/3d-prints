@@ -125,8 +125,8 @@ module wi01_snowflake_planetary_gear_coaster() {
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 120, 240])
-                                        translate([r_out - 13.0, 0])
-                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                        translate([r_out - 13.8, 0])
+                                            st_click_pawl_2d(7.4, 1.5, 1.0, -0.6);
                                 }
                             // Raised center sun-gear housing boss (r2 = 10.6 roofs the ratchet relief slits per Rule 8.4)
                             up(2.3)

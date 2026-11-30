@@ -48,6 +48,7 @@ from .scad_parser import (
 )
 from .threemf_utils import (
     build_3mf_zip_bundle,
+    build_combined_multi_part_plate_3mf,
     detect_3mf_cavities,
     generate_3mf_guide_markdown,
     generate_scad_reference_from_3mf_inspection,
@@ -85,6 +86,7 @@ __all__ = [
     "_smart_title",
     "analyze_mesh",
     "build_3mf_zip_bundle",
+    "build_combined_multi_part_plate_3mf",
     "build_scad_numeric_scope",
     "detect_3mf_cavities",
     "discover_customizer_enums",

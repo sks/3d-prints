@@ -70,9 +70,9 @@ module gt02_flashlight_battery_caddy_beacon() {
                                     for (sy = [-1, 1])
                                         translate([ax, sy * (torch_width * 0.5 - 8.5)])
                                             circle(d = aaa_bore_d + 4.2, $fn = 32);
-                                // Central spine spine wall connecting silos with tactical S-spring button bay
-                                translate([-20.0, 0])
-                                    st_rounded_rect_2d(74.0, 14.0, 4.0);
+                                // Central spine wall connecting silos with tactical S-spring button bay (ends at x = +12.0, clear of bezel_r = 21 at x = 36!)
+                                translate([-22.5, 0])
+                                    st_rounded_rect_2d(69.0, 14.0, 4.0);
                             }
                 }
 
@@ -89,19 +89,19 @@ module gt02_flashlight_battery_caddy_beacon() {
                 st_color(ST_LCARS_GOLD) {
                     translate([bezel_cx, 0, base_h - 0.2])
                         linear_extrude(height = 3.0, convexity = 8)
-                            st_ratchet_wheel_2d(9.5, 12, 0.9);
+                            st_ratchet_wheel_2d(7.8, 12, 0.85);
 
                     translate([bezel_cx, 0, 0])
-                        st_rotary_axle_post(base_h, 4.8, 7.2, 6.0, flange_h = 0.2);
+                        st_rotary_axle_post(base_h, 4.6, 8.0, 6.0, flange_h = 0.0);
                 }
 
-                // 4. Opal Diffuser Beam-Cone Ring around the Reflector Head
+                // 4. Opal Diffuser Beam-Cone Halo Ring outside the Bezel Rotor (r = 21.4..23.6 mm -> never props up Part B!)
                 st_color(ER_DIFFUSER_WHITE)
                     translate([bezel_cx, 0, base_h - 0.2])
                         linear_extrude(height = 1.6, convexity = 6)
                             difference() {
-                                circle(r = bezel_r + 1.0, $fn = 56);
-                                circle(r = 12.0, $fn = 44);
+                                circle(r = bezel_r + 2.6, $fn = 56);
+                                circle(r = bezel_r + 0.4, $fn = 56);
                             }
             }
 
@@ -152,7 +152,7 @@ module gt02_flashlight_battery_caddy_beacon() {
                     st_color(ST_STAR_SILVER) {
                         cylinder(h = 5.4, r = bezel_r, $fn = 64);
                         up(5.2)
-                            cylinder(h = 2.4, r1 = 12.0, r2 = 8.5, $fn = 48);
+                            cylinder(h = 3.0, r1 = 12.0, r2 = 8.5, $fn = 48);
                     }
 
                     // Reusable 3-Crest Circular Harmonic Strike-Bezel Beam-Wave Crown
@@ -171,22 +171,22 @@ module gt02_flashlight_battery_caddy_beacon() {
 
                 // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits
                 st_rotary_ratchet_socket(
-                    r_pitch = 9.5,
-                    tooth_h = 0.9,
-                    h_ratchet = 2.9,
-                    axle_r = 4.8,
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.6,
                     axle_clear = 0.25,
-                    total_h = 7.6
+                    total_h = 8.2
                 );
             }
 
             // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
             st_color(ST_LCARS_AMBER)
                 st_rotary_ratchet_nubs(
-                    r_pitch = 9.5,
-                    tooth_h = 0.9,
-                    h_nub = 2.8,
-                    nub_r = 0.9
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_nub = 2.7,
+                    nub_r = 0.85
                 );
         }
 

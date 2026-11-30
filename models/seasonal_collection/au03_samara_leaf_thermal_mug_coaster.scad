@@ -104,8 +104,8 @@ module au03_samara_leaf_thermal_mug_coaster() {
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 90, 180, 270])
-                                        translate([r_out - 13.0, 0])
-                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                        translate([r_out - 13.8, 0])
+                                            st_click_pawl_2d(7.4, 1.5, 1.0, -0.6);
                                     translate([rotor_r - 3.5, 0])
                                         st_lcars_pill_2d(7.0, 3.6);
                                 }

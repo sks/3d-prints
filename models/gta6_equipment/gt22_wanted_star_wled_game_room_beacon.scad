@@ -54,11 +54,11 @@ module gt22_wanted_star_wled_game_room_beacon() {
                     linear_extrude(height = base_h, convexity = 8)
                         st_chamfer_rect_2d(sign_length, sign_width, 8.0);
 
-                // 2. 5 Multi-Color Wanted Level Indicator Pads along the Slider Track (1★ to 5★)
+                // 2. 5 Multi-Color Wanted Level Indicator Pads along the Slider Track (1★ to 5★, flush-inlaid!)
                 for (i = [0 : 4])
                     st_color(star_colors[i])
-                        translate([star_xs[i], rail_y, base_h - 0.2])
-                            linear_extrude(height = 0.8)
+                        translate([star_xs[i], rail_y, base_h - 0.55])
+                            linear_extrude(height = 0.6)
                                 st_rounded_rect_2d(16.0, 12.0, 2.5);
 
                 // 3. Leonida Gold 5-Star Wanted Level Medallions at +Y & Captive 45-Deg Dovetail Guide Rails
@@ -72,9 +72,9 @@ module gt22_wanted_star_wled_game_room_beacon() {
                             hull() {
                                 linear_extrude(height = 0.4)
                                     st_lcars_pill_2d(118.0, 4.4);
-                                translate([0, -sy * 0.85, rail_h])
+                                translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(118.0, 6.1);
+                                        st_lcars_pill_2d(118.0, 5.25);
                             }
                 }
             }

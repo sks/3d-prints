@@ -136,7 +136,7 @@ module rf10_duel_deck_card_box_life_counter() {
                         st_color(ST_LCARS_GOLD)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 7.1, $fn = 36);
+                                    circle(r = 6.6, $fn = 36);
                                     zrot_copies(rots = [0, 120, 240])
                                         st_click_pawl_2d(8.9, 1.45, 0.95, 0.95);
                                 }
@@ -146,21 +146,23 @@ module rf10_duel_deck_card_box_life_counter() {
                             up(3.0)
                                 linear_extrude(height = 3.2, convexity = 8)
                                     union() {
-                                        circle(r = 7.0, $fn = 36);
+                                        circle(r = 6.6, $fn = 36);
                                         zrot_copies(n = 10)
-                                            translate([6.9, 0])
-                                                circle(d = 1.7, $fn = 12);
+                                            translate([6.5, 0])
+                                                circle(d = 1.6, $fn = 12);
                                     }
 
                         st_color(ST_CMD_RED)
-                            translate([0, 3.6, 6.0])
-                                cylinder(h = 1.4, d = 2.6, $fn = 16);
+                            translate([0, 5.5, 6.0])
+                                cylinder(h = 1.4, d = 2.0, $fn = 16);
                     }
 
                     translate([0, 0, -0.2])
-                        cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                        cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
                     translate([0, 0, -0.5])
                         cylinder(h = 9.0, r = 4.45, $fn = 36);
+                    translate([0, 0, 5.0])
+                        cylinder(h = 1.5, r1 = 4.45, r2 = 5.00, $fn = 36);
                 }
             }
 
@@ -184,7 +186,7 @@ module rf10_duel_deck_card_box_life_counter() {
         // First-Layer Z=0 Breakaway Print Sprues connecting Both Life-Point Dials & Duel-Wave Bar
         st_color(ST_HULL_GREY) {
             for (dx = dial_xs)
-                st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.7], 2.2, 1.0);
+                st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.2], 2.2, 1.0);
             st_breakaway_sprue([0.0, dock_d * 0.5 - 1.5], [0.0, wave_bar_y - 3.7 + 1.0], 2.2, 1.0);
         }
     }

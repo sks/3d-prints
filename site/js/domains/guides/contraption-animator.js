@@ -533,10 +533,10 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
   return {
     update(kin, xrayMode, clockSec) {
       // Exact OpenSCAD assembly coordinates from perunthachan_bridge_spitting_doll.scad
-      groupB.position.set(-16.0, -8.5, kin.dollZ);
-      groupC.position.set(18.0, -8.5, 15.45);
+      groupB.position.set(-13.5, -9.5, kin.dollZ);
+      groupC.position.set(13.5, -9.5, 19.05);
       groupC.rotation.set(0, 0, (kin.sonRotDeg * Math.PI) / 180);
-      groupD.position.set(kin.travelerX, 11.5, 15.55);
+      groupD.position.set(kin.travelerX, 11.8, 15.55);
 
       // X-Ray mode turns Part [A] into translucent glass so the hidden plunger bore is visible in 3D
       if (matBasin.transparent !== xrayMode) {
@@ -548,13 +548,13 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
       waterMesh.visible = kin.wetMode;
       waterMesh.position.z = 7.6 + kin.compression * 0.45;
 
-      // Parabolic 3D water-droplet arc from pursed lips [-16, -2.1, dollZ + 25.6] -> Traveler [travelerX - 2, 11.0, 19.8]
+      // Parabolic 3D water-droplet arc from pursed lips [-13.5, -3.5, dollZ + 25.6] -> Traveler [travelerX - 2, 11.8, 19.8]
       const activeJet = kin.jetIntensity > 0.06;
-      const sx = -16.0;
-      const sy = -2.1;
+      const sx = -13.5;
+      const sy = -3.5;
       const sz = kin.dollZ + 25.6;
       const ex = kin.travelerX - 2.0;
-      const ey = 11.0;
+      const ey = 11.8;
       const ez = 19.8;
       droplets.forEach((dMesh, idx) => {
         if (!activeJet) {

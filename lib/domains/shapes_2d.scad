@@ -15,7 +15,7 @@ include <design_tokens.scad>
 //! @snippet_bosl2 linear_sweep(rect([80, 52], rounding = 6.0), h = 4.8);
 module dom_rounded_rect_2d(w, h, r = 3.0) {
     cr = max(0.0, min(r, min(w, h) * 0.48));
-    rect([max(0.2, w), max(0.2, h)], rounding = cr, $fn = 28);
+    _polygon(rect([max(0.2, w), max(0.2, h)], rounding = cr, $fn = 28));
 }
 
 //! @component dom_pill_2d
@@ -34,13 +34,13 @@ module dom_pill_2d(w, h) {
 //! @snippet_bosl2 linear_extrude(height = 4.8) dom_chamfer_rect_2d(90, 60, c = 5.0);
 module dom_chamfer_rect_2d(w, h, c = 4.0) {
     ch = max(0.0, min(c, min(w, h) * 0.45));
-    rect([max(0.2, w), max(0.2, h)], chamfer = ch);
+    _polygon(rect([max(0.2, w), max(0.2, h)], chamfer = ch));
 }
 
 module dom_hex_2d(af) {
-    hexagon(id = af);
+    _polygon(hexagon(id = af));
 }
 
 module dom_oct_2d(span) {
-    octagon(id = span);
+    _polygon(octagon(id = span));
 }

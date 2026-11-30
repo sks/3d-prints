@@ -65,11 +65,11 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
                             st_rounded_rect_2d(caddy_w - 4.0, remote_depth + 10.0, 8.0);
                 }
 
-                // 2. 3-Zone RF Input Status Pads (PS5 Cyan / TV Gold / Stream Crimson) on Front Deck
+                // 2. 3-Zone RF Input Status Pads (PS5 Cyan / TV Gold / Stream Crimson, flush-inlaid on Front Deck!)
                 for (i = [0 : 2])
                     st_color(zone_colors[i])
-                        translate([zone_xs[i], rail_y, base_h - 0.2])
-                            linear_extrude(height = 0.8)
+                        translate([zone_xs[i], rail_y, base_h - 0.55])
+                            linear_extrude(height = 0.6)
                                 st_rounded_rect_2d(18.0, 12.0, 2.5);
 
                 // 3. Leonida Gold Captive 45-Deg Dovetail Guide Rails & Upper Remote Rim Collar
@@ -79,9 +79,9 @@ module gt20_key_cloner_ps5_media_remote_caddy() {
                             hull() {
                                 linear_extrude(height = 0.4)
                                     st_lcars_pill_2d(78.0, 4.4);
-                                translate([0, -sy * 0.85, rail_h])
+                                translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(78.0, 6.1);
+                                        st_lcars_pill_2d(78.0, 5.25);
                             }
 
                     translate([0, 15.0, caddy_h - 0.2])

@@ -66,9 +66,9 @@ module rf04_monster_capture_orb_twist_vault() {
                 st_color(ST_LCARS_GOLD) {
                     up(bowl_h - 0.2)
                         linear_extrude(height = 3.0, convexity = 8)
-                            st_ratchet_wheel_2d(9.5, 16, 0.9);
+                            st_ratchet_wheel_2d(7.8, 16, 0.85);
 
-                    st_rotary_axle_post(bowl_h, 4.8, 7.4, 6.2, flange_h = 0.2);
+                    st_rotary_axle_post(bowl_h, 4.6, 9.6, 6.0, flange_h = 0.0);
                 }
             }
 
@@ -123,10 +123,10 @@ module rf04_monster_capture_orb_twist_vault() {
 
                 // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits
                 st_rotary_ratchet_socket(
-                    r_pitch = 9.5,
-                    tooth_h = 0.9,
-                    h_ratchet = 2.9,
-                    axle_r = 4.8,
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.6,
                     axle_clear = 0.25,
                     total_h = 9.8
                 );
@@ -135,10 +135,10 @@ module rf04_monster_capture_orb_twist_vault() {
             // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
             st_color(ST_LCARS_GOLD)
                 st_rotary_ratchet_nubs(
-                    r_pitch = 9.5,
-                    tooth_h = 0.9,
-                    h_nub = 2.8,
-                    nub_r = 0.9
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_nub = 2.7,
+                    nub_r = 0.85
                 );
         }
 

@@ -126,10 +126,10 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
                         st_color(ST_LCARS_AMBER) {
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = rotor_r, $fn = 64);
+                                    circle(r = rotor_r - 2.6, $fn = 64);
                                     zrot_copies(rots = [0, 120, 240])
-                                        translate([21.5, 0])
-                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                        translate([20.6, 0])
+                                            st_click_pawl_2d(7.4, 1.5, 1.0, -0.6);
                                 }
                             up(3.0)
                                 cylinder(h = 3.6, r1 = 12.2, r2 = 8.8, $fn = 48);
@@ -179,7 +179,7 @@ module ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock() {
             st_color(ST_HULL_GREY)
                 st_breakaway_sprue(
                     [r_out + 2.5, 0],
-                    [rotor_cx - rotor_r + 1.5, 0],
+                    [rotor_cx - (rotor_r - 2.6) + 1.2, 0],
                     2.4,
                     1.0
                 );

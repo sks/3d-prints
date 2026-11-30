@@ -83,7 +83,7 @@ module mnt_mag_pocket_bottom(d = 8.28, h = 3.2, floor_z = undef) {
     }
     r = st_poly_r(d * 0.5, 32);
     r_top = min(1.5, r * 0.36);
-    hull() {
+    union() {
         down(eps)
             cylinder(h = h, r = r, $fn = 32);
         up(h - 2 * eps)

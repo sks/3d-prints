@@ -127,11 +127,11 @@ module bf06_cymatic_lotus_harmonic_throttle_coaster() {
                                     union() {
                                         circle(r = rotor_r, $fn = 72);
                                         zrot_copies(rots = [0, 120, 240])
-                                            translate([r_out - 13.0, 0])
+                                            translate([r_out - 13.8, 0])
                                                 mech_click_pawl_2d(
-                                                    arm_len  = 7.6,
-                                                    arm_w    = 1.6,
-                                                    tip_r    = 1.1,
+                                                    arm_len  = 7.4,
+                                                    arm_w    = 1.5,
+                                                    tip_r    = 1.0,
                                                     tip_drop = -0.6
                                                 );
                                     }

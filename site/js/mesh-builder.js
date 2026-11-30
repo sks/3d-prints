@@ -154,6 +154,58 @@ function sdRoundedRect(x, y, w, d, r) {
 }
 
 /**
+ * Signed distance to the 180-deg symmetric ancient artistic cartouche silhouette
+ * (core rounded tablet + ogee wave borders + Gielis lotus crown crests + lateral fleur-de-lis scroll ears + corner bastions).
+ */
+function sdAncientCartouche(x, y, w, d, r, style = "ancient_cartouche") {
+  let dMin = sdRoundedRect(x, y, w, d, r);
+  if (style === "classic_rounded") return dMin;
+
+  const ax = Math.abs(x);
+  const ay = Math.abs(y);
+  const cr = Math.max(1.5, Math.min(r, Math.min(w, d) * 0.35));
+  const earR = Math.min(11.5, Math.max(6.4, d * 0.18));
+  const crestR = Math.min(9.5, Math.max(5.4, d * 0.16));
+  const bastionR = Math.max(5.2, cr * 1.38);
+
+  // 1. Ogee wave border along top/bottom edges
+  const waveSpan = Math.max(16, w - cr * 1.8);
+  if (ax <= waveSpan * 0.5) {
+    const u = ax / (waveSpan * 0.5);
+    const waveLift = Math.min(2.4, d * 0.042) * Math.cos(u * Math.PI * 3.0) * (1 - u * 0.25);
+    const dWave = ay - (d * 0.5 + Math.max(0, waveLift));
+    dMin = Math.min(dMin, Math.max(dWave, ax - waveSpan * 0.5));
+  }
+
+  // 2. Top & bottom central Gielis lotus crown crest
+  const cyCrest = d * 0.5 - 0.5;
+  const angCrest = Math.atan2(ay - cyCrest, ax);
+  const rCrestMod = crestR * (0.86 + 0.18 * Math.cos(6 * angCrest));
+  dMin = Math.min(dMin, Math.hypot(ax, ay - cyCrest) - rCrestMod);
+
+  // 3. Quarter-span secondary ogee cusps
+  const qxCusp = w * 0.24;
+  dMin = Math.min(dMin, Math.hypot(ax - qxCusp, ay - (d * 0.5 - 0.8)) - crestR * 0.58);
+
+  // 4. Lateral Fleur-de-Lis & golden-spiral scroll ears at +/-X
+  const ex = w * 0.5 - earR * 0.18;
+  const angEar = Math.atan2(ay, x >= 0 ? x - ex : -x - ex);
+  const rEarMod = earR * (0.84 + 0.22 * Math.cos(5 * angEar));
+  dMin = Math.min(dMin, Math.hypot(ax - ex, ay) - rEarMod);
+  // Upper & lower scroll volutes on lateral ears
+  dMin = Math.min(dMin, Math.hypot(ax - (ex - earR * 0.22), ay - earR * 0.62) - earR * 0.44);
+
+  // 5. Four corner Baroque rosette bastions
+  const bx = w * 0.5 - cr * 0.45;
+  const by = d * 0.5 - cr * 0.45;
+  const angBastion = Math.atan2(ay - by, ax - bx);
+  const rBastionMod = bastionR * (0.86 + 0.16 * Math.cos(6 * angBastion));
+  dMin = Math.min(dMin, Math.hypot(ax - bx, ay - by) - rBastionMod);
+
+  return dMin;
+}
+
+/**
  * Shape- and topology-adaptive wall, rib, and rim thickness helpers (JS mirror of lib/fdm_std.scad).
  */
 export function fdmShapeWallT(shape = "rect", spanMm = 70.0, loadClass = "structural", baseT = undefined) {
@@ -883,27 +935,41 @@ function buildCalligraphic3D(cfg) {
     return extractManifoldMesh(grid, nx, ny, nz, ox, oy, step, step, step, 2);
   }
 
-  // Plaque or Keychain relief mode
+  // Plaque or Keychain relief mode on Ancient Artistic Cartouche Base Plate
   const isKeychain = cfg.form === "keychain";
+  const baseStyle = cfg.baseStyle || "ancient_cartouche";
   const tabR = 5.5;
   const holeR = 2.4;
-  const plaqueW = spanX + 2 * cfg.baseMargin + 6;
-  const plaqueD = spanY + 2 * cfg.baseMargin + 4;
+  const extraFrameW = baseStyle !== "classic_rounded" ? 12 : 6;
+  const extraFrameD = baseStyle !== "classic_rounded" ? 10 : 4;
+  const plaqueW = spanX + 2 * cfg.baseMargin + extraFrameW;
+  const plaqueD = spanY + 2 * cfg.baseMargin + extraFrameD;
+  const earR = Math.min(11.5, Math.max(6.4, plaqueD * 0.18));
+  const crestR = Math.min(9.5, Math.max(5.4, plaqueD * 0.16));
   const zPlate = Math.max(1.8, cfg.baseH);
+  const recessH = baseStyle !== "classic_rounded" && zPlate >= 2.6 ? 0.35 : 0;
+  const trimH = baseStyle !== "classic_rounded" ? Math.min(0.95, Math.max(1.2, cfg.reliefH) * 0.52) : 0;
   const zTotal = zPlate + Math.max(1.2, cfg.reliefH);
-  const lugX = -plaqueW / 2 - tabR * 0.45;
-  const holeX = -plaqueW / 2 - tabR * 0.52;
+  const lugX =
+    baseStyle !== "classic_rounded"
+      ? -plaqueW / 2 - earR * 0.82 - tabR * 0.35
+      : -plaqueW / 2 - tabR * 0.45;
+  const holeX = lugX;
 
-  const minX = isKeychain ? lugX - tabR - 1 : -plaqueW / 2 - 1;
-  const maxX = plaqueW / 2 + 1;
-  const stepXY = Math.max(0.36, (maxX - minX) / 360);
+  const padX = baseStyle !== "classic_rounded" ? earR + 2 : 1;
+  const padY = baseStyle !== "classic_rounded" ? crestR + 2 : 1;
+  const minX = isKeychain ? lugX - tabR - 1 : -plaqueW / 2 - padX;
+  const maxX = plaqueW / 2 + padX;
+  const stepXY = Math.max(0.38, (maxX - minX) / 360);
   const stepZ = 0.4;
   const nx = Math.ceil((maxX - minX) / stepXY);
-  const ny = Math.ceil((plaqueD + 2) / stepXY);
+  const ny = Math.ceil((plaqueD + padY * 2) / stepXY);
   const nz = Math.ceil((zTotal + 0.6) / stepZ);
   const oy = -(ny * stepXY) / 2;
   const grid = new Uint8Array(nx * ny * nz);
   const cham = Math.min(cfg.chamfer, zPlate * 0.35);
+  const keepoutW = spanX + 2.4;
+  const keepoutD = spanY + 2.0;
 
   for (let iy = 0; iy < ny; iy++) {
     const py = oy + (iy + 0.5) * stepXY;
@@ -912,13 +978,18 @@ function buildCalligraphic3D(cfg) {
 
       if (isKeychain && Math.hypot(px - holeX, py) <= holeR) continue;
 
-      const dRect = sdRoundedRect(px, py, plaqueW, plaqueD, cfg.cornerR);
+      const dCartouche = sdAncientCartouche(px, py, plaqueW, plaqueD, cfg.cornerR, baseStyle);
       const dLug = isKeychain ? Math.hypot(px - lugX, py) - tabR : 1e9;
-      const dBase = Math.min(dRect, dLug);
+      const dBase = Math.min(dCartouche, dLug);
       if (dBase > 0) continue;
 
+      const dSanctuary = sdRoundedRect(px, py, keepoutW, keepoutD, Math.max(1.8, cfg.cornerR * 0.65));
+      const inOuterFiligree = baseStyle !== "classic_rounded" && dCartouche <= -1.1 && dCartouche >= -2.35 && dSanctuary > 0;
+      const inInnerFiligree = baseStyle !== "classic_rounded" && dSanctuary >= 0.25 && dSanctuary <= 1.45;
+      const inFiligree = inOuterFiligree || inInnerFiligree;
+
       let inStroke = false;
-      if (dRect <= -1.2) {
+      if (dCartouche <= -1.2) {
         for (let s = 0; s < segments.length; s++) {
           if (pointInSegmentStroke(px, py, segments[s], cfg.style)) {
             inStroke = true;
@@ -928,9 +999,10 @@ function buildCalligraphic3D(cfg) {
       }
 
       const edgeInset = -dBase;
-      const baseTopZ = edgeInset >= cham ? zPlate : zPlate - (cham - edgeInset);
-      const colTopZ = inStroke ? zTotal : Math.max(0.4, baseTopZ);
-      const hCore = Math.min(2.2, zPlate - 1.15);
+      const rawTopZ = edgeInset >= cham ? zPlate : zPlate - (cham - edgeInset);
+      const baseTopZ = dCartouche <= -3.4 && recessH > 0 ? zPlate - recessH : rawTopZ;
+      const colTopZ = inStroke ? zTotal : inFiligree ? zPlate + trimH : Math.max(0.4, baseTopZ);
+      const hCore = Math.min(2.0, zPlate - 1.15);
       const insetPlaqueFn = (qx, qy) => -sdRoundedRect(qx, qy, plaqueW, plaqueD, cfg.cornerR);
 
       const maxIz = Math.min(nz - 1, Math.floor(colTopZ / stepZ));

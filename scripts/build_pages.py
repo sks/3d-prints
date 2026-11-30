@@ -28,6 +28,7 @@ GOOGLE_ANALYTICS_HEAD_SNIPPET = """    <script async src="https://www.googletagm
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_utils import (  # noqa: E402
     build_3mf_zip_bundle,
+    build_combined_multi_part_plate_3mf,
     discover_customizer_enums,
     discover_customizer_params,
     discover_scad_colors,
@@ -795,6 +796,41 @@ def build_site_catalog(
                             object_name=f"{stem} - {c_lbl} ({c_hex.upper()})",
                         )
 
+        # Build a single combined multi-object build-plate .3mf when a model has multiple independent part tabs
+        plate_tmf_src: Path | None = None
+        plate_tmf_url: str | None = None
+        plate_tmf_kb: float | None = None
+        plate_part_count: int | None = None
+        if len(ordered_items) > 1 and "part" in enums:
+            printable_part_sources: list[dict] = []
+            for p_item in ordered_items:
+                if p_item.get("is_assembly") or p_item.get("variant") in ("assembly", "print_plate"):
+                    continue
+                if p_item.get("threemf"):
+                    p_src = render_dir / p_item["threemf"]
+                    if p_src.exists():
+                        p_v = p_item["variant"]
+                        printable_part_sources.append(
+                            {
+                                "id": p_v,
+                                "label": p_v.replace("_", " ").title(),
+                                "path": p_src,
+                            }
+                        )
+            if len(printable_part_sources) >= 2:
+                rel_plate_tmf = f"3mf/{model_id}/{model_id}_all_parts_plate.3mf"
+                candidate_plate = render_dir / rel_plate_tmf
+                if build_combined_multi_part_plate_3mf(
+                    plate_out_path=candidate_plate,
+                    part_entries=printable_part_sources,
+                    color_name=primary_color["label"],
+                    color_hex=primary_color["hex"],
+                ):
+                    plate_tmf_src = candidate_plate
+                    plate_tmf_url = _copy_artifact(render_dir, rel_plate_tmf, assets_dir)
+                    plate_tmf_kb = round(plate_tmf_src.stat().st_size / 1024.0, 1)
+                    plate_part_count = len(printable_part_sources)
+
         variants_out: list[dict] = []
         for entry in ordered_items:
             v_name = entry["variant"]
@@ -870,8 +906,19 @@ def build_site_catalog(
                 single_tmf_src = None
             single_tmf_kb = round(single_tmf_src.stat().st_size / 1024.0, 1) if single_tmf_src else None
 
-            # Include sibling printable part .3mf files when a multi-part model has multiple part tabs
+            # Include combined all-parts plate + sibling printable part .3mf files when a multi-part model has multiple part tabs
             extra_part_entries: list[dict] = []
+            if plate_tmf_src and plate_tmf_src.exists():
+                extra_part_entries.append(
+                    {
+                        "filename": plate_tmf_src.name,
+                        "arcname": f"single_color/{plate_tmf_src.name}" if color_bundle_entries else plate_tmf_src.name,
+                        "label": f"All {plate_part_count} Independent Parts Build Plate (Single-File Print)",
+                        "color_label": "1 Color (All Parts on Z=0)",
+                        "size_kb": plate_tmf_kb or round(plate_tmf_src.stat().st_size / 1024.0, 1),
+                        "path": plate_tmf_src,
+                    }
+                )
             if len(ordered_items) > 1 and "part" in enums:
                 for sib in ordered_items:
                     if sib is entry or sib.get("is_assembly") or sib.get("variant") == "assembly":
@@ -890,6 +937,19 @@ def build_site_catalog(
                                         "color_label": f"{sc.get('label', '')} ({sc.get('hex', '')})",
                                         "size_kb": round(sc_src.stat().st_size / 1024.0, 1),
                                         "path": sc_src,
+                                    }
+                                )
+                        if sib.get("threemf"):
+                            s_src = render_dir / sib["threemf"]
+                            if s_src.exists():
+                                extra_part_entries.append(
+                                    {
+                                        "filename": s_src.name,
+                                        "arcname": f"single_color/{s_src.name}",
+                                        "label": f"{sib_lbl} (Complete 1-Color Part)",
+                                        "color_label": "1 Color",
+                                        "size_kb": round(s_src.stat().st_size / 1024.0, 1),
+                                        "path": s_src,
                                     }
                                 )
                     elif sib.get("threemf"):
@@ -952,6 +1012,9 @@ def build_site_catalog(
                     "stl_size_kb": stl_size_kb,
                     "threemf_url": tmf_url,
                     "threemf_size_kb": single_tmf_kb,
+                    "plate_threemf_url": plate_tmf_url,
+                    "plate_threemf_size_kb": plate_tmf_kb,
+                    "plate_part_count": plate_part_count,
                     "color_threemfs": copied_color_tmfs,
                     "threemf_zip_url": threemf_zip_url,
                     "threemf_zip_size_kb": threemf_zip_size_kb,
@@ -4736,6 +4799,15 @@ def _write_single_model_seo_page(
         )
     color_dl_buttons: list[str] = []
     color_dot_swatches: list[str] = []
+    first_plate_url = next((v.get("plate_threemf_url") for v in model["variants"] if v.get("plate_threemf_url")), None)
+    first_plate_count = next((v.get("plate_part_count") for v in model["variants"] if v.get("plate_part_count")), None)
+    first_plate_kb = next((v.get("plate_threemf_size_kb") for v in model["variants"] if v.get("plate_threemf_size_kb")), None)
+    if first_plate_url:
+        p_kb_str = f" ({first_plate_kb} KB)" if first_plate_kb else ""
+        p_cnt_str = f"All {first_plate_count} Parts Plate" if first_plate_count else "All Parts Plate"
+        dl_buttons.append(
+            f'<a class="btn btn-secondary" href="../{_esc(first_plate_url)}" download>↓ .3MF ({_esc(p_cnt_str)}){_esc(p_kb_str)}</a>'
+        )
     for v in model["variants"]:
         v_prefix = f" ({v['label']})" if len(model["variants"]) > 1 else ""
         if v.get("stl_url"):

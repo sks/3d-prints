@@ -16,6 +16,7 @@ from scad_utils import (  # noqa: E402
     Triangle,
     analyze_mesh,
     build_3mf_zip_bundle,
+    build_combined_multi_part_plate_3mf,
     build_scad_numeric_scope,
     discover_customizer_enums,
     discover_customizer_params,
@@ -634,6 +635,44 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertGreaterEqual(len(m_fixes), 4)
             self.assertEqual(m_issues_after, [], msg=f"Remaining issues after --fix: {m_issues_after}")
 
+            # Verify audit_physical_mating_fit catches recessed well smaller than rotor and oversized dovetail slider
+            impossible_fit_model = tmp_root / "impossible_fit.scad"
+            impossible_fit_model.write_text(
+                "// ============================================================================\n"
+                "// Impossible Physical Fit Test Model\n"
+                "// ============================================================================\n"
+                "// Test fixture for physical assembly and mating-fit verification.\n"
+                "// ============================================================================\n"
+                "include <engineering_decor_lib.scad>\n"
+                "dock_d = 82.0; // [68:2:110]\n"
+                "shuriken_d = 60.0; // [48:2:82]\n"
+                "/* [Hidden] */\n"
+                "base_h = 6.2;\n"
+                "r_dock = dock_d * 0.5;\n"
+                "r_star = shuriken_d * 0.5;\n"
+                "rail_y = 20.0;\n"
+                "rail_h = 2.8;\n"
+                "module impossible_fit() {\n"
+                "    up(base_h - 0.2) linear_extrude(height = 11.6) difference() { st_oct_2d(78.0); circle(r = r_dock - 18.8); }\n"
+                "    st_rotary_axle_post(base_h, 4.8, 7.4, 6.2, flange_h = 0.2);\n"
+                "    st_rotary_ratchet_socket(r_pitch = 9.6, tooth_h = 0.9, h_ratchet = 2.9, axle_r = 4.8, axle_clear = 0.25, total_h = 7.8);\n"
+                "    for (sy = [-1, 1]) translate([19.0, rail_y + sy * 5.6, base_h - 0.2]) hull() {\n"
+                "        linear_extrude(height = 0.4) st_lcars_pill_2d(44.0, 3.6);\n"
+                "        translate([0, -sy * 0.75, rail_h]) linear_extrude(height = 0.3) st_lcars_pill_2d(44.0, 5.1);\n"
+                "    }\n"
+                "    hull() {\n"
+                "        linear_extrude(height = 0.4) st_rounded_rect_2d(18.0, 9.0, 2.5);\n"
+                "        up(2.2) linear_extrude(height = 0.4) st_rounded_rect_2d(18.0, 7.2, 2.5);\n"
+                "    }\n"
+                "}\n"
+                "impossible_fit();\n",
+                encoding="utf-8",
+            )
+            fit_issues, _ = audit_and_fix_model_source(impossible_fit_model, apply_fix=False)
+            self.assertTrue(any("recessed turret well" in x for x in fit_issues), msg=f"Expected well issue in {fit_issues}")
+            self.assertTrue(any("Dovetail slider bottom width" in x for x in fit_issues), msg=f"Expected slider bottom issue in {fit_issues}")
+            self.assertTrue(any("Dovetail slider top width" in x for x in fit_issues), msg=f"Expected slider top issue in {fit_issues}")
+
     def test_per_part_sprue_snip_and_keyhole_lip_mesh_verification(self) -> None:
         import shutil
 
@@ -852,6 +891,26 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertEqual(inspect_3mf_colors(bad_gold), [("LCARS Gold", "#F59E0BFF")])
             tmf_issues_after, _ = audit_and_fix_3mf_artifacts(mock_repo, apply_fix=False)
             self.assertEqual(tmf_issues_after, [])
+
+            # Verify build_combined_multi_part_plate_3mf packs independent parts onto Z=0 as separate objects with 1 color
+            plate_3mf = tmp_dir / "bf07_all_parts_plate.3mf"
+            ok_plate = build_combined_multi_part_plate_3mf(
+                plate_out_path=plate_3mf,
+                part_entries=[
+                    {"id": "inner_cam_core", "label": "Inner Cam Core", "path": hull_3mf},
+                    {"id": "inner_venus_door_1", "label": "Inner Venus Door 1", "path": gold_3mf},
+                ],
+                color_name="Hull Charcoal",
+                color_hex="#1E293B",
+            )
+            self.assertTrue(ok_plate)
+            self.assertTrue(plate_3mf.exists())
+            self.assertEqual(inspect_3mf_colors(plate_3mf), [("Hull Charcoal", "#1E293BFF")])
+            with zipfile.ZipFile(plate_3mf, "r") as zf:
+                plate_xml = zf.read("3D/3dmodel.model").decode("utf-8")
+                self.assertIn('name="Inner Cam Core"', plate_xml)
+                self.assertIn('name="Inner Venus Door 1"', plate_xml)
+                self.assertEqual(plate_xml.count("<item "), 2)
 
     def test_frontend_ddd_domains_are_composable_and_pure(self) -> None:
         import shutil
@@ -1215,11 +1274,15 @@ const dlSpecs = buildVariantDownloadSpecs(
     threemf_zip_url: "assets/3mf/st01.zip",
     threemf_zip_size_kb: 42.5,
     stl_url: "assets/stl/st01.stl",
+    threemf_url: "assets/3mf/st01.3mf",
+    plate_threemf_url: "assets/3mf/st01_all_parts_plate.3mf",
+    plate_part_count: 6,
     color_threemfs: [{{ label: "LCARS Gold", hex: "#f59e0b", url: "assets/3mf/gold.3mf" }}],
   }}
 );
 assert.equal(dlSpecs[0].kind, "page");
 assert.equal(dlSpecs[1].kind, "threemf_zip");
+assert.ok(dlSpecs.some((s) => s.kind === "threemf_plate" && s.label.includes("All 6 Parts Plate")));
 assert.equal(dlSpecs.at(-1).kind, "threemf_color");
 
 const dfmBoxes = buildDfmMetricBoxes({{

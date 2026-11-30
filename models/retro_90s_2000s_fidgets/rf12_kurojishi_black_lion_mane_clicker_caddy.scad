@@ -42,6 +42,7 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
 
     base_h = 6.2;
     silo_h = 20.0;
+    mane_z = 14.0;
     switch_h = 16.6;
     mane_pos = [0.0, -8.0];
     sw_pos = [0.0, 24.0];
@@ -62,6 +63,10 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                     linear_extrude(height = base_h, convexity = 8)
                         st_rounded_rect_2d(lion_width, lion_depth, 12.0);
 
+                    // Elevated Mane Turret Pedestal Floor (z = 0..14.0 mm) so Part B sits proud of the z = 20.0 mm chest deck!
+                    translate([mane_pos[0], mane_pos[1], 0])
+                        cylinder(h = mane_z, r = 18.6, $fn = 56);
+
                     // Unified Upper Armored Lion Chest & Battery Dispenser Block (z = 6.0..20.0 mm)
                     up(base_h - 0.2)
                         linear_extrude(height = silo_h - base_h + 0.2, convexity = 8)
@@ -74,12 +79,12 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
 
                 // 2. Kurojishi Golden 12-Tooth Internal Ratchet Ring, Split-Fork Axle & Lion Fang Reliefs
                 st_color(ST_LCARS_GOLD) {
-                    translate([mane_pos[0], mane_pos[1], base_h - 0.2])
+                    translate([mane_pos[0], mane_pos[1], mane_z - 0.2])
                         linear_extrude(height = 3.8, convexity = 8)
                             st_internal_ratchet_2d(16.2, 12.4, 12, 1.0);
 
                     translate([mane_pos[0], mane_pos[1], 0])
-                        st_rotary_axle_post(base_h, 4.4, 6.6, 6.0, flange_h = 1.2);
+                        st_rotary_axle_post(mane_z, 4.4, 7.6, 6.0, flange_h = 0.0);
 
                     // Twin Sculpted Golden Lion Cheek Fang Crests
                     for (sx = [-1, 1])
@@ -132,19 +137,19 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 9.0, $fn = 40);
+                                circle(r = 8.6, $fn = 40);
                                 zrot_copies(rots = [0, 120, 240])
                                     st_click_pawl_2d(11.2, 1.5, 1.0, 1.0);
                             }
 
-                    // 12-Lug Bullet-Mane Turret Crown (kept within r = 8.8 so tangential pawls flex freely!)
+                    // 12-Lug Bullet-Mane Turret Crown (kept within r = 8.5 so tangential pawls flex freely!)
                     st_color(ST_LCARS_AMBER)
                         up(3.0)
                             linear_extrude(height = 3.6, convexity = 8)
                                 union() {
-                                    circle(r = 8.6, $fn = 40);
+                                    circle(r = 8.5, $fn = 40);
                                     zrot_copies(n = 12)
-                                        translate([8.4, 0])
+                                        translate([8.3, 0])
                                             circle(d = 2.0, $fn = 12);
                                 }
 
@@ -155,9 +160,11 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.5, r1 = 6.3, r2 = 4.65, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.35, r2 = 4.65, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 10.0, r = 4.65, $fn = 36);
+                translate([0, 0, 5.8])
+                    cylinder(h = 2.4, r1 = 4.65, r2 = 5.35, $fn = 36);
             }
         }
 
@@ -168,7 +175,7 @@ module rf12_kurojishi_black_lion_mane_clicker_caddy() {
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([lion_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 8.6, rotor_pos[1]], 2.2, 1.0);
+            st_breakaway_sprue([lion_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 8.2, rotor_pos[1]], 2.2, 1.0);
             st_breakaway_sprue([lion_width * 0.5 - 1.5, cap_pos[1]], [cap_pos[0] - 7.9, cap_pos[1]], 2.2, 1.0);
         }
     }

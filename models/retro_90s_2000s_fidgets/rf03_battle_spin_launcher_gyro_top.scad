@@ -36,6 +36,7 @@ module rf03_battle_spin_launcher_gyro_top() {
 
 
     base_h = 6.2;
+    hub_z = base_h + 12.7;
     r_base = launcher_d * 0.5;
     r_blade = blade_d * 0.5;
     rotor_cx = r_base + r_blade + 8.0;
@@ -47,9 +48,13 @@ module rf03_battle_spin_launcher_gyro_top() {
         // PART A: Hexagonal Battle-Launcher Arena Dock, 6x 1/4" Hex Bit Silos & 16-Tooth Ratchet Hub
         difference() {
             union() {
-                // 1. Matte Charcoal Armored Launcher Base & 6 Hex-Bit Turret Pillars
+                // 1. Matte Charcoal Armored Launcher Base, Central Pedestal Column & 6 Hex-Bit Turret Pillars
                 st_color(ST_HULL_DARK) {
                     cylinder(h = base_h, r = r_base, $fn = 64);
+
+                    // Central Pedestal Column elevating the ratchet hub flush with the top of the turret ring (z = hub_z)
+                    // so the 56 mm Part B attack-ring gyro top sits above the 41 mm inner turret well and spins 360-deg freely!
+                    cylinder(h = hub_z, r1 = 15.6, r2 = 13.0, $fn = 48);
 
                     // Raised Hex-Bit Ring Wall (z = 6.0..17.5 mm)
                     up(base_h - 0.2)
@@ -73,13 +78,13 @@ module rf03_battle_spin_launcher_gyro_top() {
                             }
                 }
 
-                // 3. Gold 16-Tooth External Ratchet Gear & Central Split-Fork Snap Axle Post
+                // 3. Gold 16-Tooth External Ratchet Gear & Central Split-Fork Snap Axle Post on Top of Pedestal Column
                 st_color(ST_LCARS_GOLD) {
-                    up(base_h - 0.2)
+                    up(hub_z - 0.2)
                         linear_extrude(height = 3.0, convexity = 8)
-                            st_ratchet_wheel_2d(9.6, 16, 0.9);
+                            st_ratchet_wheel_2d(7.8, 16, 0.85);
 
-                    st_rotary_axle_post(base_h, 4.8, 7.4, 6.2, flange_h = 0.2);
+                    st_rotary_axle_post(hub_z, 4.6, 8.2, 6.0, flange_h = 0.0);
                 }
             }
 
@@ -117,7 +122,7 @@ module rf03_battle_spin_launcher_gyro_top() {
                                     }
                             }
                         up(5.0)
-                            cylinder(h = 2.8, r1 = 13.5, r2 = 9.6, $fn = 48);
+                            cylinder(h = 3.4, r1 = 13.5, r2 = 9.2, $fn = 48);
                     }
 
                     // Crimson Gielis Superformula Bit-Crest Center Medallion, 3-Crest Circular Harmonic Attack-Wave Ring & 6 Energy Lugs
@@ -140,33 +145,36 @@ module rf03_battle_spin_launcher_gyro_top() {
                                     translate([r_blade - 7.0, 0])
                                         st_rounded_rect_2d(5.2, 3.2, 1.0);
 
-                        up(7.6)
-                            linear_extrude(height = 1.4, convexity = 6)
-                                union() {
-                                    st_hex_2d(13.0);
-                                    dom_superformula_2d(r = 8.2, m = 6, n1 = 1.3, n2 = 1.2, n3 = 2.0, steps = 48);
+                        up(8.2)
+                            linear_extrude(height = 1.2, convexity = 6)
+                                difference() {
+                                    union() {
+                                        st_hex_2d(14.5);
+                                        dom_superformula_2d(r = 9.0, m = 6, n1 = 1.3, n2 = 1.2, n3 = 2.0, steps = 48);
+                                    }
+                                    circle(r = 5.6, $fn = 36);
                                 }
                     }
                 }
 
                 // Underside 45-deg self-supporting ratchet socket + 3 compliant flexure relief slits
                 st_rotary_ratchet_socket(
-                    r_pitch = 9.6,
-                    tooth_h = 0.9,
-                    h_ratchet = 2.9,
-                    axle_r = 4.8,
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_ratchet = 2.8,
+                    axle_r = 4.6,
                     axle_clear = 0.25,
-                    total_h = 7.8
+                    total_h = 8.4
                 );
             }
 
             // 3 Inward Compliant Detent Nubs added OUTSIDE difference()
             st_color(ST_LCARS_GOLD)
                 st_rotary_ratchet_nubs(
-                    r_pitch = 9.6,
-                    tooth_h = 0.9,
-                    h_nub = 2.8,
-                    nub_r = 0.9
+                    r_pitch = 7.8,
+                    tooth_h = 0.85,
+                    h_nub = 2.7,
+                    nub_r = 0.85
                 );
         }
 

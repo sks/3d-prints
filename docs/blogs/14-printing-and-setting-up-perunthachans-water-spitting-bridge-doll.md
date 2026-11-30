@@ -62,10 +62,10 @@ Before printing, test the full four-part mechanism right here. On the left, **Th
 
 ### The 4-Stage Mechanical Sequence (Why Zero O-Rings or Valves Are Needed)
 
-1. **Stage 1 — Gravity Priming via Submerged Intake Ports (`z = 4.0..6.8 mm`)**: When Perunthachan (`[B]`) rests high in Pump Well `[B]`, river water flows freely underneath the `3` open `45°` bridge arches and enters the `Ø16.4 mm` cylinder through two `3.2 × 2.8 mm` bottom ports.
-2. **Stage 2 — Skirt-Valve Cut-Off (`0.225 mm` Radial Water Seal)**: Pressing down on the crimson turban drives the `Ø15.95 mm` piston skirt below `z = 6.8 mm`, covering both intake ports so water trapped underneath has only one exit path: straight up the central `Ø4.0 mm` neck riser.
-3. **Stage 3 — `83×` Cross-Sectional Nozzle Squeeze (`Ø16.4 mm → Ø1.8 mm`)**: Because fluid volume is conserved ($A_1 v_1 = A_2 v_2$), squeezing water from a `16.4 mm` bore (`211.2 mm²`) out of a `1.8 mm` `45°` pursed-lip orifice (`2.54 mm²`) multiplies water speed by **`83×`**—launching a crisp parabolic arc onto Traveler `[D]` on the bridge deck, where it drains cleanly back into the basin.
-4. **Stage 4 — Compliant 12-Tooth Ratchet Cheek Slap (`3 × 30° = 90°`)**: Twisting the Son (`[C]`) flexes three arched leaf-spring nubs (`mech_rotary_ratchet_socket` + `mech_rotary_ratchet_nubs`) across the stationary `12`-tooth star ring (`mech_rotary_axle_post`), swinging his `5`-fingered right palm into Perunthachan's puffed cheek with three crisp tactile clicks.
+1. **Stage 1 — Submerged Upper-Gallery Priming (`z = 11.4..16.0 mm`)**: When Perunthachan (`[B]`) is lifted `8–10 mm` into the upper priming gallery of Pump Well `[B]`, river water floods `360°` around his piston skirt through `4` submerged intake ports to fill the `1.5 mL` blind lower barrel (`z = 3.8..10.8 mm`) with zero suction lock.
+2. **Stage 2 — Blind-Barrel Cut-Off (`0.16 mm` Radial Water-Film Seal)**: Pressing down on the crimson turban guides the `Ø16.08 mm` solid piston below `z = 10.8 mm` into a **100% un-ported blind pressure barrel**, trapping water underneath with zero bottom escape holes.
+3. **Stage 3 — `98×` Capillary Riser & `+22°` Nozzle Squeeze (`Ø16.4 mm → Ø2.9 mm → Ø1.65 mm`)**: Because the narrow `Ø2.9 mm` central neck riser holds only `0.18 mL` (`8×` smaller than a single piston stroke, with zero air belly!), the very first press purges air and launches a `+22°` upward stream out of his pursed lips right onto Traveler `[D]`.
+4. **Stage 4 — Feather-Light Finger-Flick Cheek Slap (`[C]`)**: Mounted on an elevated `18.6 mm` island turret with a `0.45 mm` point-contact thrust collar, `0.32 mm/side` free-spinning bore, whisper-light `2`-leaf micro-detent, and rear sash finger lever, flicking the Son (`[C]`) swings his `5`-fingered right palm effortlessly onto Perunthachan's puffed cheek with `360°` bridge clearance.
 
 </details>
 

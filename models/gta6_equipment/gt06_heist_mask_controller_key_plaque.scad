@@ -71,22 +71,22 @@ module gt06_heist_mask_controller_key_plaque() {
                                     st_rounded_rect_2d(14.0, 12.0, 4.0);
                         }
 
-                    // Sculpted Geometric Nose Bridge & Cheekbone Facet Ridges ( doubles as controller/phone cradle stop!)
-                    translate([0, -6.0, base_h - 0.2])
+                    // Sculpted Geometric Nose Bridge & Cheekbone Facet Ridges (doubles as controller/phone cradle stop, clear of y = +0.2 rail!)
+                    translate([0, -9.5, base_h - 0.2])
                         hull() {
                             linear_extrude(height = 2.0)
-                                st_rounded_rect_2d(24.0, 22.0, 4.0);
+                                st_rounded_rect_2d(24.0, 17.0, 4.0);
                             up(16.0)
                                 linear_extrude(height = 2.0)
-                                    st_rounded_rect_2d(10.0, 14.0, 3.0);
+                                    st_rounded_rect_2d(10.0, 12.0, 3.0);
                         }
                 }
 
-                // 2. 3-Zone Tactical Visor Status Eye Pads (Stealth Green / Scout Amber / Heist Crimson)
+                // 2. 3-Zone Tactical Visor Status Eye Pads (Stealth Green / Scout Amber / Heist Crimson, flush-inlaid!)
                 for (i = [0 : 2])
                     st_color(zone_colors[i])
-                        translate([zone_xs[i], visor_y, base_h - 0.2])
-                            linear_extrude(height = 0.8)
+                        translate([zone_xs[i], visor_y, base_h - 0.55])
+                            linear_extrude(height = 0.6)
                                 st_rounded_rect_2d(20.0, 14.0, 3.0);
 
                 // 3. Leonida Gold Captive 45-Deg Dovetail Visor Guide Rails & Ammu-Nation Brow Crest
@@ -96,9 +96,9 @@ module gt06_heist_mask_controller_key_plaque() {
                             hull() {
                                 linear_extrude(height = 0.4)
                                     st_lcars_pill_2d(84.0, 5.2);
-                                translate([0, -sy * 0.85, rail_h])
+                                translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(84.0, 6.9);
+                                        st_lcars_pill_2d(84.0, 6.05);
                             }
 
                     translate([0, 35.0, base_h - 0.2])

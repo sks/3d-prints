@@ -38,9 +38,9 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
 
 
     base_h = 6.4;
-    dial_pos = [-16.0, 4.0];
-    pen_pos = [-42.0, 6.0];
-    bit_pos = [50.0, 8.0];
+    dial_pos = [-16.0, 2.0];
+    pen_pos = [-42.0, 5.0];
+    bit_pos = [50.0, 5.0];
     trig_pos = [-8.0, -18.0];
     rail_y = 20.0;
     rail_h = 2.8;
@@ -60,7 +60,7 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                         union() {
                             // Upper plasma barrel & receiver body
                             translate([0, 8.0])
-                                st_rounded_rect_2d(raygun_length - 12.0, 36.0, 12.0);
+                                st_rounded_rect_2d(raygun_length - 12.0, 38.0, 12.0);
                             // Swept pistol grip & trigger guard frame at -Y
                             translate([-16.0, -10.0])
                                 st_rounded_rect_2d(46.0, 38.0, 10.0);
@@ -70,9 +70,9 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                     translate([pen_pos[0], pen_pos[1], base_h - 0.2])
                         cylinder(h = 25.8, d = pen_bore_d + 7.5, $fn = 44);
 
-                    // Forward 1/4" Hex Screwdriver Bit Muzzle Emitter Boss (z = 6.2..19.0 mm)
+                    // Forward 1/4" Hex Screwdriver Bit Muzzle Emitter Boss (z = 6.2..19.0 mm, y = -3.5..+13.5 -> clear of y=20 slider rail!)
                     translate([bit_pos[0], bit_pos[1], base_h - 0.2])
-                        cylinder(h = 12.8, r = 9.2, $fn = 36);
+                        cylinder(h = 12.8, r = 8.5, $fn = 36);
                 }
 
                 // 2. Electric Cyan Plasma Fin Rings & 12-Tooth Stun/Zap Internal Ratchet Ring
@@ -82,9 +82,9 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                             st_internal_ratchet_2d(13.5, 10.2, 12, 0.95);
 
                     for (fx = [12.0, 24.0, 36.0])
-                        translate([fx, 4.0, base_h - 0.2])
+                        translate([fx, 2.0, base_h - 0.2])
                             linear_extrude(height = 2.4)
-                                st_lcars_pill_2d(4.2, 16.0);
+                                st_lcars_pill_2d(4.2, 12.0);
                 }
 
                 // 3. Crimson Compliant S-Spring Plasma Trigger & Captive 45-Deg Dovetail Slider Rails
@@ -97,19 +97,19 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                             }
                 }
 
-                // 4. Solar Gold Split-Fork Axle Post & Captive 45-Deg Dovetail Frequency Rails
+                // 4. Solar Gold Split-Fork Axle Post & Captive 45-Deg Dovetail Frequency Rails (9.4 mm bottom channel, 7.6 mm top opening)
                 st_color(ST_LCARS_GOLD) {
                     translate([dial_pos[0], dial_pos[1], 0])
                         st_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
 
                     for (sy = [-1, 1])
-                        translate([19.0, rail_y + sy * 5.6, base_h - 0.2])
+                        translate([19.0, rail_y + sy * 6.4, base_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
-                                    st_lcars_pill_2d(44.0, 3.6);
-                                translate([0, -sy * 0.75, rail_h])
+                                    st_lcars_pill_2d(44.0, 3.4);
+                                translate([0, -sy * 0.45, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(44.0, 5.1);
+                                        st_lcars_pill_2d(44.0, 4.3);
                             }
                 }
             }
@@ -135,12 +135,12 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
             // 4 Tactile Detent Notches along Captive Dovetail Frequency Rail
             for (fx = freq_xs)
                 for (sy = [-1, 1])
-                    translate([fx, rail_y + sy * 3.8, base_h + 0.1])
-                        cylinder(h = rail_h + 2.0, r = 1.1, $fn = 16);
+                    translate([fx, rail_y + sy * 4.55, base_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.0, $fn = 16);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.4 mm solid floor!)
             for (mx = [pen_pos[0], bit_pos[0]])
-                translate([mx, 7.0, 0])
+                translate([mx, 5.0, 0])
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
@@ -151,7 +151,7 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 7.0, $fn = 36);
+                                circle(r = 6.5, $fn = 36);
                                 zrot_copies(rots = [0, 120, 240])
                                     st_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
                             }
@@ -160,35 +160,37 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.9, $fn = 36);
+                                    circle(r = 6.4, $fn = 36);
                                     zrot_copies(n = 12)
-                                        translate([6.8, 0])
-                                            circle(d = 1.7, $fn = 12);
+                                        translate([6.3, 0])
+                                            circle(d = 1.6, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 9.0, r = 4.45, $fn = 36);
+                translate([0, 0, 4.9])
+                    cylinder(h = 1.8, r1 = 4.45, r2 = 5.15, $fn = 36);
             }
         }
 
-        // PART C: Captive 45-Deg Dovetail Plasma Frequency Modulator Slider with Relief Slots
+        // PART C: Captive 45-Deg Dovetail Plasma Frequency Modulator Slider with Relief Slots (8.8 mm bottom / 7.0 mm top)
         translate([shutter_pos[0], shutter_pos[1], 0]) {
             st_color(ST_STAR_SILVER)
                 difference() {
                     union() {
                         hull() {
                             linear_extrude(height = 0.4)
-                                st_rounded_rect_2d(18.0, 9.0, 2.5);
+                                st_rounded_rect_2d(18.0, 8.8, 2.5);
                             up(2.2)
                                 linear_extrude(height = 0.4)
-                                    st_rounded_rect_2d(18.0, 7.2, 2.5);
+                                    st_rounded_rect_2d(18.0, 7.0, 2.5);
                         }
                         for (sy = [-1, 1])
-                            translate([0, sy * 4.0, 0])
-                                cylinder(h = 2.4, r = 1.0, $fn = 16);
+                            translate([0, sy * 4.15, 0])
+                                cylinder(h = 2.4, r = 0.90, $fn = 16);
                     }
                     // Compliant leaf-spring relief slots behind detent bumps
                     for (sy = [-1, 1])
@@ -205,8 +207,8 @@ module rf09_toon_lab_raygun_dial_slider_fidget() {
 
         // First-Layer Z=0 Breakaway Print Sprues
         st_color(ST_HULL_GREY) {
-            st_breakaway_sprue([rotor_pos[0], 24.5], [rotor_pos[0], rotor_pos[1] - 6.6], 2.2, 1.0);
-            st_breakaway_sprue([shutter_pos[0], 24.5], [shutter_pos[0], shutter_pos[1] - 4.0], 2.2, 1.0);
+            st_breakaway_sprue([rotor_pos[0], 24.5], [rotor_pos[0], rotor_pos[1] - 6.1], 2.2, 1.0);
+            st_breakaway_sprue([shutter_pos[0], 24.5], [shutter_pos[0], shutter_pos[1] - 3.9], 2.2, 1.0);
         }
     }
         } // [STRUCTURAL_WRAP_BODY_END]

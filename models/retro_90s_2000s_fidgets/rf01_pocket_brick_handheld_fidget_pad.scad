@@ -38,7 +38,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
     base_h = max(6.2, vit_min_septum_z("mag_8x3"));
     switch_h = 16.6;
-    dial_pos = [0.0, 38.0];
+    dial_pos = [0.0, 38.5];
     rotor_x = pad_width * 0.5 + 16.0;
     rotor_pos = [rotor_x, 26.0];
     dpad_pos = [-17.0, -24.0];
@@ -56,10 +56,10 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                     linear_extrude(height = base_h, convexity = 8)
                         dom_rounded_rect_2d(pad_width, pad_length, 10.0);
 
-                    // Raised Dot-Matrix Screen Bezel & SD Cartridge Header Block (z = 6.0..18.0)
-                    translate([0, 12.0, base_h - 0.2])
+                    // Raised Dot-Matrix Screen Bezel & SD Cartridge Header Block (z = 6.0..18.0, y = -8..+22 -> clear of y=25..52 ratchet!)
+                    translate([0, 7.0, base_h - 0.2])
                         linear_extrude(height = 11.8, convexity = 8)
-                            dom_rounded_rect_2d(pad_width - 10.0, 34.0, 5.0);
+                            dom_rounded_rect_2d(pad_width - 10.0, 30.0, 5.0);
 
                     // 360-Deg Solid Vertical Switch Post Housing around A & B Cherry MX Sockets
                     hull() {
@@ -82,9 +82,9 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
                 // 2. Retro Dot-Matrix Olive/Green Screen Inset & 12-Tooth Contrast Ratchet Ring
                 fdm_color(RETRO_LCD_GREEN) {
-                    translate([0, 10.0, base_h + 11.4])
+                    translate([0, 5.0, base_h + 11.4])
                         linear_extrude(height = 1.2, convexity = 6)
-                            dom_rounded_rect_2d(pad_width - 20.0, 22.0, 3.0);
+                            dom_rounded_rect_2d(pad_width - 20.0, 20.0, 3.0);
 
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.6, convexity = 8)
@@ -115,7 +115,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                     translate([dial_pos[0], dial_pos[1], 0])
                         mech_rotary_axle_post(base_h, 4.2, 6.2, 5.8, flange_h = 1.2);
 
-                    translate([-(pad_width * 0.5 - 11.0), 18.0, base_h + 11.4])
+                    translate([-(pad_width * 0.5 - 11.0), 13.0, base_h + 11.4])
                         cylinder(h = 1.6, d = 3.6, $fn = 20);
                 }
             }
@@ -126,11 +126,11 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                     io_cherry_mx_socket(z_start = 3.6, depth = 13.0, plate_z = switch_h);
 
             // Top Full-Size SD & 2x MicroSD Cartridge Slots (calibrated via `vit_val`)
-            translate([-10.0, 23.5, base_h + 0.2])
+            translate([-10.0, 17.5, base_h + 0.2])
                 linear_extrude(height = 14.0)
                     dom_rounded_rect_2d(vit_val("sd_full", "slot_w"), vit_val("sd_full", "slot_t"), 0.6);
             for (mx = [11.0, 24.5])
-                translate([mx, 23.5, base_h + 4.2])
+                translate([mx, 17.5, base_h + 4.2])
                     linear_extrude(height = 10.0)
                         dom_rounded_rect_2d(vit_val("microsd", "slot_w"), vit_val("microsd", "slot_t"), 0.4);
 
@@ -151,7 +151,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                     fdm_color(RETRO_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 7.0, $fn = 36);
+                                circle(r = 6.5, $fn = 36);
                                 zrot_copies(rots = [0, 120, 240])
                                     mech_click_pawl_2d(8.7, 1.45, 0.95, 0.95);
                             }
@@ -160,17 +160,19 @@ module rf01_pocket_brick_handheld_fidget_pad() {
                         up(3.0)
                             linear_extrude(height = 3.2, convexity = 8)
                                 union() {
-                                    circle(r = 6.9, $fn = 36);
+                                    circle(r = 6.4, $fn = 36);
                                     zrot_copies(n = 12)
-                                        translate([6.8, 0])
-                                            circle(d = 1.7, $fn = 12);
+                                        translate([6.3, 0])
+                                            circle(d = 1.6, $fn = 12);
                                 }
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.4, r1 = 6.1, r2 = 4.45, $fn = 36);
+                    cylinder(h = 1.6, r1 = 6.15, r2 = 4.45, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 9.0, r = 4.45, $fn = 36);
+                translate([0, 0, 4.9])
+                    cylinder(h = 1.8, r1 = 4.45, r2 = 5.15, $fn = 36);
             }
         }
 
@@ -189,7 +191,7 @@ module rf01_pocket_brick_handheld_fidget_pad() {
 
         // Rotor Breakaway Print Sprue
         fdm_color(RETRO_CART_GREY)
-            mech_breakaway_sprue([pad_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 6.6, rotor_pos[1]], 2.2, 1.0);
+            mech_breakaway_sprue([pad_width * 0.5 - 1.5, rotor_pos[1]], [rotor_pos[0] - 6.1, rotor_pos[1]], 2.2, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

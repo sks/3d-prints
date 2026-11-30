@@ -133,8 +133,8 @@ module ce01_diwali_lotus_diya_rangoli_wled_turret() {
                                 union() {
                                     circle(r = rotor_r, $fn = 64);
                                     zrot_copies(rots = [0, 120, 240])
-                                        translate([r_out - 13.0, 0])
-                                            st_click_pawl_2d(7.6, 1.6, 1.1, -0.6);
+                                        translate([r_out - 13.8, 0])
+                                            st_click_pawl_2d(7.4, 1.5, 1.0, -0.6);
                                 }
                             // Raised tealight calyx pedestal (z = 2.2..7.4 mm) creating a 100% flat, unobstructed center floor above the blind ratchet socket
                             up(2.2)

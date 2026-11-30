@@ -89,15 +89,15 @@ module gt03_duffel_bag_loot_valet_bank() {
                             linear_extrude(height = 0.8)
                                 st_rounded_rect_2d(22.4, 7.0, 1.2);
 
-                    // Upper & Lower 45-Deg Overhanging Captive Zipper Guide Rails along +Y Rim Deck
+                    // Upper & Lower 45-Deg Overhanging Captive Zipper Guide Rails along +Y Rim Deck (11.4 mm bottom channel, 9.7 mm top opening)
                     for (sy = [-1, 1])
-                        translate([0, rail_y + sy * 6.8, bag_h - 0.2])
+                        translate([0, rail_y + sy * 7.9, bag_h - 0.2])
                             hull() {
                                 linear_extrude(height = 0.4)
                                     st_lcars_pill_2d(96.0, 4.4);
-                                translate([0, -sy * 0.85, rail_h])
+                                translate([0, -sy * 0.425, rail_h])
                                     linear_extrude(height = 0.3)
-                                        st_lcars_pill_2d(96.0, 6.1);
+                                        st_lcars_pill_2d(96.0, 5.25);
                             }
                 }
             }
@@ -126,8 +126,8 @@ module gt03_duffel_bag_loot_valet_bank() {
             // 7 Tactile Zipper-Tooth Detent Notches along the Captive Dovetail Zipper Track
             for (zx = zip_xs)
                 for (sy = [-1, 1])
-                    translate([zx, rail_y + sy * 4.5, bag_h + 0.1])
-                        cylinder(h = rail_h + 2.0, r = 1.25, $fn = 16);
+                    translate([zx, rail_y + sy * 5.7, bag_h + 0.1])
+                        cylinder(h = rail_h + 2.0, r = 1.15, $fn = 16);
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z = 6.2 mm tray floor!)
             for (mx = [-34.0, 34.0])

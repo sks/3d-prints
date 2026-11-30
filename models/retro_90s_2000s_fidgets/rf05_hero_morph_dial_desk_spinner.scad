@@ -90,7 +90,7 @@ module rf05_hero_morph_dial_desk_spinner() {
 
                 // 3. Gold Central Split-Fork Snap Axle Post
                 st_color(ST_LCARS_GOLD)
-                    st_rotary_axle_post(base_h, 4.6, 6.8, 6.4, flange_h = 1.4);
+                    st_rotary_axle_post(base_h, 4.6, 7.0, 6.4, flange_h = 1.4);
             }
 
             // 2x Front-to-Back Pass-Through Compliant USB-C Charging Cable Jaws in Gauntlet Wings
@@ -113,12 +113,12 @@ module rf05_hero_morph_dial_desk_spinner() {
                     st_color(ST_LCARS_GOLD)
                         linear_extrude(height = 3.2, convexity = 8)
                             union() {
-                                circle(r = 10.6, $fn = 44);
+                                circle(r = 10.4, $fn = 44);
                                 zrot_copies(rots = [0, 120, 240])
                                     st_click_pawl_2d(13.1, 1.5, 1.05, 1.1);
                             }
 
-                    // Upper Harmonic Epicycloid Watch Dial Drum (kept within r <= 10.6 so pawls flex freely in open air!)
+                    // Upper Harmonic Epicycloid Watch Dial Drum (kept within r <= 10.4 so pawls flex freely in open air!)
                     st_color(ST_STAR_SILVER)
                         up(3.0)
                             linear_extrude(height = 3.8, convexity = 8)
@@ -146,9 +146,11 @@ module rf05_hero_morph_dial_desk_spinner() {
                 }
 
                 translate([0, 0, -0.2])
-                    cylinder(h = 1.6, r1 = 6.7, r2 = 4.85, $fn = 36);
+                    cylinder(h = 1.8, r1 = 6.75, r2 = 4.85, $fn = 36);
                 translate([0, 0, -0.5])
                     cylinder(h = 10.0, r = 4.85, $fn = 36);
+                translate([0, 0, 5.8])
+                    cylinder(h = 2.8, r1 = 4.85, r2 = 5.60, $fn = 36);
             }
         }
 

@@ -129,6 +129,179 @@ def inspect_3mf_colors(threemf_path: Path) -> list[tuple[str, str]]:
     return bases
 
 
+def build_combined_multi_part_plate_3mf(
+    plate_out_path: Path,
+    part_entries: Sequence[dict],
+    color_name: str = "Primary Filament",
+    color_hex: str = "#1E293B",
+    max_row_width_mm: float = 172.0,
+    gap_mm: float = 6.0,
+) -> bool:
+    """Pack multiple independent Z=0 part .3mf files into a single multi-object build-plate .3mf file.
+
+    Each part is preserved as its own independent <object type="model"> and <item> in <build>,
+    translated onto a non-overlapping 2D grid on Z = 0 with zero connecting sprues, and normalized
+    to strictly 1 <base> material color so Bambu Studio imports all parts in one click without
+    an unwanted Prime Tower.
+    """
+    if len(part_entries) < 2:
+        return False
+
+    ns = {"m": _3MF_CORE_NS}
+    parsed_parts: list[dict] = []
+    aux_files: list[tuple[str, bytes]] = []
+
+    for idx, p_info in enumerate(part_entries):
+        p_path = Path(p_info["path"])
+        if not p_path.exists() or p_path.stat().st_size == 0:
+            continue
+        try:
+            with zipfile.ZipFile(p_path, "r") as zin:
+                if not aux_files:
+                    for info in zin.infolist():
+                        if info.filename != "3D/3dmodel.model":
+                            aux_files.append((info.filename, zin.read(info.filename)))
+                root = ET.fromstring(zin.read("3D/3dmodel.model"))
+        except Exception:
+            continue
+
+        verts: list[tuple[float, float, float]] = []
+        tris: list[tuple[int, int, int]] = []
+        v_offset = 0
+        for mesh_el in root.findall(".//m:mesh", ns):
+            v_els = mesh_el.findall("./m:vertices/m:vertex", ns)
+            t_els = mesh_el.findall("./m:triangles/m:triangle", ns)
+            if not v_els or not t_els:
+                continue
+            for v_el in v_els:
+                verts.append(
+                    (
+                        float(v_el.attrib.get("x", "0")),
+                        float(v_el.attrib.get("y", "0")),
+                        float(v_el.attrib.get("z", "0")),
+                    )
+                )
+            for t_el in t_els:
+                tris.append(
+                    (
+                        int(t_el.attrib.get("v1", "0")) + v_offset,
+                        int(t_el.attrib.get("v2", "0")) + v_offset,
+                        int(t_el.attrib.get("v3", "0")) + v_offset,
+                    )
+                )
+            v_offset = len(verts)
+
+        if not verts or not tris:
+            continue
+
+        xs = [v[0] for v in verts]
+        ys = [v[1] for v in verts]
+        zs = [v[2] for v in verts]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        min_z = min(zs)
+        parsed_parts.append(
+            {
+                "label": p_info.get("label") or p_path.stem,
+                "verts": verts,
+                "tris": tris,
+                "min_x": min_x,
+                "min_y": min_y,
+                "min_z": min_z,
+                "w_x": max(1.0, max_x - min_x),
+                "d_y": max(1.0, max_y - min_y),
+            }
+        )
+
+    if len(parsed_parts) < 2:
+        return False
+
+    # Pack parts into rows within max_row_width_mm
+    rows: list[list[dict]] = []
+    cur_row: list[dict] = []
+    cur_row_w = 0.0
+    for pp in parsed_parts:
+        add_w = pp["w_x"] if not cur_row else (gap_mm + pp["w_x"])
+        if cur_row and (cur_row_w + add_w) > max_row_width_mm:
+            rows.append(cur_row)
+            cur_row = [pp]
+            cur_row_w = pp["w_x"]
+        else:
+            cur_row.append(pp)
+            cur_row_w += add_w
+    if cur_row:
+        rows.append(cur_row)
+
+    row_depths = [max(p["d_y"] for p in r) for r in rows]
+    total_depth = sum(row_depths) + gap_mm * max(0, len(rows) - 1)
+    cur_y = -0.5 * total_depth
+
+    rgba_hex = _normalize_rgba_hex(color_hex)
+    esc_color_name = html.escape(color_name, quote=True)
+
+    obj_xml_chunks: list[str] = []
+    item_xml_chunks: list[str] = []
+    next_obj_id = 2
+
+    for r_idx, row in enumerate(rows):
+        row_w = sum(p["w_x"] for p in row) + gap_mm * max(0, len(row) - 1)
+        row_d = row_depths[r_idx]
+        cur_x = -0.5 * row_w
+        for pp in row:
+            dx = cur_x - pp["min_x"]
+            dy = (cur_y + 0.5 * (row_d - pp["d_y"])) - pp["min_y"]
+            dz = -pp["min_z"]
+            esc_lbl = html.escape(str(pp["label"]), quote=True)
+            v_lines = [
+                f'\t\t\t\t\t<vertex x="{vx + dx:.5f}" y="{vy + dy:.5f}" z="{vz + dz:.5f}"/>'
+                for (vx, vy, vz) in pp["verts"]
+            ]
+            t_lines = [
+                f'\t\t\t\t\t<triangle v1="{v1}" v2="{v2}" v3="{v3}"/>'
+                for (v1, v2, v3) in pp["tris"]
+            ]
+            obj_xml_chunks.append(
+                f'\t\t<object id="{next_obj_id}" name="{esc_lbl}" type="model" pid="1" pindex="0">\n'
+                "\t\t\t<mesh>\n"
+                "\t\t\t\t<vertices>\n"
+                + "\n".join(v_lines)
+                + "\n\t\t\t\t</vertices>\n"
+                "\t\t\t\t<triangles>\n"
+                + "\n".join(t_lines)
+                + "\n\t\t\t\t</triangles>\n"
+                "\t\t\t</mesh>\n"
+                "\t\t</object>"
+            )
+            item_xml_chunks.append(f'\t\t<item objectid="{next_obj_id}"/>')
+            cur_x += pp["w_x"] + gap_mm
+            next_obj_id += 1
+        cur_y += row_d + gap_mm
+
+    model_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<model unit="millimeter" xml:lang="en-US" xmlns="{_3MF_CORE_NS}">\n'
+        "\t<resources>\n"
+        '\t\t<basematerials id="1">\n'
+        f'\t\t\t<base name="{esc_color_name}" displaycolor="{rgba_hex}"/>\n'
+        "\t\t</basematerials>\n"
+        + "\n".join(obj_xml_chunks)
+        + "\n\t</resources>\n"
+        "\t<build>\n"
+        + "\n".join(item_xml_chunks)
+        + "\n\t</build>\n"
+        "</model>\n"
+    )
+
+    plate_out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = plate_out_path.with_suffix(".3mf.tmp")
+    with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+        for fname, data in aux_files:
+            zout.writestr(fname, data)
+        zout.writestr("3D/3dmodel.model", model_xml.encode("utf-8"))
+    tmp_path.replace(plate_out_path)
+    return True
+
+
 def generate_3mf_guide_markdown(
     scad_path: Path | None,
     model_id: str,
