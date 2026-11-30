@@ -21,8 +21,8 @@
 <body>
   <header class="site-header" style="padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border, #2a3142);">
     <div>
-      <h1 style="margin: 0; font-size: 1.25rem;">Human Face &amp; FACS Expression Studio</h1>
-      <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; opacity: 0.8;">Domain-Driven Parametric OpenSCAD &amp; 3MF Generator (Loomis Proportions + Bezier Curves)</p>
+      <h1 style="margin: 0; font-size: 1.25rem;">Human Face &amp; Kinetic FACS Expression Studio</h1>
+      <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; opacity: 0.8;">3D Sculpted Facial Anatomy + Physics-Based Movable Eyes, Captive Dovetail Lips/Jaw &amp; Ratcheting Ears (.SCAD &amp; .3MF)</p>
     </div>
     <div style="display: flex; gap: 0.6rem;">
       <a class="btn btn-secondary" href="./index.html">← Catalog</a>
@@ -32,6 +32,35 @@
 
   <main class="face-studio-grid">
     <section class="face-controls" id="faceControls">
+      <div class="face-group">
+        <h3>Physics &amp; Articulated Mechanisms</h3>
+        <div class="face-field">
+          <label for="mechanism_mode">Mechanism Mode</label>
+          <select id="mechanism_mode">
+            <option value="articulated">Articulated Physics (Movable Eyes, Lips/Jaw &amp; Ears)</option>
+            <option value="static">Static Monolithic Sculpture</option>
+          </select>
+        </div>
+        <div class="face-field">
+          <label for="part">View / Export Part</label>
+          <select id="part">
+            <option value="assembly">3D Kinetic Assembly (Interactive Pose)</option>
+            <option value="print_plate">Z=0 Print Plate (All 6 Parts + Breakaway Sprues)</option>
+            <option value="part_a_cranium_base">Part [A]: Cranium Base, Orbital Axles &amp; Dovetail Bay</option>
+            <option value="part_b_eye_turrets">Part [B]: 3D Domed Eyeball Gaze Turrets (Pair)</option>
+            <option value="part_c_movable_lips_jaw">Part [C]: Captive 45° Dovetail Lower Lip, Teeth, Tongue &amp; Jaw</option>
+            <option value="part_d_ear_rotors">Part [D]: Ratcheting 3D Pinna Ear Rotors (Pair)</option>
+          </select>
+        </div>
+        <div class="face-field">
+          <label for="turn_angle">Kinetic Pose Angle (deg) <span id="val_turn_angle">25</span></label>
+          <input id="turn_angle" type="range" min="0" max="360" step="1" value="25" />
+        </div>
+        <div id="mechTelemetry" style="font-size: 0.78rem; line-height: 1.4; opacity: 0.88; padding: 0.45rem 0.6rem; border-radius: 6px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(110, 231, 183, 0.2);">
+          <strong>6-Part Z=0 Mechanism:</strong> 12-tooth orbital eyeball ratchets (conjugate gaze) · captive 45° dovetail jaw slider (1.3mm leaf-spring relief) · temporal ear ratchets.
+        </div>
+      </div>
+
       <div class="face-group">
         <h3>Form Factor &amp; Proportions</h3>
         <div class="face-field">
@@ -141,11 +170,12 @@
     </section>
 
     <section class="face-preview-card">
-      <canvas id="faceCanvas" width="760" height="520"></canvas>
+      <canvas id="faceCanvas" width="760" height="520" title="Drag on canvas to steer eye gaze and kinetic jaw/ear pose"></canvas>
       <div class="face-actions">
+        <button id="animatePhysicsBtn" class="btn btn-secondary" type="button">▶ Animate Physics</button>
         <button id="downloadScadBtn" class="btn btn-primary" type="button">Download .SCAD</button>
-        <button id="download3mfBtn" class="btn btn-secondary" type="button">Export .3MF (WASM)</button>
-        <span id="faceStatus" style="font-size: 0.85rem; opacity: 0.85;">Ready — adjust sliders to customize.</span>
+        <button id="download3mfBtn" class="btn btn-secondary" type="button">Export .3MF (3D Mesh)</button>
+        <span id="faceStatus" style="font-size: 0.85rem; opacity: 0.85;">Ready — drag on face or adjust sliders to articulate eyes, jaw &amp; ears.</span>
       </div>
     </section>
   </main>

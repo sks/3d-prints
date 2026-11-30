@@ -13,6 +13,12 @@
 
 include <../../lib/domains/std_domains.scad>
 
+/* [View & Mechanism Mode] */
+// Physical articulation mode ("articulated" = movable eyes, lips/jaw & ears; "static" = monolithic sculpture)
+mechanism_mode = "static"; // ["articulated", "static"]
+// Kinetic pose angle (degrees) when mechanism_mode = "articulated"
+turn_angle = 0; // [0:5:360]
+
 /* [Bust Parameters] */
 // Overall zygomatic face width in mm
 face_width = 80.0; // [56:2:130]
@@ -36,7 +42,16 @@ expr = face_expression_spec(preset = expr_preset);
 hair = face_hair_spec(beard_style = beard_style, hair_style = "short_crop");
 
 difference() {
-    face_complete_assembly(anat, expr, hair, form_factor = "sculpted_bust", relief_depth = 6.5, core_pattern = core_pattern);
+    face_complete_assembly(
+        anat,
+        expr,
+        hair,
+        form_factor = "sculpted_bust",
+        relief_depth = 6.5,
+        core_pattern = core_pattern,
+        mechanism_mode = mechanism_mode,
+        turn_angle = turn_angle
+    );
     if (false) {
         fdm_structural_core_cutter(w = 10, d = 10, h = 2.0, mode = core_pattern);
     }

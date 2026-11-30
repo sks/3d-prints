@@ -551,6 +551,26 @@ const bfAsm = extractScadAssemblyTargets(bfModel.scad_code);
 assert.equal(bfAsm.sprues.length, 1);
 assert.equal(bfAsm.targets.length, 1);
 assert.equal(bfAsm.targets[0].kind, "rotary");
+
+// 4. Facial Anatomy & Articulated FACS Expression Domain (face-domain.js & face-scad-generator.js)
+const faceMod = await import("{js_root}/domains/face/face-domain.js");
+const faceGenMod = await import("{js_root}/domains/face/face-scad-generator.js");
+const fState = faceMod.defaultFaceState();
+assert.equal(fState.mechanism_mode, "articulated");
+const fAnat = faceMod.computeFaceAnatomySpec(fState);
+const fPose = faceMod.computeArticulatedPose({{ ...fState, turn_angle: 35 }}, fAnat);
+assert.equal(fPose.isArticulated, true);
+assert.equal(fPose.partCount, 6);
+assert.ok(Math.abs(fPose.gazeSpinDeg) > 10);
+assert.ok(fPose.jawSlideMm < -1.0);
+assert.ok(Math.abs(fPose.earWiggleDeg) > 5);
+const fTris = faceMod.generateFaceReliefTriangles({{ ...fState, part: "print_plate" }});
+assert.ok(fTris.length >= 900);
+const fScad = faceGenMod.generateFaceScadSource("", {{ ...fState, part: "print_plate", turn_angle: 40, face_shape: "diamond" }});
+assert.ok(fScad.includes('part = "print_plate"'));
+assert.ok(fScad.includes('mechanism_mode = "articulated"'));
+assert.ok(fScad.includes("turn_angle = 40"));
+assert.ok(fScad.includes('face_shape = "diamond"'));
 """
         res = subprocess.run([shutil.which("node"), "--input-type=module", "-e", node_script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)

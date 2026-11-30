@@ -13,6 +13,11 @@ export const DEFAULT_HUMAN_FACE_SCAD_TEMPLATE = `// ============================
 
 include <../../lib/domains/std_domains.scad>
 
+/* [View & Mechanism Mode] */
+part = "print_plate";          // ["print_plate", "assembly", "part_a_cranium_base", "part_b_eye_turrets", "part_c_movable_lips_jaw", "part_d_ear_rotors"]
+mechanism_mode = "articulated"; // ["articulated", "static"]
+turn_angle = 25;               // [0:5:360]
+
 /* [Form Factor & Proportions] */
 form_factor = "relief_plaque"; // ["relief_plaque", "sculpted_bust"]
 face_shape = "oval";           // ["oval", "round", "square", "heart", "diamond"]
@@ -111,7 +116,10 @@ face_complete_assembly(
     plaque_base_h = plaque_base_h,
     relief_depth = relief_depth,
     include_keyhole = include_keyhole,
-    core_pattern = core_pattern
+    core_pattern = core_pattern,
+    mechanism_mode = mechanism_mode,
+    part = part,
+    turn_angle = turn_angle
 );
 `;
 
@@ -132,6 +140,9 @@ function replaceScadParam(source, name, formattedValue) {
 export function generateFaceScadSource(baseScadCode, state = {}) {
   let code = baseScadCode || DEFAULT_HUMAN_FACE_SCAD_TEMPLATE;
   const replacements = [
+    ["part", `"${escapeScadString(state.part || "print_plate")}"`],
+    ["mechanism_mode", `"${escapeScadString(state.mechanism_mode || "articulated")}"`],
+    ["turn_angle", Number(state.turn_angle ?? 25).toFixed(0)],
     ["form_factor", `"${escapeScadString(state.form_factor || "relief_plaque")}"`],
     ["face_shape", `"${escapeScadString(state.face_shape || "oval")}"`],
     ["face_width", Number(state.face_width ?? 84.0).toFixed(1)],
@@ -175,5 +186,6 @@ export function buildFaceFilename(state = {}, ext = "scad") {
   const preset = (state.expr_preset || "custom").toLowerCase();
   const shape = (state.face_shape || "oval").toLowerCase();
   const form = (state.form_factor || "relief_plaque").toLowerCase();
-  return `human_face_${preset}_${shape}_${form}.${ext}`;
+  const mech = (state.mechanism_mode || "articulated").toLowerCase();
+  return `human_face_${preset}_${shape}_${form}_${mech}.${ext}`;
 }

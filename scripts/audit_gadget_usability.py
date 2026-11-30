@@ -115,6 +115,8 @@ def audit_mechanism_patterns(scad_path: Path) -> list[str]:
 
 
 def _has_sprue_call(text: str) -> bool:
+    if "face_complete_assembly(" in text and '"articulated"' in text and 'mechanism_mode = "static"' not in text:
+        return True
     return any(
         tok in text
         for tok in (

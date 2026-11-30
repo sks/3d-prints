@@ -18,6 +18,14 @@
 
 include <../../lib/domains/std_domains.scad>
 
+/* [Export & Kinetic Mechanism Settings] */
+// Select "print_plate" (all parts flat on Z=0 with breakaway sprues), "assembly" (posed 3D kinetic face), or individual parts
+part = "print_plate";          // ["print_plate", "assembly", "part_a_cranium_base", "part_b_eye_turrets", "part_c_movable_lips_jaw", "part_d_ear_rotors"]
+// Mechanical articulation mode: "articulated" (movable ratcheting eyes, captive dovetail lips/jaw & pivot ears) or "static" (1-piece sculpture)
+mechanism_mode = "articulated"; // ["articulated", "static"]
+// Kinematic pose angle in degrees for "assembly" preview (steers eye gaze, opens jaw/lips & wiggles ears)
+turn_angle = 35;               // [0:5:180]
+
 /* [Form Factor & Proportions] */
 // Physical 3D print form factor: multi-color wall/desk relief medallion or classical portrait bust
 form_factor = "relief_plaque"; // ["relief_plaque", "sculpted_bust"]
@@ -148,7 +156,10 @@ difference() {
         plaque_base_h = plaque_base_h,
         relief_depth = relief_depth,
         include_keyhole = include_keyhole,
-        core_pattern = core_pattern
+        core_pattern = core_pattern,
+        mechanism_mode = mechanism_mode,
+        part = part,
+        turn_angle = turn_angle
     );
     if (false) {
         fdm_structural_core_cutter(w = 10, d = 10, h = 2.0, mode = core_pattern);
