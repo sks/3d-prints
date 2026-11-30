@@ -48,15 +48,15 @@ export function buildScadNumericScope(scadCode = "") {
   const clean = String(scadCode || "").replace(/\/\/[^\n]*/g, "");
   const scope = { PI: Math.PI, eps: 0.02 };
 
-  // Parse array literals like `dial_xs = [-38.0, 0.0, 38.0];`
+  // Parse array/vector literals like `dial_xs = [-38.0, 0.0, 38.0];` or `dial_pos = [0.0, -dock_w * 0.5 - 4.0];`
   const arrays = {};
-  const arrRe = /\b([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\[\s*([-+0-9.,\s]+)\s*\]\s*;/g;
+  const arrRe = /\b([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\[\s*([^\]]+)\s*\]\s*;/g;
+  const vecAssigns = [];
   for (const m of clean.matchAll(arrRe)) {
-    const nums = m[2]
-      .split(",")
-      .map((s) => Number(s.trim()))
-      .filter((n) => Number.isFinite(n));
-    if (nums.length > 0) {
+    const rawItems = m[2].split(",").map((s) => s.trim());
+    vecAssigns.push([m[1], rawItems]);
+    const nums = rawItems.map((s) => Number(s)).filter((n) => Number.isFinite(n));
+    if (nums.length === rawItems.length && nums.length > 0) {
       arrays[m[1]] = nums;
     }
   }
@@ -75,7 +75,12 @@ export function buildScadNumericScope(scadCode = "") {
     }
     let replaced = trimmed;
     for (const [k, v] of Object.entries(scope)) {
-      replaced = replaced.replace(new RegExp(`\\b${k}\\b`, "g"), `(${v})`);
+      if (k.includes("[")) {
+        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        replaced = replaced.replace(new RegExp(`\\b${escaped}`, "g"), `(${v})`);
+      } else {
+        replaced = replaced.replace(new RegExp(`\\b${k}\\b`, "g"), `(${v})`);
+      }
     }
     if (!/^[-+*/()\d.\s]+$/.test(replaced)) {
       return null;
@@ -98,6 +103,17 @@ export function buildScadNumericScope(scadCode = "") {
         changed = true;
       }
     }
+    for (const [name, rawItems] of vecAssigns) {
+      for (let idx = 0; idx < rawItems.length; idx++) {
+        const key = `${name}[${idx}]`;
+        if (key in scope) continue;
+        const val = evalExpr(rawItems[idx]);
+        if (val !== null) {
+          scope[key] = val;
+          changed = true;
+        }
+      }
+    }
     if (!changed) break;
   }
 
@@ -118,8 +134,11 @@ export function extractScadAssemblyTargets(scadCode = "") {
 
   // 1. Parse st_breakaway_sprue / mech_breakaway_sprue([x1, y1], [x2, y2], w, h)
   const sprues = [];
-  const sprueRe =
-    /(?:st|mech)_breakaway_sprue\s*\(\s*(?:p1\s*=\s*)?\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*,\s*(?:p2\s*=\s*)?\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\](?:\s*,\s*(?:w\s*=\s*)?([^,)]+))?(?:\s*,\s*(?:h\s*=\s*)?([^)]+))?\)/g;
+  const argItem = "(?:[^,\\[\\]]|\\[[^\\]]*\\])+";
+  const sprueRe = new RegExp(
+    `(?:st|mech)_breakaway_sprue\\s*\\(\\s*(?:p1\\s*=\\s*)?\\[\\s*(${argItem})\\s*,\\s*(${argItem})\\s*\\]\\s*,\\s*(?:p2\\s*=\\s*)?\\[\\s*(${argItem})\\s*,\\s*(${argItem})\\s*\\](?:\\s*,\\s*(?:w\\s*=\\s*)?([^,)]+))?(?:\\s*,\\s*(?:h\\s*=\\s*)?([^)]+))?\\)`,
+    "g"
+  );
   for (const m of code.matchAll(sprueRe)) {
     const x1 = num(m[1], 0);
     const y1 = num(m[2], 0);
@@ -165,8 +184,10 @@ export function extractScadAssemblyTargets(scadCode = "") {
     }
   } else {
     // Match optional preceding translate([tx, ty, tz]) before st_rotary_axle_post / mech_rotary_axle_post(base_z, ...)
-    const axleRe =
-      /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?(?:st|mech)_rotary_axle_post\s*\(\s*([^,)]+)/g;
+    const axleRe = new RegExp(
+      `(?:translate\\s*\\(\\s*\\[\\s*(${argItem})\\s*,\\s*(${argItem})\\s*,\\s*(${argItem})\\s*\\]\\s*\\)\\s*)?(?:st|mech)_rotary_axle_post\\s*\\(\\s*([^,)]+)`,
+      "g"
+    );
     for (const m of code.matchAll(axleRe)) {
       const tx = m[1] !== undefined ? num(m[1], 0) : 0;
       const ty = m[2] !== undefined ? num(m[2], 0) : 0;
@@ -201,6 +222,29 @@ export function extractScadAssemblyTargets(scadCode = "") {
       y: ty,
       z: tz + baseZ,
       travel: Math.min(20, Math.max(8, railLen * 0.22)),
+    });
+  }
+
+  // 3b. Parse wave-cam rail mounts: st_wave_cam_rails_mount / mech_wave_cam_rails_mount(...)
+  const waveRailRe =
+    /(?:translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*\)\s*)?(?:st|mech)_wave_cam_rails_mount\s*\(([\s\S]*?)\)/g;
+  for (const m of code.matchAll(waveRailRe)) {
+    const tx = m[1] !== undefined ? num(m[1], 0) : 0;
+    const ty = m[2] !== undefined ? num(m[2], 0) : 0;
+    const tz = m[3] !== undefined ? num(m[3], 0) : 0;
+    const body = m[4] || "";
+    const tyMatch = body.match(/track_y\s*=\s*([^,)\s]+)/);
+    const bzMatch = body.match(/base_z\s*=\s*([^,)\s]+)/);
+    const lenMatch = body.match(/track_len\s*=\s*([^,)\s]+)/);
+    const trackY = tyMatch ? num(tyMatch[1], 0) : 0;
+    const baseZ = bzMatch ? num(bzMatch[1], scope.base_h ?? 5.8) : scope.base_h ?? 5.8;
+    const trackLen = lenMatch ? num(lenMatch[1], 102) : 102;
+    targets.push({
+      kind: "slider",
+      x: tx,
+      y: ty + trackY,
+      z: tz + baseZ,
+      travel: Math.min(20, Math.max(8, trackLen * 0.16)),
     });
   }
 
