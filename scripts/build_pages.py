@@ -1971,11 +1971,11 @@ BLOG_GUIDE_SPECS: list[dict] = [
         "slug": "14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll",
         "order": 14,
         "track": "starter",
-        "trackLabel": "Starter Essentials",
+        "trackLabel": "Experimental Prototype Lab",
         "readingTimeMin": 7,
-        "title": "How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
-        "subtitle": "Slicer settings for waterproof walls, 60-second A/B/C/D labeled assembly, priming the river pump, and aiming the water-spit & cheek-slap folklore scene.",
-        "summary": "Complete hands-on printing and setup guide for the Kerala folklore bridge automaton: single-color vs. multi-color AMS .3MF setup, Arachne waterproof wall settings (supports OFF), snipping the 3 sprues, matching the molded [A]/[B]/[C]/[D] badges, and priming the mouth squirt pump in 30 mL of water.",
+        "title": "[Experimental] How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
+        "subtitle": "Work-in-progress bench prototype: 60-second [A/B/C/D] setup animation, slicer settings, and experimental water-spit & cheek-slap mechanism notes.",
+        "summary": "[Experimental Prototype — Active Physical Print Iteration] Hands-on printing, animated [A→B→C→D] setup, and experimental water-pump iteration guide for the Kerala folklore bridge automaton.",
         "exampleModels": [
             {"id": "perunthachan_bridge_spitting_doll", "title": "Perunthachan Water-Spitting & Son's Slapping Bridge Doll"},
         ],
@@ -5047,6 +5047,8 @@ def _write_single_model_seo_page(
     <script type="importmap">
       {{
         "imports": {{
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
           "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs"
         }}
@@ -5123,6 +5125,33 @@ def _write_single_model_seo_page(
       </section>
 
       {real_life_showcase_html}
+
+      {f'''<section class="card" data-component="experimental-contraption-showcase">
+        <div class="fn-eli5-box" style="margin-bottom:0.85rem;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.10)">
+          <strong>🧪 Experimental Physical Prototype (Work in Progress):</strong>
+          This Kerala folklore kinetic toy is currently under active real-world 3D-print iteration. Dry assembly, <code>[A/B/C/D]</code> socket fit, and manual fidgeting are testable today, while the waterproof plunger seal and automatic bridge-triggered spitting linkage are still experimental and not yet proven in long-term wet bench testing. See <a href="../guides/14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll.html"><strong>Guide #14 (Experimental Setup &amp; Iteration Log)</strong></a>.
+        </div>
+        <div class="contraption-sim-card" data-component="contraption-sim" data-sim-config="{{&quot;model&quot;:&quot;perunthachan_bridge_spitting_doll&quot;,&quot;initialTab&quot;:&quot;setup&quot;,&quot;title&quot;:&quot;Interactive 3D [A→B→C→D] Setup &amp; Contraption Simulator&quot;,&quot;defaultMode&quot;:&quot;wet&quot;,&quot;xray&quot;:true,&quot;autoplay&quot;:true}}"></div>
+        <div style="margin-top:0.9rem;overflow-x:auto">
+          <h3 style="margin:0 0 0.45rem;font-size:0.98rem">Labeled 4-Part Manifest &amp; 60-Second Assembly Map</h3>
+          <table class="markdown-body" style="width:100%;border-collapse:collapse;font-size:0.86rem">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Badge</th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Part Name</th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">OpenSCAD Module</th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Where It Goes After Snipping the 3 Z=0 Sprues</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:0.45rem"><strong>[A]</strong></td><td style="padding:0.45rem">Periyar River Basin &amp; 3-Arch Bridge</td><td style="padding:0.45rem"><code>part_a_river_basin_and_bridge()</code></td><td style="padding:0.45rem">Stationary base — sits flat on your desk; holds ~30–35 mL water in experimental wet mode.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>[B]</strong></td><td style="padding:0.45rem">Perunthachan Water-Spitting Doll</td><td style="padding:0.45rem"><code>part_b_perunthachan_spitting_doll()</code></td><td style="padding:0.45rem">Drop straight into <strong>Pump Well (B)</strong> on the left side of the river, facing the bridge.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>[C]</strong></td><td style="padding:0.45rem">Son&apos;s Cheek-Slapping Counter-Doll</td><td style="padding:0.45rem"><code>part_c_sons_slapping_doll()</code></td><td style="padding:0.45rem">Press straight down onto <strong>Split-Fork Turret Post (C)</strong> on the right river island until it clicks.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>[D]</strong></td><td style="padding:0.45rem">Bridge Traveler Figurine</td><td style="padding:0.45rem"><code>part_d_bridge_traveler()</code></td><td style="padding:0.45rem">Rotate upright from its 90° print orientation and slide from the right or left end into <strong>45° Dovetail Bridge Track (D)</strong>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>''' if m_id == "perunthachan_bridge_spitting_doll" else ""}
 
       {assembly_showcase_html}
 
@@ -5206,6 +5235,7 @@ def _write_single_model_seo_page(
       import {{ applyTheme, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
       import {{ renderMarkdownToHtml }} from "../js/core/markdown.js";
       import {{ initStandalonePageAnalytics }} from "../js/domains/analytics/analytics-subscriber.js";
+      import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
       const themeBtn = document.getElementById("staticThemeToggleBtn");
       const syncThemeBtn = (theme) => {{
         applyTheme(theme);
@@ -5218,6 +5248,9 @@ def _write_single_model_seo_page(
       if (rawEl && targetEl) {{
         const md = JSON.parse(rawEl.textContent || '""');
         if (md) targetEl.innerHTML = renderMarkdownToHtml(md);
+      }}
+      if (document.querySelector('[data-component="contraption-sim"]')) {{
+        renderContraptionSimulators(document);
       }}
       initStandalonePageAnalytics({{
         modelId: {json.dumps(m_id)},

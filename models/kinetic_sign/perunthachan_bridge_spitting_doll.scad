@@ -1,20 +1,23 @@
 // ============================================================================
-// Perunthachan Bridge Water-Spitting & Son's Slapping Folklore Automaton
+// Perunthachan Bridge Water-Spitting & Son's Slapping Folklore Automaton (Experimental)
 // ============================================================================
-// Inspired by the legendary Kerala master carpenter Perunthachan of Uliyannoor
-// (Aithihyamala): when a traveler crosses the Uliyannoor wooden bridge over
-// the Periyar river, Perunthachan's mechanical doll dips into the river to
-// draw water and pops up at mid-span to spit a water jet onto the bridge—while
-// the counter-doll secretly added by his prodigy son swings its open hand
-// across to slap Perunthachan's puffed cheek!
-// Real-Life Hook: A functional 3D-printable Kerala folklore automaton with sculpted human characters and molded A/B/C/D assembly labels that works dry as a clicky kinetic desk toy and pumps a real jet of water across the bridge when you fill the river basin.
-// Problem Solved: Ordinary desk fidgets and pen holders lack cultural storytelling, expressive human characters, foolproof labeled assembly, and real hydraulic-mechanical action.
-// How to Use at Home: Snip the 3 Z=0 breakaway sprues and match the molded gold letters—drop Doll [B] into Pump Well [B], snap Doll [C] onto Ratchet Post [C], and slide Traveler [D] into Bridge Track [D] on Base [A]. Pour 30 mL of water into the Periyar river basin and press Perunthachan's [B] turban to spit water onto the bridge while clicking the Son [C] around to slap his cheek!
-// What Fits: 30-35 mL water reservoir in the river basin, 1x everyday pen/stylus/brush (13.5 mm bore), 1/4" hex driver bits (6.60 mm AF) & 2x 8x3 mm underside magnets.
-// Best Spot at Home: Living Room Curio Shelf, Maker Workbench & Study Desk
+// [EXPERIMENTAL PROTOTYPE — Active Physical Bench Iteration] Inspired by the
+// legendary Kerala master carpenter Perunthachan of Uliyannoor (Aithihyamala):
+// when a traveler crosses the Uliyannoor wooden bridge over the Periyar river,
+// Perunthachan's mechanical doll dips into the river to draw water and spits a
+// water jet onto the bridge—while the counter-doll secretly added by his son
+// swings its open hand across to slap Perunthachan's puffed cheek. (Note: Wet
+// plunger sealing and fine detent tolerances are currently experimental and
+// undergoing real-world print iteration.)
+// Real-Life Hook: [Experimental Prototype] A 3D-printable Kerala folklore automaton with sculpted human characters and molded A/B/C/D assembly labels—usable dry as a kinetic desk toy while we iterate on the experimental water-spitting plunger seal.
+// Problem Solved: Ordinary desk fidgets and pen holders lack cultural storytelling, expressive human characters, and foolproof [A/B/C/D] labeled assembly.
+// How to Use at Home: Snip the 3 Z=0 breakaway sprues and match the molded gold letters—drop Doll [B] into Pump Well [B], snap Doll [C] onto Turret Post [C], and slide Traveler [D] into Bridge Track [D] on Base [A].
+// What Fits: 30-40 mL water reservoir in the river basin (experimental wet mode), 1x everyday pen/stylus/brush (13.5 mm bore), 1/4" hex driver bits (6.60 mm AF) & 2x 8x3 mm underside magnets.
+// Best Spot at Home: Maker Workbench, Study Desk & Curio Shelf
 // ============================================================================
-//
-// LABELED PART MANIFEST & 60-SECOND ASSEMBLY GUIDE:
+
+// LABELED PART MANIFEST & 60-SECOND ASSEMBLY GUIDE (kept after blank line so
+// parse_scad_header() never flattens ASCII box-drawing borders into HTML prose):
 // ┌────────┬──────────────────────────────┬───────────────────────────────────────────────────┐
 // │ Label  │ Module / Customizer `part`   │ Where It Goes During Assembly                     │
 // ├────────┼──────────────────────────────┼───────────────────────────────────────────────────┤

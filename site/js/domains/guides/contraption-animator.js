@@ -10,38 +10,73 @@
 
 const ACTIVE_INSTANCES = new WeakMap();
 
+export const SETUP_STAGES = [
+  {
+    id: "snip",
+    step: 1,
+    progress: 0.12,
+    label: "Step 1. Snip 3 Print-Plate Sprues",
+    summary:
+      "All 4 parts ([A] Basin, [B] Perunthachan, [C] Son, [D] Traveler rotated 90°) print flat on Z = 0 with zero supports. Clip the 3 first-layer breakaway sprues flush.",
+  },
+  {
+    id: "drop_b",
+    step: 2,
+    progress: 0.38,
+    label: "Step 2. Drop Puppet [B] → Well [B]",
+    summary:
+      "Lift Perunthachan [B] off the build plate and drop his solid Ø16.08 mm piston straight down into Pump Well [B] on the left side of the river with his puffed cheeks facing the bridge.",
+  },
+  {
+    id: "snap_c",
+    step: 3,
+    progress: 0.64,
+    label: "Step 3. Snap Slapper [C] → Post [C]",
+    summary:
+      "Align Son [C]'s underside socket over Split-Fork Axle Post [C] on the right elevated river island and press straight down until the snap barb clicks.",
+  },
+  {
+    id: "slide_d",
+    step: 4,
+    progress: 0.92,
+    label: "Step 4. Slide Traveler [D] & Fill Water",
+    summary:
+      "Slide Traveler [D] from the right (or left) bridge approach into the captive 45° dovetail rails [D], then pour ~30–35 mL of water into Basin [A] (experimental wet mode).",
+  },
+];
+
 export const CONTRAPTION_STAGES = [
   {
     id: "approach",
     step: 1,
     progress: 0.12,
-    label: "1. Traveler Steps In & Well Primes",
+    label: "1. Traveler Steps In & Upper Gallery Primes",
     summary:
-      "Traveler [D] enters the 45° captive dovetail bridge deck. Perunthachan [B] floats high; river water enters the Ø16.4 mm cylinder through two 3.2×2.8 mm bottom intake ports.",
+      "Traveler [D] enters the captive 45° dovetail bridge deck. Lifting Perunthachan [B] 8 mm lets river water flood the 360° upper priming gallery into the blind lower barrel.",
   },
   {
     id: "compress",
     step: 2,
     progress: 0.36,
-    label: "2. Plunger Seals Intake Ports",
+    label: "2. Plunger Enters Blind Pressure Barrel",
     summary:
-      "Pressing Perunthachan's crimson turban drives the Ø15.95 mm piston past z = 6.8 mm, sealing the bottom intake ports and trapping water inside the hoop-wall chamber.",
+      "Pressing Perunthachan's crimson turban drives the Ø16.08 mm piston past z = 10.8 mm into the un-ported blind barrel, trapping solid water underneath.",
   },
   {
     id: "spit",
     step: 3,
     progress: 0.56,
-    label: "3. 83× Nozzle Squeeze — Water Spit!",
+    label: "3. Capillary Riser & +22° Mouth Spit!",
     summary:
-      "Trapped water accelerates up the Ø4.0 mm neck riser and exits the Ø1.8 mm 45° pursed-lip orifice (83× area ratio) in a parabolic arc onto Traveler [D], draining back via the 3 open bridge arches.",
+      "Trapped water shoots up the narrow Ø2.9 mm neck riser (0.18 mL, zero air belly) and exits the coaxial +22° Ø1.65 mm pursed-lip nozzle across onto the bridge (experimental wet jet).",
   },
   {
     id: "slap",
     step: 4,
     progress: 0.84,
-    label: "4. Son's 12-Tooth Ratchet Cheek Slap!",
+    label: "4. Son's Finger-Flick Cheek Slap!",
     summary:
-      "Twisting the Son's counter-doll [C] snaps 3 compliant detent clicks (90° on the 12-tooth axle), sweeping his open 5-finger right palm squarely across Perunthachan's puffed left cheek!",
+      "Flicking the Son's rear waist lever [C] glides smoothly on his elevated 18.6 mm island turret, sweeping his open 5-finger right palm squarely across Perunthachan's puffed cheek!",
   },
 ];
 
@@ -116,11 +151,171 @@ export function computeContraptionKinematics(progress, { wetMode = true } = {}) 
   };
 }
 
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+/**
+ * Pure 3D print-plate -> assembled trajectory for the 4 labeled parts ([A], [B], [C], [D]).
+ */
+export function computeSetupAssemblyState(progress, { wetMode = true } = {}) {
+  const p = clamp01(progress);
+
+  // Step 1 (0..0.20): Snip sprues & separate slightly on Z=0
+  const snipT = smoothstep(0.02, 0.18, p);
+
+  // Step 2 (0.20..0.48): Lift [B] from [-36, 44.5, 0] -> arc -> drop into [-13.5, -9.5, 11.4]
+  const tB = smoothstep(0.20, 0.48, p);
+  const arcB = Math.sin(tB * Math.PI) * 34.0;
+  const posB = [
+    +lerp(-36.0, -13.5, tB).toFixed(2),
+    +lerp(44.5 + snipT * 2.5, -9.5, tB).toFixed(2),
+    +(lerp(0.0, 11.4, tB) + arcB).toFixed(2),
+  ];
+
+  // Step 3 (0.48..0.74): Lift [C] from [0, 44.5, 0] -> arc -> snap onto [13.5, -9.5, 19.05]
+  const tC = smoothstep(0.48, 0.74, p);
+  const arcC = Math.sin(tC * Math.PI) * 30.0;
+  const posC = [
+    +lerp(0.0, 13.5, tC).toFixed(2),
+    +lerp(44.5 + snipT * 2.5, -9.5, tC).toFixed(2),
+    +(lerp(0.0, 19.05, tC) + arcC).toFixed(2),
+  ];
+  const rotCDeg = +lerp(0.0, 16.0, tC).toFixed(1);
+
+  // Step 4 (0.74..0.96): Carry [D] from [36, 45.5, 0] (rot 90°) -> right bridge approach [31, 11.8, 15.55] -> slide to [-10, 11.8, 15.55]
+  const tDCarry = smoothstep(0.74, 0.86, p);
+  const tDSlide = smoothstep(0.86, 0.97, p);
+  const arcD = Math.sin(tDCarry * Math.PI) * 24.0;
+  const dX = tDCarry < 1 ? lerp(36.0, 31.0, tDCarry) : lerp(31.0, -10.0, tDSlide);
+  const dY = lerp(45.5 + snipT * 2.5, 11.8, tDCarry);
+  const dZ = lerp(0.0, 15.55, tDCarry) + arcD;
+  const rotDDeg = +lerp(90.0, 0.0, tDCarry).toFixed(1);
+
+  const waterFill = wetMode ? smoothstep(0.90, 1.0, p) : 0;
+
+  let activeStage = SETUP_STAGES[0];
+  if (p >= 0.74) activeStage = SETUP_STAGES[3];
+  else if (p >= 0.48) activeStage = SETUP_STAGES[2];
+  else if (p >= 0.20) activeStage = SETUP_STAGES[1];
+
+  return {
+    mode: "setup",
+    progress: p,
+    snipT,
+    posB,
+    posC,
+    rotCDeg,
+    posD: [+dX.toFixed(2), +dY.toFixed(2), +dZ.toFixed(2)],
+    rotDDeg,
+    waterFill,
+    wetMode: Boolean(wetMode),
+    activeStage,
+  };
+}
+
 function resolveAssetPrefix(doc) {
   if (!doc?.location?.pathname) return "./";
-  return /\/guides\/[^/]*$/i.test(doc.location.pathname) || /\/guides\//i.test(doc.location.pathname)
-    ? "../"
-    : "./";
+  return /\/(guides|models)\//i.test(doc.location.pathname) ? "../" : "./";
+}
+
+function buildSetupBlueprintSvgMarkup() {
+  return `
+    <svg class="contraption-setup-svg" viewBox="0 0 520 300" role="img" aria-label="Animated top-down Z=0 print plate to A/B/C/D socket assembly guide">
+      <rect x="0" y="0" width="520" height="300" rx="10" fill="#0b1220" />
+      <text x="16" y="22" fill="#94a3b8" font-size="10.5" font-family="monospace" font-weight="700">TOP-DOWN Z=0 PRINT PLATE → [A / B / C / D] LABELED SETUP MAP</text>
+
+      <!-- Print Plate Bed Frame -->
+      <rect x="26" y="34" width="468" height="248" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="5 4" />
+
+      <!-- Base [A] Basin & Bridge -->
+      <rect x="76" y="132" width="368" height="134" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2" />
+      <rect data-setup-svg="water-fill" x="86" y="142" width="348" height="114" rx="12" fill="#0284c7" opacity="0" />
+      <text x="94" y="252" fill="#fde047" font-size="12" font-family="monospace" font-weight="700">[A] RIVER BASIN</text>
+
+      <!-- 3-Arch Bridge Track [D] -->
+      <rect x="132" y="148" width="256" height="32" rx="5" fill="#334155" stroke="#eab308" stroke-width="1.5" />
+      <text x="144" y="168" fill="#fef08a" font-size="10" font-family="monospace" font-weight="700">[D] 45° DOVETAIL BRIDGE TRACK</text>
+
+      <!-- Corner Tool Pillars -->
+      <circle cx="104" cy="162" r="13" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+      <text x="95" y="166" fill="#94a3b8" font-size="8.5" font-family="monospace">Pen</text>
+      <circle cx="416" cy="162" r="11" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+      <text x="407" y="166" fill="#94a3b8" font-size="8.5" font-family="monospace">Hex</text>
+
+      <!-- Target Socket (B) Pump Well & Target Post (C) Turret -->
+      <circle cx="206" cy="218" r="20" fill="#0b1220" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="184" y="222" fill="#fcd34d" font-size="9.5" font-family="monospace" font-weight="700">Well (B)</text>
+
+      <circle cx="314" cy="218" r="19" fill="#0b1220" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="292" y="222" fill="#5eead4" font-size="9.5" font-family="monospace" font-weight="700">Post (C)</text>
+
+      <!-- 3 First-Layer Breakaway Sprues -->
+      <g data-setup-svg="sprues" stroke="#f43f5e" stroke-width="3" stroke-dasharray="4 3">
+        <line x1="146" y1="132" x2="146" y2="98" />
+        <line x1="260" y1="132" x2="260" y2="98" />
+        <line x1="374" y1="132" x2="374" y2="98" />
+      </g>
+      <text data-setup-svg="snip-label" x="212" y="124" fill="#fda4af" font-size="9.5" font-family="monospace" font-weight="700">✂ Snip 3 Z=0 Sprues</text>
+
+      <!-- Moving Part [B] Token -->
+      <g data-setup-svg="part-b" transform="translate(146, 74)">
+        <circle cx="0" cy="0" r="19" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="8" fill="#dc2626" />
+        <text x="-9" y="4" fill="#fff" font-size="10" font-family="monospace" font-weight="700">[B]</text>
+      </g>
+
+      <!-- Moving Part [C] Token -->
+      <g data-setup-svg="part-c" transform="translate(260, 74)">
+        <circle cx="0" cy="0" r="18" fill="#0d9488" stroke="#99f6e4" stroke-width="1.5" />
+        <line x1="0" y1="0" x2="-22" y2="8" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+        <text x="-9" y="4" fill="#fff" font-size="10" font-family="monospace" font-weight="700">[C]</text>
+      </g>
+
+      <!-- Moving Part [D] Token -->
+      <g data-setup-svg="part-d" transform="translate(374, 74) rotate(90)">
+        <rect x="-15" y="-8" width="30" height="16" rx="4" fill="#eab308" stroke="#fef9c3" stroke-width="1.4" />
+        <text x="-9" y="4" fill="#0f172a" font-size="10" font-family="monospace" font-weight="700">[D]</text>
+      </g>
+    </svg>
+  `;
+}
+
+function updateSetupBlueprintSvg(svgEl, st) {
+  if (!svgEl) return;
+  const sprues = svgEl.querySelector('[data-setup-svg="sprues"]');
+  const snipLbl = svgEl.querySelector('[data-setup-svg="snip-label"]');
+  const partB = svgEl.querySelector('[data-setup-svg="part-b"]');
+  const partC = svgEl.querySelector('[data-setup-svg="part-c"]');
+  const partD = svgEl.querySelector('[data-setup-svg="part-d"]');
+  const water = svgEl.querySelector('[data-setup-svg="water-fill"]');
+
+  const cutDone = st.snipT > 0.5;
+  sprues?.setAttribute("opacity", (1 - st.snipT * 0.88).toFixed(2));
+  if (snipLbl) {
+    snipLbl.textContent = cutDone ? "✓ 3 Sprues Snipped Flush" : "✂ Snip 3 Z=0 Sprues";
+    snipLbl.setAttribute("fill", cutDone ? "#5eead4" : "#fda4af");
+  }
+
+  // Map 3D [-36..+36, +45..-9.5] -> SVG coordinates
+  const tB = smoothstep(0.20, 0.48, st.progress);
+  const bx = lerp(146, 206, tB);
+  const by = lerp(74 - st.snipT * 6, 218, tB);
+  partB?.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+
+  const tC = smoothstep(0.48, 0.74, st.progress);
+  const cx = lerp(260, 314, tC);
+  const cy = lerp(74 - st.snipT * 6, 218, tC);
+  partC?.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+
+  const tDC = smoothstep(0.74, 0.86, st.progress);
+  const tDS = smoothstep(0.86, 0.97, st.progress);
+  const dx = tDC < 1 ? lerp(374, 382, tDC) : lerp(382, 245, tDS);
+  const dy = lerp(74 - st.snipT * 6, 164, tDC);
+  const dRot = lerp(90, 0, tDC);
+  partD?.setAttribute("transform", `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${dRot.toFixed(1)})`);
+
+  water?.setAttribute("opacity", (st.waterFill * 0.42).toFixed(2));
 }
 
 function buildXraySvgMarkup() {
@@ -531,12 +726,42 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
   window.addEventListener("resize", onResize);
 
   return {
-    update(kin, xrayMode, clockSec) {
+    update(simState, xrayMode, clockSec) {
+      if (simState.mode === "setup") {
+        groupB.position.set(simState.posB[0], simState.posB[1], simState.posB[2]);
+        groupB.rotation.set(0, 0, 0);
+        groupC.position.set(simState.posC[0], simState.posC[1], simState.posC[2]);
+        groupC.rotation.set(0, 0, (simState.rotCDeg * Math.PI) / 180);
+        groupD.position.set(simState.posD[0], simState.posD[1], simState.posD[2]);
+        groupD.rotation.set(0, 0, (simState.rotDDeg * Math.PI) / 180);
+
+        if (matBasin.transparent !== false) {
+          matBasin.transparent = false;
+          matBasin.opacity = 1.0;
+          matBasin.depthWrite = true;
+          matBasin.needsUpdate = true;
+        }
+        waterMesh.visible = simState.waterFill > 0.02;
+        waterMesh.scale.set(1, 1, Math.max(0.05, simState.waterFill));
+        waterMesh.position.z = 3.8 + simState.waterFill * 4.0;
+        droplets.forEach((dMesh) => {
+          dMesh.visible = false;
+        });
+        slapRingMat.opacity = 0;
+        controls.update();
+        renderer.render(scene, camera);
+        return;
+      }
+
+      const kin = simState;
+      waterMesh.scale.set(1, 1, 1);
       // Exact OpenSCAD assembly coordinates from perunthachan_bridge_spitting_doll.scad
       groupB.position.set(-13.5, -9.5, kin.dollZ);
+      groupB.rotation.set(0, 0, 0);
       groupC.position.set(13.5, -9.5, 19.05);
       groupC.rotation.set(0, 0, (kin.sonRotDeg * Math.PI) / 180);
       groupD.position.set(kin.travelerX, 11.8, 15.55);
+      groupD.rotation.set(0, 0, 0);
 
       // X-Ray mode turns Part [A] into translucent glass so the hidden plunger bore is visible in 3D
       if (matBasin.transparent !== xrayMode) {
@@ -622,7 +847,13 @@ export async function renderContraptionSimulators(
       cfg = {};
     }
 
-    let progress = typeof cfg.initialProgress === "number" ? clamp01(cfg.initialProgress) : 0.54;
+    let simViewMode = cfg.initialTab === "setup" ? "setup" : "action";
+    let progress =
+      typeof cfg.initialProgress === "number"
+        ? clamp01(cfg.initialProgress)
+        : simViewMode === "setup"
+          ? 0.0
+          : 0.54;
     let playing = cfg.autoplay !== false && !prefersReducedMotion;
     let wetMode = cfg.defaultMode !== "dry";
     let xrayMode = cfg.xray !== false;
@@ -633,57 +864,59 @@ export async function renderContraptionSimulators(
 
     const heading =
       cfg.title ||
-      "Interactive Contraption Simulator — How Perunthachan's Bridge Doll Spits & Slaps";
+      "Interactive Setup & Contraption Simulator — Perunthachan's Bridge Automaton";
 
     card.innerHTML = `
       <div class="contraption-sim-header">
         <div>
-          <span class="designer-kicker">⚙ Interactive 3D + Hydraulic X-Ray Contraption Lab</span>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+            <span class="designer-kicker">⚙ Interactive 3D Setup &amp; Hydraulic X-Ray Lab</span>
+            <span class="badge" style="background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.45)">🧪 Experimental Prototype</span>
+          </div>
           <h3 class="contraption-sim-title">${heading}</h3>
         </div>
         <div class="contraption-sim-toggles">
+          <button type="button" class="cat-chip ${simViewMode === "setup" ? "active" : ""}" data-sim-tab="setup">
+            🔧 1. Setup &amp; [A→B→C→D] Assembly
+          </button>
+          <button type="button" class="cat-chip ${simViewMode === "action" ? "active" : ""}" data-sim-tab="action">
+            💧 2. Contraption Action &amp; X-Ray
+          </button>
           <button type="button" class="btn btn-primary" data-sim-action="toggle-play" aria-pressed="${String(playing)}">
-            ${playing ? "⏸ Pause Cycle" : "▶ Play Cycle"}
+            ${playing ? "⏸ Pause" : "▶ Play"}
           </button>
           <button type="button" class="btn btn-secondary" data-sim-action="toggle-wet" aria-pressed="${String(wetMode)}">
-            ${wetMode ? "💧 Wet Basin Mode" : "🏜 Dry Fidget Mode"}
+            ${wetMode ? "💧 Wet Basin" : "🏜 Dry Mode"}
           </button>
           <button type="button" class="btn btn-secondary" data-sim-action="toggle-xray" aria-pressed="${String(xrayMode)}">
-            ${xrayMode ? "🔬 3D X-Ray: ON" : "🧱 3D X-Ray: OFF"}
+            ${xrayMode ? "🔬 X-Ray: ON" : "🧱 X-Ray: OFF"}
           </button>
         </div>
       </div>
 
-      <div class="contraption-stage-bar" role="group" aria-label="Mechanism cycle stages">
-        ${CONTRAPTION_STAGES.map(
-          (st) => `
-            <button type="button" class="preset-chip contraption-stage-btn" data-sim-stage="${st.id}" data-stage-progress="${st.progress}">
-              ${st.label}
-            </button>
-          `
-        ).join("")}
-      </div>
+      <div class="contraption-stage-bar" role="group" aria-label="Mechanism cycle stages" data-sim-stage-host="true"></div>
 
       <div class="contraption-sim-grid">
         <div class="contraption-viewport-pane">
           <div class="contraption-pane-caption">
-            <strong>Live 3D Printable Assembly (Three.js STL)</strong>
+            <strong>Live 3D Printable Parts [A]–[D] (Three.js STL)</strong>
             <span class="muted-small">Drag to orbit · Scroll to zoom</span>
           </div>
           <div class="contraption-3d-canvas" data-sim-3d-host="true"></div>
         </div>
         <div class="contraption-xray-pane">
           <div class="contraption-pane-caption">
-            <strong>Synchronized Hydraulic &amp; 12T Ratchet Cutaway</strong>
-            <span class="muted-small">Ø16.4 → Ø4.0 → Ø1.8 mm (83× area squeeze)</span>
+            <strong data-sim-right-title="true">Synchronized 2D Diagram</strong>
+            <span class="muted-small" data-sim-right-sub="true">Experimental bench prototype</span>
           </div>
-          <div class="contraption-xray-wrap">${buildXraySvgMarkup()}</div>
+          <div class="contraption-xray-wrap" data-sim-xray-pane="true">${buildXraySvgMarkup()}</div>
+          <div class="contraption-xray-wrap hidden" data-sim-setup-pane="true">${buildSetupBlueprintSvgMarkup()}</div>
         </div>
       </div>
 
       <div class="contraption-scrubber-row">
         <label class="contraption-slider-label" for="contraptionPhaseRange-${card.dataset?.simIdx || "1"}">
-          Cycle Phase: <strong data-sim-readout="pct">54%</strong>
+          <span data-sim-slider-title="true">Phase</span>: <strong data-sim-readout="pct">54%</strong>
         </label>
         <input
           id="contraptionPhaseRange-${card.dataset?.simIdx || "1"}"
@@ -694,7 +927,7 @@ export async function renderContraptionSimulators(
           value="${Math.round(progress * 100)}"
           class="contraption-range-input"
           data-sim-input="progress"
-          aria-label="Scrub contraption cycle from 0 to 100 percent"
+          aria-label="Scrub setup or contraption cycle from 0 to 100 percent"
         />
         <select class="filter-select contraption-speed-select" data-sim-input="speed" aria-label="Animation playback speed">
           <option value="0.5">0.5× Slow-Mo</option>
@@ -704,10 +937,10 @@ export async function renderContraptionSimulators(
       </div>
 
       <div class="contraption-telemetry-strip" data-sim-telemetry="true">
-        <div class="metric-box"><div class="m-label">Traveler [D] Deck X</div><div class="m-val" data-sim-metric="traveler">0.0 mm</div></div>
-        <div class="metric-box"><div class="m-label">Plunger [B] Stroke</div><div class="m-val" data-sim-metric="stroke">0.0 mm</div></div>
-        <div class="metric-box"><div class="m-label">Mouth Jet Velocity</div><div class="m-val" data-sim-metric="jet">0.00 m/s</div></div>
-        <div class="metric-box"><div class="m-label">Son [C] 12T Ratchet</div><div class="m-val" data-sim-metric="ratchet">0 / 3 clicks</div></div>
+        <div class="metric-box"><div class="m-label" data-sim-lbl="1">Traveler [D] Deck X</div><div class="m-val" data-sim-metric="traveler">0.0 mm</div></div>
+        <div class="metric-box"><div class="m-label" data-sim-lbl="2">Plunger [B] Stroke</div><div class="m-val" data-sim-metric="stroke">0.0 mm</div></div>
+        <div class="metric-box"><div class="m-label" data-sim-lbl="3">Mouth Jet (Exp.)</div><div class="m-val" data-sim-metric="jet">0.00 m/s</div></div>
+        <div class="metric-box"><div class="m-label" data-sim-lbl="4">Son [C] Pivot</div><div class="m-val" data-sim-metric="ratchet">0 / 3 clicks</div></div>
       </div>
 
       <div class="fn-eli5-box contraption-stage-callout" data-sim-callout="true"></div>
@@ -718,37 +951,121 @@ export async function renderContraptionSimulators(
     const playBtn = card.querySelector('[data-sim-action="toggle-play"]');
     const wetBtn = card.querySelector('[data-sim-action="toggle-wet"]');
     const xrayBtn = card.querySelector('[data-sim-action="toggle-xray"]');
+    const tabBtns = Array.from(card.querySelectorAll("[data-sim-tab]"));
+    const stageHost = card.querySelector('[data-sim-stage-host="true"]');
+    const rightTitleEl = card.querySelector('[data-sim-right-title="true"]');
+    const rightSubEl = card.querySelector('[data-sim-right-sub="true"]');
+    const xrayPaneEl = card.querySelector('[data-sim-xray-pane="true"]');
+    const setupPaneEl = card.querySelector('[data-sim-setup-pane="true"]');
+    const sliderTitleEl = card.querySelector('[data-sim-slider-title="true"]');
     const rangeInput = card.querySelector('[data-sim-input="progress"]');
     const speedSelect = card.querySelector('[data-sim-input="speed"]');
     const pctEl = card.querySelector('[data-sim-readout="pct"]');
+    const lbl1 = card.querySelector('[data-sim-lbl="1"]');
+    const lbl2 = card.querySelector('[data-sim-lbl="2"]');
+    const lbl3 = card.querySelector('[data-sim-lbl="3"]');
+    const lbl4 = card.querySelector('[data-sim-lbl="4"]');
     const mTraveler = card.querySelector('[data-sim-metric="traveler"]');
     const mStroke = card.querySelector('[data-sim-metric="stroke"]');
     const mJet = card.querySelector('[data-sim-metric="jet"]');
     const mRatchet = card.querySelector('[data-sim-metric="ratchet"]');
     const calloutEl = card.querySelector('[data-sim-callout="true"]');
-    const svgEl = card.querySelector("svg.contraption-xray-svg");
+    const svgXrayEl = card.querySelector("svg.contraption-xray-svg");
+    const svgSetupEl = card.querySelector("svg.contraption-setup-svg");
     const canvasHost = card.querySelector('[data-sim-3d-host="true"]');
-    const stageBtns = Array.from(card.querySelectorAll("[data-sim-stage]"));
 
+    let stageBtns = [];
     let threeCtrl = null;
 
+    const rebuildStageBar = () => {
+      const stages = simViewMode === "setup" ? SETUP_STAGES : CONTRAPTION_STAGES;
+      if (stageHost) {
+        stageHost.innerHTML = stages
+          .map(
+            (st) => `
+            <button type="button" class="preset-chip contraption-stage-btn" data-sim-stage="${st.id}" data-stage-progress="${st.progress}">
+              ${st.label}
+            </button>
+          `
+          )
+          .join("");
+        stageBtns = Array.from(stageHost.querySelectorAll("[data-sim-stage]"));
+        for (const btn of stageBtns) {
+          btn.addEventListener("click", () => {
+            setPlaying(false);
+            progress = clamp01(Number(btn.dataset.stageProgress));
+            syncUi(phaseTick * 0.016);
+          });
+        }
+      }
+      const isSetup = simViewMode === "setup";
+      xrayPaneEl?.classList.toggle("hidden", isSetup);
+      setupPaneEl?.classList.toggle("hidden", !isSetup);
+      xrayBtn?.classList.toggle("hidden", isSetup);
+      if (rightTitleEl) {
+        rightTitleEl.textContent = isSetup
+          ? "Top-Down Print Plate → [A/B/C/D] Assembly Map"
+          : "Synchronized Hydraulic & 12T Pivot Cutaway";
+      }
+      if (rightSubEl) {
+        rightSubEl.textContent = isSetup
+          ? "Snip 3 Z=0 sprues · Match molded badges"
+          : "Blind barrel + Ø2.9 mm riser (Experimental)";
+      }
+      if (sliderTitleEl) {
+        sliderTitleEl.textContent = isSetup ? "Setup Progress" : "Action Phase";
+      }
+      for (const tb of tabBtns) {
+        tb.classList.toggle("active", tb.getAttribute("data-sim-tab") === simViewMode);
+      }
+    };
+
     const syncUi = (clockSec = 0) => {
+      if (simViewMode === "setup") {
+        const st = computeSetupAssemblyState(progress, { wetMode });
+        if (pctEl) pctEl.textContent = `${Math.round(st.progress * 100)}%`;
+        if (rangeInput && document.activeElement !== rangeInput) {
+          rangeInput.value = String(Math.round(st.progress * 100));
+        }
+        if (lbl1) lbl1.textContent = "Sprues";
+        if (lbl2) lbl2.textContent = "Puppet [B]";
+        if (lbl3) lbl3.textContent = "Slapper [C]";
+        if (lbl4) lbl4.textContent = "Traveler [D]";
+        if (mTraveler) mTraveler.textContent = st.snipT > 0.5 ? "✓ Snipped" : "On Z=0 Plate";
+        if (mStroke) mStroke.textContent = st.progress >= 0.48 ? "✓ In Well [B]" : "Moving…";
+        if (mJet) mJet.textContent = st.progress >= 0.74 ? "✓ Snapped [C]" : "Waiting…";
+        if (mRatchet) mRatchet.textContent = st.progress >= 0.94 ? "✓ On Bridge [D]" : "Waiting…";
+        if (calloutEl) {
+          calloutEl.innerHTML = `<strong>${st.activeStage.label}:</strong> ${st.activeStage.summary}`;
+        }
+        for (const btn of stageBtns) {
+          btn.classList.toggle("active", btn.dataset.simStage === st.activeStage.id);
+        }
+        updateSetupBlueprintSvg(svgSetupEl, st);
+        threeCtrl?.update(st, false, clockSec);
+        return;
+      }
+
       const kin = computeContraptionKinematics(progress, { wetMode });
       if (pctEl) pctEl.textContent = `${Math.round(kin.progress * 100)}%`;
       if (rangeInput && document.activeElement !== rangeInput) {
         rangeInput.value = String(Math.round(kin.progress * 100));
       }
+      if (lbl1) lbl1.textContent = "Traveler [D] Deck X";
+      if (lbl2) lbl2.textContent = "Plunger [B] Stroke";
+      if (lbl3) lbl3.textContent = "Mouth Jet (Exp.)";
+      if (lbl4) lbl4.textContent = "Son [C] Pivot";
       if (mTraveler) mTraveler.textContent = `${kin.travelerX > 0 ? "+" : ""}${kin.travelerX} mm`;
       if (mStroke) {
-        mStroke.textContent = `${kin.strokeMm.toFixed(1)} mm (${kin.intakeOpen ? "Intake Open" : "Sealed"})`;
+        mStroke.textContent = `${kin.strokeMm.toFixed(1)} mm (${kin.intakeOpen ? "Gallery Open" : "Blind Barrel"})`;
       }
       if (mJet) {
         mJet.textContent = kin.wetMode ? `${kin.jetVelocityMs.toFixed(2)} m/s` : "Dry Mode";
       }
       if (mRatchet) {
         mRatchet.textContent = kin.slapContact
-          ? `SLAP! (${kin.ratchetClicks}/3 · ${kin.sonRotDeg}°)`
-          : `${kin.ratchetClicks}/3 clicks (${kin.sonRotDeg}°)`;
+          ? `SLAP! (${kin.sonRotDeg}°)`
+          : `${kin.ratchetClicks}/3 stops (${kin.sonRotDeg}°)`;
       }
       if (calloutEl) {
         calloutEl.innerHTML = `<strong>${kin.activeStage.label}:</strong> ${kin.activeStage.summary}`;
@@ -756,30 +1073,41 @@ export async function renderContraptionSimulators(
       for (const btn of stageBtns) {
         btn.classList.toggle("active", btn.dataset.simStage === kin.activeStage.id);
       }
-      updateXraySvg(svgEl, kin, phaseTick);
+      updateXraySvg(svgXrayEl, kin, phaseTick);
       threeCtrl?.update(kin, xrayMode, clockSec);
     };
 
     const setPlaying = (next) => {
       playing = Boolean(next);
       if (playBtn) {
-        playBtn.textContent = playing ? "⏸ Pause Cycle" : "▶ Play Cycle";
+        playBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
         playBtn.setAttribute("aria-pressed", String(playing));
       }
     };
+
+    for (const tb of tabBtns) {
+      tb.addEventListener("click", () => {
+        const nextTab = tb.getAttribute("data-sim-tab");
+        if (!nextTab || nextTab === simViewMode) return;
+        simViewMode = nextTab;
+        progress = simViewMode === "setup" ? 0.08 : 0.48;
+        rebuildStageBar();
+        syncUi(phaseTick * 0.016);
+      });
+    }
 
     playBtn?.addEventListener("click", () => {
       setPlaying(!playing);
     });
     wetBtn?.addEventListener("click", () => {
       wetMode = !wetMode;
-      wetBtn.textContent = wetMode ? "💧 Wet Basin Mode" : "🏜 Dry Fidget Mode";
+      wetBtn.textContent = wetMode ? "💧 Wet Basin" : "🏜 Dry Mode";
       wetBtn.setAttribute("aria-pressed", String(wetMode));
       syncUi(phaseTick * 0.016);
     });
     xrayBtn?.addEventListener("click", () => {
       xrayMode = !xrayMode;
-      xrayBtn.textContent = xrayMode ? "🔬 3D X-Ray: ON" : "🧱 3D X-Ray: OFF";
+      xrayBtn.textContent = xrayMode ? "🔬 X-Ray: ON" : "🧱 X-Ray: OFF";
       xrayBtn.setAttribute("aria-pressed", String(xrayMode));
       syncUi(phaseTick * 0.016);
     });
@@ -791,14 +1119,8 @@ export async function renderContraptionSimulators(
     speedSelect?.addEventListener("change", () => {
       speed = Number(speedSelect.value) || 1.0;
     });
-    for (const btn of stageBtns) {
-      btn.addEventListener("click", () => {
-        setPlaying(false);
-        progress = clamp01(Number(btn.dataset.stageProgress));
-        syncUi(phaseTick * 0.016);
-      });
-    }
 
+    rebuildStageBar();
     syncUi(0);
 
     mountThreeContraptionViewport(canvasHost, () => ({ progress, wetMode }), assetPrefix).then(

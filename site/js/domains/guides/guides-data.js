@@ -4620,18 +4620,22 @@ agent_rules:
     slug: "14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll",
     number: 14,
     track_id: "starter",
-    level: "Starter · Interactive Lab",
+    level: "🧪 Experimental Prototype Lab",
     reading_minutes: 9,
-    title: "How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
+    title: "[Experimental] How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll",
     subtitle:
-      "Interactive 3D + hydraulic X-ray contraption simulator, waterproof Arachne slicer settings, 60-second [A/B/C/D] labeled assembly, and water-priming guide.",
+      "Work-in-progress bench prototype: interactive 3D [A→B→C→D] setup & hydraulic X-ray simulator, slicer settings, and wet-pump iteration notes.",
     doc_path: "docs/blogs/14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll.md",
     example_models: ["perunthachan_bridge_spitting_doll"],
     glossary_ids: ["fdm", "arachne", "threemf_format", "build_plate_z0"],
-    markdown: `# How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll
+    markdown: `# 🧪 [Experimental] How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll
 
-- **Track**: Track 1 — Starter Essentials & Hands-On Builds
-- **Difficulty**: Beginner-Friendly (Zero Supports, Zero Glue, \`60\`-Second Labeled Assembly)
+> **⚠️ Experimental Prototype Notice (Not Yet Proven in Full Wet Testing):**
+> This model and guide document an **active, experimental mechanical prototype**. While the \`Z = 0\` support-free print plate, \`60.2%\` thin-shell filament reduction, and \`[A/B/C/D]\` physical assembly are real, **the hydraulic water-spitting seal and automatic mid-bridge trigger are still undergoing hands-on physical iteration** after V1 bench prints revealed rail-fit, priming-air-pocket, and detent-friction bugs.
+
+- **Status**: \`🧪 Experimental Bench Prototype\`
+- **Track**: Track 1 — Experimental Prototype Lab & Hands-On Builds
+- **Difficulty**: Beginner-Friendly Print (Zero Supports, Zero Glue, \`60\`-Second Labeled Assembly)
 - **Print Time & Material**: \`~1 hr 45 min\` · \`~68\` grams (\`g\`) of **Polylactic Acid (\`PLA\`)** or **Polyethylene Terephthalate Glycol (\`PETG\`)** (\`54.78\` cubic centimeters (\`cm³\`))
 - **Model File**: [\`perunthachan_bridge_spitting_doll.scad\`](../../models/kinetic_sign/perunthachan_bridge_spitting_doll.scad)
 

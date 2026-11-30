@@ -62,26 +62,36 @@ base_flutes = 12; // [8:2:16]
 core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 /* [Hidden] */
+sc          = box_d / 72.0;                          // Proportional scale factor across all box_d slider values
 base_h      = max(5.8, vit_min_septum_z("mag_8x3")); // 5.8 mm solid septum over 8x3 mm magnets
-r_cover_out = box_d * 0.5;                           // 36.0 mm default outer spherical cover radius
-shell_t     = max(2.1, fdm_shape_wall_t("sphere", box_d, "structural") + 0.75); // ~2.25 mm hoop wall
-r_cover_in  = r_cover_out - shell_t;                 // 33.75 mm inner cover spherical surface
-r_cam       = r_cover_out - 6.0;                     // 30.0 mm outer spherical cam dome radius
-r_flange    = r_cam + 12.6;                          // 42.6 mm wide 12-point star-wheel base radius (wider than cover!)
-r_well      = r_cam - 6.2;                           // 23.8 mm internal storage barrel radius (47.6 mm ID, 6.2 mm cam wall)
-r_snap_ring = r_cam + 3.45;                          // 33.45 mm slotted cantilever snap-latch collar radius
-cam_h       = 33.6;                                  // Total height of [A] inner cam core (4 cam towers)
-cover_h     = 26.8;                                  // Total height of [B] outer twist cover
+z_eq_off    = 12.2 * sc;                             // Sphere equator height above base_h (12.2 mm)
+z_eq        = base_h + z_eq_off;                     // Global sphere center Z = 18.0 mm in assembly frame
 
-// Concentric spherical petal door arc radii (0.45 mm radial clearance between [A] -> [C] -> [D] -> [B])
-r_door_c    = r_cam + 1.45;                          // 31.45 mm Inner Door [C] center radius
-r_door_d    = r_cam + 3.15;                          // 33.15 mm Outer Door [D] center radius
-door_t      = 1.85;                                  // Arachne 4-loop curved petal shell thickness
-door_h      = 19.2;                                  // Vertical height of each petal door on Z=0
+// 4 Concentric Spherical Shells centered at O_sphere = [0, 0, z_eq] (>= 0.65 mm radial clearance everywhere!)
+r_cover_out = 36.0 * sc;                             // 36.00 mm [B] outer spherical cover radius
+shell_t     = max(2.0, fdm_shape_wall_t("sphere", box_d, "structural") + 0.65); // ~2.10 mm hoop wall
+r_cover_in  = r_cover_out - shell_t;                 // 33.90 mm [B] inner spherical chamber surface
+r_door_d    = r_cover_in - 1.50;                     // 32.40 mm [D] Outer Door mid-shell radius (31.60..33.20 mm)
+r_door_c    = r_door_d - 2.30;                       // 30.10 mm [C] Inner Door mid-shell radius (29.30..30.90 mm)
+door_t      = 1.60;                                  // 1.60 mm (4 Arachne loops) spherical petal shell thickness
+r_cam       = r_door_c - 1.70;                       // 28.40 mm [A] outer spherical cam dome radius
+r_well      = r_cam - 5.80;                          // 22.60 mm [A] internal storage barrel radius (45.2 mm ID)
+r_snap_ring = 33.10 * sc;                            // 33.10 mm [A] slotted cantilever snap-latch collar neck radius
+ r_flange   = r_cover_out + 6.6 * sc;                // 42.60 mm [A] 12-point star-wheel base radius
+cam_h       = z_eq + 12.6 * sc;                      // 30.60 mm total height of [A] inner cam core
+cover_h     = 25.8 * sc;                             // 25.80 mm total height of [B] outer twist cover on Z=0
+door_h      = 18.2 * sc;                             // 18.20 mm vertical height of each petal door on Z=0
+door_piv_z  = 2.40;                                  // Local Z height of coaxial trunnion pivot axis on Z=0 print plate
+
+// Synchronized Helical Cam Kinematics (shared by [A] cam slot cutter & [C]/[D] assembly motion!)
+// At twist_angle = 0 deg (open): door_swing = 6 deg; at twist_angle = 72 deg (closed): door_swing = 34 deg
+function vbox_door_swing(ang) = 6.0 + max(0.0, min(1.0, ang / 72.0)) * 28.0;
+// Cam-follower pin elevation angle beta (deg) above sphere equator O_sphere = [0, 0, z_eq]
+function vbox_cam_beta(ang)   = 8.0 + vbox_door_swing(ang);
 
 // Ashley Grenon Update #1 / #2 Cover Fit Radial Clearance (mm)
-fit_clear = (cover_fit_preset == "tight_update2") ? 0.22 :
-            (cover_fit_preset == "snug_standard") ? 0.32 : 0.45;
+fit_clear = (cover_fit_preset == "tight_update2") ? 0.25 :
+            (cover_fit_preset == "snug_standard") ? 0.35 : 0.45;
 
 // ============================================================================
 // OS-Independent Arachne-Safe 2D Assembly Badges ("A", "B", "C", "D")
@@ -167,145 +177,90 @@ module vbox_inner_cam_core() {
                                 vbox_star_wheel_2d(r_flange, base_flutes);
                 }
 
-                // Raised Cover-Bearing Seat Shoulder & 8-Segment Slotted Cantilever Snap-Latch Collar (z = 5.6..12.4 mm)
-                // Annular snap collar sits outside the inner cam dome (r = r_cam + 1.6..r_snap_ring)
+                // Raised Cover-Bearing Seat Shoulder & 8-Segment Slotted Cantilever Snap-Latch Collar (z = 5.6..10.8 mm)
+                // Neck r = r_snap_ring (33.10 mm), barb peak r = r_snap_ring + 0.55 (33.65 mm) at z = base_h + 3.4 mm
                 difference() {
                     up(base_h - 0.2)
                         rotate_extrude(convexity = 6, $fn = 80)
                             polygon([
                                 [r_cam - 1.5,         0.0],
-                                [r_snap_ring + 0.4,   0.0],
-                                [r_snap_ring - 0.1,   3.0],
-                                [r_snap_ring + 0.75,  4.5],
-                                [r_snap_ring - 0.35,  6.6],
-                                [r_cam + 1.55,        6.6],
-                                [r_cam + 1.55,        1.8],
-                                [r_cam - 1.5,         1.8]
+                                [r_snap_ring,         0.0],
+                                [r_snap_ring,         2.4],
+                                [r_snap_ring + 0.55,  3.6],
+                                [r_snap_ring - 0.25,  5.2],
+                                [r_cam + 0.4,         5.2],
+                                [r_cam + 0.4,         1.6],
+                                [r_cam - 1.5,         1.6]
                             ]);
 
                     // 8x Radial Spring-Flexure Slots dividing the snap collar into 8 compliant cantilever prongs
                     for (si = [0 : 7])
                         rotate([0, 0, si * 45 + 22.5])
-                            translate([r_snap_ring, 0.0, base_h + 4.0])
-                                cube([6.0, 2.4, 6.8], center = true);
+                            translate([r_snap_ring, 0.0, base_h + 3.2])
+                                cube([5.0, 2.4, 5.6], center = true);
                 }
 
-                // Doubly-Curved Spherical Cam Dome Body (z = 5.6..cam_h = 33.6 mm, equator at z = 18.0 mm)
-                // Every outer wall slope stays <= 42 deg from vertical -> 100% support-free!
-                up(base_h - 0.2)
-                    rotate_extrude(convexity = 6, $fn = 80)
-                        polygon([
-                            [r_well - 1.6,  0.0],
-                            [r_cam - 1.4,   0.0],
-                            [r_cam - 0.5,   4.4],
-                            [r_cam,         9.6],
-                            [r_cam + 0.2,  13.6],
-                            [r_cam - 0.4,  17.8],
-                            [r_cam - 1.7,  22.0],
-                            [r_cam - 3.6,  25.6],
-                            [r_cam - 5.4,  cam_h - (base_h - 0.2)],
-                            [r_well - 1.6, cam_h - (base_h - 0.2)]
-                        ]);
+                // True Concentric Spherical Cam Dome Body centered at O_sphere = [0, 0, z_eq] (r <= r_cam = 28.40 mm)
+                // Lower base skirt (z = base_h..z_eq) tapers at <= 35 deg from vertical -> 100% support-free!
+                intersection() {
+                    up(base_h - 0.2)
+                        cylinder(h = cam_h - (base_h - 0.2), r = r_cam + 1.0, $fn = 80);
+                    union() {
+                        translate([0.0, 0.0, z_eq])
+                            sphere(r = r_cam, $fn = 80);
+                        up(base_h - 0.2)
+                            cylinder(h = z_eq_off + 0.2, r1 = r_cam - 1.2, r2 = r_cam, $fn = 80);
+                    }
+                }
 
-                // 12-Point Star-Wheel Wood-Inlay Bezel Step
+                // 12-Point Star-Wheel Wood-Inlay Bezel Step (inner circle r = r_cover_out + 1.0 so Cover [B] sits flat on z = base_h!)
                 up(base_h - 0.2)
-                    linear_extrude(height = 1.0, convexity = 8)
+                    linear_extrude(height = 0.8, convexity = 8)
                         difference() {
                             offset(r = -1.2)
                                 vbox_star_wheel_2d(r_flange, base_flutes);
-                            circle(r = r_snap_ring + 0.6, $fn = 80);
+                            circle(r = r_cover_out + 1.0, $fn = 80);
                         }
 
-                // 4-Tower Cam Rim Crown & Molded [A] Storage Floor Badge
-                difference() {
-                    up(cam_h - 0.2)
-                        linear_extrude(height = 1.0, convexity = 6)
-                            difference() {
-                                circle(r = r_cam - 5.4, $fn = 80);
-                                circle(r = r_well, $fn = 80);
-                            }
-                    // Trim crown across the 4 U-shaped quadrant door-arm saddles
-                    for (q = [0 : 3])
-                        rotate([0, 0, q * 90 + 45])
-                            translate([r_cam - 4.0, 0.0, cam_h + 0.3])
-                                rotate([0, 90, 0])
-                                    cylinder(h = 18.0, r = 9.8, center = true, $fn = 40);
-                }
                 vbox_assembly_badge("A", base_h, s = 0.92, h_rel = 0.6);
             }
         }
 
-        // --- PART [A] INTERNAL STORAGE VAULT, 4 U-SADDLES, 4 DEEP HELICAL CAM SLOTS & MAGNETS ---
-        // 1. Deep Central Cylindrical Storage Vault (44.4 mm ID, depth 28.0 mm, floor at z = 5.8 mm)
+        // --- PART [A] INTERNAL STORAGE VAULT, 4 U-SADDLES, 4 SYNCHRONIZED HELICAL CAM SLOTS & MAGNETS ---
+        // 1. Deep Central Cylindrical Storage Vault (45.2 mm ID, floor at z = 5.8 mm)
         up(base_h)
-            cylinder(h = cam_h + 4.0, r1 = r_well - 1.0, r2 = r_well, $fn = 80);
+            cylinder(h = cam_h + 4.0, r1 = r_well - 0.8, r2 = r_well, $fn = 80);
 
-        // 2. 4x Deep Swooping U-Shaped Quadrant Rim Saddles (a = 45, 135, 225, 315; z = 25.0..35.0 mm)
-        //    Sculpts the upper cam sphere into 4 distinct raised cam towers (like CAM.step!)
-        //    and gives the 4 doors' inward cam-follower arms full swing clearance at the top rim!
-        for (q = [0 : 3])
-            rotate([0, 0, q * 90 + 45])
-                hull() {
-                    translate([r_cam - 3.6, 0.0, cam_h - 0.8])
-                        rotate([0, 90, 0])
-                            rotate([0, 0, 45])
-                                cylinder(h = 15.0, d = 12.5, center = true, $fn = 4);
-                    translate([r_cam - 3.6, 0.0, cam_h + 6.0])
-                        rotate([0, 90, 0])
-                            rotate([0, 0, 45])
-                                cylinder(h = 15.0, d = 19.5, center = true, $fn = 4);
-                }
-
-        // 3. 4x Deep (4.2 mm radial depth) Support-Free 45-Deg Vaulted Helical Cam Follower Channels
-        //    Sweeps 52 deg across each cam tower from z = 14.2 mm (Open lock detent) up to
-        //    z = 25.6 mm (Closed lock detent), leaving a solid 2.0 mm inner storage barrel wall
-        //    and a solid retaining end-stop wall before each U-shaped saddle!
+        // 2. 4x Deep Support-Free 45-Deg Vaulted Helical Cam Follower Channels (at local azimuth -22 deg from +Y = 68 deg)
+        //    Mathematically parameterized by `vbox_door_swing(ang)` for ang = -6..78 deg so the
+        //    doors' cam-follower pins ride dead-center along the helical slot at every twist_angle!
         for (q = [0 : 3])
             rotate([0, 0, q * 90]) {
-                // Lower horizontal Open-Lock Detent Seat (a = -27..-20 deg at z = 14.2 mm)
-                hull() {
-                    for (ad = [-27.0, -20.0])
-                        rotate([0, 0, ad])
-                            translate([r_cam - 1.0, 0.0, 14.2])
-                                rotate([0, 90, 0])
-                                    rotate([0, 0, 45])
-                                        cylinder(h = 6.2, d = 5.2, center = true, $fn = 4);
-                }
-                // Main Helical Cam Ramp (a = -20..+18 deg, rising z = 14.2..25.6 mm)
-                for (st = [0 : 9]) {
-                    a0 = -20.0 + st * 3.8;
-                    a1 = -20.0 + (st + 1) * 3.8;
-                    z0 = 14.2 + st * 1.14;
-                    z1 = 14.2 + (st + 1) * 1.14;
+                for (st = [0 : 11]) {
+                    ang0 = -4.0 + st * 7.0;
+                    ang1 = -4.0 + (st + 1) * 7.0;
+                    d0   = vbox_door_swing(ang0);
+                    d1   = vbox_door_swing(ang1);
                     hull() {
-                        rotate([0, 0, a0])
-                            translate([r_cam - 1.0, 0.0, z0])
-                                rotate([0, 90, 0])
-                                    rotate([0, 0, 45])
-                                        cylinder(h = 6.2, d = 5.2, center = true, $fn = 4);
-                        rotate([0, 0, a1])
-                            translate([r_cam - 1.0, 0.0, z1])
-                                rotate([0, 90, 0])
-                                    rotate([0, 0, 45])
-                                        cylinder(h = 6.2, d = 5.2, center = true, $fn = 4);
+                        translate([0.0, 0.0, z_eq])
+                            rotate([0, 0, ang0])
+                                rotate([d0, 0, 0])
+                                    rotate([0, 0, -22.0])
+                                        translate([0.0, r_cam - 1.2, 0.0])
+                                            rotate([90, 45, 0])
+                                                cylinder(h = 6.8, d = 6.4, center = true, $fn = 4);
+                        translate([0.0, 0.0, z_eq])
+                            rotate([0, 0, ang1])
+                                rotate([d1, 0, 0])
+                                    rotate([0, 0, -22.0])
+                                        translate([0.0, r_cam - 1.2, 0.0])
+                                            rotate([90, 45, 0])
+                                                cylinder(h = 6.8, d = 6.4, center = true, $fn = 4);
                     }
-                }
-                // Upper horizontal Closed-Lock Detent Seat (a = +18..+25 deg at z = 25.6->25.2 mm)
-                hull() {
-                    rotate([0, 0, 18.0])
-                        translate([r_cam - 1.0, 0.0, 25.6])
-                            rotate([0, 90, 0])
-                                rotate([0, 0, 45])
-                                    cylinder(h = 6.2, d = 5.2, center = true, $fn = 4);
-                    rotate([0, 0, 25.0])
-                        translate([r_cam - 1.0, 0.0, 25.2])
-                            rotate([0, 90, 0])
-                                rotate([0, 0, 45])
-                                    cylinder(h = 6.2, d = 5.2, center = true, $fn = 4);
                 }
             }
 
-        // 4. 2x Underside 8x3 mm Neodymium Desk-Anchor Magnet Pockets (floor above is z = 5.8 mm)
+        // 3. 2x Underside 8x3 mm Neodymium Desk-Anchor Magnet Pockets (floor above is z = 5.8 mm)
         for (mx = [-15.0, 15.0])
             translate([mx, 0.0, 0.0])
                 mnt_mag_pocket_bottom(
@@ -314,9 +269,9 @@ module vbox_inner_cam_core() {
                     floor_z = base_h
                 );
 
-        // 5. 51-Deg Vaulted Radial-Web Structural Core under [A] 12-Point Star Base (0.0 mm^2 overhang)
+        // 4. 51-Deg Vaulted Radial-Web Structural Core under [A] 12-Point Star Base (0.0 mm^2 overhang)
         fdm_structural_core_cutter(
-            scale_xy = [min([twist_angle / 24, box_d / 72.0, base_flutes / 12]), max([twist_angle / 24, box_d / 72.0, base_flutes / 12])], w            = (r_flange - 5.0) * 2.0,
+            w            = (r_flange - 5.0) * 2.0,
             d            = (r_flange - 5.0) * 2.0,
             h            = 4.0,
             mode         = core_pattern,
@@ -338,32 +293,29 @@ module vbox_inner_cam_core() {
 // PART [B]: Outer Spherical Twist Cover with 8 Wood-Sepal Ribs & 4 Pivot Sockets
 // ============================================================================
 module vbox_outer_twist_cover() {
-    r_snap_bore = r_snap_ring + 0.15 + fit_clear;
+    r_throat = r_snap_ring + fit_clear + 0.12;        // 33.47 mm lower retaining throat (clears 33.10 mm neck by 0.37 mm)
+    r_groove = (r_snap_ring + 0.55) + fit_clear + 0.18; // 34.08 mm snap barb pocket (clears 33.65 mm barb by 0.43 mm)
+
     difference() {
         // Unified monolithic color per physical part so .3MF export never splits the outer cover into partial fragments
         dom_theme_color("highlight") {
             union() {
-                // Lower snap-engagement skirt & equatorial spherical band (z = 0..16.4 mm)
-                cylinder(h = 8.2, r1 = r_cover_out - 0.8, r2 = r_cover_out, $fn = 80);
-                up(8.0)
-                    cylinder(h = 8.4, r1 = r_cover_out, r2 = r_cover_out - 1.6, $fn = 80);
-                // Upper self-supporting <= 42-deg spherical dome tapering to iris aperture (z = 16.2..cover_h)
-                up(16.2)
-                    cylinder(h = cover_h - 16.2, r1 = r_cover_out - 1.6, r2 = r_cover_out - 9.2, $fn = 80);
-
-                // 4x Internal Cardinal Pivot Socket Buttress Piers (a = 0, 90, 180, 270)
-                linear_extrude(height = 17.2, convexity = 6)
-                    for (q = [0 : 3])
-                        rotate([0, 0, q * 90])
-                            translate([r_cover_in - 1.3, 0.0])
-                                dom_rounded_rect_2d(3.6, 9.2, 1.3);
+                // True Spherical Outer Cover Shell centered at z = z_eq_off (12.2 mm) with <= 42-deg support-free lower skirt
+                intersection() {
+                    cylinder(h = cover_h, r = r_cover_out + 2.0, $fn = 80);
+                    union() {
+                        translate([0.0, 0.0, z_eq_off])
+                            sphere(r = r_cover_out, $fn = 80);
+                        cylinder(h = z_eq_off, r1 = r_cover_out - 0.8, r2 = r_cover_out, $fn = 80);
+                    }
+                }
 
                 // Gielis Superformula 8-Sepal Wood-Grain Relief Band (catches wood stain!)
                 up(4.8)
                     linear_extrude(height = 10.6, convexity = 8)
                         difference() {
                             dom_superformula_2d(
-                                r     = r_cover_out + 0.9,
+                                r     = r_cover_out + 0.8,
                                 m     = 8,
                                 n1    = 2.2,
                                 n2    = 1.8,
@@ -374,201 +326,179 @@ module vbox_outer_twist_cover() {
                         }
 
                 // Top Iris Aperture Crown Collar & Molded [B] Assembly Badge
+                r_top_rim = sqrt(max(100.0, r_cover_out * r_cover_out - (cover_h - z_eq_off) * (cover_h - z_eq_off)));
                 up(cover_h - 0.2)
-                    linear_extrude(height = 1.0, convexity = 6)
+                    linear_extrude(height = 0.8, convexity = 6)
                         difference() {
-                            circle(r = r_cover_out - 9.2, $fn = 80);
-                            circle(r = r_cover_out - 12.2, $fn = 80);
+                            circle(r = r_top_rim - 0.4, $fn = 80);
+                            circle(r = r_top_rim - 2.6, $fn = 80);
                         }
-                translate([r_cover_in - 2.1, 0.0, 0.0])
-                    vbox_assembly_badge("B", 17.2, s = 0.72, h_rel = 0.55);
+                translate([r_top_rim - 1.5, 0.0, 0.0])
+                    vbox_assembly_badge("B", cover_h + 0.6, s = 0.68, h_rel = 0.55);
             }
         }
 
-        // --- PART [B] INTERNAL SPHERICAL CHAMBER, UPDATE #2 SNAP TRACK & 4 PIVOT SOCKETS ---
-        // 1. Lower Internal Snap-Engagement Groove mating with [A]'s 8 slotted snap prongs
+        // --- PART [B] INTERNAL SPHERICAL CHAMBER, UPDATE #2 SNAP TRACK & 4 CARDINAL PIVOT SOCKETS ---
+        // 1. Lower Internal Snap-Engagement Groove (z = 0..5.6 mm) mating with [A]'s 8 slotted snap prongs
         translate([0.0, 0.0, -0.1])
-            cylinder(h = 2.0, r1 = r_snap_bore + 0.65, r2 = r_snap_bore, $fn = 80);
-        up(1.8)
-            cylinder(h = 2.8, r1 = r_snap_bore, r2 = r_snap_bore + 0.85, $fn = 80);
-        up(4.4)
-            cylinder(h = 2.2, r1 = r_snap_bore + 0.85, r2 = r_cover_in, $fn = 80);
+            cylinder(h = 2.3, r1 = r_throat + 0.35, r2 = r_throat, $fn = 80);
+        up(2.1)
+            cylinder(h = 1.4, r1 = r_throat, r2 = r_groove, $fn = 80);
+        up(3.4)
+            cylinder(h = 2.0, r1 = r_groove, r2 = r_cover_in, $fn = 80);
 
-        // 2. Main Internal Spherical Door-Swing Chamber (z = 6.4..16.4 mm) & Top Iris Aperture Cone
-        difference() {
-            union() {
-                up(6.4)
-                    cylinder(h = 10.0, r = r_cover_in, $fn = 80);
-                up(16.2)
-                    cylinder(h = cover_h - 16.2 + 2.0, r1 = r_cover_in, r2 = r_cover_out - 12.2, $fn = 80);
-            }
-            // Preserve the 4 internal cardinal pivot socket piers inside the chamber
-            translate([0, 0, -0.2])
-                linear_extrude(height = 17.6, convexity = 6)
-                    for (q = [0 : 3])
-                        rotate([0, 0, q * 90])
-                            translate([r_cover_in - 1.3, 0.0])
-                            dom_rounded_rect_2d(3.6, 9.2, 1.3);
-        }
+        // 2. True Concentric Internal Spherical Door-Swing Chamber (r = r_cover_in = 33.90 mm centered at z = z_eq_off = 12.2 mm)
+        //    + Top Iris Aperture Opening (r = r_top_in)
+        translate([0.0, 0.0, z_eq_off])
+            sphere(r = r_cover_in, $fn = 80);
+        up(z_eq_off)
+            cylinder(h = cover_h, r = r_cover_in - 8.2, $fn = 80);
 
-        // 3. 4x Cardinal Vertical Door-Slide Channels & 45-Deg Teardrop Pivot Sockets (z = 0..13.8 mm)
+        // 3. 4x Cardinal Vertical Door-Insert Channels & Coaxial Equator Pivot Sockets (at a = 0, 90, 180, 270; z = 0..z_eq_off)
         for (q = [0 : 3])
             rotate([0, 0, q * 90]) {
                 hull() {
-                    translate([r_cover_in - 1.3, 0.0, -0.2])
+                    translate([r_cover_in - 0.1, 0.0, -0.2])
                         rotate([0, 90, 0])
                             rotate([0, 0, 45])
-                                cylinder(h = 4.0, d = 4.8, center = true, $fn = 4);
-                    translate([r_cover_in - 1.3, 0.0, 13.2])
+                                cylinder(h = 3.6, d = 5.4, center = true, $fn = 4);
+                    translate([r_cover_in - 0.1, 0.0, z_eq_off])
                         rotate([0, 90, 0])
                             rotate([0, 0, 45])
-                                cylinder(h = 4.6, d = 5.8, center = true, $fn = 4);
+                                cylinder(h = 3.6, d = 5.6, center = true, $fn = 4);
                 }
             }
 
-        // 4. 8x Roofed Compliant Snap-Flexure Slits around Lower Skirt (z = 1.8..9.6 mm -> Z=0 rim stays 1 shell!)
+        // 4. 8x Roofed Compliant Snap-Flexure Slits around Lower Skirt (z = 2.0..9.0 mm -> Z=0 rim stays 1 shell!)
         for (sa = [22.5 : 45 : 337.5])
             rotate([0, 0, sa])
                 hull() {
-                    translate([r_cover_out - 1.5, 0.0, 2.2])
+                    translate([r_cover_out - 1.2, 0.0, 2.2])
                         rotate([0, 90, 0])
                             rotate([0, 0, 45])
-                                cylinder(h = 5.0, d = 1.8, center = true, $fn = 4);
-                    translate([r_cover_out - 1.5, 0.0, 9.2])
+                                cylinder(h = 4.6, d = 1.8, center = true, $fn = 4);
+                    translate([r_cover_out - 1.2, 0.0, 8.8])
                         rotate([0, 90, 0])
                             rotate([0, 0, 45])
-                                cylinder(h = 5.0, d = 1.8, center = true, $fn = 4);
+                                cylinder(h = 4.6, d = 1.8, center = true, $fn = 4);
                 }
     }
 }
 
 // ============================================================================
-// PARTS [C] & [D]: Spherical Quadrant Venus Doors with Gimbal Ring Arms & Cam Pin
+// PARTS [C] & [D]: True Concentric Spherical Quadrant Venus Doors on Z = 0
 // ============================================================================
-// Faithfully models the interlocking INDOOR / OUTDOOR Venus Box petal doors:
-//   - Spherical quadrant petal shell (z = 0..door_h) curving smoothly to the upper jaw rim
-//   - Extended +X equatorial gimbal arm with a coaxial pivot trunnion pin (engages COVER)
-//   - Extended -X equatorial gimbal eye ring (receives the adjacent door's +X pivot pin!)
-//   - Deep inward-projecting helical cam-follower arm & pin (rides inside CAM's 5.4 mm slot)
-//   - 6 curved Venus flytrap marginal cilia teeth (or smooth -NT clamshell rim)
-module vbox_door_arc_band_2d(r_mid = 31.4, thick = 1.85, half_ang = 41.0) {
-    intersection() {
-        difference() {
-            circle(r = r_mid + thick * 0.5, $fn = 80);
-            circle(r = r_mid - thick * 0.5, $fn = 80);
-        }
-        polygon([
-            [0.0, 0.0],
-            [ (r_mid + 6.0) * sin(half_ang), (r_mid + 6.0) * cos(half_ang)],
-            [0.0, r_mid + 8.0],
-            [-(r_mid + 6.0) * sin(half_ang), (r_mid + 6.0) * cos(half_ang)]
-        ]);
-    }
-}
-
+// Every point on Inner Door [C] lies in the spherical shell r in [29.30, 30.90] mm
+// and every point on Outer Door [D] lies in the spherical shell r in [31.60, 33.20] mm
+// centered on the door's coaxial pivot axis O_local = [0, 0, door_piv_z = 2.40 mm].
+// Because the pivot axis passes directly through O_sphere = [0, 0, z_eq = 18.0 mm]:
+//   - Core [A] (r <= 28.40 mm), Inner Doors [C] (29.30..30.90 mm), Outer Doors [D]
+//     (31.60..33.20 mm), and Cover [B] (r >= 33.90 mm) remain 100% concentric and
+//     clash-free across the entire 0..72 deg twist_angle range!
 module vbox_venus_petal_door(is_outer = false) {
-    r_arc      = is_outer ? r_door_d : r_door_c;
+    r_mid      = is_outer ? r_door_d : r_door_c;
+    r_in       = r_mid - door_t * 0.5;
+    r_out      = r_mid + door_t * 0.5;
     badge_char = is_outer ? "D" : "C";
-    y_shift    = -r_arc + 3.4; // Centers the 82-deg equatorial arc around local (0, 0) on Z = 0
-    half_a     = 40.5;
-    pin_x      =  r_arc * sin(half_a);
-    pin_y      =  r_arc * cos(half_a) + y_shift;
-    cuff_x     = -r_arc * sin(half_a);
-    cuff_y     =  r_arc * cos(half_a) + y_shift;
+    half_ang   = 34.0; // 68-deg petal span leaves 56-deg open equatorial gap between adjacent doors!
 
-    // Unified monolithic color per physical door part so .3MF export never splits teeth/pins from the door shell
     dom_theme_color(is_outer ? "surface_alt" : "accent_primary") {
-        union() {
-            translate([0.0, y_shift, 0.0]) {
-                // Band 1 (z = 0..4.8 mm): Equatorial base band & Z=0 first-layer footprint
-                linear_extrude(height = 4.8, convexity = 6)
-                    vbox_door_arc_band_2d(r_arc, door_t + 0.35, half_a);
-
-                // Band 2 (z = 4.6..9.6 mm): Lower spherical petal curvature
-                up(4.6)
-                    linear_extrude(height = 5.0, scale = (r_arc - 2.8) / r_arc, convexity = 6)
-                        vbox_door_arc_band_2d(r_arc, door_t + 0.20, half_a - 2.0);
-
-                // Band 3 (z = 9.4..14.4 mm): Mid spherical petal dome
-                up(9.4)
-                    linear_extrude(height = 5.0, scale = (r_arc - 6.4) / (r_arc - 2.8), convexity = 6)
-                        vbox_door_arc_band_2d(r_arc - 2.8, door_t + 0.10, half_a - 4.5);
-
-                // Band 4 (z = 14.2..door_h): Upper closure petal hood
-                up(14.2)
-                    linear_extrude(height = door_h - 14.2, scale = (r_arc - 10.4) / (r_arc - 6.4), convexity = 6)
-                        vbox_door_arc_band_2d(r_arc - 6.4, door_t, half_a - 7.5);
-            }
-
-            // Extended +X Equatorial Gimbal Arm & Coaxial Pivot Trunnion Pin (slides through neighbor's ring into Cover [B])
-            hull() {
-                translate([pin_x - 1.4, pin_y + 0.4, 0.0])
-                    cylinder(h = 4.6, r = 2.4, $fn = 24);
-                translate([pin_x + 1.8, pin_y - 0.8, 0.0])
-                    cylinder(h = 4.4, r = 2.2, $fn = 24);
-            }
-            hull() {
-                translate([pin_x + 1.4, pin_y - 0.8, 0.0])
-                    cylinder(h = 4.0, r = 1.95, $fn = 24);
-                translate([pin_x + 4.8, pin_y - 1.8, 0.0])
-                    cylinder(h = 3.8, r = 1.80, $fn = 24);
-            }
-
-            // Extended -X Equatorial Gimbal Eye Ring / Cuff (receives adjacent door's trunnion pin on Z = 0)
-            difference() {
-                hull() {
-                    translate([cuff_x + 1.2, cuff_y + 0.4, 0.0])
-                        cylinder(h = 4.5, r = 2.4, $fn = 24);
-                    translate([cuff_x - 2.2, cuff_y - 1.0, 0.0])
-                        cylinder(h = 4.5, r = 4.2, $fn = 32);
+        difference() {
+            union() {
+                // 1. True Concentric Spherical Quadrant Petal Shell (clipped flat on Z = 0..door_h)
+                intersection() {
+                    translate([0.0, 0.0, door_piv_z])
+                        difference() {
+                            sphere(r = r_out, $fn = 72);
+                            sphere(r = r_in, $fn = 72);
+                        }
+                    // Angular quadrant sector (-half_ang .. +half_ang around +Y) & Z=0..door_h build-plate bounds
+                    linear_extrude(height = door_h, convexity = 6)
+                        polygon([
+                            [0.0, 0.0],
+                            [ (r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)],
+                            [0.0, r_out + 6.0],
+                            [-(r_out + 4.0) * sin(half_ang), (r_out + 4.0) * cos(half_ang)]
+                        ]);
                 }
-                translate([cuff_x - 2.4, cuff_y - 1.1, -0.2])
-                    cylinder(h = 5.2, r = 2.25, $fn = 28);
+
+                // 2. Swept +X Equatorial Gimbal Arm & Coaxial Cardinal Pivot Trunnion Pin (axis at y = 0, z = door_piv_z)
+                //    Arm stays strictly inside the door's own radial shell [r_in, r_out] all the way to the +X trunnion!
+                intersection() {
+                    translate([0.0, 0.0, door_piv_z])
+                        difference() {
+                            sphere(r = r_out, $fn = 72);
+                            sphere(r = r_in, $fn = 72);
+                        }
+                    linear_extrude(height = door_piv_z * 2.0, convexity = 6)
+                        polygon([
+                            [0.0, 0.0],
+                            [r_out + 3.0, 0.0],
+                            [(r_out + 3.0) * sin(half_ang), (r_out + 3.0) * cos(half_ang)]
+                        ]);
+                }
+                // Coaxial Horizontal Trunnion Pin along +X axis at [y = 0, z = door_piv_z] (d = 2.8 mm inside d = 5.6 mm socket!)
+                hull() {
+                    translate([r_in + 0.2, 0.0, door_piv_z])
+                        rotate([0, 90, 0])
+                            cylinder(h = (r_cover_in + 0.65) - (r_in + 0.2), r = 1.35, $fn = 24);
+                    // Z=0 support keel strictly inside the door's own radial shell [r_in + 0.2 .. r_out - 0.2]
+                    translate([r_in + 0.2, -0.9, 0.0])
+                        cube([(r_out - 0.2) - (r_in + 0.2), 1.8, door_piv_z]);
+                }
+
+                // 3. Radial Inward Helical-Cam Follower Pin at -22 deg Azimuth (68 deg in local XY -> 100% open air in orthogonal doors!)
+                //    Centered at z_local = door_piv_z (beta_0 = 0 deg) so it rides dead-center inside Core [A]'s helical cam channel!
+                translate([0.0, 0.0, door_piv_z])
+                    rotate([0, 0, -22.0])
+                        hull() {
+                            translate([0.0, r_in + 0.3, 0.0])
+                                sphere(d = 2.4, $fn = 20);
+                            translate([0.0, r_cam - 1.8, 0.0])
+                                sphere(d = 2.2, $fn = 20);
+                        }
+
+                // 4. Concentric Spherical Venus Flytrap Marginal Cilia Teeth (strictly bounded within [r_in, r_out]!)
+                if (door_edge_style == "venus_teeth") {
+                    tooth_offset = is_outer ? 4.5 : -4.5;
+                    z_rim  = door_h - 0.5;
+                    z_tip  = door_h + 1.2;
+                    r_rim  = sqrt(max(16.0, r_mid * r_mid - (z_rim - door_piv_z) * (z_rim - door_piv_z)));
+                    r_tip  = sqrt(max(16.0, r_mid * r_mid - (z_tip - door_piv_z) * (z_tip - door_piv_z)));
+                    for (ti = [-1.5 : 1.0 : 1.5])
+                        rotate([0, 0, ti * 14.0 + tooth_offset])
+                            hull() {
+                                translate([0.0, r_rim, z_rim])
+                                    sphere(r = 0.65, $fn = 16);
+                                translate([0.0, r_tip, z_tip])
+                                    sphere(r = 0.42, $fn = 16);
+                            }
+                }
+
+                // 5. Molded [C] or [D] Assembly Badge on the +X Gimbal Arm Top Face (at r = r_mid: cos(30)=0.866, sin(30)=0.500 -> r=1.00*r_mid!)
+                intersection() {
+                    translate([0.0, 0.0, door_piv_z])
+                        difference() {
+                            sphere(r = r_out, $fn = 72);
+                            sphere(r = r_in, $fn = 72);
+                        }
+                    translate([r_mid * 0.866, r_mid * 0.500, 0.0])
+                        vbox_assembly_badge(badge_char, door_piv_z * 2.0, s = 0.46, h_rel = 0.45);
+                }
             }
 
-            // Swept Inward Helical-Cam Follower Arm & Pin Boss (engages CAM [A]'s 4.2 mm-deep helical slot!)
-            translate([0.0, 1.4, 0.0])
-                linear_extrude(height = 2.6, convexity = 6)
-                    dom_rounded_rect_2d(8.2, 5.0, 1.6);
-            // Cam follower arm & cylindrical pin projecting radially inward (-Y) to y = -3.8 mm
-            hull() {
-                translate([-3.2, 1.8, 0.0])
-                    cylinder(h = 7.8, r = 1.95, $fn = 24);
-                translate([-5.2, -3.2, 0.0])
-                    cylinder(h = 5.6, r = 1.85, $fn = 24);
-            }
-
-            // Venus Flytrap Inner Digesting Lobe & 3 Sensory Trigger-Hair Ribs
-            translate([0.0, y_shift, 4.6]) {
-                for (ta = [-18.0, 0.0, 18.0])
-                    rotate([0, 0, ta])
-                        translate([0.0, r_arc - door_t * 0.55, 0.0])
-                            cylinder(h = 8.8, r1 = 0.78, r2 = 0.45, $fn = 16);
-            }
-
-            // Interlocking Venus Flytrap Marginal Cilia Teeth (or Smooth Clamshell Lip) + Badge
-            if (door_edge_style == "venus_teeth") {
-                // 6x Curved Interdigitating Venus Flytrap Marginal Cilia Teeth along the upper jaw rim
-                tooth_offset = is_outer ? 2.6 : -2.6;
-                translate([0.0, y_shift, door_h - 0.3])
-                    for (ti = [-2.5 : 1.0 : 2.5])
-                        rotate([0, 0, ti * 9.8 + tooth_offset])
-                            translate([0.0, r_arc - 10.4, 0.0])
-                                hull() {
-                                    cylinder(h = 0.6, r = 1.35, $fn = 16);
-                                    translate([0.0, -1.8, 3.2])
-                                        sphere(r = 0.55, $fn = 16);
-                                }
-            } else {
-                // Smooth Clamshell (-NT No-Teeth) Closure Rim Collar
-                translate([0.0, y_shift, door_h - 0.2])
-                    linear_extrude(height = 1.0, convexity = 6)
-                        vbox_door_arc_band_2d(r_arc - 10.4, door_t, half_a - 8.5);
-            }
-
-            // Molded [C] or [D] Assembly Badge on the Z=0 Base Tab
-            translate([0.8, 1.1, 0.0])
-                vbox_assembly_badge(badge_char, 2.6, s = 0.70, h_rel = 0.55);
+            // Central 45-Deg Vaulted Equatorial Arch Window at x = [-4.2 .. +4.2], z = 0..7.5 mm:
+            // Gives 100% clearance for the orthogonal door's cardinal trunnion pin at (x = 0, y = r_mid, z = door_piv_z)!
+            translate([0.0, r_mid, -0.2])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 10.0, center = true, convexity = 4)
+                        polygon([
+                            [-4.4, 0.0],
+                            [ 4.4, 0.0],
+                            [ 4.4, 4.6],
+                            [ 0.0, 9.0],
+                            [-4.4, 4.6]
+                        ]);
         }
     }
 }
@@ -577,9 +507,7 @@ module vbox_venus_petal_door(is_outer = false) {
 // TOP-LEVEL ROUTER: 6 INDEPENDENT Z=0 PARTS & POSED 3D ASSEMBLY PREVIEW
 // ============================================================================
 module bf07_wood_venus_flytrap_iris_cam_box() {
-    phase      = max(0.0, min(1.0, twist_angle / 72.0));
-    // As the outer cover twists 0..72 deg, the 4 helical cam tracks swing the 4 doors 8..54 deg inward
-    door_swing = 8.0 + phase * 46.0;
+    door_swing = vbox_door_swing(twist_angle);
 
     with_theme("biophilic") {
         if (part == "inner_cam_core") {
@@ -607,7 +535,7 @@ module bf07_wood_venus_flytrap_iris_cam_box() {
             vbox_venus_petal_door(is_outer = true);
 
         } else {
-            // Visual Assembly Preview ("assembly"): all 6 independent parts posed in 3D
+            // Visual Assembly Preview ("assembly"): all 6 independent parts posed in 3D around O_sphere = [0, 0, z_eq]
             // 1. [A] Stationary Inner Cam Storage Core on Z = 0
             vbox_inner_cam_core();
 
@@ -616,21 +544,23 @@ module bf07_wood_venus_flytrap_iris_cam_box() {
                 rotate([0, 0, twist_angle])
                     vbox_outer_twist_cover();
 
-            // 3. 2x [C] Inner Venus Flytrap Doors (at 0 deg and 180 deg) pivoting shut around their trunnion axis
+            // 3. 2x [C] Inner Venus Flytrap Doors (at 0 deg and 180 deg) pivoting coaxially around O_sphere = [0, 0, z_eq]
             for (az = [0, 180])
-                rotate([0, 0, az + twist_angle])
-                    translate([0.0, r_door_c - 7.4 - phase * 2.5 + explode_mm * 0.6, base_h + 12.2 + phase * 2.4 + explode_mm])
-                        rotate([door_swing, 0, 0])
-                            translate([0.0, 3.0, -2.0])
-                                vbox_venus_petal_door(is_outer = false);
+                translate([0.0, 0.0, z_eq + explode_mm * 0.7])
+                    rotate([0, 0, az + twist_angle])
+                        translate([0.0, explode_mm * 0.5, 0.0])
+                            rotate([door_swing, 0, 0])
+                                translate([0.0, 0.0, -door_piv_z])
+                                    vbox_venus_petal_door(is_outer = false);
 
-            // 4. 2x [D] Outer Venus Flytrap Doors (at 90 deg and 270 deg) pivoting coaxially over [C]
+            // 4. 2x [D] Outer Venus Flytrap Doors (at 90 deg and 270 deg) pivoting coaxially around O_sphere = [0, 0, z_eq]
             for (az = [90, 270])
-                rotate([0, 0, az + twist_angle])
-                    translate([0.0, r_door_d - 8.2 - phase * 2.5 + explode_mm * 0.85, base_h + 12.6 + phase * 2.6 + explode_mm * 1.25])
-                        rotate([door_swing, 0, 0])
-                            translate([0.0, 3.0, -2.0])
-                                vbox_venus_petal_door(is_outer = true);
+                translate([0.0, 0.0, z_eq + explode_mm * 1.1])
+                    rotate([0, 0, az + twist_angle])
+                        translate([0.0, explode_mm * 0.7, 0.0])
+                            rotate([door_swing, 0, 0])
+                                translate([0.0, 0.0, -door_piv_z])
+                                    vbox_venus_petal_door(is_outer = true);
         }
     }
 }

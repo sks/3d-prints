@@ -1,11 +1,12 @@
 ---
-title: "How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll"
+title: "[Experimental] How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll"
 slug: "14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll"
 guide_number: 14
+status: "experimental"
 track: "starter"
-difficulty: "Beginner-Friendly"
+difficulty: "Experimental Prototype (Active Iteration)"
 reading_time_min: 9
-description: "Interactive 3D contraption simulator, waterproof Arachne slicer settings, 60-second [A/B/C/D] labeled assembly, and water-priming setup guide for Perunthachan's water-spitting & cheek-slapping bridge automaton."
+description: "[Experimental Prototype] Interactive 3D [A→B→C→D] setup animation, contraption X-ray simulator, Arachne slicer settings, and real-world bench iteration log for Perunthachan's water-spitting & cheek-slapping bridge automaton."
 keywords:
   - "Perunthachan bridge doll 3D print"
   - "Perunthachan water spitting doll automaton"
@@ -22,13 +23,17 @@ related_skills:
   - "mechanical-assembly-and-hardware-fit"
   - "functional-gadget-verification"
   - "material-strength-and-lightweighting"
-agent_summary: "Print perunthachan_bridge_spitting_doll_print_plate.3mf flat on Z=0 with 0.40 mm nozzle, 0.20 mm layers, Arachne wall generator, 3-4 wall loops, and Supports OFF (54.78 cm³ / ~68 g PLA). Snip 3 sprues, insert Plunger [B] into Ø16.4 mm Pump Well [B], snap Ratchet Doll [C] onto 12-tooth Post [C], slide Traveler [D] into 45° Bridge Track [D], and prime with 30 mL water."
+agent_summary: "[EXPERIMENTAL PROTOTYPE — Not Yet Fully Proven in Wet Testing] Print perunthachan_bridge_spitting_doll_print_plate.3mf flat on Z=0 with 0.40 mm nozzle, 0.20 mm layers, Arachne wall generator, 3-4 wall loops, and Supports OFF. Snip 3 sprues, insert Plunger [B] into Pump Well [B], snap Doll [C] onto Turret Post [C], slide Traveler [D] into 45° Bridge Track [D], and test wet priming with ~30 mL water."
 ---
 
-# How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll
+# 🧪 [Experimental] How to 3D Print, Assemble & Set Up Perunthachan's Water-Spitting Bridge Doll
 
-- **Track**: Track 1 — Starter Essentials & Hands-On Builds
-- **Difficulty**: Beginner-Friendly (Zero Supports, Zero Glue, `60`-Second Labeled Assembly)
+> **⚠️ Experimental Prototype Notice (Not Yet Proven in Full Wet Testing):**
+> This model and guide document an **active, experimental mechanical prototype**. While the `Z = 0` support-free print plate, `60.2%` thin-shell filament reduction, and `[A/B/C/D]` physical assembly are real, **the hydraulic water-spitting seal and automatic mid-bridge trigger are still undergoing hands-on physical iteration** after V1 bench prints revealed rail-fit, priming-air-pocket, and detent-friction bugs. Treat wet water-spitting performance as **experimental** while we iterate!
+
+- **Status**: `🧪 Experimental Bench Prototype` (V1.1 blind-barrel + retrofit iteration; V2 automatic bridge linkage in design)
+- **Track**: Track 1 — Experimental Prototype Lab & Hands-On Builds
+- **Difficulty**: Beginner-Friendly Print (Zero Supports, Zero Glue, `60`-Second Labeled Assembly)
 - **Print Time & Material**: `~1 hr 45 min` · `~68` grams (`g`) of **Polylactic Acid (`PLA`)** or **Polyethylene Terephthalate Glycol (`PETG`)** (`54.78` cubic centimeters (`cm³`))
 - **Model File**: [`perunthachan_bridge_spitting_doll.scad`](../../models/kinetic_sign/perunthachan_bridge_spitting_doll.scad)
 
