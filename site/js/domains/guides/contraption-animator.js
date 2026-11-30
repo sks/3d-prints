@@ -15,33 +15,33 @@ export const SETUP_STAGES = [
     id: "snip",
     step: 1,
     progress: 0.12,
-    label: "Step 1. Snip 3 Print-Plate Sprues",
+    label: "Step 1. Snip 5 Sprues & Snap Rocker [E]",
     summary:
-      "All 4 parts ([A] Basin, [B] Perunthachan, [C] Son, [D] Traveler rotated 90°) print flat on Z = 0 with zero supports. Clip the 3 first-layer breakaway sprues flush.",
+      "All 6 parts ([A] Deep 64×22 mm Tank & Pawa-Baluster Bridge, [B] Spitter, [C] Son, [D] Traveler, [E] Cam Rocker, [F] Free Whip Arm) print flat on Z = 0. Snip the 5 sprues and snap Rocker [E] into Saddle [E] with its outer leaf springs under the side catches.",
   },
   {
     id: "drop_b",
     step: 2,
     progress: 0.38,
-    label: "Step 2. Drop Puppet [B] → Well [B]",
+    label: "Step 2. Slide Spitter [B] → Clevis & Barrel [B]",
     summary:
-      "Lift Perunthachan [B] off the build plate and drop his solid Ø16.08 mm piston straight down into Pump Well [B] on the left side of the river with his puffed cheeks facing the bridge.",
+      "Slide Perunthachan [B]'s waist clevis groove onto Rocker [E]'s left roller pins as his 14.8 mm triple-labyrinth Ø12.14 mm piston drops into the Ø12.40 mm Deep Blind Barrel [B].",
   },
   {
     id: "snap_c",
     step: 3,
     progress: 0.64,
-    label: "Step 3. Snap Slapper [C] → Post [C]",
+    label: "Step 3. Snap Whip-Arm [F] & Son [C] → Post [C]",
     summary:
-      "Align Son [C]'s underside socket over Split-Fork Axle Post [C] on the right elevated river island and press straight down until the snap barb clicks.",
+      "Snap the free-pivoting Whip Arm [F] onto Son [C]'s right shoulder pin, align [C]'s bottom crank pin into Rocker [E]'s right 45° helical cam slot, and press [C] onto smooth Journal Post [C].",
   },
   {
     id: "slide_d",
     step: 4,
     progress: 0.92,
-    label: "Step 4. Slide Traveler [D] & Fill Water",
+    label: "Step 4. Slide Traveler [D ➔] & Fill ~65 mL Water",
     summary:
-      "Slide Traveler [D] from the right (or left) bridge approach into the captive 45° dovetail rails [D], then pour ~30–35 mL of water into Basin [A] (experimental wet mode).",
+      "Insert Traveler [D] at the left [D ➔] bridge entrance into the captive 45° dovetail rails and pour ~65–70 mL of water into the deep 22 mm Tank [A] (experimental wet mode).",
   },
 ];
 
@@ -49,34 +49,34 @@ export const CONTRAPTION_STAGES = [
   {
     id: "approach",
     step: 1,
-    progress: 0.12,
-    label: "1. Traveler Steps In & Upper Gallery Primes",
+    progress: 0.16,
+    label: "1. Bridge Approach Cocks 11° Under-Bridge Cam [E]",
     summary:
-      "Traveler [D] enters the captive 45° dovetail bridge deck. Lifting Perunthachan [B] 8 mm lets river water flood the 360° upper priming gallery into the blind lower barrel.",
+      "As Traveler [D] slides from the left bank toward mid-span (X = -26 → 0 mm), [D]'s front ski-tip pad depresses Rocker [E]'s 11° cam ramp, lifting [B] 4.65 mm to prime water through submerged ports into the 8.4 mm blind barrel while cocking [C] to 19°.",
   },
   {
     id: "compress",
     step: 2,
-    progress: 0.36,
-    label: "2. Plunger Enters Blind Pressure Barrel",
+    progress: 0.42,
+    label: "2. Peak Torsion-Crossbow Storage & Whip Fold-Back",
     summary:
-      "Pressing Perunthachan's crimson turban drives the Ø16.08 mm piston past z = 10.8 mm into the un-ported blind barrel, trapping solid water underneath.",
+      "Just before X = 0 (mid-span), Rocker [E] reaches 24.5° tilt—storing elastic energy in twin PLA crossbow limbs + 53.6 mm torsion bar (and optional #16 rubber band) while free Whip Arm [F] folds back -18°.",
   },
   {
     id: "spit",
     step: 3,
     progress: 0.56,
-    label: "3. Capillary Riser & +22° Mouth Spit!",
+    label: "3. Mid-Span 90° Cliff Snap → 117 kPa Mouth Jet!",
     summary:
-      "Trapped water shoots up the narrow Ø2.9 mm neck riser (0.18 mL, zero air belly) and exits the coaxial +22° Ø1.65 mm pursed-lip nozzle across onto the bridge (experimental wet jet).",
+      "At X = 0.0 mm (exact mid-span), the cam drops off its 90° vertical cliff into [D]'s rear leg arch! Rocker [E] snaps [B] down in ~15 ms (117 kPa, We = 1485 >> We_crit = 3.06), shooting a +22° water jet from his sharp-lip Ø1.60 mm spout!",
   },
   {
     id: "slap",
     step: 4,
-    progress: 0.84,
-    label: "4. Son's Finger-Flick Cheek Slap!",
+    progress: 0.78,
+    label: "4. Centrifugal Double-Pendulum Whip-Slap [F]!",
     summary:
-      "Flicking the Son's rear waist lever [C] glides smoothly on his elevated 18.6 mm island turret, sweeping his open 5-finger right palm squarely across Perunthachan's puffed cheek!",
+      "The same 15 ms rocker snap drives [E]'s 45° helical slot to spin Son [C] from 19° → 58°; rotational deceleration flings his free-pivoting Whip Arm [F] forward (+32°) at ~2.0 m/s to slap Perunthachan's cheek!",
   },
 ];
 
@@ -97,54 +97,61 @@ function smoothstep(edge0, edge1, x) {
 export function computeContraptionKinematics(progress, { wetMode = true } = {}) {
   const p = clamp01(progress);
 
-  // Traveler [D] crosses from left abutment (-24 mm) to right side (+16 mm), then resets smoothly
-  const crossIn = smoothstep(0.0, 0.78, p);
-  const crossReturn = smoothstep(0.88, 1.0, p);
+  // Traveler [D] crosses from left bank (-28 mm) past X=0 mid-span cliff (at p=0.46) to right bank (+24 mm), then resets
+  const crossIn = smoothstep(0.0, 0.84, p);
+  const crossReturn = smoothstep(0.90, 1.0, p);
   const travelerNorm = crossIn * (1 - crossReturn);
-  const travelerX = -24.0 + travelerNorm * 38.0;
+  const travelerX = -28.0 + travelerNorm * 52.0;
 
-  // Perunthachan [B] plunger: starts raised (z = 11.4 mm), plunges down to z = 4.0 mm during [0.24..0.64], rebounds [0.72..0.98]
-  const downStroke = smoothstep(0.22, 0.62, p);
-  const upRebound = smoothstep(0.72, 0.98, p);
-  const compression = clamp01(downStroke * (1 - upRebound));
-  const strokeMm = compression * 7.4; // 0..7.4 mm travel inside submerged cylinder
-  const dollZ = 11.4 - strokeMm; // Assembled Z in mm (floor_z = 3.8 mm)
+  // Under-bridge Cam Rocker [E]: cocks smoothly as Traveler approaches X = 0 (p in [0.04..0.46]), then SNAPS at p = 0.46!
+  const cockApproach = smoothstep(0.04, 0.45, p);
+  const cliffSnap = smoothstep(0.45, 0.52, p);
+  const cockT = clamp01(cockApproach * (1 - cliffSnap));
+  const rockerDeg = +(cockT * 24.5).toFixed(1);
 
-  // Intake ports open when piston bottom (dollZ) > 6.8 mm
-  const intakeOpen = dollZ > 6.85;
+  // Perunthachan [B] plunger inside 8.4 mm Deep Blind Barrel: lifts to z=11.45 mm during cocking, SLAMS to z=6.80 mm at cliff snap!
+  const compression = clamp01(1 - cockT);
+  const strokeMm = +((1 - cockT) * 4.65).toFixed(2);
+  const dollZ = +(6.80 + cockT * 4.65).toFixed(2);
 
-  // Water jet active during active downward velocity after intake ports close [0.34..0.65]
-  const jetAttack = smoothstep(0.33, 0.42, p);
-  const jetDecay = 1 - smoothstep(0.58, 0.68, p);
+  // Priming gallery ports open when cocked near top of stroke (dollZ > 10.2 mm)
+  const intakeOpen = dollZ > 10.2;
+
+  // High-Weber water jet erupts immediately when cliff snaps at p in [0.45..0.72]
+  const jetAttack = smoothstep(0.44, 0.49, p);
+  const jetDecay = 1 - smoothstep(0.64, 0.75, p);
   const jetIntensity = wetMode ? clamp01(jetAttack * jetDecay) : 0;
 
-  // Area ratio: (16.4 / 1.8)^2 = 83.0x -> peak jet speed ~ 2.9 m/s from a brisk thumb press
-  const jetVelocityMs = +(jetIntensity * 2.95).toFixed(2);
-  const gaugeKpa = wetMode ? +(compression * 4.8 * (intakeOpen ? 0.15 : 1.0)).toFixed(1) : 0;
+  // Coupled ODE solver peak exit speed = 8.23 m/s (We = 1485 >> We_crit = 3.06), chamber gauge pressure = 117.2 kPa
+  const jetVelocityMs = +(jetIntensity * 8.23).toFixed(2);
+  const gaugeKpa = wetMode ? +(jetIntensity * 117.2).toFixed(1) : 0;
 
-  // Son [C] rotary slap: sweeps from 16 deg to 92 deg across [0.64..0.88] (3 clicks on 12-tooth = 30 deg/click), returns [0.91..1.0]
-  const slapSweep = smoothstep(0.63, 0.86, p) * (1 - smoothstep(0.91, 1.0, p));
-  const sonRotDeg = 16.0 + slapSweep * 76.0;
-  const ratchetClicks = Math.min(3, Math.floor((sonRotDeg - 16.0 + 4.0) / 25.0));
-  const slapContact = slapSweep > 0.84;
+  // Son [C] torso cocks back to 19 deg on approach, then whips to 58 deg on cliff snap; Free Whip Arm [F] flings -18 -> +32 deg!
+  const sonRotDeg = +(58.0 - cockT * 39.0).toFixed(1);
+  const whipFling = smoothstep(0.46, 0.55, p) * (1 - smoothstep(0.84, 0.94, p));
+  const whipRotDeg = +(-18.0 * cockT + whipFling * 32.0).toFixed(1);
+  const ratchetClicks = whipFling > 0.5 ? 3 : cockT > 0.5 ? 1 : 2;
+  const slapContact = whipFling > 0.65;
 
   let activeStage = CONTRAPTION_STAGES[0];
-  if (p >= 0.66) activeStage = CONTRAPTION_STAGES[3];
-  else if (p >= 0.43) activeStage = CONTRAPTION_STAGES[2];
-  else if (p >= 0.24) activeStage = CONTRAPTION_STAGES[1];
+  if (p >= 0.68) activeStage = CONTRAPTION_STAGES[3];
+  else if (p >= 0.45) activeStage = CONTRAPTION_STAGES[2];
+  else if (p >= 0.26) activeStage = CONTRAPTION_STAGES[1];
 
   return {
     progress: p,
     wetMode: Boolean(wetMode),
     travelerX: +travelerX.toFixed(1),
-    dollZ: +dollZ.toFixed(2),
-    strokeMm: +strokeMm.toFixed(2),
+    dollZ,
+    strokeMm,
     compression,
+    rockerDeg,
+    whipRotDeg,
     intakeOpen,
     jetIntensity,
     jetVelocityMs,
     gaugeKpa,
-    sonRotDeg: +sonRotDeg.toFixed(1),
+    sonRotDeg,
     ratchetClicks,
     slapContact,
     activeStage,
@@ -156,40 +163,47 @@ function lerp(a, b, t) {
 }
 
 /**
- * Pure 3D print-plate -> assembled trajectory for the 4 labeled parts ([A], [B], [C], [D]).
+ * Pure 3D print-plate -> assembled trajectory for all 6 labeled parts ([A]..[F]).
  */
 export function computeSetupAssemblyState(progress, { wetMode = true } = {}) {
   const p = clamp01(progress);
 
-  // Step 1 (0..0.20): Snip sprues & separate slightly on Z=0
-  const snipT = smoothstep(0.02, 0.18, p);
-
-  // Step 2 (0.20..0.48): Lift [B] from [-36, 44.5, 0] -> arc -> drop into [-13.5, -9.5, 11.4]
-  const tB = smoothstep(0.20, 0.48, p);
-  const arcB = Math.sin(tB * Math.PI) * 34.0;
-  const posB = [
-    +lerp(-36.0, -13.5, tB).toFixed(2),
-    +lerp(44.5 + snipT * 2.5, -9.5, tB).toFixed(2),
-    +(lerp(0.0, 11.4, tB) + arcB).toFixed(2),
+  // Step 1 (0..0.22): Snip 5 sprues & snap Rocker [E] from [-10, -51, 0] into Saddle [0, 3.8, 18.0]
+  const snipT = smoothstep(0.02, 0.14, p);
+  const tE = smoothstep(0.06, 0.24, p);
+  const arcE = Math.sin(tE * Math.PI) * 24.0;
+  const posE = [
+    +lerp(-10.0, 0.0, tE).toFixed(2),
+    +lerp(-51.0 - snipT * 2.0, 3.8, tE).toFixed(2),
+    +(lerp(0.0, 18.0, tE) + arcE).toFixed(2),
   ];
 
-  // Step 3 (0.48..0.74): Lift [C] from [0, 44.5, 0] -> arc -> snap onto [13.5, -9.5, 19.05]
+  // Step 2 (0.22..0.48): Lift [B] from [-36, 48.5, 0] -> drop into [-15.4, -7.5, 6.80]
+  const tB = smoothstep(0.22, 0.48, p);
+  const arcB = Math.sin(tB * Math.PI) * 34.0;
+  const posB = [
+    +lerp(-36.0, -15.4, tB).toFixed(2),
+    +lerp(48.5 + snipT * 2.0, -7.5, tB).toFixed(2),
+    +(lerp(0.0, 6.8, tB) + arcB).toFixed(2),
+  ];
+
+  // Step 3 (0.48..0.74): Snap Whip Arm [F] + Lift Son [C] from [0, 47.5, 0] -> snap onto [15.4, -7.5, 22.85]
   const tC = smoothstep(0.48, 0.74, p);
   const arcC = Math.sin(tC * Math.PI) * 30.0;
   const posC = [
-    +lerp(0.0, 13.5, tC).toFixed(2),
-    +lerp(44.5 + snipT * 2.5, -9.5, tC).toFixed(2),
-    +(lerp(0.0, 19.05, tC) + arcC).toFixed(2),
+    +lerp(0.0, 15.4, tC).toFixed(2),
+    +lerp(47.5 + snipT * 2.0, -7.5, tC).toFixed(2),
+    +(lerp(0.0, 22.85, tC) + arcC).toFixed(2),
   ];
-  const rotCDeg = +lerp(0.0, 16.0, tC).toFixed(1);
+  const rotCDeg = +lerp(0.0, 38.0, tC).toFixed(1);
 
-  // Step 4 (0.74..0.96): Carry [D] from [36, 45.5, 0] (rot 90°) -> right bridge approach [31, 11.8, 15.55] -> slide to [-10, 11.8, 15.55]
+  // Step 4 (0.74..0.96): Carry [D] from [36, 50.0, 0] (rot 90°) -> left approach [-31, 14.5, 22.45] -> slide to [-12, 14.5, 22.45]
   const tDCarry = smoothstep(0.74, 0.86, p);
   const tDSlide = smoothstep(0.86, 0.97, p);
-  const arcD = Math.sin(tDCarry * Math.PI) * 24.0;
-  const dX = tDCarry < 1 ? lerp(36.0, 31.0, tDCarry) : lerp(31.0, -10.0, tDSlide);
-  const dY = lerp(45.5 + snipT * 2.5, 11.8, tDCarry);
-  const dZ = lerp(0.0, 15.55, tDCarry) + arcD;
+  const arcD = Math.sin(tDCarry * Math.PI) * 26.0;
+  const dX = tDCarry < 1 ? lerp(36.0, -31.0, tDCarry) : lerp(-31.0, -12.0, tDSlide);
+  const dY = lerp(50.0 + snipT * 2.0, 14.5, tDCarry);
+  const dZ = lerp(0.0, 22.45, tDCarry) + arcD;
   const rotDDeg = +lerp(90.0, 0.0, tDCarry).toFixed(1);
 
   const waterFill = wetMode ? smoothstep(0.90, 1.0, p) : 0;
@@ -197,12 +211,13 @@ export function computeSetupAssemblyState(progress, { wetMode = true } = {}) {
   let activeStage = SETUP_STAGES[0];
   if (p >= 0.74) activeStage = SETUP_STAGES[3];
   else if (p >= 0.48) activeStage = SETUP_STAGES[2];
-  else if (p >= 0.20) activeStage = SETUP_STAGES[1];
+  else if (p >= 0.22) activeStage = SETUP_STAGES[1];
 
   return {
     mode: "setup",
     progress: p,
     snipT,
+    posE,
     posB,
     posC,
     rotCDeg,
@@ -221,61 +236,77 @@ function resolveAssetPrefix(doc) {
 
 function buildSetupBlueprintSvgMarkup() {
   return `
-    <svg class="contraption-setup-svg" viewBox="0 0 520 300" role="img" aria-label="Animated top-down Z=0 print plate to A/B/C/D socket assembly guide">
+    <svg class="contraption-setup-svg" viewBox="0 0 520 300" role="img" aria-label="Animated top-down Z=0 print plate to A-F socket assembly guide">
       <rect x="0" y="0" width="520" height="300" rx="10" fill="#0b1220" />
-      <text x="16" y="22" fill="#94a3b8" font-size="10.5" font-family="monospace" font-weight="700">TOP-DOWN Z=0 PRINT PLATE → [A / B / C / D] LABELED SETUP MAP</text>
+      <text x="16" y="22" fill="#94a3b8" font-size="10.2" font-family="monospace" font-weight="700">TOP-DOWN Z=0 PRINT PLATE → [A → E → B → F → C → D] SETUP MAP</text>
 
       <!-- Print Plate Bed Frame -->
-      <rect x="26" y="34" width="468" height="248" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="5 4" />
+      <rect x="26" y="32" width="468" height="254" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="5 4" />
 
       <!-- Base [A] Basin & Bridge -->
-      <rect x="76" y="132" width="368" height="134" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2" />
-      <rect data-setup-svg="water-fill" x="86" y="142" width="348" height="114" rx="12" fill="#0284c7" opacity="0" />
-      <text x="94" y="252" fill="#fde047" font-size="12" font-family="monospace" font-weight="700">[A] RIVER BASIN</text>
+      <rect x="76" y="102" width="368" height="122" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2" />
+      <rect data-setup-svg="water-fill" x="86" y="110" width="348" height="106" rx="12" fill="#0284c7" opacity="0" />
+      <text x="94" y="212" fill="#fde047" font-size="11.5" font-family="monospace" font-weight="700">[A] 64×22 mm RIVER TANK (~70 mL)</text>
 
-      <!-- 3-Arch Bridge Track [D] -->
-      <rect x="132" y="148" width="256" height="32" rx="5" fill="#334155" stroke="#eab308" stroke-width="1.5" />
-      <text x="144" y="168" fill="#fef08a" font-size="10" font-family="monospace" font-weight="700">[D] 45° DOVETAIL BRIDGE TRACK</text>
+      <!-- 3-Arch Bridge Track [D ➔] -->
+      <rect x="132" y="114" width="256" height="28" rx="5" fill="#334155" stroke="#eab308" stroke-width="1.5" />
+      <text x="144" y="132" fill="#fef08a" font-size="9.5" font-family="monospace" font-weight="700">[D ➔] 45° DOVETAIL PAWA-BALUSTER BRIDGE</text>
 
       <!-- Corner Tool Pillars -->
-      <circle cx="104" cy="162" r="13" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
-      <text x="95" y="166" fill="#94a3b8" font-size="8.5" font-family="monospace">Pen</text>
-      <circle cx="416" cy="162" r="11" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
-      <text x="407" y="166" fill="#94a3b8" font-size="8.5" font-family="monospace">Hex</text>
+      <circle cx="104" cy="128" r="12" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+      <text x="95" y="132" fill="#94a3b8" font-size="8.5" font-family="monospace">Pen</text>
+      <circle cx="416" cy="128" r="11" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+      <text x="407" y="132" fill="#94a3b8" font-size="8.5" font-family="monospace">Hex</text>
 
-      <!-- Target Socket (B) Pump Well & Target Post (C) Turret -->
-      <circle cx="206" cy="218" r="20" fill="#0b1220" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
-      <text x="184" y="222" fill="#fcd34d" font-size="9.5" font-family="monospace" font-weight="700">Well (B)</text>
+      <!-- Target Saddle (E), Blind Barrel (B) & Smooth Journal Post (C) -->
+      <rect x="242" y="148" width="36" height="16" rx="3" fill="#0b1220" stroke="#eab308" stroke-width="1.5" stroke-dasharray="3 2" />
+      <text x="246" y="159" fill="#fde047" font-size="8.5" font-family="monospace" font-weight="700">Saddle(E)</text>
 
-      <circle cx="314" cy="218" r="19" fill="#0b1220" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3" />
-      <text x="292" y="222" fill="#5eead4" font-size="9.5" font-family="monospace" font-weight="700">Post (C)</text>
+      <circle cx="206" cy="182" r="18" fill="#0b1220" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="184" y="186" fill="#fcd34d" font-size="9" font-family="monospace" font-weight="700">Barrel(B)</text>
 
-      <!-- 3 First-Layer Breakaway Sprues -->
-      <g data-setup-svg="sprues" stroke="#f43f5e" stroke-width="3" stroke-dasharray="4 3">
-        <line x1="146" y1="132" x2="146" y2="98" />
-        <line x1="260" y1="132" x2="260" y2="98" />
-        <line x1="374" y1="132" x2="374" y2="98" />
+      <circle cx="314" cy="182" r="17" fill="#0b1220" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="294" y="186" fill="#5eead4" font-size="9" font-family="monospace" font-weight="700">Post(C)</text>
+
+      <!-- 5 First-Layer Breakaway Sprues -->
+      <g data-setup-svg="sprues" stroke="#f43f5e" stroke-width="2.8" stroke-dasharray="4 3">
+        <line x1="146" y1="102" x2="146" y2="76" />
+        <line x1="260" y1="102" x2="260" y2="76" />
+        <line x1="374" y1="102" x2="374" y2="76" />
+        <line x1="220" y1="224" x2="220" y2="248" />
+        <line x1="356" y1="224" x2="356" y2="248" />
       </g>
-      <text data-setup-svg="snip-label" x="212" y="124" fill="#fda4af" font-size="9.5" font-family="monospace" font-weight="700">✂ Snip 3 Z=0 Sprues</text>
+      <text data-setup-svg="snip-label" x="206" y="96" fill="#fda4af" font-size="9.2" font-family="monospace" font-weight="700">✂ Snip 5 Z=0 Sprues</text>
 
       <!-- Moving Part [B] Token -->
-      <g data-setup-svg="part-b" transform="translate(146, 74)">
-        <circle cx="0" cy="0" r="19" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5" />
-        <circle cx="0" cy="0" r="8" fill="#dc2626" />
-        <text x="-9" y="4" fill="#fff" font-size="10" font-family="monospace" font-weight="700">[B]</text>
+      <g data-setup-svg="part-b" transform="translate(146, 58)">
+        <circle cx="0" cy="0" r="16" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="7" fill="#dc2626" />
+        <text x="-9" y="4" fill="#fff" font-size="9.5" font-family="monospace" font-weight="700">[B]</text>
       </g>
 
       <!-- Moving Part [C] Token -->
-      <g data-setup-svg="part-c" transform="translate(260, 74)">
-        <circle cx="0" cy="0" r="18" fill="#0d9488" stroke="#99f6e4" stroke-width="1.5" />
-        <line x1="0" y1="0" x2="-22" y2="8" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
-        <text x="-9" y="4" fill="#fff" font-size="10" font-family="monospace" font-weight="700">[C]</text>
+      <g data-setup-svg="part-c" transform="translate(260, 58)">
+        <circle cx="0" cy="0" r="16" fill="#0d9488" stroke="#99f6e4" stroke-width="1.5" />
+        <text x="-9" y="4" fill="#fff" font-size="9.5" font-family="monospace" font-weight="700">[C]</text>
       </g>
 
       <!-- Moving Part [D] Token -->
-      <g data-setup-svg="part-d" transform="translate(374, 74) rotate(90)">
-        <rect x="-15" y="-8" width="30" height="16" rx="4" fill="#eab308" stroke="#fef9c3" stroke-width="1.4" />
-        <text x="-9" y="4" fill="#0f172a" font-size="10" font-family="monospace" font-weight="700">[D]</text>
+      <g data-setup-svg="part-d" transform="translate(374, 58) rotate(90)">
+        <rect x="-14" y="-7.5" width="28" height="15" rx="4" fill="#eab308" stroke="#fef9c3" stroke-width="1.4" />
+        <text x="-9" y="4" fill="#0f172a" font-size="9.5" font-family="monospace" font-weight="700">[D]</text>
+      </g>
+
+      <!-- Moving Part [E] Cam Rocker Token -->
+      <g data-setup-svg="part-e" transform="translate(220, 264)">
+        <rect x="-26" y="-8" width="52" height="16" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.4" />
+        <text x="-9" y="4" fill="#fff" font-size="9.5" font-family="monospace" font-weight="700">[E]</text>
+      </g>
+
+      <!-- Moving Part [F] Free Whip Arm Token -->
+      <g data-setup-svg="part-f" transform="translate(356, 264)">
+        <rect x="-15" y="-6.5" width="30" height="13" rx="4" fill="#14b8a6" stroke="#ccfbf1" stroke-width="1.4" />
+        <text x="-9" y="4" fill="#0f172a" font-size="9.5" font-family="monospace" font-weight="700">[F]</text>
       </g>
     </svg>
   `;
@@ -288,30 +319,40 @@ function updateSetupBlueprintSvg(svgEl, st) {
   const partB = svgEl.querySelector('[data-setup-svg="part-b"]');
   const partC = svgEl.querySelector('[data-setup-svg="part-c"]');
   const partD = svgEl.querySelector('[data-setup-svg="part-d"]');
+  const partE = svgEl.querySelector('[data-setup-svg="part-e"]');
+  const partF = svgEl.querySelector('[data-setup-svg="part-f"]');
   const water = svgEl.querySelector('[data-setup-svg="water-fill"]');
 
   const cutDone = st.snipT > 0.5;
   sprues?.setAttribute("opacity", (1 - st.snipT * 0.88).toFixed(2));
   if (snipLbl) {
-    snipLbl.textContent = cutDone ? "✓ 3 Sprues Snipped Flush" : "✂ Snip 3 Z=0 Sprues";
+    snipLbl.textContent = cutDone ? "✓ 5 Sprues Snipped Flush" : "✂ Snip 5 Z=0 Sprues";
     snipLbl.setAttribute("fill", cutDone ? "#5eead4" : "#fda4af");
   }
 
-  // Map 3D [-36..+36, +45..-9.5] -> SVG coordinates
-  const tB = smoothstep(0.20, 0.48, st.progress);
+  const tE = smoothstep(0.06, 0.24, st.progress);
+  const ex = lerp(220, 260, tE);
+  const ey = lerp(264 + st.snipT * 4, 156, tE);
+  partE?.setAttribute("transform", `translate(${ex.toFixed(1)}, ${ey.toFixed(1)})`);
+
+  const tB = smoothstep(0.22, 0.48, st.progress);
   const bx = lerp(146, 206, tB);
-  const by = lerp(74 - st.snipT * 6, 218, tB);
+  const by = lerp(58 - st.snipT * 4, 182, tB);
   partB?.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
 
   const tC = smoothstep(0.48, 0.74, st.progress);
   const cx = lerp(260, 314, tC);
-  const cy = lerp(74 - st.snipT * 6, 218, tC);
+  const cy = lerp(58 - st.snipT * 4, 182, tC);
   partC?.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+
+  const fx = lerp(356, 326, tC);
+  const fy = lerp(264 + st.snipT * 4, 174, tC);
+  partF?.setAttribute("transform", `translate(${fx.toFixed(1)}, ${fy.toFixed(1)})`);
 
   const tDC = smoothstep(0.74, 0.86, st.progress);
   const tDS = smoothstep(0.86, 0.97, st.progress);
-  const dx = tDC < 1 ? lerp(374, 382, tDC) : lerp(382, 245, tDS);
-  const dy = lerp(74 - st.snipT * 6, 164, tDC);
+  const dx = tDC < 1 ? lerp(374, 148, tDC) : lerp(148, 245, tDS);
+  const dy = lerp(58 - st.snipT * 4, 128, tDC);
   const dRot = lerp(90, 0, tDC);
   partD?.setAttribute("transform", `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) rotate(${dRot.toFixed(1)})`);
 
@@ -618,10 +659,13 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
   const groupB = new THREE.Group();
   const groupC = new THREE.Group();
   const groupD = new THREE.Group();
-  scene.add(groupA, groupB, groupC, groupD);
+  const groupE = new THREE.Group();
+  const groupF = new THREE.Group();
+  groupF.position.set(8.8, 2.2, 15.85);
+  scene.add(groupA, groupB, groupC, groupD, groupE);
 
-  // Translucent Periyar river water surface inside Part [A]
-  const waterGeo = new THREE.BoxGeometry(106, 50, 7.6);
+  // Translucent Periyar river water surface inside Deep 64x22 mm Tank [A]
+  const waterGeo = new THREE.BoxGeometry(108, 58, 14.2);
   const waterMat = new THREE.MeshStandardMaterial({
     color: 0x0ea5e9,
     roughness: 0.15,
@@ -630,32 +674,37 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
     opacity: 0.46,
   });
   const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-  waterMesh.position.set(0, 0, 7.8);
+  waterMesh.position.set(0, 0, 11.0);
   scene.add(waterMesh);
 
   // Instant procedural stand-ins (replaced seamlessly as real STLs finish streaming)
-  const fbA = new THREE.Mesh(new THREE.BoxGeometry(110, 54, 15.4), matBasin);
-  fbA.position.set(0, 0, 7.7);
+  const fbA = new THREE.Mesh(new THREE.BoxGeometry(116, 62, 22.0), matBasin);
+  fbA.position.set(0, 0, 11.0);
   groupA.add(fbA);
 
-  const fbB = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.8, 32, 24), matSpitter);
+  const fbB = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 7.6, 40, 24), matSpitter);
   fbB.rotation.x = Math.PI / 2;
-  fbB.position.set(0, 0, 16);
+  fbB.position.set(0, 0, 20);
   groupB.add(fbB);
 
-  const fbC = new THREE.Group();
-  const fbCBody = new THREE.Mesh(new THREE.CylinderGeometry(6, 9, 24, 24), matSon);
+  const fbCBody = new THREE.Mesh(new THREE.CylinderGeometry(5.8, 6.2, 24, 24), matSon);
   fbCBody.rotation.x = Math.PI / 2;
   fbCBody.position.set(0, 0, 12);
-  const fbCArm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 22, 3.2), matSon);
-  fbCArm.position.set(-1.5, 13, 16);
-  fbC.add(fbCBody, fbCArm);
-  groupC.add(fbC);
+  groupC.add(fbCBody);
+
+  const fbFArm = new THREE.Mesh(new THREE.BoxGeometry(3.2, 22, 3.2), matSon);
+  fbFArm.position.set(-1.2, 11, 1.8);
+  groupF.add(fbFArm);
+  groupC.add(groupF);
 
   const fbD = new THREE.Mesh(new THREE.ConeGeometry(6.5, 16, 20), matTraveler);
   fbD.rotation.x = Math.PI / 2;
   fbD.position.set(0, 0, 8);
   groupD.add(fbD);
+
+  const fbE = new THREE.Mesh(new THREE.BoxGeometry(52, 24, 3.0), matTraveler);
+  fbE.position.set(0, 0, 1.5);
+  groupE.add(fbE);
 
   // 14 animated water-jet droplets for the parabolic squirt stream
   const dropletGeo = new THREE.SphereGeometry(1.15, 10, 10);
@@ -683,14 +732,16 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
   const slapRing = new THREE.Mesh(slapRingGeo, slapRingMat);
   scene.add(slapRing);
 
-  // Stream the 4 real OpenSCAD-compiled STL meshes in parallel
+  // Stream all 6 real OpenSCAD-compiled STL meshes in parallel ([A]..[F])
   const stlBase = `${assetPrefix}assets/stl/perunthachan_bridge_spitting_doll/perunthachan_bridge_spitting_doll_`;
   const loader = new STLLoader();
   const partSpecs = [
     { file: "part_a_bridge_basin.stl", group: groupA, mat: matBasin },
     { file: "part_b_spitting_doll.stl", group: groupB, mat: matSpitter },
-    { file: "part_c_sons_slapping_doll.stl", group: groupC, mat: matSon },
+    { file: "part_c_sons_slapping_doll.stl", group: groupC, mat: matSon, keepChild: groupF },
     { file: "part_d_traveler_slider.stl", group: groupD, mat: matTraveler },
+    { file: "part_e_cam_rocker.stl", group: groupE, mat: matTraveler },
+    { file: "part_f_whip_arm.stl", group: groupF, mat: matSon },
   ];
   Promise.all(
     partSpecs.map(
@@ -702,6 +753,7 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
               geom.computeVertexNormals();
               sp.group.clear();
               sp.group.add(new THREE.Mesh(geom, sp.mat));
+              if (sp.keepChild) sp.group.add(sp.keepChild);
               resolve(true);
             },
             undefined,
@@ -728,10 +780,15 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
   return {
     update(simState, xrayMode, clockSec) {
       if (simState.mode === "setup") {
+        if (simState.posE) {
+          groupE.position.set(simState.posE[0], simState.posE[1], simState.posE[2]);
+          groupE.rotation.set(0, 0, 0);
+        }
         groupB.position.set(simState.posB[0], simState.posB[1], simState.posB[2]);
         groupB.rotation.set(0, 0, 0);
         groupC.position.set(simState.posC[0], simState.posC[1], simState.posC[2]);
         groupC.rotation.set(0, 0, (simState.rotCDeg * Math.PI) / 180);
+        groupF.rotation.set(0, 0, 0);
         groupD.position.set(simState.posD[0], simState.posD[1], simState.posD[2]);
         groupD.rotation.set(0, 0, (simState.rotDDeg * Math.PI) / 180);
 
@@ -743,7 +800,7 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
         }
         waterMesh.visible = simState.waterFill > 0.02;
         waterMesh.scale.set(1, 1, Math.max(0.05, simState.waterFill));
-        waterMesh.position.z = 3.8 + simState.waterFill * 4.0;
+        waterMesh.position.z = 3.8 + simState.waterFill * 7.2;
         droplets.forEach((dMesh) => {
           dMesh.visible = false;
         });
@@ -755,15 +812,19 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
 
       const kin = simState;
       waterMesh.scale.set(1, 1, 1);
-      // Exact OpenSCAD assembly coordinates from perunthachan_bridge_spitting_doll.scad
-      groupB.position.set(-13.5, -9.5, kin.dollZ);
+      // Exact Deep-Tank OpenSCAD assembly coordinates from perunthachan_bridge_spitting_doll.scad
+      const rRad = -((kin.rockerDeg || 0) * Math.PI) / 180;
+      groupE.position.set(0.0, 3.8 + 2.0 * Math.sin(rRad), 20.0 - 2.0 * Math.cos(rRad));
+      groupE.rotation.set(rRad, 0, 0);
+      groupB.position.set(-15.4, -7.5, kin.dollZ);
       groupB.rotation.set(0, 0, 0);
-      groupC.position.set(13.5, -9.5, 19.05);
+      groupC.position.set(15.4, -7.5, 22.85);
       groupC.rotation.set(0, 0, (kin.sonRotDeg * Math.PI) / 180);
-      groupD.position.set(kin.travelerX, 11.8, 15.55);
+      groupF.rotation.set(0, 0, ((kin.whipRotDeg || 0) * Math.PI) / 180);
+      groupD.position.set(kin.travelerX, 14.5, 22.45);
       groupD.rotation.set(0, 0, 0);
 
-      // X-Ray mode turns Part [A] into translucent glass so the hidden plunger bore is visible in 3D
+      // X-Ray mode turns Part [A] into translucent glass so the hidden plunger bore & rocker are visible in 3D
       if (matBasin.transparent !== xrayMode) {
         matBasin.transparent = xrayMode;
         matBasin.opacity = xrayMode ? 0.34 : 1.0;
@@ -771,16 +832,16 @@ async function mountThreeContraptionViewport(canvasHost, getSimState, assetPrefi
         matBasin.needsUpdate = true;
       }
       waterMesh.visible = kin.wetMode;
-      waterMesh.position.z = 7.6 + kin.compression * 0.45;
+      waterMesh.position.z = 11.0 + kin.compression * 0.45;
 
-      // Parabolic 3D water-droplet arc from pursed lips [-13.5, -3.5, dollZ + 25.6] -> Traveler [travelerX - 2, 11.8, 19.8]
+      // Parabolic 3D water-droplet arc from sharp-lip mouth spout [-14.0, -1.2, dollZ + 33.4] -> Traveler [travelerX, 14.5, 27.5]
       const activeJet = kin.jetIntensity > 0.06;
-      const sx = -13.5;
-      const sy = -3.5;
-      const sz = kin.dollZ + 25.6;
-      const ex = kin.travelerX - 2.0;
-      const ey = 11.8;
-      const ez = 19.8;
+      const sx = -14.0;
+      const sy = -1.2;
+      const sz = kin.dollZ + 33.4;
+      const ex = kin.travelerX;
+      const ey = 14.5;
+      const ez = 27.5;
       droplets.forEach((dMesh, idx) => {
         if (!activeJet) {
           dMesh.visible = false;
@@ -877,7 +938,7 @@ export async function renderContraptionSimulators(
         </div>
         <div class="contraption-sim-toggles">
           <button type="button" class="cat-chip ${simViewMode === "setup" ? "active" : ""}" data-sim-tab="setup">
-            🔧 1. Setup &amp; [A→B→C→D] Assembly
+            🔧 1. Setup &amp; [A→E→B→F→C→D] Assembly
           </button>
           <button type="button" class="cat-chip ${simViewMode === "action" ? "active" : ""}" data-sim-tab="action">
             💧 2. Contraption Action &amp; X-Ray
@@ -899,7 +960,7 @@ export async function renderContraptionSimulators(
       <div class="contraption-sim-grid">
         <div class="contraption-viewport-pane">
           <div class="contraption-pane-caption">
-            <strong>Live 3D Printable Parts [A]–[D] (Three.js STL)</strong>
+            <strong>Live 3D Printable Parts [A]–[F] (Three.js STL)</strong>
             <span class="muted-small">Drag to orbit · Scroll to zoom</span>
           </div>
           <div class="contraption-3d-canvas" data-sim-3d-host="true"></div>
@@ -1004,13 +1065,13 @@ export async function renderContraptionSimulators(
       xrayBtn?.classList.toggle("hidden", isSetup);
       if (rightTitleEl) {
         rightTitleEl.textContent = isSetup
-          ? "Top-Down Print Plate → [A/B/C/D] Assembly Map"
-          : "Synchronized Hydraulic & 12T Pivot Cutaway";
+          ? "Top-Down Print Plate → [A→E→B→F→C→D] Assembly Map"
+          : "Synchronized Hydraulic & Cam-Escapement Cutaway";
       }
       if (rightSubEl) {
         rightSubEl.textContent = isSetup
-          ? "Snip 3 Z=0 sprues · Match molded badges"
-          : "Blind barrel + Ø2.9 mm riser (Experimental)";
+          ? "Snip 5 Z=0 sprues · Match molded badges"
+          : "Ø12.4 mm blind barrel + 90° cliff + whip arm [F]";
       }
       if (sliderTitleEl) {
         sliderTitleEl.textContent = isSetup ? "Setup Progress" : "Action Phase";

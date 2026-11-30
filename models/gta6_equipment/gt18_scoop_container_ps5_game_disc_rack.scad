@@ -28,12 +28,15 @@ rack_h = 38.0; // [28:2:56]
 // Primary wave-crest pop-up lift height for the active PS5 game case in mm
 wave_lift_h = 13.5; // [8.0:0.5:16.0]
 
-
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
+
+
+
 module gt18_scoop_container_ps5_game_disc_rack() {
+
 
     base_h = 3.8;
     mag_boss_h = 5.8;
@@ -140,11 +143,12 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                 );
 
                 st_color(ST_LCARS_GOLD) {
+                    // Rear Container Corner Lock Strips (kept at y >= -13.0 mm so ±X wave-cam track ends at y = -26.5 mm are 100% open!)
                     translate([0, 0, base_h - 0.2])
                         linear_extrude(height = 3.2)
                             for (sx = [-1, 1])
-                                translate([sx * (rack_w * 0.5 - 2.2), 0])
-                                st_rounded_rect_2d(3.6, rack_depth - 6.0, 1.5);
+                                translate([sx * (rack_w * 0.5 - 2.2), 14.0])
+                                st_rounded_rect_2d(3.6, rack_depth - 34.0, 1.5);
 
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.0, convexity = 8)
@@ -216,7 +220,7 @@ module gt18_scoop_container_ps5_game_disc_rack() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([disc_slot_w / 15.2, rack_depth / 92.0, rack_h / 38.0, wave_lift_h / 13.5]), max([disc_slot_w / 15.2, rack_depth / 92.0, rack_h / 38.0, wave_lift_h / 13.5])], w = 155.1,
+            w = 155.1,
             d = 132.0,
             h = 2.8,
             mode = core_pattern,
@@ -224,7 +228,7 @@ module gt18_scoop_container_ps5_game_disc_rack() {
             rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.5, 64.0, 87.0], [0.0, -23.5, 106.0, 35.0], [0.0, 23.5, 106.0, 35.0], [0.0, -9.5, 38.0, 107.0], [-47.5, 0.0, 7.0, 86.0], [47.5, 0.0, 7.0, 86.0], [0.0, 25.0, 100.0, 38.0], [0.0, -53.5, 42.0, 13.0], [-37.0, -25.0, 26.0, 38.0], [37.0, -25.0, 26.0, 38.0], [0.0, -10.0, 34.0, 108.0], [-48.5, 0.0, 9.0, 82.0], [48.5, 0.0, 9.0, 82.0], [0.0, -0.5, 44.0, 89.0], [0.0, 24.0, 68.0, 40.0], [0.0, -23.5, 68.0, 39.0], [-30.0, 58.5, 40.0, 5.0, 1.7], [30.0, 58.5, 40.0, 5.0, 1.7], [-47.0, 58.0, 6.0, 6.0, 1.7], [47.0, 58.0, 6.0, 6.0, 1.7]]
+            zones = [[0.0, 0.5, 64.0, 87.0], [0.0, -23.5, 106.0, 35.0], [0.0, 24.5, 102.0, 37.0], [0.0, -9.5, 38.0, 107.0], [48.5, -1.0, 9.0, 80.0], [-48.5, -2.0, 9.0, 78.0], [0.0, -24.5, 102.0, 37.0], [0.0, -53.5, 42.0, 13.0], [0.0, 25.0, 100.0, 38.0], [0.0, -10.0, 34.0, 108.0], [-37.0, -25.0, 26.0, 38.0], [37.0, -25.0, 26.0, 38.0], [0.0, -0.5, 44.0, 89.0], [0.0, 24.0, 68.0, 40.0], [0.0, -23.5, 68.0, 39.0], [0.0, -9.0, 40.0, 106.0], [-30.0, 58.5, 40.0, 5.0, 1.7], [30.0, 58.5, 40.0, 5.0, 1.7], [-45.5, 58.0, 9.0, 6.0, 1.7], [45.5, 58.0, 9.0, 6.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

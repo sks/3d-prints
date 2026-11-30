@@ -30,7 +30,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module gt14_vice_card_deck_dispenser_vault() {
+
 
 
     base_h = 3.8;
@@ -81,11 +84,11 @@ module gt14_vice_card_deck_dispenser_vault() {
                     }
                 }
 
-                // Reusable Captive 45-Deg Dovetail Card-Wave Track inside the Rear Card Bay (z = base_h)
+                // Reusable Captive 45-Deg Dovetail Card-Wave Track inside the Rear Card Bay (z = base_h, y = 12.0 clear of ramp!)
                 st_wave_cam_rails_mount(
                     track_len = card_bay_w - 8.0,
-                    track_y = 6.0,
-                    base_z = base_h + 0.2,
+                    track_y = 12.0,
+                    base_z = base_h,
                     bar_d = 8.8,
                     pinion_window_w = 0.0,
                     bay_count = 5,
@@ -127,6 +130,15 @@ module gt14_vice_card_deck_dispenser_vault() {
                             [  0.0, 22.0],
                             [-14.0,  8.0]
                         ]);
+
+            // Open Side-Entry 51.3-Deg Vaulted Wave-Cam Pass-Through Tunnel at y = 12.0 mm (allows Part C to slide in from ±X!)
+            translate([0, 12.0, base_h - 0.1])
+                st_wave_tunnel_cutout_3d(
+                    tunnel_w = 13.0,
+                    lift_h = 8.0,
+                    clear_h = 3.2,
+                    span_t = vault_w + 8.0
+                );
 
             // 2x Underside 8x3 mm Neodymium Magnet Pockets (z = 0..5.08 mm under z >= 6.2 mm solid floor!)
             for (mx = [-28.0, 28.0])
@@ -189,15 +201,15 @@ module gt14_vice_card_deck_dispenser_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([card_bay_w / 94.0, vault_depth / 68.0, vault_h / 34.0]), max([card_bay_w / 94.0, vault_depth / 68.0, vault_h / 34.0])], w = 125.8,
-            d = 69.5,
+            w = 125.8,
+            d = 83.3,
             h = 2.8,
             mode = core_pattern,
             cell_size = 4.4,
             rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, -0.5, 44.0, 63.0], [1.0, 17.0, 92.0, 22.0], [-0.5, -18.5, 85.0, 25.0], [-40.5, -1.0, 13.0, 52.0], [40.5, 1.5, 13.0, 53.0], [0.5, 18.5, 85.0, 25.0], [2.0, -19.0, 80.0, 26.0], [38.5, -16.5, 13.0, 25.0], [0.0, -18.0, 48.0, 28.0], [0.0, 17.5, 48.0, 27.0], [-38.5, 16.5, 13.0, 25.0], [-38.0, -16.0, 12.0, 24.0], [39.5, 16.0, 15.0, 24.0], [0.0, 22.0, 26.0, 18.0, 32.0], [0.0, 23.0, 28.0, 16.0, 32.0], [0.0, 21.5, 22.0, 19.0, 32.0], [0.0, -15.5, 88.0, 5.0, 4.8], [-29.0, -20.0, 30.0, 14.0, 4.8], [29.0, -20.0, 30.0, 14.0, 4.8], [-27.0, -17.5, 34.0, 9.0, 4.8], [27.0, -17.5, 34.0, 9.0, 4.8], [-25.5, -16.5, 37.0, 7.0, 4.8], [25.5, -16.5, 37.0, 7.0, 4.8]]
+            zones = [[-0.5, -18.5, 85.0, 25.0], [0.5, 25.5, 85.0, 11.0], [0.0, -14.0, 44.0, 36.0], [40.5, -10.5, 13.0, 29.0], [-40.5, -11.5, 13.0, 31.0], [1.0, 24.0, 92.0, 8.0], [2.0, -19.0, 80.0, 26.0], [38.5, -16.5, 13.0, 25.0], [0.0, 22.5, 94.0, 5.0], [0.0, -18.0, 48.0, 28.0], [-38.0, -16.0, 12.0, 24.0], [0.0, 26.0, 28.0, 10.0, 32.0], [0.0, -15.5, 88.0, 5.0, 4.8], [-29.0, -20.0, 30.0, 14.0, 4.8], [29.0, -20.0, 30.0, 14.0, 4.8], [-27.0, -17.5, 34.0, 9.0, 4.8], [27.0, -17.5, 34.0, 9.0, 4.8], [-25.5, -16.5, 37.0, 7.0, 4.8], [25.5, -16.5, 37.0, 7.0, 4.8], [-28.0, -18.5, 32.0, 11.0, 4.8], [28.0, -18.5, 32.0, 11.0, 4.8], [0.0, 12.5, 94.0, 13.0, 1.7], [0.0, 12.0, 50.0, 14.0, 1.7], [-39.0, 12.0, 16.0, 14.0, 1.7], [39.0, 12.0, 16.0, 14.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

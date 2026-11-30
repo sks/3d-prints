@@ -1214,8 +1214,8 @@ module mech_wave_cam_rack_bar(
                                 linear_extrude(height = 0.3)
                                     dom_rounded_rect_2d(bar_len, bar_d - 2.2, 2.0);
                         }
-                        translate([0, bar_d * 0.5 - 0.25, 0])
-                            cylinder(h = runner_h - 0.3, r = 0.90, $fn = 16);
+                        translate([0, bar_d * 0.5 - 0.35, 0])
+                            cylinder(h = runner_h - 0.3, r = 0.78, $fn = 16);
                     }
 
                     if (rack_teeth > 0 && rack_pitch > 1.5)
@@ -1223,9 +1223,12 @@ module mech_wave_cam_rack_bar(
                             translate([(ti + 0.5) * rack_pitch, -bar_d * 0.5 - 0.1, -0.2])
                                 cylinder(h = runner_h + 0.6, r = min(1.45, rack_pitch * 0.25), $fn = 16);
 
-                    translate([0, bar_d * 0.5 - 2.3, -0.5])
-                        linear_extrude(height = runner_h + 1.0)
-                            dom_pill_2d(min(16.0, bar_len * 0.36), 1.35);
+                    // Symmetric dual-side leaf-spring flexure relief slots when rack_teeth == 0 (fits both
+                    // mech_wave_cam_rails_mount and dual-detent st_dovetail_rail_pair without jamming!)
+                    for (sy = (rack_teeth > 0 ? [1] : [-1, 1]))
+                        translate([0, sy * (bar_d * 0.5 - 2.2), -0.5])
+                            linear_extrude(height = runner_h + 1.0)
+                                dom_pill_2d(min(16.0, bar_len * 0.36), 1.30);
                 }
 
         // 2. Sculpted multi-crest sinusoidal traveling wave ridge (0.0 mm^2 overhang on Z=0)

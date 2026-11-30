@@ -31,7 +31,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module rf10_duel_deck_card_box_life_counter() {
+
 
 
 
@@ -40,7 +43,7 @@ module rf10_duel_deck_card_box_life_counter() {
     wall_t = fdm_shape_wall_t("rect", card_bay_w + 8.0, "structural"); // ~1.85 mm Arachne shell
     dock_w = card_bay_w + 10.0;
     dock_d = 84.0;
-    dial_y = -18.0;
+    dial_y = -16.2;
     dial_xs = [-dom_edge_inset(dock_w, 0.0, 30.0), dom_edge_inset(dock_w, 0.0, 30.0)];
     ir_r_in = 10.4;
     ir_r_out = dom_ir_outer_r(ir_r_in, 3.4);
@@ -94,12 +97,13 @@ module rf10_duel_deck_card_box_life_counter() {
                 }
 
                 // 3. Millennium Gold Twin Split-Fork Snap Axle Posts & Reusable Front Duel-Wave Dovetail Track
+                //    (track_y = -36.0, bar_d = 6.2 -> rails at -40.5 and -31.5 mm stay clear of both -42.0 border and -30.0 ratchet rings!)
                 st_wave_cam_rails_mount(
                     track_len = 64.0,
-                    track_y = -35.5,
+                    track_y = -36.0,
                     base_z = base_h,
-                    bar_d = 7.4,
-                    rail_w = 2.0,
+                    bar_d = 6.2,
+                    rail_w = 1.8,
                     rail_h = 2.2,
                     overhang = 0.70,
                     pinion_window_w = 0.0,
@@ -175,16 +179,16 @@ module rf10_duel_deck_card_box_life_counter() {
             }
 
         // PART D: Reusable Traveling 5-Lobe Sinusoidal Duel-Wave Slider Bar on Z = 0
-        wave_bar_y = dock_d * 0.5 + 9.5;
+        wave_bar_y = dock_d * 0.5 + 8.8;
         translate([0, wave_bar_y, 0])
             st_wave_cam_rack_bar(
                 bar_len = 56.0,
-                bar_d = 7.4,
+                bar_d = 6.2,
                 runner_h = 2.2,
                 lift_h = 6.5,
                 wavelength = 12.0,
                 rack_teeth = 0,
-                ridge_w = 4.5,
+                ridge_w = 3.8,
                 body_color = ST_HULL_DARK,
                 wave_color = ST_LCARS_GOLD,
                 crest_color = ST_CMD_RED,
@@ -195,14 +199,14 @@ module rf10_duel_deck_card_box_life_counter() {
         st_color(ST_HULL_GREY) {
             for (dx = dial_xs)
                 st_breakaway_sprue([dx, -dock_d * 0.5 + 1.5], [dx, rotor_y + 6.2], 2.2, 1.0);
-            st_breakaway_sprue([0.0, dock_d * 0.5 - 1.5], [0.0, wave_bar_y - 3.7 + 1.0], 2.2, 1.0);
+            st_breakaway_sprue([0.0, dock_d * 0.5 - 1.5], [0.0, wave_bar_y - 3.1 + 1.0], 2.2, 1.0);
         }
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([card_bay_w / 94.0, card_inner_w / 55.2, card_inner_l / 86.8]), max([card_bay_w / 94.0, card_inner_w / 55.2, card_inner_l / 86.8])], w = 110.0,
-            d = 111.0,
+            w = 110.0,
+            d = 121.8,
             h = 2.8,
             mode = core_pattern,
             cell_size = 4.4,

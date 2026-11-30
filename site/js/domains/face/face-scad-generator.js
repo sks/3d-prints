@@ -19,7 +19,7 @@ mechanism_mode = "articulated"; // ["articulated", "static"]
 turn_angle = 25;               // [0:5:360]
 
 /* [Form Factor & Proportions] */
-form_factor = "relief_plaque"; // ["relief_plaque", "sculpted_bust"]
+form_factor = "sculpted_bust"; // ["relief_plaque", "sculpted_bust"]
 face_shape = "oval";           // ["oval", "round", "square", "heart", "diamond"]
 face_width = 84.0;             // [56:2:130]
 plaque_base_h = 3.6;           // [3.4:0.2:6.0]
@@ -143,7 +143,7 @@ export function generateFaceScadSource(baseScadCode, state = {}) {
     ["part", `"${escapeScadString(state.part || "print_plate")}"`],
     ["mechanism_mode", `"${escapeScadString(state.mechanism_mode || "articulated")}"`],
     ["turn_angle", Number(state.turn_angle ?? 25).toFixed(0)],
-    ["form_factor", `"${escapeScadString(state.form_factor || "relief_plaque")}"`],
+    ["form_factor", `"${escapeScadString(state.form_factor || "sculpted_bust")}"`],
     ["face_shape", `"${escapeScadString(state.face_shape || "oval")}"`],
     ["face_width", Number(state.face_width ?? 84.0).toFixed(1)],
     ["plaque_base_h", Number(state.plaque_base_h ?? 3.6).toFixed(1)],

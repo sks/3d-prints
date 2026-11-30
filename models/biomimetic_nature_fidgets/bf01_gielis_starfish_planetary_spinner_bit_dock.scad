@@ -32,6 +32,8 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 /* [Hidden] */
 base_h   = 5.8;
 r_base   = star_dock_d * 0.5;
@@ -80,13 +82,15 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
                                         cylinder(h = 11.4, r = 5.55, $fn = 32);
                         }
 
-                        // 2. Botanical Olive 5-Lobe Circular Harmonic Wave Atoll Ring (reusable wave track around starfish spinner!)
+                        // 2. Botanical Olive 5-Lobe Circular Harmonic Wave Atoll Ring
+                        //    Strictly outside starfish rotor (wheel_r = 18.0 -> r_in = 19.1 mm) and inside bit turrets (23.95 -> r_out = 23.4 mm)!
+                        mech_assert_rotary_clearance([0, 0], wheel_r, [0, (wheel_r + 1.1) + 2.15], 2.15, 0.8, "bf01_wave_atoll_ring");
                         mech_circular_wave_track_3d(
-                            r_in        = 13.0,
-                            r_out       = 19.6,
+                            r_in        = wheel_r + 1.1,
+                            r_out       = bit_r - 6.1,
                             base_z      = base_h - 0.2,
-                            low_h       = 1.0,
-                            lift_h      = 3.4,
+                            low_h       = 0.8,
+                            lift_h      = 3.2,
                             lobes       = 5,
                             phase_deg   = 270.0,
                             track_color = dom_token("surface_alt"),
@@ -148,7 +152,7 @@ module bf01_gielis_starfish_planetary_spinner_bit_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([star_dock_d / 84.0, wheel_r / 18.0, hex_bit_af / 6.60, cable_slot_d / 4.4]), max([star_dock_d / 84.0, wheel_r / 18.0, hex_bit_af / 6.60, cable_slot_d / 4.4])], w = 160.0,
+            w = 160.0,
             d = 80.1,
             h = 4.0,
             mode = core_pattern,

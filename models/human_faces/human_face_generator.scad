@@ -27,8 +27,8 @@ mechanism_mode = "articulated"; // ["articulated", "static"]
 turn_angle = 35;               // [0:5:180]
 
 /* [Form Factor & Proportions] */
-// Physical 3D print form factor: multi-color wall/desk relief medallion or classical portrait bust
-form_factor = "relief_plaque"; // ["relief_plaque", "sculpted_bust"]
+// Physical 3D print form factor: true 3D upright volumetric portrait bust or multi-color wall/desk relief medallion
+form_factor = "sculpted_bust"; // ["sculpted_bust", "relief_plaque"]
 // Cranial and jawline silhouette archetype (Loomis proportions)
 face_shape = "oval";           // ["oval", "round", "square", "heart", "diamond"]
 // Overall zygomatic face width in mm

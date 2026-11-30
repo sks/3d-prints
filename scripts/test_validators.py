@@ -1656,9 +1656,67 @@ assert.ok(meshAudit.meanThicknessMm > 4.0);
 assert.equal(meshAudit.zProfile.bins.length, 24);
 assert.ok(meshAudit.estSavePct >= 15);
 assert.ok(formatAuditReportMarkdown(meshAudit).includes("Filament Wastage Audit Report"));
+
+// Verify Perunthachan 6-Part ([A]->[E]->[B]->[F]->[C]->[D]) Contraption Simulator & Guide #14 Physics Docs
+const {{
+  SETUP_STAGES,
+  CONTRAPTION_STAGES,
+  computeContraptionKinematics,
+  computeSetupAssemblyState,
+}} = await import("{js_root}/domains/guides/contraption-animator.js");
+const {{ BLOG_GUIDES }} = await import("{js_root}/domains/guides/guides-data.js");
+
+assert.equal(SETUP_STAGES.length, 4);
+assert.equal(CONTRAPTION_STAGES.length, 4);
+const setupStart = computeSetupAssemblyState(0.0, {{ wetMode: true }});
+const setupDone = computeSetupAssemblyState(1.0, {{ wetMode: true }});
+assert.equal(setupStart.posE[2], 0);
+assert.equal(setupDone.posE[2], 18);
+assert.equal(setupDone.posB[2], 6.8);
+assert.equal(setupDone.posC[2], 22.85);
+assert.equal(setupDone.waterFill, 1);
+
+const kinCocked = computeContraptionKinematics(0.42, {{ wetMode: true }});
+const kinSnap = computeContraptionKinematics(0.56, {{ wetMode: true }});
+assert.ok(kinCocked.rockerDeg > 18 && kinCocked.dollZ > 10.2 && kinCocked.whipRotDeg < -10);
+assert.ok(kinSnap.gaugeKpa > 100 && kinSnap.jetVelocityMs > 7.5 && kinSnap.whipRotDeg > 20 && kinSnap.slapContact);
+
+const guide14 = BLOG_GUIDES.find((g) => g.number === 14);
+assert.ok(guide14, "Expected Guide #14 in BLOG_GUIDES");
+for (const token of [
+  "Young–Laplace",
+  "Clanet & Lasheras",
+  "Couette–Poiseuille",
+  "Saint-Venant Torsion",
+  "Euler–Lagrange Double-Pendulum",
+  "[A → E → B → F → C → D]",
+  "Aithihyamala",
+  "K.C. Velayudhan",
+  "Thachu Shastra",
+  "part_f_whip_arm",
+]) {{
+  assert.ok(guide14.markdown.includes(token), `Guide #14 markdown missing expected token: ${{token}}`);
+}}
 """
         res = subprocess.run([node_bin, "--input-type=module", "-e", script], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+        pbsd_scad = repo_root / "models" / "kinetic_sign" / "perunthachan_bridge_spitting_doll.scad"
+        pbsd_enums = discover_customizer_enums(pbsd_scad)
+        self.assertIn("part", pbsd_enums)
+        self.assertEqual(
+            set(pbsd_enums["part"][1]),
+            {
+                "print_plate",
+                "assembly",
+                "part_a_bridge_basin",
+                "part_b_spitting_doll",
+                "part_c_sons_slapping_doll",
+                "part_d_traveler_slider",
+                "part_e_cam_rocker",
+                "part_f_whip_arm",
+            },
+        )
 
         # Also boot site/app.js end-to-end with stubbed Three.js and DOM globals
         app_js_url = (repo_root / "site" / "app.js").as_uri()

@@ -557,6 +557,7 @@ const faceMod = await import("{js_root}/domains/face/face-domain.js");
 const faceGenMod = await import("{js_root}/domains/face/face-scad-generator.js");
 const fState = faceMod.defaultFaceState();
 assert.equal(fState.mechanism_mode, "articulated");
+assert.equal(fState.form_factor, "sculpted_bust");
 const fAnat = faceMod.computeFaceAnatomySpec(fState);
 const fPose = faceMod.computeArticulatedPose({{ ...fState, turn_angle: 35 }}, fAnat);
 assert.equal(fPose.isArticulated, true);
@@ -564,10 +565,18 @@ assert.equal(fPose.partCount, 6);
 assert.ok(Math.abs(fPose.gazeSpinDeg) > 10);
 assert.ok(fPose.jawSlideMm < -1.0);
 assert.ok(Math.abs(fPose.earWiggleDeg) > 5);
+const fBustTris = faceMod.generateFaceReliefTriangles({{ ...fState, part: "assembly" }});
+assert.ok(fBustTris.length >= 12000);
+let maxBustZ = 0;
+for (let i = 2; i < fBustTris.length; i += 3) {{
+  if (fBustTris[i] > maxBustZ) maxBustZ = fBustTris[i];
+}}
+assert.ok(maxBustZ > 95.0);
 const fTris = faceMod.generateFaceReliefTriangles({{ ...fState, part: "print_plate" }});
 assert.ok(fTris.length >= 900);
 const fScad = faceGenMod.generateFaceScadSource("", {{ ...fState, part: "print_plate", turn_angle: 40, face_shape: "diamond" }});
 assert.ok(fScad.includes('part = "print_plate"'));
+assert.ok(fScad.includes('form_factor = "sculpted_bust"'));
 assert.ok(fScad.includes('mechanism_mode = "articulated"'));
 assert.ok(fScad.includes("turn_angle = 40"));
 assert.ok(fScad.includes('face_shape = "diamond"'));

@@ -101,7 +101,7 @@ export function defaultFaceState() {
     part: "assembly",
     mechanism_mode: "articulated",
     turn_angle: 25,
-    form_factor: "relief_plaque",
+    form_factor: "sculpted_bust",
     face_shape: "oval",
     face_width: 84.0,
     plaque_base_h: 3.6,
@@ -643,12 +643,291 @@ export function evaluateFaceReliefHeight(x, y, state = {}, anat = null, pose = n
 }
 
 /**
+ * Evaluate the 3D cylindrical radial profile r(theta, z) of the upright 3D volumetric human bust
+ * (z = 0..104*sc mm, theta = 0 at -Y front face, +PI/2 at +X right ear, PI at +Y back occiput).
+ * Mirrors `face_upright_bust_3d` in `lib/domains/facial_anatomy.scad`.
+ */
+export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null, pose = null) {
+  const a = anat || computeFaceAnatomySpec(state);
+  const p = pose || computeArticulatedPose(state, a);
+  const sc = a.face_width / 80.0;
+  const z = zMm / sc; // normalized 0..104 mm bust height
+
+  // Unit direction: front of face looks toward -Y (sinX = +X lateral, frontY = +1 at front -Y, -1 at back +Y)
+  const sinX = Math.sin(theta);
+  const frontY = Math.cos(theta);
+  const absX = Math.abs(sinX);
+
+  const tt = a.temple_taper;
+  const jt = a.jaw_taper;
+  const ct = a.chin_taper;
+  const fshape = state.face_shape || "oval";
+  const cw = fshape === "diamond" || fshape === "heart" ? 1.05 : 1.0;
+  const smile = clamp(state.mouth_smile ?? 0.85, -1, 1);
+  const openness = clamp(state.mouth_openness ?? 0.3, 0, 1);
+  const jdrop = (clamp(state.jaw_drop ?? 0.15, 0, 1) * 3.0 + Math.abs(p.jawSlideMm || 0) * 0.45);
+  const puff = clamp(state.cheek_puff ?? 0.65, 0, 1) * 1.8;
+  const nwM = clamp(state.nose_width ?? 1.0, 0.65, 1.45);
+  const nlM = clamp(state.nose_length ?? 1.0, 0.75, 1.30);
+  const nTilt = clamp(state.nose_tip_tilt ?? 0.0, -0.5, 0.5);
+  const lipFull = clamp(state.lip_fullness ?? 1.0, 0.5, 1.8);
+  const earS = clamp(state.ear_size ?? 1.0, 0.65, 1.45);
+  const earP = clamp(state.ear_protrusion ?? 0.5, 0.1, 1.0);
+  const bh = clamp(state.brow_height ?? 0.3, -0.8, 1.0) * 2.8;
+  const ba = clamp(state.brow_arch ?? 0.45, -0.2, 1.0) * 2.2;
+
+  // 1. Waisted Museum Pedestal Plinth (z = 0..12.5)
+  if (z <= 12.5) {
+    let rPlinth = 28.5;
+    if (z < 3.0) rPlinth = 28.5 - (z / 3.0) * 1.3;
+    else if (z < 9.5) rPlinth = 27.2 - Math.sin(((z - 3.0) / 6.5) * Math.PI) * 7.8;
+    else rPlinth = 19.4 + ((z - 9.5) / 3.0) * 3.8;
+    return rPlinth * sc;
+  }
+
+  // 2. Draped Classical Bust Shoulders, Clavicles & Jugular Notch (z = 12.5..28.5)
+  if (z <= 28.5) {
+    const t = (z - 12.5) / 16.0;
+    const rx = 23.2 + Math.sin(t * Math.PI * 0.85) * 18.5;
+    const ry = 19.5 + Math.sin(t * Math.PI * 0.75) * 3.8;
+    let r = (rx * ry) / Math.hypot(rx * sinX, ry * frontY);
+    // Clavicle S-ridges (z = 24..28, frontY > 0.35)
+    if (z >= 23.5 && frontY > 0.3 && absX > 0.18 && absX < 0.85) {
+      r += 1.8 * Math.exp(-(((z - 26.0) / 1.8) ** 2)) * frontY;
+    }
+    // Suprasternal jugular notch between clavicles
+    if (z >= 23.5 && frontY > 0.85 && absX < 0.18) {
+      r -= 1.9 * Math.exp(-(((z - 25.4) / 1.6) ** 2) - ((absX / 0.12) ** 2));
+    }
+    return r * sc;
+  }
+
+  // 3. Neck Column, Laryngeal Prominence (Adam's Apple) & SCM Muscles (z = 28.5..43.5)
+  if (z <= 43.5) {
+    const t = (z - 28.5) / 15.0;
+    const baseTap = (1 - t) * (1 - t) * 12.0;
+    let rx = 14.5 + baseTap * 1.3;
+    let ry = 15.2 + baseTap * 0.4;
+    let r = (rx * ry) / Math.hypot(rx * sinX, ry * frontY);
+    // Laryngeal prominence (Adam's apple) at anterior midline
+    if (frontY > 0.82 && absX < 0.22) {
+      r += 2.1 * Math.exp(-(((z - 36.8) / 3.2) ** 2) - ((absX / 0.14) ** 2));
+    }
+    // Sternocleidomastoid (SCM) diagonal V-cords
+    const scmX = 0.22 + t * 0.48;
+    if (frontY > 0.1) {
+      r += 1.6 * Math.exp(-(((absX - scmX) / 0.14) ** 2)) * frontY;
+    }
+    // Self-supporting 46-deg submental jaw ramp under chin (z = 36..43.5, frontY > 0.25)
+    if (z >= 36.0 && frontY > 0.25) {
+      const subT = (z - 36.0) / 7.5;
+      r = Math.max(r, (14.5 + subT * 13.5 * frontY) * (0.78 + 0.22 * jt));
+    }
+    return r * sc;
+  }
+
+  // 4. 3D Neurocranium & Viscerocranium Skull Envelope (z = 43.5..102)
+  const zHead = clamp((z - 43.5) / (56.5 + jdrop * 0.3), 0, 1);
+  const domeCap = Math.sqrt(Math.max(0.04, 1 - Math.max(0, (zHead - 0.52) / 0.48) ** 2));
+  const jawEnv = z < 60.0 ? 0.68 + 0.32 * jt * Math.sin(((z - 40.0) / 20.0) * Math.PI * 0.5) : 0.92 + 0.08 * tt;
+  const rxSkull = 26.8 * jawEnv * cw * domeCap;
+  const ryFront = (28.5 + (z < 55 ? -2.0 : 0.0)) * domeCap;
+  const ryBack = (29.5 + 4.5 * Math.exp(-(((z - 68.0) / 14.0) ** 2))) * domeCap;
+  const rySkull = frontY >= 0 ? ryFront : ryBack;
+  let r = (rxSkull * rySkull) / Math.max(0.1, Math.hypot(rxSkull * sinX, rySkull * frontY));
+
+  // 5. Front Biological Facial Features (frontY > 0)
+  if (frontY > 0.05) {
+    const xMm = sinX * 28.0;
+
+    // Menton chin & bilateral mentalis cleft (z = 44..50)
+    const zChin = 46.8 - jdrop;
+    if (Math.abs(z - zChin) < 4.5 && Math.abs(xMm) < 9.5) {
+      const cleft = 1.0 - 0.22 * Math.exp(-((xMm / 1.4) ** 2));
+      r += 3.4 * (0.75 + ct * 0.35) * cleft * Math.exp(-(((z - zChin) / 2.6) ** 2) - ((xMm / 6.2) ** 2)) * frontY;
+    }
+    // Labiomental sulcus valley (z = 49.4)
+    if (Math.abs(z - (49.4 - jdrop * 0.7)) < 1.8 && Math.abs(xMm) < 7.0) {
+      r -= 1.3 * Math.exp(-(((z - (49.4 - jdrop * 0.7)) / 1.1) ** 2) - ((xMm / 4.8) ** 2));
+    }
+
+    // 3D Cylindrically Wrapped Upper & Lower Vermilion Lips (z = 49.5..54.5)
+    const mw3d = 15.5 + 2.4 * Math.max(0, smile);
+    const openDz = (openness * 2.6 + jdrop * 0.5);
+    if (Math.abs(xMm) <= mw3d * 0.55) {
+      const mxN = xMm / (mw3d * 0.5);
+      const smileCurve = smile * 2.2 * (mxN * mxN - 0.25);
+      const cupid = -0.65 * Math.exp(-((mxN / 0.18) ** 2));
+      const zUpperLip = 52.8 + openDz * 0.22 + smileCurve + cupid;
+      const zLowerLip = 50.5 - openDz * 0.65 + smileCurve * 0.7;
+      const lipArch = Math.cos(clamp(mxN, -1, 1) * Math.PI * 0.45);
+      r += 2.3 * lipFull * lipArch * Math.exp(-(((z - zUpperLip) / 1.25) ** 2));
+      r += 2.5 * lipFull * lipArch * Math.exp(-(((z - zLowerLip) / 1.35) ** 2));
+    }
+
+    // Nasolabial folds & Zygomatic Malar Cheekbones (AU6)
+    for (const s of [-1, 1]) {
+      const dCheek = Math.hypot((xMm - s * 15.5 * cw) / 6.8, (z - (62.5 + puff * 0.3)) / 5.2);
+      if (dCheek < 1.3) {
+        r += (2.8 + puff * 0.45) * Math.exp(-(dCheek * dCheek));
+      }
+      // Buccal cheek hollow below zygomatic arch
+      const dBuccal = Math.hypot((xMm - s * 19.5 * cw) / 4.8, (z - 54.5) / 4.5);
+      if (dBuccal < 1.2) {
+        r -= 1.6 * Math.exp(-(dBuccal * dBuccal));
+      }
+    }
+
+    // 3D Pyramidal Cartilaginous Nose (Nasion z=69 -> Bifid Alar Tip z=59.8 -> Columella z=55.5)
+    const zTip = 59.8 - (nlM - 1.0) * 3.6 + nTilt * 2.2;
+    if (z >= 54.8 && z <= 70.2 && Math.abs(xMm) <= 7.5 * nwM) {
+      const tNose = z >= zTip ? (70.2 - z) / Math.max(1, 70.2 - zTip) : (z - 54.8) / Math.max(1, zTip - 54.8);
+      const bridgeW = (2.2 + 2.1 * clamp(tNose, 0, 1)) * nwM;
+      if (Math.abs(xMm) <= bridgeW * 1.35) {
+        const noseProj = (2.2 + 6.4 * Math.pow(clamp(tNose, 0, 1), 0.85)) * Math.exp(-((xMm / bridgeW) ** 2));
+        r += noseProj * frontY;
+      }
+      // Alar nostril wings
+      for (const s of [-1, 1]) {
+        const dAlar = Math.hypot((xMm - s * 4.2 * nwM) / (2.2 * nwM), (z - (zTip - 1.6)) / 2.2);
+        if (dAlar < 1.2) r += 2.4 * nwM * Math.exp(-(dAlar * dAlar));
+      }
+    }
+
+    // 3D Recessed Orbital Sockets, Spherical Eyeball Globes & Tarsal Eyelids (z = 64..72)
+    for (const s of [-1, 1]) {
+      const ex = s * 10.2;
+      const dOrb = Math.hypot((xMm - ex) / 5.4, (z - 68.5) / 3.8);
+      if (dOrb < 1.25) {
+        // Orbital recession + eyeball cornea dome + upper/lower eyelid tarsal rims
+        r -= 1.5 * Math.exp(-(dOrb * dOrb));
+        if (dOrb < 0.88) {
+          r += 2.2 * Math.sqrt(Math.max(0, 1 - (dOrb / 0.88) ** 2));
+        }
+        const dUpperLid = Math.hypot((xMm - ex) / 4.8, (z - 70.2) / 1.1);
+        const dLowerLid = Math.hypot((xMm - ex) / 4.6, (z - 66.6) / 1.0);
+        r += 1.4 * Math.exp(-(dUpperLid * dUpperLid)) + 1.1 * Math.exp(-(dLowerLid * dLowerLid));
+      }
+    }
+
+    // 3D Supraorbital Brow Ridge & Eyebrows (z = 72..78)
+    for (const s of [-1, 1]) {
+      const dBrow = Math.hypot((xMm - s * 11.5) / 7.5, (z - (74.5 + bh + ba * 0.5)) / 2.0);
+      if (dBrow < 1.3) {
+        r += 2.4 * Math.exp(-(dBrow * dBrow));
+      }
+    }
+  }
+
+  // 6. 3D Lateral Pinna Ears (absX > 0.88, z = 54..70)
+  if (absX > 0.86 && Math.abs(frontY) < 0.42 && z >= 54.5 && z <= 69.5) {
+    const zEarNorm = (z - 62.0) / (7.2 * earS);
+    if (Math.abs(zEarNorm) <= 1.0) {
+      r += (3.2 + 2.8 * earP) * earS * Math.sqrt(1 - zEarNorm * zEarNorm) * Math.exp(-(((frontY + 0.08) / 0.22) ** 2));
+    }
+  }
+
+  // 7. 3D Volumetric Cranial Hair & Mandibular Beard
+  const hstyle = state.hair_style || "short_crop";
+  if (hstyle !== "none") {
+    const isBackOrTopHair = frontY < 0.25 && z >= 50.0;
+    const isCrownHairline = z >= 83.5;
+    if (isBackOrTopHair || isCrownHairline) {
+      const hairBump = hstyle === "curly_crown" ? 3.2 + 0.9 * Math.cos(theta * 8) : hstyle === "spiky_crest" ? 3.5 * Math.exp(-((sinX / 0.35) ** 2)) : 2.4;
+      r += hairBump;
+    }
+  }
+
+  const bstyle = state.beard_style || "none";
+  if (bstyle !== "none" && frontY > 0.15 && z >= 39.0 && z <= 56.5) {
+    const blen = clamp(state.beard_length ?? 0.5, 0.1, 1.0);
+    if (bstyle === "full_beard" || (bstyle === "goatee" && absX < 0.35)) {
+      r += (2.5 + blen * 3.2) * frontY * Math.exp(-(((z - 46.5) / 6.5) ** 2));
+    }
+  }
+
+  return Math.max(2.0, r * sc);
+}
+
+/**
+ * Build a 100% watertight 2-manifold 3D upright portrait bust mesh in (X, Y, Z) space
+ * for client-side .3MF / .STL export when `form_factor === "sculpted_bust"`.
+ */
+export function generateFaceBust3DTriangles(state = {}, anat = null, pose = null) {
+  const a = anat || computeFaceAnatomySpec(state);
+  const p = pose || computeArticulatedPose(state, a);
+  const sc = a.face_width / 80.0;
+  const zMax = 102.0 * sc;
+  const nz = 56;
+  const nTheta = 48;
+  const dz = zMax / nz;
+
+  // Sample cylindrical surface rings rings[k][m] = [x, y, z]
+  const rings = [];
+  for (let k = 0; k <= nz; k++) {
+    const zMm = k * dz;
+    const ring = [];
+    const taperTop = k === nz ? 0.05 : 1.0;
+    for (let m = 0; m < nTheta; m++) {
+      const theta = (m * Math.PI * 2) / nTheta;
+      const r = evaluateUprightBust3DRadius(theta, zMm, state, a, p) * taperTop;
+      // Front of face looks toward -Y: x = r * sin(theta), y = -r * cos(theta)
+      ring.push([r * Math.sin(theta), -r * Math.cos(theta), zMm]);
+    }
+    rings.push(ring);
+  }
+
+  const coords = [];
+  // 1. Flat Z=0 pedestal bottom cap (normal -Z)
+  for (let m = 0; m < nTheta; m++) {
+    const mNext = (m + 1) % nTheta;
+    const p0 = rings[0][m];
+    const p1 = rings[0][mNext];
+    coords.push(0, 0, 0, p1[0], p1[1], 0, p0[0], p0[1], 0);
+  }
+
+  // 2. Watertight 3D sculpted side quads from Z=0 pedestal to crown vertex
+  for (let k = 0; k < nz; k++) {
+    const r0 = rings[k];
+    const r1 = rings[k + 1];
+    for (let m = 0; m < nTheta; m++) {
+      const mNext = (m + 1) % nTheta;
+      const p00 = r0[m];
+      const p10 = r0[mNext];
+      const p11 = r1[mNext];
+      const p01 = r1[m];
+      coords.push(p00[0], p00[1], p00[2], p10[0], p10[1], p10[2], p11[0], p11[1], p11[2]);
+      coords.push(p00[0], p00[1], p00[2], p11[0], p11[1], p11[2], p01[0], p01[1], p01[2]);
+    }
+  }
+
+  // 3. Crown apex fan at z = zMax (normal +Z)
+  const topRing = rings[nz];
+  for (let m = 0; m < nTheta; m++) {
+    const mNext = (m + 1) % nTheta;
+    const p0 = topRing[m];
+    const p1 = topRing[mNext];
+    coords.push(0, 0, zMax, p0[0], p0[1], zMax, p1[0], p1[1], zMax);
+  }
+
+  return new Float32Array(coords);
+}
+
+/**
  * Build a 100% watertight 2-manifold 3D sculpted triangle mesh for instant client-side .3MF / .STL export.
- * Samples the full 3D facial anatomy and articulated mechanisms on a boundary-smoothed grid solid.
+ * Dispatches `"sculpted_bust"` to the true 3D upright volumetric portrait bust generator
+ * (`generateFaceBust3DTriangles`) and `"relief_plaque"` to the 2.5D relief medallion generator.
  */
 export function generateFaceReliefTriangles(state = {}) {
   const anat = computeFaceAnatomySpec(state);
   const pose = computeArticulatedPose(state, anat);
+  const isBust = (state.form_factor || "sculpted_bust") === "sculpted_bust";
+  if (
+    isBust &&
+    (pose.part === "assembly" || pose.part === "part_a_cranium_base")
+  ) {
+    return generateFaceBust3DTriangles(state, anat, pose);
+  }
   const isPrintPlate = pose.isArticulated && pose.part === "print_plate";
 
   const spanX = isPrintPlate ? anat.face_width * 0.98 + 38.0 : anat.face_width * 0.68 + 14.0;

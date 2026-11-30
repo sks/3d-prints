@@ -32,7 +32,10 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 
 
 
+
+
 module st19_transporter_pad_nozzle_dock() {
+
 
 
 
@@ -46,11 +49,15 @@ module st19_transporter_pad_nozzle_dock() {
         union() {
     difference() {
         union() {
-            // 1. Dark Slate Transporter Chamber Deck with Stepped Rim
+            // 1. Dark Slate Transporter Chamber Deck with Stepped Rim & Elevated z = 10.8 mm Confinement Ring Shelf
+            //    (elevated 1.2 mm above the z = 9.6 mm Transporter Pads and inside r = 21.0 mm Allen key bores!)
             st_color(ST_HULL_DARK) {
                 cylinder(h = base_h, d = platform_d, $fn = 72);
                 up(base_h - 0.2)
                     cylinder(h = 10.0, d = center_cup_d + 2.0 * cup_wall, $fn = 48);
+                // Support-free 45-deg tapered bearing shelf at z = base_h + 4.2 = 10.8 mm for Part B wave ring
+                up(base_h + 1.2)
+                    cylinder(h = 3.0, r1 = center_cup_d * 0.5 + cup_wall, r2 = center_cup_d * 0.5 + cup_wall + 4.0, $fn = 48);
             }
 
             // 2. Warp Plasma Cyan 6-Pad Concentric Hexagonal Transporter Pads
@@ -62,7 +69,7 @@ module st19_transporter_pad_nozzle_dock() {
                                 translate([pad_r, 0])
                                 st_hex_2d(22.0);
 
-            // 3. LCARS Gold Transporter Console Rim, Pad Rings & 12-Tooth Annular Confinement Ratchet Collar
+            // 3. LCARS Gold Transporter Console Rim, Pad Rings & Elevated 12-Tooth Annular Confinement Ratchet Collar
             st_color(ST_LCARS_GOLD) {
                 up(base_h - 0.2)
                     linear_extrude(height = 1.6)
@@ -70,10 +77,10 @@ module st19_transporter_pad_nozzle_dock() {
                             circle(d = platform_d - 3.0, $fn = 72);
                             circle(d = platform_d - 8.0, $fn = 72);
                         }
-                up(base_h - 0.2)
+                up(base_h + 4.0)
                     linear_extrude(height = 2.8, convexity = 8)
                         difference() {
-                            st_ratchet_wheel_2d(center_cup_d * 0.5 + cup_wall + 1.1, 12, 0.85);
+                            st_ratchet_wheel_2d(center_cup_d * 0.5 + cup_wall + 0.95, 12, 0.85);
                             circle(d = center_cup_d + 0.4, $fn = 48);
                         }
                 up(base_h + 9.6)
@@ -109,9 +116,10 @@ module st19_transporter_pad_nozzle_dock() {
                     st_mag_pocket_bottom(8.28, 3.2);
     }
 
-    // PART B: Rotary 3-Crest Annular Confinement Harmonic Wave Ring on Z = 0 (snaps around central cup ratchet!)
-    r_ring_in  = center_cup_d * 0.5 + cup_wall + 1.8;
-    r_ring_out = r_ring_in + 6.8;
+    // PART B: Rotary 3-Crest Annular Confinement Harmonic Wave Ring on Z = 0
+    // (snaps onto the elevated z = 10.8 mm central cup shelf: 1.2 mm above Transporter Pads and inside r = 21.0 mm Allen key bores!)
+    r_ring_in  = center_cup_d * 0.5 + cup_wall + 1.65;
+    r_ring_out = r_ring_in + 3.35;
     ring_cx    = platform_d * 0.5 + r_ring_out + 7.0;
 
     translate([ring_cx, 0, 0]) {
@@ -124,11 +132,11 @@ module st19_transporter_pad_nozzle_dock() {
                             circle(r = r_ring_in, $fn = 48);
                         }
                 st_circular_wave_track_3d(
-                    r_in = r_ring_in + 0.4,
-                    r_out = r_ring_out - 0.4,
+                    r_in = r_ring_in + 0.3,
+                    r_out = r_ring_out - 0.3,
                     base_z = 3.0,
                     low_h = 0.6,
-                    lift_h = 5.2,
+                    lift_h = 4.6,
                     lobes = 3,
                     phase_deg = 180.0,
                     track_color = ST_WARP_CYAN,
@@ -137,9 +145,9 @@ module st19_transporter_pad_nozzle_dock() {
             }
             // 3 Compliant Flexure Relief Slits behind the inward detent nubs
             zrot_copies(rots = [0, 120, 240])
-                translate([r_ring_in + 1.4, 0, -0.2])
+                translate([r_ring_in + 1.25, 0, -0.2])
                     linear_extrude(height = 4.2)
-                        st_lcars_pill_2d(1.3, 8.2);
+                        st_lcars_pill_2d(1.15, 7.6);
         }
         st_color(ST_LCARS_GOLD)
             zrot_copies(rots = [0, 120, 240])
@@ -158,7 +166,7 @@ module st19_transporter_pad_nozzle_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([platform_d / 106.0, center_cup_d / 29.5, pad_socket_d / 7.4]), max([platform_d / 106.0, center_cup_d / 29.5, pad_socket_d / 7.4])], w = 106.0,
+            w = 156.1,
             d = 106.0,
             h = 4.6,
             mode = core_pattern,

@@ -54,6 +54,8 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 // Classic LCARS half-pill 2D profile (R = h/2 semicircular left end, square right end with 1.5 mm corner radius)
 module ecb08_lcars_half_pill_2d(w, h) {
@@ -217,6 +219,15 @@ module ecb08_marker_caddy() {
             for (sz = [26.0, 56.0])
                 translate([sx, caddy_d * 0.5 - 1.6, sz])
                     fdm_teardrop_bore_y(len = 3.4, d = 10.3);
+
+        // 4. Open -X Side-Entry 51.3-Deg Vaulted Wave-Cam Pass-Through Tunnel at z = 20.0 mm (allows Part C to slide in from -X!)
+        translate([eraser_cx - 6.0, 0, caddy_h - pocket_depth - 0.1])
+            st_wave_tunnel_cutout_3d(
+                tunnel_w = 14.6,
+                lift_h = 8.4,
+                clear_h = 3.2,
+                span_t = eraser_w + 20.0
+            );
     }
 
     // Reusable Captive 45-Deg Dovetail Sprint-Wave Track on Eraser Bay Floor (z = caddy_h - pocket_depth = 20.0 mm)
@@ -234,6 +245,7 @@ module ecb08_marker_caddy() {
 }
 
 module ecb08_magnetic_lcars_marker_sprint_caddy() {
+
 
 
 
@@ -317,7 +329,7 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([caddy_w / 165.0, caddy_d / 42.0, caddy_h / 75.0, wall_t / 1.85, marker_bore / 17.5, tip_bore / 8.0, badge_w / 78.0, badge_h / 24.0, badge_t / 4.4]), max([caddy_w / 165.0, caddy_d / 42.0, caddy_h / 75.0, wall_t / 1.85, marker_bore / 17.5, tip_bore / 8.0, badge_w / 78.0, badge_h / 24.0, badge_t / 4.4])], w = 166.0,
+            w = 166.0,
             d = 148.0,
             h = 4.0,
             mode = core_pattern,
@@ -325,7 +337,7 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
             rib_t = 1.35,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 36.0, 162.0, 38.0], [30.0, 36.0, 8.0, 38.0, 32.0], [31.0, 36.0, 10.0, 6.0, 32.0], [30.5, 20.0, 9.0, 6.0, 32.0], [30.5, 52.0, 9.0, 6.0, 32.0], [30.5, 36.0, 9.0, 10.0, 32.0], [-27.5, 20.5, 105.0, 7.0, 18.0], [-15.0, 51.5, 80.0, 7.0, 18.0], [-76.5, 36.0, 7.0, 38.0, 18.0], [21.0, 36.0, 8.0, 38.0, 18.0], [-72.5, 51.5, 15.0, 7.0, 18.0], [56.0, 36.0, 10.0, 38.0, 14.0], [76.5, 36.0, 7.0, 38.0, 10.5], [32.0, -62.0, 10.0, 20.0, 1.7], [-11.0, -33.0, 10.0, 20.0, 1.7], [75.0, -33.0, 10.0, 20.0, 1.7], [-11.0, -4.0, 10.0, 20.0, 1.7]]
+            zones = [[0.0, 36.0, 162.0, 38.0], [30.0, 22.0, 8.0, 10.0, 32.0], [30.0, 50.0, 8.0, 10.0, 32.0], [32.5, 36.0, 5.0, 10.0, 32.0], [30.5, 20.0, 9.0, 6.0, 32.0], [30.5, 52.0, 9.0, 6.0, 32.0], [33.0, 36.0, 6.0, 6.0, 32.0], [-27.5, 20.5, 105.0, 7.0, 18.0], [-15.0, 51.5, 80.0, 7.0, 18.0], [-72.5, 51.5, 15.0, 7.0, 18.0], [55.5, 36.0, 7.0, 6.0, 18.0], [76.5, 36.0, 7.0, 38.0, 14.0], [22.5, 36.0, 13.0, 16.0, 10.5], [32.0, -62.0, 10.0, 20.0, 1.7], [-11.0, -33.0, 10.0, 20.0, 1.7], [75.0, -33.0, 10.0, 20.0, 1.7], [-11.0, -4.0, 10.0, 20.0, 1.7]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

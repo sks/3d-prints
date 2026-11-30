@@ -380,23 +380,88 @@ function drawFacePreview() {
     return;
   }
 
-  // 1. Backing Plaque Medallion or Sculpted Bust Shoulder Plinth
+  // 1. Backing Plaque Medallion or True 3D Upright Volumetric Bust Pedestal, Shoulders, Clavicles & Neck
   const padMm = state.form_factor === "relief_plaque" ? 5.2 : 3.2;
   const backPts = buildCraniumContourPts(anat, padMm, 12);
-  ctx.fillStyle = "#334155";
-  tracePolygonPath(backPts, cx, cy, pxPerMm);
-  ctx.fill();
-  ctx.strokeStyle = "#475569";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
 
   if (state.form_factor === "sculpted_bust") {
-    ctx.fillStyle = "#1e293b";
+    // Waisted Classical Museum Pedestal Plinth
+    const plinthGrad = ctx.createLinearGradient(cx - fw * 0.42, cy + fh * 0.58, cx + fw * 0.42, cy + fh * 0.58);
+    plinthGrad.addColorStop(0, "#1e293b");
+    plinthGrad.addColorStop(0.5, "#475569");
+    plinthGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = plinthGrad;
     ctx.beginPath();
-    ctx.ellipse(cx, cy + fh * 0.58, fw * 0.48, fh * 0.16, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + fh * 0.80, fw * 0.42, fh * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#b45309";
-    ctx.fillRect(cx - fw * 0.19, cy + fh * 0.34, fw * 0.38, fh * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(cx - fw * 0.30, cy + fh * 0.64);
+    ctx.quadraticCurveTo(cx - fw * 0.24, cy + fh * 0.72, cx - fw * 0.40, cy + fh * 0.80);
+    ctx.lineTo(cx + fw * 0.40, cy + fh * 0.80);
+    ctx.quadraticCurveTo(cx + fw * 0.24, cy + fh * 0.72, cx + fw * 0.30, cy + fh * 0.64);
+    ctx.closePath();
+    ctx.fill();
+
+    // Draped Classical Bust Shoulders & Thoracic Tunic
+    const tunicGrad = ctx.createRadialGradient(cx, cy + fh * 0.52, fw * 0.08, cx, cy + fh * 0.58, fw * 0.62);
+    tunicGrad.addColorStop(0, "#d97706");
+    tunicGrad.addColorStop(0.65, "#9a3412");
+    tunicGrad.addColorStop(1, "#431407");
+    ctx.fillStyle = tunicGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + fh * 0.57, fw * 0.58, fh * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#7c2d12";
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    // Upper Chest, Trapezius, Clavicle S-Ridges, Jugular Notch & SCM Neck Column
+    const neckGrad = ctx.createLinearGradient(cx - fw * 0.22, cy + fh * 0.35, cx + fw * 0.22, cy + fh * 0.35);
+    neckGrad.addColorStop(0, "#b45309");
+    neckGrad.addColorStop(0.35, "#fbbf24");
+    neckGrad.addColorStop(0.65, "#f59e0b");
+    neckGrad.addColorStop(1, "#92400e");
+    ctx.fillStyle = neckGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - fw * 0.20, cy + fh * 0.22);
+    ctx.quadraticCurveTo(cx - fw * 0.21, cy + fh * 0.42, cx - fw * 0.36, cy + fh * 0.52);
+    ctx.quadraticCurveTo(cx, cy + fh * 0.60, cx + fw * 0.36, cy + fh * 0.52);
+    ctx.quadraticCurveTo(cx + fw * 0.21, cy + fh * 0.42, cx + fw * 0.20, cy + fh * 0.22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sternocleidomastoid (SCM) V-cords & Clavicle S-ridges
+    ctx.strokeStyle = "rgba(254, 243, 199, 0.45)";
+    ctx.lineWidth = Math.max(2.5, fw * 0.028);
+    ctx.lineCap = "round";
+    for (const s of [-1, 1]) {
+      // SCM muscle cord from mastoid to sternum
+      ctx.beginPath();
+      ctx.moveTo(cx + s * fw * 0.19, cy + fh * 0.24);
+      ctx.quadraticCurveTo(cx + s * fw * 0.13, cy + fh * 0.38, cx + s * fw * 0.04, cy + fh * 0.49);
+      ctx.stroke();
+      // Clavicle S-ridge
+      ctx.beginPath();
+      ctx.moveTo(cx + s * fw * 0.05, cy + fh * 0.50);
+      ctx.quadraticCurveTo(cx + s * fw * 0.20, cy + fh * 0.47, cx + s * fw * 0.35, cy + fh * 0.51);
+      ctx.stroke();
+    }
+    // Suprasternal jugular notch & laryngeal prominence (Adam's apple)
+    ctx.fillStyle = "rgba(120, 53, 15, 0.55)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + fh * 0.50, fw * 0.04, fh * 0.022, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(254, 243, 199, 0.38)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + fh * 0.39, fw * 0.032, fh * 0.038, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = "#334155";
+    tracePolygonPath(backPts, cx, cy, pxPerMm);
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   // Lateral temporal ear pivot tabs when articulated

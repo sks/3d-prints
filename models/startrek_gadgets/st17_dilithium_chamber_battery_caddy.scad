@@ -28,7 +28,10 @@ core_pattern = "honeycomb"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module st17_dilithium_chamber_battery_caddy() {
+
 
 
     aa_pitch = max(17.8, aa_bore_d + DOM_BORDER_WALL + 1.0);
@@ -38,7 +41,7 @@ module st17_dilithium_chamber_battery_caddy() {
     aa_cy = dom_edge_inset(d, aa_bore_d, 7.4);
     aaa_cy = -dom_edge_inset(d, aaa_bore_d, 7.3);
     bar_len = dom_content_span(w, 10.0);
-    bar_d = 8.8;
+    bar_d = 7.6;
     wave_bar_y = dom_adjacent_center(d, bar_d * 0.5, 5.6);
 
     difference() { // [STRUCTURAL_WRAP_START]
@@ -58,11 +61,13 @@ module st17_dilithium_chamber_battery_caddy() {
                         st_rounded_rect_2d(w - 3.0, d - 3.0, 7.0);
 
             // 3. Reusable Captive 45-Deg Dovetail Dilithium Wave-Cam Rails & 6 Column Detents along Central Spine
+            //    (centered at y = -1.95 mm -> rails at -7.15 and +3.25 mm stay >= 2.45 mm clear of both AA and AAA bores!)
             st_wave_cam_rails_mount(
                 track_len = w - 16.0,
-                track_y = -1.2,
+                track_y = -1.95,
                 base_z = caddy_h + 1.8,
                 bar_d = bar_d,
+                rail_w = 2.2,
                 pinion_window_w = 0.0,
                 bay_count = 6,
                 bay_pitch = 16.0,
@@ -141,15 +146,15 @@ module st17_dilithium_chamber_battery_caddy() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([aa_bore_d / 14.8, aaa_bore_d / 11.0, caddy_h / 18.0]), max([aa_bore_d / 14.8, aaa_bore_d / 11.0, caddy_h / 18.0])], w = 114.0,
-            d = 58.0,
+            w = 114.0,
+            d = 71.6,
             h = 2.2,
             mode = core_pattern,
             cell_size = 3.4,
             rib_t = 1.25,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 56.0, 54.0], [0.0, -16.0, 106.0, 20.0], [0.0, 16.0, 106.0, 20.0], [-47.5, 0.0, 15.0, 46.0], [47.5, 0.0, 15.0, 46.0], [0.0, -16.5, 102.0, 21.0], [0.0, 16.5, 102.0, 21.0], [0.0, -15.5, 60.0, 23.0], [0.0, 15.5, 60.0, 23.0], [-46.0, -14.5, 16.0, 21.0], [46.0, -14.5, 16.0, 21.0], [-46.0, 14.5, 16.0, 21.0], [46.0, 14.5, 16.0, 21.0], [0.0, -2.0, 56.0, 12.0, 14.0], [-51.5, -9.0, 7.0, 28.0, 14.0], [51.5, -9.0, 7.0, 28.0, 14.0], [-47.5, -2.0, 15.0, 12.0, 14.0], [47.5, -2.0, 15.0, 12.0, 14.0], [0.0, -2.0, 6.0, 16.0, 14.0], [-15.0, -2.5, 6.0, 15.0, 14.0], [15.0, -2.5, 6.0, 15.0, 14.0], [-50.5, -10.5, 5.0, 31.0, 14.0], [50.5, -10.5, 5.0, 31.0, 14.0]]
+            zones = [[0.0, 0.0, 56.0, 54.0], [0.0, -16.0, 106.0, 20.0], [0.0, 16.0, 106.0, 20.0], [-47.5, 0.0, 15.0, 46.0], [47.5, 0.0, 15.0, 46.0], [0.0, -16.5, 102.0, 21.0], [0.0, 16.5, 102.0, 21.0], [0.0, -15.5, 60.0, 23.0], [0.0, 15.5, 60.0, 23.0], [-46.0, -14.5, 16.0, 21.0], [46.0, -14.5, 16.0, 21.0], [-46.0, 14.5, 16.0, 21.0], [46.0, 14.5, 16.0, 21.0], [0.0, -2.0, 56.0, 14.0, 14.0], [-48.0, -2.5, 14.0, 15.0, 14.0], [47.5, -2.0, 15.0, 14.0, 14.0], [51.5, -9.0, 7.0, 28.0, 14.0], [-51.0, -10.0, 6.0, 30.0, 14.0], [-52.5, -8.0, 5.0, 30.0, 14.0], [0.0, -1.5, 6.0, 17.0, 14.0], [-28.5, -7.5, 5.0, 5.0, 14.0], [28.5, -7.5, 5.0, 5.0, 14.0], [50.5, -10.5, 5.0, 31.0, 14.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]

@@ -35,6 +35,8 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 module ce04_star_of_david_2d(r = 8.0) {
     union() {
@@ -45,6 +47,7 @@ module ce04_star_of_david_2d(r = 8.0) {
 }
 
 module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
+
 
     base_h = 5.8;
     branch_xs = [-52.0, -39.0, -26.0, -13.0, 0.0, 13.0, 26.0, 39.0, 52.0];
@@ -156,13 +159,14 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
             }
 
             // PART B: Reusable Captive 45-Deg Dovetail 8-Night Sinusoidal Flame-Wave Slider & Star-of-David Crest on Z = 0
+            // Sized at bar_len = 20.0 mm so at Night 8 (x = +18.0 mm) its right edge (+28.0 mm) stays 4.5 mm clear of the docked Dreidel!
             translate([-10.0 + slider_x, slider_cy, 0]) {
                 st_wave_cam_rack_bar(
-                    bar_len = 34.0,
+                    bar_len = 20.0,
                     bar_d = 14.0,
                     runner_h = 2.4,
                     lift_h = 6.8,
-                    wavelength = 11.0,
+                    wavelength = 6.8,
                     rack_teeth = 0,
                     ridge_w = 5.2,
                     body_color = ST_STAR_SILVER,
@@ -234,7 +238,7 @@ module ce04_hanukkah_menorah_8night_slider_dreidel_dock() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([menorah_w / 138.0, menorah_d / 66.0, shamash_h / 48.0]), max([menorah_w / 138.0, menorah_d / 66.0, shamash_h / 48.0])], w = 176.0,
+            w = 176.0,
             d = 88.0,
             h = 4.0,
             mode = core_pattern,

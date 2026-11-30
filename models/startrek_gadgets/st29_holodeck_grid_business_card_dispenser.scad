@@ -30,7 +30,10 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module st29_holodeck_grid_business_card_dispenser() {
+
 
 
 
@@ -88,12 +91,17 @@ module st29_holodeck_grid_business_card_dispenser() {
                                     [-card_bay_d * 0.5, 1.4]
                                 ]);
 
-                translate([0, outer_d * 0.5 - 5.5, base_h + arch_height - 0.4])
-                    linear_extrude(height = 2.0)
-                        st_rounded_rect_2d(outer_w - 6.0, 9.0, 3.5);
+                translate([0, outer_d * 0.5 - 5.5, base_h + arch_height - 2.0])
+                    hull() {
+                        linear_extrude(height = 0.4)
+                            st_rounded_rect_2d(outer_w - 6.0, 9.0, 3.5);
+                        up(1.8)
+                            linear_extrude(height = 1.8)
+                                st_rounded_rect_2d(outer_w - 6.0, 12.6, 3.5);
+                    }
             }
 
-            // 3. Reusable Captive 45-Deg Dovetail Holodeck Wave-Cam Track on Top Arch Crown
+            // 3. Reusable Captive 45-Deg Dovetail Holodeck Wave-Cam Track on Top Arch Crown (100% supported on 12.6 mm crown!)
             st_wave_cam_rails_mount(
                 track_len = outer_w - 16.0,
                 track_y = outer_d * 0.5 - 5.5,
@@ -156,8 +164,8 @@ module st29_holodeck_grid_business_card_dispenser() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([card_bay_w / 94.0, card_bay_d / 32.0, arch_height / 42.0]), max([card_bay_w / 94.0, card_bay_d / 32.0, arch_height / 42.0])], w = 106.0,
-            d = 48.0,
+            w = 106.0,
+            d = 61.2,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,

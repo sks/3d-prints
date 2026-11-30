@@ -44,8 +44,11 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 /* [Hidden] */
 module wi03_alpine_frost_battery_desk_silo() {
+
 
 
     base_h = 5.8;
@@ -165,11 +168,11 @@ module wi03_alpine_frost_battery_desk_silo() {
             // PART B: Reusable Captive 45-Deg Dovetail Alpine Snow-Drift Sinusoidal Wave-Cam Slider on Z = 0
             translate([-18.0 + slider_x, shutter_cy, 0])
                 st_wave_cam_rack_bar(
-                    bar_len = 42.0,
+                    bar_len = 32.0,
                     bar_d = 14.4,
                     runner_h = 2.4,
                     lift_h = 7.5,
-                    wavelength = 13.5,
+                    wavelength = 10.5,
                     rack_teeth = 0,
                     ridge_w = 5.4,
                     body_color = ST_LCARS_GOLD,
@@ -189,7 +192,7 @@ module wi03_alpine_frost_battery_desk_silo() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([dock_w / 134.0, dock_d / 68.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, vial_bore_d / 16.5, hex_bit_af / 6.60]), max([dock_w / 134.0, dock_d / 68.0, aa_bore_d / 14.8, aaa_bore_d / 11.0, vial_bore_d / 16.5, hex_bit_af / 6.60])], w = 134.0,
+            w = 134.0,
             d = 91.2,
             h = 4.0,
             mode = core_pattern,

@@ -31,7 +31,10 @@ core_pattern = "diamond_truss"; // ["honeycomb", "isogrid", "ortho_rib", "diamon
 
 
 
+
+
 module gt12_dye_pack_jammer_macro_media_box() {
+
 
 
     dial_pos = [-32.0, -8.0];
@@ -172,13 +175,14 @@ module gt12_dye_pack_jammer_macro_media_box() {
 
         // PART C: Reusable Captive 45-Deg Dovetail ECM Sinusoidal Wave-Cam Slider (printed on Z=0!)
         // Sweeps a 3-lobe sinusoidal ECM jam-power wave crest (+7.5 mm peak + harmonic flanking swells) across the 3 status zones!
+        // Sized at bar_len = 24.0 mm so it slides in from the open +X track end and stays 14.0 mm clear of the left rotary dial!
         translate([26.0, slider_y, 0])
             st_wave_cam_rack_bar(
-                bar_len = 36.0,
+                bar_len = 24.0,
                 bar_d = 14.8,
                 runner_h = 2.8,
                 lift_h = 7.5,
-                wavelength = 12.0,
+                wavelength = 8.5,
                 rack_teeth = 0,
                 ridge_w = 5.6,
                 body_color = ST_CMD_RED,
@@ -196,8 +200,8 @@ module gt12_dye_pack_jammer_macro_media_box() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([jammer_width / 118.0, jammer_depth / 76.0, base_h / 16.4]), max([jammer_width / 118.0, jammer_depth / 76.0, base_h / 16.4])], w = 164.8,
-            d = 104.1,
+            w = 164.8,
+            d = 103.8,
             h = 4.0,
             mode = core_pattern,
             cell_size = 6.4,

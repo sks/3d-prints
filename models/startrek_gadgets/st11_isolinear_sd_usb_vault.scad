@@ -28,11 +28,14 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 
+
+
 module st11_isolinear_sd_usb_vault() {
+
     wave_bar_y = matrix_depth * 0.5 + 10.5;
     bar_len    = matrix_width - 18.0;
-    bar_d      = 9.6;
-    track_y    = matrix_depth * 0.5 - 7.2;
+    bar_d      = 7.4;
+    track_y    = matrix_depth * 0.5 - 6.6;
 
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
@@ -45,11 +48,13 @@ module st11_isolinear_sd_usb_vault() {
                     st_rounded_rect_2d(matrix_width, matrix_depth, 8.0);
 
             // 2. Reusable Captive 45-Deg Dovetail Wave-Cam Track & 4 Media-Bank Click Detents on Header Deck
+            //    (rails at y = +16.3 mm and +26.5 mm -> 3.3 mm clear behind SD slots and inside +28.0 mm border!)
             st_wave_cam_rails_mount(
                 track_len = matrix_width - 14.0,
                 track_y = track_y,
                 base_z = matrix_height,
                 bar_d = bar_d,
+                rail_w = 2.0,
                 pinion_window_w = 0.0,
                 bay_count = 4,
                 bay_pitch = 17.0,
@@ -61,18 +66,18 @@ module st11_isolinear_sd_usb_vault() {
                 translate([0, 0, matrix_height - 0.2])
                     linear_extrude(height = 2.0)
                         for (rx = [-34.0, -17.0, 0.0, 17.0, 34.0])
-                            translate([rx, -4.5])
-                            st_lcars_pill_2d(5.0, 32.0);
+                            translate([rx, -6.5])
+                            st_lcars_pill_2d(5.0, 29.0);
         }
 
-        // 4 Full-Size SD Card Slots (2.6 x 25.0 mm) + 4 Paired MicroSD Card Slots (1.6 x 11.8 mm)
+        // 4 Full-Size SD Card Slots (2.6 x 25.0 mm at y = +0.5 -> spans y = -12.0..+13.0 mm) + 4 Paired MicroSD Card Slots
         for (sx = [-25.5, -8.5, 8.5, 25.5]) {
             // Full-size SD card slot (standard SD card is 24.0 x 2.1 mm)
-            translate([sx - 2.4, 3.5, 3.2])
+            translate([sx - 2.4, 0.5, 3.2])
                 linear_extrude(height = matrix_height + 3.0)
                     st_rounded_rect_2d(2.65, 25.0, 0.6);
             // Paired MicroSD card slot (standard MicroSD card is 11.0 x 1.0 mm)
-            translate([sx + 3.0, 3.5, 5.2])
+            translate([sx + 3.0, 0.5, 5.2])
                 linear_extrude(height = matrix_height + 3.0)
                     st_rounded_rect_2d(1.65, 11.8, 0.5);
         }
@@ -124,15 +129,15 @@ module st11_isolinear_sd_usb_vault() {
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]
         fdm_structural_core_cutter(
-            scale_xy = [min([matrix_width / 96.0, matrix_depth / 56.0, matrix_height / 14.0]), max([matrix_width / 96.0, matrix_depth / 56.0, matrix_height / 14.0])], w = 96.0,
-            d = 56.0,
+            w = 96.0,
+            d = 70.6,
             h = 2.2,
             mode = core_pattern,
             cell_size = 4.4,
             rib_t = 1.3,
             target_color = ST_HULL_DARK,
             offset_xy = [0.0, 0.0],
-            zones = [[0.0, 0.0, 56.0, 52.0], [0.0, -15.0, 90.0, 18.0], [0.0, 15.0, 90.0, 18.0], [-43.0, 0.0, 6.0, 44.0], [43.0, 0.0, 6.0, 44.0], [0.0, -16.0, 84.0, 20.0], [0.0, 16.0, 84.0, 20.0], [0.0, -15.0, 60.0, 22.0], [0.0, 15.0, 60.0, 22.0], [-41.0, -14.5, 6.0, 21.0], [41.0, -14.5, 6.0, 21.0], [-41.0, 14.5, 6.0, 21.0], [41.0, 14.5, 6.0, 21.0], [0.0, 22.5, 84.0, 7.0, 10.5], [-43.0, 0.0, 6.0, 44.0, 10.5], [43.0, 0.0, 6.0, 44.0, 10.5], [20.5, -23.5, 43.0, 5.0, 10.5], [16.5, 5.5, 5.0, 41.0, 10.5], [-17.5, 6.5, 5.0, 39.0, 10.5], [-0.5, 6.5, 5.0, 39.0, 10.5], [-38.0, -16.0, 8.0, 20.0, 10.5], [38.5, -15.0, 13.0, 18.0, 10.5], [38.0, 15.0, 14.0, 18.0, 10.5], [-35.5, 12.0, 7.0, 12.0, 8.0], [28.5, -11.5, 5.0, 5.0, 6.0]]
+            zones = [[0.0, 0.0, 56.0, 52.0], [0.0, -15.0, 90.0, 18.0], [0.0, 15.0, 90.0, 18.0], [-43.0, 0.0, 6.0, 44.0], [43.0, 0.0, 6.0, 44.0], [0.0, -16.0, 84.0, 20.0], [0.0, 16.0, 84.0, 20.0], [0.0, -15.0, 60.0, 22.0], [0.0, 15.0, 60.0, 22.0], [-41.0, -14.5, 6.0, 21.0], [41.0, -14.5, 6.0, 21.0], [-41.0, 14.5, 6.0, 21.0], [41.0, 14.5, 6.0, 21.0], [0.0, 20.5, 84.0, 11.0, 10.5], [-43.0, 0.0, 6.0, 44.0, 10.5], [43.0, 0.0, 6.0, 44.0, 10.5], [20.5, -23.5, 43.0, 5.0, 10.5], [16.5, 5.5, 5.0, 41.0, 10.5], [-17.5, 6.5, 5.0, 39.0, 10.5], [-0.5, 6.5, 5.0, 39.0, 10.5], [-38.0, -16.0, 8.0, 20.0, 10.5], [38.5, -15.0, 13.0, 18.0, 10.5], [35.5, 16.5, 17.0, 17.0, 10.5], [-35.5, 10.0, 7.0, 8.0, 8.0]]
         );
         // [STRUCTURAL_CORE_END]
     } // [STRUCTURAL_WRAP_END]
