@@ -57,7 +57,10 @@ function face_expression_spec(
     upper_lip_raise = undef,
     lower_lip_depress = undef,
     eye_asymmetry = undef,
-    brow_asymmetry = undef
+    brow_asymmetry = undef,
+    head_roll = 0.0,
+    head_pitch = 0.0,
+    head_yaw = 0.0
 ) =
     let(
         base = (preset == "happy") ? [
@@ -137,7 +140,10 @@ function face_expression_spec(
         "upper_lip_raise", is_undef(upper_lip_raise) ? struct_val(base, "upper_lip_raise") : upper_lip_raise,
         "lower_lip_depress", is_undef(lower_lip_depress) ? struct_val(base, "lower_lip_depress") : lower_lip_depress,
         "eye_asymmetry", is_undef(eye_asymmetry) ? struct_val(base, "eye_asymmetry") : eye_asymmetry,
-        "brow_asymmetry", is_undef(brow_asymmetry) ? struct_val(base, "brow_asymmetry") : brow_asymmetry
+        "brow_asymmetry", is_undef(brow_asymmetry) ? struct_val(base, "brow_asymmetry") : brow_asymmetry,
+        "head_roll", is_undef(head_roll) ? 0.0 : head_roll,
+        "head_pitch", is_undef(head_pitch) ? 0.0 : head_pitch,
+        "head_yaw", is_undef(head_yaw) ? 0.0 : head_yaw
     ]);
 
 //! @component face_anatomy_spec
@@ -1669,6 +1675,18 @@ module face_full_silhouette_2d(anat, hair, form_factor = "relief_plaque", articu
 function _face_bust_muzzle_y(x_mm, sc = 1.0) =
     31.6 * sc - (x_mm * x_mm) / max(1.0, 28.0 * sc);
 
+// 3D Cervical Head Pose Pivot around upper neck joint [0, 2.0*sc, 42.5*sc] for head_roll, head_pitch & head_yaw
+module _face_head_pose_3d(sc = 1.0, h_roll = 0.0, h_pitch = 0.0, h_yaw = 0.0) {
+    if (abs(h_roll) > 0.05 || abs(h_pitch) > 0.05 || abs(h_yaw) > 0.05) {
+        translate([0, 2.0 * sc, 42.5 * sc])
+        rotate([h_pitch * 0.55, -h_roll * 0.78, h_yaw * 0.78])
+        translate([0, -2.0 * sc, -42.5 * sc])
+            children();
+    } else {
+        children();
+    }
+}
+
 //! @component face_upright_bust_3d
 //! @domain Facial Anatomy
 //! @summary True 3D upright volumetric human portrait bust standing on Z=0 with 3D pedestal plinth, clavicles, sternocleidomastoid neck muscles, full 3D ovoid skull & occiput, deep orbital sockets, 3D spherical eyeballs wrapped by 3D curved eyelids, 3D pyramidal nose, 3D cylindrically wrapped lips, nasolabial folds, 3D angled pinna ears, and 3D volumetric hair/beard.
@@ -1741,6 +1759,12 @@ module face_upright_bust_3d(
     l_dep3 = _face_clamp(is_undef(raw_lld3) ? 0.0 : raw_lld3, 0.0, 1.0);
     raw_jsx3 = struct_val(expr, "jaw_shift_x");
     j_shift3 = _face_clamp(is_undef(raw_jsx3) ? (m_shift3 * 0.35) : raw_jsx3, -1.0, 1.0);
+    raw_hroll3 = struct_val(expr, "head_roll");
+    raw_hpitch3 = struct_val(expr, "head_pitch");
+    raw_hyaw3 = struct_val(expr, "head_yaw");
+    eff_h_roll = (is_art && part != "assembly") ? 0.0 : _face_clamp(is_undef(raw_hroll3) ? 0.0 : raw_hroll3, -35.0, 35.0);
+    eff_h_pitch = (is_art && part != "assembly") ? 0.0 : _face_clamp(is_undef(raw_hpitch3) ? 0.0 : raw_hpitch3, -30.0, 30.0);
+    eff_h_yaw = (is_art && part != "assembly") ? 0.0 : _face_clamp(is_undef(raw_hyaw3) ? 0.0 : raw_hyaw3, -40.0, 40.0);
 
     jdrop = (jaw_drop * 3.8 * sc) + kin_jaw_dz;
     puff = puff_v * 2.2 * sc;
@@ -1855,7 +1879,8 @@ module face_upright_bust_3d(
                     }
                 }
 
-                // 4. 3D NEUROCRANIUM & VISCEROCRANIUM SKULL VOLUME (Occiput, Parietal Dome, Frontal Bone, Mandible & Submental Floor)
+                // 4. 3D NEUROCRANIUM & VISCEROCRANIUM SKULL VOLUME (Occiput, Parietal Dome, Frontal Bone, Mandible & Submental Floor, tilted by _face_head_pose_3d)
+                _face_head_pose_3d(sc, eff_h_roll, eff_h_pitch, eff_h_yaw) {
                 // Upper Neurocranium (Frontal, Parietal & Occipital Bun)
                 hull() {
                     // Posterior Occipital Bun (-Y) ramping from neck at <=42 deg
@@ -2076,37 +2101,40 @@ module face_upright_bust_3d(
                                 sphere(r = 1.65 * sc * ear_s, $fn = 14);
                         }
                 }
+                } // end _face_head_pose_3d in positive skull union
             }
         }
 
         // --- SUBTRACTIONS: Buccal Hollows, Labiomental Sulcus, Jugular Notch, Glabellar Furrow & Plinth Lattice ---
 
-        // 1. Subtle Buccal Cheek Hollows below Zygomatic Arches
-        if (bstyle != "full_beard") {
-            for (s = [-1, 1])
-                translate([s * 24.5 * sc * cw, 14.5 * sc, 54.5 * sc])
-                scale([0.75, 1.15, 0.95])
-                    sphere(r = 5.2 * sc, $fn = 20);
-        }
+        _face_head_pose_3d(sc, eff_h_roll, eff_h_pitch, eff_h_yaw) {
+            // 1. Subtle Buccal Cheek Hollows below Zygomatic Arches
+            if (bstyle != "full_beard") {
+                for (s = [-1, 1])
+                    translate([s * 24.5 * sc * cw, 14.5 * sc, 54.5 * sc])
+                    scale([0.75, 1.15, 0.95])
+                        sphere(r = 5.2 * sc, $fn = 20);
+            }
 
-        // 2. Horizontal Labiomental Sulcus Valley between Lower Lip and Menton Chin
-        if (bstyle == "none") {
-            translate([0, 31.8 * sc, 49.4 * sc - jdrop * 0.8])
-            scale([2.2, 0.65, 0.55])
-                sphere(r = 3.2 * sc, $fn = 18);
+            // 2. Horizontal Labiomental Sulcus Valley between Lower Lip and Menton Chin
+            if (bstyle == "none") {
+                translate([0, 31.8 * sc, 49.4 * sc - jdrop * 0.8])
+                scale([2.2, 0.65, 0.55])
+                    sphere(r = 3.2 * sc, $fn = 18);
+            }
+
+            // 4. Glabellar Vertical Frown Furrow when Brow Tilted Inward (AU4)
+            if (bt_deg < -2.0) {
+                translate([0, 30.2 * sc, 73.2 * sc])
+                scale([0.45, 0.65, 1.45])
+                    sphere(r = 2.0 * sc, $fn = 16);
+            }
         }
 
         // 3. Suprasternal (Jugular) Fossa Notch between Clavicles
         translate([0, 18.2 * sc, 25.2 * sc])
         scale([1.1, 0.8, 0.9])
             sphere(r = 3.0 * sc, $fn = 18);
-
-        // 4. Glabellar Vertical Frown Furrow when Brow Tilted Inward (AU4)
-        if (bt_deg < -2.0) {
-            translate([0, 30.2 * sc, 73.2 * sc])
-            scale([0.45, 0.65, 1.45])
-                sphere(r = 2.0 * sc, $fn = 16);
-        }
 
         // 5. Underside 8x3 mm Magnet Pocket (at anterior plinth boss) + Bottom-Open >=68-Deg Conical Torso/Neck Hollowing Vault + Plinth Lattice
         translate([0, 16.8 * sc, 0])
@@ -2133,6 +2161,7 @@ module face_upright_bust_3d(
     }
 
     // --- POSITIVE 3D BIOLOGICAL FACIAL ORGANS: Spherical Eyeballs, Wrapping 3D Eyelids, 3D Eyebrows, Nostril Inlays, 3D Cylindrically Wrapped Lips & 3D Hair/Beard ---
+    _face_head_pose_3d(sc, eff_h_roll, eff_h_pitch, eff_h_yaw) {
 
     // 10. Dark Nostril Aperture Inlays (embedded cleanly into underside of alar wings & subnasale)
     fdm_color(CLR_HULL_DARK)
@@ -2460,10 +2489,11 @@ module face_upright_bust_3d(
             }
         }
 
-        // 3D Cylindrically Wrapped Mustache Plumes (positioned cleanly above upper lip Cupid's bow & tracking lateral mouth shift/smirk!)
+        // 3D Cylindrically Wrapped Mustache Plumes (positioned cleanly above upper lip Cupid's bow & connecting around oral commissures on full_beard/goatee!)
         if (bstyle == "chevron_mustache" || bstyle == "handlebar_mustache" || bstyle == "full_beard" || bstyle == "goatee") {
-            is_bar = (bstyle == "handlebar_mustache") || (mcurl > 0.45);
-            curl_dz = is_bar ? ((0.8 + mcurl * 2.6) * sc) : (-0.3 * sc);
+            is_bar = (bstyle == "handlebar_mustache") || (bstyle != "full_beard" && mcurl > 0.45);
+            connects_to_beard = (bstyle == "full_beard" || bstyle == "goatee");
+            curl_dz = is_bar ? ((0.8 + mcurl * 2.6) * sc) : (connects_to_beard ? (-2.2 * sc) : (-0.3 * sc));
             for (s = [-1, 1]) {
                 c_asym_must = -s * m_asym3 * 1.9 * sc;
                 c_side_stretch = 1.0 - s * m_shift3 * 0.12;
@@ -2491,7 +2521,7 @@ module face_upright_bust_3d(
                     translate([s * (mw_3d * 0.42 * c_side_stretch) + m_dx3 * 0.80, 22.0 * sc, 51.8 * sc + c_asym_must * 0.50])
                         sphere(r = 1.35 * sc, $fn = 16);
                     translate([xm3, _face_bust_muzzle_y(xm3, sc) - 0.4 * sc, 53.0 * sc + curl_dz + smile_dz * 0.7 + c_asym_must])
-                        sphere(r = 1.05 * sc, $fn = 14);
+                        sphere(r = 1.15 * sc, $fn = 14);
                 }
             }
         }
@@ -2501,6 +2531,14 @@ module face_upright_bust_3d(
             b_drop = (bstyle == "stubble") ? (0.4 * sc) : (blen * 8.5 * sc);
             b_rad_sc = (bstyle == "stubble") ? 1.00 : 1.08;
             z_chin_beard = 44.0 * sc - jdrop - open_dz * 0.45 - l_dep3 * 0.8 * sc;
+            // Sub-lip soul patch tuft connecting lower lip mentolabial sulcus into chin beard
+            let(x_sp = m_dx3 * 0.80)
+            hull() {
+                translate([x_sp, _face_bust_muzzle_y(x_sp, sc) - 0.6 * sc, 48.0 * sc - jdrop * 0.65 - open_dz * 0.55 - l_dep3 * 0.8 * sc])
+                    sphere(r = 1.45 * sc, $fn = 16);
+                translate([j_dx3 * 0.90, 29.0 * sc, z_chin_beard])
+                    sphere(r = 2.8 * sc, $fn = 18);
+            }
             // Chin beard mass anchored at >=45 deg to anterior neck while leaving lower lip vermilion 100% clear
             hull() {
                 translate([j_dx3 * 0.45, 14.5 * sc, max(28.0 * sc, 37.5 * sc - b_drop * 0.85)])
@@ -2531,6 +2569,7 @@ module face_upright_bust_3d(
             }
         }
     }
+    } // end _face_head_pose_3d for positive facial organs
     } // end rotate([0, 0, 180])
 }
 

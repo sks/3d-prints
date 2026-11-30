@@ -40,6 +40,9 @@ brow_furrow = 0.00;            // [-0.80:0.05:1.00]
 brow_asymmetry = 0.00;         // [-1.00:0.05:1.00]
 pupil_gaze_x = 0.00;           // [-1.00:0.10:1.00]
 pupil_gaze_y = 0.00;           // [-1.00:0.10:1.00]
+head_roll = 0.0;               // [-35:1:35]
+head_yaw = 0.0;                // [-40:1:40]
+head_pitch = 0.0;              // [-30:1:30]
 
 /* [Mouth, Cheeks & Jaw] */
 mouth_smile = 0.85;            // [-1.00:0.05:1.00]
@@ -112,7 +115,10 @@ expr = (expr_preset == "custom")
         upper_lip_raise = upper_lip_raise,
         lower_lip_depress = lower_lip_depress,
         eye_asymmetry = eye_asymmetry,
-        brow_asymmetry = brow_asymmetry
+        brow_asymmetry = brow_asymmetry,
+        head_roll = head_roll,
+        head_pitch = head_pitch,
+        head_yaw = head_yaw
     )
     : face_expression_spec(
         preset = expr_preset,
@@ -126,7 +132,10 @@ expr = (expr_preset == "custom")
         upper_lip_raise = (upper_lip_raise != 0) ? upper_lip_raise : undef,
         lower_lip_depress = (lower_lip_depress != 0) ? lower_lip_depress : undef,
         eye_asymmetry = (eye_asymmetry != 0) ? eye_asymmetry : undef,
-        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef
+        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef,
+        head_roll = head_roll,
+        head_pitch = head_pitch,
+        head_yaw = head_yaw
     );
 
 hair = face_hair_spec(
@@ -190,6 +199,9 @@ export function generateFaceScadSource(baseScadCode, state = {}) {
     ["brow_asymmetry", Number(state.brow_asymmetry ?? 0.0).toFixed(2)],
     ["pupil_gaze_x", Number(state.pupil_gaze_x ?? 0.0).toFixed(2)],
     ["pupil_gaze_y", Number(state.pupil_gaze_y ?? 0.0).toFixed(2)],
+    ["head_roll", Number(state.head_roll ?? 0.0).toFixed(1)],
+    ["head_yaw", Number(state.head_yaw ?? 0.0).toFixed(1)],
+    ["head_pitch", Number(state.head_pitch ?? 0.0).toFixed(1)],
     ["mouth_smile", Number(state.mouth_smile ?? 0.85).toFixed(2)],
     ["mouth_shift_x", Number(state.mouth_shift_x ?? 0.0).toFixed(2)],
     ["mouth_asymmetry", Number(state.mouth_asymmetry ?? 0.0).toFixed(2)],

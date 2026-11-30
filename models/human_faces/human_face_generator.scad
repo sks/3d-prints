@@ -65,6 +65,12 @@ brow_asymmetry = 0.00;         // [-1.00:0.05:1.00]
 pupil_gaze_x = 0.00;           // [-1.00:0.10:1.00]
 // Vertical pupil & iris gaze offset (-1 = down, +1 = up)
 pupil_gaze_y = 0.00;           // [-1.00:0.10:1.00]
+// 3D Head Roll Lateral Tilt angle in degrees (-35 = left shoulder tilt, +35 = right shoulder tilt)
+head_roll = 0.0;               // [-35:1:35]
+// 3D Head Yaw Horizontal Turn angle in degrees (-40 = turn left, +40 = turn right)
+head_yaw = 0.0;                // [-40:1:40]
+// 3D Head Pitch Vertical Nod angle in degrees (-30 = nod down, +30 = chin up)
+head_pitch = 0.0;              // [-30:1:30]
 
 /* [Mouth, Cheeks & Jaw] */
 // Oral commissure smile/frown curvature (positive = AU12 smile, negative = AU15 frown)
@@ -161,7 +167,10 @@ expr = (expr_preset == "custom")
         upper_lip_raise = upper_lip_raise,
         lower_lip_depress = lower_lip_depress,
         eye_asymmetry = eye_asymmetry,
-        brow_asymmetry = brow_asymmetry
+        brow_asymmetry = brow_asymmetry,
+        head_roll = head_roll,
+        head_pitch = head_pitch,
+        head_yaw = head_yaw
     )
     : face_expression_spec(
         preset = expr_preset,
@@ -175,7 +184,10 @@ expr = (expr_preset == "custom")
         upper_lip_raise = (upper_lip_raise != 0) ? upper_lip_raise : undef,
         lower_lip_depress = (lower_lip_depress != 0) ? lower_lip_depress : undef,
         eye_asymmetry = (eye_asymmetry != 0) ? eye_asymmetry : undef,
-        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef
+        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef,
+        head_roll = head_roll,
+        head_pitch = head_pitch,
+        head_yaw = head_yaw
     );
 
 hair = face_hair_spec(

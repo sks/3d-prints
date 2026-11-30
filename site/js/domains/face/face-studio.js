@@ -38,6 +38,9 @@ const SLIDER_IDS = [
   "brow_asymmetry",
   "pupil_gaze_x",
   "pupil_gaze_y",
+  "head_roll",
+  "head_yaw",
+  "head_pitch",
   "mouth_smile",
   "mouth_shift_x",
   "mouth_asymmetry",
@@ -1124,7 +1127,39 @@ function drawFacePreview() {
     ctx.beginPath();
     ctx.ellipse(cx, cy + fh * 0.50, fw * 0.065, fh * 0.032, 0, 0, Math.PI * 2);
     ctx.fill();
-  } else {
+  }
+
+  // 1B. 3D Head Pose / Cervical Tilt Transform (`head_roll`, `head_yaw`, `head_pitch` around neck pivot)
+  const headRollDeg = isPrintPlate ? 0 : Math.max(-35, Math.min(35, Number(state.head_roll ?? 0)));
+  const headYawDeg = isPrintPlate ? 0 : Math.max(-40, Math.min(40, Number(state.head_yaw ?? 0)));
+  const headPitchDeg = isPrintPlate ? 0 : Math.max(-30, Math.min(30, Number(state.head_pitch ?? 0)));
+  const rollRad = (headRollDeg * Math.PI) / 180;
+  const yawSin = Math.sin((headYawDeg * Math.PI) / 180);
+  const pitchSin = Math.sin((headPitchDeg * Math.PI) / 180);
+  const headPivotX = cx;
+  const headPivotY = cy + fh * 0.30;
+  const headShiftX = yawSin * fw * 0.11;
+  const headShiftY = -pitchSin * fh * 0.08;
+  const yawParallax = yawSin * fw * 0.075;
+  const pitchParallax = -pitchSin * fh * 0.055;
+
+  const headToScreen = (hx, hy) => {
+    const dx = hx + headShiftX - headPivotX;
+    const dy = hy + headShiftY - headPivotY;
+    const cosR = Math.cos(rollRad);
+    const sinR = Math.sin(rollRad);
+    return {
+      x: headPivotX + dx * cosR - dy * sinR,
+      y: headPivotY + dx * sinR + dy * cosR,
+    };
+  };
+
+  ctx.save();
+  ctx.translate(headPivotX, headPivotY);
+  ctx.rotate(rollRad);
+  ctx.translate(-headPivotX + headShiftX, -headPivotY + headShiftY);
+
+  if (state.form_factor !== "sculpted_bust") {
     ctx.fillStyle = "#334155";
     tracePolygonPath(backPts, cx, cy, pxPerMm);
     ctx.fill();
@@ -1147,33 +1182,41 @@ function drawFacePreview() {
 
   // 2. Back Layer of Volumetric Cranial Hair & Side-Locks (behind ears & upper cranium, scaled by hair_length)
   const hairLen = Math.max(0.1, Math.min(1.4, Number(state.hair_length ?? 0.55)));
+  const hairBackCx = cx - yawParallax * 0.45;
   if (state.hair_style && state.hair_style !== "none") {
-    const hairBackGrad = ctx.createRadialGradient(cx, cy - fh * 0.34, fw * 0.08, cx, cy - fh * 0.16, fw * (0.58 + hairLen * 0.16));
-    hairBackGrad.addColorStop(0, "#2d3748");
-    hairBackGrad.addColorStop(0.65, "#1a202c");
-    hairBackGrad.addColorStop(1, "#0f141c");
+    const hairBackGrad = ctx.createRadialGradient(
+      hairBackCx,
+      cy - fh * 0.36,
+      fw * 0.08,
+      hairBackCx,
+      cy - fh * 0.16,
+      fw * (0.60 + hairLen * 0.16)
+    );
+    hairBackGrad.addColorStop(0, "#352e2b");
+    hairBackGrad.addColorStop(0.55, "#1f232c");
+    hairBackGrad.addColorStop(1, "#0f1319");
     ctx.fillStyle = hairBackGrad;
 
-    const rxBack = fw * ((state.hair_style === "curly_crown" ? 0.54 : 0.50) + (hairLen - 0.55) * 0.09);
-    const ryBack = fh * ((state.hair_style === "spiky_crest" ? 0.43 : 0.38) + (hairLen - 0.55) * 0.08);
+    const rxBack = fw * ((state.hair_style === "curly_crown" ? 0.55 : 0.515) + (hairLen - 0.50) * 0.095);
+    const ryBack = fh * ((state.hair_style === "spiky_crest" ? 0.44 : 0.40) + (hairLen - 0.50) * 0.085);
     ctx.beginPath();
     ctx.ellipse(
-      cx,
-      cy - fh * 0.16,
+      hairBackCx,
+      cy - fh * 0.16 - pitchParallax * 0.3,
       rxBack,
       ryBack,
       0,
-      Math.PI * (0.94 - Math.min(0.18, hairLen * 0.14)),
-      Math.PI * (2.06 + Math.min(0.18, hairLen * 0.14))
+      Math.PI * (0.90 - Math.min(0.20, hairLen * 0.15)),
+      Math.PI * (2.10 + Math.min(0.20, hairLen * 0.15))
     );
     ctx.fill();
 
-    // Long lateral side-drape locks behind/around ears when hair_length > 0.65
-    if (hairLen > 0.60) {
-      const drapeDrop = (hairLen - 0.55) * fh * 0.36;
-      const drapeW = fw * (0.07 + (hairLen - 0.55) * 0.06);
+    // Lateral side-drape locks behind/around ears when hair_length > 0.55
+    if (hairLen > 0.55) {
+      const drapeDrop = (hairLen - 0.48) * fh * 0.36;
+      const drapeW = fw * (0.075 + (hairLen - 0.48) * 0.06);
       for (const s of [-1, 1]) {
-        const lx = cx + s * (fw * 0.47);
+        const lx = hairBackCx + s * (fw * 0.47);
         ctx.beginPath();
         ctx.moveTo(lx - s * drapeW * 0.6, cy - fh * 0.24);
         ctx.bezierCurveTo(
@@ -1198,14 +1241,18 @@ function drawFacePreview() {
     }
   }
 
-  // 3. Tucked Anatomical Pinna Ears (Assembled, Static, or Sprued on Print Plate)
+  // 3. Tucked Anatomical Pinna Ears (with 3D Head Yaw Foreshortening & Pitch Parallax)
+  const earYTurned = earY - pitchParallax * 0.55;
   for (const s of [-1, 1]) {
-    const tuckedEarX = cx + s * (fw * 0.472 + earW * 0.08);
+    // When head turns toward +X (yawSin > 0), right ear (s=+1) tucks behind cranium while left ear (s=-1) rotates forward
+    const earYawScale = Math.max(0.46, Math.min(1.26, 1.0 - s * yawSin * 0.38));
+    const earWPersp = earW * earYawScale;
+    const tuckedEarX = cx - yawParallax * 0.48 + s * (fw * 0.472 + earWPersp * 0.08);
     if (!pose.isArticulated) {
-      draw3DPinnaEarRotor(tuckedEarX, earY, earW, earH, s, 0);
+      draw3DPinnaEarRotor(tuckedEarX, earYTurned, earWPersp, earH, s, 0);
     } else if (pose.part === "assembly") {
       const wiggle = animFrameId !== null ? pose.earWiggleDeg : 0;
-      draw3DPinnaEarRotor(tuckedEarX, earY, earW, earH, s, wiggle);
+      draw3DPinnaEarRotor(tuckedEarX, earYTurned, earWPersp, earH, s, wiggle);
     } else if (isPrintPlate) {
       const earPrintX = cx + s * (pose.earPivotX + 6.2 + padMm + 9.2) * pxPerMm;
       ctx.strokeStyle = "#64748b";
@@ -1315,71 +1362,71 @@ function drawFacePreview() {
 
   // 6. Front Temple-Wrapped Volumetric Hair, Sideburns & Style-Specific Crown Locks (scaled by hair_length)
   if (state.hair_style && state.hair_style !== "none") {
-    const hVol = (hairLen - 0.55) * fh * 0.095;
-    const hairTopY = cy - fh * 0.53 - hVol;
-    const hairlineY = cy - fh * (0.335 - Math.max(0, hairLen - 0.55) * 0.035);
-    const templeBotY = earY - earH * 0.10 + (hairLen - 0.45) * earH * 0.48;
-    const sideFlare = fw * (0.535 + (hairLen - 0.55) * 0.065);
-    const hairFrontGrad = ctx.createLinearGradient(cx, hairTopY - fh * 0.06, cx, templeBotY);
-    hairFrontGrad.addColorStop(0, "#3b475c");
-    hairFrontGrad.addColorStop(0.45, "#1e293b");
-    hairFrontGrad.addColorStop(1, "#0f172a");
+    const hVol = (hairLen - 0.48) * fh * 0.105;
+    const hairTopY = cy - fh * 0.545 - hVol;
+    const hairlineY = cy - fh * (0.312 - Math.max(0, hairLen - 0.50) * 0.038);
+    const templeBotY = earY + earH * 0.06 + Math.max(0, hairLen - 0.42) * earH * 0.42;
+    const sideFlare = fw * (0.542 + (hairLen - 0.50) * 0.065);
+    const hairFrontGrad = ctx.createLinearGradient(cx - yawParallax * 0.3, hairTopY - fh * 0.06, cx, templeBotY);
+    hairFrontGrad.addColorStop(0, "#3b3532");
+    hairFrontGrad.addColorStop(0.45, "#1f242e");
+    hairFrontGrad.addColorStop(1, "#0f131a");
     ctx.fillStyle = hairFrontGrad;
 
     ctx.beginPath();
     // Left temple sideburn tip -> outer left cranium -> crown top -> outer right cranium -> right temple sideburn tip
-    ctx.moveTo(cx - fw * 0.468, templeBotY);
+    ctx.moveTo(cx - fw * 0.462, templeBotY);
     ctx.bezierCurveTo(
       cx - sideFlare,
       cy - fh * 0.25,
-      cx - fw * (0.44 + (hairLen - 0.55) * 0.06),
+      cx - fw * (0.45 + (hairLen - 0.50) * 0.06),
       hairTopY,
-      cx,
-      hairTopY - (state.hair_style === "spiky_crest" ? fh * (0.05 + hairLen * 0.04) : 0)
+      cx - yawParallax * 0.25,
+      hairTopY - (state.hair_style === "spiky_crest" ? fh * (0.055 + hairLen * 0.04) : fh * 0.012)
     );
     ctx.bezierCurveTo(
-      cx + fw * (0.44 + (hairLen - 0.55) * 0.06),
+      cx + fw * (0.45 + (hairLen - 0.50) * 0.06),
       hairTopY,
       cx + sideFlare,
       cy - fh * 0.25,
-      cx + fw * 0.468,
+      cx + fw * 0.462,
       templeBotY
     );
-    // Inner temple & frontal hairline arch back to left sideburn
+    // Inner temple sideburn shelf & frontal hairline arch back to left sideburn
     ctx.bezierCurveTo(
-      cx + fw * 0.43,
-      cy - fh * 0.22,
+      cx + fw * 0.425,
+      earY - earH * 0.08,
       cx + fw * 0.38,
-      hairlineY + fh * 0.02,
-      cx + fw * 0.24,
+      hairlineY + fh * 0.03,
+      cx + fw * 0.25,
       hairlineY
     );
     if (state.hair_style === "parted_waves") {
-      const waveDrop = fh * (0.035 + hairLen * 0.035);
+      const waveDrop = fh * (0.042 + hairLen * 0.035);
       ctx.bezierCurveTo(
         cx + fw * 0.10,
         hairlineY + waveDrop,
         cx - fw * 0.12,
-        hairlineY - fh * 0.025,
+        hairlineY - fh * 0.022,
         cx - fw * 0.26,
-        hairlineY + waveDrop * 0.45
+        hairlineY + waveDrop * 0.50
       );
     } else {
       ctx.bezierCurveTo(
-        cx + fw * 0.08,
-        hairlineY + fh * 0.018,
-        cx - fw * 0.08,
-        hairlineY + fh * 0.018,
-        cx - fw * 0.24,
+        cx + fw * 0.09,
+        hairlineY + fh * 0.024,
+        cx - fw * 0.09,
+        hairlineY + fh * 0.024,
+        cx - fw * 0.25,
         hairlineY
       );
     }
     ctx.bezierCurveTo(
       cx - fw * 0.38,
-      hairlineY + fh * 0.02,
-      cx - fw * 0.43,
-      cy - fh * 0.22,
-      cx - fw * 0.468,
+      hairlineY + fh * 0.03,
+      cx - fw * 0.425,
+      earY - earH * 0.08,
+      cx - fw * 0.462,
       templeBotY
     );
     ctx.closePath();
@@ -1388,14 +1435,14 @@ function drawFacePreview() {
     // Subtle sculpted hair strand highlights (clipped strictly inside the hair silhouette so zero wires extend outside!)
     ctx.save();
     ctx.clip();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = "rgba(180, 172, 168, 0.24)";
+    ctx.lineWidth = 1.35;
     ctx.lineCap = "round";
-    for (let i = -5; i <= 5; i++) {
-      const sx0 = cx + i * fw * 0.064;
+    for (let i = -6; i <= 6; i++) {
+      const sx0 = cx + i * fw * 0.058;
       ctx.beginPath();
-      ctx.moveTo(sx0, hairlineY + fh * 0.01);
-      ctx.quadraticCurveTo(sx0 + i * 2.2, hairTopY + fh * 0.09, sx0 * 0.90 + cx * 0.10, hairTopY + fh * 0.04);
+      ctx.moveTo(sx0, hairlineY + fh * 0.02);
+      ctx.quadraticCurveTo(sx0 + i * 2.4, hairTopY + fh * 0.08, sx0 * 0.88 + cx * 0.12, hairTopY + fh * 0.03);
       ctx.stroke();
     }
     ctx.restore();
@@ -1435,13 +1482,15 @@ function drawFacePreview() {
     }
   }
 
-  // 7. Lifelike Almond-Hooded Human Eyes & Full Feathered 3-Segment Eyebrows (with Left/Right Asymmetry)
+  // 7. Lifelike Almond-Hooded Human Eyes & Full Feathered 3-Segment Eyebrows (with Left/Right Asymmetry & 3D Head Yaw Parallax)
   const interocular = anat.interocular * pxPerMm;
   const browAsym = Number(state.brow_asymmetry ?? 0.0);
   const browSpots = {};
   const eyeSpots = {};
   for (const s of [-1, 1]) {
-    const ex = cx + s * (interocular * 0.5 + eyeW * 0.5);
+    const eyeYawPersp = Math.max(0.82, Math.min(1.14, 1.0 - s * yawSin * 0.14));
+    const eyeWPersp = eyeW * eyeYawPersp;
+    const ex = cx + yawParallax * 0.65 + s * (interocular * 0.5 + eyeW * 0.5) * eyeYawPersp;
     eyeSpots[s] = { x: ex, y: eyeY };
 
     if (pose.isArticulated && pose.part !== "assembly") {
@@ -1453,7 +1502,7 @@ function drawFacePreview() {
       drawRatchetAxleSvg(ex, eyeY, 3.4 * pxPerMm);
     } else {
       // Both Static and Articulated Assembly views render natural almond-hooded human eyes!
-      drawNaturalHumanEye(ex, eyeY, eyeW, s, pose, pose.isArticulated);
+      drawNaturalHumanEye(ex, eyeY, eyeWPersp, s, pose, pose.isArticulated);
     }
 
     // Full Anatomical Eyebrow with medial head, arched body, tapered tail, and feathered hair strokes
@@ -1529,11 +1578,11 @@ function drawFacePreview() {
     }
   }
 
-  // 8. Sculpted 3D Nose (Dorsal Bridge, Rounded Pronasale Tip, Alar Wings, Nostrils & Shearing Philtrum)
+  // 8. Sculpted 3D Nose (Dorsal Bridge, Rounded Pronasale Tip, Alar Wings, Nostrils & Shearing Philtrum with 3D Yaw/Pitch Parallax)
   const nw = fw * 0.195 * state.nose_width;
-  const noseBaseY = cy - anat.nose_base_y * pxPerMm;
-  const tipY = noseBaseY - (anat.face_width * 0.032 + state.nose_tip_tilt * 3.0) * pxPerMm;
-  const curveX = state.nose_bridge_curve * nw * 0.20;
+  const noseBaseY = cy - anat.nose_base_y * pxPerMm + pitchParallax * 0.45;
+  const tipY = noseBaseY - (anat.face_width * 0.032 + state.nose_tip_tilt * 3.0) * pxPerMm + pitchParallax * 0.45;
+  const curveX = state.nose_bridge_curve * nw * 0.20 + yawParallax * 1.35;
 
   // Dynamic Asymmetric Nasolabial Smile & Lateral-Lip Folds (from alar wings around displaced oral commissures)
   const effPuck = Math.max(0, Math.min(1, Number(state.mouth_pucker ?? 0)));
@@ -1675,7 +1724,7 @@ function drawFacePreview() {
     ctx.fill();
   }
 
-  // 9. Contoured Jawline Beard, Goatee, Stubble & Mustache (follows lateral jaw & lip shift)
+  // 9. Contoured Jawline Beard, Goatee, Stubble & Connected Mustache (follows lateral jaw & lip shift)
   if (state.beard_style && state.beard_style !== "none") {
     const isStubble = state.beard_style === "stubble";
     const isGoatee = state.beard_style === "goatee";
@@ -1683,18 +1732,18 @@ function drawFacePreview() {
 
     if (["goatee", "full_beard", "stubble"].includes(state.beard_style)) {
       const dropPx = isStubble ? fh * 0.01 : blen * fh * 0.14;
-      const topSideY = isGoatee ? mouthYBase + 2 : earY + earH * 0.08;
-      const sideW = isGoatee ? mw * 0.56 : fw * 0.455;
-      const jawW = isGoatee ? mw * 0.52 : fw * 0.41 * anat.jaw_taper;
+      const topSideY = isGoatee ? mouthYBase - lipT * 0.35 : earY - earH * 0.04;
+      const sideW = isGoatee ? effMw * 0.60 : fw * 0.462;
+      const jawW = isGoatee ? effMw * 0.54 : fw * 0.415 * anat.jaw_taper;
 
       const beardGrad = ctx.createLinearGradient(chinX, mouthYBase, chinX, chinY + dropPx);
-      beardGrad.addColorStop(0, isStubble ? "rgba(30, 41, 59, 0.24)" : "rgba(34, 42, 56, 0.86)");
-      beardGrad.addColorStop(0.55, isStubble ? "rgba(30, 41, 59, 0.34)" : "rgba(21, 27, 38, 0.94)");
-      beardGrad.addColorStop(1, isStubble ? "rgba(30, 41, 59, 0.28)" : "rgba(15, 20, 28, 0.96)");
+      beardGrad.addColorStop(0, isStubble ? "rgba(30, 41, 59, 0.24)" : "rgba(36, 38, 46, 0.90)");
+      beardGrad.addColorStop(0.55, isStubble ? "rgba(30, 41, 59, 0.34)" : "rgba(21, 24, 32, 0.95)");
+      beardGrad.addColorStop(1, isStubble ? "rgba(30, 41, 59, 0.28)" : "rgba(14, 17, 23, 0.97)");
       ctx.fillStyle = beardGrad;
 
       ctx.beginPath();
-      // Outer jawline & chin beard silhouette
+      // Outer jawline & chin beard silhouette (meets temple sideburns seamlessly at topSideY)
       ctx.moveTo(cx - sideW, topSideY);
       ctx.bezierCurveTo(
         cx - sideW * 1.02 + jawShiftPx * 0.35,
@@ -1712,29 +1761,43 @@ function drawFacePreview() {
         cx + sideW,
         topSideY
       );
-      // Inner cheek & sub-lip cutout contouring around the displaced mouth
+      // Inner cheek & sub-lip cutout contouring around the displaced mouth & oral commissures
       ctx.bezierCurveTo(
-        cx + sideW * 0.82 + mouthShiftPx * 0.4,
-        mouthYBase + fh * 0.01,
-        cx + mouthShiftPx + effMw * 0.54,
-        mouthYBase + lipT * 0.85,
+        cx + sideW * 0.86 + mouthShiftPx * 0.35,
+        mouthYBase - lipT * 0.30,
+        cx + mouthShiftPx + effMw * 0.56,
+        mouthYBase + lipT * 0.80,
         cx + mouthShiftPx * 0.85,
-        mouthYBase + lipT * 0.95
+        mouthYBase + lipT * 1.02
       );
       ctx.bezierCurveTo(
-        cx + mouthShiftPx - effMw * 0.54,
-        mouthYBase + lipT * 0.85,
-        cx - sideW * 0.82 + mouthShiftPx * 0.4,
-        mouthYBase + fh * 0.01,
+        cx + mouthShiftPx - effMw * 0.56,
+        mouthYBase + lipT * 0.80,
+        cx - sideW * 0.86 + mouthShiftPx * 0.35,
+        mouthYBase - lipT * 0.30,
         cx - sideW,
         topSideY
       );
       ctx.closePath();
       ctx.fill();
 
-      // Subtle vertical beard strand highlights (or stubble follicles)
+      // Sub-lip soul patch tuft connecting lower vermilion sulcus into chin beard
+      const soulPatchW = Math.max(5, effMw * 0.13);
+      ctx.beginPath();
+      ctx.ellipse(
+        sulcusX,
+        mouthYBase + lipT * 1.08,
+        soulPatchW,
+        Math.max(4, (chinY - mouthYBase) * 0.24),
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // Subtle vertical beard strand highlights
       if (!isStubble) {
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.20)";
+        ctx.strokeStyle = "rgba(164, 168, 178, 0.20)";
         ctx.lineWidth = 1.2;
         for (let bi = -4; bi <= 4; bi++) {
           const bx = chinX + bi * (jawW * 0.19);
@@ -1747,23 +1810,31 @@ function drawFacePreview() {
     }
 
     if (["chevron_mustache", "handlebar_mustache", "full_beard", "goatee"].includes(state.beard_style)) {
-      const my = (noseBaseY + mouthYBase) * 0.50;
-      const isBar = state.beard_style === "handlebar_mustache" || Number(state.mustache_curl ?? 0.2) > 0.45;
-      const curlDy = isBar ? -(Number(state.mustache_curl ?? 0.2) * 15 + 2) : 5;
-      ctx.strokeStyle = "rgba(24, 30, 42, 0.92)";
-      ctx.lineWidth = Math.max(4.5, fw * 0.044);
+      const my = noseBaseY * 0.44 + (mouthYBase - lipT * 0.85) * 0.56;
+      const isBar =
+        state.beard_style === "handlebar_mustache" ||
+        (state.beard_style !== "full_beard" && Number(state.mustache_curl ?? 0.2) > 0.45);
+      const connectsToBeard = state.beard_style === "full_beard" || state.beard_style === "goatee";
+      const curlDy = isBar
+        ? -(Number(state.mustache_curl ?? 0.2) * 14 + 2)
+        : connectsToBeard
+        ? lipT * 1.35 + 4
+        : 6;
+      const mustThick = Math.max(4.5, fw * 0.042);
+      ctx.strokeStyle = "rgba(24, 27, 36, 0.93)";
+      ctx.lineWidth = mustThick;
       ctx.lineCap = "round";
       for (const s of [-1, 1]) {
-        const mustShift = mouthShiftPx * 0.72;
-        const mustAsymDy = -s * mAsymVal * effMw * 0.12;
+        const mustShift = mouthShiftPx * 0.76;
+        const mustAsymDy = -s * mAsymVal * effMw * 0.13;
         ctx.beginPath();
-        ctx.moveTo(cx + mustShift * 0.6 + s * 2.5, my - 1);
+        ctx.moveTo(cx + mustShift * 0.65 + s * 2.2, my);
         ctx.bezierCurveTo(
-          cx + mustShift * 0.8 + s * effMw * 0.20,
-          my - 5.5 + mustAsymDy * 0.4,
-          cx + mustShift + s * effMw * 0.38,
-          my + 4.5 + mustAsymDy * 0.8,
-          cx + mustShift + s * effMw * 0.55,
+          cx + mustShift * 0.82 + s * effMw * 0.22,
+          my - mustThick * 0.65 + mustAsymDy * 0.4,
+          cx + mustShift + s * effMw * 0.46,
+          my + mustThick * 0.35 + mustAsymDy * 0.8,
+          cx + mustShift + s * effMw * 0.58,
           my + curlDy + mustAsymDy
         );
         ctx.stroke();
@@ -1796,6 +1867,9 @@ function drawFacePreview() {
     mouthGeom = drawSculptedMouthAndTongue(cx, mouthYBase, mw, lipT, state.mouth_smile, openH, tongueOut);
   }
 
+  // Restore the 3D head tilt/turn transform before drawing print-plate sprues or screen-space control spot labels
+  ctx.restore();
+
   if (isPrintPlate) {
     // Sprued bottom jaw shuttle on Z=0 print plate
     const isBust = state.form_factor === "sculpted_bust";
@@ -1810,7 +1884,7 @@ function drawFacePreview() {
     drawMovableJawShuttle(cx, jawPrintY, mw, lipT, shoeW, shoeD, true);
   }
 
-  // 11. Build 22 Granular Interactive Facial Control Spots & Render Overlay When Enabled
+  // 11. Build 22 Granular Interactive Facial Control Spots (transformed through headToScreen) & Render Overlay When Enabled
   const mG = mouthGeom || {
     leftCornerX: cx - effMw * 0.5,
     cornerLY: mouthYBase,
@@ -1822,7 +1896,7 @@ function drawFacePreview() {
     lowerMidX: cx,
     lowerOuterMidY: mouthYBase + lipT * 1.1,
   };
-  activeControlSpots = [
+  const rawControlSpots = [
     { id: "mouth_corner_l", label: "Left Lip Corner (Shift/Smirk)", x: mG.leftCornerX, y: mG.cornerLY, color: "#f43f5e" },
     { id: "mouth_corner_r", label: "Right Lip Corner (Shift/Smirk)", x: mG.rightCornerX, y: mG.cornerRY, color: "#f43f5e" },
     { id: "mouth_center", label: "Stomion Center (Shift/Open)", x: mG.stomionX, y: mouthYBase, color: "#fb7185" },
@@ -1849,9 +1923,13 @@ function drawFacePreview() {
     { id: "eyelid_r", label: "Right Upper Eyelid (Openness/Wink)", x: eyeSpots[1]?.x || cx + 35, y: eyeY - eyeW * 0.18, color: "#6ee7b7" },
     { id: "brow_l", label: "Left Eyebrow Arch & Lift", x: browSpots[-1]?.x || cx - 38, y: browSpots[-1]?.y || (eyeY - eyeW * 0.45), color: "#a78bfa" },
     { id: "brow_r", label: "Right Eyebrow Arch & Lift", x: browSpots[1]?.x || cx + 38, y: browSpots[1]?.y || (eyeY - eyeW * 0.45), color: "#a78bfa" },
-    { id: "ear_l", label: "Left Pinna Ear (Length & Flare)", x: cx - (fw * 0.472 + earW * 0.45), y: earY, color: "#facc15" },
-    { id: "ear_r", label: "Right Pinna Ear (Length & Flare)", x: cx + (fw * 0.472 + earW * 0.45), y: earY, color: "#facc15" },
+    { id: "ear_l", label: "Left Pinna Ear (Length & Flare)", x: cx - yawParallax * 0.48 - (fw * 0.472 + earW * 0.45), y: earYTurned, color: "#facc15" },
+    { id: "ear_r", label: "Right Pinna Ear (Length & Flare)", x: cx - yawParallax * 0.48 + (fw * 0.472 + earW * 0.45), y: earYTurned, color: "#facc15" },
   ];
+  activeControlSpots = rawControlSpots.map((sp) => {
+    const pt = headToScreen(sp.x, sp.y);
+    return { ...sp, x: pt.x, y: pt.y };
+  });
 
   if (state.show_control_spots) {
     for (const sp of activeControlSpots) {
@@ -1970,14 +2048,26 @@ function clampVal(v, lo, hi, decimals = 2) {
 
 function handleCanvasPointer(e) {
   const rect = canvas.getBoundingClientRect();
-  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
-  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+  const rawPx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+  const rawPy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
   const cx = canvas.width * 0.5;
   const cy = canvas.height * 0.48;
   const anat = computeFaceAnatomySpec(state);
   const pxPerMm = 2.95;
   const fw = anat.face_width * pxPerMm;
   const fh = anat.face_height * pxPerMm;
+  // Inverse-transform pointer coordinates from tilted screen space back into local head space
+  const headRollRad = (Math.max(-35, Math.min(35, Number(state.head_roll ?? 0))) * Math.PI) / 180;
+  const headYawSin = Math.sin((Math.max(-40, Math.min(40, Number(state.head_yaw ?? 0))) * Math.PI) / 180);
+  const headPitchSin = Math.sin((Math.max(-30, Math.min(30, Number(state.head_pitch ?? 0))) * Math.PI) / 180);
+  const headPivotX = cx;
+  const headPivotY = cy + fh * 0.30;
+  const dxScreen = rawPx - headPivotX;
+  const dyScreen = rawPy - headPivotY;
+  const cosR = Math.cos(-headRollRad);
+  const sinR = Math.sin(-headRollRad);
+  const px = headPivotX + dxScreen * cosR - dyScreen * sinR - headYawSin * fw * 0.11;
+  const py = headPivotY + dxScreen * sinR + dyScreen * cosR + headPitchSin * fh * 0.08;
   const mouthYBase = cy - anat.mouth_y * pxPerMm;
   const eyeY = cy - anat.eye_y * pxPerMm;
   const noseBaseY = cy - anat.nose_base_y * pxPerMm;
@@ -2179,6 +2269,9 @@ const webcamCtrl = new FaceWebcamController({
         jaw_shift_x,
         tongue_protrusion,
         cheek_puff,
+        head_roll,
+        head_pitch,
+        head_yaw,
         turn_angle,
         spot_offsets,
       } = targetFace.expression;
@@ -2203,6 +2296,9 @@ const webcamCtrl = new FaceWebcamController({
         jaw_shift_x: jaw_shift_x ?? 0,
         tongue_protrusion: tongue_protrusion ?? 0,
         cheek_puff,
+        head_roll: head_roll ?? 0,
+        head_pitch: head_pitch ?? 0,
+        head_yaw: head_yaw ?? 0,
         turn_angle,
         spot_offsets: spot_offsets || {},
       });
@@ -2221,6 +2317,9 @@ const webcamCtrl = new FaceWebcamController({
       const tonguePct = Math.round((targetFace.expression.tongue_protrusion || 0) * 100);
       const lipShift = Number(targetFace.expression.mouth_shift_x || 0).toFixed(2);
       const lipSmirk = Number(targetFace.expression.mouth_asymmetry || 0).toFixed(2);
+      const hRoll = Number(targetFace.expression.head_roll || 0).toFixed(0);
+      const hYaw = Number(targetFace.expression.head_yaw || 0).toFixed(0);
+      const hPitch = Number(targetFace.expression.head_pitch || 0).toFixed(0);
       const a = targetFace.anatomy || {};
       speakerTelemetryEl.innerHTML =
         `<div><strong>Active Target: Speaker #${targetFace.index + 1}</strong> · ` +
@@ -2229,6 +2328,7 @@ const webcamCtrl = new FaceWebcamController({
         `Beard <code>${a.beard_style || "none"}</code> · ` +
         `Ear Len <code>${Number(a.ear_size ?? 1.0).toFixed(2)}×</code></div>` +
         `<div style="margin-top:3px;">Expr <code>${targetFace.expression.detected_preset}</code> · ` +
+        `Head Tilt <code>${hRoll}° / ${hYaw}° / ${hPitch}°</code> · ` +
         `Lip Shift <code>↔ ${lipShift}</code> · ` +
         `Smirk <code>↗ ${lipSmirk}</code> · ` +
         `Mouth <code>${Math.round(targetFace.expression.mouth_openness * 100)}%</code> · ` +

@@ -227,6 +227,9 @@ export function defaultFaceState() {
     jaw_shift_x: 0.0,
     eye_asymmetry: 0.0,
     brow_asymmetry: 0.0,
+    head_roll: 0.0,
+    head_pitch: 0.0,
+    head_yaw: 0.0,
     lip_fullness: 1.0,
     nose_width: 1.0,
     nose_length: 1.0,
@@ -851,7 +854,22 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
     return r * sc;
   }
 
-  // 4. 3D Neurocranium & Viscerocranium Skull Envelope (z = 43.5..102)
+  // 4. 3D Neurocranium & Viscerocranium Skull Envelope (z = 43.5..102, responsive to 3D head_yaw, head_roll & head_pitch)
+  const hYawRad = (clamp(state.head_yaw ?? 0, -40, 40) * Math.PI) / 180;
+  const hRollRad = (clamp(state.head_roll ?? 0, -35, 35) * Math.PI) / 180;
+  const hPitchRad = (clamp(state.head_pitch ?? 0, -30, 30) * Math.PI) / 180;
+  if (Math.abs(hYawRad) > 1e-3 || Math.abs(hRollRad) > 1e-3 || Math.abs(hPitchRad) > 1e-3) {
+    const blendH = clamp((z - 43.5) / 8.0, 0, 1);
+    const thetaHead = theta - hYawRad * 0.75 * blendH;
+    sinX = Math.cos(thetaHead);
+    frontY = -Math.sin(thetaHead);
+    absX = Math.abs(sinX);
+    z = clamp(
+      z - Math.sin(hRollRad) * sinX * 13.5 * blendH + Math.sin(hPitchRad) * frontY * 11.5 * blendH,
+      43.6,
+      102.0
+    );
+  }
   const zHead = clamp((z - 43.5) / (56.5 + jdrop * 0.3), 0, 1);
   const domeCap = Math.sqrt(Math.max(0.04, 1 - Math.max(0, (zHead - 0.52) / 0.48) ** 2));
   const jawEnv = z < 60.0 ? 0.68 + 0.32 * jt * Math.sin(((z - 40.0) / 20.0) * Math.PI * 0.5) : 0.92 + 0.08 * tt;
@@ -1370,14 +1388,19 @@ export function extractExpressionFromBlendshapes(
   );
 
   // ==========================================================================
-  // 478-POINT 3D LANDMARK KINEMATIC FUSION (Captures Lateral Lip Movement, Smirk,
-  // Jaw Swing, Pucker, and Granular Facial Spot Displacements directly from Mesh!)
+  // 478-POINT 3D LANDMARK KINEMATIC FUSION (Captures 3D Head Tilt/Yaw/Pitch,
+  // Lateral Lip Movement, Smirk, Jaw Swing, Pucker, and Granular Spot Displacements)
   // ==========================================================================
+  let head_roll = 0.0;
+  let head_pitch = 0.0;
+  let head_yaw = 0.0;
   const spot_offsets = {};
   if (Array.isArray(landmarks) && landmarks.length >= 400) {
     const pEyeL = landmarks[33];
     const pEyeR = landmarks[263];
     const pSub = landmarks[2];
+    const pTip = landmarks[1] || pSub;
+    const pNasion = landmarks[168];
     const pTop = landmarks[10];
     const pMenton = landmarks[152];
     const pCheekL = landmarks[234];
@@ -1397,6 +1420,15 @@ export function extractExpressionFromBlendshapes(
       const uRight = { x: vx / vLen, y: vy / vLen };
       const uDown = { x: -uRight.y, y: uRight.x };
 
+      // 0A. 3D Head Roll Tilt (`head_roll` in degrees, -35..+35: ear-to-shoulder lateral head tilt)
+      const eyeRollRad = Math.atan2(vy, vx);
+      const vertRollRad = pTop
+        ? Math.atan2((pMenton.x - pTop.x) * aspect, Math.max(1e-4, pMenton.y - pTop.y))
+        : -eyeRollRad;
+      head_roll = Number(
+        clamp((((eyeRollRad * 0.65 - vertRollRad * 0.35) * 180) / Math.PI) * mirrorSign, -35, 35).toFixed(1)
+      );
+
       const proj = (pt, orig = pSub) => ({
         x: ((pt.x - orig.x) * aspect) * uRight.x + (pt.y - orig.y) * uRight.y,
         y: ((pt.x - orig.x) * aspect) * uDown.x + (pt.y - orig.y) * uDown.y,
@@ -1404,6 +1436,21 @@ export function extractExpressionFromBlendshapes(
 
       const wFace = Math.max(1e-4, Math.abs(proj(pCheekR, pCheekL).x));
       const hFace = Math.max(1e-4, Math.abs(proj(pMenton, pTop || pEyeL).y));
+
+      // 0B. 3D Head Yaw Turn (`head_yaw` in degrees, -40..+40: left/right head turn from cheek-to-nose asymmetry & 3D Z depth)
+      const noseAnchor = pTip || pSub;
+      const dLeftCheek = Math.max(1e-4, -proj(pCheekL, noseAnchor).x);
+      const dRightCheek = Math.max(1e-4, proj(pCheekR, noseAnchor).x);
+      const cheekYawAsym = (dRightCheek - dLeftCheek) / (dRightCheek + dLeftCheek);
+      const zCheekDiff = (((pCheekL.z || 0) - (pCheekR.z || 0)) * aspect) / wFace;
+      head_yaw = Number(clamp((cheekYawAsym * 44 + zCheekDiff * 34) * -mirrorSign, -40, 40).toFixed(1));
+
+      // 0C. 3D Head Pitch Nod (`head_pitch` in degrees, -30..+30: chin-up positive, chin-down negative)
+      const upperH = pNasion ? Math.max(1e-4, proj(pSub, pNasion).y) : hFace * 0.32;
+      const lowerH = Math.max(1e-4, proj(pMenton, pSub).y);
+      const pitchRatio = lowerH / Math.max(1e-4, upperH + lowerH) - 0.53;
+      const zPitchDiff = pTop ? (((pTop.z || 0) - (pMenton.z || 0)) * aspect) / hFace : 0;
+      head_pitch = Number(clamp(pitchRatio * 88 + zPitchDiff * 45, -30, 30).toFixed(1));
 
       // Reference maxillary midline at subnasale (blended with bizygomatic midpoint for stability)
       const refOrigin = {
@@ -1479,14 +1526,26 @@ export function extractExpressionFromBlendshapes(
     }
   }
 
-  // Extract 3D head yaw from MediaPipe 4x4 facialTransformationMatrices (if provided) for kinetic turn_angle
+  // Extract 3D head pose Euler angles from MediaPipe 4x4 facialTransformationMatrices (if provided) and fuse with landmark pose
   let turn_angle = 25;
   const matData = transformMatrix?.data || (Array.isArray(transformMatrix) ? transformMatrix : null);
   if (matData && matData.length >= 11) {
     const yawRad = Math.atan2(matData[8], matData[10]);
+    const pitchRad = Math.asin(clamp(-matData[9], -1, 1));
+    const rollRad = Math.atan2(matData[1], matData[5]);
+    const matYawDeg = ((yawRad * 180) / Math.PI) * mirrorSign;
+    const matPitchDeg = (pitchRad * 180) / Math.PI;
+    const matRollDeg = ((rollRad * 180) / Math.PI) * mirrorSign;
+    head_yaw = Number(clamp(head_yaw !== 0 ? head_yaw * 0.55 + matYawDeg * 0.45 : matYawDeg, -40, 40).toFixed(1));
+    head_pitch = Number(
+      clamp(head_pitch !== 0 ? head_pitch * 0.55 + matPitchDeg * 0.45 : matPitchDeg, -30, 30).toFixed(1)
+    );
+    head_roll = Number(
+      clamp(head_roll !== 0 ? head_roll * 0.65 + matRollDeg * 0.35 : matRollDeg, -35, 35).toFixed(1)
+    );
     turn_angle = Math.round(clamp(180 + (yawRad * 180) / Math.PI * 2.2, 0, 360));
-  } else if (Math.abs(pupil_gaze_x) > 0.05 || jaw_drop > 0.05 || Math.abs(mouth_shift_x) > 0.08) {
-    turn_angle = Math.round(clamp(45 + (pupil_gaze_x + mouth_shift_x * 0.6) * 45 + jaw_drop * 35, 0, 360));
+  } else if (Math.abs(pupil_gaze_x) > 0.05 || jaw_drop > 0.05 || Math.abs(mouth_shift_x) > 0.08 || Math.abs(head_yaw) > 1.5) {
+    turn_angle = Math.round(clamp(45 + (pupil_gaze_x + mouth_shift_x * 0.6 + (head_yaw / 40) * 0.5) * 45 + jaw_drop * 35, 0, 360));
   }
 
   // Classify dominant FACS preset label
@@ -1537,6 +1596,9 @@ export function extractExpressionFromBlendshapes(
     jaw_shift_x,
     tongue_protrusion,
     cheek_puff,
+    head_roll,
+    head_pitch,
+    head_yaw,
     turn_angle,
     mouthActivity,
     spot_offsets,
