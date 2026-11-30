@@ -29,8 +29,14 @@ core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_tr
 
 
 module st11_isolinear_sd_usb_vault() {
+    wave_bar_y = matrix_depth * 0.5 + 10.5;
+    bar_len    = matrix_width - 18.0;
+    bar_d      = 9.6;
+    track_y    = matrix_depth * 0.5 - 7.2;
+
     difference() { // [STRUCTURAL_WRAP_START]
         union() {
+    union() {
     difference() {
         union() {
             // 1. Hull Slate Isolinear Circuit Bay Chassis
@@ -38,28 +44,34 @@ module st11_isolinear_sd_usb_vault() {
                 linear_extrude(height = matrix_height, convexity = 8)
                     st_rounded_rect_2d(matrix_width, matrix_depth, 8.0);
 
-            // 2. LCARS Amber Header Rail & Slot Dividers
-            st_color(ST_LCARS_AMBER)
-                translate([0, matrix_depth * 0.5 - 7.0, matrix_height - 0.2])
-                    linear_extrude(height = 2.2)
-                        st_lcars_pill_2d(matrix_width - 12.0, 9.0);
+            // 2. Reusable Captive 45-Deg Dovetail Wave-Cam Track & 4 Media-Bank Click Detents on Header Deck
+            st_wave_cam_rails_mount(
+                track_len = matrix_width - 14.0,
+                track_y = track_y,
+                base_z = matrix_height,
+                bar_d = bar_d,
+                pinion_window_w = 0.0,
+                bay_count = 4,
+                bay_pitch = 17.0,
+                rail_color = ST_LCARS_AMBER
+            );
 
             // 3. Warp Cyan Isolinear Optical Guide Rails
             st_color(ST_WARP_CYAN)
                 for (rx = [-34.0, -17.0, 0.0, 17.0, 34.0])
-                    translate([rx, -4.0, matrix_height - 0.2])
+                    translate([rx, -4.5, matrix_height - 0.2])
                         linear_extrude(height = 2.0)
-                            st_lcars_pill_2d(5.0, 34.0);
+                            st_lcars_pill_2d(5.0, 32.0);
         }
 
         // 4 Full-Size SD Card Slots (2.6 x 25.0 mm) + 4 Paired MicroSD Card Slots (1.6 x 11.8 mm)
         for (sx = [-25.5, -8.5, 8.5, 25.5]) {
             // Full-size SD card slot (standard SD card is 24.0 x 2.1 mm)
-            translate([sx - 2.4, 4.5, 3.2])
+            translate([sx - 2.4, 3.5, 3.2])
                 linear_extrude(height = matrix_height + 3.0)
                     st_rounded_rect_2d(2.65, 25.0, 0.6);
             // Paired MicroSD card slot (standard MicroSD card is 11.0 x 1.0 mm)
-            translate([sx + 3.0, 4.5, 5.2])
+            translate([sx + 3.0, 3.5, 5.2])
                 linear_extrude(height = matrix_height + 3.0)
                     st_rounded_rect_2d(1.65, 11.8, 0.5);
         }
@@ -79,6 +91,32 @@ module st11_isolinear_sd_usb_vault() {
         for (mx = [-34.0, 34.0])
             translate([mx, 0, 0])
                 st_mag_pocket_bottom(8.28, 3.2);
+    }
+
+    // PART B: Reusable Traveling 4-Bank Sinusoidal Isolinear Wave-Cam Slider Bar on Z = 0
+    translate([0, wave_bar_y, 0])
+        st_wave_cam_rack_bar(
+            bar_len = bar_len,
+            bar_d = bar_d,
+            runner_h = 2.6,
+            lift_h = 8.0,
+            wavelength = 17.0,
+            rack_teeth = 0,
+            ridge_w = 5.2,
+            body_color = ST_HULL_DARK,
+            wave_color = ST_LCARS_GOLD,
+            crest_color = ST_WARP_CYAN,
+            swell_color = ST_LCARS_AMBER
+        );
+
+    // First-Layer Z=0 Breakaway Print Sprue uniting Part A & Part B
+    st_color(ST_HULL_DARK)
+        st_breakaway_sprue(
+            [0.0, matrix_depth * 0.5 - 1.5],
+            [0.0, wave_bar_y - bar_d * 0.5 + 1.2],
+            2.4,
+            1.0
+        );
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

@@ -173,4 +173,174 @@ module st_iot_sensor_pocket_vaulted(len = 16.5, w = 3.8, h_wall = 1.2) {
     io_iot_sensor_pocket_vaulted(len = len, w = w, h_wall = h_wall);
 }
 
+// --- 5. Traveling Sinusoidal Wave-Cam & Circular Harmonic Wave Aliases ---
+function st_wave_cam_z(dx, lift_h = 12.0, wavelength = 17.4, decay = 0.48, floor_ratio = 0.12) =
+    mech_wave_cam_z(dx = dx, lift_h = lift_h, wavelength = wavelength, decay = decay, floor_ratio = floor_ratio);
+
+function st_circular_wave_z(angle_deg, lift_h = 10.0, lobes = 3, phase_deg = 270.0) =
+    mech_circular_wave_z(angle_deg = angle_deg, lift_h = lift_h, lobes = lobes, phase_deg = phase_deg);
+
+module st_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35) {
+    mech_pinion_gear_2d(r_pitch = r_pitch, teeth = teeth, tooth_h = tooth_h);
+}
+
+module st_wave_tunnel_cutout_3d(
+    tunnel_w = 14.4,
+    lift_h = 13.5,
+    clear_h = 3.2,
+    span_t = 8.0,
+    front_open = false,
+    front_reach = 26.0
+) {
+    mech_wave_tunnel_cutout_3d(
+        tunnel_w = tunnel_w,
+        lift_h = lift_h,
+        clear_h = clear_h,
+        span_t = span_t,
+        front_open = front_open,
+        front_reach = front_reach
+    );
+}
+
+module st_wave_cam_rails_mount(
+    track_len = 102.0,
+    track_y = 0.0,
+    base_z = 3.8,
+    bar_d = 11.0,
+    rail_w = 2.6,
+    rail_h = 2.6,
+    overhang = 0.85,
+    pinion_window_w = 41.0,
+    bay_count = 6,
+    bay_pitch = 17.4,
+    detent_r = 0.90,
+    rail_color = ST_LCARS_GOLD
+) {
+    mech_wave_cam_rails_mount(
+        track_len = track_len,
+        track_y = track_y,
+        base_z = base_z,
+        bar_d = bar_d,
+        rail_w = rail_w,
+        rail_h = rail_h,
+        overhang = overhang,
+        pinion_window_w = pinion_window_w,
+        bay_count = bay_count,
+        bay_pitch = bay_pitch,
+        detent_r = detent_r,
+        rail_color = rail_color
+    );
+}
+
+module st_wave_cam_rack_bar(
+    bar_len = 104.0,
+    bar_d = 11.0,
+    runner_h = 2.6,
+    lift_h = 13.5,
+    wavelength = 17.4,
+    rack_pitch = 6.108,
+    rack_teeth = 15,
+    ridge_w = 6.2,
+    steps = 96,
+    body_color = ST_HULL_DARK,
+    wave_color = ST_LCARS_GOLD,
+    crest_color = ST_CMD_RED,
+    swell_color = ST_LCARS_AMBER
+) {
+    mech_wave_cam_rack_bar(
+        bar_len = bar_len,
+        bar_d = bar_d,
+        runner_h = runner_h,
+        lift_h = lift_h,
+        wavelength = wavelength,
+        rack_pitch = rack_pitch,
+        rack_teeth = rack_teeth,
+        ridge_w = ridge_w,
+        steps = steps,
+        body_color = body_color,
+        wave_color = wave_color,
+        crest_color = crest_color,
+        swell_color = swell_color
+    );
+}
+
+module st_rotary_wave_pinion_knob(
+    wheel_r = 17.5,
+    pinion_teeth = 18,
+    pinion_h = 5.2,
+    tooth_h_pinion = 1.35,
+    hub_r1 = 11.4,
+    hub_r2 = 8.2,
+    hub_h = 2.4,
+    r_pitch = 8.5,
+    tooth_h = 0.85,
+    h_ratchet = 2.8,
+    axle_r = 4.4,
+    axle_clear = 0.25,
+    angles = [0, 120, 240],
+    body_color = ST_STAR_SILVER,
+    pointer_color = ST_CMD_RED,
+    nub_color = ST_LCARS_AMBER
+) {
+    mech_rotary_wave_pinion_knob(
+        wheel_r = wheel_r,
+        pinion_teeth = pinion_teeth,
+        pinion_h = pinion_h,
+        tooth_h_pinion = tooth_h_pinion,
+        hub_r1 = hub_r1,
+        hub_r2 = hub_r2,
+        hub_h = hub_h,
+        r_pitch = r_pitch,
+        tooth_h = tooth_h,
+        h_ratchet = h_ratchet,
+        axle_r = axle_r,
+        axle_clear = axle_clear,
+        angles = angles,
+        body_color = body_color,
+        pointer_color = pointer_color,
+        nub_color = nub_color
+    );
+}
+
+module st_circular_wave_track_3d(
+    r_in = 9.4,
+    r_out = 20.2,
+    base_z = 5.6,
+    low_h = 1.2,
+    lift_h = 10.0,
+    lobes = 3,
+    phase_deg = 270.0,
+    step_deg = 6,
+    track_color = ST_LCARS_AMBER,
+    crest_color = undef
+) {
+    mech_circular_wave_track_3d(
+        r_in = r_in,
+        r_out = r_out,
+        base_z = base_z,
+        low_h = low_h,
+        lift_h = lift_h,
+        lobes = lobes,
+        phase_deg = phase_deg,
+        step_deg = step_deg,
+        track_color = track_color,
+        crest_color = crest_color
+    );
+}
+
+module st_circular_wave_chamber_cutter(
+    r_chamber = 20.6,
+    r_axle_bore = 6.25,
+    lift_h = 10.0,
+    clear_margin = 2.0
+) {
+    mech_circular_wave_chamber_cutter(
+        r_chamber = r_chamber,
+        r_axle_bore = r_axle_bore,
+        lift_h = lift_h,
+        clear_margin = clear_margin
+    );
+}
+
+
 

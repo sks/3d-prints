@@ -217,6 +217,19 @@ module ecb08_marker_caddy() {
                 translate([sx, caddy_d * 0.5 - 1.6, sz])
                     fdm_teardrop_bore_y(len = 3.4, d = 10.3);
     }
+
+    // Reusable Captive 45-Deg Dovetail Sprint-Wave Track on Eraser Bay Floor (z = caddy_h - pocket_depth = 20.0 mm)
+    translate([eraser_cx, 0, 0])
+        st_wave_cam_rails_mount(
+            track_len = eraser_w - 6.0,
+            track_y = 0.0,
+            base_z = caddy_h - pocket_depth,
+            bar_d = 10.4,
+            pinion_window_w = 0.0,
+            bay_count = 5,
+            bay_pitch = 17.5,
+            rail_color = ST_LCARS_GOLD
+        );
 }
 
 module ecb08_magnetic_lcars_marker_sprint_caddy() {
@@ -232,7 +245,22 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         translate([0, caddy_y, 0])
             ecb08_marker_caddy();
 
-        // 2. 5x LCARS Sprint Badges on Z = 0 connected via breakaway sprues
+        // 2. 5x LCARS Sprint Badges + Traveling 5-Stage Sinusoidal Sprint Wave-Cam Bar on Z = 0 connected via breakaway sprues
+        translate([0.0, caddy_y + caddy_d * 0.5 + 11.0, 0])
+            st_wave_cam_rack_bar(
+                bar_len = 94.0,
+                bar_d = 10.4,
+                runner_h = 2.6,
+                lift_h = 9.5,
+                wavelength = 17.5,
+                rack_teeth = 0,
+                ridge_w = 5.6,
+                body_color = ST_HULL_DARK,
+                wave_color = ST_LCARS_GOLD,
+                crest_color = ST_BORG_GREEN,
+                swell_color = ST_LCARS_AMBER
+            );
+
         translate([-43.0, -4.0, 0])
             ecb08_sprint_badge("TODO", ST_SCI_BLUE);
         translate([43.0, -4.0, 0])
@@ -244,8 +272,14 @@ module ecb08_magnetic_lcars_marker_sprint_caddy() {
         translate([0.0, -62.0, 0])
             ecb08_sprint_badge("DEPLOYED", ST_BORG_GREEN);
 
-        // First-Layer Breakaway Print Sprues connecting Caddy & 5 Sprint Badges on Z = 0
+        // First-Layer Breakaway Print Sprues connecting Caddy, Wave-Cam Bar & 5 Sprint Badges on Z = 0
         st_color(ST_HULL_DARK) {
+            st_breakaway_sprue(
+                [0.0, caddy_y + caddy_d * 0.5 - 1.5],
+                [0.0, caddy_y + caddy_d * 0.5 + 11.0 - 4.0],
+                w = 2.2,
+                h = 0.8
+            );
             for (sx = [-43.0, 43.0]) {
                 st_breakaway_sprue(
                     [sx, caddy_y - caddy_d * 0.5 + 1.5],

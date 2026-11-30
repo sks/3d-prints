@@ -318,6 +318,9 @@ def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
             "mech_rotary_click_dial_pair(",
             "mech_captive_slider_pair(",
             "mech_superformula_dial_pair(",
+            "mech_wave_cam_rack_bar(",
+            "mech_rotary_wave_pinion_knob(",
+            "mech_circular_wave_track_3d(",
         )
     ):
         _add_hex_or_token(palette["surface"])
@@ -326,6 +329,32 @@ def discover_scad_colors(scad_path: Path) -> list[dict[str, str]]:
         role = role_m.group(1)
         if role in palette:
             _add_hex_or_token(palette[role])
+
+    if ("mech_wave_cam_rack_bar(" in text) or ("st_wave_cam_rack_bar(" in text):
+        if "with_theme(" in text:
+            _add_hex_or_token(palette["surface"])
+            _add_hex_or_token(palette["accent_primary"])
+            _add_hex_or_token(palette["danger"])
+            _add_hex_or_token(palette["accent_secondary"])
+        else:
+            _add_hex_or_token("ST_HULL_DARK")
+            _add_hex_or_token("ST_LCARS_GOLD")
+            _add_hex_or_token("ST_CMD_RED")
+            _add_hex_or_token("ST_LCARS_AMBER")
+    if ("mech_rotary_wave_pinion_knob(" in text) or ("st_rotary_wave_pinion_knob(" in text):
+        if "with_theme(" in text:
+            _add_hex_or_token(palette["highlight"])
+            _add_hex_or_token(palette["danger"])
+            _add_hex_or_token(palette["accent_secondary"])
+        else:
+            _add_hex_or_token("ST_STAR_SILVER")
+            _add_hex_or_token("ST_CMD_RED")
+            _add_hex_or_token("ST_LCARS_AMBER")
+    if ("mech_circular_wave_track_3d(" in text) or ("st_circular_wave_track_3d(" in text):
+        if "with_theme(" in text:
+            _add_hex_or_token(palette["accent_secondary"])
+        else:
+            _add_hex_or_token("ST_LCARS_AMBER")
 
     for m in token_re.finditer(text):
         _add_hex_or_token(m.group(0).strip('"'))

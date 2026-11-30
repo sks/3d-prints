@@ -165,33 +165,22 @@ module gt12_dye_pack_jammer_macro_media_box() {
                 );
         }
 
-        // PART C: Captive 45-Deg Dovetail ECM Jam-Power Slider (printed on Z=0!)
-        translate([26.0, slider_y, 0]) {
-            st_color(ST_CMD_RED)
-                difference() {
-                    union() {
-                        hull() {
-                            linear_extrude(height = 0.4)
-                                st_rounded_rect_2d(20.0, 15.0, 3.0);
-                            up(2.4)
-                                linear_extrude(height = 0.4)
-                                    st_rounded_rect_2d(20.0, 12.8, 3.0);
-                        }
-                        for (sy = [-1, 1])
-                            translate([0, sy * 6.9, 0])
-                                cylinder(h = 2.6, r = 1.2, $fn = 16);
-                    }
-                    for (sy = [-1, 1])
-                        translate([0, sy * 4.5, -0.5])
-                            linear_extrude(height = 4.0)
-                                st_lcars_pill_2d(12.0, 1.3);
-                }
-
-            st_color(ST_LCARS_GOLD)
-                up(2.6)
-                    linear_extrude(height = 2.0)
-                        st_rounded_rect_2d(12.0, 6.0, 2.0);
-        }
+        // PART C: Reusable Captive 45-Deg Dovetail ECM Sinusoidal Wave-Cam Slider (printed on Z=0!)
+        // Sweeps a 3-lobe sinusoidal ECM jam-power wave crest (+7.5 mm peak + harmonic flanking swells) across the 3 status zones!
+        translate([26.0, slider_y, 0])
+            st_wave_cam_rack_bar(
+                bar_len = 36.0,
+                bar_d = 14.8,
+                runner_h = 2.8,
+                lift_h = 7.5,
+                wavelength = 12.0,
+                rack_teeth = 0,
+                ridge_w = 5.6,
+                body_color = ST_CMD_RED,
+                wave_color = ST_LCARS_GOLD,
+                crest_color = ST_BORG_GREEN,
+                swell_color = ST_LCARS_AMBER
+            );
 
         // First-Layer Z=0 Breakaway Print Sprues connecting Part B & Part C to Part A
         st_color(ST_HULL_GREY) {

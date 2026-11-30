@@ -29,39 +29,11 @@ rack_h = 38.0; // [28:2:56]
 wave_lift_h = 13.5; // [8.0:0.5:16.0]
 
 
-// Smooth 5-lobe cosine-Gaussian traveling wave profile:
-// - Primary pop-up wave crest at dx = 0 lifts the active PS5 disc by +lift_h (13.5 mm)
-// - Neighboring bays at dx = ±wl ride the secondary harmonic wave swells (~54% lift)
-// - Outer bays at dx = ±2*wl ride the tertiary wave ripples (~15% lift)
-
 /* [Structural Lightweighting] */
 // Structural lightweighting core pattern (visible in slicer layer preview & underside)
 core_pattern = "ortho_rib"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
-function gt18_wave_z(dx, lift_h = 13.5, wl = 17.4) =
-    let(
-        u   = dx / wl,
-        env = exp(-0.48 * u * u),
-        osc = 0.5 * (1.0 + cos(u * 360.0))
-    )
-    max(0.0, lift_h * env * (0.12 + 0.88 * osc));
-
-// 18-tooth rounded involute pinion gear 2D profile on the Rotary Cut-Off Saw Knob (Part B)
-module gt18_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35) {
-    union() {
-        circle(r = r_pitch - tooth_h * 0.55, $fn = 72);
-        zrot_copies(n = teeth)
-            hull() {
-                right(r_pitch - tooth_h * 0.55)
-                    circle(r = tooth_h * 0.78, $fn = 16);
-                right(r_pitch + tooth_h * 0.50)
-                    circle(r = tooth_h * 0.40, $fn = 16);
-            }
-    }
-}
-
 module gt18_scoop_container_ps5_game_disc_rack() {
-
 
     base_h = 3.8;
     mag_boss_h = 5.8;
@@ -117,7 +89,7 @@ module gt18_scoop_container_ps5_game_disc_rack() {
 
                 // 2. SCOOP Container Safety Orange Corrugated Divider Ribs:
                 //    True sinusoidal corrugated walls (1.30 mm thick, amp = 0.85 mm -> t_eq = 1.99 mm stiffness!)
-                //    with Front 51-Deg Wave-Cam Pass-Through Tunnel + Rear 51-Deg Open Truss Arch (0.0 mm^2 overhang!)
+                //    with Reusable Front 51.3-Deg Wave-Cam Pass-Through Tunnel + Rear 51-Deg Open Truss Arch (0.0 mm^2 overhang!)
                 st_color(ST_LCARS_AMBER)
                     render(convexity = 8)
                         up(base_h - 0.2)
@@ -129,34 +101,16 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                                             rotate([0, 0, 90])
                                                 fdm_corrugated_wall_2d(len = rack_depth - 6.0, t = 1.30, amp = 0.85, waves = 5, steps = 48);
 
-                                        // (a) Front 51-Deg Vaulted Wave-Cam Pass-Through Tunnel at y = wave_track_y:
-                                        //     Clears the traveling sinusoidal wave crest (up to wave_lift_h + 3.2 mm) across all 7 ribs!
-                                        if (i == 3) {
-                                            // Center rib (wx = 0): single 51.3-deg front slope rises cleanly from middle pier (y = -19.2)
-                                            // to top edge so the front pinion-to-rack gear mesh window is 100% unobstructed with 0 overhang!
-                                            translate([0, wave_track_y + 7.3, 0])
-                                                rotate([90, 0, 90])
-                                                    linear_extrude(height = 8.0, center = true, convexity = 4)
-                                                        polygon([
-                                                            [-26.0, -1.0],
-                                                            [  0.0, -1.0],
-                                                            [  0.0, wave_lift_h + 3.4],
-                                                            [-16.0, wave_lift_h + 3.4 + 16.0 * 1.25],
-                                                            [-26.0, wave_lift_h + 3.4 + 16.0 * 1.25]
-                                                        ]);
-                                        } else {
-                                            // Outer 6 ribs: anchored by a 9.5 mm front pier + 51.3-deg gabled wave tunnel!
-                                            translate([0, wave_track_y, 0])
-                                                rotate([90, 0, 90])
-                                                    linear_extrude(height = 8.0, center = true, convexity = 4)
-                                                        polygon([
-                                                            [-7.2, -1.0],
-                                                            [ 7.2, -1.0],
-                                                            [ 7.2, wave_lift_h + 3.2],
-                                                            [ 0.0, wave_lift_h + 3.2 + 7.2 * 1.25],
-                                                            [-7.2, wave_lift_h + 3.2]
-                                                        ]);
-                                        }
+                                        // (a) Reusable 51.3-Deg Vaulted Wave-Cam Pass-Through Tunnel at y = wave_track_y
+                                        translate([0, wave_track_y, 0])
+                                            st_wave_tunnel_cutout_3d(
+                                                tunnel_w = 14.4,
+                                                lift_h = wave_lift_h,
+                                                clear_h = 3.2,
+                                                span_t = 8.0,
+                                                front_open = (i == 3),
+                                                front_reach = 26.0
+                                            );
 
                                         // (b) Rear Self-Supporting 51-Deg Open Truss Arch in each corrugated divider rib (0.0 mm^2 overhang!)
                                         translate([0, 9.0, 3.8])
@@ -172,41 +126,25 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                                     }
                             }
 
-                // 3. Leonida Gold Container Corner Locks, Captive 45-Deg Wave-Cam Dovetail Rails,
+                // 3. Leonida Gold Container Corner Locks, Reusable Captive 45-Deg Wave-Cam Dovetail Rails,
                 //    6 Bay-Click Detents, 16-Tooth Ratchet Hub & Split-Fork Snap-Fit Axle Post
+                st_wave_cam_rails_mount(
+                    track_len = rack_w - 8.0,
+                    track_y = wave_track_y,
+                    base_z = base_h,
+                    bar_d = bar_d,
+                    pinion_window_w = 41.0,
+                    bay_count = 6,
+                    bay_pitch = pitch_x,
+                    rail_color = ST_LCARS_GOLD
+                );
+
                 st_color(ST_LCARS_GOLD) {
                     for (sx = [-1, 1])
                         translate([sx * (rack_w * 0.5 - 2.2), 0, base_h - 0.2])
                             linear_extrude(height = 3.2)
                                 st_rounded_rect_2d(3.6, rack_depth - 6.0, 1.5);
 
-                    // Rear Full-Width Captive 45-Deg Dovetail Wave-Cam Rail (y = wave_track_y + 6.9) + 6 Bay Detent Bumps
-                    translate([0, wave_track_y + 6.9, base_h - 0.2]) {
-                        hull() {
-                            linear_extrude(height = 0.3)
-                                st_pill_2d(rack_w - 8.0, 2.6);
-                            translate([0, -0.85, 2.6])
-                                linear_extrude(height = 0.3)
-                                    st_pill_2d(rack_w - 8.0, 4.3);
-                        }
-                        for (b = [0 : 5])
-                            translate([(-2.5 + b) * pitch_x, -1.35, 0])
-                                cylinder(h = 2.8, r = 0.90, $fn = 16);
-                    }
-
-                    // Front Left & Right Captive 45-Deg Dovetail Wave-Cam Rails (y = wave_track_y - 6.9)
-                    // Leaves center [-20.5 .. +20.5] open so Part B's pinion gear engages Part C's front linear rack!
-                    for (sx = [-1, 1])
-                        translate([sx * (rack_w * 0.25 + 10.0), wave_track_y - 6.9, base_h - 0.2])
-                            hull() {
-                                linear_extrude(height = 0.3)
-                                    st_pill_2d(rack_w * 0.5 - 26.0, 2.6);
-                                translate([0, 0.85, 2.6])
-                                    linear_extrude(height = 0.3)
-                                        st_pill_2d(rack_w * 0.5 - 26.0, 4.3);
-                            }
-
-                    // 16-Tooth Ratchet Wheel & Split-Fork Axle Post on Front Saw Turret
                     translate([dial_pos[0], dial_pos[1], base_h - 0.2])
                         linear_extrude(height = 3.0, convexity = 8)
                             st_ratchet_wheel_2d(8.5, 16, 0.85);
@@ -222,116 +160,41 @@ module gt18_scoop_container_ps5_game_disc_rack() {
                     st_mag_pocket_bottom(8.28, 3.2);
         }
 
-        // PART B: Clicky 16-Tooth Rotary Cut-Off Saw Blade & 18-Tooth Wave-Drive Pinion Knob (printed on Z=0!)
-        translate([rotor_pos[0], rotor_pos[1], 0]) {
-            difference() {
-                union() {
-                    st_color(ST_STAR_SILVER) {
-                        // 18-tooth rounded pinion gear rim that drives Part C's linear rack teeth!
-                        linear_extrude(height = 5.2, convexity = 8)
-                            gt18_pinion_gear_2d(r_pitch = dial_r, teeth = 18, tooth_h = 1.35);
-                        up(5.0)
-                            cylinder(h = 2.4, r1 = 11.4, r2 = 8.2, $fn = 48);
-                    }
+        // PART B: Reusable Clicky 16-Tooth Rotary Cut-Off Saw Blade & 18-Tooth Wave-Drive Pinion Knob (printed on Z=0!)
+        translate([rotor_pos[0], rotor_pos[1], 0])
+            st_rotary_wave_pinion_knob(
+                wheel_r = dial_r,
+                pinion_teeth = 18,
+                pinion_h = 5.2,
+                hub_r1 = 11.4,
+                hub_r2 = 8.2,
+                hub_h = 2.4,
+                r_pitch = 8.5,
+                tooth_h = 0.85,
+                h_ratchet = 2.8,
+                axle_r = 4.4,
+                axle_clear = 0.25,
+                body_color = ST_STAR_SILVER,
+                pointer_color = ST_CMD_RED,
+                nub_color = ST_LCARS_AMBER
+            );
 
-                    st_color(ST_CMD_RED)
-                        translate([0, dial_r - 5.5, 5.0])
-                            linear_extrude(height = 1.6)
-                                st_delta_2d(8.0, 10.0, 0.5);
-                }
-
-                st_rotary_ratchet_socket(
-                    r_pitch = 8.5,
-                    tooth_h = 0.85,
-                    h_ratchet = 2.8,
-                    axle_r = 4.4,
-                    axle_clear = 0.25,
-                    total_h = 7.4
-                );
-            }
-
-            st_color(ST_LCARS_AMBER)
-                st_rotary_ratchet_nubs(
-                    r_pitch = 8.5,
-                    tooth_h = 0.85,
-                    h_nub = 2.7,
-                    nub_r = 0.85
-                );
-        }
-
-        // PART C: Traveling 5-Lobe Sinusoidal Wave-Cam & Linear Rack Pop-Up Slider Bar (printed flat on Z=0!)
-        // Slides inside Part A's captive 45-deg wave tunnel (y = wave_track_y) driven by Part B's pinion teeth.
-        translate([wave_bar_pos[0], wave_bar_pos[1], 0]) {
-            // 1. Captive 45-Deg Dovetail Base Runner, Front Linear Gear Rack & Rear Compliant Detent Spring (z = 0..2.6 mm)
-            st_color(ST_HULL_DARK)
-                render(convexity = 6)
-                    difference() {
-                        union() {
-                            hull() {
-                                linear_extrude(height = 0.3)
-                                    st_rounded_rect_2d(bar_len, bar_d, 2.4);
-                                up(2.3)
-                                    linear_extrude(height = 0.3)
-                                        st_rounded_rect_2d(bar_len, bar_d - 2.2, 2.0);
-                            }
-                            // Rear central detent catch bump that clicks against Part A's 6 bay-index bumps
-                            translate([0, bar_d * 0.5 - 0.25, 0])
-                                cylinder(h = 2.3, r = 0.90, $fn = 16);
-                        }
-
-                        // Front Linear Gear Rack Tooth Gullets (15 gullets at pitch = 6.108 mm along -Y edge)
-                        // Cut into the 45-deg beveled front edge so the outer profile still slides inside the front dovetail rails!
-                        for (ti = [-7 : 7])
-                            translate([ti * rack_pitch, -bar_d * 0.5 - 0.1, -0.2])
-                                cylinder(h = 3.2, r = 1.45, $fn = 16);
-
-                        // Compliant Flexure Relief Slot behind the rear bay-click detent bump
-                        translate([0, bar_d * 0.5 - 2.3, -0.5])
-                            linear_extrude(height = 3.6)
-                                st_pill_2d(16.0, 1.35);
-                    }
-
-            // 2. Sculpted Multi-Crest Sinusoidal Traveling Wave Ridge (z = 2.2 .. 2.4 + wave_lift_h)
-            //    Primary wave peak at x = 0 (+13.5 mm) pops up the active PS5 disc; harmonic swells at x = ±pitch_x
-            //    (+7.3 mm) and ±2*pitch_x (+2.0 mm) undulate neighboring discs in a smooth stadium wave!
-            st_color(ST_LCARS_GOLD)
-                rotate([90, 0, 0])
-                    linear_extrude(height = 6.2, center = true, convexity = 8)
-                        polygon(concat(
-                            [[-bar_len * 0.5 + 2.5, 2.1]],
-                            [for (s = [0 : 96])
-                                let(px = (-bar_len * 0.5 + 2.5) + s * ((bar_len - 5.0) / 96.0))
-                                [px, 2.4 + gt18_wave_z(px, wave_lift_h, pitch_x)]
-                            ],
-                            [[ bar_len * 0.5 - 2.5, 2.1]]
-                        ));
-
-            // 3. Active Pop-Up Wave Crest Saddle Cap (Command Red) & Harmonic Swell Markers (Safety Orange)
-            st_color(ST_CMD_RED)
-                rotate([90, 0, 0])
-                    linear_extrude(height = 6.6, center = true, convexity = 6)
-                        polygon(concat(
-                            [[-6.5, 2.4 + gt18_wave_z(-6.5, wave_lift_h, pitch_x) - 1.2]],
-                            [for (s = [0 : 24])
-                                let(px = -6.5 + s * (13.0 / 24.0))
-                                [px, 2.5 + gt18_wave_z(px, wave_lift_h, pitch_x)]
-                            ],
-                            [[ 6.5, 2.4 + gt18_wave_z( 6.5, wave_lift_h, pitch_x) - 1.2]]
-                        ));
-
-            st_color(ST_LCARS_AMBER)
-                for (sx = [-1, 1])
-                    rotate([90, 0, 0])
-                        linear_extrude(height = 6.4, center = true, convexity = 6)
-                            polygon(concat(
-                                [[sx * pitch_x - 4.8, 2.4 + gt18_wave_z(sx * pitch_x - 4.8, wave_lift_h, pitch_x) - 1.0]],
-                                [for (s = [0 : 16])
-                                    let(px = (sx * pitch_x - 4.8) + s * (9.6 / 16.0))
-                                    [px, 2.48 + gt18_wave_z(px, wave_lift_h, pitch_x)]
-                                ],
-                                [[sx * pitch_x + 4.8, 2.4 + gt18_wave_z(sx * pitch_x + 4.8, wave_lift_h, pitch_x) - 1.0]]
-                            ));
-        }
+        // PART C: Reusable Traveling 5-Lobe Sinusoidal Wave-Cam & Linear Rack Pop-Up Slider Bar (printed flat on Z=0!)
+        translate([wave_bar_pos[0], wave_bar_pos[1], 0])
+            st_wave_cam_rack_bar(
+                bar_len = bar_len,
+                bar_d = bar_d,
+                runner_h = 2.6,
+                lift_h = wave_lift_h,
+                wavelength = pitch_x,
+                rack_pitch = rack_pitch,
+                rack_teeth = 15,
+                ridge_w = 6.2,
+                body_color = ST_HULL_DARK,
+                wave_color = ST_LCARS_GOLD,
+                crest_color = ST_CMD_RED,
+                swell_color = ST_LCARS_AMBER
+            );
 
         // First-Layer Z=0 Breakaway Print Sprues uniting Part A, Part B & Part C on the build plate
         st_color(ST_HULL_GREY) {

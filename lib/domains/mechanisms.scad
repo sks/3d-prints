@@ -650,3 +650,428 @@ module mech_assert_slider_clearance(
     );
 }
 
+// ============================================================================
+// 6. TRAVELING SINUSOIDAL WAVE-CAM RACKS & CIRCULAR HARMONIC WAVE CAROUSELS
+// ============================================================================
+// Reusable linear and circular wave-motion primitives and drop-in sub-aggregates:
+//   - `mech_wave_cam_z()`          : 5-lobe cosine-Gaussian linear traveling wave profile
+//   - `mech_circular_wave_z()`     : 360-deg multi-crest polar harmonic wave profile
+//   - `mech_pinion_gear_2d()`      : Rounded involute pinion gear profile for wave-drive knobs
+//   - `mech_wave_tunnel_cutout_3d()`: Self-supporting 51.3-deg divider wave tunnel cutter
+//   - `mech_wave_cam_rails_mount()`: Captive 45-deg dovetail wave guide rails + bay detents
+//   - `mech_wave_cam_rack_bar()`   : Z=0 multi-crest sinusoidal wave-cam & linear rack slider bar
+//   - `mech_rotary_wave_pinion_knob()`: Z=0 clicky rotary pinion knob driving a wave-cam rack bar
+//   - `mech_circular_wave_track_3d()`: 360-deg annular harmonic wave-cam track for rotary turrets
+//   - `mech_circular_wave_chamber_cutter()`: 45-deg vaulted underside wave-chamber cutter
+// ============================================================================
+
+// Smooth 5-lobe cosine-Gaussian linear traveling wave height z(dx) in mm:
+// - Primary pop-up wave crest at dx = 0 lifts the active item by +lift_h
+// - Neighboring bays at dx = ±wavelength ride secondary harmonic wave swells (~54% lift)
+// - Outer bays at dx = ±2*wavelength ride tertiary harmonic wave ripples (~15% lift)
+function mech_wave_cam_z(dx, lift_h = 12.0, wavelength = 17.4, decay = 0.48, floor_ratio = 0.12) =
+    let(
+        u   = dx / max(1.0, wavelength),
+        env = exp(-decay * u * u),
+        osc = 0.5 * (1.0 + cos(u * 360.0))
+    )
+    max(0.0, lift_h * env * (floor_ratio + (1.0 - floor_ratio) * osc));
+
+// Continuous 360-deg polar multi-crest harmonic wave height z(angle_deg) in mm:
+// - Dominant primary pop-up crest (+lift_h) centered at `phase_deg` (default 270 deg = -Y front)
+// - `(lobes - 1)` secondary harmonic wave swells (~38.5% lift) spaced around the annulus
+// - Smooth 0.0 mm troughs between crests so spinning a turret creates a continuous wave
+function mech_circular_wave_z(angle_deg, lift_h = 10.0, lobes = 3, phase_deg = 270.0) =
+    let(
+        d   = angle_deg - phase_deg,
+        env = 0.18 + 0.82 * (0.5 * (1.0 + cos(d))),
+        osc = 0.5 * (1.0 + cos(max(1, lobes) * d))
+    )
+    max(0.0, lift_h * env * osc);
+
+//! @component mech_pinion_gear_2d
+//! @domain Mechanisms
+//! @summary Rounded involute 2D pinion drive gear profile for rotary knobs that drive linear wave-cam rack bars.
+//! @snippet_z0 linear_extrude(height = 5.2) mech_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35);
+//! @snippet_bosl2 linear_extrude(height = 5.2) mech_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35);
+module mech_pinion_gear_2d(r_pitch = 17.5, teeth = 18, tooth_h = 1.35) {
+    union() {
+        circle(r = r_pitch - tooth_h * 0.55, $fn = max(48, teeth * 4));
+        zrot_copies(n = teeth)
+            hull() {
+                right(r_pitch - tooth_h * 0.55)
+                    circle(r = tooth_h * 0.78, $fn = 16);
+                right(r_pitch + tooth_h * 0.50)
+                    circle(r = tooth_h * 0.40, $fn = 16);
+            }
+    }
+}
+
+//! @component mech_wave_tunnel_cutout_3d
+//! @domain Mechanisms
+//! @summary Self-supporting 51.3-deg gabled pass-through tunnel cutter for vertical divider walls over a traveling wave-cam bar (0.0 mm^2 steep overhang).
+//! @snippet_z0 translate([wx, wave_track_y, base_h - 0.2]) mech_wave_tunnel_cutout_3d(tunnel_w = 14.4, lift_h = 13.5);
+//! @snippet_bosl2 translate([0, wave_track_y, base_h - 0.2]) mech_wave_tunnel_cutout_3d(tunnel_w = 14.4, lift_h = 13.5, front_open = true);
+module mech_wave_tunnel_cutout_3d(
+    tunnel_w = 14.4,
+    lift_h = 13.5,
+    clear_h = 3.2,
+    span_t = 8.0,
+    front_open = false,
+    front_reach = 26.0
+) {
+    hw = tunnel_w * 0.5;
+    vh = lift_h + clear_h;
+    if (front_open) {
+        translate([0, hw + 0.1, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = span_t, center = true, convexity = 4)
+                    polygon([
+                        [-front_reach, -1.0],
+                        [ 0.0,         -1.0],
+                        [ 0.0,          vh + 0.2],
+                        [-16.0,         vh + 0.2 + 16.0 * 1.25],
+                        [-front_reach,  vh + 0.2 + 16.0 * 1.25]
+                    ]);
+    } else {
+        rotate([90, 0, 90])
+            linear_extrude(height = span_t, center = true, convexity = 4)
+                polygon([
+                    [-hw, -1.0],
+                    [ hw, -1.0],
+                    [ hw,  vh],
+                    [ 0.0, vh + hw * 1.25],
+                    [-hw,  vh]
+                ]);
+    }
+}
+
+//! @component mech_wave_cam_rails_mount
+//! @domain Mechanisms
+//! @summary Stationary Part-A captive 45-deg dovetail guide rails + tactile bay-indexing detent bumps for a linear traveling wave-cam bar.
+//! @snippet_z0 mech_wave_cam_rails_mount(track_len = 102.0, track_y = -26.5, base_z = 3.8, bay_count = 6, bay_pitch = 17.4);
+//! @snippet_bosl2 with_theme("vice") mech_wave_cam_rails_mount(track_len = 102.0, track_y = -26.5, base_z = 3.8);
+module mech_wave_cam_rails_mount(
+    track_len = 102.0,
+    track_y = 0.0,
+    base_z = 3.8,
+    bar_d = 11.0,
+    rail_w = 2.6,
+    rail_h = 2.6,
+    overhang = 0.85,
+    pinion_window_w = 41.0,
+    bay_count = 6,
+    bay_pitch = 17.4,
+    detent_r = 0.90,
+    rail_color = undef
+) {
+    rl_c   = is_undef(rail_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : rail_color;
+    ry_off = bar_d * 0.5 + 1.4;
+
+    fdm_color(rl_c) {
+        // 1. Rear full-width captive 45-deg dovetail rail + tactile bay-indexing detent bumps
+        translate([0, track_y + ry_off, base_z - 0.2]) {
+            hull() {
+                linear_extrude(height = 0.3)
+                    dom_pill_2d(track_len, rail_w);
+                translate([0, -overhang, rail_h])
+                    linear_extrude(height = 0.3)
+                        dom_pill_2d(track_len, rail_w + overhang * 2.0);
+            }
+            if (bay_count > 0)
+                for (b = [0 : bay_count - 1])
+                    translate([(b - (bay_count - 1) * 0.5) * bay_pitch, -(rail_w * 0.5 + 0.05), 0])
+                        cylinder(h = rail_h + 0.2, r = detent_r, $fn = 16);
+        }
+
+        // 2. Front captive 45-deg dovetail rail (split around central pinion gear window when pinion_window_w > 0)
+        if (pinion_window_w <= 0.0) {
+            translate([0, track_y - ry_off, base_z - 0.2])
+                hull() {
+                    linear_extrude(height = 0.3)
+                        dom_pill_2d(track_len, rail_w);
+                    translate([0, overhang, rail_h])
+                        linear_extrude(height = 0.3)
+                            dom_pill_2d(track_len, rail_w + overhang * 2.0);
+                }
+        } else {
+            seg_len = max(8.0, (track_len - pinion_window_w) * 0.5);
+            seg_cx  = pinion_window_w * 0.5 + seg_len * 0.5;
+            for (sx = [-1, 1])
+                translate([sx * seg_cx, track_y - ry_off, base_z - 0.2])
+                    hull() {
+                        linear_extrude(height = 0.3)
+                            dom_pill_2d(seg_len, rail_w);
+                        translate([0, overhang, rail_h])
+                            linear_extrude(height = 0.3)
+                                dom_pill_2d(seg_len, rail_w + overhang * 2.0);
+                    }
+        }
+    }
+}
+
+//! @component mech_wave_cam_rack_bar
+//! @domain Mechanisms
+//! @summary Support-free Z=0 Traveling Multi-Crest Sinusoidal Wave-Cam & Linear Rack Pop-Up Slider Bar with captive 45-deg dovetail runner, front rack teeth, rear flexure detent, and harmonic wave swells.
+//! @snippet_z0 translate([0, 58, 0]) mech_wave_cam_rack_bar(bar_len = 104.0, lift_h = 13.5, wavelength = 17.4);
+//! @snippet_bosl2 with_theme("vice") translate([0, 58, 0]) mech_wave_cam_rack_bar(bar_len = 104.0, lift_h = 13.5, wavelength = 17.4);
+module mech_wave_cam_rack_bar(
+    bar_len = 104.0,
+    bar_d = 11.0,
+    runner_h = 2.6,
+    lift_h = 13.5,
+    wavelength = 17.4,
+    rack_pitch = 6.108,
+    rack_teeth = 15,
+    ridge_w = 6.2,
+    steps = 96,
+    body_color = undef,
+    wave_color = undef,
+    crest_color = undef,
+    swell_color = undef
+) {
+    bd_c   = is_undef(body_color)  ? dom_token("surface", CLR_HULL_DARK)          : body_color;
+    wv_c   = is_undef(wave_color)  ? dom_token("accent_primary", CLR_ACCENT_GOLD) : wave_color;
+    cr_c   = is_undef(crest_color) ? dom_token("danger", CLR_ACCENT_RED)          : crest_color;
+    sw_c   = is_undef(swell_color) ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : swell_color;
+    z_root = runner_h - 0.2;
+    x_span = max(12.0, bar_len - 5.0);
+    half_n = floor(max(0, rack_teeth - 1) * 0.5);
+
+    union() {
+        // 1. Captive 45-deg dovetail base runner, front linear gear rack gullets & rear flexure detent spring
+        fdm_color(bd_c)
+            render(convexity = 6)
+                difference() {
+                    union() {
+                        hull() {
+                            linear_extrude(height = 0.3)
+                                dom_rounded_rect_2d(bar_len, bar_d, 2.4);
+                            up(runner_h - 0.3)
+                                linear_extrude(height = 0.3)
+                                    dom_rounded_rect_2d(bar_len, bar_d - 2.2, 2.0);
+                        }
+                        translate([0, bar_d * 0.5 - 0.25, 0])
+                            cylinder(h = runner_h - 0.3, r = 0.90, $fn = 16);
+                    }
+
+                    if (rack_teeth > 0 && rack_pitch > 1.5)
+                        for (ti = [-half_n : half_n])
+                            translate([ti * rack_pitch, -bar_d * 0.5 - 0.1, -0.2])
+                                cylinder(h = runner_h + 0.6, r = min(1.45, rack_pitch * 0.25), $fn = 16);
+
+                    translate([0, bar_d * 0.5 - 2.3, -0.5])
+                        linear_extrude(height = runner_h + 1.0)
+                            dom_pill_2d(min(16.0, bar_len * 0.36), 1.35);
+                }
+
+        // 2. Sculpted multi-crest sinusoidal traveling wave ridge (0.0 mm^2 overhang on Z=0)
+        fdm_color(wv_c)
+            rotate([90, 0, 0])
+                linear_extrude(height = ridge_w, center = true, convexity = 8)
+                    polygon(concat(
+                        [[-x_span * 0.5, z_root - 0.3]],
+                        [for (s = [0 : steps])
+                            let(px = -x_span * 0.5 + s * (x_span / steps))
+                            [px, z_root + mech_wave_cam_z(px, lift_h, wavelength)]
+                        ],
+                        [[ x_span * 0.5, z_root - 0.3]]
+                    ));
+
+        // 3. Active primary pop-up wave crest saddle cap (at dx = 0)
+        if (cr_c != "none") {
+            cr_hw = min(6.5, wavelength * 0.38);
+            fdm_color(cr_c)
+                rotate([90, 0, 0])
+                    linear_extrude(height = ridge_w + 0.4, center = true, convexity = 6)
+                        polygon(concat(
+                            [[-cr_hw, z_root + mech_wave_cam_z(-cr_hw, lift_h, wavelength) - 1.1]],
+                            [for (s = [0 : 20])
+                                let(px = -cr_hw + s * (2.0 * cr_hw / 20.0))
+                                [px, z_root + 0.1 + mech_wave_cam_z(px, lift_h, wavelength)]
+                            ],
+                            [[ cr_hw, z_root + mech_wave_cam_z( cr_hw, lift_h, wavelength) - 1.1]]
+                        ));
+        }
+
+        // 4. Secondary harmonic wave swell markers (at dx = ±wavelength when bar_len spans >= 2.2*wavelength)
+        if (sw_c != "none" && x_span * 0.5 >= wavelength + 4.5) {
+            sw_hw = min(4.8, wavelength * 0.28);
+            fdm_color(sw_c)
+                for (sx = [-1, 1])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = ridge_w + 0.2, center = true, convexity = 6)
+                            polygon(concat(
+                                [[sx * wavelength - sw_hw, z_root + mech_wave_cam_z(sx * wavelength - sw_hw, lift_h, wavelength) - 0.9]],
+                                [for (s = [0 : 16])
+                                    let(px = (sx * wavelength - sw_hw) + s * (2.0 * sw_hw / 16.0))
+                                    [px, z_root + 0.08 + mech_wave_cam_z(px, lift_h, wavelength)]
+                                ],
+                                [[sx * wavelength + sw_hw, z_root + mech_wave_cam_z(sx * wavelength + sw_hw, lift_h, wavelength) - 0.9]]
+                            ));
+        }
+    }
+}
+
+//! @component mech_rotary_wave_pinion_knob
+//! @domain Mechanisms
+//! @summary Right-side-up Z=0 clicky rotary pinion knob with outer rounded gear teeth (driving a wave-cam rack bar), underside ratchet socket, and non-erased compliant detent nubs.
+//! @snippet_z0 translate([76, -14, 0]) mech_rotary_wave_pinion_knob(wheel_r = 17.5, pinion_teeth = 18, r_pitch = 8.5, axle_r = 4.4);
+//! @snippet_bosl2 with_theme("vice") translate([76, -14, 0]) mech_rotary_wave_pinion_knob(wheel_r = 17.5, pinion_teeth = 18);
+module mech_rotary_wave_pinion_knob(
+    wheel_r = 17.5,
+    pinion_teeth = 18,
+    pinion_h = 5.2,
+    tooth_h_pinion = 1.35,
+    hub_r1 = 11.4,
+    hub_r2 = 8.2,
+    hub_h = 2.4,
+    r_pitch = 8.5,
+    tooth_h = 0.85,
+    h_ratchet = 2.8,
+    axle_r = 4.4,
+    axle_clear = 0.25,
+    angles = [0, 120, 240],
+    body_color = undef,
+    pointer_color = undef,
+    nub_color = undef
+) {
+    bd_c  = is_undef(body_color)    ? dom_token("highlight", CLR_STAR_SILVER)      : body_color;
+    pt_c  = is_undef(pointer_color) ? dom_token("danger", CLR_ACCENT_RED)          : pointer_color;
+    nb_c  = is_undef(nub_color)     ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : nub_color;
+    tot_h = pinion_h + hub_h - 0.2;
+
+    union() {
+        difference() {
+            union() {
+                fdm_color(bd_c) {
+                    linear_extrude(height = pinion_h, convexity = 8)
+                        mech_pinion_gear_2d(r_pitch = wheel_r, teeth = pinion_teeth, tooth_h = tooth_h_pinion);
+                    up(pinion_h - 0.2)
+                        cylinder(h = hub_h, r1 = hub_r1, r2 = hub_r2, $fn = 48);
+                }
+
+                if (pt_c != "none")
+                    fdm_color(pt_c)
+                        translate([0, wheel_r - 5.5, pinion_h - 0.2])
+                            linear_extrude(height = 1.6)
+                                hull() {
+                                    translate([0, 3.8]) circle(r = 0.6, $fn = 16);
+                                    translate([-3.4, -3.4]) circle(r = 0.6, $fn = 16);
+                                    translate([ 3.4, -3.4]) circle(r = 0.6, $fn = 16);
+                                }
+            }
+
+            mech_rotary_ratchet_socket(
+                r_pitch = r_pitch,
+                tooth_h = tooth_h,
+                h_ratchet = h_ratchet,
+                axle_r = axle_r,
+                axle_clear = axle_clear,
+                total_h = tot_h,
+                angles = angles
+            );
+        }
+
+        fdm_color(nb_c)
+            mech_rotary_ratchet_nubs(
+                r_pitch = r_pitch,
+                tooth_h = tooth_h,
+                h_nub = h_ratchet - 0.1,
+                nub_r = 0.85,
+                angles = angles
+            );
+    }
+}
+
+//! @component mech_circular_wave_track_3d
+//! @domain Mechanisms
+//! @summary Stationary or rotor-mounted 360-deg multi-crest harmonic wave-cam annulus (0.0 mm^2 overhang on Z=0) that elevates tools/bits/pens in a continuous wave with a primary pop-up summit at `phase_deg`.
+//! @snippet_z0 mech_circular_wave_track_3d(r_in = 9.4, r_out = 20.2, base_z = 5.6, low_h = 1.2, lift_h = 12.0, lobes = 3);
+//! @snippet_bosl2 with_theme("startrek") mech_circular_wave_track_3d(r_in = 9.4, r_out = 20.2, base_z = 5.6, lift_h = 12.0, lobes = 3);
+module mech_circular_wave_track_3d(
+    r_in = 9.4,
+    r_out = 20.2,
+    base_z = 5.6,
+    low_h = 1.2,
+    lift_h = 10.0,
+    lobes = 3,
+    phase_deg = 270.0,
+    step_deg = 6,
+    track_color = undef,
+    crest_color = undef
+) {
+    tr_c  = is_undef(track_color) ? dom_token("accent_secondary", CLR_ACCENT_AMBER) : track_color;
+    r_mid = (r_in + r_out) * 0.5;
+    w_rad = max(1.6, r_out - r_in);
+    seg_t = max(1.4, 2.0 * 3.14159265 * r_mid * (step_deg / 360.0) * 0.85);
+
+    fdm_color(tr_c)
+        render(convexity = 8)
+            union() {
+                up(base_z)
+                    linear_extrude(height = low_h, convexity = 6)
+                        difference() {
+                            circle(r = r_out, $fn = 64);
+                            circle(r = r_in, $fn = 48);
+                        }
+
+                for (a = [0 : step_deg : 360 - step_deg]) {
+                    h1 = low_h + mech_circular_wave_z(a, lift_h, lobes, phase_deg);
+                    h2 = low_h + mech_circular_wave_z(a + step_deg, lift_h, lobes, phase_deg);
+                    if (h1 > low_h + 0.08 || h2 > low_h + 0.08)
+                        hull() {
+                            rotate([0, 0, a])
+                                translate([r_mid, 0, base_z])
+                                    linear_extrude(height = h1)
+                                        square([w_rad, seg_t], center = true);
+                            rotate([0, 0, a + step_deg])
+                                translate([r_mid, 0, base_z])
+                                    linear_extrude(height = h2)
+                                        square([w_rad, seg_t], center = true);
+                        }
+                }
+            }
+
+    if (!is_undef(crest_color) && crest_color != "none") {
+        fdm_color(crest_color)
+            render(convexity = 6)
+                for (da = [-12 : 6 : 6]) {
+                    a1 = phase_deg + da;
+                    a2 = phase_deg + da + 6;
+                    z1 = base_z + low_h + mech_circular_wave_z(a1, lift_h, lobes, phase_deg);
+                    z2 = base_z + low_h + mech_circular_wave_z(a2, lift_h, lobes, phase_deg);
+                    hull() {
+                        rotate([0, 0, a1])
+                            translate([r_mid, 0, z1 - 1.0])
+                                linear_extrude(height = 1.15)
+                                    square([w_rad + 0.2, seg_t], center = true);
+                        rotate([0, 0, a2])
+                            translate([r_mid, 0, z2 - 1.0])
+                                linear_extrude(height = 1.15)
+                                    square([w_rad + 0.2, seg_t], center = true);
+                    }
+                }
+    }
+}
+
+//! @component mech_circular_wave_chamber_cutter
+//! @domain Mechanisms
+//! @summary Self-supporting 45-deg vaulted underside annular wave-cam clearance chamber cutter for rotary turrets that spin 360 deg over `mech_circular_wave_track_3d`.
+//! @snippet_z0 mech_circular_wave_chamber_cutter(r_chamber = 20.6, r_axle_bore = 6.25, lift_h = 15.0);
+//! @snippet_bosl2 mech_circular_wave_chamber_cutter(r_chamber = 20.6, r_axle_bore = 6.25, lift_h = 15.0);
+module mech_circular_wave_chamber_cutter(
+    r_chamber = 20.6,
+    r_axle_bore = 6.25,
+    lift_h = 10.0,
+    clear_margin = 2.0
+) {
+    cam_clear_h = lift_h + clear_margin;
+    cone_h      = max(0.6, (r_chamber - r_axle_bore) * 1.01);
+    translate([0, 0, -0.2])
+        cylinder(h = cam_clear_h + 0.2, r = r_chamber, $fn = 56);
+    up(cam_clear_h - 0.05)
+        cylinder(h = cone_h, r1 = r_chamber, r2 = r_axle_bore, $fn = 56);
+}
+
+
