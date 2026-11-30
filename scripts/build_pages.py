@@ -3135,7 +3135,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta name="twitter:description" content="{_esc(meta_desc)}" />
     <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../styles.css?v=20261129d" />
     <script type="importmap">
       {{
         "imports": {{
@@ -3470,7 +3470,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta property="og:description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples and an engineering glossary." />
     <meta property="og:url" content="{_esc(base_url)}guides/" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../styles.css?v=20261129d" />
     <script type="importmap">
       {{
         "imports": {{
@@ -4923,11 +4923,7 @@ def _write_single_model_seo_page(
     <meta name="twitter:title" content="{_esc(page_title)}" />
     <meta name="twitter:description" content="{_esc(desc)}" />
     <meta name="twitter:image" content="{_esc(hero_abs)}" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css"
-    />
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../styles.css?v=20261129d" />
     <script type="importmap">
       {{
         "imports": {{
