@@ -27,23 +27,31 @@ relief_depth = 6.0;            // [3.5:0.5:12.0]
 include_keyhole = true;
 
 /* [FACS Expression Preset] */
-expr_preset = "happy";         // ["neutral", "happy", "sad", "surprised", "angry", "skeptical", "wink", "custom"]
+expr_preset = "happy";         // ["neutral", "happy", "wry_smirk", "playful_tongue", "sad", "surprised", "angry", "skeptical", "wink", "custom"]
 
 /* [Eyes & Brows] */
 eye_openness = 0.88;           // [0.10:0.05:1.30]
+eye_asymmetry = 0.00;          // [-1.00:0.05:1.00]
 eye_tilt = 5.0;                // [-15:1:15]
 iris_size = 1.00;              // [0.70:0.05:1.40]
 brow_height = 0.30;            // [-0.80:0.05:1.00]
 brow_arch = 0.45;              // [-0.20:0.05:1.00]
 brow_furrow = 0.00;            // [-0.80:0.05:1.00]
+brow_asymmetry = 0.00;         // [-1.00:0.05:1.00]
 pupil_gaze_x = 0.00;           // [-1.00:0.10:1.00]
 pupil_gaze_y = 0.00;           // [-1.00:0.10:1.00]
 
 /* [Mouth, Cheeks & Jaw] */
 mouth_smile = 0.85;            // [-1.00:0.05:1.00]
+mouth_shift_x = 0.00;          // [-1.00:0.05:1.00]
+mouth_asymmetry = 0.00;        // [-1.00:0.05:1.00]
+mouth_pucker = 0.00;           // [0.00:0.05:1.00]
+upper_lip_raise = 0.00;        // [0.00:0.05:1.00]
+lower_lip_depress = 0.00;      // [0.00:0.05:1.00]
 mouth_openness = 0.30;         // [0.00:0.05:1.00]
 lip_fullness = 1.00;           // [0.50:0.10:1.80]
 jaw_drop = 0.15;               // [0.00:0.05:1.00]
+jaw_shift_x = 0.00;            // [-1.00:0.05:1.00]
 tongue_protrusion = 0.00;      // [0.00:0.05:1.00]
 cheek_puff = 0.65;             // [0.00:0.05:1.00]
 
@@ -57,6 +65,7 @@ ear_protrusion = 0.50;         // [0.10:0.05:1.00]
 
 /* [Hair, Beard & Mustache] */
 hair_style = "short_crop";     // ["none", "short_crop", "parted_waves", "curly_crown", "spiky_crest"]
+hair_length = 0.55;            // [0.10:0.05:1.40]
 beard_style = "none";          // ["none", "stubble", "goatee", "full_beard", "handlebar_mustache", "chevron_mustache"]
 beard_length = 0.50;           // [0.10:0.10:1.00]
 mustache_curl = 0.20;          // [0.00:0.10:1.00]
@@ -95,20 +104,37 @@ expr = (expr_preset == "custom")
         cheek_puff = cheek_puff,
         pupil_gaze_x = pupil_gaze_x,
         pupil_gaze_y = pupil_gaze_y,
-        tongue_protrusion = tongue_protrusion
+        tongue_protrusion = tongue_protrusion,
+        mouth_shift_x = mouth_shift_x,
+        mouth_asymmetry = mouth_asymmetry,
+        mouth_pucker = mouth_pucker,
+        jaw_shift_x = jaw_shift_x,
+        upper_lip_raise = upper_lip_raise,
+        lower_lip_depress = lower_lip_depress,
+        eye_asymmetry = eye_asymmetry,
+        brow_asymmetry = brow_asymmetry
     )
     : face_expression_spec(
         preset = expr_preset,
         pupil_gaze_x = pupil_gaze_x,
         pupil_gaze_y = pupil_gaze_y,
-        tongue_protrusion = tongue_protrusion
+        tongue_protrusion = (tongue_protrusion != 0) ? tongue_protrusion : undef,
+        mouth_shift_x = (mouth_shift_x != 0) ? mouth_shift_x : undef,
+        mouth_asymmetry = (mouth_asymmetry != 0) ? mouth_asymmetry : undef,
+        mouth_pucker = (mouth_pucker != 0) ? mouth_pucker : undef,
+        jaw_shift_x = (jaw_shift_x != 0) ? jaw_shift_x : undef,
+        upper_lip_raise = (upper_lip_raise != 0) ? upper_lip_raise : undef,
+        lower_lip_depress = (lower_lip_depress != 0) ? lower_lip_depress : undef,
+        eye_asymmetry = (eye_asymmetry != 0) ? eye_asymmetry : undef,
+        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef
     );
 
 hair = face_hair_spec(
     beard_style = beard_style,
     beard_length = beard_length,
     mustache_curl = mustache_curl,
-    hair_style = hair_style
+    hair_style = hair_style,
+    hair_length = hair_length
 );
 
 face_complete_assembly(
@@ -155,17 +181,25 @@ export function generateFaceScadSource(baseScadCode, state = {}) {
     ["core_pattern", `"${escapeScadString(state.core_pattern || "isogrid")}"`],
     ["expr_preset", `"${escapeScadString(state.expr_preset || "custom")}"`],
     ["eye_openness", Number(state.eye_openness ?? 0.88).toFixed(2)],
+    ["eye_asymmetry", Number(state.eye_asymmetry ?? 0.0).toFixed(2)],
     ["eye_tilt", Number(state.eye_tilt ?? 5.0).toFixed(1)],
     ["iris_size", Number(state.iris_size ?? 1.0).toFixed(2)],
     ["brow_height", Number(state.brow_height ?? 0.30).toFixed(2)],
     ["brow_arch", Number(state.brow_arch ?? 0.45).toFixed(2)],
     ["brow_furrow", Number(state.brow_furrow ?? 0.0).toFixed(2)],
+    ["brow_asymmetry", Number(state.brow_asymmetry ?? 0.0).toFixed(2)],
     ["pupil_gaze_x", Number(state.pupil_gaze_x ?? 0.0).toFixed(2)],
     ["pupil_gaze_y", Number(state.pupil_gaze_y ?? 0.0).toFixed(2)],
     ["mouth_smile", Number(state.mouth_smile ?? 0.85).toFixed(2)],
+    ["mouth_shift_x", Number(state.mouth_shift_x ?? 0.0).toFixed(2)],
+    ["mouth_asymmetry", Number(state.mouth_asymmetry ?? 0.0).toFixed(2)],
+    ["mouth_pucker", Number(state.mouth_pucker ?? 0.0).toFixed(2)],
+    ["upper_lip_raise", Number(state.upper_lip_raise ?? 0.0).toFixed(2)],
+    ["lower_lip_depress", Number(state.lower_lip_depress ?? 0.0).toFixed(2)],
     ["mouth_openness", Number(state.mouth_openness ?? 0.30).toFixed(2)],
     ["lip_fullness", Number(state.lip_fullness ?? 1.0).toFixed(2)],
     ["jaw_drop", Number(state.jaw_drop ?? 0.15).toFixed(2)],
+    ["jaw_shift_x", Number(state.jaw_shift_x ?? 0.0).toFixed(2)],
     ["tongue_protrusion", Number(state.tongue_protrusion ?? 0.0).toFixed(2)],
     ["cheek_puff", Number(state.cheek_puff ?? 0.65).toFixed(2)],
     ["nose_width", Number(state.nose_width ?? 1.0).toFixed(2)],
@@ -175,6 +209,7 @@ export function generateFaceScadSource(baseScadCode, state = {}) {
     ["ear_size", Number(state.ear_size ?? 1.0).toFixed(2)],
     ["ear_protrusion", Number(state.ear_protrusion ?? 0.5).toFixed(2)],
     ["hair_style", `"${escapeScadString(state.hair_style || "short_crop")}"`],
+    ["hair_length", Number(state.hair_length ?? 0.55).toFixed(2)],
     ["beard_style", `"${escapeScadString(state.beard_style || "none")}"`],
     ["beard_length", Number(state.beard_length ?? 0.5).toFixed(2)],
     ["mustache_curl", Number(state.mustache_curl ?? 0.2).toFixed(2)],

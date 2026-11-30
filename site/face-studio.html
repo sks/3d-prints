@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-page-kind="face-studio">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Human Face &amp; Expression Studio — 3D Prints</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>Human Face &amp; Expression Studio — 3D Prints Studio</title>
+  <link rel="stylesheet" href="./styles.css?v=20261130a" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("3d_prints_theme_v1");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script type="importmap">
     {
       "imports": {
@@ -14,32 +24,49 @@
     }
   </script>
   <style>
-    .face-studio-grid { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+    .face-studio-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; max-width: 1440px; margin: 0 auto; align-items: start; }
     @media (max-width: 900px) { .face-studio-grid { grid-template-columns: 1fr; } }
-    .face-controls { display: flex; flex-direction: column; gap: 1rem; max-height: 82vh; overflow-y: auto; padding-right: 0.5rem; }
-    .face-group { border: 1px solid var(--border, #2a3142); border-radius: 10px; padding: 0.9rem; background: var(--surface, #141923); }
-    .face-group h3 { margin: 0 0 0.65rem 0; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent, #6ee7b7); }
-    .face-field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.6rem; font-size: 0.85rem; }
-    .face-field label { display: flex; justify-content: space-between; }
-    .face-preview-card { display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--border, #2a3142); border-radius: 12px; padding: 1.25rem; background: var(--surface, #141923); }
-    #faceCanvas { width: 100%; height: 520px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 100%); }
-    .face-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-    .webcam-stage { position: relative; width: 100%; height: 210px; border-radius: 8px; overflow: hidden; background: #090d16; border: 1px solid rgba(110, 231, 183, 0.25); }
+    .face-controls { display: flex; flex-direction: column; gap: 0.9rem; max-height: calc(100vh - var(--topbar-h) - 2.5rem); overflow-y: auto; padding-right: 0.35rem; }
+    @media (max-width: 900px) { .face-controls { max-height: none; } }
+    .face-group { border: 1px solid var(--border, #263248); border-radius: 10px; padding: 0.9rem; background: var(--bg-panel, #111827); }
+    .face-group h3 { margin: 0 0 0.65rem 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent, #2dd4bf); }
+    .face-field { display: flex; flex-direction: column; gap: 0.28rem; margin-bottom: 0.6rem; font-size: 0.82rem; color: var(--text-muted, #94a3b8); font-weight: 600; }
+    .face-field label { display: flex; justify-content: space-between; align-items: center; }
+    .face-field select { width: 100%; height: 34px; background: var(--bg-app, #0b0f17); color: var(--text-main, #f1f5f9); border: 1px solid var(--border, #263248); border-radius: var(--radius-sm, 7px); padding: 0.35rem 0.55rem; font-size: 0.82rem; font-family: var(--font-sans); }
+    .face-field input[type="range"] { width: 100%; accent-color: var(--accent, #2dd4bf); cursor: pointer; margin: 0; }
+    .face-preview-card { display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--border, #263248); border-radius: 12px; padding: 1.15rem; background: var(--bg-panel, #111827); position: sticky; top: calc(var(--topbar-h) + 1.25rem); }
+    #faceCanvas { width: 100%; height: 520px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 100%); display: block; }
+    .face-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .webcam-stage { position: relative; width: 100%; height: 210px; border-radius: 8px; overflow: hidden; background: #090d16; border: 1px solid rgba(45, 212, 191, 0.25); }
     #webcamVideo, #webcamOverlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     #webcamOverlay { transform: none; pointer-events: none; }
     .vad-bar-track { width: 100%; height: 6px; border-radius: 4px; background: #1e293b; overflow: hidden; margin-top: 0.35rem; }
     .vad-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 80ms linear; }
   </style>
 </head>
-<body>
-  <header class="site-header" style="padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border, #2a3142);">
-    <div>
-      <h1 style="margin: 0; font-size: 1.25rem;">Human Face &amp; Kinetic FACS Expression Studio</h1>
-      <p style="margin: 0.2rem 0 0 0; font-size: 0.85rem; opacity: 0.8;">True 3D Biological Portrait Busts + Webcam Active-Speaker ("Who Is Talking") Recognition (.SCAD &amp; .3MF)</p>
+<body data-theme="dark" data-page-kind="face-studio">
+  <header class="topbar" data-component="topbar">
+    <div class="brand-row">
+      <a class="brand" href="./index.html" style="text-decoration:none;color:inherit">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+            <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Human Face &amp; Kinetic FACS Expression Studio</h1>
+          <p class="brand-subtitle">True 3D Biological Portrait Busts + Webcam Active-Speaker ("Who Is Talking") Recognition (.SCAD &amp; .3MF)</p>
+        </div>
+      </a>
     </div>
-    <div style="display: flex; gap: 0.6rem;">
-      <a class="btn btn-secondary" href="./index.html">← Catalog</a>
-      <a class="btn btn-secondary" href="./3mf-lab.html">3MF Lab</a>
+    <div class="topbar-actions">
+      <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme">
+        ☀️ Light Theme
+      </button>
+      <a class="btn btn-secondary" href="./3mf-lab.html">🔬 3MF Wastage Lab</a>
+      <a class="btn btn-secondary" href="./guides/">📚 3D Printing Guides</a>
+      <a class="btn btn-primary" href="./index.html">← 3D Models Catalog</a>
     </div>
   </header>
 
@@ -72,7 +99,7 @@
         <div class="face-field" style="margin-bottom: 0;">
           <label style="justify-content: flex-start; gap: 0.5rem; cursor: pointer;">
             <input id="fitPersonalAnatomy" type="checkbox" checked />
-            <span>Fit Personal Facial Anatomy (Shape, Nose, Lips, Eyes)</span>
+            <span>Fit Personal Facial Features, Hair, Beard &amp; Ear Length</span>
           </label>
         </div>
       </div>
@@ -147,6 +174,8 @@
           <label for="expr_preset">FACS Expression Preset</label>
           <select id="expr_preset">
             <option value="happy">Happy (Duchenne Smile)</option>
+            <option value="wry_smirk">Wry Lateral Smirk (AU12+AU30)</option>
+            <option value="playful_tongue">Playful Tongue-Out (AU19)</option>
             <option value="neutral">Neutral</option>
             <option value="sad">Sad</option>
             <option value="surprised">Surprised (Astonished)</option>
@@ -161,29 +190,37 @@
       <div class="face-group">
         <h3>Eyes &amp; Brows (FACS AU1–AU7, AU43)</h3>
         <div class="face-field"><label>Eye Openness <span id="val_eye_openness">0.88</span></label><input id="eye_openness" type="range" min="0.1" max="1.3" step="0.05" value="0.88" /></div>
+        <div class="face-field"><label>Eyelid Asymmetry / Wink L/R <span id="val_eye_asymmetry">0.00</span></label><input id="eye_asymmetry" type="range" min="-1.0" max="1.0" step="0.05" value="0.00" /></div>
         <div class="face-field"><label>Canthal Tilt (deg) <span id="val_eye_tilt">5</span></label><input id="eye_tilt" type="range" min="-15" max="15" step="1" value="5" /></div>
         <div class="face-field"><label>Iris Size <span id="val_iris_size">1.00</span></label><input id="iris_size" type="range" min="0.7" max="1.4" step="0.05" value="1.0" /></div>
         <div class="face-field"><label>Brow Height <span id="val_brow_height">0.30</span></label><input id="brow_height" type="range" min="-0.8" max="1.0" step="0.05" value="0.30" /></div>
         <div class="face-field"><label>Brow Arch Peak <span id="val_brow_arch">0.45</span></label><input id="brow_arch" type="range" min="-0.2" max="1.0" step="0.05" value="0.45" /></div>
         <div class="face-field"><label>Brow Furrow <span id="val_brow_furrow">0.00</span></label><input id="brow_furrow" type="range" min="-0.8" max="1.0" step="0.05" value="0" /></div>
-        <div class="face-field"><label>Gaze X <span id="val_pupil_gaze_x">0.0</span></label><input id="pupil_gaze_x" type="range" min="-1.0" max="1.0" step="0.1" value="0" /></div>
-        <div class="face-field"><label>Gaze Y <span id="val_pupil_gaze_y">0.0</span></label><input id="pupil_gaze_y" type="range" min="-1.0" max="1.0" step="0.1" value="0" /></div>
+        <div class="face-field"><label>Brow Asymmetry Tilt L/R <span id="val_brow_asymmetry">0.00</span></label><input id="brow_asymmetry" type="range" min="-1.0" max="1.0" step="0.05" value="0.00" /></div>
+        <div class="face-field"><label>Gaze X <span id="val_pupil_gaze_x">0.0</span></label><input id="pupil_gaze_x" type="range" min="-1.0" max="1.0" step="0.05" value="0" /></div>
+        <div class="face-field"><label>Gaze Y <span id="val_pupil_gaze_y">0.0</span></label><input id="pupil_gaze_y" type="range" min="-1.0" max="1.0" step="0.05" value="0" /></div>
       </div>
 
       <div class="face-group">
-        <h3>Mouth, Cheeks, Nose &amp; Ears</h3>
+        <h3>Mouth, Lips, Cheeks, Nose &amp; Ears</h3>
         <div class="face-field"><label>Mouth Smile <span id="val_mouth_smile">0.85</span></label><input id="mouth_smile" type="range" min="-1.0" max="1.0" step="0.05" value="0.85" /></div>
+        <div class="face-field"><label>Lateral Lip Shift L/R (AU30) <span id="val_mouth_shift_x">0.00</span></label><input id="mouth_shift_x" type="range" min="-1.0" max="1.0" step="0.05" value="0.00" /></div>
+        <div class="face-field"><label>Lip Smirk / Corner Tilt L/R <span id="val_mouth_asymmetry">0.00</span></label><input id="mouth_asymmetry" type="range" min="-1.0" max="1.0" step="0.05" value="0.00" /></div>
+        <div class="face-field"><label>Lip Pucker / Purse (AU18) <span id="val_mouth_pucker">0.00</span></label><input id="mouth_pucker" type="range" min="0.0" max="1.0" step="0.05" value="0.00" /></div>
+        <div class="face-field"><label>Upper Lip Lift / Sneer (AU10) <span id="val_upper_lip_raise">0.00</span></label><input id="upper_lip_raise" type="range" min="0.0" max="1.0" step="0.05" value="0.00" /></div>
+        <div class="face-field"><label>Lower Lip Pull-Down (AU16) <span id="val_lower_lip_depress">0.00</span></label><input id="lower_lip_depress" type="range" min="0.0" max="1.0" step="0.05" value="0.00" /></div>
         <div class="face-field"><label>Mouth Openness <span id="val_mouth_openness">0.30</span></label><input id="mouth_openness" type="range" min="0.0" max="1.0" step="0.05" value="0.30" /></div>
-        <div class="face-field"><label>Lip Fullness <span id="val_lip_fullness">1.0</span></label><input id="lip_fullness" type="range" min="0.5" max="1.8" step="0.1" value="1.0" /></div>
+        <div class="face-field"><label>Lip Fullness <span id="val_lip_fullness">1.0</span></label><input id="lip_fullness" type="range" min="0.5" max="1.8" step="0.05" value="1.0" /></div>
         <div class="face-field"><label>Jaw Drop <span id="val_jaw_drop">0.15</span></label><input id="jaw_drop" type="range" min="0.0" max="1.0" step="0.05" value="0.15" /></div>
+        <div class="face-field"><label>Lateral Jaw Shift L/R <span id="val_jaw_shift_x">0.00</span></label><input id="jaw_shift_x" type="range" min="-1.0" max="1.0" step="0.05" value="0.00" /></div>
         <div class="face-field"><label>Tongue Out / Protrusion (AU19) <span id="val_tongue_protrusion">0.00</span></label><input id="tongue_protrusion" type="range" min="0.0" max="1.0" step="0.05" value="0.00" /></div>
         <div class="face-field"><label>Cheek Puff (AU6) <span id="val_cheek_puff">0.65</span></label><input id="cheek_puff" type="range" min="0.0" max="1.0" step="0.05" value="0.65" /></div>
         <div class="face-field"><label>Nose Width <span id="val_nose_width">1.00</span></label><input id="nose_width" type="range" min="0.65" max="1.45" step="0.05" value="1.0" /></div>
         <div class="face-field"><label>Nose Length <span id="val_nose_length">1.00</span></label><input id="nose_length" type="range" min="0.75" max="1.30" step="0.05" value="1.0" /></div>
         <div class="face-field"><label>Nose Bridge Curve <span id="val_nose_bridge_curve">0.00</span></label><input id="nose_bridge_curve" type="range" min="-0.5" max="0.5" step="0.05" value="0.0" /></div>
         <div class="face-field"><label>Nose Tip Tilt <span id="val_nose_tip_tilt">0.00</span></label><input id="nose_tip_tilt" type="range" min="-0.5" max="0.5" step="0.05" value="0.0" /></div>
-        <div class="face-field"><label>Ear Size <span id="val_ear_size">1.00</span></label><input id="ear_size" type="range" min="0.65" max="1.45" step="0.05" value="1.0" /></div>
-        <div class="face-field"><label>Ear Protrusion <span id="val_ear_protrusion">0.50</span></label><input id="ear_protrusion" type="range" min="0.1" max="1.0" step="0.05" value="0.5" /></div>
+        <div class="face-field"><label>Ear Length / Size <span id="val_ear_size">1.00</span></label><input id="ear_size" type="range" min="0.65" max="1.45" step="0.05" value="1.0" /></div>
+        <div class="face-field"><label>Ear Flare / Protrusion <span id="val_ear_protrusion">0.50</span></label><input id="ear_protrusion" type="range" min="0.1" max="1.0" step="0.05" value="0.5" /></div>
       </div>
 
       <div class="face-group">
@@ -198,6 +235,7 @@
             <option value="none">Bald / None</option>
           </select>
         </div>
+        <div class="face-field"><label>Hair Length / Volume <span id="val_hair_length">0.55</span></label><input id="hair_length" type="range" min="0.10" max="1.40" step="0.05" value="0.55" /></div>
         <div class="face-field">
           <label for="beard_style">Facial Hair Style</label>
           <select id="beard_style">
@@ -215,12 +253,13 @@
     </section>
 
     <section class="face-preview-card">
-      <canvas id="faceCanvas" width="760" height="520" title="Drag on canvas to steer eye gaze and kinetic jaw/ear pose"></canvas>
+      <canvas id="faceCanvas" width="760" height="520" title="Drag any facial spot (lips, mouth corners, chin, nose, cheeks, brows, eyelids, ears, or pupils) for granular control"></canvas>
       <div class="face-actions">
+        <button id="toggleSpotsBtn" class="btn btn-secondary" type="button" title="Show &amp; drag 22 individual anatomical facial control spots directly on the canvas">🎯 Show 22 Facial Control Spots</button>
         <button id="animatePhysicsBtn" class="btn btn-secondary" type="button">▶ Animate Physics</button>
         <button id="downloadScadBtn" class="btn btn-primary" type="button">Download .SCAD</button>
         <button id="download3mfBtn" class="btn btn-secondary" type="button">Export .3MF (3D Mesh)</button>
-        <span id="faceStatus" style="font-size: 0.85rem; opacity: 0.85;">Ready — drag on face or adjust sliders to articulate eyes, jaw &amp; ears.</span>
+        <span id="faceStatus" style="font-size: 0.85rem; opacity: 0.85;">Ready — drag any facial zone/spot (lips, corners, jaw, brows, eyes) or adjust sliders.</span>
       </div>
     </section>
   </main>

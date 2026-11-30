@@ -3200,7 +3200,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
     <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <link rel="stylesheet" href="../styles.css?v=20261130a" />
     <script>
       (function () {{
         try {{
@@ -3235,6 +3235,12 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <header class="topbar" data-component="topbar">
       <div class="brand-row">
         <a class="brand" href="../" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
           <div>
             <div class="brand-title">3D Prints Studio</div>
             <p class="brand-subtitle">3D Printing Starter-to-Advanced Engineering Guides &amp; Technical Glossary</p>
@@ -3551,7 +3557,7 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
     <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <link rel="stylesheet" href="../styles.css?v=20261130a" />
     <script>
       (function () {{
         try {{
@@ -3586,6 +3592,12 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <header class="topbar" data-component="topbar">
       <div class="brand-row">
         <a class="brand" href="../" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
           <div>
             <div class="brand-title">3D Prints Studio</div>
             <p class="brand-subtitle">Self-Paced 3D Printing Engineering Guides &amp; Interactive Technical Glossary</p>
@@ -5029,7 +5041,7 @@ def _write_single_model_seo_page(
     <meta name="twitter:image" content="{_esc(hero_abs)}" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
     <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <link rel="stylesheet" href="../styles.css?v=20261130a" />
     <script>
       (function () {{
         try {{

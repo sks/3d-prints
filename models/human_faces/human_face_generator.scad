@@ -42,11 +42,13 @@ include_keyhole = true;
 
 /* [FACS Expression Preset] */
 // Facial Action Coding System (FACS) expression preset (select "custom" to use individual AU sliders below)
-expr_preset = "happy";         // ["neutral", "happy", "sad", "surprised", "angry", "skeptical", "wink", "custom"]
+expr_preset = "happy";         // ["neutral", "happy", "wry_smirk", "playful_tongue", "sad", "surprised", "angry", "skeptical", "wink", "custom"]
 
 /* [Eyes & Brows] */
 // Palpebral fissure eye opening multiplier (AU5 upper lid raiser / AU43 closure)
 eye_openness = 0.88;           // [0.10:0.05:1.30]
+// Left vs Right eyelid openness asymmetry (-1 = left wink, +1 = right wink)
+eye_asymmetry = 0.00;          // [-1.00:0.05:1.00]
 // Canthal tilt angle in degrees (positive = upward lateral canthus)
 eye_tilt = 5.0;                // [-15:1:15]
 // Iris diameter multiplier
@@ -57,6 +59,8 @@ brow_height = 0.30;            // [-0.80:0.05:1.00]
 brow_arch = 0.45;              // [-0.20:0.05:1.00]
 // Glabellar inner-brow furrow & tilt (positive = angry AU4 lowerer, negative = sad AU1 inner raise)
 brow_furrow = 0.00;            // [-0.80:0.05:1.00]
+// Left vs Right eyebrow lift asymmetry (-1 = left brow raised, +1 = right brow raised)
+brow_asymmetry = 0.00;         // [-1.00:0.05:1.00]
 // Horizontal pupil & iris gaze offset (-1 = left, +1 = right)
 pupil_gaze_x = 0.00;           // [-1.00:0.10:1.00]
 // Vertical pupil & iris gaze offset (-1 = down, +1 = up)
@@ -65,12 +69,24 @@ pupil_gaze_y = 0.00;           // [-1.00:0.10:1.00]
 /* [Mouth, Cheeks & Jaw] */
 // Oral commissure smile/frown curvature (positive = AU12 smile, negative = AU15 frown)
 mouth_smile = 0.85;            // [-1.00:0.05:1.00]
+// Lateral horizontal lip & mouth pull (AU30 sideways lip shift: -1 = left, +1 = right)
+mouth_shift_x = 0.00;          // [-1.00:0.05:1.00]
+// Unilateral smirk / corner height asymmetry (-1 = left corner higher, +1 = right corner higher)
+mouth_asymmetry = 0.00;        // [-1.00:0.05:1.00]
+// Orbicularis oris lip pucker & purse compression (AU18/AU22)
+mouth_pucker = 0.00;           // [0.00:0.05:1.00]
+// Upper lip sneer / central lift (AU9/AU10)
+upper_lip_raise = 0.00;        // [0.00:0.05:1.00]
+// Lower lip depressor pull-down (AU16)
+lower_lip_depress = 0.00;      // [0.00:0.05:1.00]
 // Stomion lip parting aperture (AU25 lips part)
 mouth_openness = 0.30;         // [0.00:0.05:1.00]
 // Upper Cupid's-bow and lower lip vermilion fullness multiplier
 lip_fullness = 1.00;           // [0.50:0.10:1.80]
 // Mandibular jaw drop multiplier (AU26/AU27 jaw drop)
 jaw_drop = 0.15;               // [0.00:0.05:1.00]
+// Lateral mandibular jaw swing (-1 = left, +1 = right)
+jaw_shift_x = 0.00;            // [-1.00:0.05:1.00]
 // Lingual tongue protrusion multiplier (AU19 tongue show / stick out)
 tongue_protrusion = 0.00;      // [0.00:0.05:1.00]
 // Zygomatic cheek apple lift & puff (AU6 Duchenne cheek raiser)
@@ -93,6 +109,8 @@ ear_protrusion = 0.50;         // [0.10:0.05:1.00]
 /* [Hair, Beard & Mustache] */
 // Cranial crown hairstyle
 hair_style = "short_crop";     // ["none", "short_crop", "parted_waves", "curly_crown", "spiky_crest"]
+// Cranial crown hair length & temple side-lock volume multiplier
+hair_length = 0.55;            // [0.10:0.05:1.40]
 // Facial hair & mustache style
 beard_style = "none";          // ["none", "stubble", "goatee", "full_beard", "handlebar_mustache", "chevron_mustache"]
 // Chin beard vertical extension length
@@ -135,20 +153,37 @@ expr = (expr_preset == "custom")
         cheek_puff = cheek_puff,
         pupil_gaze_x = pupil_gaze_x,
         pupil_gaze_y = pupil_gaze_y,
-        tongue_protrusion = tongue_protrusion
+        tongue_protrusion = tongue_protrusion,
+        mouth_shift_x = mouth_shift_x,
+        mouth_asymmetry = mouth_asymmetry,
+        mouth_pucker = mouth_pucker,
+        jaw_shift_x = jaw_shift_x,
+        upper_lip_raise = upper_lip_raise,
+        lower_lip_depress = lower_lip_depress,
+        eye_asymmetry = eye_asymmetry,
+        brow_asymmetry = brow_asymmetry
     )
     : face_expression_spec(
         preset = expr_preset,
         pupil_gaze_x = pupil_gaze_x,
         pupil_gaze_y = pupil_gaze_y,
-        tongue_protrusion = tongue_protrusion
+        tongue_protrusion = (tongue_protrusion != 0) ? tongue_protrusion : undef,
+        mouth_shift_x = (mouth_shift_x != 0) ? mouth_shift_x : undef,
+        mouth_asymmetry = (mouth_asymmetry != 0) ? mouth_asymmetry : undef,
+        mouth_pucker = (mouth_pucker != 0) ? mouth_pucker : undef,
+        jaw_shift_x = (jaw_shift_x != 0) ? jaw_shift_x : undef,
+        upper_lip_raise = (upper_lip_raise != 0) ? upper_lip_raise : undef,
+        lower_lip_depress = (lower_lip_depress != 0) ? lower_lip_depress : undef,
+        eye_asymmetry = (eye_asymmetry != 0) ? eye_asymmetry : undef,
+        brow_asymmetry = (brow_asymmetry != 0) ? brow_asymmetry : undef
     );
 
 hair = face_hair_spec(
     beard_style = beard_style,
     beard_length = beard_length,
     mustache_curl = mustache_curl,
-    hair_style = hair_style
+    hair_style = hair_style,
+    hair_length = hair_length
 );
 
 difference() {

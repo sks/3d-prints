@@ -49,37 +49,71 @@ function face_expression_spec(
     cheek_puff = undef,
     pupil_gaze_x = 0.0,
     pupil_gaze_y = 0.0,
-    tongue_protrusion = 0.0
+    tongue_protrusion = undef,
+    mouth_shift_x = undef,
+    mouth_asymmetry = undef,
+    mouth_pucker = undef,
+    jaw_shift_x = undef,
+    upper_lip_raise = undef,
+    lower_lip_depress = undef,
+    eye_asymmetry = undef,
+    brow_asymmetry = undef
 ) =
     let(
         base = (preset == "happy") ? [
             ["eye_openness", 0.88], ["eye_tilt", 5.0], ["brow_height", 0.30],
             ["brow_arch", 0.45], ["brow_furrow", 0.0], ["mouth_smile", 0.85],
-            ["mouth_openness", 0.30], ["jaw_drop", 0.15], ["cheek_puff", 0.65]
+            ["mouth_openness", 0.30], ["jaw_drop", 0.15], ["tongue_protrusion", 0.0], ["cheek_puff", 0.65],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
+        ] : (preset == "wry_smirk") ? [
+            ["eye_openness", 0.84], ["eye_tilt", 4.0], ["brow_height", 0.25],
+            ["brow_arch", 0.55], ["brow_furrow", 0.15], ["mouth_smile", 0.38],
+            ["mouth_openness", 0.06], ["jaw_drop", 0.04], ["tongue_protrusion", 0.0], ["cheek_puff", 0.40],
+            ["mouth_shift_x", -0.58], ["mouth_asymmetry", -0.62], ["mouth_pucker", 0.18], ["jaw_shift_x", -0.32],
+            ["upper_lip_raise", 0.22], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.24], ["brow_asymmetry", -0.45]
+        ] : (preset == "playful_tongue") ? [
+            ["eye_openness", 0.94], ["eye_tilt", 5.0], ["brow_height", 0.35],
+            ["brow_arch", 0.50], ["brow_furrow", 0.0], ["mouth_smile", 0.55],
+            ["mouth_openness", 0.55], ["jaw_drop", 0.30], ["tongue_protrusion", 0.80], ["cheek_puff", 0.45],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
         ] : (preset == "sad") ? [
             ["eye_openness", 0.68], ["eye_tilt", -7.0], ["brow_height", 0.10],
             ["brow_arch", 0.10], ["brow_furrow", -0.65], ["mouth_smile", -0.75],
-            ["mouth_openness", 0.05], ["jaw_drop", 0.05], ["cheek_puff", 0.0]
+            ["mouth_openness", 0.05], ["jaw_drop", 0.05], ["tongue_protrusion", 0.0], ["cheek_puff", 0.0],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
         ] : (preset == "surprised") ? [
             ["eye_openness", 1.25], ["eye_tilt", 2.0], ["brow_height", 0.85],
             ["brow_arch", 0.80], ["brow_furrow", 0.0], ["mouth_smile", 0.05],
-            ["mouth_openness", 0.85], ["jaw_drop", 0.65], ["cheek_puff", 0.15]
+            ["mouth_openness", 0.85], ["jaw_drop", 0.65], ["tongue_protrusion", 0.0], ["cheek_puff", 0.15],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.25], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
         ] : (preset == "angry") ? [
             ["eye_openness", 0.62], ["eye_tilt", -9.0], ["brow_height", -0.50],
             ["brow_arch", 0.25], ["brow_furrow", 0.90], ["mouth_smile", -0.60],
-            ["mouth_openness", 0.22], ["jaw_drop", 0.10], ["cheek_puff", 0.20]
+            ["mouth_openness", 0.22], ["jaw_drop", 0.10], ["tongue_protrusion", 0.0], ["cheek_puff", 0.20],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.35], ["lower_lip_depress", 0.25], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
         ] : (preset == "skeptical") ? [
             ["eye_openness", 0.82], ["eye_tilt", 3.0], ["brow_height", 0.45],
             ["brow_arch", 0.65], ["brow_furrow", 0.40], ["mouth_smile", 0.22],
-            ["mouth_openness", 0.0], ["jaw_drop", 0.0], ["cheek_puff", 0.15]
+            ["mouth_openness", 0.0], ["jaw_drop", 0.0], ["tongue_protrusion", 0.0], ["cheek_puff", 0.15],
+            ["mouth_shift_x", -0.28], ["mouth_asymmetry", -0.35], ["mouth_pucker", 0.0], ["jaw_shift_x", -0.15],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.22], ["brow_asymmetry", -0.55]
         ] : (preset == "wink") ? [
             ["eye_openness", 0.92], ["eye_tilt", 5.0], ["brow_height", 0.35],
             ["brow_arch", 0.50], ["brow_furrow", 0.0], ["mouth_smile", 0.75],
-            ["mouth_openness", 0.18], ["jaw_drop", 0.08], ["cheek_puff", 0.55]
+            ["mouth_openness", 0.18], ["jaw_drop", 0.08], ["tongue_protrusion", 0.0], ["cheek_puff", 0.55],
+            ["mouth_shift_x", 0.18], ["mouth_asymmetry", 0.28], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", -0.85], ["brow_asymmetry", 0.25]
         ] : [
             ["eye_openness", 0.92], ["eye_tilt", 0.0], ["brow_height", 0.0],
             ["brow_arch", 0.25], ["brow_furrow", 0.0], ["mouth_smile", 0.05],
-            ["mouth_openness", 0.0], ["jaw_drop", 0.0], ["cheek_puff", 0.10]
+            ["mouth_openness", 0.0], ["jaw_drop", 0.0], ["tongue_protrusion", 0.0], ["cheek_puff", 0.10],
+            ["mouth_shift_x", 0.0], ["mouth_asymmetry", 0.0], ["mouth_pucker", 0.0], ["jaw_shift_x", 0.0],
+            ["upper_lip_raise", 0.0], ["lower_lip_depress", 0.0], ["eye_asymmetry", 0.0], ["brow_asymmetry", 0.0]
         ]
     )
     struct_set([], [
@@ -95,7 +129,15 @@ function face_expression_spec(
         "cheek_puff", is_undef(cheek_puff) ? struct_val(base, "cheek_puff") : cheek_puff,
         "pupil_gaze_x", pupil_gaze_x,
         "pupil_gaze_y", pupil_gaze_y,
-        "tongue_protrusion", is_undef(tongue_protrusion) ? 0.0 : tongue_protrusion
+        "tongue_protrusion", is_undef(tongue_protrusion) ? struct_val(base, "tongue_protrusion") : tongue_protrusion,
+        "mouth_shift_x", is_undef(mouth_shift_x) ? struct_val(base, "mouth_shift_x") : mouth_shift_x,
+        "mouth_asymmetry", is_undef(mouth_asymmetry) ? struct_val(base, "mouth_asymmetry") : mouth_asymmetry,
+        "mouth_pucker", is_undef(mouth_pucker) ? struct_val(base, "mouth_pucker") : mouth_pucker,
+        "jaw_shift_x", is_undef(jaw_shift_x) ? struct_val(base, "jaw_shift_x") : jaw_shift_x,
+        "upper_lip_raise", is_undef(upper_lip_raise) ? struct_val(base, "upper_lip_raise") : upper_lip_raise,
+        "lower_lip_depress", is_undef(lower_lip_depress) ? struct_val(base, "lower_lip_depress") : lower_lip_depress,
+        "eye_asymmetry", is_undef(eye_asymmetry) ? struct_val(base, "eye_asymmetry") : eye_asymmetry,
+        "brow_asymmetry", is_undef(brow_asymmetry) ? struct_val(base, "brow_asymmetry") : brow_asymmetry
     ]);
 
 //! @component face_anatomy_spec
@@ -170,12 +212,14 @@ function face_hair_spec(
     beard_style = "none",
     beard_length = 0.5,
     mustache_curl = 0.2,
-    hair_style = "short_crop"
+    hair_style = "short_crop",
+    hair_length = 0.55
 ) = struct_set([], [
     "beard_style", beard_style,
     "beard_length", beard_length,
     "mustache_curl", mustache_curl,
-    "hair_style", hair_style
+    "hair_style", hair_style,
+    "hair_length", hair_length
 ]);
 
 // ============================================================================
@@ -244,11 +288,14 @@ module face_cranium_2d(anat) {
 function _face_eye_effective_openness(expr, side = 1) =
     let(
         preset = struct_val(expr, "preset"),
-        raw_open = _face_clamp(struct_val(expr, "eye_openness"), 0.05, 1.35)
+        raw_open = _face_clamp(struct_val(expr, "eye_openness"), 0.05, 1.35),
+        raw_asym = struct_val(expr, "eye_asymmetry"),
+        eye_asym = _face_clamp(is_undef(raw_asym) ? 0.0 : raw_asym, -1.0, 1.0),
+        asym_adj = side * eye_asym * 0.42
     )
-    (preset == "wink" && side == 1) ? 0.08 :
-    (preset == "skeptical" && side == -1) ? max(0.35, raw_open * 0.80) :
-    raw_open;
+    (preset == "wink" && side == 1 && abs(eye_asym) < 0.05) ? 0.08 :
+    (preset == "skeptical" && side == -1 && abs(eye_asym) < 0.05) ? max(0.35, raw_open * 0.80) :
+    _face_clamp(raw_open + asym_adj, 0.05, 1.35);
 
 function _face_eye_almond_pts(eye_w, eye_h, squint_lift = 0.0, side = 1, steps = 12) =
     let(
@@ -459,7 +506,7 @@ module face_eye_assembly(anat, expr, relief_z = 4.0) {
 
 //! @component face_eyebrows_2d
 //! @domain Facial Anatomy
-//! @summary Anatomical 3-segment eyebrow polygons (medial head, supraorbital arch peak at 2/3 span, tapered tail) with FACS furrow & height.
+//! @summary Anatomical 3-segment eyebrow polygons (medial head, supraorbital arch peak at 2/3 span, tapered tail) with FACS furrow, height & left/right asymmetry.
 module face_eyebrows_2d(anat, expr) {
     eye_w = struct_val(anat, "eye_w");
     interocular = struct_val(anat, "interocular");
@@ -468,12 +515,15 @@ module face_eyebrows_2d(anat, expr) {
     bh_base = struct_val(expr, "brow_height") * eye_w * 0.34;
     arch_base = _face_clamp(struct_val(expr, "brow_arch"), -0.3, 1.0) * eye_w * 0.24;
     furrow = _face_clamp(struct_val(expr, "brow_furrow"), -1.0, 1.0);
+    raw_basym = struct_val(expr, "brow_asymmetry");
+    b_asym = _face_clamp(is_undef(raw_basym) ? 0.0 : raw_basym, -1.0, 1.0);
 
     for (s = [-1, 1]) {
         ex = s * (interocular * 0.5 + eye_w * 0.5);
-        bh = (preset == "skeptical" && s == -1) ? -eye_w * 0.12 :
-             (preset == "skeptical" && s == 1)  ? bh_base + eye_w * 0.16 : bh_base;
-        arch = (preset == "skeptical" && s == 1) ? arch_base * 1.35 : arch_base;
+        asym_bh = s * b_asym * eye_w * 0.22;
+        bh = ((preset == "skeptical" && s == -1 && abs(b_asym) < 0.05) ? -eye_w * 0.12 :
+              (preset == "skeptical" && s == 1  && abs(b_asym) < 0.05) ? bh_base + eye_w * 0.16 : bh_base) + asym_bh;
+        arch = ((preset == "skeptical" && s == 1 && abs(b_asym) < 0.05) ? arch_base * 1.35 : arch_base) + max(0.0, s * b_asym) * eye_w * 0.12;
         inner_y = -furrow * eye_w * 0.24;
         outer_y =  furrow * eye_w * 0.08 - eye_w * 0.06;
         w_med = max(1.6, eye_w * 0.17);
@@ -521,8 +571,8 @@ module face_eyebrow_3d(anat, expr, relief_z = 4.0) {
 
 //! @component face_nose_3d
 //! @domain Facial Anatomy
-//! @summary Anatomical 3D nasal pyramid with dorsum bridge, rounded pronasale tip dome, bilateral alar wings, columella septum, nostril recesses, and philtrum ridges.
-module face_nose_3d(anat, relief_z = 7.5) {
+//! @summary Anatomical 3D nasal pyramid with dorsum bridge, rounded pronasale tip dome, bilateral alar wings, columella septum, nostril recesses, and shearing philtrum ridges.
+module face_nose_3d(anat, relief_z = 7.5, expr = undef) {
     eye_y = struct_val(anat, "eye_y");
     nose_base_y = struct_val(anat, "nose_base_y");
     mouth_y = struct_val(anat, "mouth_y");
@@ -530,19 +580,22 @@ module face_nose_3d(anat, relief_z = 7.5) {
     nw = fw * 0.185 * _face_clamp(struct_val(anat, "nose_width"), 0.65, 1.50);
     curve = _face_clamp(struct_val(anat, "nose_bridge_curve"), -0.6, 0.6);
     tip_tilt = _face_clamp(struct_val(anat, "nose_tip_tilt"), -0.6, 0.6);
+    raw_msx = is_undef(expr) ? 0.0 : struct_val(expr, "mouth_shift_x");
+    m_shift_x = _face_clamp(is_undef(raw_msx) ? 0.0 : raw_msx, -1.0, 1.0);
+    phil_dx = m_shift_x * fw * 0.048;
 
     nasion_y = eye_y + fw * 0.015;
     tip_y = nose_base_y + nw * 0.20 + tip_tilt * 2.6;
     alar_y = nose_base_y + nw * 0.08;
 
-    // Subtle philtrum columns between subnasale columella and upper lip Cupid's bow
+    // Subtle philtrum columns shearing between subnasale columella and displaced upper lip Cupid's bow
     philtrum_len = max(1.8, (nose_base_y - mouth_y) * 0.46);
     fdm_color(CLR_ACCENT_GOLD)
     linear_extrude(height = relief_z * 0.22, scale = 0.92, convexity = 4)
         for (s = [-1, 1]) {
             hull() {
                 translate([s * nw * 0.11, nose_base_y]) circle(r = 0.75, $fn = 12);
-                translate([s * nw * 0.15, nose_base_y - philtrum_len]) circle(r = 0.90, $fn = 12);
+                translate([s * nw * 0.15 + phil_dx, nose_base_y - philtrum_len]) circle(r = 0.90, $fn = 12);
             }
         }
 
@@ -595,7 +648,7 @@ module face_nose_3d(anat, relief_z = 7.5) {
 
 //! @component face_mouth_3d
 //! @domain Facial Anatomy
-//! @summary Anatomical mouth with Cupid's-bow upper lip, fuller lower lip, oral cavity, dental arch (teeth), tongue, and nasolabial smile folds.
+//! @summary Anatomical mouth with Cupid's-bow upper lip, fuller lower lip, lateral shift (AU30), smirk asymmetry, pucker, oral cavity, dental arch (teeth), tongue, and nasolabial folds.
 module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
     fw = struct_val(anat, "face_width");
     mouth_y = struct_val(anat, "mouth_y");
@@ -606,60 +659,75 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
     jaw_drop = _face_clamp(struct_val(expr, "jaw_drop"), 0.0, 1.0);
     raw_tp = struct_val(expr, "tongue_protrusion");
     tongue_out = _face_clamp(is_undef(raw_tp) ? 0.0 : raw_tp, 0.0, 1.0);
+    raw_msx = struct_val(expr, "mouth_shift_x");
+    m_shift_x = _face_clamp(is_undef(raw_msx) ? 0.0 : raw_msx, -1.0, 1.0);
+    raw_masym = struct_val(expr, "mouth_asymmetry");
+    m_asym = _face_clamp(is_undef(raw_masym) ? 0.0 : raw_masym, -1.0, 1.0);
+    raw_mpuck = struct_val(expr, "mouth_pucker");
+    m_puck = _face_clamp(is_undef(raw_mpuck) ? 0.0 : raw_mpuck, 0.0, 1.0);
+    raw_ulr = struct_val(expr, "upper_lip_raise");
+    u_raise = _face_clamp(is_undef(raw_ulr) ? 0.0 : raw_ulr, 0.0, 1.0);
+    raw_lld = struct_val(expr, "lower_lip_depress");
+    l_depress = _face_clamp(is_undef(raw_lld) ? 0.0 : raw_lld, 0.0, 1.0);
 
-    mw = fw * (0.37 + 0.05 * max(0.0, smile));
+    mw = fw * (0.37 + 0.05 * max(0.0, smile)) * (1.0 - m_puck * 0.24);
+    shift_mm = m_shift_x * fw * 0.088;
     corner_y = smile * mw * 0.20;
-    open_h = (max(openness, tongue_out * 0.55) * 0.24 + (include_lower_lip ? jaw_drop * 0.14 : 0.06)) * mw;
-    tu = max(1.6, fw * 0.033 * lip_full);
-    tl = max(1.8, fw * 0.039 * lip_full);
+    corner_l_y = corner_y - m_asym * mw * 0.16;
+    corner_r_y = corner_y + m_asym * mw * 0.16;
+    corner_l_x = -mw * 0.50 * (1.0 - m_shift_x * 0.12) + shift_mm;
+    corner_r_x =  mw * 0.50 * (1.0 + m_shift_x * 0.12) + shift_mm;
+    open_h = (max(openness, tongue_out * 0.55) * 0.24 + (include_lower_lip ? jaw_drop * 0.14 : 0.06)) * mw + (u_raise + l_depress) * 1.2;
+    tu = max(1.6, fw * 0.033 * lip_full * (1.0 + m_puck * 0.25));
+    tl = max(1.8, fw * 0.039 * lip_full * (1.0 + m_puck * 0.25));
     my = include_lower_lip ? (mouth_y - jaw_drop * 2.6) : mouth_y;
 
     // Stomion inner lip boundaries (overlap slightly when closed so upper/lower lips never meet at a zero-width seam)
     lip_overlap = (open_h <= 1.2) ? 0.25 : 0.0;
     upper_inner = _face_bezier_arc(
-        [-mw * 0.50, corner_y - lip_overlap],
-        [-mw * 0.20, open_h * 0.45 - lip_overlap],
-        [ mw * 0.20, open_h * 0.45 - lip_overlap],
-        [ mw * 0.50, corner_y - lip_overlap],
+        [corner_l_x, corner_l_y - lip_overlap],
+        [-mw * 0.20 + shift_mm * 0.72, open_h * 0.45 + u_raise * 1.1 - lip_overlap],
+        [ mw * 0.20 + shift_mm * 0.72, open_h * 0.45 + u_raise * 1.1 - lip_overlap],
+        [corner_r_x, corner_r_y - lip_overlap],
         steps = 14
     );
     lower_inner = _face_bezier_arc(
-        [-mw * 0.50, corner_y + lip_overlap],
-        [-mw * 0.22, -open_h * 0.58 + lip_overlap],
-        [ mw * 0.22, -open_h * 0.58 + lip_overlap],
-        [ mw * 0.50, corner_y + lip_overlap],
+        [corner_l_x, corner_l_y + lip_overlap],
+        [-mw * 0.22 + shift_mm * 0.75, -open_h * 0.58 - l_depress * 1.1 + lip_overlap],
+        [ mw * 0.22 + shift_mm * 0.75, -open_h * 0.58 - l_depress * 1.1 + lip_overlap],
+        [corner_r_x, corner_r_y + lip_overlap],
         steps = 14
     );
 
     // Cupid's-bow upper vermilion outer boundary
-    cupid_y = open_h * 0.45 + tu;
+    cupid_y = open_h * 0.45 + tu + u_raise * 1.2;
     upper_outer = _face_bezier_chain([
         [
-            [-mw * 0.52, corner_y + 0.25],
-            [-mw * 0.34, corner_y + tu * 0.75],
-            [-mw * 0.22, cupid_y * 1.08],
-            [-mw * 0.12, cupid_y * 1.12]
+            [corner_l_x - 0.35, corner_l_y + 0.25],
+            [-mw * 0.34 + shift_mm * 0.85, corner_l_y + tu * 0.75],
+            [-mw * 0.22 + shift_mm * 0.72, cupid_y * 1.08],
+            [-mw * 0.12 + shift_mm * 0.68, cupid_y * 1.12]
         ],
         [
-            [-mw * 0.12, cupid_y * 1.12],
-            [-mw * 0.05, cupid_y * 0.82],
-            [ mw * 0.05, cupid_y * 0.82],
-            [ mw * 0.12, cupid_y * 1.12]
+            [-mw * 0.12 + shift_mm * 0.68, cupid_y * 1.12],
+            [-mw * 0.05 + shift_mm * 0.65, cupid_y * 0.82],
+            [ mw * 0.05 + shift_mm * 0.65, cupid_y * 0.82],
+            [ mw * 0.12 + shift_mm * 0.68, cupid_y * 1.12]
         ],
         [
-            [ mw * 0.12, cupid_y * 1.12],
-            [ mw * 0.22, cupid_y * 1.08],
-            [ mw * 0.34, corner_y + tu * 0.75],
-            [ mw * 0.52, corner_y + 0.25]
+            [ mw * 0.12 + shift_mm * 0.68, cupid_y * 1.12],
+            [ mw * 0.22 + shift_mm * 0.72, cupid_y * 1.08],
+            [ mw * 0.34 + shift_mm * 0.85, corner_r_y + tu * 0.75],
+            [corner_r_x + 0.35, corner_r_y + 0.25]
         ]
     ], steps = 8);
 
     // Lower vermilion outer boundary
     lower_outer = _face_bezier_arc(
-        [ mw * 0.52, corner_y - 0.20],
-        [ mw * 0.24, -open_h * 0.58 - tl * 1.15],
-        [-mw * 0.24, -open_h * 0.58 - tl * 1.15],
-        [-mw * 0.52, corner_y - 0.20],
+        [corner_r_x + 0.35, corner_r_y - 0.20],
+        [ mw * 0.24 + shift_mm * 0.78, -open_h * 0.58 - tl * 1.15 - l_depress * 1.2],
+        [-mw * 0.24 + shift_mm * 0.78, -open_h * 0.58 - tl * 1.15 - l_depress * 1.2],
+        [corner_l_x - 0.35, corner_l_y - 0.20],
         steps = 16
     );
 
@@ -672,12 +740,12 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                 intersection() {
                     polygon(points = cavity_pts);
                     if (!include_lower_lip) {
-                        translate([0, open_h * 0.35])
+                        translate([shift_mm, open_h * 0.35])
                             square([mw * 1.2, open_h * 1.1], center = true);
                     }
                 }
 
-            // Individual sculpted upper dental arch teeth (6 incisors & canines with interdental embrasures)
+            // Individual sculpted upper dental arch teeth (6 incisors & canines tracking lateral shift)
             fdm_color(CLR_DIFFUSER_WHITE)
             translate([0, 0, relief_z * 0.30])
             linear_extrude(height = relief_z * 0.22, convexity = 4)
@@ -687,7 +755,7 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                         for (ti = [-2.5 : 1.0 : 2.5])
                             let(
                                 tw_tooth = mw * 0.095,
-                                tx = ti * (tw_tooth + 0.32),
+                                tx = shift_mm * 0.72 + ti * (tw_tooth + 0.32),
                                 ty_arch = open_h * 0.30 + corner_y * 0.22 - abs(ti) * 0.25
                             )
                             translate([tx, ty_arch])
@@ -706,7 +774,7 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                                     offset(r = -0.35) polygon(points = cavity_pts);
                                     union() {
                                         for (s = [-1, 1])
-                                            translate([s * mw * 0.075, -open_h * 0.42])
+                                            translate([shift_mm * 0.80 + s * mw * 0.075, -open_h * 0.42])
                                             scale([1.05, 0.90])
                                                 circle(r = mw * 0.145, $fn = 18);
                                     }
@@ -714,16 +782,16 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                                 if (tongue_out > 0.05) {
                                     for (s = [-1, 1])
                                         hull() {
-                                            translate([s * mw * 0.065, -open_h * 0.30])
+                                            translate([shift_mm * 0.80 + s * mw * 0.065, -open_h * 0.30])
                                                 circle(r = mw * 0.135, $fn = 18);
-                                            translate([s * mw * 0.045, -open_h * 0.55 - tl * (0.45 + tongue_out * 1.15)])
+                                            translate([shift_mm * 0.85 + s * mw * 0.045, -open_h * 0.55 - tl * (0.45 + tongue_out * 1.15)])
                                                 circle(r = mw * (0.115 + tongue_out * 0.025), $fn = 18);
                                         }
                                 }
                             }
                             // Median lingual sulcus (central longitudinal tongue groove)
                             if (tongue_out > 0.12)
-                                translate([0, -open_h * 0.35 - tl * tongue_out * 0.35])
+                                translate([shift_mm * 0.82, -open_h * 0.35 - tl * tongue_out * 0.35])
                                     square([0.55, open_h * 0.55 + tl * tongue_out * 1.10], center = true);
                         }
                 }
@@ -738,9 +806,6 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
                 if (include_lower_lip) {
                     polygon(points = concat(lower_inner, lower_outer));
                 }
-                for (s = [-1, 1])
-                    translate([s * mw * 0.50, corner_y])
-                        circle(r = max(0.85, tu * 0.36), $fn = 12);
             }
             translate([0, 0, relief_z * 0.34])
             scale([0.96, 0.96, 1])
@@ -763,18 +828,20 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
         }
     }
 
-    if (abs(smile) > 0.25) {
-        fold_alpha = (abs(smile) - 0.25) / 0.75;
+    if (abs(smile) > 0.18 || abs(m_shift_x) > 0.18 || abs(m_asym) > 0.18) {
+        fold_alpha = _face_clamp(max(abs(smile), max(abs(m_shift_x) * 0.85, abs(m_asym) * 0.85)), 0.0, 1.0);
         nw = fw * 0.185 * struct_val(anat, "nose_width");
         fdm_color(CLR_ACCENT_GOLD)
         linear_extrude(height = relief_z * (0.18 + fold_alpha * 0.12), scale = 0.94, convexity = 4)
             offset(delta = 0.002)
             for (s = [-1, 1]) {
+                cx_side = (s < 0) ? corner_l_x : corner_r_x;
+                cy_side = (s < 0) ? corner_l_y : corner_r_y;
                 fold_pts = _face_bezier_arc(
                     [s * nw * 0.56, nose_base_y + 0.5],
-                    [s * (mw * 0.56 + 2.0), (nose_base_y + my) * 0.52],
-                    [s * (mw * 0.60 + 2.2), my + corner_y + 1.2],
-                    [s * (mw * 0.52 + 1.0), my + corner_y - 2.0],
+                    [cx_side + s * 2.4, (nose_base_y + my + cy_side) * 0.52],
+                    [cx_side + s * 2.8, my + cy_side + 1.0],
+                    [cx_side + s * 1.4, my + cy_side - 1.8],
                     steps = 10
                 );
                 stroke(fold_pts, width = max(1.0, fw * 0.015), endcaps = "round");
@@ -784,7 +851,7 @@ module face_mouth_3d(anat, expr, relief_z = 4.5, include_lower_lip = true) {
 
 //! @component face_cheeks_and_chin_3d
 //! @domain Facial Anatomy
-//! @summary Seamless 3D spherical-domed zygomatic cheekbones (FACS AU6 cheek raiser) and menton chin boss (zero step terraces).
+//! @summary Seamless 3D spherical-domed zygomatic cheekbones (FACS AU6 cheek raiser) and laterally responsive menton chin boss (zero step terraces).
 module face_cheeks_and_chin_3d(anat, expr, relief_z = 3.5, include_chin = true) {
     fw = struct_val(anat, "face_width");
     eye_y = struct_val(anat, "eye_y");
@@ -793,6 +860,8 @@ module face_cheeks_and_chin_3d(anat, expr, relief_z = 3.5, include_chin = true) 
     ct = struct_val(anat, "chin_taper");
     smile = max(0.0, struct_val(expr, "mouth_smile"));
     puff = _face_clamp(struct_val(expr, "cheek_puff"), 0.0, 1.0);
+    raw_jsx = struct_val(expr, "jaw_shift_x");
+    j_shift_x = _face_clamp(is_undef(raw_jsx) ? 0.0 : raw_jsx, -1.0, 1.0);
 
     cheek_y = (eye_y + nose_base_y) * 0.46 + smile * 1.8;
     cheek_r = fw * (0.145 + puff * 0.022 + smile * 0.012);
@@ -811,7 +880,7 @@ module face_cheeks_and_chin_3d(anat, expr, relief_z = 3.5, include_chin = true) 
                     sphere(r = cheek_r, $fn = 28);
 
             if (include_chin)
-                translate([0, chin_y, 0])
+                translate([j_shift_x * fw * 0.055, chin_y, 0])
                 scale([1.26, 0.86, (h_cheek * 0.95) / max(1.0, chin_r)])
                     sphere(r = chin_r, $fn = 28);
         }
@@ -890,26 +959,29 @@ module face_ear_3d(anat, relief_z = 4.5) {
 //! @summary 2D cranial crown hair silhouette ("none", "short_crop", "parted_waves", "curly_crown", "spiky_crest").
 module face_head_hair_2d(anat, hair) {
     hstyle = is_undef(struct_val(hair, "hair_style")) ? "none" : struct_val(hair, "hair_style");
+    raw_hlen = struct_val(hair, "hair_length");
+    hlen = _face_clamp(is_undef(raw_hlen) ? 0.55 : raw_hlen, 0.10, 1.40);
     if (hstyle != "none") {
         fw = struct_val(anat, "face_width");
         fh = struct_val(anat, "face_height");
         tt = struct_val(anat, "temple_taper");
         hw = fw * 0.5;
         hh = fh * 0.5;
+        h_scale = 0.65 + hlen * 0.65;
 
         difference() {
             union() {
-                offset(r = (hstyle == "short_crop") ? 2.4 : 4.2, $fn = 20)
+                offset(r = ((hstyle == "short_crop") ? 2.4 : 4.2) * h_scale, $fn = 20)
                 intersection() {
                     face_cranium_2d(anat);
-                    translate([0, hh * 0.62])
-                        square([fw * 1.3, fh * 0.72], center = true);
+                    translate([0, hh * (0.66 - hlen * 0.10)])
+                        square([fw * 1.35, fh * (0.68 + hlen * 0.14)], center = true);
                 }
 
                 if (hstyle == "parted_waves") {
                     hull() {
-                        translate([-hw * 0.38 * tt, hh * 0.86]) circle(r = fw * 0.11, $fn = 18);
-                        translate([ hw * 0.22 * tt, hh * 0.74]) circle(r = fw * 0.09, $fn = 18);
+                        translate([-hw * 0.38 * tt, hh * 0.86]) circle(r = fw * 0.11 * h_scale, $fn = 18);
+                        translate([ hw * 0.22 * tt, hh * 0.74]) circle(r = fw * 0.09 * h_scale, $fn = 18);
                     }
                 } else if (hstyle == "curly_crown") {
                     for (ang = [-68 : 17 : 68])
@@ -918,14 +990,14 @@ module face_head_hair_2d(anat, hair) {
                             cy = hh * 0.94 * sin(ang + 90)
                         )
                         translate([cx, cy])
-                            circle(r = fw * 0.105, $fn = 18);
+                            circle(r = fw * 0.105 * h_scale, $fn = 18);
                 } else if (hstyle == "spiky_crest") {
                     for (ang = [-54 : 18 : 54])
                         translate([hw * 0.82 * tt * sin(ang), hh * 0.92 * cos(ang * 0.7)])
                         rotate(-ang * 0.85)
                         hull() {
-                            circle(r = fw * 0.08, $fn = 14);
-                            translate([0, fw * 0.13]) circle(r = 1.2, $fn = 12);
+                            circle(r = fw * 0.08 * h_scale, $fn = 14);
+                            translate([0, fw * 0.13 * h_scale]) circle(r = 1.2, $fn = 12);
                         }
                 }
             }
@@ -939,8 +1011,8 @@ module face_head_hair_2d(anat, hair) {
 
 //! @component face_facial_hair_2d
 //! @domain Facial Anatomy
-//! @summary 2D beard silhouette contoured to the lower jawline so backing plaques and busts never have unsupported beard overhangs.
-module face_facial_hair_2d(anat, hair) {
+//! @summary 2D beard silhouette contoured to the lower jawline and laterally responsive to jaw_shift_x & mouth_shift_x.
+module face_facial_hair_2d(anat, hair, expr = undef) {
     style = struct_val(hair, "beard_style");
     if (style == "goatee" || style == "full_beard" || style == "stubble") {
         fw = struct_val(anat, "face_width");
@@ -950,55 +1022,70 @@ module face_facial_hair_2d(anat, hair) {
         jt = struct_val(anat, "jaw_taper");
         ct = struct_val(anat, "chin_taper");
         blen = _face_clamp(struct_val(hair, "beard_length"), 0.1, 1.0);
+        raw_msx = is_undef(expr) ? 0.0 : struct_val(expr, "mouth_shift_x");
+        m_shift_x = _face_clamp(is_undef(raw_msx) ? 0.0 : raw_msx, -1.0, 1.0);
+        raw_jsx = is_undef(expr) ? 0.0 : struct_val(expr, "jaw_shift_x");
+        j_shift_x = _face_clamp(is_undef(raw_jsx) ? (m_shift_x * 0.45) : raw_jsx, -1.0, 1.0);
+        raw_jdrop = is_undef(expr) ? 0.0 : struct_val(expr, "jaw_drop");
+        j_drop = _face_clamp(is_undef(raw_jdrop) ? 0.0 : raw_jdrop, 0.0, 1.0);
 
-        drop_y = (style == "stubble") ? 0.0 : blen * fh * 0.11;
+        drop_y = ((style == "stubble") ? 0.0 : blen * fh * 0.11) + j_drop * 1.8;
         jaw_w = (style == "goatee") ? fw * 0.21 : fw * 0.45 * jt;
+        j_dx = j_shift_x * fw * 0.055;
+        m_dx = m_shift_x * fw * 0.082;
 
         difference() {
             hull() {
                 for (s = [-1, 1]) {
-                    translate([s * jaw_w * 0.88, (style == "goatee") ? mouth_y - 1.5 : -fh * 0.12])
+                    translate([s * jaw_w * 0.88 + j_dx * 0.35, (style == "goatee") ? mouth_y - 1.5 : -fh * 0.12])
                         circle(r = (style == "goatee") ? fw * 0.055 : fw * 0.085, $fn = 18);
-                    translate([s * jaw_w * 0.62, chin_y - drop_y * 0.35])
+                    translate([s * jaw_w * 0.62 + j_dx * 0.75, chin_y - drop_y * 0.35])
                         circle(r = fw * 0.075, $fn = 18);
                 }
-                translate([0, -fh * 0.50 - drop_y])
+                translate([j_dx, -fh * 0.50 - drop_y])
                     circle(r = fw * ((style == "goatee") ? 0.10 : (0.14 + ct * 0.18)), $fn = 20);
             }
 
-            translate([0, mouth_y + 1.0])
-            scale([1.25, 0.78])
-                circle(r = fw * 0.185, $fn = 20);
+            // Inner sub-lip cutout contouring cleanly around the displaced mouth & lower vermilion
+            translate([m_dx, mouth_y + 0.6 - j_drop * 2.0])
+            scale([1.34, 0.84])
+                circle(r = fw * 0.195, $fn = 22);
         }
     }
 }
 
 //! @component face_mustache_2d
 //! @domain Facial Anatomy
-//! @summary Bilateral cubic Bezier mustache plumes with parametric handlebar/chevron curl.
-module face_mustache_2d(anat, hair) {
+//! @summary Bilateral cubic Bezier mustache plumes positioned above the upper lip vermilion and tracking lateral mouth shift & smirk tilt.
+module face_mustache_2d(anat, hair, expr = undef) {
     style = struct_val(hair, "beard_style");
     if (style == "chevron_mustache" || style == "handlebar_mustache" || style == "full_beard" || style == "goatee") {
         fw = struct_val(anat, "face_width");
         nose_base_y = struct_val(anat, "nose_base_y");
         mouth_y = struct_val(anat, "mouth_y");
         curl = _face_clamp(struct_val(hair, "mustache_curl"), 0.0, 1.0);
+        raw_msx = is_undef(expr) ? 0.0 : struct_val(expr, "mouth_shift_x");
+        m_shift_x = _face_clamp(is_undef(raw_msx) ? 0.0 : raw_msx, -1.0, 1.0);
+        raw_masym = is_undef(expr) ? 0.0 : struct_val(expr, "mouth_asymmetry");
+        m_asym = _face_clamp(is_undef(raw_masym) ? 0.0 : raw_masym, -1.0, 1.0);
 
         mw = fw * 0.44;
-        my = (nose_base_y + mouth_y) * 0.52 + 1.0;
+        my = nose_base_y * 0.44 + mouth_y * 0.56 + 1.8;
+        must_dx = m_shift_x * fw * 0.064;
         is_bar = (style == "handlebar_mustache") || (curl > 0.45);
-        tip_y = is_bar ? (curl * 6.5 + 1.5) : -2.2;
+        tip_y = is_bar ? (curl * 5.6 + 1.4) : -1.0;
 
         translate([0, my])
             for (s = [-1, 1]) {
+                asym_dy = s * m_asym * 2.2;
                 pts = _face_bezier_arc(
-                    [s * 1.0, 0.8],
-                    [s * mw * 0.18, 2.6],
-                    [s * mw * 0.38, -2.4],
-                    [s * mw * 0.54, tip_y],
+                    [must_dx * 0.65 + s * 1.1, 0.9],
+                    [must_dx * 0.80 + s * mw * 0.19, 2.3 + asym_dy * 0.35],
+                    [must_dx * 0.92 + s * mw * 0.38, -0.4 + asym_dy * 0.75],
+                    [must_dx + s * mw * 0.54, tip_y + asym_dy],
                     steps = 12
                 );
-                stroke(pts, width = max(2.2, fw * 0.052), endcaps = "round");
+                stroke(pts, width = max(1.9, fw * 0.040), endcaps = "round");
             }
     }
 }
@@ -1006,7 +1093,7 @@ module face_mustache_2d(anat, hair) {
 //! @component face_facial_hair_3d
 //! @domain Facial Anatomy
 //! @summary Smooth continuous-scale 3D sculpted head crown hair, contoured jaw beard, and curled mustache layers (zero step ledges).
-module face_facial_hair_3d(anat, hair, relief_z = 3.6, include_jaw_beard = true) {
+module face_facial_hair_3d(anat, hair, relief_z = 3.6, include_jaw_beard = true, expr = undef) {
     style = struct_val(hair, "beard_style");
     hstyle = is_undef(struct_val(hair, "hair_style")) ? "none" : struct_val(hair, "hair_style");
 
@@ -1023,24 +1110,24 @@ module face_facial_hair_3d(anat, hair, relief_z = 3.6, include_jaw_beard = true)
         if (include_jaw_beard && (style == "goatee" || style == "full_beard" || style == "stubble")) {
             zh = (style == "stubble") ? relief_z * 0.26 : relief_z * 0.48;
             linear_extrude(height = zh, convexity = 6)
-                face_facial_hair_2d(anat, hair);
+                face_facial_hair_2d(anat, hair, expr);
             if (style != "stubble") {
                 translate([0, 0, zh * 0.90])
                 linear_extrude(height = relief_z * 0.26, convexity = 6)
                     offset(r = -0.45)
-                    face_facial_hair_2d(anat, hair);
+                    face_facial_hair_2d(anat, hair, expr);
             }
         }
 
         if (style == "chevron_mustache" || style == "handlebar_mustache" || style == "full_beard" || style == "goatee") {
-            linear_extrude(height = relief_z * 0.56, convexity = 6)
+            linear_extrude(height = relief_z * 0.54, convexity = 6)
                 offset(delta = 0.002)
-                face_mustache_2d(anat, hair);
-            translate([0, 0, relief_z * 0.50])
-            linear_extrude(height = relief_z * 0.26, convexity = 6)
+                face_mustache_2d(anat, hair, expr);
+            translate([0, 0, relief_z * 0.48])
+            linear_extrude(height = relief_z * 0.24, convexity = 6)
                 offset(r = -0.30)
                 offset(delta = 0.002)
-                face_mustache_2d(anat, hair);
+                face_mustache_2d(anat, hair, expr);
         }
     }
 }
@@ -1578,6 +1665,10 @@ module face_full_silhouette_2d(anat, hair, form_factor = "relief_plaque", articu
     }
 }
 
+// Cylindrical maxillary alveolar arch surface Y(x) so laterally shifted 3D lips, teeth & mustache ride smoothly over the muzzle
+function _face_bust_muzzle_y(x_mm, sc = 1.0) =
+    31.6 * sc - (x_mm * x_mm) / max(1.0, 28.0 * sc);
+
 //! @component face_upright_bust_3d
 //! @domain Facial Anatomy
 //! @summary True 3D upright volumetric human portrait bust standing on Z=0 with 3D pedestal plinth, clavicles, sternocleidomastoid neck muscles, full 3D ovoid skull & occiput, deep orbital sockets, 3D spherical eyeballs wrapped by 3D curved eyelids, 3D pyramidal nose, 3D cylindrically wrapped lips, nasolabial folds, 3D angled pinna ears, and 3D volumetric hair/beard.
@@ -1626,6 +1717,9 @@ module face_upright_bust_3d(
     tongue_out = _face_clamp(is_undef(raw_tp) ? 0.0 : raw_tp, 0.0, 1.0);
 
     hstyle = is_undef(struct_val(hair, "hair_style")) ? "none" : struct_val(hair, "hair_style");
+    raw_hlen = struct_val(hair, "hair_length");
+    hlen = _face_clamp(is_undef(raw_hlen) ? 0.55 : raw_hlen, 0.10, 1.40);
+    h_vol = 0.85 + hlen * 0.26;
     bstyle = is_undef(struct_val(hair, "beard_style")) ? "none" : struct_val(hair, "beard_style");
     blen = _face_clamp(struct_val(hair, "beard_length"), 0.1, 1.0);
     mcurl = _face_clamp(struct_val(hair, "mustache_curl"), 0.0, 1.0);
@@ -1635,13 +1729,28 @@ module face_upright_bust_3d(
     kin_jaw_dz = (is_art && part == "assembly") ? (abs(sin(turn_angle)) * 2.8 * sc) : 0.0;
     kin_ear_ang = (is_art && part == "assembly") ? (sin(turn_angle * 2) * 12.0) : 0.0;
 
+    raw_msx3 = struct_val(expr, "mouth_shift_x");
+    m_shift3 = _face_clamp(is_undef(raw_msx3) ? 0.0 : raw_msx3, -1.0, 1.0);
+    raw_masym3 = struct_val(expr, "mouth_asymmetry");
+    m_asym3 = _face_clamp(is_undef(raw_masym3) ? 0.0 : raw_masym3, -1.0, 1.0);
+    raw_mpuck3 = struct_val(expr, "mouth_pucker");
+    m_puck3 = _face_clamp(is_undef(raw_mpuck3) ? 0.0 : raw_mpuck3, 0.0, 1.0);
+    raw_ulr3 = struct_val(expr, "upper_lip_raise");
+    u_raise3 = _face_clamp(is_undef(raw_ulr3) ? 0.0 : raw_ulr3, 0.0, 1.0);
+    raw_lld3 = struct_val(expr, "lower_lip_depress");
+    l_dep3 = _face_clamp(is_undef(raw_lld3) ? 0.0 : raw_lld3, 0.0, 1.0);
+    raw_jsx3 = struct_val(expr, "jaw_shift_x");
+    j_shift3 = _face_clamp(is_undef(raw_jsx3) ? (m_shift3 * 0.35) : raw_jsx3, -1.0, 1.0);
+
     jdrop = (jaw_drop * 3.8 * sc) + kin_jaw_dz;
     puff = puff_v * 2.2 * sc;
     ex_3d = 13.2 * sc;
     r_eye_globe = 4.9 * sc;
-    mw_3d = 24.0 * sc * (1.0 + 0.12 * max(0.0, smile));
+    mw_3d = 24.0 * sc * (1.0 + 0.12 * max(0.0, smile)) * (1.0 - m_puck3 * 0.24);
+    m_dx3 = -m_shift3 * 5.8 * sc;
+    j_dx3 = -j_shift3 * 4.5 * sc;
     smile_dz = smile * 2.8 * sc;
-    open_dz = max(openness, tongue_out * 0.55) * 3.8 * sc + jdrop * 0.45;
+    open_dz = max(openness, tongue_out * 0.55) * 3.8 * sc + jdrop * 0.45 + (u_raise3 + l_dep3) * 1.1 * sc;
     r_plinth = 28.5 * sc;
 
     // Rotate 180 deg around Z so the front of the 3D bust faces -Y (standard OpenSCAD front & iso_front camera view)
@@ -1776,23 +1885,23 @@ module face_upright_bust_3d(
                         sphere(r = 23.5 * sc, $fn = 32);
                     // Bilateral Gonial Jaw Angles (Mandibular Rami)
                     for (s = [-1, 1])
-                        translate([s * 17.5 * sc * jt, 5.5 * sc, 52.0 * sc - jdrop * 0.25])
+                        translate([s * 17.5 * sc * jt + j_dx3 * 0.35, 5.5 * sc, 52.0 * sc - jdrop * 0.25])
                             sphere(r = 8.2 * sc, $fn = 24);
                     // Maxillary Upper Muzzle Core
-                    translate([0, 19.5 * sc, 56.5 * sc])
+                    translate([m_dx3 * 0.25, 19.5 * sc, 56.5 * sc])
                         sphere(r = 12.5 * sc, $fn = 28);
                     // Menton Chin Core
                     for (s = [-1, 1])
-                        translate([s * 3.0 * sc * (0.65 + ct * 0.5), 25.0 * sc, 47.5 * sc - jdrop])
+                        translate([s * 3.0 * sc * (0.65 + ct * 0.5) + j_dx3, 25.0 * sc, 47.5 * sc - jdrop])
                             sphere(r = 6.2 * sc * (0.75 + ct * 0.35), $fn = 24);
                 }
 
-                // Prominent 3D Menton Chin Button & Mentalis Bilateral Lobes (Mental Cleft)
+                // Prominent 3D Menton Chin Button & Mentalis Bilateral Lobes (Mental Cleft, shifted with jaw_shift_x)
                 for (s = [-1, 1])
                     hull() {
-                        translate([s * 2.2 * sc * (0.6 + ct * 0.5), 24.5 * sc, 43.0 * sc - jdrop])
+                        translate([s * 2.2 * sc * (0.6 + ct * 0.5) + j_dx3 * 0.85, 24.5 * sc, 43.0 * sc - jdrop])
                             sphere(r = 2.8 * sc, $fn = 20);
-                        translate([s * 2.4 * sc * (0.6 + ct * 0.5), 28.8 * sc, 46.8 * sc - jdrop])
+                        translate([s * 2.4 * sc * (0.6 + ct * 0.5) + j_dx3, 28.8 * sc, 46.8 * sc - jdrop])
                             sphere(r = 4.2 * sc * (0.75 + ct * 0.35), $fn = 22);
                     }
 
@@ -1879,33 +1988,36 @@ module face_upright_bust_3d(
                     }
                 }
 
-                // 8. 3D PHILTRUM COLUMNS & NASOLABIAL FOLDS (Alar-Labial Cheek Folds)
+                // 8. 3D PHILTRUM COLUMNS & NASOLABIAL FOLDS (Shearing with Lateral Lip Shift & Asymmetric Smirk)
                 for (s = [-1, 1]) {
-                    // Philtrum columns framing central philtrum dimple
+                    c_asym_nl = -s * m_asym3 * 1.8 * sc;
+                    side_comp = max(0.0, -s * m_shift3 * 0.65 - s * m_asym3 * 0.55);
+                    // Philtrum columns framing central philtrum dimple and shearing toward displaced Cupid's bow
                     hull() {
-                        translate([s * 1.3 * sc, 31.2 * sc, 56.2 * sc])
-                            sphere(r = 0.85 * sc, $fn = 14);
-                        translate([s * 2.1 * sc, 32.0 * sc, 53.2 * sc])
+                        translate([s * 1.3 * sc, 30.4 * sc, 56.2 * sc])
+                            sphere(r = 0.90 * sc, $fn = 14);
+                        translate([s * 2.1 * sc + m_dx3 * 0.62, _face_bust_muzzle_y(s * 2.1 * sc + m_dx3 * 0.62, sc) - 0.2 * sc, 53.4 * sc])
                             sphere(r = 1.05 * sc, $fn = 14);
                     }
-                    // Nasolabial fold sweeping from alar wing outside oral commissure (anchored into cheek so lower fold never hangs in mid-air)
-                    nl_r = (1.15 + 0.55 * max(0.0, smile)) * sc;
+                    // Nasolabial fold sweeping from alar wing outside displaced oral commissure (anchored into cheek so lower fold never hangs in mid-air)
+                    nl_r = (1.10 + 0.50 * max(0.0, smile) + 0.45 * side_comp) * sc;
+                    nl_cx = s * (mw_3d * 0.48 + 2.4 * sc) + m_dx3 * 0.90;
                     hull() {
                         translate([s * 6.0 * sc * nw_m, 29.2 * sc, 58.2 * sc])
                             sphere(r = nl_r, $fn = 16);
-                        translate([s * 5.5 * sc * nw_m, 24.0 * sc, 55.0 * sc])
+                        translate([s * 5.5 * sc * nw_m + m_dx3 * 0.35, 24.0 * sc, 55.0 * sc])
                             sphere(r = nl_r, $fn = 16);
-                        translate([s * (mw_3d * 0.46 + 2.2 * sc), 25.2 * sc, 54.5 * sc + smile_dz * 0.3])
+                        translate([nl_cx, 25.0 * sc, 54.4 * sc + smile_dz * 0.35 + c_asym_nl * 0.5])
                             sphere(r = nl_r * 1.15, $fn = 16);
-                        translate([s * (mw_3d * 0.38), 20.5 * sc, 51.5 * sc])
+                        translate([s * (mw_3d * 0.38) + m_dx3 * 0.6, 20.5 * sc, 51.5 * sc])
                             sphere(r = nl_r * 1.15, $fn = 16);
                     }
                     hull() {
-                        translate([s * (mw_3d * 0.46 + 2.2 * sc), 25.2 * sc, 54.5 * sc + smile_dz * 0.3])
+                        translate([nl_cx, 25.0 * sc, 54.4 * sc + smile_dz * 0.35 + c_asym_nl * 0.5])
                             sphere(r = nl_r * 1.15, $fn = 16);
-                        translate([s * (mw_3d * 0.38), 20.5 * sc, 51.5 * sc])
+                        translate([s * (mw_3d * 0.38) + m_dx3 * 0.6, 20.5 * sc, 51.5 * sc])
                             sphere(r = nl_r * 1.15, $fn = 16);
-                        translate([s * (mw_3d * 0.48 + 1.4 * sc), 22.4 * sc, 51.2 * sc + smile_dz * 0.5])
+                        translate([nl_cx + s * 0.4 * sc, 22.4 * sc, 51.0 * sc + smile_dz * 0.55 + c_asym_nl * 0.75])
                             sphere(r = nl_r * 0.85, $fn = 16);
                     }
                 }
@@ -2034,9 +2146,9 @@ module face_upright_bust_3d(
 
     // 11. 3D SPHERICAL EYEBALL GLOBES, CORNEA/IRIS/PUPIL & 3D WRAPPING PALPEBRAL EYELIDS
     for (s = [-1, 1]) {
-        open_eff = _face_eye_effective_openness(expr, s);
+        open_eff = _face_eye_effective_openness(expr, -s);
         tilt_dz = sin(eye_tilt) * 1.2 * sc;
-        gx_eff = _face_clamp(gaze_x + kin_gaze_x, -1.0, 1.0) * 1.6 * sc;
+        gx_eff = _face_clamp(-gaze_x - kin_gaze_x, -1.0, 1.0) * 1.6 * sc;
         gy_eff = gaze_y * 1.2 * sc;
 
         // 3D Spherical Sclera Eyeball Globe (front pole at y = 27.9*sc)
@@ -2132,62 +2244,72 @@ module face_upright_bust_3d(
         }
     }
 
-    // 12. 3D MULTI-SEGMENT EYEBROWS WRAPPING OVER SUPRAORBITAL RIDGE (FACS AU1/AU2/AU4)
+    // 12. 3D MULTI-SEGMENT EYEBROWS WRAPPING OVER SUPRAORBITAL RIDGE (FACS AU1/AU2/AU4 + Asymmetry)
+    raw_basym = struct_val(expr, "brow_asymmetry");
+    b_asym = _face_clamp(is_undef(raw_basym) ? 0.0 : raw_basym, -1.0, 1.0);
     bh_3d = bh_v * 3.0 * sc;
     ba_3d = ba_v * 2.4 * sc;
     bt_3d = bt_deg * 0.11 * sc;
     fdm_color(CLR_HULL_DARK)
     for (s = [-1, 1]) {
+        b_side_dz = -s * b_asym * 1.6 * sc;
         hull() {
-            translate([s * 5.2 * sc, 29.8 * sc, 73.6 * sc + bh_3d + bt_3d])
+            translate([s * 5.2 * sc, 29.8 * sc, 73.6 * sc + bh_3d + bt_3d + b_side_dz * 0.5])
                 sphere(r = 1.65 * sc, $fn = 16);
-            translate([s * 11.8 * sc, 28.6 * sc, 74.8 * sc + bh_3d + ba_3d * 0.55])
+            translate([s * 11.8 * sc, 28.6 * sc, 74.8 * sc + bh_3d + ba_3d * 0.55 + b_side_dz])
                 sphere(r = 1.60 * sc, $fn = 16);
         }
         hull() {
-            translate([s * 11.8 * sc, 28.6 * sc, 74.8 * sc + bh_3d + ba_3d * 0.55])
+            translate([s * 11.8 * sc, 28.6 * sc, 74.8 * sc + bh_3d + ba_3d * 0.55 + b_side_dz])
                 sphere(r = 1.60 * sc, $fn = 16);
-            translate([s * 17.8 * sc, 25.8 * sc, 75.2 * sc + bh_3d + ba_3d - bt_3d * 0.6])
+            translate([s * 17.8 * sc, 25.8 * sc, 75.2 * sc + bh_3d + ba_3d - bt_3d * 0.6 + b_side_dz])
                 sphere(r = 1.45 * sc, $fn = 16);
         }
         hull() {
-            translate([s * 17.8 * sc, 25.8 * sc, 75.2 * sc + bh_3d + ba_3d - bt_3d * 0.6])
+            translate([s * 17.8 * sc, 25.8 * sc, 75.2 * sc + bh_3d + ba_3d - bt_3d * 0.6 + b_side_dz])
                 sphere(r = 1.45 * sc, $fn = 16);
-            translate([s * 23.2 * sc, 20.2 * sc, 72.5 * sc + bh_3d * 0.6 - bt_3d])
+            translate([s * 23.2 * sc, 20.2 * sc, 72.5 * sc + bh_3d * 0.6 - bt_3d + b_side_dz * 0.7])
                 sphere(r = 0.95 * sc, $fn = 14);
         }
     }
 
-    // 13. 3D CYLINDRICALLY WRAPPED LIPS (Cupid's Bow, Central Tubercle, Receding Oral Commissures, Teeth & Tongue)
+    // 13. 3D CYLINDRICALLY WRAPPED LIPS (Cupid's Bow, Central Tubercle, Receding Oral Commissures, Lateral Shift, Smirk, Pucker, Teeth & Tongue)
     if (open_dz > 0.7 * sc) {
-        // Dark Oral Cavity Backing
+        // Dark Oral Cavity Backing riding on cylindrical muzzle arch
         fdm_color(CLR_HULL_DARK)
         hull() {
             for (s = [-1, 1])
-                translate([s * mw_3d * 0.30, 27.8 * sc, 51.6 * sc - open_dz * 0.35 + smile_dz * 0.3])
-                    sphere(r = 1.4 * sc, $fn = 16);
-            translate([0, 29.8 * sc, 51.6 * sc - open_dz * 0.35])
-                sphere(r = 1.8 * sc, $fn = 16);
+                let(xc = s * mw_3d * 0.28 + m_dx3 * 0.85)
+                translate([xc, _face_bust_muzzle_y(xc, sc) - 1.4 * sc, 51.6 * sc - open_dz * 0.35 + smile_dz * 0.3 - s * m_asym3 * 1.3 * sc])
+                    sphere(r = 1.55 * sc, $fn = 16);
+            let(xm = m_dx3 * 0.75)
+            translate([xm, _face_bust_muzzle_y(xm, sc) - 0.8 * sc, 51.6 * sc - open_dz * 0.35])
+                sphere(r = 1.90 * sc, $fn = 16);
         }
-        // Curved 3D Upper Dental Arch
+        // Curved 3D Upper Dental Arch (tracking lateral mouth shift along maxillary cylinder)
         fdm_color(CLR_DIFFUSER_WHITE)
         for (ti = [-1.5 : 1.0 : 1.5])
-            translate([ti * 2.2 * sc, 30.8 * sc - abs(ti) * 0.6 * sc, 52.3 * sc + open_dz * 0.12])
-                sphere(r = 1.05 * sc, $fn = 14);
+            let(xt = ti * 2.1 * sc + m_dx3 * 0.72)
+            translate([xt, _face_bust_muzzle_y(xt, sc) - 0.2 * sc, 52.4 * sc + open_dz * 0.14])
+                sphere(r = 1.15 * sc, $fn = 14);
         // 3D Bilobed Tongue (Lingual Dorsum, Median Lingual Sulcus Groove & Protruding Lingual Apex Tip)
         if (!(is_art && part != "assembly")) {
             fdm_color(CLR_SIGNAL_RED)
             for (s = [-1, 1]) {
+                let(
+                    xt0 = s * 1.65 * sc + m_dx3 * 0.80,
+                    xt1 = s * (1.35 + tongue_out * 0.25) * sc + m_dx3 * 0.88
+                )
                 hull() {
-                    translate([s * 1.65 * sc, 30.2 * sc, 50.6 * sc - open_dz * 0.48])
+                    translate([xt0, _face_bust_muzzle_y(xt0, sc) - 0.4 * sc, 50.6 * sc - open_dz * 0.48])
                     scale([1.1, 1.2, 0.7])
                         sphere(r = 1.65 * sc, $fn = 16);
                     if (tongue_out > 0.05) {
                         // Protruding bilobed tongue tip extending forward (+Y) & downward (-Z) over the lower lip with median lingual sulcus separation
                         translate([
-                            s * (1.35 + tongue_out * 0.25) * sc,
-                            (31.8 + tongue_out * 4.4) * sc,
-                            50.2 * sc - open_dz * 0.58 - tongue_out * 2.8 * sc
+                            xt1,
+                            _face_bust_muzzle_y(xt1, sc) + (1.0 + tongue_out * 4.4) * sc,
+                            50.1 * sc - open_dz * 0.58 - tongue_out * 2.8 * sc
                         ])
                         scale([1.05, 1.25, 0.68])
                             sphere(r = (1.55 + tongue_out * 0.22) * sc, $fn = 18);
@@ -2197,53 +2319,65 @@ module face_upright_bust_3d(
         }
     }
 
-    // 3D Upper Lip Vermilion (Cupid's Bow & Central Tubercle wrapping backward in -Y to Oral Commissures!)
-    r_ul = 1.55 * sc * lip_full;
+    // 3D Upper Lip Vermilion (Cupid's Bow & Central Tubercle wrapping around cylindrical maxillary muzzle to Oral Commissures!)
+    r_ul = 1.68 * sc * lip_full * (1.0 + m_puck3 * 0.18);
     fdm_color(CLR_CRIMSON) {
         for (s = [-1, 1]) {
+            c_asym_dz = -s * m_asym3 * 2.4 * sc;
+            c_side_stretch = 1.0 - s * m_shift3 * 0.14;
+            x_u0 = m_dx3 * 0.72;
+            x_u1 = s * 2.4 * sc + m_dx3 * 0.76;
+            x_u2 = s * mw_3d * 0.28 * c_side_stretch + m_dx3 * 0.88;
+            x_u3 = s * mw_3d * 0.48 * c_side_stretch + m_dx3;
             // Central tubercle -> Cupid's bow peak
             hull() {
-                translate([0, 32.8 * sc, 52.7 * sc + open_dz * 0.22])
-                    sphere(r = r_ul * 1.05, $fn = 18);
-                translate([s * 2.3 * sc, 32.5 * sc, 53.3 * sc + open_dz * 0.22])
-                    sphere(r = r_ul * 1.12, $fn = 18);
+                translate([x_u0, _face_bust_muzzle_y(x_u0, sc) + 0.35 * sc, 52.8 * sc + open_dz * 0.22 + u_raise3 * 1.0 * sc])
+                    sphere(r = r_ul * 1.10, $fn = 18);
+                translate([x_u1, _face_bust_muzzle_y(x_u1, sc) + 0.25 * sc, 53.4 * sc + open_dz * 0.22 + u_raise3 * 1.1 * sc + c_asym_dz * 0.28])
+                    sphere(r = r_ul * 1.15, $fn = 18);
             }
             // Cupid's bow peak -> mid upper vermilion
             hull() {
-                translate([s * 2.3 * sc, 32.5 * sc, 53.3 * sc + open_dz * 0.22])
-                    sphere(r = r_ul * 1.12, $fn = 18);
-                translate([s * mw_3d * 0.28, 30.4 * sc, 52.3 * sc + open_dz * 0.12 + smile_dz * 0.35])
-                    sphere(r = r_ul * 0.96, $fn = 18);
+                translate([x_u1, _face_bust_muzzle_y(x_u1, sc) + 0.25 * sc, 53.4 * sc + open_dz * 0.22 + u_raise3 * 1.1 * sc + c_asym_dz * 0.28])
+                    sphere(r = r_ul * 1.15, $fn = 18);
+                translate([x_u2, _face_bust_muzzle_y(x_u2, sc) + 0.10 * sc, 52.5 * sc + open_dz * 0.12 + smile_dz * 0.35 + c_asym_dz * 0.65])
+                    sphere(r = r_ul * 1.02, $fn = 18);
             }
             // Mid upper vermilion -> receding lateral oral commissure (modiolus)
             hull() {
-                translate([s * mw_3d * 0.28, 30.4 * sc, 52.3 * sc + open_dz * 0.12 + smile_dz * 0.35])
-                    sphere(r = r_ul * 0.96, $fn = 18);
-                translate([s * mw_3d * 0.48, 25.8 * sc, 51.3 * sc + smile_dz])
-                    sphere(r = r_ul * 0.68, $fn = 16);
+                translate([x_u2, _face_bust_muzzle_y(x_u2, sc) + 0.10 * sc, 52.5 * sc + open_dz * 0.12 + smile_dz * 0.35 + c_asym_dz * 0.65])
+                    sphere(r = r_ul * 1.02, $fn = 18);
+                translate([x_u3, _face_bust_muzzle_y(x_u3, sc) - 0.25 * sc, 51.4 * sc + smile_dz + c_asym_dz])
+                    sphere(r = r_ul * 0.80, $fn = 16);
             }
         }
 
-        // 3D Lower Lip Vermilion (Bilateral Plush Vermilion Cushions)
+        // 3D Lower Lip Vermilion (Bilateral Plush Vermilion Cushions riding over cylindrical mandible arch)
         if (!(is_art && part != "assembly")) {
-            r_ll = 1.75 * sc * lip_full;
+            r_ll = 1.84 * sc * lip_full * (1.0 + m_puck3 * 0.18);
             hull() {
                 for (s = [-1, 1])
-                    translate([s * 3.2 * sc, 31.8 * sc, 50.5 * sc - open_dz * 0.75])
-                        sphere(r = r_ll * 1.10, $fn = 18);
+                    let(xl1 = s * 3.1 * sc + m_dx3 * 0.80)
+                    translate([xl1, _face_bust_muzzle_y(xl1, sc) - 0.15 * sc, 50.4 * sc - open_dz * 0.75 - l_dep3 * 1.0 * sc - s * m_asym3 * 0.68 * sc])
+                        sphere(r = r_ll * 1.12, $fn = 18);
             }
             for (s = [-1, 1]) {
+                c_asym_dz = -s * m_asym3 * 2.4 * sc;
+                c_side_stretch = 1.0 - s * m_shift3 * 0.14;
+                x_l1 = s * 3.1 * sc + m_dx3 * 0.80;
+                x_l2 = s * mw_3d * 0.30 * c_side_stretch + m_dx3 * 0.90;
+                x_l3 = s * mw_3d * 0.48 * c_side_stretch + m_dx3;
                 hull() {
-                    translate([s * 3.2 * sc, 31.8 * sc, 50.5 * sc - open_dz * 0.75])
-                        sphere(r = r_ll * 1.10, $fn = 18);
-                    translate([s * mw_3d * 0.30, 29.6 * sc, 50.7 * sc - open_dz * 0.40 + smile_dz * 0.45])
-                        sphere(r = r_ll * 0.92, $fn = 18);
+                    translate([x_l1, _face_bust_muzzle_y(x_l1, sc) - 0.15 * sc, 50.4 * sc - open_dz * 0.75 - l_dep3 * 1.0 * sc + c_asym_dz * 0.28])
+                        sphere(r = r_ll * 1.12, $fn = 18);
+                    translate([x_l2, _face_bust_muzzle_y(x_l2, sc) - 0.25 * sc, 50.6 * sc - open_dz * 0.40 - l_dep3 * 0.5 * sc + smile_dz * 0.45 + c_asym_dz * 0.65])
+                        sphere(r = r_ll * 0.98, $fn = 18);
                 }
                 hull() {
-                    translate([s * mw_3d * 0.30, 29.6 * sc, 50.7 * sc - open_dz * 0.40 + smile_dz * 0.45])
-                        sphere(r = r_ll * 0.92, $fn = 18);
-                    translate([s * mw_3d * 0.48, 25.8 * sc, 51.3 * sc + smile_dz])
-                        sphere(r = r_ul * 0.68, $fn = 16);
+                    translate([x_l2, _face_bust_muzzle_y(x_l2, sc) - 0.25 * sc, 50.6 * sc - open_dz * 0.40 - l_dep3 * 0.5 * sc + smile_dz * 0.45 + c_asym_dz * 0.65])
+                        sphere(r = r_ll * 0.98, $fn = 18);
+                    translate([x_l3, _face_bust_muzzle_y(x_l3, sc) - 0.25 * sc, 51.4 * sc + smile_dz + c_asym_dz])
+                        sphere(r = r_ul * 0.80, $fn = 16);
                 }
             }
         }
@@ -2252,124 +2386,143 @@ module face_upright_bust_3d(
     // 14. 3D VOLUMETRIC CRANIAL HAIR, MUSTACHE & MANDIBULAR BEARD
     fdm_color(CLR_HULL_DARK) {
         if (hstyle != "none") {
-            // Full 3D Posterior Occipital, Parietal & Temporal Hair Cap wrapping the back, top, and sides of the 3D skull (leaving forehead clear!)
+            // Full 3D Posterior Occipital & Parietal Hair Cap wrapping the back and upper dome of the 3D skull
             hull() {
                 translate([0, -11.5 * sc, 51.0 * sc])
                     sphere(r = 14.0 * sc, $fn = 24);
-                translate([0, -17.0 * sc, 69.0 * sc])
-                    scale([0.98 * tt, 1.10, 1.0])
-                    sphere(r = 25.0 * sc, $fn = 32);
-                translate([0, -8.5 * sc, 75.5 * sc])
-                    scale([1.04 * tt, 1.06, 1.02])
+                translate([0, -16.8 * sc, 69.0 * sc])
+                    scale([1.00 * tt, 1.10, 1.0])
+                    sphere(r = 25.2 * sc, $fn = 32);
+                translate([0, -7.5 * sc, 76.5 * sc])
+                    scale([1.05 * tt, 1.06, 1.02])
                     sphere(r = 25.8 * sc, $fn = 32);
             }
-            // Bilateral Temporal Hair & Sideburn Locks in front of ears
+            // High Frontal-Parietal Crown Hairline Arch (sits at z >= 84.5*sc so golden forehead z=73..84*sc stays 100% exposed!)
+            hull() {
+                translate([0, 0.5 * sc, (90.2 + hlen * 1.5) * sc])
+                    scale([1.15 * tt, 1.05, 0.85])
+                    sphere(r = 11.2 * sc * h_vol, $fn = 28);
+                translate([0, 15.8 * sc, (89.8 + hlen * 0.8) * sc])
+                    sphere(r = 5.6 * sc * h_vol, $fn = 22);
+                for (s = [-1, 1]) {
+                    translate([s * 9.5 * sc * tt, 15.2 * sc, (89.2 + hlen * 0.8) * sc])
+                        sphere(r = 5.8 * sc * h_vol, $fn = 22);
+                    translate([s * 17.2 * sc * tt, 10.8 * sc, (86.5 + hlen * 0.6) * sc])
+                        sphere(r = 5.8 * sc * h_vol, $fn = 22);
+                }
+            }
+            // Bilateral Temporal Hair & Sideburn Locks in front of ears (drape depth scales with hair_length)
             for (s = [-1, 1]) {
                 hull() {
-                    translate([s * 24.5 * sc * tt, 1.5 * sc, 64.5 * sc])
-                        sphere(r = 4.0 * sc, $fn = 18);
-                    translate([s * 23.0 * sc * tt, 9.5 * sc, 78.5 * sc])
-                        sphere(r = 6.2 * sc, $fn = 20);
-                    translate([s * 14.0 * sc * tt, 15.0 * sc, 88.5 * sc])
-                        sphere(r = 7.5 * sc, $fn = 22);
+                    translate([s * 24.8 * sc * tt, 1.5 * sc, (67.2 - hlen * 6.2) * sc])
+                        sphere(r = (3.4 + hlen * 0.8) * sc, $fn = 18);
+                    translate([s * 23.5 * sc * tt, 7.2 * sc, 77.5 * sc])
+                        sphere(r = 5.2 * sc * h_vol, $fn = 20);
+                    translate([s * 17.2 * sc * tt, 10.8 * sc, 86.5 * sc])
+                        sphere(r = 5.8 * sc * h_vol, $fn = 22);
                 }
             }
 
             if (hstyle == "short_crop") {
                 hull() {
                     for (s = [-1, 1])
-                        translate([s * 11.0 * sc * tt, 15.5 * sc, 88.0 * sc])
-                            sphere(r = 7.5 * sc, $fn = 22);
-                    translate([0, 9.5 * sc, 91.0 * sc])
-                        sphere(r = 11.0 * sc, $fn = 24);
+                        translate([s * 9.2 * sc * tt, 16.0 * sc, (89.6 + hlen * 0.8) * sc])
+                            sphere(r = 5.6 * sc * h_vol, $fn = 22);
+                    translate([0, 16.8 * sc, (90.2 + hlen * 1.0) * sc])
+                        sphere(r = 5.8 * sc * h_vol, $fn = 24);
+                    translate([0, 5.5 * sc, (91.5 + hlen * 2.0) * sc])
+                        sphere(r = 10.2 * sc * h_vol, $fn = 24);
                 }
             } else if (hstyle == "parted_waves") {
                 // Swept 3D side-parted wave locks across upper hairline & crown
                 for (wi = [-2 : 1 : 2])
                     hull() {
-                        translate([wi * 6.5 * sc, 15.5 * sc - abs(wi) * 1.5 * sc, 88.5 * sc + (2 - abs(wi)) * 1.2 * sc])
-                            sphere(r = 5.8 * sc, $fn = 20);
-                        translate([wi * 7.2 * sc + 3.5 * sc, 0.0, 92.5 * sc])
-                            sphere(r = 7.2 * sc, $fn = 20);
+                        translate([wi * 6.2 * sc, 16.2 * sc - abs(wi) * 1.3 * sc, 89.5 * sc + (2 - abs(wi)) * 1.0 * sc])
+                            sphere(r = 5.6 * sc * h_vol, $fn = 20);
+                        translate([wi * 7.0 * sc + 3.2 * sc, 1.5 * sc, (92.0 + hlen * 2.4) * sc])
+                            sphere(r = 7.4 * sc * h_vol, $fn = 20);
                     }
             } else if (hstyle == "curly_crown") {
                 for (ang = [-75 : 25 : 75])
-                    translate([21.5 * sc * tt * sin(ang), 14.5 * sc * cos(ang), 87.5 * sc + 4.5 * sc * cos(ang * 0.7)])
-                        sphere(r = 6.0 * sc, $fn = 20);
+                    translate([20.5 * sc * tt * sin(ang), 15.2 * sc * cos(ang), 88.8 * sc + 4.2 * sc * cos(ang * 0.7)])
+                        sphere(r = 5.8 * sc * h_vol, $fn = 20);
                 for (ang = [-60 : 30 : 60])
-                    translate([14.5 * sc * sin(ang), 4.0 * sc * cos(ang), 94.5 * sc])
-                        sphere(r = 7.0 * sc, $fn = 20);
+                    translate([14.5 * sc * sin(ang), 5.0 * sc * cos(ang), (93.8 + hlen * 2.5) * sc])
+                        sphere(r = 7.0 * sc * h_vol, $fn = 20);
             } else if (hstyle == "spiky_crest") {
                 for (ang = [-54 : 18 : 54])
                     hull() {
-                        translate([16.5 * sc * sin(ang), 10.0 * sc * cos(ang * 0.6), 89.0 * sc])
-                            sphere(r = 5.2 * sc, $fn = 18);
-                        translate([25.5 * sc * sin(ang), 15.5 * sc * cos(ang * 0.6), 100.5 * sc + 3.5 * sc * cos(ang)])
-                            sphere(r = 2.0 * sc, $fn = 14);
+                        translate([16.0 * sc * sin(ang), 11.5 * sc * cos(ang * 0.6), 89.5 * sc])
+                            sphere(r = 5.2 * sc * h_vol, $fn = 18);
+                        translate([24.5 * sc * sin(ang), 16.5 * sc * cos(ang * 0.6), (98.5 + hlen * 4.0) * sc + 3.5 * sc * cos(ang)])
+                            sphere(r = 2.1 * sc, $fn = 14);
                     }
             }
         }
 
-        // 3D Cylindrically Wrapped Mustache Plumes (anchored into cheek/modiolus with >=45-deg corbel so outer tips never hang in mid-air)
+        // 3D Cylindrically Wrapped Mustache Plumes (positioned cleanly above upper lip Cupid's bow & tracking lateral mouth shift/smirk!)
         if (bstyle == "chevron_mustache" || bstyle == "handlebar_mustache" || bstyle == "full_beard" || bstyle == "goatee") {
             is_bar = (bstyle == "handlebar_mustache") || (mcurl > 0.45);
-            curl_dz = is_bar ? ((0.8 + mcurl * 2.6) * sc) : (0.0);
+            curl_dz = is_bar ? ((0.8 + mcurl * 2.6) * sc) : (-0.3 * sc);
             for (s = [-1, 1]) {
+                c_asym_must = -s * m_asym3 * 1.9 * sc;
+                c_side_stretch = 1.0 - s * m_shift3 * 0.12;
+                xm0 = s * 1.1 * sc + m_dx3 * 0.62;
+                xm1 = s * 5.8 * sc + m_dx3 * 0.78;
+                xm2 = s * (mw_3d * 0.50 * c_side_stretch + 1.6 * sc) + m_dx3 * 0.92;
+                xm3 = s * (mw_3d * 0.58 * c_side_stretch + 2.8 * sc) + m_dx3;
                 hull() {
-                    translate([s * 1.1 * sc, 32.8 * sc, 54.8 * sc])
-                        sphere(r = 1.65 * sc, $fn = 16);
-                    translate([s * 6.5 * sc, 31.6 * sc, 54.4 * sc])
-                        sphere(r = 1.85 * sc, $fn = 16);
-                    translate([s * 5.2 * sc, 27.5 * sc, 52.2 * sc])
-                        sphere(r = 1.75 * sc, $fn = 16);
+                    translate([xm0, _face_bust_muzzle_y(xm0, sc) + 0.1 * sc, 55.6 * sc + open_dz * 0.14])
+                        sphere(r = 1.28 * sc, $fn = 16);
+                    translate([xm1, _face_bust_muzzle_y(xm1, sc) + 0.1 * sc, 55.2 * sc + open_dz * 0.12 + c_asym_must * 0.35])
+                        sphere(r = 1.38 * sc, $fn = 16);
                 }
                 hull() {
-                    translate([s * 6.5 * sc, 31.6 * sc, 54.4 * sc])
-                        sphere(r = 1.85 * sc, $fn = 16);
-                    translate([s * 5.2 * sc, 27.5 * sc, 52.2 * sc])
-                        sphere(r = 1.75 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.46 + 1.0 * sc), 25.4 * sc, 52.4 * sc])
-                        sphere(r = 1.55 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.38), 21.0 * sc, 50.0 * sc])
-                        sphere(r = 1.85 * sc, $fn = 16);
+                    translate([xm1, _face_bust_muzzle_y(xm1, sc) + 0.1 * sc, 55.2 * sc + open_dz * 0.12 + c_asym_must * 0.35])
+                        sphere(r = 1.38 * sc, $fn = 16);
+                    translate([xm2, _face_bust_muzzle_y(xm2, sc) - 0.2 * sc, 53.4 * sc + smile_dz * 0.7 + c_asym_must * 0.75])
+                        sphere(r = 1.28 * sc, $fn = 16);
+                    translate([s * (mw_3d * 0.42 * c_side_stretch) + m_dx3 * 0.80, 22.0 * sc, 51.8 * sc + c_asym_must * 0.50])
+                        sphere(r = 1.35 * sc, $fn = 16);
                 }
                 hull() {
-                    translate([s * (mw_3d * 0.46 + 1.0 * sc), 25.4 * sc, 52.4 * sc])
-                        sphere(r = 1.55 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.38), 21.0 * sc, 50.0 * sc])
-                        sphere(r = 1.85 * sc, $fn = 16);
-                    translate([s * (mw_3d * 0.56 + 2.4 * sc), 22.8 * sc, 52.8 * sc + curl_dz])
-                        sphere(r = 1.15 * sc, $fn = 14);
+                    translate([xm2, _face_bust_muzzle_y(xm2, sc) - 0.2 * sc, 53.4 * sc + smile_dz * 0.7 + c_asym_must * 0.75])
+                        sphere(r = 1.28 * sc, $fn = 16);
+                    translate([s * (mw_3d * 0.42 * c_side_stretch) + m_dx3 * 0.80, 22.0 * sc, 51.8 * sc + c_asym_must * 0.50])
+                        sphere(r = 1.35 * sc, $fn = 16);
+                    translate([xm3, _face_bust_muzzle_y(xm3, sc) - 0.4 * sc, 53.0 * sc + curl_dz + smile_dz * 0.7 + c_asym_must])
+                        sphere(r = 1.05 * sc, $fn = 14);
                 }
             }
         }
 
-        // 3D Volumetric Mandibular Beard & Chin Goatee (self-supporting 45-deg anchor to neck/chest!)
+        // 3D Volumetric Mandibular Beard & Chin Goatee (contoured below lower lip sulcus & tracking lateral jaw_shift_x!)
         if (!(is_art && part != "assembly") && (bstyle == "goatee" || bstyle == "full_beard" || bstyle == "stubble")) {
             b_drop = (bstyle == "stubble") ? (0.4 * sc) : (blen * 8.5 * sc);
-            b_rad_sc = (bstyle == "stubble") ? 1.02 : 1.12;
-            // Chin beard mass anchored at >=45 deg to anterior neck
+            b_rad_sc = (bstyle == "stubble") ? 1.00 : 1.08;
+            z_chin_beard = 44.0 * sc - jdrop - open_dz * 0.45 - l_dep3 * 0.8 * sc;
+            // Chin beard mass anchored at >=45 deg to anterior neck while leaving lower lip vermilion 100% clear
             hull() {
-                translate([0, 14.5 * sc, max(28.0 * sc, 37.5 * sc - b_drop * 0.85)])
+                translate([j_dx3 * 0.45, 14.5 * sc, max(28.0 * sc, 37.5 * sc - b_drop * 0.85)])
                     sphere(r = 6.5 * sc, $fn = 20);
                 for (s = [-1, 1])
-                    translate([s * 3.8 * sc, 29.2 * sc, 45.5 * sc - jdrop - b_drop * 0.35])
-                        sphere(r = 5.4 * sc * b_rad_sc, $fn = 22);
-                translate([0, 30.2 * sc, 42.5 * sc - jdrop - b_drop])
-                    sphere(r = 5.8 * sc * b_rad_sc, $fn = 24);
+                    translate([s * 4.2 * sc + j_dx3 * 0.90, 28.8 * sc, z_chin_beard - b_drop * 0.30])
+                        sphere(r = 4.6 * sc * b_rad_sc, $fn = 22);
+                translate([j_dx3, 29.8 * sc, z_chin_beard - 2.2 * sc - b_drop])
+                    sphere(r = 5.4 * sc * b_rad_sc, $fn = 24);
             }
             if (bstyle == "full_beard" || bstyle == "stubble") {
                 for (s = [-1, 1]) {
                     hull() {
-                        translate([s * 3.8 * sc, 29.2 * sc, 45.5 * sc - jdrop - b_drop * 0.35])
-                            sphere(r = 5.2 * sc * b_rad_sc, $fn = 20);
-                        translate([s * 14.5 * sc * jt, 18.5 * sc, 48.0 * sc - jdrop * 0.4 - b_drop * 0.25])
-                            sphere(r = 5.8 * sc * b_rad_sc, $fn = 20);
-                        translate([s * 21.5 * sc * jt, 5.5 * sc, 53.5 * sc])
-                            sphere(r = 5.2 * sc * b_rad_sc, $fn = 20);
+                        translate([s * 4.2 * sc + j_dx3 * 0.90, 28.8 * sc, z_chin_beard - b_drop * 0.30])
+                            sphere(r = 4.5 * sc * b_rad_sc, $fn = 20);
+                        translate([s * 14.8 * sc * jt + j_dx3 * 0.60, 18.5 * sc, 47.0 * sc - jdrop * 0.45 - b_drop * 0.22])
+                            sphere(r = 5.4 * sc * b_rad_sc, $fn = 20);
+                        translate([s * 21.5 * sc * jt + j_dx3 * 0.25, 5.5 * sc, 53.5 * sc])
+                            sphere(r = 5.0 * sc * b_rad_sc, $fn = 20);
                     }
                     hull() {
-                        translate([s * 21.5 * sc * jt, 5.5 * sc, 53.5 * sc])
+                        translate([s * 21.5 * sc * jt + j_dx3 * 0.25, 5.5 * sc, 53.5 * sc])
                             sphere(r = 4.8 * sc * b_rad_sc, $fn = 18);
                         translate([s * 24.5 * sc * tt, 2.5 * sc, 63.5 * sc])
                             sphere(r = 3.8 * sc, $fn = 18);
@@ -2477,7 +2630,7 @@ module face_complete_assembly(
                         if (!is_art) {
                             face_ear_3d(anat, relief_z = relief_depth * 0.78);
                         }
-                        face_facial_hair_3d(anat, hair, relief_z = relief_depth * 1.05);
+                        face_facial_hair_3d(anat, hair, relief_z = relief_depth * 1.05, expr = expr);
                     }
 
                     z_feat = base_h_eff + relief_depth * 0.48;
@@ -2489,7 +2642,7 @@ module face_complete_assembly(
                             face_orbital_eyelid_frame_3d(anat, expr, relief_z = relief_depth * 0.56);
                         }
                         face_eyebrow_3d(anat, expr, relief_z = relief_depth * 0.66);
-                        face_nose_3d(anat, relief_z = relief_depth * 1.15);
+                        face_nose_3d(anat, relief_z = relief_depth * 1.15, expr = expr);
                         face_mouth_3d(anat, expr, relief_z = relief_depth * 0.64, include_lower_lip = !is_art);
                     }
                 }

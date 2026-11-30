@@ -13,86 +13,191 @@ export const FACE_EXPRESSION_PRESETS = {
   neutral: {
     label: "Neutral",
     eye_openness: 0.92,
+    eye_asymmetry: 0.0,
     eye_tilt: 0.0,
     brow_height: 0.0,
     brow_arch: 0.25,
     brow_furrow: 0.0,
+    brow_asymmetry: 0.0,
     mouth_smile: 0.05,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.0,
     jaw_drop: 0.0,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.10,
   },
   happy: {
     label: "Happy (Duchenne Smile)",
     eye_openness: 0.88,
+    eye_asymmetry: 0.0,
     eye_tilt: 5.0,
     brow_height: 0.30,
     brow_arch: 0.45,
     brow_furrow: 0.0,
+    brow_asymmetry: 0.0,
     mouth_smile: 0.85,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.30,
     jaw_drop: 0.15,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.65,
+  },
+  wry_smirk: {
+    label: "Wry Lateral Smirk (AU12+AU30)",
+    eye_openness: 0.84,
+    eye_asymmetry: 0.24,
+    eye_tilt: 4.0,
+    brow_height: 0.25,
+    brow_arch: 0.55,
+    brow_furrow: 0.15,
+    brow_asymmetry: -0.45,
+    mouth_smile: 0.38,
+    mouth_shift_x: -0.58,
+    mouth_asymmetry: -0.62,
+    mouth_pucker: 0.18,
+    upper_lip_raise: 0.22,
+    lower_lip_depress: 0.0,
+    mouth_openness: 0.06,
+    jaw_drop: 0.04,
+    jaw_shift_x: -0.32,
+    tongue_protrusion: 0.0,
+    cheek_puff: 0.40,
   },
   sad: {
     label: "Sad",
     eye_openness: 0.68,
+    eye_asymmetry: 0.0,
     eye_tilt: -7.0,
     brow_height: 0.10,
     brow_arch: 0.10,
     brow_furrow: -0.65,
+    brow_asymmetry: 0.0,
     mouth_smile: -0.75,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.05,
     jaw_drop: 0.05,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.0,
   },
   surprised: {
     label: "Surprised (Astonished)",
     eye_openness: 1.25,
+    eye_asymmetry: 0.0,
     eye_tilt: 2.0,
     brow_height: 0.85,
     brow_arch: 0.80,
     brow_furrow: 0.0,
+    brow_asymmetry: 0.0,
     mouth_smile: 0.05,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.25,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.85,
     jaw_drop: 0.65,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.15,
   },
   angry: {
     label: "Angry",
     eye_openness: 0.62,
+    eye_asymmetry: 0.0,
     eye_tilt: -9.0,
     brow_height: -0.50,
     brow_arch: 0.25,
     brow_furrow: 0.90,
+    brow_asymmetry: 0.0,
     mouth_smile: -0.60,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.35,
+    lower_lip_depress: 0.25,
     mouth_openness: 0.22,
     jaw_drop: 0.10,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.20,
   },
   skeptical: {
     label: "Skeptical",
     eye_openness: 0.82,
+    eye_asymmetry: 0.22,
     eye_tilt: 3.0,
     brow_height: 0.45,
     brow_arch: 0.65,
     brow_furrow: 0.40,
+    brow_asymmetry: -0.55,
     mouth_smile: 0.22,
+    mouth_shift_x: -0.28,
+    mouth_asymmetry: -0.35,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.0,
     jaw_drop: 0.0,
+    jaw_shift_x: -0.15,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.15,
   },
   wink: {
     label: "Wink",
     eye_openness: 0.92,
+    eye_asymmetry: -0.85,
     eye_tilt: 5.0,
     brow_height: 0.35,
     brow_arch: 0.50,
     brow_furrow: 0.0,
+    brow_asymmetry: 0.25,
     mouth_smile: 0.75,
+    mouth_shift_x: 0.18,
+    mouth_asymmetry: 0.28,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
     mouth_openness: 0.18,
     jaw_drop: 0.08,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.0,
     cheek_puff: 0.55,
+  },
+  playful_tongue: {
+    label: "Playful Tongue-Out (AU19)",
+    eye_openness: 0.94,
+    eye_asymmetry: 0.0,
+    eye_tilt: 5.0,
+    brow_height: 0.35,
+    brow_arch: 0.50,
+    brow_furrow: 0.0,
+    brow_asymmetry: 0.0,
+    mouth_smile: 0.55,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
+    mouth_openness: 0.55,
+    jaw_drop: 0.30,
+    jaw_shift_x: 0.0,
+    tongue_protrusion: 0.80,
+    cheek_puff: 0.45,
   },
 };
 
@@ -114,6 +219,14 @@ export function defaultFaceState() {
     pupil_gaze_x: 0.0,
     pupil_gaze_y: 0.0,
     tongue_protrusion: 0.0,
+    mouth_shift_x: 0.0,
+    mouth_asymmetry: 0.0,
+    mouth_pucker: 0.0,
+    upper_lip_raise: 0.0,
+    lower_lip_depress: 0.0,
+    jaw_shift_x: 0.0,
+    eye_asymmetry: 0.0,
+    brow_asymmetry: 0.0,
     lip_fullness: 1.0,
     nose_width: 1.0,
     nose_length: 1.0,
@@ -122,9 +235,12 @@ export function defaultFaceState() {
     ear_size: 1.0,
     ear_protrusion: 0.5,
     hair_style: "short_crop",
+    hair_length: 0.55,
     beard_style: "none",
     beard_length: 0.5,
     mustache_curl: 0.2,
+    show_control_spots: false,
+    spot_offsets: {},
   };
 }
 
@@ -749,39 +865,47 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
   if (frontY > 0.05) {
     const xMm = sinX * 28.0;
 
-    // Menton chin & bilateral mentalis cleft (z = 44..50)
+    // Menton chin & bilateral mentalis cleft (z = 44..50, shifted laterally by jaw_shift_x)
+    const mShiftX = clamp(state.mouth_shift_x ?? 0.0, -1, 1);
+    const mAsym = clamp(state.mouth_asymmetry ?? 0.0, -1, 1);
+    const mPuck = clamp(state.mouth_pucker ?? 0.0, 0, 1);
+    const uRaise = clamp(state.upper_lip_raise ?? 0.0, 0, 1);
+    const lDepress = clamp(state.lower_lip_depress ?? 0.0, 0, 1);
+    const jShiftX = clamp(state.jaw_shift_x ?? mShiftX * 0.5, -1, 1);
     const zChin = 46.8 - jdrop;
-    if (Math.abs(z - zChin) < 4.5 && Math.abs(xMm) < 9.5) {
-      const cleft = 1.0 - 0.22 * Math.exp(-((xMm / 1.4) ** 2));
-      r += 3.4 * (0.75 + ct * 0.35) * cleft * Math.exp(-(((z - zChin) / 2.6) ** 2) - ((xMm / 6.2) ** 2)) * frontY;
+    const xChin = xMm - jShiftX * 3.6;
+    if (Math.abs(z - zChin) < 4.5 && Math.abs(xChin) < 9.5) {
+      const cleft = 1.0 - 0.22 * Math.exp(-((xChin / 1.4) ** 2));
+      r += 3.4 * (0.75 + ct * 0.35) * cleft * Math.exp(-(((z - zChin) / 2.6) ** 2) - ((xChin / 6.2) ** 2)) * frontY;
     }
     // Labiomental sulcus valley (z = 49.4)
-    if (Math.abs(z - (49.4 - jdrop * 0.7)) < 1.8 && Math.abs(xMm) < 7.0) {
-      r -= 1.3 * Math.exp(-(((z - (49.4 - jdrop * 0.7)) / 1.1) ** 2) - ((xMm / 4.8) ** 2));
+    if (Math.abs(z - (49.4 - jdrop * 0.7)) < 1.8 && Math.abs(xChin) < 7.0) {
+      r -= 1.3 * Math.exp(-(((z - (49.4 - jdrop * 0.7)) / 1.1) ** 2) - ((xChin / 4.8) ** 2));
     }
 
-    // 3D Cylindrically Wrapped Upper & Lower Vermilion Lips (z = 49.5..54.5)
-    const mw3d = 15.5 + 2.4 * Math.max(0, smile);
-    const openDz = (openness * 2.6 + jdrop * 0.5);
-    if (Math.abs(xMm) <= mw3d * 0.55) {
-      const mxN = xMm / (mw3d * 0.5);
-      const smileCurve = smile * 2.2 * (mxN * mxN - 0.25);
+    // 3D Cylindrically Wrapped Upper & Lower Vermilion Lips (z = 49.5..54.5, with lateral shift, smirk & pucker)
+    const mw3d = (15.5 + 2.4 * Math.max(0, smile)) * (1.0 - mPuck * 0.24);
+    const openDz = openness * 2.6 + jdrop * 0.5 + (uRaise + lDepress) * 0.85;
+    const xMouth = xMm - mShiftX * 4.8;
+    if (Math.abs(xMouth) <= mw3d * 0.62) {
+      const mxN = xMouth / (mw3d * 0.5);
+      const smileCurve = smile * 2.2 * (mxN * mxN - 0.25) - mAsym * 1.8 * mxN;
       const cupid = -0.65 * Math.exp(-((mxN / 0.18) ** 2));
-      const zUpperLip = 52.8 + openDz * 0.22 + smileCurve + cupid;
-      const zLowerLip = 50.5 - openDz * 0.65 + smileCurve * 0.7;
-      const lipArch = Math.cos(clamp(mxN, -1, 1) * Math.PI * 0.45);
-      r += 2.3 * lipFull * lipArch * Math.exp(-(((z - zUpperLip) / 1.25) ** 2));
-      r += 2.5 * lipFull * lipArch * Math.exp(-(((z - zLowerLip) / 1.35) ** 2));
+      const zUpperLip = 52.9 + openDz * 0.22 + uRaise * 0.8 + smileCurve + cupid;
+      const zLowerLip = 50.4 - openDz * 0.65 - lDepress * 0.8 + smileCurve * 0.7;
+      const lipArch = Math.cos(clamp(mxN, -1, 1) * Math.PI * 0.45) * (1.0 + mPuck * 0.28);
+      r += 2.4 * lipFull * lipArch * Math.exp(-(((z - zUpperLip) / 1.25) ** 2));
+      r += 2.6 * lipFull * lipArch * Math.exp(-(((z - zLowerLip) / 1.35) ** 2));
 
       // 3D Bilobed Protruding Tongue with Median Lingual Sulcus Groove (z = 47.5..51.8)
       if (tongueOut > 0.05 || openDz > 0.8) {
         const zTongue = 50.8 - openDz * 0.48 - tongueOut * 1.65;
         const wTongue = 3.8 + tongueOut * 1.4;
         const hTongue = 1.35 + tongueOut * 1.25;
-        if (Math.abs(xMm) <= wTongue * 1.3 && Math.abs(z - zTongue) <= hTongue * 1.8) {
-          const sulcusDip = 1.0 - 0.24 * Math.exp(-((xMm / 0.55) ** 2));
+        if (Math.abs(xMouth) <= wTongue * 1.3 && Math.abs(z - zTongue) <= hTongue * 1.8) {
+          const sulcusDip = 1.0 - 0.24 * Math.exp(-((xMouth / 0.55) ** 2));
           const tongueDome =
-            Math.exp(-(((z - zTongue) / hTongue) ** 2) - ((xMm / wTongue) ** 2)) * sulcusDip;
+            Math.exp(-(((z - zTongue) / hTongue) ** 2) - ((xMouth / wTongue) ** 2)) * sulcusDip;
           r += (1.8 + tongueOut * 4.2) * tongueDome * frontY;
         }
       }
@@ -816,9 +940,12 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
       }
     }
 
-    // 3D Recessed Orbital Sockets, Spherical Eyeball Globes & Tarsal Eyelids (z = 64..72)
+    // 3D Recessed Orbital Sockets, Spherical Eyeball Globes & Tarsal Eyelids (z = 64..72, with eye_asymmetry)
+    const eyeAsym = clamp(state.eye_asymmetry ?? 0.0, -1, 1);
+    const browAsym = clamp(state.brow_asymmetry ?? 0.0, -1, 1);
     for (const s of [-1, 1]) {
       const ex = s * 10.2;
+      const lidAsymDz = s * eyeAsym * 0.65;
       const dOrb = Math.hypot((xMm - ex) / 5.4, (z - 68.5) / 3.8);
       if (dOrb < 1.25) {
         // Orbital recession + eyeball cornea dome + upper/lower eyelid tarsal rims
@@ -826,15 +953,16 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
         if (dOrb < 0.88) {
           r += 2.2 * Math.sqrt(Math.max(0, 1 - (dOrb / 0.88) ** 2));
         }
-        const dUpperLid = Math.hypot((xMm - ex) / 4.8, (z - 70.2) / 1.1);
-        const dLowerLid = Math.hypot((xMm - ex) / 4.6, (z - 66.6) / 1.0);
+        const dUpperLid = Math.hypot((xMm - ex) / 4.8, (z - (70.2 + lidAsymDz)) / 1.1);
+        const dLowerLid = Math.hypot((xMm - ex) / 4.6, (z - (66.6 - lidAsymDz * 0.45)) / 1.0);
         r += 1.4 * Math.exp(-(dUpperLid * dUpperLid)) + 1.1 * Math.exp(-(dLowerLid * dLowerLid));
       }
     }
 
-    // 3D Supraorbital Brow Ridge & Eyebrows (z = 72..78)
+    // 3D Supraorbital Brow Ridge & Eyebrows (z = 72..78, with brow_asymmetry)
     for (const s of [-1, 1]) {
-      const dBrow = Math.hypot((xMm - s * 11.5) / 7.5, (z - (74.5 + bh + ba * 0.5)) / 2.0);
+      const browSideDz = s * browAsym * 1.4;
+      const dBrow = Math.hypot((xMm - s * 11.5) / 7.5, (z - (74.5 + bh + ba * 0.5 + browSideDz)) / 2.0);
       if (dBrow < 1.3) {
         r += 2.4 * Math.exp(-(dBrow * dBrow));
       }
@@ -851,20 +979,47 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
 
   // 7. 3D Volumetric Cranial Hair & Mandibular Beard
   const hstyle = state.hair_style || "short_crop";
+  const hlen = clamp(state.hair_length ?? 0.55, 0.1, 1.4);
   if (hstyle !== "none") {
-    const isBackOrTopHair = frontY < 0.25 && z >= 50.0;
-    const isCrownHairline = z >= 83.5;
+    const sideLockMinZ = 66.0 - hlen * 10.5;
+    const isBackOrTopHair = (frontY < 0.28 && z >= 50.0) || (absX > 0.72 && frontY < 0.45 && z >= sideLockMinZ);
+    const isCrownHairline = z >= 84.5 - hlen * 1.8;
     if (isBackOrTopHair || isCrownHairline) {
-      const hairBump = hstyle === "curly_crown" ? 3.2 + 0.9 * Math.cos(theta * 8) : hstyle === "spiky_crest" ? 3.5 * Math.exp(-((sinX / 0.35) ** 2)) : 2.4;
+      const hScale = 0.7 + hlen * 0.65;
+      const hairBump =
+        hstyle === "curly_crown"
+          ? (3.2 + 0.9 * Math.cos(theta * 8)) * hScale
+          : hstyle === "spiky_crest"
+          ? 3.8 * hScale * Math.exp(-((sinX / 0.38) ** 2))
+          : hstyle === "parted_waves"
+          ? (2.6 + 0.5 * Math.sin(theta * 5)) * hScale
+          : 2.4 * hScale;
       r += hairBump;
     }
   }
 
   const bstyle = state.beard_style || "none";
-  if (bstyle !== "none" && frontY > 0.15 && z >= 39.0 && z <= 56.5) {
+  if (bstyle !== "none" && frontY > 0.15 && z >= 38.5 && z <= 56.8) {
     const blen = clamp(state.beard_length ?? 0.5, 0.1, 1.0);
-    if (bstyle === "full_beard" || (bstyle === "goatee" && absX < 0.35)) {
-      r += (2.5 + blen * 3.2) * frontY * Math.exp(-(((z - 46.5) / 6.5) ** 2));
+    const mShiftB = clamp(state.mouth_shift_x ?? 0.0, -1, 1);
+    const mAsymB = clamp(state.mouth_asymmetry ?? 0.0, -1, 1);
+    const xMust = sinX * 28.0 - mShiftB * 3.8;
+    const isInsideMouthZone = Math.abs(xMust) < 10.5 && z >= 49.0 && z <= 54.4;
+    if (!isInsideMouthZone) {
+      if (bstyle === "full_beard" || (bstyle === "goatee" && Math.abs(xMust) < 9.5)) {
+        r += (2.4 + blen * 3.0) * frontY * Math.exp(-(((z - 45.2) / 5.8) ** 2));
+      } else if (bstyle === "stubble" && z <= 52.5) {
+        r += 0.9 * frontY * Math.exp(-(((z - 46.0) / 5.2) ** 2));
+      }
+    }
+    if (
+      ["full_beard", "goatee", "chevron_mustache", "handlebar_mustache"].includes(bstyle) &&
+      z >= 53.8 &&
+      z <= 56.6 &&
+      Math.abs(xMust) < 10.2
+    ) {
+      const zMustCenter = 55.1 - mAsymB * 0.12 * xMust;
+      r += 1.55 * frontY * Math.exp(-(((z - zMustCenter) / 0.95) ** 2));
     }
   }
 
@@ -1090,11 +1245,21 @@ function dist2d(a, b) {
 }
 
 /**
- * Map MediaPipe FaceLandmarker's 52 pre-computed ARKit/FACS blendshapes + 4x4 head transformation matrix
- * directly to our OpenSCAD FACS expression & kinetic pose parameters.
+ * Map MediaPipe FaceLandmarker's 52 pre-computed ARKit/FACS blendshapes + 478 3D canonical landmarks
+ * + 4x4 head transformation matrix directly to our OpenSCAD FACS expression, lateral lip/jaw kinematics,
+ * left/right eye & brow asymmetries, and 22 granular facial spot offsets.
  */
-export function extractExpressionFromBlendshapes(blendshapeInput, transformMatrix = null) {
+export function extractExpressionFromBlendshapes(
+  blendshapeInput,
+  transformMatrix = null,
+  landmarks = null,
+  options = {}
+) {
   const b = blendshapeCategoriesToMap(blendshapeInput);
+  // On a horizontally mirrored selfie webcam (`#webcamVideo` has `transform: scaleX(-1)`),
+  // mirrorSign = -1 aligns viewer-left / viewer-right on the 3D bust with the mirrored webcam display.
+  const mirrorSign = options?.mirrorX === true ? -1 : 1;
+  const aspect = Number(options?.videoAspect) > 0.2 ? Number(options.videoAspect) : 1.0;
 
   const blinkL = clamp(b.eyeBlinkLeft ?? 0, 0, 1);
   const blinkR = clamp(b.eyeBlinkRight ?? 0, 0, 1);
@@ -1103,39 +1268,91 @@ export function extractExpressionFromBlendshapes(blendshapeInput, transformMatri
   const squintL = clamp(b.eyeSquintLeft ?? 0, 0, 1);
   const squintR = clamp(b.eyeSquintRight ?? 0, 0, 1);
 
-  const openL = clamp(0.92 - blinkL * 0.82 + wideL * 0.35 - squintL * 0.18, 0.1, 1.3);
-  const openR = clamp(0.92 - blinkR * 0.82 + wideR * 0.35 - squintR * 0.18, 0.1, 1.3);
-  const eye_openness = Number(((openL + openR) * 0.5).toFixed(2));
+  const openL = clamp(0.92 - blinkL * 0.82 + wideL * 0.35 - squintL * 0.18, 0.08, 1.3);
+  const openR = clamp(0.92 - blinkR * 0.82 + wideR * 0.35 - squintR * 0.18, 0.08, 1.3);
+  let eye_openness = Number(((openL + openR) * 0.5).toFixed(2));
+  let eye_asymmetry = Number(clamp((openR - openL) * 1.15 * mirrorSign, -1.0, 1.0).toFixed(2));
 
   // Conjugate 3D eye gaze from MediaPipe eyeLookIn/Out/Up/Down blendshapes
   const gazeRight = ((b.eyeLookOutRight ?? 0) + (b.eyeLookInLeft ?? 0)) * 0.5;
   const gazeLeft = ((b.eyeLookOutLeft ?? 0) + (b.eyeLookInRight ?? 0)) * 0.5;
   const gazeUp = ((b.eyeLookUpLeft ?? 0) + (b.eyeLookUpRight ?? 0)) * 0.5;
   const gazeDown = ((b.eyeLookDownLeft ?? 0) + (b.eyeLookDownRight ?? 0)) * 0.5;
-  const pupil_gaze_x = Number(clamp((gazeRight - gazeLeft) * 1.45, -1, 1).toFixed(2));
-  const pupil_gaze_y = Number(clamp((gazeUp - gazeDown) * 1.45, -1, 1).toFixed(2));
+  let pupil_gaze_x = Number(clamp((gazeRight - gazeLeft) * 1.45 * mirrorSign, -1, 1).toFixed(2));
+  let pupil_gaze_y = Number(clamp((gazeUp - gazeDown) * 1.45, -1, 1).toFixed(2));
 
-  // Brow Action Units (AU1 inner brow raiser, AU2 outer brow raiser, AU4 brow lowerer)
+  // Brow Action Units (AU1 inner brow raiser, AU2 outer brow raiser, AU4 brow lowerer + left/right asymmetry)
   const browInUp = clamp(b.browInnerUp ?? 0, 0, 1);
-  const browOutUp = clamp(((b.browOuterUpLeft ?? 0) + (b.browOuterUpRight ?? 0)) * 0.5, 0, 1);
-  const browDown = clamp(((b.browDownLeft ?? 0) + (b.browDownRight ?? 0)) * 0.5, 0, 1);
+  const browOutUpL = clamp(b.browOuterUpLeft ?? 0, 0, 1);
+  const browOutUpR = clamp(b.browOuterUpRight ?? 0, 0, 1);
+  const browDownL = clamp(b.browDownLeft ?? 0, 0, 1);
+  const browDownR = clamp(b.browDownRight ?? 0, 0, 1);
+  const browOutUp = (browOutUpL + browOutUpR) * 0.5;
+  const browDown = (browDownL + browDownR) * 0.5;
   const brow_height = Number(clamp((browInUp * 0.55 + browOutUp * 0.55) - browDown * 0.85, -0.8, 1.0).toFixed(2));
   const brow_arch = Number(clamp(0.25 + browOutUp * 0.75 - browDown * 0.25, -0.2, 1.0).toFixed(2));
   const brow_furrow = Number(clamp(browDown * 1.15 - browInUp * 0.65, -0.8, 1.0).toFixed(2));
+  let brow_asymmetry = Number(
+    clamp(((browOutUpR - browDownR) - (browOutUpL - browDownL)) * 1.15 * mirrorSign, -1.0, 1.0).toFixed(2)
+  );
 
-  // Mouth, Cheek & Mandible Action Units (AU6, AU12, AU15, AU25, AU26)
-  const smileAvg = ((b.mouthSmileLeft ?? 0) + (b.mouthSmileRight ?? 0)) * 0.5;
-  const frownAvg = ((b.mouthFrownLeft ?? 0) + (b.mouthFrownRight ?? 0)) * 0.5;
-  const stretchAvg = ((b.mouthStretchLeft ?? 0) + (b.mouthStretchRight ?? 0)) * 0.5;
-  const mouth_smile = Number(clamp(smileAvg * 1.15 - frownAvg * 1.05 - stretchAvg * 0.25, -1.0, 1.0).toFixed(2));
+  // Mouth, Cheek & Mandible Action Units (AU6, AU10, AU12, AU15, AU16, AU18, AU25, AU26, AU30 lateral shift & smirk)
+  const smileL = clamp(b.mouthSmileLeft ?? 0, 0, 1);
+  const smileR = clamp(b.mouthSmileRight ?? 0, 0, 1);
+  const frownL = clamp(b.mouthFrownLeft ?? 0, 0, 1);
+  const frownR = clamp(b.mouthFrownRight ?? 0, 0, 1);
+  const dimpleL = clamp(b.mouthDimpleLeft ?? 0, 0, 1);
+  const dimpleR = clamp(b.mouthDimpleRight ?? 0, 0, 1);
+  const stretchL = clamp(b.mouthStretchLeft ?? 0, 0, 1);
+  const stretchR = clamp(b.mouthStretchRight ?? 0, 0, 1);
+  const upperUpL = clamp(b.mouthUpperUpLeft ?? 0, 0, 1);
+  const upperUpR = clamp(b.mouthUpperUpRight ?? 0, 0, 1);
+  const lowerDownL = clamp(b.mouthLowerDownLeft ?? 0, 0, 1);
+  const lowerDownR = clamp(b.mouthLowerDownRight ?? 0, 0, 1);
+
+  const smileAvg = (smileL + smileR) * 0.5;
+  const frownAvg = (frownL + frownR) * 0.5;
+  const stretchAvg = (stretchL + stretchR) * 0.5;
+  let mouth_smile = Number(
+    clamp(
+      Math.max(smileAvg, Math.max(smileL, smileR) * 0.72) * 1.15 - frownAvg * 1.05 - stretchAvg * 0.22,
+      -1.0,
+      1.0
+    ).toFixed(2)
+  );
+
+  // Blendshape lateral mouth shift (mouthLeft / mouthRight + unilateral smile/dimple/stretch pull)
+  const bsMouthShiftRaw =
+    ((b.mouthRight ?? 0) - (b.mouthLeft ?? 0)) * 1.45 +
+    ((smileR + dimpleR * 0.7 + stretchR * 0.5) - (smileL + dimpleL * 0.7 + stretchL * 0.5)) * 0.55;
+  let mouth_shift_x = Number(clamp(bsMouthShiftRaw * mirrorSign, -1.0, 1.0).toFixed(2));
+
+  // Blendshape unilateral smirk / corner height asymmetry
+  const bsMouthAsymRaw =
+    ((smileR - frownR + upperUpR * 0.45) - (smileL - frownL + upperUpL * 0.45)) * 1.15;
+  let mouth_asymmetry = Number(clamp(bsMouthAsymRaw * mirrorSign, -1.0, 1.0).toFixed(2));
+
+  // Blendshape lateral jaw shift
+  const bsJawShiftRaw = ((b.jawRight ?? 0) - (b.jawLeft ?? 0)) * 1.45;
+  let jaw_shift_x = Number(clamp((bsJawShiftRaw + bsMouthShiftRaw * 0.45) * mirrorSign, -1.0, 1.0).toFixed(2));
 
   const jawOpen = clamp(b.jawOpen ?? 0, 0, 1);
   const mouthClose = clamp(b.mouthClose ?? 0, 0, 1);
   const mouthFunnel = clamp(b.mouthFunnel ?? 0, 0, 1);
-  const upperUp = ((b.mouthUpperUpLeft ?? 0) + (b.mouthUpperUpRight ?? 0)) * 0.5;
-  const lowerDown = ((b.mouthLowerDownLeft ?? 0) + (b.mouthLowerDownRight ?? 0)) * 0.5;
+  const mouthPucker = clamp(b.mouthPucker ?? 0, 0, 1);
+  const upperUp = (upperUpL + upperUpR) * 0.5;
+  const lowerDown = (lowerDownL + lowerDownR) * 0.5;
+  const sneerAvg = ((b.noseSneerLeft ?? 0) + (b.noseSneerRight ?? 0)) * 0.5;
 
-  const mouth_openness = Number(
+  let mouth_pucker = Number(clamp(mouthPucker * 0.95 + mouthFunnel * 0.65, 0, 1).toFixed(2));
+  let upper_lip_raise = Number(
+    clamp(upperUp * 0.85 + sneerAvg * 0.45 + (b.mouthShrugUpper ?? 0) * 0.35, 0, 1).toFixed(2)
+  );
+  let lower_lip_depress = Number(
+    clamp(lowerDown * 0.85 + (b.mouthRollLower ?? 0) * 0.35, 0, 1).toFixed(2)
+  );
+
+  let mouth_openness = Number(
     clamp(
       Math.max(0, jawOpen - mouthClose * 0.5) * 0.95 +
         mouthFunnel * 0.35 +
@@ -1145,10 +1362,122 @@ export function extractExpressionFromBlendshapes(blendshapeInput, transformMatri
       1
     ).toFixed(2)
   );
-  const jaw_drop = Number(clamp(jawOpen * 0.92 + mouthFunnel * 0.15, 0, 1).toFixed(2));
+  let jaw_drop = Number(clamp(jawOpen * 0.92 + mouthFunnel * 0.15, 0, 1).toFixed(2));
   const tongue_protrusion = Number(clamp(b.tongueOut ?? b.tongue_protrusion ?? 0, 0, 1).toFixed(2));
   const cheekSquint = ((b.cheekSquintLeft ?? 0) + (b.cheekSquintRight ?? 0)) * 0.5;
-  const cheek_puff = Number(clamp((b.cheekPuff ?? 0) * 0.95 + cheekSquint * 0.55 + Math.max(0, mouth_smile) * 0.35, 0, 1).toFixed(2));
+  const cheek_puff = Number(
+    clamp((b.cheekPuff ?? 0) * 0.95 + cheekSquint * 0.55 + Math.max(0, mouth_smile) * 0.35, 0, 1).toFixed(2)
+  );
+
+  // ==========================================================================
+  // 478-POINT 3D LANDMARK KINEMATIC FUSION (Captures Lateral Lip Movement, Smirk,
+  // Jaw Swing, Pucker, and Granular Facial Spot Displacements directly from Mesh!)
+  // ==========================================================================
+  const spot_offsets = {};
+  if (Array.isArray(landmarks) && landmarks.length >= 400) {
+    const pEyeL = landmarks[33];
+    const pEyeR = landmarks[263];
+    const pSub = landmarks[2];
+    const pTop = landmarks[10];
+    const pMenton = landmarks[152];
+    const pCheekL = landmarks[234];
+    const pCheekR = landmarks[454];
+    const pCornerL = landmarks[61];
+    const pCornerR = landmarks[291];
+    const pCupid = landmarks[0];
+    const pUpperIn = landmarks[13];
+    const pLowerIn = landmarks[14];
+    const pLowerOut = landmarks[17];
+
+    if (pEyeL && pEyeR && pSub && pMenton && pCheekL && pCheekR && pCornerL && pCornerR) {
+      // Roll-compensated local cranial axes (uRight along inter-ocular axis, uDown perpendicular)
+      const vx = (pEyeR.x - pEyeL.x) * aspect;
+      const vy = pEyeR.y - pEyeL.y;
+      const vLen = Math.max(1e-4, Math.hypot(vx, vy));
+      const uRight = { x: vx / vLen, y: vy / vLen };
+      const uDown = { x: -uRight.y, y: uRight.x };
+
+      const proj = (pt, orig = pSub) => ({
+        x: ((pt.x - orig.x) * aspect) * uRight.x + (pt.y - orig.y) * uRight.y,
+        y: ((pt.x - orig.x) * aspect) * uDown.x + (pt.y - orig.y) * uDown.y,
+      });
+
+      const wFace = Math.max(1e-4, Math.abs(proj(pCheekR, pCheekL).x));
+      const hFace = Math.max(1e-4, Math.abs(proj(pMenton, pTop || pEyeL).y));
+
+      // Reference maxillary midline at subnasale (blended with bizygomatic midpoint for stability)
+      const refOrigin = {
+        x: pSub.x * 0.78 + ((pCheekL.x + pCheekR.x) * 0.5) * 0.22,
+        y: pSub.y,
+      };
+      const cL = proj(pCornerL, refOrigin);
+      const cR = proj(pCornerR, refOrigin);
+      const cUp = pCupid ? proj(pCupid, refOrigin) : { x: (cL.x + cR.x) * 0.5, y: (cL.y + cR.y) * 0.5 };
+      const cLo = pLowerOut ? proj(pLowerOut, refOrigin) : { x: (cL.x + cR.x) * 0.5, y: (cL.y + cR.y) * 0.5 };
+      const cInU = pUpperIn ? proj(pUpperIn, refOrigin) : cUp;
+      const cInL = pLowerIn ? proj(pLowerIn, refOrigin) : cLo;
+      const cMenton = proj(pMenton, refOrigin);
+
+      const mouthW = Math.max(1e-4, Math.hypot(cR.x - cL.x, cR.y - cL.y));
+
+      // 1. Lateral Lip Shift X from 3D landmarks (center of oral commissures + Cupid's bow + lower lip relative to subnasale midline)
+      const mouthCenterLocalX = (cL.x + cR.x) * 0.34 + (cUp.x + cLo.x) * 0.16;
+      const lmShiftX = clamp((mouthCenterLocalX / wFace) / 0.075, -1.0, 1.0) * mirrorSign;
+      if (Math.abs(lmShiftX) > Math.abs(mouth_shift_x)) {
+        mouth_shift_x = Number(lmShiftX.toFixed(2));
+      } else {
+        mouth_shift_x = Number((mouth_shift_x * 0.45 + lmShiftX * 0.55).toFixed(2));
+      }
+
+      // 2. Unilateral Smirk / Corner Height & Stretch Asymmetry from 3D landmarks
+      // In uDown coordinates, smaller y = higher (lifted) corner.
+      const cornerTilt = (cL.y - cR.y) / mouthW; // > 0 when right corner is higher than left corner
+      const cornerStretchDiff = (Math.abs(cR.x) - Math.abs(cL.x)) / mouthW;
+      const lmAsym = clamp((cornerTilt * 2.5 + cornerStretchDiff * 0.95) * mirrorSign, -1.0, 1.0);
+      if (Math.abs(lmAsym) > Math.abs(mouth_asymmetry)) {
+        mouth_asymmetry = Number(lmAsym.toFixed(2));
+      } else {
+        mouth_asymmetry = Number((mouth_asymmetry * 0.45 + lmAsym * 0.55).toFixed(2));
+      }
+
+      // 3. Lateral Jaw Shift X from 3D menton displacement
+      const lmJawX = clamp((cMenton.x / wFace) / 0.085, -1.0, 1.0) * mirrorSign;
+      jaw_shift_x = Number(
+        clamp(
+          Math.abs(lmJawX) > Math.abs(jaw_shift_x) ? lmJawX : jaw_shift_x * 0.5 + lmJawX * 0.5,
+          -1.0,
+          1.0
+        ).toFixed(2)
+      );
+
+      // 4. Landmark Mouth Openness & Pucker refinement
+      const innerOpen = Math.max(0, cInL.y - cInU.y);
+      const lmOpenness = clamp((innerOpen / mouthW) * 1.9, 0, 1);
+      mouth_openness = Number(Math.max(mouth_openness, lmOpenness * 0.85).toFixed(2));
+
+      const widthRatio = mouthW / wFace;
+      if (widthRatio < 0.37) {
+        const lmPuck = clamp((0.38 - widthRatio) / 0.13, 0, 1);
+        mouth_pucker = Number(Math.max(mouth_pucker, lmPuck * 0.8).toFixed(2));
+      }
+
+      // 5. Landmark Smirk-Boosted Smile (captures closed-mouth wry smirk where corners lift relative to stomion)
+      const stomionMidY = (cInU.y + cInL.y) * 0.5;
+      const cornerMinY = Math.min(cL.y, cR.y);
+      const lmCornerLift = clamp(((stomionMidY - cornerMinY) / mouthW) * 2.8, -0.8, 1.0);
+      if (Math.abs(mouth_shift_x) > 0.18 || Math.abs(mouth_asymmetry) > 0.18) {
+        mouth_smile = Number(Math.max(mouth_smile, lmCornerLift * 0.75).toFixed(2));
+      }
+
+      // 6. Store granular normalized spot offsets for direct per-spot canvas rendering
+      spot_offsets.mouth_center_dx = Number(((mouthCenterLocalX / wFace) * mirrorSign).toFixed(3));
+      spot_offsets.left_corner_dy = Number(((cL.y - stomionMidY) / hFace).toFixed(3));
+      spot_offsets.right_corner_dy = Number(((cR.y - stomionMidY) / hFace).toFixed(3));
+      spot_offsets.cupid_dx = Number((((cUp.x / wFace) * mirrorSign)).toFixed(3));
+      spot_offsets.lower_lip_dx = Number((((cLo.x / wFace) * mirrorSign)).toFixed(3));
+      spot_offsets.chin_dx = Number((((cMenton.x / wFace) * mirrorSign)).toFixed(3));
+    }
+  }
 
   // Extract 3D head yaw from MediaPipe 4x4 facialTransformationMatrices (if provided) for kinetic turn_angle
   let turn_angle = 25;
@@ -1156,52 +1485,76 @@ export function extractExpressionFromBlendshapes(blendshapeInput, transformMatri
   if (matData && matData.length >= 11) {
     const yawRad = Math.atan2(matData[8], matData[10]);
     turn_angle = Math.round(clamp(180 + (yawRad * 180) / Math.PI * 2.2, 0, 360));
-  } else if (Math.abs(pupil_gaze_x) > 0.05 || jaw_drop > 0.05) {
-    turn_angle = Math.round(clamp(45 + pupil_gaze_x * 45 + jaw_drop * 35, 0, 360));
+  } else if (Math.abs(pupil_gaze_x) > 0.05 || jaw_drop > 0.05 || Math.abs(mouth_shift_x) > 0.08) {
+    turn_angle = Math.round(clamp(45 + (pupil_gaze_x + mouth_shift_x * 0.6) * 45 + jaw_drop * 35, 0, 360));
   }
 
   // Classify dominant FACS preset label
   const isWink = Math.abs(blinkL - blinkR) > 0.38 && Math.max(blinkL, blinkR) > 0.5;
-  const isSkeptical = Math.abs((b.browOuterUpLeft ?? 0) - (b.browOuterUpRight ?? 0)) > 0.28;
+  const isWrySmirk = Math.abs(mouth_shift_x) > 0.22 || Math.abs(mouth_asymmetry) > 0.26;
+  const isSkeptical = Math.abs(brow_asymmetry) > 0.28;
   let detected_preset = "neutral";
-  if (isWink) detected_preset = "wink";
+  if (tongue_protrusion > 0.32) detected_preset = "playful_tongue";
+  else if (isWink) detected_preset = "wink";
+  else if (isWrySmirk) detected_preset = "wry_smirk";
   else if (jawOpen > 0.45 && (browInUp > 0.35 || wideL > 0.25)) detected_preset = "surprised";
   else if (mouth_smile > 0.42) detected_preset = "happy";
   else if (browDown > 0.38 && mouth_smile < -0.15) detected_preset = "angry";
   else if (frownAvg > 0.32 || (browInUp > 0.35 && mouth_smile < -0.2)) detected_preset = "sad";
   else if (isSkeptical) detected_preset = "skeptical";
 
-  // Instantaneous mouth aperture score used for Active-Speaker ("who is talking") tracking
-  const mouthActivity = clamp(jawOpen * 0.72 + mouthFunnel * 0.38 + (upperUp + lowerDown) * 0.35, 0, 1);
+  // Instantaneous mouth aperture + lateral articulation score used for Active-Speaker ("who is talking") tracking
+  const mouthActivity = clamp(
+    jawOpen * 0.72 +
+      mouthFunnel * 0.38 +
+      (upperUp + lowerDown) * 0.35 +
+      tongue_protrusion * 0.45 +
+      Math.abs(mouth_shift_x) * 0.38 +
+      Math.abs(mouth_asymmetry) * 0.28,
+    0,
+    1
+  );
 
   return {
     expr_preset: "custom",
     detected_preset,
     eye_openness,
+    eye_asymmetry,
     pupil_gaze_x,
     pupil_gaze_y,
     brow_height,
     brow_arch,
     brow_furrow,
+    brow_asymmetry,
     mouth_smile,
+    mouth_shift_x,
+    mouth_asymmetry,
+    mouth_pucker,
+    upper_lip_raise,
+    lower_lip_depress,
     mouth_openness,
     jaw_drop,
+    jaw_shift_x,
     tongue_protrusion,
     cheek_puff,
     turn_angle,
     mouthActivity,
+    spot_offsets,
   };
 }
 
 /**
- * Extract personal anatomical facial proportions (`face_shape`, `nose_width`, `nose_length`,
- * `nose_bridge_curve`, `nose_tip_tilt`, `lip_fullness`, `eye_tilt`, `iris_size`) from
- * MediaPipe FaceLandmarker's 478 3D canonical landmarks.
+ * Extract personal anatomical facial proportions (`face_shape`, `face_width`, `nose_width`, `nose_length`,
+ * `nose_bridge_curve`, `nose_tip_tilt`, `lip_fullness`, `eye_tilt`, `iris_size`, `ear_size`, `ear_protrusion`,
+ * `hair_style`, `hair_length`, `beard_style`, `beard_length`, `mustache_curl`) from
+ * MediaPipe FaceLandmarker's 478 3D canonical landmarks + optional live video photometric observations.
  */
-export function extractAnatomyFromLandmarks(landmarks) {
+export function extractAnatomyFromLandmarks(landmarks, options = {}) {
+  const vis = options?.visualAppearance || null;
   if (!Array.isArray(landmarks) || landmarks.length < 400) {
     return {
       face_shape: "oval",
+      face_width: 84.0,
       nose_width: 1.0,
       nose_length: 1.0,
       nose_bridge_curve: 0.0,
@@ -1209,20 +1562,42 @@ export function extractAnatomyFromLandmarks(landmarks) {
       lip_fullness: 1.0,
       eye_tilt: 4.0,
       iris_size: 1.0,
+      ear_size: 1.0,
+      ear_protrusion: 0.5,
+      hair_style: "short_crop",
+      hair_length: 0.55,
+      beard_style: "none",
+      beard_length: 0.5,
+      mustache_curl: 0.2,
     };
   }
 
+  // Correct normalized camera coordinates for video aspect ratio (e.g. 640/480 = 1.333 on live webcam; 1.0 for square synthetic grids)
+  const aspect = Number(options?.videoAspect) > 0.2 ? Number(options.videoAspect) : 1.0;
+  const distM = (a, b) => {
+    if (!a || !b) return 0;
+    return Math.hypot(
+      ((a.x || 0) - (b.x || 0)) * aspect,
+      (a.y || 0) - (b.y || 0),
+      ((a.z || 0) - (b.z || 0)) * aspect
+    );
+  };
+  const dist2dM = (a, b) => {
+    if (!a || !b) return 0;
+    return Math.hypot(((a.x || 0) - (b.x || 0)) * aspect, (a.y || 0) - (b.y || 0));
+  };
+
   // Canonical MediaPipe Face Mesh indices:
   // 10 = trichion (forehead top), 152 = menton (chin bottom)
-  // 234 / 454 = left / right bizygomatic cheek prominence
+  // 234 / 454 = left / right bizygomatic cheek prominence (tragion)
   // 54 / 284 = left / right temple forehead width
   // 172 / 397 = left / right gonion mandibular jaw angle
   // 149 / 378 = left / right lower chin taper
-  const wCheek = Math.max(1e-4, dist3d(landmarks[234], landmarks[454]));
-  const hFace = Math.max(1e-4, dist3d(landmarks[10], landmarks[152]));
-  const wTemple = dist3d(landmarks[54], landmarks[284]);
-  const wJaw = dist3d(landmarks[172], landmarks[397]);
-  const wChin = dist3d(landmarks[149], landmarks[378]);
+  const wCheek = Math.max(1e-4, distM(landmarks[234], landmarks[454]));
+  const hFace = Math.max(1e-4, distM(landmarks[10], landmarks[152]));
+  const wTemple = distM(landmarks[54], landmarks[284]);
+  const wJaw = distM(landmarks[172], landmarks[397]);
+  const wChin = distM(landmarks[149], landmarks[378]);
 
   const hwRatio = hFace / wCheek;
   const templeRatio = wTemple / wCheek;
@@ -1240,9 +1615,13 @@ export function extractAnatomyFromLandmarks(landmarks) {
     face_shape = "heart";
   }
 
+  // Physical bizygomatic face width in mm (mapped from cephalic height-to-width ratio around 84 mm nominal)
+  const rawFaceWidth = 84.0 * clamp(1.28 / Math.max(0.95, hwRatio), 0.84, 1.18);
+  const face_width = Number((Math.round(rawFaceWidth / 2) * 2).toFixed(0));
+
   // Nose proportions: 129 / 358 alar wings, 168 nasion, 6 rhinion, 1 pronasale tip, 2 subnasale
-  const alarSpan = dist3d(landmarks[129], landmarks[358]);
-  const noseLen = dist3d(landmarks[168], landmarks[2]);
+  const alarSpan = distM(landmarks[129], landmarks[358]);
+  const noseLen = distM(landmarks[168], landmarks[2]);
   const nose_width = Number(clamp(alarSpan / (wCheek * 0.255), 0.65, 1.45).toFixed(2));
   const nose_length = Number(clamp(noseLen / (hFace * 0.31), 0.75, 1.30).toFixed(2));
 
@@ -1251,45 +1630,108 @@ export function extractAnatomyFromLandmarks(landmarks) {
   const pTip = landmarks[1];
   const pSub = landmarks[2];
   const midZ = ((pNasion?.z || 0) + (pTip?.z || 0)) * 0.5;
-  const bridgeBump = (midZ - (pRhinion?.z || midZ)) / Math.max(1e-4, wCheek);
+  const bridgeBump = ((midZ - (pRhinion?.z || midZ)) * aspect) / Math.max(1e-4, wCheek);
   const nose_bridge_curve = Number(clamp(bridgeBump * 4.5, -0.5, 0.5).toFixed(2));
 
   const tipRelY = ((pSub?.y || 0) - (pTip?.y || 0)) / Math.max(1e-4, noseLen);
   const nose_tip_tilt = Number(clamp((tipRelY - 0.14) * 3.2, -0.5, 0.5).toFixed(2));
 
   // Vermilion lip fullness: 0 upper tubercle, 13 upper inner, 14 lower inner, 17 lower mentolabial, 61 / 291 commissures
-  const mouthW = Math.max(1e-4, dist3d(landmarks[61], landmarks[291]));
-  const upperLipH = dist3d(landmarks[0], landmarks[13]);
-  const lowerLipH = dist3d(landmarks[14], landmarks[17]);
+  const mouthW = Math.max(1e-4, distM(landmarks[61], landmarks[291]));
+  const upperLipH = distM(landmarks[0], landmarks[13]);
+  const lowerLipH = distM(landmarks[14], landmarks[17]);
   const lip_fullness = Number(clamp(((upperLipH + lowerLipH) / mouthW) / 0.26, 0.5, 1.8).toFixed(2));
 
   // Canthal eye tilt (degrees): 133 medial -> 33 lateral (right eye), 362 medial -> 263 lateral (left eye)
   const rollAngle = Math.atan2(
     (landmarks[263]?.y || 0) - (landmarks[33]?.y || 0),
-    (landmarks[263]?.x || 1) - (landmarks[33]?.x || 0)
+    ((landmarks[263]?.x || 1) - (landmarks[33]?.x || 0)) * aspect
   );
   const tiltR =
     Math.atan2(
       (landmarks[133]?.y || 0) - (landmarks[33]?.y || 0),
-      Math.abs((landmarks[33]?.x || 0) - (landmarks[133]?.x || 0))
+      Math.abs(((landmarks[33]?.x || 0) - (landmarks[133]?.x || 0)) * aspect)
     ) + rollAngle;
   const tiltL =
     Math.atan2(
       (landmarks[362]?.y || 0) - (landmarks[263]?.y || 0),
-      Math.abs((landmarks[263]?.x || 0) - (landmarks[362]?.x || 0))
+      Math.abs(((landmarks[263]?.x || 0) - (landmarks[362]?.x || 0)) * aspect)
     ) - rollAngle;
   const eye_tilt = Number(clamp((((tiltR + tiltL) * 0.5) * 180) / Math.PI * 1.4, -15, 15).toFixed(1));
 
   // Iris scale from landmarks 469..471 (if 478 iris landmarks present)
   let iris_size = 1.0;
   if (landmarks.length >= 474 && landmarks[469] && landmarks[471]) {
-    const irisD = dist2d(landmarks[469], landmarks[471]);
-    const eyeW = Math.max(1e-4, dist2d(landmarks[33], landmarks[133]));
+    const irisD = dist2dM(landmarks[469], landmarks[471]);
+    const eyeW = Math.max(1e-4, dist2dM(landmarks[33], landmarks[133]));
     iris_size = Number(clamp((irisD / eyeW) / 0.41, 0.7, 1.4).toFixed(2));
   }
 
+  // Periauricular Ear Length (`ear_size`) & Lateral Ear Flare (`ear_protrusion`):
+  // 127 / 356 = left / right supra-auricular temple (top of ear attachment, brow level)
+  // 234 / 454 = left / right tragion (mid-ear tragus)
+  // 132 / 361 (and 93 / 323) = left / right infra-auricular mastoid/lobule root
+  const pEarTopL = landmarks[127] || landmarks[162];
+  const pEarBotL = landmarks[132] || landmarks[93];
+  const pEarTopR = landmarks[356] || landmarks[389];
+  const pEarBotR = landmarks[361] || landmarks[323];
+  let lmEarSize = 1.0;
+  if (pEarTopL && pEarBotL && pEarTopR && pEarBotR) {
+    const spanL = distM(pEarTopL, pEarBotL);
+    const spanR = distM(pEarTopR, pEarBotR);
+    // Weight the ear turned closer to the camera when head yaw is present
+    const zL = landmarks[234]?.z || 0;
+    const zR = landmarks[454]?.z || 0;
+    const wL = zL <= zR ? 0.65 : 0.35;
+    const wR = 1.0 - wL;
+    const earSpanRatio = (spanL * wL + spanR * wR) / hFace;
+    lmEarSize = clamp(earSpanRatio / 0.295, 0.65, 1.45);
+  }
+  const cheekL = landmarks[234]?.x ?? 0;
+  const outerEarL = Math.min(
+    cheekL,
+    landmarks[93]?.x ?? cheekL,
+    landmarks[132]?.x ?? cheekL,
+    landmarks[127]?.x ?? cheekL
+  );
+  const cheekR = landmarks[454]?.x ?? 0;
+  const outerEarR = Math.max(
+    cheekR,
+    landmarks[323]?.x ?? cheekR,
+    landmarks[361]?.x ?? cheekR,
+    landmarks[356]?.x ?? cheekR
+  );
+  const flareL = Math.max(0, (cheekL - outerEarL) * aspect) / wCheek + 0.04;
+  const flareR = Math.max(0, (outerEarR - cheekR) * aspect) / wCheek + 0.04;
+  const lmEarProtrusion = clamp(((flareL + flareR) * 0.5) / 0.18, 0.15, 1.0);
+
+  const ear_size = Number(
+    clamp(
+      vis?.ear_size !== undefined ? vis.ear_size * 0.65 + lmEarSize * 0.35 : lmEarSize,
+      0.65,
+      1.45
+    ).toFixed(2)
+  );
+  const ear_protrusion = Number(
+    clamp(
+      vis?.ear_protrusion !== undefined
+        ? vis.ear_protrusion * 0.70 + lmEarProtrusion * 0.30
+        : lmEarProtrusion,
+      0.10,
+      1.00
+    ).toFixed(2)
+  );
+
+  // Scalp hair & facial hair (from live video photometric appearance analyzer or defaults)
+  const hair_style = vis?.hair_style || "short_crop";
+  const hair_length = Number(clamp(vis?.hair_length ?? 0.55, 0.10, 1.40).toFixed(2));
+  const beard_style = vis?.beard_style || "none";
+  const beard_length = Number(clamp(vis?.beard_length ?? 0.50, 0.10, 1.00).toFixed(2));
+  const mustache_curl = Number(clamp(vis?.mustache_curl ?? 0.20, 0.00, 1.00).toFixed(2));
+
   return {
     face_shape,
+    face_width,
     nose_width,
     nose_length,
     nose_bridge_curve,
@@ -1297,6 +1739,13 @@ export function extractAnatomyFromLandmarks(landmarks) {
     lip_fullness,
     eye_tilt,
     iris_size,
+    ear_size,
+    ear_protrusion,
+    hair_style,
+    hair_length,
+    beard_style,
+    beard_length,
+    mustache_curl,
   };
 }
 
@@ -1329,6 +1778,9 @@ export class ActiveSpeakerTracker {
     faceLandmarks = [],
     faceBlendshapes = [],
     facialTransformationMatrices = [],
+    visualAppearances = [],
+    videoAspect = 1.0,
+    mirrorX = false,
     audioSpeaking = true,
     audioLevel = 0.5,
     timestampMs = Date.now(),
@@ -1344,19 +1796,45 @@ export class ActiveSpeakerTracker {
     }
 
     while (this.tracks.length < count) {
-      this.tracks.push({ history: [], smoothAnat: null });
+      this.tracks.push({
+        history: [],
+        smoothAnat: null,
+        styleHistory: { face_shape: [], hair_style: [], beard_style: [] },
+      });
     }
     this.tracks.length = count;
 
     const audioGate = audioSpeaking ? 0.65 + 0.35 * clamp(audioLevel, 0, 1) : 0.45;
     const faces = [];
 
+    const majorityVote = (arr, fallback) => {
+      if (!arr || arr.length === 0) return fallback;
+      const counts = {};
+      let best = fallback;
+      let bestC = -1;
+      for (const v of arr) {
+        counts[v] = (counts[v] || 0) + 1;
+        if (counts[v] >= bestC) {
+          bestC = counts[v];
+          best = v;
+        }
+      }
+      return best;
+    };
+
     for (let i = 0; i < count; i++) {
       const lm = faceLandmarks[i] || [];
       const bs = faceBlendshapes[i] || {};
       const mat = facialTransformationMatrices[i] || null;
-      const expr = extractExpressionFromBlendshapes(bs, mat);
-      const rawAnat = extractAnatomyFromLandmarks(lm);
+      const vis = visualAppearances[i] || null;
+      const expr = extractExpressionFromBlendshapes(bs, mat, lm, {
+        videoAspect,
+        mirrorX,
+      });
+      const rawAnat = extractAnatomyFromLandmarks(lm, {
+        visualAppearance: vis,
+        videoAspect,
+      });
 
       // Fallback mouth activity from landmarks (13 upper inner lip, 14 lower inner lip, 61/291 commissures)
       let mouthOpenMetric = expr.mouthActivity;
@@ -1394,12 +1872,25 @@ export class ActiveSpeakerTracker {
       const speakerScore = Number((visualKinetic * audioGate).toFixed(4));
       const isSpeaking = speakerScore >= this.speakingThreshold && (audioSpeaking || visualKinetic >= this.speakingThreshold * 1.25);
 
+      // Majority-vote window for discrete categorical styles (prevents single-frame flicker)
+      for (const sKey of ["face_shape", "hair_style", "beard_style"]) {
+        if (rawAnat[sKey]) {
+          track.styleHistory[sKey].push(rawAnat[sKey]);
+          if (track.styleHistory[sKey].length > 7) track.styleHistory[sKey].shift();
+        }
+      }
+
       // Exponential moving average (EMA) stabilization on continuous anatomical ratios
       if (!track.smoothAnat) {
         track.smoothAnat = { ...rawAnat };
       } else {
-        const alpha = 0.22;
-        track.smoothAnat.face_shape = rawAnat.face_shape;
+        const alpha = 0.24;
+        track.smoothAnat.face_shape = majorityVote(track.styleHistory.face_shape, rawAnat.face_shape);
+        track.smoothAnat.hair_style = majorityVote(track.styleHistory.hair_style, rawAnat.hair_style);
+        track.smoothAnat.beard_style = majorityVote(track.styleHistory.beard_style, rawAnat.beard_style);
+        track.smoothAnat.face_width = Math.round(
+          (track.smoothAnat.face_width * (1 - alpha) + rawAnat.face_width * alpha) / 2
+        ) * 2;
         for (const key of [
           "nose_width",
           "nose_length",
@@ -1408,10 +1899,14 @@ export class ActiveSpeakerTracker {
           "lip_fullness",
           "eye_tilt",
           "iris_size",
+          "ear_size",
+          "ear_protrusion",
+          "hair_length",
+          "beard_length",
+          "mustache_curl",
         ]) {
-          track.smoothAnat[key] = Number(
-            (track.smoothAnat[key] * (1 - alpha) + rawAnat[key] * alpha).toFixed(2)
-          );
+          const prev = track.smoothAnat[key] ?? rawAnat[key];
+          track.smoothAnat[key] = Number((prev * (1 - alpha) + rawAnat[key] * alpha).toFixed(2));
         }
       }
 

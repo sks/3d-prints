@@ -576,12 +576,18 @@ for (let i = 2; i < fBustTris.length; i += 3) {{
 assert.ok(maxBustZ > 95.0);
 const fTris = faceMod.generateFaceReliefTriangles({{ ...fState, part: "print_plate" }});
 assert.ok(fTris.length >= 900);
-const fScad = faceGenMod.generateFaceScadSource("", {{ ...fState, part: "print_plate", turn_angle: 40, face_shape: "diamond" }});
+const fScad = faceGenMod.generateFaceScadSource("", {{ ...fState, part: "print_plate", turn_angle: 40, face_shape: "diamond", tongue_protrusion: 0.85, hair_length: 0.95 }});
 assert.ok(fScad.includes('part = "print_plate"'));
 assert.ok(fScad.includes('form_factor = "sculpted_bust"'));
 assert.ok(fScad.includes('mechanism_mode = "articulated"'));
 assert.ok(fScad.includes("turn_angle = 40"));
 assert.ok(fScad.includes('face_shape = "diamond"'));
+assert.ok(fScad.includes("tongue_protrusion = 0.85"));
+assert.ok(fScad.includes("hair_length = 0.95"));
+
+const rNoTongue = faceMod.evaluateUprightBust3DRadius(0.03, 48.5, {{ ...fState, tongue_protrusion: 0.0, mouth_openness: 0.5 }}, fAnat, fPose);
+const rWithTongue = faceMod.evaluateUprightBust3DRadius(0.03, 48.5, {{ ...fState, tongue_protrusion: 0.85, mouth_openness: 0.5 }}, fAnat, fPose);
+assert.ok(rWithTongue > rNoTongue + 1.5);
 
 // 5. Webcam MediaPipe FaceLandmarker 478-Point Anatomy, 52-Blendshape FACS & Hark Active-Speaker ("Who Is Talking") Tracker
 const faceCamMod = await import("{js_root}/domains/face/face-webcam-tracker.js");
@@ -592,6 +598,8 @@ const lmDiamond = faceCamMod.buildSynthetic478Landmarks({{
   noseWidthRatio: 0.28,
   lipFullRatio: 0.30,
   eyeTiltDeg: 7.0,
+  earSizeRatio: 0.25,
+  earFlareRatio: 0.05,
 }});
 const lmSquare = faceCamMod.buildSynthetic478Landmarks({{
   templeRatio: 0.96,
@@ -600,13 +608,31 @@ const lmSquare = faceCamMod.buildSynthetic478Landmarks({{
   noseWidthRatio: 0.22,
   lipFullRatio: 0.20,
   eyeTiltDeg: -4.0,
+  earSizeRatio: 0.36,
+  earFlareRatio: 0.14,
 }});
 const anatDiamond = faceMod.extractAnatomyFromLandmarks(lmDiamond);
-const anatSquare = faceMod.extractAnatomyFromLandmarks(lmSquare);
+const anatSquare = faceMod.extractAnatomyFromLandmarks(lmSquare, {{
+  visualAppearance: {{
+    ear_size: 1.24,
+    ear_protrusion: 0.72,
+    hair_style: "curly_crown",
+    hair_length: 1.05,
+    beard_style: "full_beard",
+    beard_length: 0.78,
+    mustache_curl: 0.50,
+  }},
+}});
 assert.equal(anatDiamond.face_shape, "diamond");
 assert.equal(anatSquare.face_shape, "square");
 assert.ok(anatDiamond.nose_width > anatSquare.nose_width);
 assert.ok(anatDiamond.lip_fullness > anatSquare.lip_fullness);
+assert.ok(anatSquare.ear_size > anatDiamond.ear_size);
+assert.ok(anatSquare.ear_protrusion > anatDiamond.ear_protrusion);
+assert.equal(anatSquare.hair_style, "curly_crown");
+assert.equal(anatSquare.hair_length, 1.05);
+assert.equal(anatSquare.beard_style, "full_beard");
+assert.equal(anatSquare.beard_length, 0.78);
 
 const exprSmile = faceMod.extractExpressionFromBlendshapes({{
   categories: [
@@ -619,6 +645,30 @@ const exprSmile = faceMod.extractExpressionFromBlendshapes({{
 assert.equal(exprSmile.detected_preset, "happy");
 assert.ok(exprSmile.mouth_smile > 0.7);
 assert.ok(exprSmile.mouth_openness > 0.25);
+
+const exprTongue = faceMod.extractExpressionFromBlendshapes({{
+  categories: [
+    {{ categoryName: "mouthSmileLeft", score: 0.55 }},
+    {{ categoryName: "mouthSmileRight", score: 0.55 }},
+    {{ categoryName: "jawOpen", score: 0.45 }},
+    {{ categoryName: "tongueOut", score: 0.78 }},
+  ],
+}});
+assert.equal(exprTongue.tongue_protrusion, 0.78);
+assert.equal(exprTongue.detected_preset, "playful_tongue");
+assert.ok(exprTongue.mouth_openness > 0.50);
+
+// Lateral lip movement & wry smirk extracted directly from 478 3D landmarks even when blendshapes are zero
+const lmSmirk = faceCamMod.buildSynthetic478Landmarks({{
+  mouthShiftX: -0.65,
+  mouthAsym: -0.58,
+  jawShiftX: -0.40,
+}});
+const exprSmirk = faceMod.extractExpressionFromBlendshapes({{ categories: [] }}, null, lmSmirk, {{ mirrorX: false }});
+assert.ok(exprSmirk.mouth_shift_x < -0.45);
+assert.ok(exprSmirk.mouth_asymmetry < -0.35);
+assert.ok(exprSmirk.jaw_shift_x < -0.25);
+assert.equal(exprSmirk.detected_preset, "wry_smirk");
 
 const spkTracker = new faceMod.ActiveSpeakerTracker({{ windowSize: 8, switchHoldMs: 100 }});
 let spkRes = null;

@@ -29,17 +29,25 @@ const SLIDER_IDS = [
   "face_width",
   "relief_depth",
   "eye_openness",
+  "eye_asymmetry",
   "eye_tilt",
   "iris_size",
   "brow_height",
   "brow_arch",
   "brow_furrow",
+  "brow_asymmetry",
   "pupil_gaze_x",
   "pupil_gaze_y",
   "mouth_smile",
+  "mouth_shift_x",
+  "mouth_asymmetry",
+  "mouth_pucker",
+  "upper_lip_raise",
+  "lower_lip_depress",
   "mouth_openness",
   "lip_fullness",
   "jaw_drop",
+  "jaw_shift_x",
   "tongue_protrusion",
   "cheek_puff",
   "nose_width",
@@ -48,6 +56,7 @@ const SLIDER_IDS = [
   "nose_tip_tilt",
   "ear_size",
   "ear_protrusion",
+  "hair_length",
   "beard_length",
   "mustache_curl",
 ];
@@ -63,16 +72,27 @@ const SELECT_IDS = [
 ];
 const FACS_SLIDER_IDS = new Set([
   "eye_openness",
+  "eye_asymmetry",
   "eye_tilt",
   "brow_height",
   "brow_arch",
   "brow_furrow",
+  "brow_asymmetry",
   "mouth_smile",
+  "mouth_shift_x",
+  "mouth_asymmetry",
+  "mouth_pucker",
+  "upper_lip_raise",
+  "lower_lip_depress",
   "mouth_openness",
   "jaw_drop",
+  "jaw_shift_x",
   "tongue_protrusion",
   "cheek_puff",
 ]);
+
+let activeControlSpots = [];
+let activeDragSpot = null;
 
 async function loadBaseScad() {
   const candidateUrls = [
@@ -258,13 +278,15 @@ function draw3DPinnaEarRotor(x, y, earW, earH, side, wiggleDeg = 0) {
  * dual corneal catchlights, medial lacrimal caruncle, supratarsal crease, and eyelashes.
  */
 function drawNaturalHumanEye(ex, eyeY, eyeW, side, pose, isArticulated = false) {
-  const isWink = state.expr_preset === "wink" && side === 1;
-  const isSkepticalL = state.expr_preset === "skeptical" && side === -1;
+  const eyeAsym = Number(state.eye_asymmetry ?? 0.0);
+  const isWink = state.expr_preset === "wink" && side === 1 && Math.abs(eyeAsym) < 0.05;
+  const isSkepticalL = state.expr_preset === "skeptical" && side === -1 && Math.abs(eyeAsym) < 0.05;
+  const baseOpen = Number(state.eye_openness ?? 0.88) + side * eyeAsym * 0.42;
   const rawOpen = isWink
     ? 0.08
     : isSkepticalL
-    ? Math.max(0.35, state.eye_openness * 0.82)
-    : Number(state.eye_openness ?? 0.88);
+    ? Math.max(0.35, baseOpen * 0.82)
+    : baseOpen;
   const open = Math.max(0.08, Math.min(1.28, rawOpen));
   const eyeH = eyeW * 0.34 * open;
 
@@ -458,58 +480,87 @@ function drawNaturalHumanEye(ex, eyeY, eyeW, side, pose, isArticulated = false) 
 
 /**
  * Render a unified, anatomically connected 3D mouth with Cupid's-bow upper vermilion,
- * plush lower lip vermilion meeting at the oral commissures, shaded dental arches,
- * and full 3D tongue features (bilobed lingual dorsum, rounded lingual apex tip,
- * median lingual sulcus groove, and papillae highlights).
+ * plush lower lip vermilion meeting at the oral commissures, lateral lip shift (AU30),
+ * unilateral smirk asymmetry, orbicularis oris pucker (AU18), upper/lower lip raise/depress,
+ * shaded dental arches, and full 3D tongue features.
  */
-function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOut) {
-  const cornerY = mouthY - smile * mw * 0.18;
-  const upperInnerMidY = mouthY - openH * 0.42;
-  const lowerInnerMidY = mouthY + openH * 0.58;
+function drawSculptedMouthAndTongue(cx, mouthY, mwBase, lipTBase, smile, openH, tongueOut) {
+  const mShift = Math.max(-1, Math.min(1, Number(state.mouth_shift_x ?? 0)));
+  const mAsym = Math.max(-1, Math.min(1, Number(state.mouth_asymmetry ?? 0)));
+  const mPuck = Math.max(0, Math.min(1, Number(state.mouth_pucker ?? 0)));
+  const uRaise = Math.max(0, Math.min(1, Number(state.upper_lip_raise ?? 0)));
+  const lDepress = Math.max(0, Math.min(1, Number(state.lower_lip_depress ?? 0)));
 
-  // Trace inner oral aperture path
+  // Pucker narrows horizontal mouth width and plumps vermilion thickness
+  const mw = mwBase * (1.0 - mPuck * 0.28);
+  const lipT = lipTBase * (1.0 + mPuck * 0.30);
+
+  // Lateral lip translation & asymmetric corner compression/stretching:
+  // When pulling lips laterally toward one side, that corner moves outward while the trailing corner pulls toward the philtrum
+  const shiftPx = mShift * mwBase * 0.28;
+  const leftSpan = mw * 0.50 * (1.0 - mShift * 0.14);
+  const rightSpan = mw * 0.50 * (1.0 + mShift * 0.14);
+  const leftCornerX = cx + shiftPx - leftSpan;
+  const rightCornerX = cx + shiftPx + rightSpan;
+  const stomionX = cx + shiftPx * 0.82;
+  const cupidX = cx + shiftPx * 0.68;
+  const lowerMidX = cx + shiftPx * 0.86;
+
+  // Vertical corner positions (smile + unilateral smirk asymmetry)
+  const baseCornerY = mouthY - smile * mw * 0.17;
+  const asymDy = mAsym * mw * 0.16;
+  const cornerLY = baseCornerY + asymDy;
+  const cornerRY = baseCornerY - asymDy;
+  const cornerMeanY = (cornerLY + cornerRY) * 0.5;
+
+  const effOpenH = openH + (uRaise * 0.18 + lDepress * 0.22) * lipT;
+  const upperInnerMidY = mouthY - effOpenH * 0.44 - uRaise * lipT * 0.28;
+  const lowerInnerMidY = mouthY + effOpenH * 0.56 + lDepress * lipT * 0.32;
+
+  // Trace inner oral aperture path with asymmetric corners & lateral shift
   const traceOralAperture = () => {
     ctx.beginPath();
-    ctx.moveTo(cx - mw * 0.48, cornerY);
+    ctx.moveTo(leftCornerX + 1.5, cornerLY);
     ctx.bezierCurveTo(
-      cx - mw * 0.22,
-      upperInnerMidY,
-      cx + mw * 0.22,
-      upperInnerMidY,
-      cx + mw * 0.48,
-      cornerY
+      stomionX - leftSpan * 0.46,
+      upperInnerMidY + asymDy * 0.25,
+      stomionX + rightSpan * 0.46,
+      upperInnerMidY - asymDy * 0.25,
+      rightCornerX - 1.5,
+      cornerRY
     );
     ctx.bezierCurveTo(
-      cx + mw * 0.24,
-      lowerInnerMidY,
-      cx - mw * 0.24,
-      lowerInnerMidY,
-      cx - mw * 0.48,
-      cornerY
+      lowerMidX + rightSpan * 0.48,
+      lowerInnerMidY - asymDy * 0.20,
+      lowerMidX - leftSpan * 0.48,
+      lowerInnerMidY + asymDy * 0.20,
+      leftCornerX + 1.5,
+      cornerLY
     );
     ctx.closePath();
   };
 
   // 1. Oral Cavity, Curved Upper/Lower Dental Arches & Intra-Oral Tongue Base
-  if (openH > 1.4 || tongueOut > 0.04) {
+  if (effOpenH > 1.4 || tongueOut > 0.04) {
     ctx.save();
     traceOralAperture();
-    const cavGrad = ctx.createRadialGradient(cx, mouthY, mw * 0.04, cx, mouthY, mw * 0.48);
+    const cavGrad = ctx.createRadialGradient(stomionX, mouthY, mw * 0.04, stomionX, mouthY, mw * 0.52);
     cavGrad.addColorStop(0, "#2b0d12");
     cavGrad.addColorStop(1, "#4a1820");
     ctx.fillStyle = cavGrad;
     ctx.fill();
     ctx.clip();
 
-    // Curved Upper Dental Arch (softly shaded natural ivory tooth crowns with corner falloff)
-    const archW = mw * 0.72;
+    // Curved Upper Dental Arch (anchored closer to maxillary midline, shifting only 35% with lips)
+    const dentalCenterX = cx + shiftPx * 0.35;
+    const archW = mwBase * 0.70;
     const toothCount = 6;
     const toothStep = archW / toothCount;
-    const toothH = Math.max(3.5, Math.min(lipT * 0.75, openH * 0.44 + 2.2));
+    const toothH = Math.max(3.5, Math.min(lipT * 0.75, effOpenH * 0.44 + 2.2));
     for (let i = 0; i < toothCount; i++) {
-      const norm = (i + 0.5) / toothCount - 0.5; // -0.41..+0.41
-      const tx = cx + norm * archW;
-      const archCurveY = upperInnerMidY - 1.5 + Math.abs(norm) * mw * 0.06;
+      const norm = (i + 0.5) / toothCount - 0.5;
+      const tx = dentalCenterX + norm * archW;
+      const archCurveY = upperInnerMidY - 1.5 + Math.abs(norm) * mwBase * 0.06;
       const wFactor = 1.0 - Math.abs(norm) * 0.35;
       const tw = toothStep * 0.92 * wFactor;
       const shade = Math.round(250 - Math.abs(norm) * 55);
@@ -524,10 +575,10 @@ function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOu
 
     // Intra-oral tongue dorsum visible inside the open mouth
     const intraTongueGrad = ctx.createRadialGradient(
-      cx,
-      lowerInnerMidY - openH * 0.15,
+      stomionX,
+      lowerInnerMidY - effOpenH * 0.15,
       2,
-      cx,
+      stomionX,
       lowerInnerMidY,
       mw * 0.32
     );
@@ -536,16 +587,24 @@ function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOu
     intraTongueGrad.addColorStop(1, "#881337");
     ctx.fillStyle = intraTongueGrad;
     ctx.beginPath();
-    ctx.ellipse(cx, lowerInnerMidY - openH * 0.05, mw * 0.28, Math.max(3.2, openH * 0.38), 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      stomionX,
+      lowerInnerMidY - effOpenH * 0.05,
+      mw * 0.28,
+      Math.max(3.2, effOpenH * 0.38),
+      0,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
 
     // Subtle lower teeth when mouth is wide open and tongue is not covering the lower lip
-    if (openH > 5.5 && tongueOut < 0.22) {
-      const lToothH = Math.max(2.5, openH * 0.24);
+    if (effOpenH > 5.5 && tongueOut < 0.22) {
+      const lToothH = Math.max(2.5, effOpenH * 0.24);
       for (let i = 0; i < 6; i++) {
         const norm = (i + 0.5) / 6 - 0.5;
-        const tx = cx + norm * (mw * 0.62);
-        const tw = (mw * 0.62) / 6 * 0.88;
+        const tx = (cx + shiftPx * 0.55) + norm * (mwBase * 0.60);
+        const tw = (mwBase * 0.60) / 6 * 0.88;
         ctx.fillStyle = "#f1ede4";
         ctx.beginPath();
         ctx.roundRect(tx - tw * 0.5, lowerInnerMidY - lToothH * 0.65, tw, lToothH, [2.5, 2.5, 1, 1]);
@@ -556,125 +615,148 @@ function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOu
     ctx.restore();
   }
 
-  // 2. Plush Lower Lip Vermilion Cushion (connected smoothly at left/right oral commissures)
+  // 2. Plush Lower Lip Vermilion Cushion (connected smoothly at displaced left/right oral commissures)
   const lowerOuterMidY = lowerInnerMidY + lipT * 1.18;
-  const lowerLipGrad = ctx.createLinearGradient(cx, lowerInnerMidY - 1, cx, lowerOuterMidY);
+  const lowerLipGrad = ctx.createLinearGradient(lowerMidX, lowerInnerMidY - 1, lowerMidX, lowerOuterMidY);
   lowerLipGrad.addColorStop(0, "#d95b66");
   lowerLipGrad.addColorStop(0.42, "#e56b75");
   lowerLipGrad.addColorStop(1, "#9e333f");
   ctx.fillStyle = lowerLipGrad;
   ctx.beginPath();
-  ctx.moveTo(cx - mw * 0.50, cornerY);
+  ctx.moveTo(leftCornerX, cornerLY);
   ctx.bezierCurveTo(
-    cx - mw * 0.24,
-    lowerInnerMidY,
-    cx + mw * 0.24,
-    lowerInnerMidY,
-    cx + mw * 0.50,
-    cornerY
+    stomionX - leftSpan * 0.48,
+    lowerInnerMidY + asymDy * 0.22,
+    stomionX + rightSpan * 0.48,
+    lowerInnerMidY - asymDy * 0.22,
+    rightCornerX,
+    cornerRY
   );
   ctx.bezierCurveTo(
-    cx + mw * 0.28,
-    lowerOuterMidY,
-    cx - mw * 0.28,
-    lowerOuterMidY,
-    cx - mw * 0.50,
-    cornerY
+    lowerMidX + rightSpan * 0.58,
+    lowerOuterMidY - asymDy * 0.30,
+    lowerMidX - leftSpan * 0.58,
+    lowerOuterMidY + asymDy * 0.30,
+    leftCornerX,
+    cornerLY
   );
   ctx.closePath();
   ctx.fill();
 
-  // Lower lip central specular sheen
+  // Lower lip central specular sheen (follows lateral lip shift)
   if (tongueOut < 0.35) {
-    ctx.strokeStyle = "rgba(255, 228, 230, 0.38)";
-    ctx.lineWidth = Math.max(1.4, lipT * 0.22);
+    ctx.strokeStyle = "rgba(255, 228, 230, 0.36)";
+    ctx.lineWidth = Math.max(1.4, lipT * 0.20);
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(cx - mw * 0.18, (lowerInnerMidY + lowerOuterMidY) * 0.5);
-    ctx.quadraticCurveTo(cx, lowerInnerMidY + lipT * 0.62, cx + mw * 0.18, (lowerInnerMidY + lowerOuterMidY) * 0.5);
+    ctx.moveTo(lowerMidX - mw * 0.16, (lowerInnerMidY + lowerOuterMidY) * 0.5 + asymDy * 0.12);
+    ctx.quadraticCurveTo(
+      lowerMidX,
+      lowerInnerMidY + lipT * 0.62,
+      lowerMidX + mw * 0.16,
+      (lowerInnerMidY + lowerOuterMidY) * 0.5 - asymDy * 0.12
+    );
     ctx.stroke();
   }
 
   // 3. Protruding 3D Anatomical Tongue (Dorsum, Rounded Apex Tip, Median Lingual Sulcus & Papillae)
   if (tongueOut > 0.04) {
-    const tRootY = (upperInnerMidY * 0.35 + lowerInnerMidY * 0.65);
-    const tHalfW = mw * (0.21 + tongueOut * 0.08);
-    const tProtrudeLen = openH * 0.35 + lipT * (0.45 + tongueOut * 2.15);
+    const tCenterX = stomionX;
+    const tRootY = upperInnerMidY + Math.min(effOpenH * 0.36, lipT * 0.46);
+    const tHalfW = mw * (0.24 + tongueOut * 0.11);
+    const tProtrudeLen = effOpenH * 0.42 + lipT * (0.65 + tongueOut * 2.55);
     const tTipY = tRootY + tProtrudeLen;
 
     ctx.save();
-    // Cast shadow of protruding tongue onto lower lip & chin sulcus
-    ctx.fillStyle = "rgba(42, 12, 18, 0.30)";
+    // Cast shadow of protruding tongue onto lower lip & labiomental chin sulcus
+    ctx.fillStyle = "rgba(42, 12, 18, 0.32)";
     ctx.beginPath();
-    ctx.moveTo(cx - tHalfW * 0.96, tRootY + 2);
+    ctx.moveTo(tCenterX - tHalfW * 0.95, Math.max(tRootY + 2, lowerInnerMidY - 1));
     ctx.bezierCurveTo(
-      cx - tHalfW * 1.06,
-      tRootY + tProtrudeLen * 0.68,
-      cx - tHalfW * 0.52,
-      tTipY + 3.5,
-      cx,
-      tTipY + 3.8
+      tCenterX - tHalfW * 1.08,
+      tRootY + tProtrudeLen * 0.66,
+      tCenterX - tHalfW * 0.62,
+      tTipY + 4.2,
+      tCenterX,
+      tTipY + 4.5
     );
     ctx.bezierCurveTo(
-      cx + tHalfW * 0.52,
-      tTipY + 3.5,
-      cx + tHalfW * 1.06,
-      tRootY + tProtrudeLen * 0.68,
-      cx + tHalfW * 0.96,
-      tRootY + 2
+      tCenterX + tHalfW * 0.62,
+      tTipY + 4.2,
+      tCenterX + tHalfW * 1.08,
+      tRootY + tProtrudeLen * 0.66,
+      tCenterX + tHalfW * 0.95,
+      Math.max(tRootY + 2, lowerInnerMidY - 1)
     );
     ctx.closePath();
     ctx.fill();
 
-    // 3D Bilobed Tongue Body & Rounded Lingual Apex
+    // 3D Bilobed Tongue Body & Rounded U-Shaped Lingual Apex
     const tongueGrad = ctx.createRadialGradient(
-      cx - tHalfW * 0.15,
-      tRootY + tProtrudeLen * 0.52,
-      tHalfW * 0.12,
-      cx,
-      tRootY + tProtrudeLen * 0.45,
-      Math.max(tHalfW * 1.25, tProtrudeLen * 0.85)
+      tCenterX - tHalfW * 0.14,
+      tRootY + tProtrudeLen * 0.54,
+      tHalfW * 0.10,
+      tCenterX,
+      tRootY + tProtrudeLen * 0.46,
+      Math.max(tHalfW * 1.28, tProtrudeLen * 0.88)
     );
     tongueGrad.addColorStop(0, "#fda4af");
-    tongueGrad.addColorStop(0.38, "#f43f5e");
-    tongueGrad.addColorStop(0.78, "#e11d48");
+    tongueGrad.addColorStop(0.36, "#fb7185");
+    tongueGrad.addColorStop(0.74, "#e11d48");
     tongueGrad.addColorStop(1, "#9f1239");
+
+    const traceOuterTongueU = () => {
+      ctx.moveTo(tCenterX - tHalfW * 0.92, tRootY);
+      ctx.bezierCurveTo(
+        tCenterX - tHalfW * 1.10,
+        tRootY + tProtrudeLen * 0.56,
+        tCenterX - tHalfW * 0.64,
+        tTipY,
+        tCenterX,
+        tTipY
+      );
+      ctx.bezierCurveTo(
+        tCenterX + tHalfW * 0.64,
+        tTipY,
+        tCenterX + tHalfW * 1.10,
+        tRootY + tProtrudeLen * 0.56,
+        tCenterX + tHalfW * 0.92,
+        tRootY
+      );
+    };
 
     ctx.fillStyle = tongueGrad;
     ctx.beginPath();
-    ctx.moveTo(cx - tHalfW * 0.92, tRootY);
-    ctx.bezierCurveTo(
-      cx - tHalfW * 1.08,
-      tRootY + tProtrudeLen * 0.58,
-      cx - tHalfW * 0.56,
-      tTipY,
-      cx,
-      tTipY
-    );
-    ctx.bezierCurveTo(
-      cx + tHalfW * 0.56,
-      tTipY,
-      cx + tHalfW * 1.08,
-      tRootY + tProtrudeLen * 0.58,
-      cx + tHalfW * 0.92,
-      tRootY
-    );
-    ctx.quadraticCurveTo(cx, tRootY - openH * 0.14, cx - tHalfW * 0.92, tRootY);
+    traceOuterTongueU();
+    ctx.quadraticCurveTo(tCenterX, tRootY - 2.0, tCenterX - tHalfW * 0.92, tRootY);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(136, 19, 55, 0.55)";
-    ctx.lineWidth = 1.2;
+    // Soft ambient shadow cast by upper teeth across the intra-oral tongue root
+    const rootShadow = ctx.createLinearGradient(0, tRootY - 2, 0, tRootY + tProtrudeLen * 0.30);
+    rootShadow.addColorStop(0, "rgba(43, 13, 18, 0.52)");
+    rootShadow.addColorStop(1, "rgba(43, 13, 18, 0.0)");
+    ctx.fillStyle = rootShadow;
+    ctx.beginPath();
+    traceOuterTongueU();
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(136, 19, 55, 0.62)";
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    traceOuterTongueU();
     ctx.stroke();
 
     // Bilateral Lingual Lobe Highlights flanking the central sulcus
     for (const s of [-1, 1]) {
-      ctx.fillStyle = "rgba(255, 228, 230, 0.24)";
+      ctx.fillStyle = "rgba(255, 228, 230, 0.28)";
       ctx.beginPath();
       ctx.ellipse(
-        cx + s * tHalfW * 0.36,
+        tCenterX + s * tHalfW * 0.36,
         tRootY + tProtrudeLen * 0.54,
-        tHalfW * 0.22,
+        tHalfW * 0.23,
         tProtrudeLen * 0.28,
         (s * -8 * Math.PI) / 180,
         0,
@@ -683,23 +765,32 @@ function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOu
       ctx.fill();
     }
 
-    // Median Lingual Sulcus (anatomical longitudinal midline groove of the tongue)
-    const sulcusGrad = ctx.createLinearGradient(cx, tRootY, cx, tTipY - 2.5);
-    sulcusGrad.addColorStop(0, "rgba(136, 19, 55, 0.72)");
-    sulcusGrad.addColorStop(0.75, "rgba(159, 18, 57, 0.52)");
-    sulcusGrad.addColorStop(1, "rgba(159, 18, 57, 0.12)");
+    // Median Lingual Sulcus
+    const sulcusGrad = ctx.createLinearGradient(tCenterX, tRootY + 1, tCenterX, tTipY - 3.0);
+    sulcusGrad.addColorStop(0, "rgba(136, 19, 55, 0.76)");
+    sulcusGrad.addColorStop(0.75, "rgba(159, 18, 57, 0.54)");
+    sulcusGrad.addColorStop(1, "rgba(159, 18, 57, 0.10)");
     ctx.strokeStyle = sulcusGrad;
-    ctx.lineWidth = Math.max(1.6, tHalfW * 0.09);
+    ctx.lineWidth = Math.max(1.8, tHalfW * 0.095);
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(cx, tRootY - 1);
-    ctx.lineTo(cx, tTipY - Math.max(2.5, tProtrudeLen * 0.12));
+    ctx.moveTo(tCenterX, tRootY + 1);
+    ctx.lineTo(tCenterX, tTipY - Math.max(3.0, tProtrudeLen * 0.13));
     ctx.stroke();
 
-    // Subtle Fungiform Papillae Texture & Moist Tip Sheen
-    ctx.fillStyle = "rgba(255, 241, 242, 0.35)";
+    // Moist specular sheen on the rounded lingual apex tip
+    ctx.strokeStyle = "rgba(255, 241, 242, 0.46)";
+    ctx.lineWidth = Math.max(1.4, tHalfW * 0.075);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(tCenterX - tHalfW * 0.34, tTipY - tProtrudeLen * 0.16);
+    ctx.quadraticCurveTo(tCenterX, tTipY - tProtrudeLen * 0.06, tCenterX + tHalfW * 0.34, tTipY - tProtrudeLen * 0.16);
+    ctx.stroke();
+
+    // Subtle Fungiform Papillae Texture
+    ctx.fillStyle = "rgba(255, 241, 242, 0.38)";
     const papillaOffsets = [
-      [-0.32, 0.35],
+      [-0.32, 0.36],
       [0.34, 0.38],
       [-0.44, 0.56],
       [0.42, 0.54],
@@ -708,82 +799,106 @@ function drawSculptedMouthAndTongue(cx, mouthY, mw, lipT, smile, openH, tongueOu
     ];
     for (const [pxN, pyN] of papillaOffsets) {
       ctx.beginPath();
-      ctx.arc(cx + pxN * tHalfW, tRootY + pyN * tProtrudeLen, 1.1, 0, Math.PI * 2);
+      ctx.arc(tCenterX + pxN * tHalfW, tRootY + pyN * tProtrudeLen, 1.15, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // 4. Sculpted Cupid's-Bow Upper Lip Vermilion (overlaps top of oral aperture & tongue base)
+  // 4. Sculpted Cupid's-Bow Upper Lip Vermilion (shears & tilts smoothly with mouth_shift_x & mouth_asymmetry)
   const cupidPeakY = upperInnerMidY - lipT * 0.92;
   const cupidDipY = upperInnerMidY - lipT * 0.62;
-  const upperLipGrad = ctx.createLinearGradient(cx, cupidPeakY, cx, upperInnerMidY + 2);
+  const cupidPeakLY = cupidPeakY + asymDy * 0.18;
+  const cupidPeakRY = cupidPeakY - asymDy * 0.18;
+  const upperLipGrad = ctx.createLinearGradient(cupidX, cupidPeakY, cupidX, upperInnerMidY + 2);
   upperLipGrad.addColorStop(0, "#c84b57");
   upperLipGrad.addColorStop(0.6, "#b83b48");
   upperLipGrad.addColorStop(1, "#82232d");
   ctx.fillStyle = upperLipGrad;
   ctx.beginPath();
-  ctx.moveTo(cx - mw * 0.50, cornerY);
+  ctx.moveTo(leftCornerX, cornerLY);
   // Left outer slope up to left Cupid's-bow peak
   ctx.bezierCurveTo(
-    cx - mw * 0.32,
-    cornerY - lipT * 0.55,
-    cx - mw * 0.20,
-    cupidPeakY,
-    cx - mw * 0.10,
-    cupidPeakY
+    leftCornerX + leftSpan * 0.34,
+    cornerLY - lipT * 0.55,
+    cupidX - mw * 0.20,
+    cupidPeakLY,
+    cupidX - mw * 0.10,
+    cupidPeakLY
   );
   // Central Cupid's-bow V-dip
   ctx.bezierCurveTo(
-    cx - mw * 0.04,
+    cupidX - mw * 0.04,
     cupidDipY,
-    cx + mw * 0.04,
+    cupidX + mw * 0.04,
     cupidDipY,
-    cx + mw * 0.10,
-    cupidPeakY
+    cupidX + mw * 0.10,
+    cupidPeakRY
   );
   // Right Cupid's-bow peak down to right oral commissure
   ctx.bezierCurveTo(
-    cx + mw * 0.20,
-    cupidPeakY,
-    cx + mw * 0.32,
-    cornerY - lipT * 0.55,
-    cx + mw * 0.50,
-    cornerY
+    cupidX + mw * 0.20,
+    cupidPeakRY,
+    rightCornerX - rightSpan * 0.34,
+    cornerRY - lipT * 0.55,
+    rightCornerX,
+    cornerRY
   );
   // Inner upper stomion margin back to left oral commissure
   ctx.bezierCurveTo(
-    cx + mw * 0.22,
-    upperInnerMidY + (openH <= 1.4 ? 0.6 : 0),
-    cx - mw * 0.22,
-    upperInnerMidY + (openH <= 1.4 ? 0.6 : 0),
-    cx - mw * 0.50,
-    cornerY
+    stomionX + rightSpan * 0.44,
+    upperInnerMidY - asymDy * 0.20 + (effOpenH <= 1.4 ? 0.6 : 0),
+    stomionX - leftSpan * 0.44,
+    upperInnerMidY + asymDy * 0.20 + (effOpenH <= 1.4 ? 0.6 : 0),
+    leftCornerX,
+    cornerLY
   );
   ctx.closePath();
   ctx.fill();
 
-  // Soft stomion parting line & oral commissure dimples
-  ctx.strokeStyle = "rgba(88, 22, 31, 0.65)";
-  ctx.lineWidth = 1.2;
+  // Soft stomion parting line
+  ctx.strokeStyle = "rgba(88, 22, 31, 0.62)";
+  ctx.lineWidth = 1.25;
   ctx.beginPath();
-  ctx.moveTo(cx - mw * 0.50, cornerY);
+  ctx.moveTo(leftCornerX, cornerLY);
   ctx.bezierCurveTo(
-    cx - mw * 0.22,
-    upperInnerMidY,
-    cx + mw * 0.22,
-    upperInnerMidY,
-    cx + mw * 0.50,
-    cornerY
+    stomionX - leftSpan * 0.44,
+    upperInnerMidY + asymDy * 0.20,
+    stomionX + rightSpan * 0.44,
+    upperInnerMidY - asymDy * 0.20,
+    rightCornerX,
+    cornerRY
   );
   ctx.stroke();
 
-  for (const s of [-1, 1]) {
-    ctx.fillStyle = "rgba(92, 36, 26, 0.38)";
+  // Soft feathered oral commissure shadow folds (no hard circular spots!)
+  for (const [cxCorner, cyCorner, sideSign] of [
+    [leftCornerX, cornerLY, -1],
+    [rightCornerX, cornerRY, 1],
+  ]) {
+    const isPulledSide = sideSign * mShift > 0.08 || -sideSign * mAsym > 0.08;
+    const dimpleR = Math.max(3.5, lipT * (isPulledSide ? 0.68 : 0.46));
+    const dimpleGrad = ctx.createRadialGradient(cxCorner, cyCorner, 0.5, cxCorner, cyCorner, dimpleR);
+    dimpleGrad.addColorStop(0, isPulledSide ? "rgba(92, 36, 26, 0.45)" : "rgba(92, 36, 26, 0.26)");
+    dimpleGrad.addColorStop(1, "rgba(92, 36, 26, 0.0)");
+    ctx.fillStyle = dimpleGrad;
     ctx.beginPath();
-    ctx.arc(cx + s * mw * 0.505, cornerY, Math.max(1.6, lipT * 0.22), 0, Math.PI * 2);
+    ctx.arc(cxCorner, cyCorner, dimpleR, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  return {
+    leftCornerX,
+    cornerLY,
+    rightCornerX,
+    cornerRY,
+    cupidX,
+    cupidPeakY,
+    stomionX,
+    lowerMidX,
+    lowerOuterMidY,
+    cornerMeanY,
+  };
 }
 
 function drawMovableJawShuttle(x, y, mw, lipT, shoeW, shoeD, showDovetail = false) {
@@ -1000,10 +1115,14 @@ function drawFacePreview() {
       ctx.quadraticCurveTo(cx + s * fw * 0.20, cy + fh * 0.47, cx + s * fw * 0.35, cy + fh * 0.51);
       ctx.stroke();
     }
-    // Suprasternal jugular notch & laryngeal prominence
-    ctx.fillStyle = "rgba(104, 52, 31, 0.42)";
+    // Suprasternal jugular notch soft radial shading (no hard dark oval spot)
+    const notchGrad = ctx.createRadialGradient(cx, cy + fh * 0.50, 1, cx, cy + fh * 0.50, fw * 0.065);
+    notchGrad.addColorStop(0, "rgba(104, 52, 31, 0.34)");
+    notchGrad.addColorStop(0.6, "rgba(104, 52, 31, 0.12)");
+    notchGrad.addColorStop(1, "rgba(104, 52, 31, 0.0)");
+    ctx.fillStyle = notchGrad;
     ctx.beginPath();
-    ctx.ellipse(cx, cy + fh * 0.50, fw * 0.038, fh * 0.02, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + fh * 0.50, fw * 0.065, fh * 0.032, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
     ctx.fillStyle = "#334155";
@@ -1026,24 +1145,57 @@ function drawFacePreview() {
     }
   }
 
-  // 2. Back Layer of Volumetric Cranial Hair (behind ears & upper cranium)
+  // 2. Back Layer of Volumetric Cranial Hair & Side-Locks (behind ears & upper cranium, scaled by hair_length)
+  const hairLen = Math.max(0.1, Math.min(1.4, Number(state.hair_length ?? 0.55)));
   if (state.hair_style && state.hair_style !== "none") {
-    const hairBackGrad = ctx.createRadialGradient(cx, cy - fh * 0.32, fw * 0.08, cx, cy - fh * 0.18, fw * 0.62);
+    const hairBackGrad = ctx.createRadialGradient(cx, cy - fh * 0.34, fw * 0.08, cx, cy - fh * 0.16, fw * (0.58 + hairLen * 0.16));
     hairBackGrad.addColorStop(0, "#2d3748");
     hairBackGrad.addColorStop(0.65, "#1a202c");
     hairBackGrad.addColorStop(1, "#0f141c");
     ctx.fillStyle = hairBackGrad;
+
+    const rxBack = fw * ((state.hair_style === "curly_crown" ? 0.54 : 0.50) + (hairLen - 0.55) * 0.09);
+    const ryBack = fh * ((state.hair_style === "spiky_crest" ? 0.43 : 0.38) + (hairLen - 0.55) * 0.08);
     ctx.beginPath();
     ctx.ellipse(
       cx,
       cy - fh * 0.16,
-      fw * (state.hair_style === "curly_crown" ? 0.545 : 0.52),
-      fh * (state.hair_style === "spiky_crest" ? 0.43 : 0.39),
+      rxBack,
+      ryBack,
       0,
-      Math.PI * 0.92,
-      Math.PI * 2.08
+      Math.PI * (0.94 - Math.min(0.18, hairLen * 0.14)),
+      Math.PI * (2.06 + Math.min(0.18, hairLen * 0.14))
     );
     ctx.fill();
+
+    // Long lateral side-drape locks behind/around ears when hair_length > 0.65
+    if (hairLen > 0.60) {
+      const drapeDrop = (hairLen - 0.55) * fh * 0.36;
+      const drapeW = fw * (0.07 + (hairLen - 0.55) * 0.06);
+      for (const s of [-1, 1]) {
+        const lx = cx + s * (fw * 0.47);
+        ctx.beginPath();
+        ctx.moveTo(lx - s * drapeW * 0.6, cy - fh * 0.24);
+        ctx.bezierCurveTo(
+          lx + s * drapeW * 1.1,
+          cy - fh * 0.08,
+          lx + s * drapeW * 0.95,
+          earY + drapeDrop * 0.7,
+          lx - s * drapeW * 0.15,
+          earY + drapeDrop
+        );
+        ctx.bezierCurveTo(
+          lx - s * drapeW * 0.65,
+          earY + drapeDrop * 0.55,
+          lx - s * drapeW * 0.5,
+          cy - fh * 0.05,
+          lx - s * drapeW * 0.6,
+          cy - fh * 0.24
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
   }
 
   // 3. Tucked Anatomical Pinna Ears (Assembled, Static, or Sprued on Print Plate)
@@ -1066,13 +1218,22 @@ function drawFacePreview() {
     }
   }
 
-  // 4. 3D Cosine-Domed C1-Continuous Cubic Bezier Cranium in Warm Portrait Skin Lighting
+  // 4. 3D Cosine-Domed C1-Continuous Cubic Bezier Cranium in Warm Portrait Skin Lighting (with Lateral Jaw Swing)
+  const mShiftVal = Math.max(-1, Math.min(1, Number(state.mouth_shift_x ?? 0)));
+  const mAsymVal = Math.max(-1, Math.min(1, Number(state.mouth_asymmetry ?? 0)));
+  const jShiftVal = Math.max(-1, Math.min(1, Number(state.jaw_shift_x ?? mShiftVal * 0.5)));
+  const jawShiftPx = (jShiftVal * 0.68 + mShiftVal * 0.32) * fw * 0.085;
+  const mouthShiftPx = mShiftVal * mw * 0.28;
   const jawExtraDropPx =
     (Number(state.jaw_drop ?? 0.15) * 2.2 + Number(state.tongue_protrusion ?? 0) * 1.4) * pxPerMm;
-  const craniumPts = buildCraniumContourPts(anat, 0.0, 14).map(([px, py]) => [
-    px,
-    py < anat.mouth_y ? py - jawExtraDropPx / pxPerMm * Math.min(1, (anat.mouth_y - py) / 18) : py,
-  ]);
+  const craniumPts = buildCraniumContourPts(anat, 0.0, 14).map(([px, py]) => {
+    const jawFactor = py < anat.nose_base_y ? Math.min(1, (anat.nose_base_y - py) / 26) : 0;
+    const dropFactor = py < anat.mouth_y ? Math.min(1, (anat.mouth_y - py) / 18) : 0;
+    return [
+      px + (jawShiftPx / pxPerMm) * jawFactor * jawFactor,
+      py - (jawExtraDropPx / pxPerMm) * dropFactor,
+    ];
+  });
   const cranGrad = ctx.createRadialGradient(
     cx - fw * 0.09,
     cy - fh * 0.12,
@@ -1094,7 +1255,7 @@ function drawFacePreview() {
 
   // Supraorbital brow ridge & forehead frontal highlight
   const eyeY = cy - anat.eye_y * pxPerMm;
-  const browY = cy - (anat.brow_y + state.brow_height * anat.eye_w * 0.34) * pxPerMm;
+  const browY = eyeY - eyeW * (0.46 + Number(state.brow_height ?? 0.3) * 0.22);
   const foreheadGrad = ctx.createRadialGradient(cx, browY - fh * 0.10, fw * 0.04, cx, browY - fh * 0.08, fw * 0.34);
   foreheadGrad.addColorStop(0, "rgba(255, 237, 224, 0.34)");
   foreheadGrad.addColorStop(1, "rgba(255, 237, 224, 0.0)");
@@ -1103,92 +1264,105 @@ function drawFacePreview() {
   ctx.ellipse(cx, browY - fh * 0.08, fw * 0.34, fh * 0.14, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 5. Zygomatic Malar Cheekbones (AU6) & Menton Chin Highlight
+  // 5. Zygomatic Malar Cheekbones (AU6, shifting & bunching dynamically with lateral lip pull / smirk) & Menton Chin
   const smilePos = Math.max(0, state.mouth_smile);
-  const cheekY = cy - ((anat.eye_y + anat.nose_base_y) * 0.45 + smilePos * 2.0) * pxPerMm;
-  const cheekR = fw * (0.135 + state.cheek_puff * 0.025 + smilePos * 0.015);
   for (const s of [-1, 1]) {
+    // Ipsilateral cheek lifts & bunches when mouth shifts or smirks toward side `s`
+    const sidePull = Math.max(0, s * mShiftVal * 0.55 - s * mAsymVal * 0.45);
+    const cheekY = cy - ((anat.eye_y + anat.nose_base_y) * 0.45 + smilePos * 2.0 + sidePull * 2.2) * pxPerMm;
+    const cheekR = fw * (0.135 + state.cheek_puff * 0.025 + smilePos * 0.015 + sidePull * 0.018);
+    const cheekX = cx + s * fw * 0.285 + s * sidePull * 3.5;
     const chGrad = ctx.createRadialGradient(
-      cx + s * fw * 0.28,
+      cheekX - s * cheekR * 0.08,
       cheekY - cheekR * 0.12,
       2,
-      cx + s * fw * 0.29,
+      cheekX,
       cheekY,
       cheekR * 1.18
     );
-    chGrad.addColorStop(0, "rgba(232, 132, 108, 0.36)");
-    chGrad.addColorStop(0.55, "rgba(214, 118, 92, 0.16)");
+    chGrad.addColorStop(0, `rgba(228, 134, 108, ${(0.28 + sidePull * 0.12).toFixed(2)})`);
+    chGrad.addColorStop(0.55, "rgba(214, 118, 92, 0.12)");
     chGrad.addColorStop(1, "rgba(214, 118, 92, 0.0)");
     ctx.fillStyle = chGrad;
     ctx.beginPath();
-    ctx.ellipse(cx + s * fw * 0.29, cheekY, cheekR * 1.18, cheekR * 0.85, (s * -14 * Math.PI) / 180, 0, Math.PI * 2);
+    ctx.ellipse(cheekX, cheekY, cheekR * 1.18, cheekR * 0.85, (s * -14 * Math.PI) / 180, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Soft Menton Chin highlight & Labiomental Sulcus Valley
+  // Soft Feather-Shaded Menton Chin Highlight & Labiomental Sulcus (zero hard dark oval blotch!)
+  const chinX = cx + jawShiftPx;
   const chinY = cy - anat.chin_y * pxPerMm + jawExtraDropPx;
   const mouthYBase =
     cy - (pose.isArticulated ? anat.mouth_y + 0.6 : anat.mouth_y - state.jaw_drop * 2.2) * pxPerMm;
+  const sulcusX = cx + (jawShiftPx + mouthShiftPx) * 0.48;
   const sulcusY = (mouthYBase + chinY) * 0.53;
-  ctx.fillStyle = "rgba(108, 56, 35, 0.26)";
+  const sulcusShadow = ctx.createRadialGradient(sulcusX, sulcusY, 1, sulcusX, sulcusY, fw * 0.13);
+  sulcusShadow.addColorStop(0, "rgba(112, 58, 36, 0.24)");
+  sulcusShadow.addColorStop(0.55, "rgba(112, 58, 36, 0.10)");
+  sulcusShadow.addColorStop(1, "rgba(112, 58, 36, 0.0)");
+  ctx.fillStyle = sulcusShadow;
   ctx.beginPath();
-  ctx.ellipse(cx, sulcusY, fw * 0.12, fh * 0.022, 0, 0, Math.PI * 2);
+  ctx.ellipse(sulcusX, sulcusY, fw * 0.13, fh * 0.032, 0, 0, Math.PI * 2);
   ctx.fill();
-  const chinHighlight = ctx.createRadialGradient(cx, chinY - fh * 0.02, 2, cx, chinY - fh * 0.01, fw * 0.14);
+
+  const chinHighlight = ctx.createRadialGradient(chinX, chinY - fh * 0.02, 2, chinX, chinY - fh * 0.01, fw * 0.14);
   chinHighlight.addColorStop(0, "rgba(255, 232, 214, 0.34)");
   chinHighlight.addColorStop(1, "rgba(255, 232, 214, 0.0)");
   ctx.fillStyle = chinHighlight;
   ctx.beginPath();
-  ctx.ellipse(cx, chinY - fh * 0.015, fw * 0.14, fh * 0.06, 0, 0, Math.PI * 2);
+  ctx.ellipse(chinX, chinY - fh * 0.015, fw * 0.14, fh * 0.06, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 6. Front Temple-Wrapped Volumetric Hair & Natural Hairline
+  // 6. Front Temple-Wrapped Volumetric Hair, Sideburns & Style-Specific Crown Locks (scaled by hair_length)
   if (state.hair_style && state.hair_style !== "none") {
-    const hairTopY = cy - fh * 0.53;
-    const hairlineY = cy - fh * 0.33;
-    const templeBotY = earY - earH * 0.05;
-    const hairFrontGrad = ctx.createLinearGradient(cx, hairTopY, cx, templeBotY);
-    hairFrontGrad.addColorStop(0, "#334155");
+    const hVol = (hairLen - 0.55) * fh * 0.095;
+    const hairTopY = cy - fh * 0.53 - hVol;
+    const hairlineY = cy - fh * (0.335 - Math.max(0, hairLen - 0.55) * 0.035);
+    const templeBotY = earY - earH * 0.10 + (hairLen - 0.45) * earH * 0.48;
+    const sideFlare = fw * (0.535 + (hairLen - 0.55) * 0.065);
+    const hairFrontGrad = ctx.createLinearGradient(cx, hairTopY - fh * 0.06, cx, templeBotY);
+    hairFrontGrad.addColorStop(0, "#3b475c");
     hairFrontGrad.addColorStop(0.45, "#1e293b");
     hairFrontGrad.addColorStop(1, "#0f172a");
     ctx.fillStyle = hairFrontGrad;
 
     ctx.beginPath();
     // Left temple sideburn tip -> outer left cranium -> crown top -> outer right cranium -> right temple sideburn tip
-    ctx.moveTo(cx - fw * 0.465, templeBotY);
+    ctx.moveTo(cx - fw * 0.468, templeBotY);
     ctx.bezierCurveTo(
-      cx - fw * 0.54,
-      cy - fh * 0.26,
-      cx - fw * 0.44,
+      cx - sideFlare,
+      cy - fh * 0.25,
+      cx - fw * (0.44 + (hairLen - 0.55) * 0.06),
       hairTopY,
       cx,
-      hairTopY - (state.hair_style === "spiky_crest" ? fh * 0.05 : 0)
+      hairTopY - (state.hair_style === "spiky_crest" ? fh * (0.05 + hairLen * 0.04) : 0)
     );
     ctx.bezierCurveTo(
-      cx + fw * 0.44,
+      cx + fw * (0.44 + (hairLen - 0.55) * 0.06),
       hairTopY,
-      cx + fw * 0.54,
-      cy - fh * 0.26,
-      cx + fw * 0.465,
+      cx + sideFlare,
+      cy - fh * 0.25,
+      cx + fw * 0.468,
       templeBotY
     );
     // Inner temple & frontal hairline arch back to left sideburn
     ctx.bezierCurveTo(
       cx + fw * 0.43,
-      cy - fh * 0.23,
+      cy - fh * 0.22,
       cx + fw * 0.38,
       hairlineY + fh * 0.02,
       cx + fw * 0.24,
       hairlineY
     );
     if (state.hair_style === "parted_waves") {
+      const waveDrop = fh * (0.035 + hairLen * 0.035);
       ctx.bezierCurveTo(
-        cx + fw * 0.08,
-        hairlineY + fh * 0.04,
+        cx + fw * 0.10,
+        hairlineY + waveDrop,
         cx - fw * 0.12,
-        hairlineY - fh * 0.03,
+        hairlineY - fh * 0.025,
         cx - fw * 0.26,
-        hairlineY + fh * 0.01
+        hairlineY + waveDrop * 0.45
       );
     } else {
       ctx.bezierCurveTo(
@@ -1204,30 +1378,71 @@ function drawFacePreview() {
       cx - fw * 0.38,
       hairlineY + fh * 0.02,
       cx - fw * 0.43,
-      cy - fh * 0.23,
-      cx - fw * 0.465,
+      cy - fh * 0.22,
+      cx - fw * 0.468,
       templeBotY
     );
     ctx.closePath();
     ctx.fill();
 
-    // Subtle sculpted hair strand highlights
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-    ctx.lineWidth = 1.4;
+    // Subtle sculpted hair strand highlights (clipped strictly inside the hair silhouette so zero wires extend outside!)
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = 1.3;
     ctx.lineCap = "round";
     for (let i = -5; i <= 5; i++) {
-      const sx0 = cx + i * fw * 0.068;
+      const sx0 = cx + i * fw * 0.064;
       ctx.beginPath();
-      ctx.moveTo(sx0, hairlineY - fh * 0.01);
-      ctx.quadraticCurveTo(sx0 + i * 2.5, hairTopY + fh * 0.07, sx0 * 0.92 + cx * 0.08, hairTopY + fh * 0.02);
+      ctx.moveTo(sx0, hairlineY + fh * 0.01);
+      ctx.quadraticCurveTo(sx0 + i * 2.2, hairTopY + fh * 0.09, sx0 * 0.90 + cx * 0.10, hairTopY + fh * 0.04);
       ctx.stroke();
+    }
+    ctx.restore();
+
+    // Style-specific crown silhouette details
+    if (state.hair_style === "curly_crown") {
+      const curlR = fw * (0.062 + hairLen * 0.035);
+      for (let ang = -78; ang <= 78; ang += 19.5) {
+        const rad = ((ang - 90) * Math.PI) / 180;
+        const rxC = fw * (0.43 + (hairLen - 0.55) * 0.06);
+        const ryC = fh * (0.37 + (hairLen - 0.55) * 0.07);
+        const bx = cx + Math.cos(rad) * rxC;
+        const by = cy - fh * 0.17 + Math.sin(rad) * ryC;
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(bx, by, curlR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(bx - curlR * 0.15, by - curlR * 0.15, curlR * 0.65, Math.PI * 0.9, Math.PI * 1.95);
+        ctx.stroke();
+      }
+    } else if (state.hair_style === "spiky_crest") {
+      const spikeH = fh * (0.065 + hairLen * 0.055);
+      ctx.fillStyle = hairFrontGrad;
+      for (let si = -3; si <= 3; si++) {
+        const sx = cx + si * fw * 0.088;
+        const sy = hairTopY + Math.abs(si) * fh * 0.026;
+        ctx.beginPath();
+        ctx.moveTo(sx - fw * 0.055, sy + fh * 0.04);
+        ctx.quadraticCurveTo(sx + si * 3, sy - spikeH * 0.5, sx + si * 5, sy - spikeH * (1 - Math.abs(si) * 0.11));
+        ctx.quadraticCurveTo(sx + fw * 0.035, sy - spikeH * 0.25, sx + fw * 0.055, sy + fh * 0.04);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
   }
 
-  // 7. Lifelike Almond-Hooded Human Eyes & Feathered 3-Segment Eyebrows
+  // 7. Lifelike Almond-Hooded Human Eyes & Full Feathered 3-Segment Eyebrows (with Left/Right Asymmetry)
   const interocular = anat.interocular * pxPerMm;
+  const browAsym = Number(state.brow_asymmetry ?? 0.0);
+  const browSpots = {};
+  const eyeSpots = {};
   for (const s of [-1, 1]) {
     const ex = cx + s * (interocular * 0.5 + eyeW * 0.5);
+    eyeSpots[s] = { x: ex, y: eyeY };
 
     if (pose.isArticulated && pose.part !== "assembly") {
       // Bare mechanical Part [A] / print_plate view: show recessed socket & 12-tooth rotary ratchet axle post
@@ -1241,27 +1456,61 @@ function drawFacePreview() {
       drawNaturalHumanEye(ex, eyeY, eyeW, s, pose, pose.isArticulated);
     }
 
-    // Tapered Anatomical Eyebrow with feathered brow-hair texture
-    const bhOffset = state.expr_preset === "skeptical" && s === -1 ? eyeW * 0.20 : 0;
-    const archPx = state.brow_arch * eyeW * 0.22;
-    const browInX = ex - s * eyeW * 0.54;
-    const browInY = browY + bhOffset + state.brow_furrow * eyeW * 0.22;
-    const browPeakX = ex + s * eyeW * 0.18;
-    const browPeakY = browY + bhOffset - eyeW * 0.20 - archPx;
-    const browOutX = ex + s * eyeW * 0.62;
-    const browOutY = browY + bhOffset - state.brow_furrow * eyeW * 0.06 + eyeW * 0.06;
+    // Full Anatomical Eyebrow with medial head, arched body, tapered tail, and feathered hair strokes
+    const skepOffset = state.expr_preset === "skeptical" && s === -1 && Math.abs(browAsym) < 0.05 ? eyeW * 0.18 : 0;
+    const asymOffset = -s * browAsym * eyeW * 0.22;
+    const bhOffset = skepOffset + asymOffset;
+    const archPx = state.brow_arch * eyeW * 0.20;
+    const browInX = ex - s * eyeW * 0.56;
+    const browInY = browY + bhOffset * 0.55 + state.brow_furrow * eyeW * 0.22;
+    const browPeakX = ex + s * eyeW * 0.16;
+    const browPeakY = browY + bhOffset - eyeW * 0.18 - archPx;
+    const browOutX = ex + s * eyeW * 0.64;
+    const browOutY = browY + bhOffset * 0.75 - state.brow_furrow * eyeW * 0.05 + eyeW * 0.07;
+    browSpots[s] = { x: browPeakX, y: browPeakY };
 
+    const browThick = eyeW * 0.092;
     const browGrad = ctx.createLinearGradient(browInX, browInY, browOutX, browOutY);
-    browGrad.addColorStop(0, "rgba(30, 36, 48, 0.86)");
-    browGrad.addColorStop(0.55, "rgba(23, 28, 38, 0.95)");
-    browGrad.addColorStop(1, "rgba(30, 36, 48, 0.55)");
+    browGrad.addColorStop(0, "rgba(28, 34, 46, 0.78)");
+    browGrad.addColorStop(0.35, "rgba(20, 25, 35, 0.94)");
+    browGrad.addColorStop(0.75, "rgba(22, 27, 38, 0.90)");
+    browGrad.addColorStop(1, "rgba(28, 34, 46, 0.45)");
     ctx.fillStyle = browGrad;
     ctx.beginPath();
-    ctx.moveTo(browInX, browInY + eyeW * 0.05);
-    ctx.quadraticCurveTo(browPeakX, browPeakY - eyeW * 0.08, browOutX, browOutY);
-    ctx.quadraticCurveTo(browPeakX, browPeakY + eyeW * 0.07, browInX, browInY - eyeW * 0.05);
+    ctx.moveTo(browInX, browInY + browThick * 0.85);
+    ctx.bezierCurveTo(
+      ex - s * eyeW * 0.20,
+      browPeakY - browThick * 0.75,
+      browPeakX,
+      browPeakY - browThick * 0.95,
+      browOutX,
+      browOutY
+    );
+    ctx.bezierCurveTo(
+      browPeakX + s * eyeW * 0.06,
+      browPeakY + browThick * 0.55,
+      ex - s * eyeW * 0.18,
+      browInY + browThick * 0.45,
+      browInX,
+      browInY + browThick * 0.85
+    );
     ctx.closePath();
     ctx.fill();
+
+    // Feathered individual eyebrow hair strokes
+    ctx.strokeStyle = "rgba(17, 22, 31, 0.55)";
+    ctx.lineWidth = 1.05;
+    ctx.lineCap = "round";
+    for (let bi = 0; bi <= 8; bi++) {
+      const t = bi / 8;
+      const hx = browInX * (1 - t) + browOutX * t;
+      const hy =
+        (1 - t) * (1 - t) * browInY + 2 * (1 - t) * t * (browPeakY - browThick * 0.2) + t * t * browOutY;
+      ctx.beginPath();
+      ctx.moveTo(hx - s * 1.5, hy + browThick * 0.45);
+      ctx.lineTo(hx + s * 2.5, hy - browThick * 0.45);
+      ctx.stroke();
+    }
   }
 
   // Sprued top eyeball turrets on print_plate
@@ -1280,44 +1529,81 @@ function drawFacePreview() {
     }
   }
 
-  // 8. Sculpted 3D Nose (Dorsal Bridge, Rounded Pronasale Tip, Alar Wings, Nostrils & Philtrum)
+  // 8. Sculpted 3D Nose (Dorsal Bridge, Rounded Pronasale Tip, Alar Wings, Nostrils & Shearing Philtrum)
   const nw = fw * 0.195 * state.nose_width;
   const noseBaseY = cy - anat.nose_base_y * pxPerMm;
   const tipY = noseBaseY - (anat.face_width * 0.032 + state.nose_tip_tilt * 3.0) * pxPerMm;
   const curveX = state.nose_bridge_curve * nw * 0.20;
 
-  // Soft Nasolabial Smile Folds (from alar wings around oral commissures)
-  if (state.mouth_smile > -0.2) {
-    const foldAlpha = 0.14 + Math.max(0, state.mouth_smile) * 0.22;
+  // Dynamic Asymmetric Nasolabial Smile & Lateral-Lip Folds (from alar wings around displaced oral commissures)
+  const effPuck = Math.max(0, Math.min(1, Number(state.mouth_pucker ?? 0)));
+  const effMw = mw * (1.0 - effPuck * 0.28);
+  const foldShiftPx = mShiftVal * mw * 0.28;
+  for (const s of [-1, 1]) {
+    const sideCompression = Math.max(0, s * mShiftVal * 0.75 - s * mAsymVal * 0.55);
+    const foldAlpha = Math.min(0.46, Math.max(0.06, 0.11 + Math.max(0, state.mouth_smile) * 0.18 + sideCompression * 0.22));
+    const cornerTargetX = cx + foldShiftPx + s * (effMw * 0.50 * (1 + s * mShiftVal * 0.14));
+    const cornerTargetY = mouthYBase - state.mouth_smile * effMw * 0.17 - s * mAsymVal * effMw * 0.16;
     ctx.strokeStyle = `rgba(115, 58, 34, ${foldAlpha.toFixed(2)})`;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4 + sideCompression * 1.1;
     ctx.lineCap = "round";
-    for (const s of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + s * nw * 0.48, noseBaseY - nw * 0.06);
-      ctx.quadraticCurveTo(
-        cx + s * (mw * 0.56 + 4),
-        (noseBaseY + mouthYBase) * 0.52,
-        cx + s * (mw * 0.54 + 2),
-        mouthYBase + 4
-      );
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.moveTo(cx + s * nw * 0.46, noseBaseY - nw * 0.05);
+    ctx.quadraticCurveTo(
+      cornerTargetX + s * (7 + sideCompression * 5),
+      (noseBaseY + cornerTargetY) * 0.50,
+      cornerTargetX + s * 4,
+      cornerTargetY + 4
+    );
+    ctx.stroke();
   }
 
-  // Philtrum columns & central philtral dimple
-  const philtrumGrad = ctx.createLinearGradient(cx - nw * 0.16, noseBaseY, cx + nw * 0.16, noseBaseY);
-  philtrumGrad.addColorStop(0, "rgba(255, 232, 214, 0.35)");
-  philtrumGrad.addColorStop(0.5, "rgba(115, 58, 34, 0.24)");
-  philtrumGrad.addColorStop(1, "rgba(255, 232, 214, 0.35)");
-  ctx.fillStyle = philtrumGrad;
-  ctx.fillRect(cx - nw * 0.14, noseBaseY, nw * 0.28, Math.max(4, (mouthYBase - noseBaseY) * 0.58));
+  // Shearing Curved Philtrum Ridges & Soft Philtral Dimple (connects columella to displaced Cupid's bow; no rectangle box!)
+  const philtrumBotX = cx + foldShiftPx * 0.68;
+  const philtrumBotY = mouthYBase - lipT * 0.65;
+  const philtrumDimple = ctx.createRadialGradient(
+    (cx + philtrumBotX) * 0.5,
+    (noseBaseY + philtrumBotY) * 0.52,
+    1,
+    (cx + philtrumBotX) * 0.5,
+    (noseBaseY + philtrumBotY) * 0.52,
+    nw * 0.16
+  );
+  philtrumDimple.addColorStop(0, "rgba(115, 58, 34, 0.22)");
+  philtrumDimple.addColorStop(1, "rgba(115, 58, 34, 0.0)");
+  ctx.fillStyle = philtrumDimple;
+  ctx.beginPath();
+  ctx.ellipse(
+    (cx + philtrumBotX) * 0.5,
+    (noseBaseY + philtrumBotY) * 0.52,
+    nw * 0.13,
+    Math.max(3, (philtrumBotY - noseBaseY) * 0.45),
+    0,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255, 235, 218, 0.34)";
+  ctx.lineWidth = 1.35;
+  ctx.lineCap = "round";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(cx + s * nw * 0.07, noseBaseY + 1);
+    ctx.quadraticCurveTo(
+      (cx + philtrumBotX) * 0.5 + s * nw * 0.09,
+      (noseBaseY + philtrumBotY) * 0.52,
+      philtrumBotX + s * effMw * 0.095,
+      philtrumBotY
+    );
+    ctx.stroke();
+  }
 
   // Lateral nasal wall soft shadows (left & right sides of the nasal bridge)
   for (const s of [-1, 1]) {
     const sideGrad = ctx.createLinearGradient(cx + curveX, (eyeY + tipY) * 0.5, cx + s * nw * 0.52, noseBaseY);
-    sideGrad.addColorStop(0, "rgba(134, 78, 50, 0.05)");
-    sideGrad.addColorStop(0.7, s === 1 ? "rgba(112, 58, 34, 0.34)" : "rgba(128, 70, 44, 0.22)");
+    sideGrad.addColorStop(0, "rgba(134, 78, 50, 0.03)");
+    sideGrad.addColorStop(0.65, s === 1 ? "rgba(112, 58, 34, 0.28)" : "rgba(128, 70, 44, 0.18)");
     sideGrad.addColorStop(1, "rgba(112, 58, 34, 0.0)");
     ctx.fillStyle = sideGrad;
     ctx.beginPath();
@@ -1327,17 +1613,17 @@ function drawFacePreview() {
     ctx.closePath();
     ctx.fill();
 
-    // Rounded Alar Nostril Wings
+    // Rounded Alar Nostril Wings (soft skin-blended gradient, no dark border circle)
     const alarGrad = ctx.createRadialGradient(
       cx + s * nw * 0.33,
       noseBaseY - nw * 0.10,
       1,
       cx + s * nw * 0.34,
       noseBaseY - nw * 0.08,
-      nw * 0.20
+      nw * 0.19
     );
-    alarGrad.addColorStop(0, "#eab696");
-    alarGrad.addColorStop(0.75, "#c5835e");
+    alarGrad.addColorStop(0, "rgba(242, 194, 162, 0.72)");
+    alarGrad.addColorStop(0.65, "rgba(197, 131, 94, 0.38)");
     alarGrad.addColorStop(1, "rgba(148, 88, 58, 0.0)");
     ctx.fillStyle = alarGrad;
     ctx.beginPath();
@@ -1345,63 +1631,141 @@ function drawFacePreview() {
     ctx.fill();
   }
 
-  // Nasal Dorsum Bridge & Pronasale Rounded Tip Highlight
-  const bridgeGrad = ctx.createLinearGradient(cx, eyeY, cx + curveX, tipY);
-  bridgeGrad.addColorStop(0, "rgba(255, 236, 222, 0.25)");
-  bridgeGrad.addColorStop(0.65, "rgba(255, 240, 228, 0.52)");
-  bridgeGrad.addColorStop(1, "rgba(255, 240, 228, 0.65)");
-  ctx.strokeStyle = bridgeGrad;
-  ctx.lineWidth = Math.max(3.5, nw * 0.22);
-  ctx.lineCap = "round";
+  // Soft 3D Nasal Dorsum Bridge Shading (tapered soft highlight instead of a white capsule bar)
+  const bridgeGrad = ctx.createLinearGradient(cx - nw * 0.12, (eyeY + tipY) * 0.5, cx + nw * 0.12, (eyeY + tipY) * 0.5);
+  bridgeGrad.addColorStop(0, "rgba(255, 236, 222, 0.0)");
+  bridgeGrad.addColorStop(0.5, "rgba(255, 240, 228, 0.34)");
+  bridgeGrad.addColorStop(1, "rgba(255, 236, 222, 0.0)");
+  ctx.fillStyle = bridgeGrad;
   ctx.beginPath();
-  ctx.moveTo(cx, eyeY + fw * 0.01);
-  ctx.quadraticCurveTo(cx + curveX * 0.8, (eyeY + tipY) * 0.52, cx + curveX * 0.4, tipY);
-  ctx.stroke();
+  ctx.moveTo(cx - nw * 0.07, eyeY + fw * 0.015);
+  ctx.quadraticCurveTo(cx + curveX * 0.7 - nw * 0.10, (eyeY + tipY) * 0.52, cx + curveX * 0.35 - nw * 0.09, tipY);
+  ctx.lineTo(cx + curveX * 0.35 + nw * 0.09, tipY);
+  ctx.quadraticCurveTo(cx + curveX * 0.7 + nw * 0.10, (eyeY + tipY) * 0.52, cx + nw * 0.07, eyeY + fw * 0.015);
+  ctx.closePath();
+  ctx.fill();
 
   const tipGrad = ctx.createRadialGradient(
-    cx + curveX * 0.35 - nw * 0.04,
+    cx + curveX * 0.35 - nw * 0.03,
     tipY - nw * 0.02,
     1,
     cx + curveX * 0.35,
     tipY,
-    nw * 0.22
+    nw * 0.20
   );
-  tipGrad.addColorStop(0, "rgba(255, 243, 232, 0.72)");
-  tipGrad.addColorStop(0.6, "rgba(235, 178, 146, 0.35)");
+  tipGrad.addColorStop(0, "rgba(255, 243, 232, 0.54)");
+  tipGrad.addColorStop(0.55, "rgba(235, 178, 146, 0.22)");
   tipGrad.addColorStop(1, "rgba(194, 128, 92, 0.0)");
   ctx.fillStyle = tipGrad;
   ctx.beginPath();
-  ctx.arc(cx + curveX * 0.35, tipY, nw * 0.22, 0, Math.PI * 2);
+  ctx.arc(cx + curveX * 0.35, tipY, nw * 0.20, 0, Math.PI * 2);
   ctx.fill();
 
   // Softly shaded oblique Nostrils (Nares) flanking the central columella
-  ctx.fillStyle = "#3d1e12";
   for (const s of [-1, 1]) {
+    const narisX = cx + s * nw * 0.23;
+    const narisY = noseBaseY - nw * 0.02;
+    const narisGrad = ctx.createRadialGradient(narisX, narisY, 0.5, narisX, narisY, nw * 0.10);
+    narisGrad.addColorStop(0, "rgba(48, 22, 13, 0.88)");
+    narisGrad.addColorStop(0.7, "rgba(72, 35, 21, 0.55)");
+    narisGrad.addColorStop(1, "rgba(92, 46, 28, 0.0)");
+    ctx.fillStyle = narisGrad;
     ctx.beginPath();
-    ctx.ellipse(cx + s * nw * 0.24, noseBaseY - nw * 0.02, nw * 0.10, nw * 0.055, s * 0.38, 0, Math.PI * 2);
+    ctx.ellipse(narisX, narisY, nw * 0.10, nw * 0.055, s * 0.38, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 9. Beard & Mustache
+  // 9. Contoured Jawline Beard, Goatee, Stubble & Mustache (follows lateral jaw & lip shift)
   if (state.beard_style && state.beard_style !== "none") {
-    ctx.fillStyle = state.beard_style === "stubble" ? "rgba(30, 41, 59, 0.32)" : "rgba(23, 29, 40, 0.90)";
+    const isStubble = state.beard_style === "stubble";
+    const isGoatee = state.beard_style === "goatee";
+    const blen = Math.max(0.1, Math.min(1.0, Number(state.beard_length ?? 0.5)));
+
     if (["goatee", "full_beard", "stubble"].includes(state.beard_style)) {
-      const bw = state.beard_style === "goatee" ? fw * 0.20 : fw * 0.43 * anat.jaw_taper;
-      const dropPx = state.beard_style === "stubble" ? 0 : state.beard_length * fh * 0.10;
+      const dropPx = isStubble ? fh * 0.01 : blen * fh * 0.14;
+      const topSideY = isGoatee ? mouthYBase + 2 : earY + earH * 0.08;
+      const sideW = isGoatee ? mw * 0.56 : fw * 0.455;
+      const jawW = isGoatee ? mw * 0.52 : fw * 0.41 * anat.jaw_taper;
+
+      const beardGrad = ctx.createLinearGradient(chinX, mouthYBase, chinX, chinY + dropPx);
+      beardGrad.addColorStop(0, isStubble ? "rgba(30, 41, 59, 0.24)" : "rgba(34, 42, 56, 0.86)");
+      beardGrad.addColorStop(0.55, isStubble ? "rgba(30, 41, 59, 0.34)" : "rgba(21, 27, 38, 0.94)");
+      beardGrad.addColorStop(1, isStubble ? "rgba(30, 41, 59, 0.28)" : "rgba(15, 20, 28, 0.96)");
+      ctx.fillStyle = beardGrad;
+
       ctx.beginPath();
-      ctx.ellipse(cx, cy + fh * 0.35 + dropPx * 0.5, bw, fh * 0.17 + dropPx * 0.5, 0, 0, Math.PI);
+      // Outer jawline & chin beard silhouette
+      ctx.moveTo(cx - sideW, topSideY);
+      ctx.bezierCurveTo(
+        cx - sideW * 1.02 + jawShiftPx * 0.35,
+        mouthYBase + fh * 0.06,
+        chinX - jawW,
+        chinY - fh * 0.02 + dropPx * 0.45,
+        chinX,
+        chinY + fh * 0.035 + dropPx
+      );
+      ctx.bezierCurveTo(
+        chinX + jawW,
+        chinY - fh * 0.02 + dropPx * 0.45,
+        cx + sideW * 1.02 + jawShiftPx * 0.35,
+        mouthYBase + fh * 0.06,
+        cx + sideW,
+        topSideY
+      );
+      // Inner cheek & sub-lip cutout contouring around the displaced mouth
+      ctx.bezierCurveTo(
+        cx + sideW * 0.82 + mouthShiftPx * 0.4,
+        mouthYBase + fh * 0.01,
+        cx + mouthShiftPx + effMw * 0.54,
+        mouthYBase + lipT * 0.85,
+        cx + mouthShiftPx * 0.85,
+        mouthYBase + lipT * 0.95
+      );
+      ctx.bezierCurveTo(
+        cx + mouthShiftPx - effMw * 0.54,
+        mouthYBase + lipT * 0.85,
+        cx - sideW * 0.82 + mouthShiftPx * 0.4,
+        mouthYBase + fh * 0.01,
+        cx - sideW,
+        topSideY
+      );
+      ctx.closePath();
       ctx.fill();
+
+      // Subtle vertical beard strand highlights (or stubble follicles)
+      if (!isStubble) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.20)";
+        ctx.lineWidth = 1.2;
+        for (let bi = -4; bi <= 4; bi++) {
+          const bx = chinX + bi * (jawW * 0.19);
+          ctx.beginPath();
+          ctx.moveTo(bx, sulcusY + 2);
+          ctx.quadraticCurveTo(bx + bi * 1.5, chinY + dropPx * 0.45, bx * 0.96 + chinX * 0.04, chinY + dropPx * 0.85);
+          ctx.stroke();
+        }
+      }
     }
+
     if (["chevron_mustache", "handlebar_mustache", "full_beard", "goatee"].includes(state.beard_style)) {
-      const my = (noseBaseY + mouthYBase) * 0.48;
-      const curlDy = state.beard_style === "handlebar_mustache" ? -(state.mustache_curl * 16 + 3) : 5;
-      ctx.strokeStyle = "#1e2430";
-      ctx.lineWidth = Math.max(4.5, fw * 0.046);
+      const my = (noseBaseY + mouthYBase) * 0.50;
+      const isBar = state.beard_style === "handlebar_mustache" || Number(state.mustache_curl ?? 0.2) > 0.45;
+      const curlDy = isBar ? -(Number(state.mustache_curl ?? 0.2) * 15 + 2) : 5;
+      ctx.strokeStyle = "rgba(24, 30, 42, 0.92)";
+      ctx.lineWidth = Math.max(4.5, fw * 0.044);
       ctx.lineCap = "round";
       for (const s of [-1, 1]) {
+        const mustShift = mouthShiftPx * 0.72;
+        const mustAsymDy = -s * mAsymVal * effMw * 0.12;
         ctx.beginPath();
-        ctx.moveTo(cx + s * 2, my - 1);
-        ctx.bezierCurveTo(cx + s * mw * 0.2, my - 6, cx + s * mw * 0.36, my + 5, cx + s * mw * 0.54, my + curlDy);
+        ctx.moveTo(cx + mustShift * 0.6 + s * 2.5, my - 1);
+        ctx.bezierCurveTo(
+          cx + mustShift * 0.8 + s * effMw * 0.20,
+          my - 5.5 + mustAsymDy * 0.4,
+          cx + mustShift + s * effMw * 0.38,
+          my + 4.5 + mustAsymDy * 0.8,
+          cx + mustShift + s * effMw * 0.55,
+          my + curlDy + mustAsymDy
+        );
         ctx.stroke();
       }
     }
@@ -1414,6 +1778,7 @@ function drawFacePreview() {
   const effOpenness = Math.max(Number(state.mouth_openness ?? 0.3), tongueOut * 0.58, animJawOpen);
   const openH = (effOpenness * 0.26 + Number(state.jaw_drop ?? 0.15) * 0.12) * mw;
 
+  let mouthGeom = null;
   if (pose.isArticulated && pose.part !== "assembly") {
     // Exposed captive 45-deg dovetail channel on Part [A]
     const bayY = cy - (pose.jawBayY - 4.0) * pxPerMm;
@@ -1425,10 +1790,10 @@ function drawFacePreview() {
     ctx.fill();
     ctx.stroke();
     // Draw stationary upper lip above the dovetail bay on Part [A]
-    drawSculptedMouthAndTongue(cx, mouthYBase, mw, lipT, state.mouth_smile, 0.5, 0);
+    mouthGeom = drawSculptedMouthAndTongue(cx, mouthYBase, mw, lipT, state.mouth_smile, 0.5, 0);
   } else {
-    // Lifelike connected upper & lower lips, curved dental arches, and protruding 3D tongue!
-    drawSculptedMouthAndTongue(cx, mouthYBase, mw, lipT, state.mouth_smile, openH, tongueOut);
+    // Lifelike connected upper & lower lips, lateral shift, smirk, curved dental arches, and protruding 3D tongue!
+    mouthGeom = drawSculptedMouthAndTongue(cx, mouthYBase, mw, lipT, state.mouth_smile, openH, tongueOut);
   }
 
   if (isPrintPlate) {
@@ -1443,6 +1808,78 @@ function drawFacePreview() {
     ctx.lineTo(cx, jawPrintY - shoeD * 0.5 + 0.8 * pxPerMm);
     ctx.stroke();
     drawMovableJawShuttle(cx, jawPrintY, mw, lipT, shoeW, shoeD, true);
+  }
+
+  // 11. Build 22 Granular Interactive Facial Control Spots & Render Overlay When Enabled
+  const mG = mouthGeom || {
+    leftCornerX: cx - effMw * 0.5,
+    cornerLY: mouthYBase,
+    rightCornerX: cx + effMw * 0.5,
+    cornerRY: mouthYBase,
+    cupidX: cx,
+    cupidPeakY: mouthYBase - lipT * 0.8,
+    stomionX: cx,
+    lowerMidX: cx,
+    lowerOuterMidY: mouthYBase + lipT * 1.1,
+  };
+  activeControlSpots = [
+    { id: "mouth_corner_l", label: "Left Lip Corner (Shift/Smirk)", x: mG.leftCornerX, y: mG.cornerLY, color: "#f43f5e" },
+    { id: "mouth_corner_r", label: "Right Lip Corner (Shift/Smirk)", x: mG.rightCornerX, y: mG.cornerRY, color: "#f43f5e" },
+    { id: "mouth_center", label: "Stomion Center (Shift/Open)", x: mG.stomionX, y: mouthYBase, color: "#fb7185" },
+    { id: "upper_lip", label: "Cupid's Bow (Upper Lip Lift/Pucker)", x: mG.cupidX, y: mG.cupidPeakY, color: "#fda4af" },
+    { id: "lower_lip", label: "Lower Vermilion (Depress/Fullness)", x: mG.lowerMidX, y: mG.lowerOuterMidY, color: "#fda4af" },
+    {
+      id: "tongue_tip",
+      label: "Lingual Apex (Tongue Protrusion AU19)",
+      x: mG.stomionX,
+      y: mG.lowerOuterMidY + 8 + tongueOut * lipT * 2.2,
+      color: "#e11d48",
+    },
+    { id: "chin_menton", label: "Chin Menton (Jaw Drop & Lateral Shift)", x: chinX, y: chinY, color: "#f59e0b" },
+    { id: "jaw_l", label: "Left Gonion Jaw Angle", x: cx - fw * 0.36 * anat.jaw_taper + jawShiftPx * 0.5, y: (mouthYBase + chinY) * 0.52, color: "#f59e0b" },
+    { id: "jaw_r", label: "Right Gonion Jaw Angle", x: cx + fw * 0.36 * anat.jaw_taper + jawShiftPx * 0.5, y: (mouthYBase + chinY) * 0.52, color: "#f59e0b" },
+    { id: "cheek_l", label: "Left Malar Cheek (Puff AU6)", x: cx - fw * 0.29, y: cy - ((anat.eye_y + anat.nose_base_y) * 0.45) * pxPerMm, color: "#fb923c" },
+    { id: "cheek_r", label: "Right Malar Cheek (Puff AU6)", x: cx + fw * 0.29, y: cy - ((anat.eye_y + anat.nose_base_y) * 0.45) * pxPerMm, color: "#fb923c" },
+    { id: "nose_tip", label: "Pronasale Nose Tip (Bridge Curve & Tilt)", x: cx + curveX * 0.35, y: tipY, color: "#38bdf8" },
+    { id: "alar_l", label: "Left Alar Nostril Wing (Nose Width)", x: cx - nw * 0.36, y: noseBaseY - nw * 0.06, color: "#38bdf8" },
+    { id: "alar_r", label: "Right Alar Nostril Wing (Nose Width)", x: cx + nw * 0.36, y: noseBaseY - nw * 0.06, color: "#38bdf8" },
+    { id: "pupil_l", label: "Left Iris/Pupil Gaze", x: (eyeSpots[-1]?.x || cx - 35) + Number(state.pupil_gaze_x ?? 0) * eyeW * 0.16, y: eyeY - Number(state.pupil_gaze_y ?? 0) * eyeW * 0.10, color: "#2dd4bf" },
+    { id: "pupil_r", label: "Right Iris/Pupil Gaze", x: (eyeSpots[1]?.x || cx + 35) + Number(state.pupil_gaze_x ?? 0) * eyeW * 0.16, y: eyeY - Number(state.pupil_gaze_y ?? 0) * eyeW * 0.10, color: "#2dd4bf" },
+    { id: "eyelid_l", label: "Left Upper Eyelid (Openness/Wink)", x: eyeSpots[-1]?.x || cx - 35, y: eyeY - eyeW * 0.18, color: "#6ee7b7" },
+    { id: "eyelid_r", label: "Right Upper Eyelid (Openness/Wink)", x: eyeSpots[1]?.x || cx + 35, y: eyeY - eyeW * 0.18, color: "#6ee7b7" },
+    { id: "brow_l", label: "Left Eyebrow Arch & Lift", x: browSpots[-1]?.x || cx - 38, y: browSpots[-1]?.y || (eyeY - eyeW * 0.45), color: "#a78bfa" },
+    { id: "brow_r", label: "Right Eyebrow Arch & Lift", x: browSpots[1]?.x || cx + 38, y: browSpots[1]?.y || (eyeY - eyeW * 0.45), color: "#a78bfa" },
+    { id: "ear_l", label: "Left Pinna Ear (Length & Flare)", x: cx - (fw * 0.472 + earW * 0.45), y: earY, color: "#facc15" },
+    { id: "ear_r", label: "Right Pinna Ear (Length & Flare)", x: cx + (fw * 0.472 + earW * 0.45), y: earY, color: "#facc15" },
+  ];
+
+  if (state.show_control_spots) {
+    for (const sp of activeControlSpots) {
+      const isHovered = activeDragSpot && activeDragSpot.id === sp.id;
+      ctx.save();
+      ctx.fillStyle = sp.color;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, isHovered ? 6.5 : 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (isHovered) {
+        ctx.font = "bold 11px system-ui, sans-serif";
+        const tw = ctx.measureText(sp.label).width + 12;
+        const lx = Math.max(8, Math.min(w - tw - 8, sp.x - tw * 0.5));
+        const ly = Math.max(18, sp.y - 14);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fillRect(lx, ly - 13, tw, 18);
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx, ly - 13, tw, 18);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(sp.label, lx + 6, ly);
+      }
+      ctx.restore();
+    }
   }
 
   ctx.restore();
@@ -1489,26 +1926,122 @@ for (const id of SELECT_IDS) {
   });
 }
 
-// Interactive canvas pointer drag to steer gaze & kinetic pose
+// Interactive granular per-spot canvas pointer drag (steers individual lips, corners, jaw, tongue, brows, eyelids, nose, cheeks, ears, or pupils)
 let isDraggingCanvas = false;
+const toggleSpotsBtn = document.getElementById("toggleSpotsBtn");
+toggleSpotsBtn?.addEventListener("click", () => {
+  state.show_control_spots = !state.show_control_spots;
+  toggleSpotsBtn.textContent = state.show_control_spots
+    ? "🎯 Hide 22 Facial Control Spots"
+    : "🎯 Show 22 Facial Control Spots";
+  drawFacePreview();
+});
+
 canvas.addEventListener("pointerdown", (e) => {
   isDraggingCanvas = true;
+  const rect = canvas.getBoundingClientRect();
+  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+  // Find nearest anatomical control spot within 42px
+  let bestSpot = null;
+  let bestDist = 42;
+  for (const sp of activeControlSpots) {
+    const d = Math.hypot(px - sp.x, py - sp.y);
+    if (d < bestDist) {
+      bestDist = d;
+      bestSpot = sp;
+    }
+  }
+  activeDragSpot = bestSpot;
   handleCanvasPointer(e);
 });
 window.addEventListener("pointerup", () => {
   isDraggingCanvas = false;
+  activeDragSpot = null;
+  if (state.show_control_spots) drawFacePreview();
 });
 canvas.addEventListener("pointermove", (e) => {
   if (isDraggingCanvas) handleCanvasPointer(e);
 });
 
+function clampVal(v, lo, hi, decimals = 2) {
+  return Number(Math.max(lo, Math.min(hi, v)).toFixed(decimals));
+}
+
 function handleCanvasPointer(e) {
   const rect = canvas.getBoundingClientRect();
-  const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-  const ny = 1 - ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2;
-  state.pupil_gaze_x = Math.max(-1, Math.min(1, Number((nx * 1.25).toFixed(2))));
-  state.pupil_gaze_y = Math.max(-1, Math.min(1, Number((ny * 1.25).toFixed(2))));
-  state.turn_angle = Math.round(((nx + 1) * 0.5) * 180);
+  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
+  const cx = canvas.width * 0.5;
+  const cy = canvas.height * 0.48;
+  const anat = computeFaceAnatomySpec(state);
+  const pxPerMm = 2.95;
+  const fw = anat.face_width * pxPerMm;
+  const fh = anat.face_height * pxPerMm;
+  const mouthYBase = cy - anat.mouth_y * pxPerMm;
+  const eyeY = cy - anat.eye_y * pxPerMm;
+  const noseBaseY = cy - anat.nose_base_y * pxPerMm;
+  const chinY = cy - anat.chin_y * pxPerMm;
+
+  const spotId = activeDragSpot?.id || "";
+  state.expr_preset = "custom";
+
+  if (spotId === "mouth_corner_l" || spotId === "mouth_corner_r") {
+    const side = spotId === "mouth_corner_r" ? 1 : -1;
+    const expectedX = cx + side * fw * 0.185;
+    state.mouth_shift_x = clampVal((px - expectedX) / (fw * 0.14), -1, 1);
+    const liftY = (mouthYBase - py) / (fw * 0.11);
+    state.mouth_smile = clampVal(liftY * 0.75, -1, 1);
+    state.mouth_asymmetry = clampVal(side * liftY * 0.85, -1, 1);
+  } else if (spotId === "mouth_center") {
+    state.mouth_shift_x = clampVal((px - cx) / (fw * 0.12), -1, 1);
+    state.mouth_openness = clampVal((py - mouthYBase) / (fw * 0.16), 0, 1);
+  } else if (spotId === "upper_lip") {
+    state.mouth_shift_x = clampVal((px - cx) / (fw * 0.12), -1, 1);
+    state.upper_lip_raise = clampVal((mouthYBase - py) / (fw * 0.12), 0, 1);
+    state.mouth_pucker = clampVal(1.0 - Math.abs(px - cx) / (fw * 0.16), 0, 1);
+  } else if (spotId === "lower_lip") {
+    state.mouth_shift_x = clampVal((px - cx) / (fw * 0.12), -1, 1);
+    state.lower_lip_depress = clampVal((py - mouthYBase) / (fw * 0.14), 0, 1);
+    state.mouth_openness = clampVal((py - mouthYBase) / (fw * 0.18), 0, 1);
+  } else if (spotId === "tongue_tip") {
+    state.mouth_shift_x = clampVal((px - cx) / (fw * 0.14), -1, 1);
+    state.tongue_protrusion = clampVal((py - mouthYBase) / (fw * 0.22), 0, 1);
+    state.mouth_openness = Math.max(state.mouth_openness, clampVal(state.tongue_protrusion * 0.65, 0, 1));
+  } else if (spotId === "chin_menton" || spotId === "jaw_l" || spotId === "jaw_r") {
+    state.jaw_shift_x = clampVal((px - cx) / (fw * 0.14), -1, 1);
+    state.jaw_drop = clampVal((py - (chinY - 8)) / (fh * 0.12), 0, 1);
+  } else if (spotId === "cheek_l" || spotId === "cheek_r") {
+    const cheekCenterY = (eyeY + noseBaseY) * 0.5;
+    state.cheek_puff = clampVal(0.5 + (cheekCenterY - py) / (fh * 0.12), 0, 1);
+  } else if (spotId === "nose_tip") {
+    state.nose_bridge_curve = clampVal((px - cx) / (fw * 0.09), -0.5, 0.5);
+    state.nose_tip_tilt = clampVal((noseBaseY - py) / (fh * 0.10) - 0.2, -0.5, 0.5);
+  } else if (spotId === "alar_l" || spotId === "alar_r") {
+    state.nose_width = clampVal(Math.abs(px - cx) / (fw * 0.075), 0.65, 1.45);
+  } else if (spotId === "eyelid_l" || spotId === "eyelid_r") {
+    const side = spotId === "eyelid_r" ? 1 : -1;
+    const openDelta = (eyeY - py) / (anat.eye_w * pxPerMm * 0.35);
+    state.eye_openness = clampVal(openDelta, 0.1, 1.3);
+    state.eye_asymmetry = clampVal(side * (openDelta - 0.85) * 1.1, -1, 1);
+  } else if (spotId === "brow_l" || spotId === "brow_r") {
+    const side = spotId === "brow_r" ? 1 : -1;
+    const lift = (eyeY - anat.eye_w * pxPerMm * 0.45 - py) / (anat.eye_w * pxPerMm * 0.35);
+    state.brow_height = clampVal(lift, -0.8, 1.0);
+    state.brow_asymmetry = clampVal(side * lift * 0.8, -1, 1);
+  } else if (spotId === "ear_l" || spotId === "ear_r") {
+    state.ear_protrusion = clampVal((Math.abs(px - cx) - fw * 0.46) / (fw * 0.14), 0.1, 1.0);
+  } else {
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = 1 - ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2;
+    state.pupil_gaze_x = clampVal(nx * 1.25, -1, 1);
+    state.pupil_gaze_y = clampVal(ny * 1.25, -1, 1);
+    state.turn_angle = Math.round(((nx + 1) * 0.5) * 180);
+  }
+
+  if (statusEl && activeDragSpot) {
+    statusEl.textContent = `Adjusting ${activeDragSpot.label} — Lip Shift ${state.mouth_shift_x}, Smirk ${state.mouth_asymmetry}, Jaw Shift ${state.jaw_shift_x}`;
+  }
   syncInputsFromState();
   drawFacePreview();
 }
@@ -1560,19 +2093,28 @@ document.getElementById("download3mfBtn").addEventListener("click", async () => 
   }
 });
 
-// Allow URL query parameters (e.g. ?tongue_protrusion=0.75&mouth_openness=0.45&sim=1) to pre-configure the studio
+// Allow URL query parameters (e.g. ?expr_preset=wry_smirk&show_control_spots=1&sim=1) to pre-configure the studio
 if (typeof window !== "undefined" && window.location.search) {
   const params = new URLSearchParams(window.location.search);
+  if (params.has("expr_preset") && FACE_EXPRESSION_PRESETS[params.get("expr_preset")]) {
+    const pName = params.get("expr_preset");
+    state.expr_preset = pName;
+    Object.assign(state, FACE_EXPRESSION_PRESETS[pName]);
+  }
+  for (const id of SELECT_IDS) {
+    if (params.has(id) && id !== "expr_preset") {
+      state[id] = params.get(id);
+    }
+  }
   for (const id of SLIDER_IDS) {
     if (params.has(id)) {
       state[id] = Number(params.get(id));
-      if (FACS_SLIDER_IDS.has(id)) state.expr_preset = "custom";
+      if (FACS_SLIDER_IDS.has(id) && !params.has("expr_preset")) state.expr_preset = "custom";
     }
   }
-  for (const id of SELECT_IDS) {
-    if (params.has(id)) {
-      state[id] = params.get(id);
-    }
+  if (params.get("show_control_spots") === "1" || params.get("spots") === "1") {
+    state.show_control_spots = true;
+    if (toggleSpotsBtn) toggleSpotsBtn.textContent = "🎯 Hide 22 Facial Control Spots";
   }
 }
 
@@ -1619,32 +2161,50 @@ const webcamCtrl = new FaceWebcamController({
     if (targetFace.expression) {
       const {
         eye_openness,
+        eye_asymmetry,
         pupil_gaze_x,
         pupil_gaze_y,
         brow_height,
         brow_arch,
         brow_furrow,
+        brow_asymmetry,
         mouth_smile,
+        mouth_shift_x,
+        mouth_asymmetry,
+        mouth_pucker,
+        upper_lip_raise,
+        lower_lip_depress,
         mouth_openness,
         jaw_drop,
+        jaw_shift_x,
         tongue_protrusion,
         cheek_puff,
         turn_angle,
+        spot_offsets,
       } = targetFace.expression;
       Object.assign(state, {
         expr_preset: "custom",
         eye_openness,
+        eye_asymmetry: eye_asymmetry ?? 0,
         pupil_gaze_x,
         pupil_gaze_y,
         brow_height,
         brow_arch,
         brow_furrow,
+        brow_asymmetry: brow_asymmetry ?? 0,
         mouth_smile,
+        mouth_shift_x: mouth_shift_x ?? 0,
+        mouth_asymmetry: mouth_asymmetry ?? 0,
+        mouth_pucker: mouth_pucker ?? 0,
+        upper_lip_raise: upper_lip_raise ?? 0,
+        lower_lip_depress: lower_lip_depress ?? 0,
         mouth_openness,
         jaw_drop,
+        jaw_shift_x: jaw_shift_x ?? 0,
         tongue_protrusion: tongue_protrusion ?? 0,
         cheek_puff,
         turn_angle,
+        spot_offsets: spot_offsets || {},
       });
     }
 
@@ -1659,11 +2219,19 @@ const webcamCtrl = new FaceWebcamController({
         )
         .join("");
       const tonguePct = Math.round((targetFace.expression.tongue_protrusion || 0) * 100);
+      const lipShift = Number(targetFace.expression.mouth_shift_x || 0).toFixed(2);
+      const lipSmirk = Number(targetFace.expression.mouth_asymmetry || 0).toFixed(2);
+      const a = targetFace.anatomy || {};
       speakerTelemetryEl.innerHTML =
         `<div><strong>Active Target: Speaker #${targetFace.index + 1}</strong> · ` +
-        `Shape <code>${targetFace.anatomy.face_shape}</code> · ` +
-        `Expression <code>${targetFace.expression.detected_preset}</code> · ` +
-        `Mouth Open <code>${Math.round(targetFace.expression.mouth_openness * 100)}%</code> · ` +
+        `Shape <code>${a.face_shape} (${a.face_width || 84}mm)</code> · ` +
+        `Hair <code>${a.hair_style || "short_crop"} (${Number(a.hair_length ?? 0.55).toFixed(2)})</code> · ` +
+        `Beard <code>${a.beard_style || "none"}</code> · ` +
+        `Ear Len <code>${Number(a.ear_size ?? 1.0).toFixed(2)}×</code></div>` +
+        `<div style="margin-top:3px;">Expr <code>${targetFace.expression.detected_preset}</code> · ` +
+        `Lip Shift <code>↔ ${lipShift}</code> · ` +
+        `Smirk <code>↗ ${lipSmirk}</code> · ` +
+        `Mouth <code>${Math.round(targetFace.expression.mouth_openness * 100)}%</code> · ` +
         `Tongue <code>👅 ${tonguePct}%</code></div>` +
         `<div style="margin-top:4px;">${badges}</div>`;
     }
@@ -1696,3 +2264,24 @@ document.getElementById("stopWebcamBtn")?.addEventListener("click", () => {
   if (vadMeterFillEl) vadMeterFillEl.style.width = "0%";
   if (statusEl) statusEl.textContent = "Webcam & active-speaker tracking stopped.";
 });
+
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+if (themeToggleBtn) {
+  const savedTheme = localStorage.getItem("3d_prints_theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+  const syncThemeBtn = () => {
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    themeToggleBtn.textContent = current === "dark" ? "☀️ Light" : "🌙 Dark";
+  };
+  syncThemeBtn();
+  themeToggleBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("3d_prints_theme", next);
+    syncThemeBtn();
+  });
+}
+

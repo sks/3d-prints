@@ -40,7 +40,12 @@ export function buildSynthetic478Landmarks({
   noseLenRatio = 0.31,
   lipFullRatio = 0.26,
   mouthOpen = 0.15,
+  mouthShiftX = 0.0,
+  mouthAsym = 0.0,
+  jawShiftX = 0.0,
   eyeTiltDeg = 4.0,
+  earSizeRatio = 0.295,
+  earFlareRatio = 0.08,
 } = {}) {
   const pts = Array.from({ length: 478 }, (_, idx) => {
     const angle = (idx / 478) * Math.PI * 2;
@@ -53,13 +58,21 @@ export function buildSynthetic478Landmarks({
 
   // Key anatomical landmarks used by extractAnatomyFromLandmarks
   pts[10] = { x: centerX, y: centerY - height * 0.5, z: -0.01 }; // Trichion
-  pts[152] = { x: centerX, y: centerY + height * 0.5 + mouthOpen * 0.03, z: -0.01 }; // Menton
+  pts[152] = { x: centerX + jawShiftX * width * 0.085, y: centerY + height * 0.5 + mouthOpen * 0.03, z: -0.01 }; // Menton
   pts[234] = { x: centerX - width * 0.5, y: centerY, z: 0.0 }; // Left zygoma
   pts[454] = { x: centerX + width * 0.5, y: centerY, z: 0.0 }; // Right zygoma
   pts[54] = { x: centerX - width * 0.5 * templeRatio, y: centerY - height * 0.26, z: 0.0 };
   pts[284] = { x: centerX + width * 0.5 * templeRatio, y: centerY - height * 0.26, z: 0.0 };
   pts[172] = { x: centerX - width * 0.5 * jawRatio, y: centerY + height * 0.28, z: 0.0 };
   pts[397] = { x: centerX + width * 0.5 * jawRatio, y: centerY + height * 0.28, z: 0.0 };
+  // Periauricular ear attachment landmarks (127/356 supra-auricular top, 93/323 mid-ear, 132/361 lobule root)
+  const earHalfH = height * earSizeRatio * 0.5;
+  pts[127] = { x: centerX - width * (0.48 + earFlareRatio * 0.5), y: centerY - earHalfH, z: 0.01 };
+  pts[132] = { x: centerX - width * (0.47 + earFlareRatio * 0.5), y: centerY + earHalfH, z: 0.01 };
+  pts[93] = { x: centerX - width * (0.50 + earFlareRatio), y: centerY + earHalfH * 0.35, z: 0.01 };
+  pts[356] = { x: centerX + width * (0.48 + earFlareRatio * 0.5), y: centerY - earHalfH, z: 0.01 };
+  pts[361] = { x: centerX + width * (0.47 + earFlareRatio * 0.5), y: centerY + earHalfH, z: 0.01 };
+  pts[323] = { x: centerX + width * (0.50 + earFlareRatio), y: centerY + earHalfH * 0.35, z: 0.01 };
   const chinW = width * jawRatio * chinRatio;
   pts[149] = { x: centerX - chinW * 0.5, y: centerY + height * 0.44, z: -0.01 };
   pts[378] = { x: centerX + chinW * 0.5, y: centerY + height * 0.44, z: -0.01 };
@@ -75,16 +88,18 @@ export function buildSynthetic478Landmarks({
   pts[129] = { x: centerX - nw * 0.5, y: centerY - height * 0.14 + nl * 0.92, z: -0.025 };
   pts[358] = { x: centerX + nw * 0.5, y: centerY - height * 0.14 + nl * 0.92, z: -0.025 };
 
-  // Mouth & vermilion landmarks
+  // Mouth & vermilion landmarks (supports lateral lip shift `mouthShiftX` and corner tilt `mouthAsym`)
   const mw = width * 0.42;
   const lipH = mw * lipFullRatio;
   const my = centerY + height * 0.24;
-  pts[61] = { x: centerX - mw * 0.5, y: my, z: -0.02 };
-  pts[291] = { x: centerX + mw * 0.5, y: my, z: -0.02 };
-  pts[13] = { x: centerX, y: my - mouthOpen * 0.018, z: -0.03 };
-  pts[14] = { x: centerX, y: my + mouthOpen * 0.028, z: -0.03 };
-  pts[0] = { x: centerX, y: pts[13].y - lipH * 0.48, z: -0.032 };
-  pts[17] = { x: centerX, y: pts[14].y + lipH * 0.52, z: -0.032 };
+  const mShift = mouthShiftX * width * 0.085;
+  const cTilt = mouthAsym * mw * 0.18;
+  pts[61] = { x: centerX - mw * 0.5 + mShift, y: my + cTilt, z: -0.02 };
+  pts[291] = { x: centerX + mw * 0.5 + mShift, y: my - cTilt, z: -0.02 };
+  pts[13] = { x: centerX + mShift * 0.75, y: my - mouthOpen * 0.018, z: -0.03 };
+  pts[14] = { x: centerX + mShift * 0.75, y: my + mouthOpen * 0.028, z: -0.03 };
+  pts[0] = { x: centerX + mShift * 0.65, y: pts[13].y - lipH * 0.48, z: -0.032 };
+  pts[17] = { x: centerX + mShift * 0.80, y: pts[14].y + lipH * 0.52, z: -0.032 };
 
   // Eyes & iris landmarks
   const eyeW = width * 0.22;
@@ -139,6 +154,392 @@ export class FaceWebcamController {
     } else {
       this.tongueProbeCtx = null;
     }
+
+    // 96x72 offscreen canvas for real-time photometric detection of scalp hair, hair length, ear length/protrusion & facial hair
+    this.appearanceProbeCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
+    if (this.appearanceProbeCanvas) {
+      this.appearanceProbeCanvas.width = 96;
+      this.appearanceProbeCanvas.height = 72;
+      this.appearanceProbeCtx = this.appearanceProbeCanvas.getContext("2d", { willReadFrequently: true });
+    } else {
+      this.appearanceProbeCtx = null;
+    }
+  }
+
+  /**
+   * Self-calibrated skin-referenced photometric analysis of the live video frame around a detected face.
+   * Extracts:
+   *  - `hair_style` ("none", "short_crop", "parted_waves", "curly_crown", "spiky_crest")
+   *  - `hair_length` (0.10..1.40 — crown height + lateral side-lock drape past temples/ears)
+   *  - `ear_size` (0.65..1.45 — vertical pinna ear height relative to brow-to-subnasale canon)
+   *  - `ear_protrusion` (0.10..1.00 — lateral ear helix projection past bizygomatic cheek border)
+   *  - `beard_style` ("none", "stubble", "goatee", "full_beard", "handlebar_mustache", "chevron_mustache")
+   *  - `beard_length` (0.10..1.00) & `mustache_curl` (0.00..1.00)
+   */
+  estimateVisualAppearance(landmarks, frameData = null) {
+    if (!Array.isArray(landmarks) || landmarks.length < 400) return null;
+    let data = frameData;
+    const pw = 96;
+    const ph = 72;
+    if (!data) {
+      if (!this.videoEl || !this.appearanceProbeCtx) return null;
+      try {
+        this.appearanceProbeCtx.drawImage(this.videoEl, 0, 0, pw, ph);
+        data = this.appearanceProbeCtx.getImageData(0, 0, pw, ph).data;
+      } catch (_) {
+        return null;
+      }
+    }
+    if (!data) return null;
+
+    const getPixel = (nx, ny) => {
+      if (nx < 0.005 || nx > 0.995 || ny < 0.005 || ny > 0.995) return null;
+      const x = Math.max(0, Math.min(pw - 1, Math.round(nx * (pw - 1))));
+      const y = Math.max(0, Math.min(ph - 1, Math.round(ny * (ph - 1))));
+      const idx = (y * pw + x) * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      return { r, g, b, lum, rg: r - g, rb: r - b };
+    };
+
+    const sampleBoxStats = (nx0, ny0, nx1, ny1, stepX = 5, stepY = 5) => {
+      const xLo = Math.min(nx0, nx1);
+      const xHi = Math.max(nx0, nx1);
+      const yLo = Math.min(ny0, ny1);
+      const yHi = Math.max(ny0, ny1);
+      let rSum = 0, gSum = 0, bSum = 0, lumSum = 0, rgSum = 0, count = 0;
+      const pixels = [];
+      for (let i = 0; i < stepX; i++) {
+        const nx = xLo + ((i + 0.5) / stepX) * (xHi - xLo);
+        for (let j = 0; j < stepY; j++) {
+          const ny = yLo + ((j + 0.5) / stepY) * (yHi - yLo);
+          const p = getPixel(nx, ny);
+          if (p) {
+            rSum += p.r;
+            gSum += p.g;
+            bSum += p.b;
+            lumSum += p.lum;
+            rgSum += p.rg;
+            count++;
+            pixels.push(p);
+          }
+        }
+      }
+      if (count === 0) return null;
+      return {
+        r: rSum / count,
+        g: gSum / count,
+        b: bSum / count,
+        lum: lumSum / count,
+        rg: rgSum / count,
+        count,
+        pixels,
+      };
+    };
+
+    // 1. Personal Clean Skin Baseline strictly from beard-free upper malar cheekbones (101, 116, 330, 345), forehead (9, 151), & nasal bridge (6)
+    const skinPts = [
+      landmarks[9],
+      landmarks[151],
+      landmarks[101],
+      landmarks[116],
+      landmarks[330],
+      landmarks[345],
+      landmarks[6],
+    ].filter(Boolean);
+    let sR = 0, sG = 0, sB = 0, sLum = 0, sCount = 0;
+    for (const sp of skinPts) {
+      const patch = sampleBoxStats(sp.x - 0.015, sp.y - 0.015, sp.x + 0.015, sp.y + 0.015, 3, 3);
+      if (patch) {
+        sR += patch.r;
+        sG += patch.g;
+        sB += patch.b;
+        sLum += patch.lum;
+        sCount++;
+      }
+    }
+    if (sCount === 0) return null;
+    const skinR = sR / sCount;
+    const skinG = sG / sCount;
+    const skinB = sB / sCount;
+    const skinLum = Math.max(25, sLum / sCount);
+    const skinRG = skinR - skinG;
+
+    // 2. Room Background Baseline from top-left and top-right frame corners
+    const bgLeft = sampleBoxStats(0.01, 0.01, 0.14, 0.14, 4, 4);
+    const bgRight = sampleBoxStats(0.86, 0.01, 0.99, 0.14, 4, 4);
+
+    const isBackgroundPixel = (p) => {
+      if (!p) return true;
+      for (const bg of [bgLeft, bgRight]) {
+        if (!bg) continue;
+        const d = Math.abs(p.r - bg.r) + Math.abs(p.g - bg.g) + Math.abs(p.b - bg.b);
+        if (d < 44 && Math.abs(p.lum - bg.lum) < 22) return true;
+      }
+      return false;
+    };
+
+    const isSkinPixel = (p, tolScale = 1.0) => {
+      if (!p) return false;
+      const d = Math.abs(p.r - skinR) + Math.abs(p.g - skinG) + Math.abs(p.b - skinB);
+      const rgDiff = Math.abs(p.rg - skinRG);
+      const lumRatio = p.lum / skinLum;
+      return d < 76 * tolScale && rgDiff < 28 * tolScale && lumRatio > 0.48 && lumRatio < 1.38;
+    };
+
+    const isHairPixel = (p) => {
+      if (!p || isBackgroundPixel(p)) return false;
+      // Hair is either significantly darker than skin or chromatically distinct from warm facial skin
+      if (p.lum < skinLum * 0.72) return true;
+      if (!isSkinPixel(p, 0.92) && Math.abs(p.rg - skinRG) > 16) return true;
+      return false;
+    };
+
+    const pTop = landmarks[10]; // Forehead trichion
+    const pMenton = landmarks[152]; // Chin bottom
+    const pCheekL = landmarks[234];
+    const pCheekR = landmarks[454];
+    const minCheekX = Math.min(pCheekL.x, pCheekR.x);
+    const maxCheekX = Math.max(pCheekL.x, pCheekR.x);
+    const cx = (minCheekX + maxCheekX) * 0.5;
+    const wFace = Math.max(0.06, maxCheekX - minCheekX);
+    const hFace = Math.max(0.08, pMenton.y - pTop.y);
+
+    // 3. Lateral Pinna Ear Scan (Ear Length `ear_size` & Lateral Flare `ear_protrusion`)
+    const yBrow = Math.min(landmarks[70]?.y ?? pTop.y + hFace * 0.24, landmarks[300]?.y ?? pTop.y + hFace * 0.24);
+    const yMouth = Math.max(landmarks[61]?.y ?? pTop.y + hFace * 0.72, landmarks[291]?.y ?? pTop.y + hFace * 0.72);
+    const yEarTop = yBrow - hFace * 0.05;
+    const yEarBot = yMouth + hFace * 0.03;
+    const nSlices = 14;
+
+    const scanEarSide = (sideSign) => {
+      // sideSign = -1 scans left of minCheekX; +1 scans right of maxCheekX
+      const baseX = sideSign < 0 ? minCheekX : maxCheekX;
+      let activeSlices = 0;
+      let firstSlice = -1;
+      let lastSlice = -1;
+      let maxFlareFrac = 0;
+      for (let k = 0; k < nSlices; k++) {
+        const ny = yEarTop + ((k + 0.5) / nSlices) * (yEarBot - yEarTop);
+        let sliceMaxStep = 0;
+        for (let step = 1; step <= 8; step++) {
+          const flareFrac = (step / 8) * 0.22;
+          const nx = baseX + sideSign * wFace * flareFrac;
+          const p = getPixel(nx, ny);
+          if (p && !isBackgroundPixel(p) && isSkinPixel(p, 1.18)) {
+            sliceMaxStep = flareFrac;
+          }
+        }
+        if (sliceMaxStep > 0.025) {
+          activeSlices++;
+          if (firstSlice < 0) firstSlice = k;
+          lastSlice = k;
+          if (sliceMaxStep > maxFlareFrac) maxFlareFrac = sliceMaxStep;
+        }
+      }
+      const spanFrac =
+        firstSlice >= 0 && lastSlice >= firstSlice
+          ? ((lastSlice - firstSlice + 1) / nSlices) * 0.65 + (activeSlices / nSlices) * 0.35
+          : 0.52;
+      return { spanFrac, maxFlareFrac };
+    };
+
+    const earL = scanEarSide(-1);
+    const earR = scanEarSide(1);
+    const bestEarSpan = Math.max(earL.spanFrac, earR.spanFrac);
+    const bestEarFlare = Math.max(earL.maxFlareFrac, earR.maxFlareFrac);
+    const ear_size = Number(Math.min(1.45, Math.max(0.65, 0.66 + bestEarSpan * 0.72)).toFixed(2));
+    const ear_protrusion = Number(Math.min(1.0, Math.max(0.15, 0.18 + (bestEarFlare / 0.20) * 0.78)).toFixed(2));
+
+    // 4. Scalp Hair Style (`hair_style`) & Hair Length / Volume (`hair_length`)
+    const countHairRatio = (stats) => {
+      if (!stats || stats.count === 0) return { hairRatio: 0, skinRatio: 0 };
+      let hC = 0, sC = 0;
+      for (const p of stats.pixels) {
+        if (isHairPixel(p)) hC++;
+        else if (isSkinPixel(p, 1.05)) sC++;
+      }
+      return { hairRatio: hC / stats.count, skinRatio: sC / stats.count };
+    };
+
+    const fringeStats = countHairRatio(
+      sampleBoxStats(cx - wFace * 0.30, pTop.y + hFace * 0.01, cx + wFace * 0.30, pTop.y + hFace * 0.17, 6, 4)
+    );
+    const lowCrownStats = countHairRatio(
+      sampleBoxStats(cx - wFace * 0.38, pTop.y - hFace * 0.22, cx + wFace * 0.38, pTop.y + hFace * 0.02, 7, 5)
+    );
+    const highCrownStats = countHairRatio(
+      sampleBoxStats(cx - wFace * 0.32, pTop.y - hFace * 0.48, cx + wFace * 0.32, pTop.y - hFace * 0.22, 6, 4)
+    );
+    const haloLStats = countHairRatio(
+      sampleBoxStats(minCheekX - wFace * 0.28, pTop.y - hFace * 0.30, minCheekX - wFace * 0.02, pTop.y + hFace * 0.08, 4, 5)
+    );
+    const haloRStats = countHairRatio(
+      sampleBoxStats(maxCheekX + wFace * 0.02, pTop.y - hFace * 0.30, maxCheekX + wFace * 0.28, pTop.y + hFace * 0.08, 4, 5)
+    );
+    const haloHair = (haloLStats.hairRatio + haloRStats.hairRatio) * 0.5;
+
+    // Measure lateral temple/side-lock hair drape depth from temple down to lower jaw
+    let sideDrapeSlices = 0;
+    const nDrape = 10;
+    for (let k = 0; k < nDrape; k++) {
+      const ny = pTop.y + hFace * (0.04 + (k / nDrape) * 0.88);
+      const pL1 = getPixel(minCheekX - wFace * 0.06, ny);
+      const pL2 = getPixel(minCheekX - wFace * 0.15, ny);
+      const pR1 = getPixel(maxCheekX + wFace * 0.06, ny);
+      const pR2 = getPixel(maxCheekX + wFace * 0.15, ny);
+      const leftHasHair = isHairPixel(pL1) || isHairPixel(pL2);
+      const rightHasHair = isHairPixel(pR1) || isHairPixel(pR2);
+      if (leftHasHair || rightHasHair) sideDrapeSlices++;
+    }
+    const sideDrapeRatio = sideDrapeSlices / nDrape;
+
+    let hair_style = "short_crop";
+    let hair_length = 0.55;
+    if (lowCrownStats.skinRatio > 0.54 && lowCrownStats.hairRatio < 0.24 && fringeStats.hairRatio < 0.22) {
+      hair_style = "none";
+      hair_length = 0.10;
+    } else {
+      hair_length = Number(
+        Math.min(
+          1.40,
+          Math.max(
+            0.22,
+            0.26 +
+              lowCrownStats.hairRatio * 0.32 +
+              highCrownStats.hairRatio * 0.38 +
+              sideDrapeRatio * 0.48 +
+              haloHair * 0.22
+          )
+        ).toFixed(2)
+      );
+      if (haloHair > 0.44 && (highCrownStats.hairRatio > 0.34 || lowCrownStats.hairRatio > 0.50)) {
+        hair_style = "curly_crown";
+      } else if (highCrownStats.hairRatio > 0.42 && haloHair < 0.30) {
+        hair_style = "spiky_crest";
+      } else if (fringeStats.hairRatio > 0.32 || sideDrapeRatio > 0.48) {
+        hair_style = "parted_waves";
+      } else {
+        hair_style = "short_crop";
+      }
+    }
+
+    // 5. Lower-Face Mustache & Beard Photometric Detection (`beard_style`, `beard_length`, `mustache_curl`)
+    const pSubnasale = landmarks[2];
+    const pUpperLip = landmarks[0];
+    const pLowerLip = landmarks[17];
+    const pMouthL = landmarks[61];
+    const pMouthR = landmarks[291];
+    const mMinX = Math.min(pMouthL.x, pMouthR.x);
+    const mMaxX = Math.max(pMouthL.x, pMouthR.x);
+    const mwNorm = Math.max(0.03, mMaxX - mMinX);
+
+    const hairContrastScore = (stats) => {
+      if (!stats || stats.count === 0) return 0;
+      const lumDrop = Math.max(0, (skinLum - stats.lum) / skinLum);
+      const rgDrop = Math.max(0, (skinRG - stats.rg) / 48) * 0.28;
+      let darkRatio = 0;
+      for (const p of stats.pixels) {
+        if (p.lum < skinLum * 0.77) darkRatio += 1;
+      }
+      darkRatio /= stats.count;
+      return lumDrop * 0.58 + darkRatio * 0.32 + rgDrop;
+    };
+
+    const mustStats = sampleBoxStats(
+      mMinX + mwNorm * 0.12,
+      pSubnasale.y + hFace * 0.01,
+      mMaxX - mwNorm * 0.12,
+      pUpperLip.y - hFace * 0.005,
+      5,
+      3
+    );
+    const wingLStats = sampleBoxStats(
+      mMinX - mwNorm * 0.26,
+      pSubnasale.y + hFace * 0.02,
+      mMinX + mwNorm * 0.04,
+      pMouthL.y + hFace * 0.03,
+      3,
+      3
+    );
+    const wingRStats = sampleBoxStats(
+      mMaxX - mwNorm * 0.04,
+      pSubnasale.y + hFace * 0.02,
+      mMaxX + mwNorm * 0.26,
+      pMouthR.y + hFace * 0.03,
+      3,
+      3
+    );
+    const chinStats = sampleBoxStats(
+      mMinX + mwNorm * 0.05,
+      pLowerLip.y + hFace * 0.025,
+      mMaxX - mwNorm * 0.05,
+      pMenton.y - hFace * 0.005,
+      5,
+      4
+    );
+    const jawLStats = sampleBoxStats(
+      minCheekX + wFace * 0.06,
+      pMouthL.y - hFace * 0.02,
+      mMinX - mwNorm * 0.05,
+      pMenton.y - hFace * 0.05,
+      4,
+      4
+    );
+    const jawRStats = sampleBoxStats(
+      mMaxX + mwNorm * 0.05,
+      pMouthR.y - hFace * 0.02,
+      maxCheekX - wFace * 0.06,
+      pMenton.y - hFace * 0.05,
+      4,
+      4
+    );
+    const subChinStats = sampleBoxStats(
+      mMinX,
+      pMenton.y + hFace * 0.01,
+      mMaxX,
+      pMenton.y + hFace * 0.16,
+      5,
+      4
+    );
+
+    const mustC = hairContrastScore(mustStats);
+    const wingC = (hairContrastScore(wingLStats) + hairContrastScore(wingRStats)) * 0.5;
+    const chinC = hairContrastScore(chinStats);
+    const jawC = (hairContrastScore(jawLStats) + hairContrastScore(jawRStats)) * 0.5;
+    const subChinC = hairContrastScore(subChinStats);
+
+    let beard_style = "none";
+    let beard_length = 0.50;
+    let mustache_curl = 0.20;
+
+    if (chinC > 0.17 && jawC > 0.15) {
+      beard_style = "full_beard";
+      beard_length = Number(Math.min(1.0, Math.max(0.25, 0.30 + chinC * 0.75 + subChinC * 0.45)).toFixed(2));
+      mustache_curl = Number(Math.min(1.0, Math.max(0.15, wingC * 1.1)).toFixed(2));
+    } else if (chinC > 0.17 && jawC <= 0.15) {
+      beard_style = "goatee";
+      beard_length = Number(Math.min(1.0, Math.max(0.20, 0.25 + chinC * 0.65 + subChinC * 0.40)).toFixed(2));
+      mustache_curl = Number(Math.min(1.0, Math.max(0.15, wingC * 1.0)).toFixed(2));
+    } else if (mustC > 0.18 && chinC < 0.14) {
+      beard_style = wingC > 0.18 ? "handlebar_mustache" : "chevron_mustache";
+      mustache_curl = Number(Math.min(1.0, Math.max(0.15, 0.15 + wingC * 1.25)).toFixed(2));
+    } else if (Math.max(chinC, jawC) > 0.11) {
+      beard_style = "stubble";
+      beard_length = 0.20;
+    }
+
+    return {
+      ear_size,
+      ear_protrusion,
+      hair_style,
+      hair_length,
+      beard_style,
+      beard_length,
+      mustache_curl,
+    };
   }
 
   /**
@@ -423,10 +824,28 @@ export class FaceWebcamController {
           return { categories };
         });
 
+        // Capture one 96x72 frame buffer for photometric hair, beard, and ear silhouette extraction across all detected faces
+        let frameData = null;
+        if (this.videoEl && this.appearanceProbeCtx && rawLandmarks.length > 0) {
+          try {
+            this.appearanceProbeCtx.drawImage(this.videoEl, 0, 0, 96, 72);
+            frameData = this.appearanceProbeCtx.getImageData(0, 0, 96, 72).data;
+          } catch (_) {
+            frameData = null;
+          }
+        }
+        const visualAppearances = rawLandmarks.map((lm) => this.estimateVisualAppearance(lm, frameData));
+        const vw = this.videoEl.videoWidth || 640;
+        const vh = this.videoEl.videoHeight || 480;
+        const videoAspect = vw / Math.max(1, vh);
+
         const result = this.speakerTracker.update({
           faceLandmarks: rawLandmarks,
           faceBlendshapes: enrichedBlendshapes,
           facialTransformationMatrices: detections.facialTransformationMatrices || [],
+          visualAppearances,
+          videoAspect,
+          mirrorX: true,
           audioSpeaking: this.audioSpeaking,
           audioLevel: this.audioLevel,
           timestampMs: nowMs,
@@ -469,6 +888,8 @@ export class FaceWebcamController {
       lipFullRatio: 0.28,
       mouthOpen: mouth1,
       eyeTiltDeg: 6.0,
+      earSizeRatio: 0.30,
+      earFlareRatio: 0.08,
     });
     const lm2 = buildSynthetic478Landmarks({
       centerX: 0.72,
@@ -482,7 +903,29 @@ export class FaceWebcamController {
       lipFullRatio: 0.23,
       mouthOpen: mouth2,
       eyeTiltDeg: -3.0,
+      earSizeRatio: 0.35,
+      earFlareRatio: 0.12,
     });
+    const simVisualAppearances = [
+      {
+        ear_size: 0.96,
+        ear_protrusion: 0.46,
+        hair_style: "parted_waves",
+        hair_length: 0.82,
+        beard_style: "none",
+        beard_length: 0.3,
+        mustache_curl: 0.2,
+      },
+      {
+        ear_size: 1.18,
+        ear_protrusion: 0.68,
+        hair_style: "curly_crown",
+        hair_length: 0.95,
+        beard_style: "full_beard",
+        beard_length: 0.72,
+        mustache_curl: 0.45,
+      },
+    ];
 
     const spk1Tongue = spk1Talking ? Math.max(0, Math.sin(tSec * 2.2) * 0.78) : 0;
     const bs1 = {
@@ -521,6 +964,7 @@ export class FaceWebcamController {
     const result = this.speakerTracker.update({
       faceLandmarks: [lm1, lm2],
       faceBlendshapes: [bs1, bs2],
+      visualAppearances: simVisualAppearances,
       audioSpeaking: this.audioSpeaking,
       audioLevel: this.audioLevel,
       timestampMs: nowMs,
@@ -631,16 +1075,29 @@ export class FaceWebcamController {
 
         const tonguePct = Math.round((fInfo.expression?.tongue_protrusion || 0) * 100);
         const tongueSuffix = tonguePct >= 15 ? ` · 👅 ${tonguePct}%` : "";
+        const anat = fInfo.anatomy || {};
         ctx.fillStyle = isActive ? "rgba(16, 185, 129, 0.92)" : "rgba(30, 41, 59, 0.85)";
         const tagText = isActive
-          ? `🗣️ Speaker #${i + 1} (${fInfo.anatomy.face_shape}, ${fInfo.expression.detected_preset}${tongueSuffix})`
-          : `Face #${i + 1} (${fInfo.anatomy.face_shape}${tongueSuffix})`;
+          ? `🗣️ Speaker #${i + 1} (${anat.face_shape}, ${fInfo.expression.detected_preset}${tongueSuffix})`
+          : `Face #${i + 1} (${anat.face_shape}${tongueSuffix})`;
         ctx.font = "bold 11px system-ui, sans-serif";
         const tw = ctx.measureText(tagText).width + 10;
         const labelX = Math.max(4, Math.min(w - tw - 4, bx - 4));
         ctx.fillRect(labelX, Math.max(2, by - 22), tw, 18);
         ctx.fillStyle = "#ffffff";
         ctx.fillText(tagText, labelX + 5, Math.max(15, by - 9));
+
+        if (isActive) {
+          const subTag = `Hair: ${anat.hair_style || "short_crop"} (${Number(anat.hair_length ?? 0.55).toFixed(2)}) · Ear: ${Number(anat.ear_size ?? 1.0).toFixed(2)}× · Beard: ${anat.beard_style || "none"}`;
+          ctx.font = "10px system-ui, sans-serif";
+          const stw = ctx.measureText(subTag).width + 10;
+          const subX = Math.max(4, Math.min(w - stw - 4, bx - 4));
+          const subY = Math.min(h - 18, by + bh + 6);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.fillRect(subX, subY, stw, 16);
+          ctx.fillStyle = "#a7f3d0";
+          ctx.fillText(subTag, subX + 5, subY + 11.5);
+        }
       }
     }
   }
