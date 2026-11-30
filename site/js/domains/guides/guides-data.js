@@ -5294,4 +5294,44 @@ Applying these exact checks across all \`172\` models in this repository cut tot
 
 </details>`,
   },
+  {
+    slug: "19-3d-mesh-compression-qem-nozzle-tolerance-and-3mf-vs-stl",
+    number: 19,
+    track_id: "structural",
+    level: "Starter → Advanced · Interactive QEM Compressor Lab",
+    reading_minutes: 8,
+    title:
+      "3D Model Compression Demystified: Quadric Error Metrics (QEM), 0.40 mm Nozzle Tolerance & Why .3MF Is 4× Smaller Than .STL",
+    subtitle:
+      "Compress any .STL, .3MF, .OBJ, or .PLY mesh in your browser using DFM-aware Quadric Error Metrics (QEM), compare surface deviation against a 0.40 mm FDM nozzle, lock Z=0 build-plate floors and sharp screw bores, strip <1% floating scan specks, and export 4× smaller DEFLATE .3MF files.",
+    doc_path: "docs/blogs/19-3d-mesh-compression-qem-nozzle-tolerance-and-3mf-vs-stl.md",
+    example_models: [
+      "golden_snitch",
+      "perunthachan_bridge_spitting_doll",
+      "bf01_gielis_starfish_click_spinner",
+      "ecb02_mini_warp_core_telemetry_lamp",
+    ],
+    glossary_ids: ["stl_format", "threemf_format", "nozzle_diameter", "build_plate_z0", "arachne"],
+    markdown: `# 3D Model Compression Demystified: Quadric Error Metrics (\`QEM\`), \`0.40 mm\` Nozzle Tolerance & Why \`.3MF\` Is \`4×\` Smaller Than \`.STL\`
+
+<details class="guide-section-details" open>
+<summary class="guide-section-summary"><strong>1. Interactive <code>QEM</code> 3D Mesh Compressor, Nozzle Tolerance &amp; <code>.3MF</code> vs. <code>.STL</code> Lab</strong></summary>
+
+Drop any \`.STL\`, \`.3MF\`, \`.OBJ\`, or \`.PLY\` file below—or click **▶ Replay QEM Collapse** (with **\`0.25×\` Slow-Mo**)—to watch how **Quadric Error Metric (\`QEM\`)** simplification removes redundant triangles while protecting the **Build Plate Datum (\`Z = 0\`)** floor, sharp mechanical creases (\`≥ 35°\`), and your **\`0.40 mm\`** nozzle's physical surface accuracy:
+
+\`\`\`wastage-lab
+lab: qem-mesh-compressor
+\`\`\`
+
+</details>
+
+<details class="guide-section-details">
+<summary class="guide-section-summary"><strong>2. Garland–Heckbert Quadrics (<code>Q_v = Σ A_p p·pᵀ</code>) &amp; <code>0.40 mm</code> Nozzle Sagitta Tolerance</strong></summary>
+
+- **O(1) Plane Quadric Error**: Every vertex accumulates the area-weighted \`4 × 4\` plane matrices \`K_p = p·pᵀ\` of its incident triangles. Collapsing an interior edge on a flat wall gives \`ε(v*) = 0.000 mm\` (lossless), while curved domes stop collapsing when \`ε(v*) > Tolerance_mm\`.
+- **Nozzle Resolution Threshold (\`0.05 mm\` / \`0.10%\`)**: Deviations \`≤ 0.05 mm\` sit below XY stepper micro-stepping and molten bead surface tension on a \`0.40 mm\` FDM nozzle, cutting \`55–80%\` of triangles with zero visible change on the printed part.
+- **Why \`.3MF\` Beats Binary \`.STL\` by \`3.5× – 5×\`**: Binary \`.STL\` uses \`50 bytes/triangle\` (unindexed raw floats), whereas \`.3MF\` shares unique vertices (\`V ≈ T/2\`) inside a DEFLATE-compressed ZIP container (\`~12.5 bytes/triangle\`).
+
+</details>`,
+  },
 ];

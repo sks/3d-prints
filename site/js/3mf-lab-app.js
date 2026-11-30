@@ -26,6 +26,7 @@ import {
 import { clearLabSession, loadLabSession, saveLabSession } from "./domains/wasm-lab/idb-store.js";
 import {
   applyWastageSuggestion,
+  classifyNozzleVisibility,
   diagnoseWastageAndSuggestFixes,
   synthesizeEditableScad,
 } from "./domains/wasm-lab/threemf-reverse-engineer.js";
@@ -41,6 +42,7 @@ const el = {
   dropzone: document.getElementById("labDropzone"),
   fileInput: document.getElementById("labFileInput"),
   trySampleBtn: document.getElementById("labTrySampleBtn"),
+  trySphereBtn: document.getElementById("labTrySphereBtn"),
   catalogSelect: document.getElementById("labCatalogSelect"),
   undoBtn: document.getElementById("labUndoBtn"),
   redoBtn: document.getElementById("labRedoBtn"),
@@ -56,13 +58,34 @@ const el = {
   historyStrip: document.getElementById("labHistoryStrip"),
   consolePre: document.getElementById("labConsolePre"),
   viewportHost: document.getElementById("labViewportHost"),
+  viewCompareBar: document.getElementById("labViewCompareBar"),
   sectionRange: document.getElementById("labSectionRange"),
   sectionVal: document.getElementById("labSectionVal"),
   wireframeToggle: document.getElementById("labWireframeToggle"),
+  byteCompareBanner: document.getElementById("labByteCompareBanner"),
   exportStlBtn: document.getElementById("labExportStlBtn"),
   export3mfBtn: document.getElementById("labExport3mfBtn"),
   exportScadBtn: document.getElementById("labExportScadBtn"),
   applyAllFixesBtn: document.getElementById("labApplyAllFixesBtn"),
+  compressorPanel: document.getElementById("labCompressorPanel"),
+  compressorBadge: document.getElementById("labCompressorBadge"),
+  unitAlertBanner: document.getElementById("labUnitAlertBanner"),
+  compTrianglesBox: document.getElementById("labCompTrianglesBox"),
+  compFileSizeBox: document.getElementById("labCompFileSizeBox"),
+  compRatioRange: document.getElementById("labCompRatioRange"),
+  compRatioVal: document.getElementById("labCompRatioVal"),
+  compTolRange: document.getElementById("labCompTolRange"),
+  compTolVal: document.getElementById("labCompTolVal"),
+  compTolMmHint: document.getElementById("labCompTolMmHint"),
+  compTargetMbInput: document.getElementById("labCompTargetMbInput"),
+  compTargetFormatSelect: document.getElementById("labCompTargetFormatSelect"),
+  lockBedAndBounds: document.getElementById("labLockBedAndBounds"),
+  lockSharpCreases: document.getElementById("labLockSharpCreases"),
+  autoHygieneClean: document.getElementById("labAutoHygieneClean"),
+  unitScaleSelect: document.getElementById("labUnitScaleSelect"),
+  runCompressBtn: document.getElementById("labRunCompressBtn"),
+  restoreOrigMeshBtn: document.getElementById("labRestoreOrigMeshBtn"),
+  compressorResultBox: document.getElementById("labCompressorResultBox"),
   savingsBanner: document.getElementById("labSavingsBanner"),
   metricsGrid: document.getElementById("labMetricsGrid"),
   suggestionsBadge: document.getElementById("labSuggestionsBadge"),
@@ -73,12 +96,23 @@ let baselineAnalysis = null;
 let currentAnalysis = null;
 let currentSuggestions = [];
 let currentStlBuffer = null;
-let uploadedBaseStlBuffer = null;
+let uploadedBaseStlBuffer = null; // Immutable 100% original uploaded STL buffer
+let lastCompressionMetrics = null;
+let lastHygieneReport = null;
+let activeCompMode = "triangles"; // "triangles" | "file_size"
+let activeCompareView = "current"; // "current" | "original" | "overlay"
 let activeFileName = "model.3mf";
 let activeSynthMode = "mesh_surgery";
 let isUploadedMeshProject = false;
 let historyStack = createHistoryStack();
 let catalogModels = [];
+
+function formatByteSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1_000_000) return `${(b / 1_000_000).toFixed(2)} MB`;
+  if (b >= 1_000) return `${(b / 1_000).toFixed(1)} KB`;
+  return `${b} B`;
+}
 
 function setBusyStatus(busy, text = "") {
   if (el.progressBanner) {
@@ -109,6 +143,8 @@ function createLabViewport(hostEl) {
       '<div class="contraption-3d-fallback muted-small">WebGL unavailable in this browser; 3D mesh metrics and WASM exports remain fully operational.</div>';
     return {
       loadStlBuffer() {},
+      loadOriginalStlBuffer() {},
+      setCompareMode() {},
       setCameraPreset() {},
       setSectionPct() {},
       setWireframe() {},
@@ -127,12 +163,14 @@ function createLabViewport(hostEl) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x090e17);
 
-  // Y-up Three.js world (matching createBambuBuildPlate: OpenSCAD Z -> Three.js +Y, OpenSCAD Y -> Three.js -Z)
-  const camera = new THREE.PerspectiveCamera(38, w / h, 1, 1400);
+  // Unlocked close-up near clipping (0.08 mm) so users can inspect fine lettering, screw holes & QEM facets
+  const camera = new THREE.PerspectiveCamera(38, w / h, 0.08, 1800);
   camera.position.set(150, 125, 165);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 14, 0);
+  controls.minDistance = 0.6;
+  controls.maxDistance = 1200;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.update();
@@ -156,10 +194,43 @@ function createLabViewport(hostEl) {
     side: THREE.DoubleSide,
     clippingPlanes: [clipPlane],
   });
+  const origSolidMat = new THREE.MeshStandardMaterial({
+    color: 0x60a5fa,
+    roughness: 0.36,
+    metalness: 0.14,
+    side: THREE.DoubleSide,
+    clippingPlanes: [clipPlane],
+  });
+  const origGhostWireMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.38,
+    clippingPlanes: [clipPlane],
+  });
 
   const stlLoader = new STLLoader();
   let activeMesh = null;
+  let originalMesh = null;
+  let compareMode = "current"; // "current" | "original" | "overlay"
   let maxModelHeight = 40;
+
+  function syncCompareVisibility() {
+    if (activeMesh) {
+      activeMesh.visible = compareMode === "current" || compareMode === "overlay";
+    }
+    if (originalMesh) {
+      if (compareMode === "original") {
+        originalMesh.visible = true;
+        originalMesh.material = origSolidMat;
+      } else if (compareMode === "overlay") {
+        originalMesh.visible = true;
+        originalMesh.material = origGhostWireMat;
+      } else {
+        originalMesh.visible = false;
+      }
+    }
+  }
 
   const animate = () => {
     requestAnimationFrame(animate);
@@ -192,6 +263,7 @@ function createLabViewport(hostEl) {
       }
       activeMesh = new THREE.Mesh(geom, meshMat);
       scene.add(activeMesh);
+      syncCompareVisibility();
 
       const bb = geom.boundingBox;
       if (bb) {
@@ -201,6 +273,23 @@ function createLabViewport(hostEl) {
         const cz = (bb.min.z + bb.max.z) * 0.5;
         controls.target.set(cx, Math.max(6, cy), cz);
       }
+    },
+    loadOriginalStlBuffer(arrayBuffer) {
+      if (!arrayBuffer) return;
+      const geom = stlLoader.parse(arrayBuffer);
+      geom.rotateX(-Math.PI / 2);
+      geom.computeVertexNormals();
+      if (originalMesh) {
+        scene.remove(originalMesh);
+        originalMesh.geometry.dispose();
+      }
+      originalMesh = new THREE.Mesh(geom, origGhostWireMat);
+      scene.add(originalMesh);
+      syncCompareVisibility();
+    },
+    setCompareMode(mode) {
+      compareMode = mode || "current";
+      syncCompareVisibility();
     },
     setCameraPreset(preset) {
       const span = Math.max(70, maxModelHeight * 2.6);
@@ -219,6 +308,7 @@ function createLabViewport(hostEl) {
     },
     setWireframe(enabled) {
       meshMat.wireframe = Boolean(enabled);
+      origSolidMat.wireframe = Boolean(enabled);
     },
   };
 }
@@ -266,11 +356,11 @@ function renderSavingsAndMetrics() {
     const items = [
       ["PLA Mass", `${cur.plaGrams} g`],
       ["Volume", `${cur.volumeCm3} cm³`],
+      ["Triangles", `${cur.triCount.toLocaleString()}`],
       ["Size (X×Y×Z)", `${cur.sizeMm[0]}×${cur.sizeMm[1]}×${cur.sizeMm[2]} mm`],
       ["Watertight", cur.isWatertight ? "✓ Yes (0 leaks)" : `⚠ ${cur.openEdges} open`],
       ["Connected Shells", `${cur.shells}`],
       ["Build Plate Z", `${cur.minZ >= 0 ? "+" : ""}${cur.minZ} mm`],
-      ["Steep Overhang", `${cur.steepOverhangMm2} mm²`],
       ["Wastage Score", `${cur.wastageScore} / 100`],
     ];
     el.metricsGrid.innerHTML = items
@@ -284,6 +374,9 @@ function renderSavingsAndMetrics() {
       )
       .join("");
   }
+
+  renderByteCompareBanner();
+  updateToleranceMmReadout();
 
   if (el.suggestionsBadge) {
     el.suggestionsBadge.textContent = String(currentSuggestions.length);
@@ -442,6 +535,219 @@ async function persistSessionToIdb() {
   });
 }
 
+function renderByteCompareBanner() {
+  if (!el.byteCompareBanner || !currentAnalysis) return;
+  const cur = currentAnalysis;
+  const base = baselineAnalysis || cur;
+  const origTris = lastCompressionMetrics?.rawInputTris || base.triCount;
+  const curTris = cur.triCount;
+  const origStlB = 84 + origTris * 50;
+  const curStlB = cur.binaryStlBytes || 84 + curTris * 50;
+  const cur3mfB =
+    lastCompressionMetrics?.actual3mfBytes ||
+    lastCompressionMetrics?.estimated3mfBytes ||
+    cur.estimated3mfBytes ||
+    Math.round(650 + curTris * 12.5);
+  const ratio3mf = (curStlB / Math.max(1, cur3mfB)).toFixed(1);
+  const triDeltaPct =
+    origTris > 0 ? +(((curTris - origTris) / origTris) * 100).toFixed(1) : 0;
+
+  const devBadge = lastCompressionMetrics?.nozzleVisibility
+    ? `<span class="pill-ok" title="${escapeHtml(lastCompressionMetrics.nozzleVisibility.summary)}">${escapeHtml(lastCompressionMetrics.nozzleVisibility.badge)} (Max Δ ${lastCompressionMetrics.maxDeviationMm} mm)</span>`
+    : `<span class="badge">100% Original Surface</span>`;
+
+  el.byteCompareBanner.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem">
+      <div class="muted-small">
+        <strong>Triangles:</strong> <code>${origTris.toLocaleString()}</code> → <strong><code>${curTris.toLocaleString()}</code></strong>
+        ${triDeltaPct < 0 ? `<span class="pill-ok" style="margin-left:0.25rem">${triDeltaPct}%</span>` : ""}
+      </div>
+      <div class="muted-small">
+        <strong>Binary <code>.STL</code>:</strong> <code>${formatByteSize(origStlB)}</code> → <strong><code>${formatByteSize(curStlB)}</code></strong>
+        · <strong>Compact <code>.3MF</code>:</strong> <strong style="color:#2dd4bf"><code>${formatByteSize(cur3mfB)}</code> (${ratio3mf}× smaller)</strong>
+      </div>
+      <div>${devBadge}</div>
+    </div>
+  `;
+}
+
+function updateToleranceMmReadout() {
+  if (!el.compTolRange || !el.compTolMmHint) return;
+  const pct = Number(el.compTolRange.value) || 0.1;
+  if (el.compTolVal) el.compTolVal.textContent = `${pct.toFixed(2)}%`;
+  const diag =
+    currentAnalysis?.bboxDiagMm ||
+    baselineAnalysis?.bboxDiagMm ||
+    (currentAnalysis?.sizeMm ? Math.hypot(...currentAnalysis.sizeMm) : 85);
+  const tolMm = (pct / 100) * diag;
+  const vis = classifyNozzleVisibility(tolMm, 0.4);
+  el.compTolMmHint.textContent = `${pct.toFixed(2)}% of ${diag.toFixed(1)} mm diag ≈ ${tolMm.toFixed(3)} mm (${vis.badge})`;
+}
+
+function renderUnitAlertBanner(unitDetection) {
+  if (!el.unitAlertBanner) return;
+  if (!unitDetection || unitDetection.suspectedUnit === "millimeter") {
+    el.unitAlertBanner.classList.add("hidden");
+    el.unitAlertBanner.innerHTML = "";
+    return;
+  }
+  const scale = unitDetection.recommendedScale;
+  const unitLabel = unitDetection.suspectedUnit === "meter" ? "Meters (×1000)" : "Inches (×25.4)";
+  el.unitAlertBanner.classList.remove("hidden");
+  el.unitAlertBanner.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">
+      <span class="muted-small">⚠️ <strong>Tiny Model Detected:</strong> ${escapeHtml(unitDetection.reason)}</span>
+      <button type="button" class="btn btn-primary" id="labAutoScaleUnitBtn" style="padding:0.2rem 0.55rem;font-size:0.78rem">
+        📏 Scale ${escapeHtml(unitLabel)} → mm
+      </button>
+    </div>
+  `;
+  document.getElementById("labAutoScaleUnitBtn")?.addEventListener("click", () => {
+    if (el.unitScaleSelect) el.unitScaleSelect.value = String(scale);
+    handleRunMeshCompression();
+  });
+}
+
+function renderCompressorResultBox() {
+  if (!el.compressorResultBox) return;
+  if (!lastCompressionMetrics && !lastHygieneReport) {
+    el.compressorResultBox.innerHTML =
+      "Every run starts from your untouched source mesh so repeated tests never accumulate degradation.";
+    return;
+  }
+  const m = lastCompressionMetrics;
+  const h = lastHygieneReport;
+  const hygienePills = [];
+  if (h) {
+    if (h.floatingSpecksRemoved > 0) {
+      hygienePills.push(`🧹 Removed ${h.floatingSpecksRemoved} floating speck(s) (${h.floatingSpeckTrisRemoved} tris)`);
+    }
+    if (h.degenerateRemoved > 0 || h.duplicatesRemoved > 0) {
+      hygienePills.push(`🔧 Cleaned ${h.degenerateRemoved} degenerate + ${h.duplicatesRemoved} duplicate faces`);
+    }
+    if (h.flippedTrisFixed > 0) {
+      hygienePills.push(`🔄 Oriented ${h.flippedTrisFixed} inverted face normals`);
+    }
+    if (Math.abs((h.unitScaleApplied || 1) - 1) > 1e-4) {
+      hygienePills.push(`📏 Scaled units ×${h.unitScaleApplied} to mm`);
+    }
+  }
+
+  const stopNote =
+    m?.stoppedReason === "lossless_binary_already_fits"
+      ? "Lossless Binary fit — 100% of original triangles kept (0.000 mm error)."
+      : m?.stoppedReason === "detail_tolerance_guard"
+        ? `Stopped at ${m.compressedTris.toLocaleString()} tris to protect surface within ${m.effectiveToleranceMm} mm detail tolerance.`
+        : `Reached target (${m?.compressedTris.toLocaleString()} tris in ${m?.elapsedMs || 0} ms).`;
+
+  if (el.compressorBadge && m) {
+    el.compressorBadge.textContent =
+      m.reductionPct > 0 ? `-${m.reductionPct}% Tris · Δ≤${m.maxDeviationMm}mm` : "Lossless 100%";
+  }
+
+  el.compressorResultBox.innerHTML = `
+    <div>
+      <strong>Result:</strong> <code>${(m?.rawInputTris || m?.originalTris || 0).toLocaleString()}</code> →
+      <strong><code>${(m?.compressedTris || 0).toLocaleString()}</code> tris</strong>
+      (${m?.reductionPct > 0 ? `-${m.reductionPct}%` : "0% loss"}) ·
+      <strong>Binary <code>.STL</code>:</strong> <code>${formatByteSize(m?.compressedStlBytes)}</code> vs.
+      <strong>DEFLATE <code>.3MF</code>:</strong> <strong style="color:#2dd4bf"><code>${formatByteSize(m?.actual3mfBytes || m?.estimated3mfBytes)}</code></strong>
+    </div>
+    <div style="margin-top:0.2rem">
+      <strong>Surface Accuracy:</strong> Max Δ = <code>${m?.maxDeviationMm ?? 0} mm</code> (RMS <code>${m?.rmsDeviationMm ?? 0} mm</code>) —
+      <span>${escapeHtml(stopNote)}</span>
+    </div>
+    ${
+      hygienePills.length
+        ? `<div style="margin-top:0.25rem;color:#2dd4bf">${hygienePills.map(escapeHtml).join(" · ")}</div>`
+        : ""
+    }
+  `;
+}
+
+async function handleRunMeshCompression({ restoreOriginal = false } = {}) {
+  if (!uploadedBaseStlBuffer) {
+    if (el.compressorResultBox) {
+      el.compressorResultBox.textContent = "Upload a .3MF / .STL / .OBJ / .PLY or click a Demo button above first.";
+    }
+    return;
+  }
+
+  setBusyStatus(true, restoreOriginal ? "Restoring 100% original mesh…" : "Running QEM Mesh Compressor & Hygiene Repair…");
+  try {
+    const ratioPct = restoreOriginal ? 100 : Number(el.compRatioRange?.value) || 45;
+    const tolPct = Number(el.compTolRange?.value) || 0.1;
+    const targetMb = Number(el.compTargetMbInput?.value) || 10;
+    const targetFormat = el.compTargetFormatSelect?.value || "stl";
+    const lockBed = el.lockBedAndBounds ? el.lockBedAndBounds.checked : true;
+    const lockCreases = el.lockSharpCreases ? el.lockSharpCreases.checked : true;
+    const autoClean = restoreOriginal ? false : el.autoHygieneClean ? el.autoHygieneClean.checked : true;
+    const unitScale = restoreOriginal ? 1.0 : Number(el.unitScaleSelect?.value) || 1.0;
+
+    const res = await workerClient.compressAndRepairMesh({
+      sourceStlBuffer: uploadedBaseStlBuffer,
+      fileName: activeFileName,
+      scadMode: activeSynthMode,
+      currentScadCode: el.scadTextarea?.value || "",
+      compressionOptions: {
+        mode: restoreOriginal ? "triangles" : activeCompMode,
+        targetRatio: ratioPct / 100,
+        tolerancePct: tolPct,
+        targetSizeMb: targetMb,
+        targetFormat,
+        lockBoundaries: lockBed,
+        lockBedFloor: lockBed,
+        lockSharpCreases: lockCreases,
+      },
+      hygieneOptions: {
+        unitScale,
+        removeFloatingSpecks: autoClean,
+        fixInvertedNormals: autoClean,
+      },
+    });
+
+    currentStlBuffer = res.stlBuffer;
+    currentAnalysis = res.analysis;
+    currentSuggestions = res.suggestions;
+    lastCompressionMetrics = res.compressionMetrics;
+    lastHygieneReport = res.hygieneReport;
+
+    if (res.scadCode && el.scadTextarea && res.scadCode !== el.scadTextarea.value) {
+      el.scadTextarea.value = res.scadCode;
+      renderCustomizerControls(res.scadCode);
+    }
+
+    viewport.loadStlBuffer(res.stlBuffer);
+    enableExports(true);
+
+    const histLabel = restoreOriginal
+      ? "Restored 100% Original Mesh"
+      : `QEM Compress (-${res.compressionMetrics.reductionPct}% tris)`;
+    historyStack = pushSnapshot(historyStack, {
+      scadCode: el.scadTextarea?.value || res.scadCode,
+      label: histLabel,
+      plaGrams: res.analysis.plaGrams,
+    });
+
+    if (el.consolePre) {
+      el.consolePre.textContent =
+        `✓ QEM Mesh Compressor finished in ${res.elapsedMs} ms\n` +
+        `Triangles: ${res.compressionMetrics.rawInputTris.toLocaleString()} → ${res.compressionMetrics.compressedTris.toLocaleString()} (-${res.compressionMetrics.reductionPct}%)\n` +
+        `Binary .STL: ${formatByteSize(res.compressionMetrics.compressedStlBytes)} | DEFLATE .3MF: ${formatByteSize(res.compressionMetrics.actual3mfBytes || res.compressionMetrics.estimated3mfBytes)}\n` +
+        `Max Deviation: ${res.compressionMetrics.maxDeviationMm} mm (${res.compressionMetrics.nozzleVisibility?.badge || "OK"})`;
+    }
+
+    renderCompressorResultBox();
+    renderSavingsAndMetrics();
+    renderHistoryTimeline();
+    await persistSessionToIdb();
+  } catch (err) {
+    if (el.consolePre) el.consolePre.textContent = `Compression Error: ${err?.message || err}`;
+  } finally {
+    setBusyStatus(false);
+  }
+}
+
 function enableExports(enabled) {
   if (el.exportStlBtn) el.exportStlBtn.disabled = !enabled;
   if (el.export3mfBtn) el.export3mfBtn.disabled = !enabled;
@@ -453,7 +759,7 @@ async function compileCurrentScad(scadCode, historyLabel = null) {
   try {
     const res = await workerClient.compileScad({
       scadCode,
-      uploadedStlBytes: isUploadedMeshProject ? uploadedBaseStlBuffer : null,
+      uploadedStlBytes: isUploadedMeshProject ? currentStlBuffer || uploadedBaseStlBuffer : null,
     });
     if (res?.superseded) return;
 
@@ -526,14 +832,24 @@ function handleApplySuggestion(suggestionId) {
   commitScadEditAndCompile(scadCode, `Auto-Fix: ${appliedLabels.join(" + ")}`);
 }
 
-async function handleUploadedFile(file, { useSampleBloated = false } = {}) {
+async function handleUploadedFile(
+  file,
+  { useSampleBloated = false, useSampleOrganicSphere = false } = {}
+) {
   try {
-    if (!useSampleBloated && file && file.name.toLowerCase().endsWith(".scad")) {
+    if (
+      !useSampleBloated &&
+      !useSampleOrganicSphere &&
+      file &&
+      file.name.toLowerCase().endsWith(".scad")
+    ) {
       const text = await file.text();
       activeFileName = file.name;
       isUploadedMeshProject = false;
       uploadedBaseStlBuffer = null;
       baselineAnalysis = null;
+      lastCompressionMetrics = null;
+      lastHygieneReport = null;
       el.synthModeBar?.classList.add("hidden");
       if (el.activeFileTitle) el.activeFileTitle.textContent = file.name;
       if (el.scadTextarea) el.scadTextarea.value = text;
@@ -545,12 +861,18 @@ async function handleUploadedFile(file, { useSampleBloated = false } = {}) {
     }
 
     setBusyStatus(true, "Reverse-engineering mesh in Web Worker…");
-    const buf = useSampleBloated ? null : await file.arrayBuffer();
+    const buf =
+      useSampleBloated || useSampleOrganicSphere ? null : await file.arrayBuffer();
     const res = await workerClient.analyzeUpload({
       fileBuffer: buf,
-      fileName: useSampleBloated ? "heavy_solid_desk_pedestal.3mf" : file.name,
+      fileName: useSampleOrganicSphere
+        ? "high_poly_organic_dome.stl"
+        : useSampleBloated
+          ? "heavy_solid_desk_pedestal.3mf"
+          : file.name,
       scadMode: activeSynthMode,
       useSampleBloated,
+      useSampleOrganicSphere,
     });
 
     activeFileName = res.fileName;
@@ -560,6 +882,9 @@ async function handleUploadedFile(file, { useSampleBloated = false } = {}) {
     baselineAnalysis = res.analysis;
     currentAnalysis = res.analysis;
     currentSuggestions = res.suggestions;
+    lastCompressionMetrics = null;
+    lastHygieneReport = null;
+    if (el.unitScaleSelect) el.unitScaleSelect.value = "1";
 
     el.synthModeBar?.classList.remove("hidden");
     if (el.activeFileTitle) {
@@ -567,6 +892,7 @@ async function handleUploadedFile(file, { useSampleBloated = false } = {}) {
     }
     if (el.scadTextarea) el.scadTextarea.value = res.scadCode;
 
+    viewport.loadOriginalStlBuffer(uploadedBaseStlBuffer);
     viewport.loadStlBuffer(res.stlBuffer);
     viewport.setCameraPreset("iso");
     enableExports(true);
@@ -579,15 +905,23 @@ async function handleUploadedFile(file, { useSampleBloated = false } = {}) {
 
     if (el.consolePre) {
       el.consolePre.textContent =
-        `✓ Reverse-engineered '${res.fileName}' in ${res.elapsedMs} ms\n` +
-        `Objects: ${(res.objectNames || []).join(", ") || "1"} | Colors: ${(res.uniqueColorHexes || []).join(", ") || "Monochrome"}\n` +
+        `✓ Reverse-engineered '${res.fileName}' (${res.format.toUpperCase()}) in ${res.elapsedMs} ms\n` +
+        `Triangles: ${res.analysis.triCount.toLocaleString()} | Shells: ${res.analysis.shells} | Objects: ${(res.objectNames || []).join(", ") || "1"}\n` +
         `Initial Volume: ${res.analysis.volumeCm3} cm³ (${res.analysis.plaGrams} g PLA)`;
     }
 
+    renderUnitAlertBanner(res.unitDetection);
+    renderCompressorResultBox();
     renderCustomizerControls(res.scadCode);
     renderSavingsAndMetrics();
     renderHistoryTimeline();
     await persistSessionToIdb();
+
+    // If the user clicked the High-Poly QEM Demo button, automatically run an initial 45% QEM pass
+    // and switch to Ghost Outline Overlay so they immediately see QEM + floating speck cleanup!
+    if (useSampleOrganicSphere) {
+      await handleRunMeshCompression();
+    }
   } catch (err) {
     if (el.consolePre) el.consolePre.textContent = `Upload Error: ${err?.message || err}`;
   } finally {
@@ -650,6 +984,82 @@ el.fileInput?.addEventListener("change", () => {
 
 el.trySampleBtn?.addEventListener("click", () => {
   handleUploadedFile(null, { useSampleBloated: true });
+});
+
+el.trySphereBtn?.addEventListener("click", () => {
+  handleUploadedFile(null, { useSampleOrganicSphere: true });
+});
+
+// 3D Compare View Switcher (Compressed vs. Original vs. Ghost Overlay)
+for (const btn of el.viewCompareBar?.querySelectorAll("[data-view-compare]") || []) {
+  btn.addEventListener("click", () => {
+    const mode = btn.getAttribute("data-view-compare") || "current";
+    activeCompareView = mode;
+    for (const b of el.viewCompareBar.querySelectorAll("[data-view-compare]")) {
+      b.classList.toggle("active", b === btn);
+    }
+    viewport.setCompareMode(activeCompareView);
+  });
+}
+
+// QEM Mesh Compressor Mode Tabs & Sliders
+for (const btn of el.compressorPanel?.querySelectorAll("[data-comp-mode]") || []) {
+  btn.addEventListener("click", () => {
+    const mode = btn.getAttribute("data-comp-mode") || "triangles";
+    activeCompMode = mode;
+    for (const b of el.compressorPanel.querySelectorAll("[data-comp-mode]")) {
+      b.classList.toggle("active", b === btn);
+    }
+    el.compTrianglesBox?.classList.toggle("hidden", mode !== "triangles");
+    el.compFileSizeBox?.classList.toggle("hidden", mode !== "file_size");
+  });
+}
+
+el.compRatioRange?.addEventListener("input", () => {
+  if (el.compRatioVal) el.compRatioVal.textContent = `${el.compRatioRange.value}%`;
+});
+
+el.compTolRange?.addEventListener("input", () => {
+  updateToleranceMmReadout();
+  for (const b of el.compressorPanel?.querySelectorAll("[data-tol-pct]") || []) {
+    b.classList.toggle(
+      "active",
+      Math.abs(Number(b.getAttribute("data-tol-pct")) - Number(el.compTolRange.value)) < 0.005
+    );
+  }
+});
+
+for (const chip of el.compressorPanel?.querySelectorAll("[data-tol-pct]") || []) {
+  chip.addEventListener("click", () => {
+    const val = chip.getAttribute("data-tol-pct");
+    if (el.compTolRange && val) {
+      el.compTolRange.value = val;
+      updateToleranceMmReadout();
+    }
+    for (const b of el.compressorPanel.querySelectorAll("[data-tol-pct]")) {
+      b.classList.toggle("active", b === chip);
+    }
+  });
+}
+
+for (const chip of el.compressorPanel?.querySelectorAll("[data-size-mb]") || []) {
+  chip.addEventListener("click", () => {
+    const val = chip.getAttribute("data-size-mb");
+    if (el.compTargetMbInput && val) {
+      el.compTargetMbInput.value = val;
+    }
+    for (const b of el.compressorPanel.querySelectorAll("[data-size-mb]")) {
+      b.classList.toggle("active", b === chip);
+    }
+  });
+}
+
+el.runCompressBtn?.addEventListener("click", () => {
+  handleRunMeshCompression({ restoreOriginal: false });
+});
+
+el.restoreOrigMeshBtn?.addEventListener("click", () => {
+  handleRunMeshCompression({ restoreOriginal: true });
 });
 
 for (const btn of el.synthModeBar?.querySelectorAll("[data-synth-mode]") || []) {

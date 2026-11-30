@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>3MF Reverse-Engineer, OpenSCAD WASM Editor &amp; Filament Wastage Auto-Fixer | 3D Prints Studio</title>
+    <title>3MF/STL/OBJ Compressor, OpenSCAD WASM Editor &amp; Filament Wastage Lab | 3D Prints Studio</title>
     <meta
       name="description"
-      content="Upload any .3MF or .STL file in your browser to reverse-engineer into editable OpenSCAD code, audit filament wastage, apply 1-click thin-shell &amp; 51-degree honeycomb auto-fixes with full Undo/Redo, and compile live via Web Worker OpenSCAD Manifold WASM + IndexedDB."
+      content="Upload any .3MF, .STL, .OBJ, or .PLY file in your browser to compress triangles via DFM-aware Quadric Error Metrics (QEM), compare Original vs. Compressed 3D meshes and Binary .STL vs. 3-5x smaller DEFLATE .3MF sizes, auto-repair floating specks &amp; meter/inch units, and cut filament waste live via Web Worker OpenSCAD Manifold WASM."
     />
     <meta
       name="keywords"
-      content="3MF to OpenSCAD converter, reverse engineer 3MF online, OpenSCAD WASM live customizer, reduce 3D print filament waste, 3MF analyzer browser, Bambu Studio filament optimizer"
+      content="3D model compressor online, reduce STL file size, QEM mesh simplification browser, 3MF vs STL file size, reverse engineer 3MF to OpenSCAD, OpenSCAD WASM live customizer, reduce 3D print filament waste"
     />
     <meta name="ai-agent-summary" content="Browser-native .3MF/.STL reverse-engineering and OpenSCAD 2026 Manifold WASM studio powered by Dedicated Web Workers and IndexedDB caching, with multi-step Undo/Redo, filament wastage scoring, and 1-click structural core / hollow cone / 45-deg arch auto-fixes." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -76,18 +76,22 @@
 
     <main class="wasm-lab-shell">
       <!-- Top Dropzone, Catalog Loader & Undo/Redo Toolbar -->
-      <section class="card wasm-lab-toolbar" aria-label="Upload 3MF/STL and History Controls">
-        <div class="wasm-dropzone" id="labDropzone" tabindex="0" role="button" aria-label="Drop a .3MF, .STL, or .SCAD file here or click to browse">
-          <input type="file" id="labFileInput" accept=".3mf,.stl,.scad" hidden />
+      <section class="card wasm-lab-toolbar" aria-label="Upload 3MF/STL/OBJ/PLY and History Controls">
+        <div class="wasm-dropzone" id="labDropzone" tabindex="0" role="button" aria-label="Drop a .3MF, .STL, .OBJ, .PLY, or .SCAD file here or click to browse">
+          <input type="file" id="labFileInput" accept=".3mf,.stl,.obj,.ply,.scad" hidden />
           <div>
-            <strong>📥 Drop any <code>.3MF</code>, <code>.STL</code>, or <code>.SCAD</code> here</strong>
-            <span class="muted-small">or click to browse — unpacked &amp; analyzed 100% locally in a Web Worker (never uploaded to a server)</span>
+            <strong>📥 Drop any <code>.3MF</code>, <code>.STL</code>, <code>.OBJ</code>, <code>.PLY</code>, or <code>.SCAD</code> here</strong>
+            <span class="muted-small">or click to browse — QEM-compressed, repaired &amp; analyzed 100% locally in a Web Worker (never uploaded)</span>
           </div>
         </div>
 
         <div class="wasm-toolbar-controls">
           <button id="labTrySampleBtn" class="btn btn-primary" type="button" title="Load a bloated 198 g solid .3MF with color bleed and auto-fix it live!">
             🧪 Load Bloated <code>.3MF</code> Demo (198 g)
+          </button>
+
+          <button id="labTrySphereBtn" class="btn btn-secondary" type="button" title="Load a dense 4,484-triangle organic dome + floating speck to test QEM Mesh Compression &amp; Tolerance!">
+            🌐 Load High-Poly QEM Demo (4.5k tris)
           </button>
 
           <select id="labCatalogSelect" class="filter-select wasm-catalog-select" aria-label="Or load a catalog OpenSCAD model">
@@ -192,6 +196,19 @@
 
           <div id="labViewportHost" class="wasm-viewport-canvas" aria-label="Three.js 3D CAD canvas"></div>
 
+          <div id="labViewCompareBar" class="wasm-compare-bar" role="group" aria-label="Compare Original vs Compressed 3D Mesh">
+            <span class="muted-small"><strong>👁 3D Compare:</strong></span>
+            <button type="button" class="cat-chip active" data-view-compare="current" title="Show current compressed / WASM-optimized mesh">
+              ✨ Compressed / Optimized
+            </button>
+            <button type="button" class="cat-chip" data-view-compare="original" title="Inspect untouched 100% original uploaded source mesh">
+              📐 Original Source
+            </button>
+            <button type="button" class="cat-chip" data-view-compare="overlay" title="Overlay amber original wireframe outline over the teal compressed surface">
+              👻 Ghost Outline Overlay
+            </button>
+          </div>
+
           <div class="wasm-slicer-bar">
             <label for="labSectionRange" class="muted-small">
               <strong>🔪 Z-Section Cutaway:</strong> <span id="labSectionVal">100%</span>
@@ -202,12 +219,16 @@
             </label>
           </div>
 
+          <div id="labByteCompareBanner" class="wasm-byte-compare-banner">
+            <span class="muted-small">Upload a model or load a demo above to compare <strong>Binary <code>.STL</code></strong> vs. <strong>3–5× smaller DEFLATE <code>.3MF</code></strong> byte sizes.</span>
+          </div>
+
           <div class="wasm-export-bar">
             <button id="labExportStlBtn" class="btn btn-primary" type="button" disabled>
-              ⬇ Download Optimized <code>.STL</code>
+              ⬇ Download Binary <code>.STL</code>
             </button>
-            <button id="labExport3mfBtn" class="btn btn-secondary" type="button" disabled title="Normalized strictly 1-color .3MF — zero bogus Bambu Prime Tower!">
-              ⬇ Download Clean 1-Color <code>.3MF</code>
+            <button id="labExport3mfBtn" class="btn btn-secondary" type="button" disabled title="Indexed DEFLATE 1-color .3MF — 3-5x smaller than Binary STL &amp; zero bogus Bambu Prime Tower!">
+              ⬇ Download Compact 1-Color <code>.3MF</code>
             </button>
             <button id="labExportScadBtn" class="btn btn-secondary" type="button" disabled>
               ⬇ Download <code>.SCAD</code> Source
@@ -215,20 +236,128 @@
           </div>
         </section>
 
-        <!-- RIGHT PANE: Filament Wastage Score, Before/After Savings & 1-Click Auto-Fixes -->
-        <section class="card wasm-pane wasm-audit-pane" aria-label="Filament Wastage Audit and Auto-Fixes">
+        <!-- RIGHT PANE: QEM 3D Mesh Compressor + Hygiene Doctor + Filament Wastage Auto-Fixes -->
+        <section class="card wasm-pane wasm-audit-pane" aria-label="QEM Mesh Compressor and Filament Wastage Doctor">
           <div class="wasm-pane-header">
             <div>
-              <span class="designer-kicker">3. Filament Wastage &amp; DFM Doctor</span>
-              <h2 class="wasm-pane-title">Metrics &amp; 1-Click Auto-Fixes</h2>
+              <span class="designer-kicker">3. QEM Mesh Compressor &amp; Wastage Doctor</span>
+              <h2 class="wasm-pane-title">Shrink Bytes (MB) &amp; Plastic (Grams)</h2>
             </div>
             <button id="labApplyAllFixesBtn" class="btn btn-primary hidden" type="button">
               ✨ Auto-Fix All &amp; Compile
             </button>
           </div>
 
+          <!-- A. QEM Mesh Compressor & Auto-Hygiene Repair Subpanel -->
+          <div id="labCompressorPanel" class="wasm-subpanel wasm-compressor-panel">
+            <div class="wasm-subpanel-header">
+              <strong>🗜 DFM-Aware QEM Mesh Compressor &amp; Repair</strong>
+              <span id="labCompressorBadge" class="badge">Non-Destructive</span>
+            </div>
+
+            <div id="labUnitAlertBanner" class="wasm-unit-alert hidden"></div>
+
+            <div class="wasm-mode-switch" role="group" aria-label="Mesh compression target mode" style="margin-bottom:0.45rem">
+              <button type="button" class="cat-chip active" data-comp-mode="triangles" title="Target triangle percentage bounded by physical nozzle detail tolerance">
+                🔺 By Triangles &amp; Nozzle Tolerance
+              </button>
+              <button type="button" class="cat-chip" data-comp-mode="file_size" title="Shrink only as many triangles as needed to fit an upload limit (MB)">
+                📦 By File Size Limit (MB)
+              </button>
+            </div>
+
+            <!-- By Triangles + Detail Tolerance controls -->
+            <div id="labCompTrianglesBox" class="wasm-comp-controls-box">
+              <div class="wasm-param-row">
+                <div class="wasm-param-meta">
+                  <label for="labCompRatioRange"><strong>Triangles to Keep</strong></label>
+                  <span class="muted-small">Target % of original faces (1% – 100%)</span>
+                </div>
+                <div class="wasm-range-wrap">
+                  <input id="labCompRatioRange" type="range" min="2" max="100" step="1" value="45" class="contraption-range-input" />
+                  <code id="labCompRatioVal" class="wasm-param-val">45%</code>
+                </div>
+              </div>
+
+              <div class="wasm-param-row">
+                <div class="wasm-param-meta">
+                  <label for="labCompTolRange"><strong>Detail Tolerance</strong></label>
+                  <span id="labCompTolMmHint" class="muted-small">0.10% of size (~0.05 mm · invisible to 0.40 mm nozzle)</span>
+                </div>
+                <div class="wasm-range-wrap">
+                  <input id="labCompTolRange" type="range" min="0.01" max="5.00" step="0.01" value="0.10" class="contraption-range-input" />
+                  <code id="labCompTolVal" class="wasm-param-val">0.10%</code>
+                </div>
+              </div>
+
+              <div class="wasm-preset-row" aria-label="Physical 3D printer nozzle tolerance presets">
+                <span class="muted-small">Nozzle Presets:</span>
+                <button type="button" class="preset-chip" data-tol-pct="0.02" title="~0.015 mm surface guard for resin &amp; precision fits">0.02% Ultra</button>
+                <button type="button" class="preset-chip active" data-tol-pct="0.10" title="Default 0.10% (~0.05 mm) — invisible on a 0.40 mm FDM nozzle">0.10% (0.4mm Nozzle)</button>
+                <button type="button" class="preset-chip" data-tol-pct="0.50" title="0.50% — high triangle reduction with sub-layer smoothing">0.50% Smooth</button>
+                <button type="button" class="preset-chip" data-tol-pct="2.00" title="2.0% — aggressive low-poly decimation">2.0% Low-Poly</button>
+              </div>
+            </div>
+
+            <!-- By File Size (MB) controls -->
+            <div id="labCompFileSizeBox" class="wasm-comp-controls-box hidden">
+              <div class="wasm-preset-row" style="margin-bottom:0.4rem">
+                <span class="muted-small">Upload Limit:</span>
+                <button type="button" class="preset-chip" data-size-mb="1">1 MB</button>
+                <button type="button" class="preset-chip" data-size-mb="5">5 MB</button>
+                <button type="button" class="preset-chip active" data-size-mb="10">10 MB</button>
+                <button type="button" class="preset-chip" data-size-mb="25">25 MB</button>
+                <button type="button" class="preset-chip" data-size-mb="50">50 MB</button>
+                <button type="button" class="preset-chip" data-size-mb="100">100 MB</button>
+              </div>
+              <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+                <label class="muted-small" for="labCompTargetMbInput">Custom Limit (MB):</label>
+                <input id="labCompTargetMbInput" type="number" min="0.05" max="500" step="0.5" value="10" class="search-input" style="max-width:90px;padding:0.22rem 0.45rem" />
+                <select id="labCompTargetFormatSelect" class="filter-select" style="padding:0.22rem 0.45rem" aria-label="Target file format for byte budget">
+                  <option value="stl">Fit Binary .STL (50 B/tri)</option>
+                  <option value="3mf">Fit DEFLATE .3MF (~12.5 B/tri)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- DFM Locks & Hygiene Repair Checkboxes -->
+            <div class="wasm-comp-locks">
+              <label class="muted-small" title="Prevents Z=0 bed contact pad from warping and locks open boundary rims">
+                <input type="checkbox" id="labLockBedAndBounds" checked /> Lock <code>Z=0</code> Bed Floor &amp; Open Boundaries
+              </label>
+              <label class="muted-small" title="Adds ridge quadric barrier planes on dihedral creases >= 35 deg so screw bores and mechanical steps stay sharp">
+                <input type="checkbox" id="labLockSharpCreases" checked /> Lock Sharp Mechanical Creases (≥ 35°)
+              </label>
+              <label class="muted-small" title="Removes stray AI/scan floating specks (<1% volume), zero-area faces, and flips inverted shells outward">
+                <input type="checkbox" id="labAutoHygieneClean" checked /> Auto-Repair Normals &amp; Strip &lt;1% Floating Specks
+              </label>
+              <div style="display:flex;gap:0.45rem;align-items:center;margin-top:0.2rem">
+                <label class="muted-small" for="labUnitScaleSelect">Source Units:</label>
+                <select id="labUnitScaleSelect" class="filter-select" style="padding:0.18rem 0.4rem;font-size:0.78rem">
+                  <option value="1">Millimeters (1× — no rescale)</option>
+                  <option value="1000">Meters → Millimeters (×1000)</option>
+                  <option value="25.4">Inches → Millimeters (×25.4)</option>
+                  <option value="10">Centimeters → Millimeters (×10)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.55rem">
+              <button id="labRunCompressBtn" class="btn btn-primary" type="button" style="flex:1">
+                🗜 Compress &amp; Repair Mesh
+              </button>
+              <button id="labRestoreOrigMeshBtn" class="btn btn-secondary" type="button" title="Restore 100% original uploaded triangles">
+                ↺ 100% Original
+              </button>
+            </div>
+
+            <div id="labCompressorResultBox" class="wasm-comp-result-box muted-small">
+              Every run starts from your untouched source mesh so repeated tests never accumulate degradation.
+            </div>
+          </div>
+
           <div id="labSavingsBanner" class="wasm-savings-banner">
-            <div class="muted-small">Upload a <code>.3MF</code> or click <strong>Load Bloated .3MF Demo</strong> to measure baseline vs. optimized PLA mass.</div>
+            <div class="muted-small">Upload a <code>.3MF</code> / <code>.STL</code> / <code>.OBJ</code> / <code>.PLY</code> or click a demo above to measure baseline vs. optimized PLA mass.</div>
           </div>
 
           <div id="labMetricsGrid" class="wasm-metrics-grid"></div>

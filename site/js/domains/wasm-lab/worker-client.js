@@ -70,7 +70,13 @@ export function createOpenScadWorkerClient({
   }
 
   return {
-    analyzeUpload({ fileBuffer = null, fileName = "upload.3mf", scadMode = "mesh_surgery", useSampleBloated = false } = {}) {
+    analyzeUpload({
+      fileBuffer = null,
+      fileName = "upload.3mf",
+      scadMode = "mesh_surgery",
+      useSampleBloated = false,
+      useSampleOrganicSphere = false,
+    } = {}) {
       const transfer = [];
       let bufToSend = null;
       if (fileBuffer) {
@@ -79,7 +85,38 @@ export function createOpenScadWorkerClient({
       }
       return sendJob(
         "ANALYZE_UPLOAD",
-        { fileBuffer: bufToSend, fileName, scadMode, useSampleBloated },
+        { fileBuffer: bufToSend, fileName, scadMode, useSampleBloated, useSampleOrganicSphere },
+        transfer
+      );
+    },
+
+    compressAndRepairMesh({
+      sourceStlBuffer = null,
+      fileName = "model.stl",
+      scadMode = "mesh_surgery",
+      currentScadCode = "",
+      compressionOptions = {},
+      hygieneOptions = {},
+    } = {}) {
+      const transfer = [];
+      let bufToSend = null;
+      if (sourceStlBuffer) {
+        bufToSend =
+          sourceStlBuffer instanceof ArrayBuffer
+            ? sourceStlBuffer.slice(0)
+            : sourceStlBuffer.buffer.slice(0);
+        transfer.push(bufToSend);
+      }
+      return sendJob(
+        "COMPRESS_MESH",
+        {
+          sourceStlBuffer: bufToSend,
+          fileName,
+          scadMode,
+          currentScadCode,
+          compressionOptions,
+          hygieneOptions,
+        },
         transfer
       );
     },

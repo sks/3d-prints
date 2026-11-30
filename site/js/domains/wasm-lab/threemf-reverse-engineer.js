@@ -8,6 +8,25 @@
 
 import { unzipArchive, zipArchive } from "./zip-lite.js";
 import { updateScadParameterValue } from "./history-stack.js";
+import {
+  buildSampleOrganicSphereTriangles,
+  classifyNozzleVisibility,
+  compressMeshTriangles,
+  detectSuspectedMeshUnits,
+  parseObjBytesToTriangles,
+  parsePlyBytesToTriangles,
+  repairAndCleanMesh,
+} from "./mesh-compressor.js";
+
+export {
+  buildSampleOrganicSphereTriangles,
+  classifyNozzleVisibility,
+  compressMeshTriangles,
+  detectSuspectedMeshUnits,
+  parseObjBytesToTriangles,
+  parsePlyBytesToTriangles,
+  repairAndCleanMesh,
+};
 
 const PLA_DENSITY_G_CM3 = 1.24;
 const PLA_COST_PER_GRAM_USD = 0.022; // ~$22 / 1kg spool
@@ -340,7 +359,7 @@ ${triLines.join("\n")}
 }
 
 /**
- * Unpack & parse an uploaded `.3mf` or `.stl` buffer into triangles + package metadata.
+ * Unpack & parse an uploaded `.3mf`, `.stl`, `.obj`, or `.ply` buffer into triangles + package metadata.
  */
 export async function parseUploadedMeshBuffer(arrayBuffer, fileName = "upload.3mf") {
   const lower = String(fileName || "").toLowerCase();
@@ -354,6 +373,46 @@ export async function parseUploadedMeshBuffer(arrayBuffer, fileName = "upload.3m
     bytes[2] === 0x03 &&
     bytes[3] === 0x04;
 
+  if (!isZip && lower.endsWith(".obj")) {
+    const triangles = parseObjBytesToTriangles(bytes);
+    if (!triangles.length) {
+      throw new Error(`No triangles found in '${fileName}'.`);
+    }
+    return {
+      format: "obj",
+      fileName,
+      sourceByteLength: bytes.byteLength,
+      triangles,
+      stlBytes: trianglesToBinaryStl(triangles, fileName),
+      unitDetection: detectSuspectedMeshUnits(triangles),
+      objectNames: [fileName.replace(/\.obj$/i, "")],
+      colors: [],
+      hasCustomSupportObject: false,
+      hasOpenScadColorBleed: false,
+      hasMultiPartPerTrianglePid: false,
+    };
+  }
+
+  if (!isZip && lower.endsWith(".ply")) {
+    const triangles = parsePlyBytesToTriangles(bytes);
+    if (!triangles.length) {
+      throw new Error(`No triangles found in '${fileName}'.`);
+    }
+    return {
+      format: "ply",
+      fileName,
+      sourceByteLength: bytes.byteLength,
+      triangles,
+      stlBytes: trianglesToBinaryStl(triangles, fileName),
+      unitDetection: detectSuspectedMeshUnits(triangles),
+      objectNames: [fileName.replace(/\.ply$/i, "")],
+      colors: [],
+      hasCustomSupportObject: false,
+      hasOpenScadColorBleed: false,
+      hasMultiPartPerTrianglePid: false,
+    };
+  }
+
   if (!isZip && lower.endsWith(".stl")) {
     const triangles = parseStlBytesToTriangles(bytes);
     if (!triangles.length) {
@@ -362,8 +421,10 @@ export async function parseUploadedMeshBuffer(arrayBuffer, fileName = "upload.3m
     return {
       format: "stl",
       fileName,
+      sourceByteLength: bytes.byteLength,
       triangles,
       stlBytes: trianglesToBinaryStl(triangles, fileName),
+      unitDetection: detectSuspectedMeshUnits(triangles),
       objectNames: [fileName.replace(/\.stl$/i, "")],
       colors: [],
       hasCustomSupportObject: false,
@@ -461,8 +522,10 @@ export async function parseUploadedMeshBuffer(arrayBuffer, fileName = "upload.3m
   return {
     format: "3mf",
     fileName,
+    sourceByteLength: bytes.byteLength,
     triangles,
     stlBytes: trianglesToBinaryStl(triangles, fileName),
+    unitDetection: detectSuspectedMeshUnits(triangles),
     objectNames: Array.from(new Set(objectNames)),
     colors: allColors,
     uniqueColorHexes: Array.from(hexSet),
@@ -650,6 +713,10 @@ export function analyzeMeshWastageAndDfm(trisFloat32, meta = {}) {
 
   return {
     triCount,
+    uniqueVertexCount: nextVertId,
+    binaryStlBytes: 84 + triCount * 50,
+    estimated3mfBytes: Math.round(650 + triCount * 12.5),
+    bboxDiagMm: +Math.hypot(sx, sy, sz).toFixed(2),
     sizeMm: [+sx.toFixed(1), +sy.toFixed(1), +sz.toFixed(1)],
     bboxMin: [+minX.toFixed(2), +minY.toFixed(2), +minZ.toFixed(2)],
     bboxMax: [+maxX.toFixed(2), +maxY.toFixed(2), +maxZ.toFixed(2)],

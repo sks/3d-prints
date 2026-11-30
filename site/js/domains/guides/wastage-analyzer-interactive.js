@@ -11,8 +11,14 @@
 import {
   analyzeMeshWastageAndDfm,
   buildSampleBloated3mfBytes,
+  buildSampleOrganicSphereTriangles,
+  classifyNozzleVisibility,
+  compressMeshTriangles,
   diagnoseWastageAndSuggestFixes,
   parseUploadedMeshBuffer,
+  repairAndCleanMesh,
+  trianglesToBinaryStl,
+  trianglesToSingleColor3mf,
 } from "../wasm-lab/threemf-reverse-engineer.js";
 
 const FILAMENT_MATERIALS = {
@@ -1155,7 +1161,12 @@ function mountSingleWastageLab(cardEl) {
         const text = await file.text();
         pasteBox.value = text;
         displayResult(analyzeScadWastage(text, name));
-      } else if (lower.endsWith(".3mf") || lower.endsWith(".stl")) {
+      } else if (
+        lower.endsWith(".3mf") ||
+        lower.endsWith(".stl") ||
+        lower.endsWith(".obj") ||
+        lower.endsWith(".ply")
+      ) {
         const buf = await file.arrayBuffer();
         lastMeshBuffer = buf;
         lastMeshFileName = name;
@@ -1165,7 +1176,7 @@ function mountSingleWastageLab(cardEl) {
         });
         displayResult(res);
       } else {
-        statusEl.textContent = "⚠ Please upload a .scad, .3mf, or .stl file.";
+        statusEl.textContent = "⚠ Please upload a .scad, .3mf, .stl, .obj, or .ply file.";
       }
     } catch (err) {
       statusEl.textContent = `⚠ Could not analyze ${name}: ${err?.message || err}`;
@@ -1248,13 +1259,519 @@ function mountSingleWastageLab(cardEl) {
   displayResult(analyzeScadWastage(SAMPLE_BLOATED_SCAD, "bloated_desk_tray.scad"));
 }
 
+/**
+ * Pure benchmark sweep helper (zero DOM deps): runs QEM simplification across the 4
+ * canonical detail tolerances (`0.01%`, `0.10%`, `1.0%`, `5.0%`) at a low target ratio
+ * (just like PrintNexus's 16,128-triangle sphere tolerance showcase) so users & unit tests
+ * can see how Detail Tolerance stops edge collapses early to protect surface accuracy.
+ */
+export function runToleranceBenchmarkSweep(
+  trisFloat32,
+  {
+    targetRatio = 0.02,
+    tolerancesPct = [0.01, 0.1, 1.0, 5.0],
+    lockBedFloor = true,
+    lockSharpCreases = true,
+  } = {}
+) {
+  const rows = [];
+  for (const tolPct of tolerancesPct) {
+    const { metrics } = compressMeshTriangles(trisFloat32, {
+      mode: "triangles",
+      targetRatio,
+      tolerancePct: tolPct,
+      lockBedFloor,
+      lockSharpCreases,
+      lockBoundaries: true,
+    });
+    rows.push({
+      tolerancePct: tolPct,
+      isDefault: Math.abs(tolPct - 0.1) < 1e-5,
+      originalTris: metrics.originalTris,
+      compressedTris: metrics.compressedTris,
+      reductionPct: metrics.reductionPct,
+      compressedStlBytes: metrics.compressedStlBytes,
+      estimated3mfBytes: metrics.estimated3mfBytes,
+      maxDeviationMm: metrics.maxDeviationMm,
+      effectiveToleranceMm: metrics.effectiveToleranceMm,
+      nozzleVisibility: metrics.nozzleVisibility,
+    });
+  }
+  return rows;
+}
+
+function formatByteLabel(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1_000_000) return `${(b / 1_000_000).toFixed(2)} MB`;
+  if (b >= 1_000) return `${(b / 1_000).toFixed(1)} KB`;
+  return `${b} B`;
+}
+
+function drawQemCrossSectionCanvas(canvas, { ratioPct, tolPct, maxDevMm, origTris, compTris, animStepRatio = 1.0, lockBed = true }) {
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Dark slate technical grid background
+  ctx.fillStyle = "#090e17";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+  ctx.lineWidth = 1;
+  for (let gx = 24; gx < w; gx += 28) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+  }
+  for (let gy = 20; gy < h; gy += 28) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  const cx = w * 0.34;
+  const cy = h * 0.54;
+  const R = Math.min(w * 0.24, h * 0.36);
+  const bedY = cy + R * 0.78;
+
+  // Draw Z = 0 heated build plate line
+  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(20, bedY);
+  ctx.lineTo(cx + R + 45, bedY);
+  ctx.stroke();
+  ctx.fillStyle = "#10b981";
+  ctx.font = "600 11px ui-monospace, monospace";
+  ctx.fillText("Z = 0.00 mm Heated Build Plate (Locked Flat Contact Pad)", 24, bedY + 16);
+
+  // 1. Draw 0.40 mm Nozzle Melt-Pool Tolerance Band (±0.05 mm visual reference ring)
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI * 0.76, Math.PI * 2.24);
+  ctx.stroke();
+
+  // 2. Draw Original High-Poly Silhouette (Dashed Amber Circle clipped at Z=0 bed)
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 96; i++) {
+    const a = (i / 96) * 2 * Math.PI;
+    const px = cx + R * Math.cos(a);
+    const py = Math.min(bedY, cy + R * Math.sin(a));
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Draw QEM-Simplified Polygon Silhouette (Teal Solid + Vertex Dots)
+  // Effective polygon facet count scales smoothly with compressedTris & animation progress
+  const fullSegments = 48;
+  const targetSegments = Math.max(
+    6,
+    Math.min(48, Math.round(6 + 42 * Math.pow(compTris / Math.max(1, origTris), 0.45)))
+  );
+  const curSegments = Math.round(fullSegments - (fullSegments - targetSegments) * animStepRatio);
+  const visualSagScale = Math.min(0.22, (tolPct / 100) * 3.8) * animStepRatio;
+
+  const polyPts = [];
+  for (let i = 0; i < curSegments; i++) {
+    const a = (i / curSegments) * 2 * Math.PI;
+    const rEff = R * (1 - visualSagScale * (0.5 + 0.5 * Math.sin(i * 1.7)));
+    const px = cx + rEff * Math.cos(a);
+    let py = cy + rEff * Math.sin(a);
+    if (lockBed && py >= bedY - 4) {
+      py = bedY;
+    }
+    polyPts.push([px, py]);
+  }
+
+  ctx.fillStyle = "rgba(45, 212, 191, 0.14)";
+  ctx.strokeStyle = "#2dd4bf";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for (let i = 0; i < polyPts.length; i++) {
+    if (i === 0) ctx.moveTo(polyPts[i][0], polyPts[i][1]);
+    else ctx.lineTo(polyPts[i][0], polyPts[i][1]);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  for (const [px, py] of polyPts) {
+    const isBedLocked = lockBed && Math.abs(py - bedY) < 1.5;
+    ctx.fillStyle = isBedLocked ? "#10b981" : "#5eead4";
+    ctx.beginPath();
+    ctx.arc(px, py, isBedLocked ? 3.6 : 2.6, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  // 4. Right-Side Legend & Live QEM Math Box
+  const lx = w * 0.63;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.strokeStyle = "rgba(45, 212, 191, 0.35)";
+  ctx.lineWidth = 1;
+  ctx.fillRect(lx, 14, w - lx - 14, h - 28);
+  ctx.strokeRect(lx, 14, w - lx - 14, h - 28);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 12px system-ui, sans-serif";
+  ctx.fillText("QEM Edge-Collapse & Nozzle Physics", lx + 12, 34);
+
+  ctx.font = "11px ui-monospace, monospace";
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText("- - Amber Dashed: Original Surface", lx + 12, 54);
+  ctx.fillStyle = "#2dd4bf";
+  ctx.fillText("─── Teal Solid:   QEM Compressed", lx + 12, 71);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText("███ Blue Band:    0.40mm Nozzle (±0.05mm)", lx + 12, 88);
+  ctx.fillStyle = "#10b981";
+  ctx.fillText(" ●  Green Nodes:  Z=0 Bed-Locked Vertices", lx + 12, 105);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`Quadric Error: ε(v*) = √(v*ᵀ(Qᵤ+Qᵥ)v*/W)`, lx + 12, 128);
+  ctx.fillText(`Chord Sagitta: e = R·(1 - cos(π/N_facets))`, lx + 12, 145);
+  ctx.fillStyle = "#5eead4";
+  ctx.fillText(
+    `Active Pass: ${Math.round(animStepRatio * 100)}% · ${compTris.toLocaleString()} tris (Max Δ ${maxDevMm} mm)`,
+    lx + 12,
+    166
+  );
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(`Target Keep: ${ratioPct}% | Tolerance: ${tolPct.toFixed(2)}%`, lx + 12, 183);
+}
+
+function mountQemCompressorLab(cardEl) {
+  const doc = cardEl.ownerDocument;
+  ensureWastageLabStyles(doc);
+  cardEl.setAttribute("data-lab-mounted", "true");
+
+  let sourceTris = buildSampleOrganicSphereTriangles({
+    radiusMm: 30,
+    latSegments: 32,
+    lonSegments: 56,
+    includeFloatingSpeck: true,
+  });
+  let activeFileName = "high_poly_organic_sphere.stl";
+  let lastCompressedTris = sourceTris;
+  let lastMetrics = null;
+  let lastHygiene = null;
+  let animTimer = null;
+  let animProgress = 1.0;
+  let animSpeed = 1.0;
+
+  cardEl.innerHTML = `
+    <div class="wlab-top-row">
+      <div>
+        <span class="designer-kicker">🗜 Interactive QEM 3D Mesh Compressor, Nozzle Tolerance &amp; .3MF vs. .STL Lab (100% Local in Browser)</span>
+        <h3 style="margin:0.2rem 0 0;font-size:1.15rem;">Drop Any <code>.STL</code>, <code>.3MF</code>, <code>.OBJ</code>, or <code>.PLY</code> to Compress &amp; Compare Tolerance vs. 0.40 mm Nozzle</h3>
+      </div>
+      <div class="wlab-controls">
+        <a class="wlab-btn wlab-btn-primary" href="../3mf-lab.html" style="text-decoration:none;">🔬 Open Full 3D WebGL &amp; WASM Studio</a>
+      </div>
+    </div>
+
+    <div class="wlab-dropzone" tabindex="0" role="button" aria-label="Upload .stl, .3mf, .obj, or .ply file">
+      <div style="font-size:1.02rem;font-weight:700;">📂 Drag &amp; Drop your <code>.STL</code>, <code>.3MF</code>, <code>.OBJ</code>, or <code>.PLY</code> here — or click to browse</div>
+      <div style="font-size:0.81rem;opacity:0.82;margin-top:0.22rem;">Runs Garland–Heckbert Quadric Error Metric (QEM) simplification locally with <code>Z=0</code> bed locking, ≥35° sharp crease protection &amp; &lt;1% floating speck cleanup.</div>
+      <input type="file" class="wlab-file-input" accept=".stl,.3mf,.obj,.ply" style="display:none;" />
+    </div>
+
+    <div class="wlab-presets" style="justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
+        <span style="font-size:0.8rem;opacity:0.82;">Sample Models:</span>
+        <button type="button" class="wlab-btn qem-sample-sphere">🌐 Dense Organic Sphere (3,476 tris + Floating Speck)</button>
+        <button type="button" class="wlab-btn qem-sample-brick">📦 Multi-Color .3MF Pedestal</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center">
+        <button type="button" class="wlab-btn qem-replay-btn">▶ Replay QEM Collapse</button>
+        <select class="wlab-select qem-speed-select" aria-label="Animation playback speed">
+          <option value="0.25">0.25× Slow-Mo</option>
+          <option value="0.5">0.5× Half Speed</option>
+          <option value="1" selected>1.0× Normal</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.75rem;margin-bottom:0.85rem;padding:0.75rem;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.25)">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.25rem">
+          <strong>Triangles to Keep (%)</strong>
+          <code class="qem-ratio-readout">30%</code>
+        </div>
+        <input type="range" class="qem-ratio-slider contraption-range-input" min="2" max="100" step="1" value="30" style="width:100%" />
+        <div style="font-size:0.75rem;opacity:0.78;margin-top:0.2rem">Lower target allows more reduction until stopped by Detail Tolerance.</div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.25rem">
+          <strong>Detail Tolerance (% of Size)</strong>
+          <code class="qem-tol-readout">0.10%</code>
+        </div>
+        <input type="range" class="qem-tol-slider contraption-range-input" min="0.01" max="5.00" step="0.01" value="0.10" style="width:100%" />
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.3rem">
+          <button type="button" class="wlab-btn qem-tol-preset" data-tol="0.01" style="padding:0.18rem 0.45rem;font-size:0.74rem">0.01% Ultra</button>
+          <button type="button" class="wlab-btn qem-tol-preset" data-tol="0.10" style="padding:0.18rem 0.45rem;font-size:0.74rem">0.10% (0.4mm Nozzle)</button>
+          <button type="button" class="wlab-btn qem-tol-preset" data-tol="1.00" style="padding:0.18rem 0.45rem;font-size:0.74rem">1.0% Smooth</button>
+          <button type="button" class="wlab-btn qem-tol-preset" data-tol="5.00" style="padding:0.18rem 0.45rem;font-size:0.74rem">5.0% Low-Poly</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.32rem;font-size:0.8rem;justify-content:center">
+        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer">
+          <input type="checkbox" class="qem-lock-bed" checked /> Lock <code>Z=0</code> Bed Floor &amp; Boundaries
+        </label>
+        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer">
+          <input type="checkbox" class="qem-lock-crease" checked /> Lock Sharp Mechanical Creases (≥ 35°)
+        </label>
+        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer">
+          <input type="checkbox" class="qem-clean-specks" checked /> Remove &lt;1% Floating Debris Specks
+        </label>
+      </div>
+    </div>
+
+    <div class="wlab-chart-wrap" style="margin-bottom:0.85rem">
+      <canvas class="qem-visual-canvas" width="760" height="205" style="width:100%;height:205px;display:block;border-radius:8px"></canvas>
+    </div>
+
+    <div class="qem-kpis-wrap"></div>
+    <div class="qem-sweep-table-wrap" style="margin-top:0.85rem"></div>
+
+    <div class="wlab-actions-row" style="margin-top:0.85rem">
+      <button type="button" class="wlab-btn wlab-btn-primary qem-dl-stl">⬇ Download Compressed Binary .STL</button>
+      <button type="button" class="wlab-btn qem-dl-3mf">⬇ Download Compact 1-Color .3MF (3–5× Smaller)</button>
+    </div>
+  `;
+
+  const dropzone = cardEl.querySelector(".wlab-dropzone");
+  const fileInput = cardEl.querySelector(".wlab-file-input");
+  const ratioSlider = cardEl.querySelector(".qem-ratio-slider");
+  const ratioReadout = cardEl.querySelector(".qem-ratio-readout");
+  const tolSlider = cardEl.querySelector(".qem-tol-slider");
+  const tolReadout = cardEl.querySelector(".qem-tol-readout");
+  const lockBedChk = cardEl.querySelector(".qem-lock-bed");
+  const lockCreaseChk = cardEl.querySelector(".qem-lock-crease");
+  const cleanSpecksChk = cardEl.querySelector(".qem-clean-specks");
+  const canvas = cardEl.querySelector(".qem-visual-canvas");
+  const kpisWrap = cardEl.querySelector(".qem-kpis-wrap");
+  const sweepWrap = cardEl.querySelector(".qem-sweep-table-wrap");
+  const speedSelect = cardEl.querySelector(".qem-speed-select");
+
+  function redrawCanvasOnly() {
+    if (!lastMetrics) return;
+    drawQemCrossSectionCanvas(canvas, {
+      ratioPct: Number(ratioSlider.value),
+      tolPct: Number(tolSlider.value),
+      maxDevMm: lastMetrics.maxDeviationMm,
+      origTris: lastHygiene?.inputTris || lastMetrics.originalTris,
+      compTris: lastMetrics.compressedTris,
+      animStepRatio: animProgress,
+      lockBed: lockBedChk.checked,
+    });
+  }
+
+  function runCompressionAndRender({ animate = false } = {}) {
+    const ratioPct = Number(ratioSlider.value) || 30;
+    const tolPct = Number(tolSlider.value) || 0.1;
+    ratioReadout.textContent = `${ratioPct}%`;
+    tolReadout.textContent = `${tolPct.toFixed(2)}%`;
+
+    const { triangles: cleaned, report: hygiene } = repairAndCleanMesh(sourceTris, {
+      removeFloatingSpecks: cleanSpecksChk.checked,
+      fixInvertedNormals: cleanSpecksChk.checked,
+    });
+    const { triangles: comp, metrics } = compressMeshTriangles(cleaned, {
+      mode: "triangles",
+      targetRatio: ratioPct / 100,
+      tolerancePct: tolPct,
+      lockBedFloor: lockBedChk.checked,
+      lockBoundaries: lockBedChk.checked,
+      lockSharpCreases: lockCreaseChk.checked,
+    });
+
+    lastCompressedTris = comp;
+    lastMetrics = metrics;
+    lastHygiene = hygiene;
+
+    const ratio3mf = (metrics.compressedStlBytes / Math.max(1, metrics.estimated3mfBytes)).toFixed(1);
+    kpisWrap.innerHTML = `
+      <div class="wlab-kpi-grid">
+        <div class="wlab-kpi">
+          <span class="wlab-kpi-label">Triangles Kept</span>
+          <span class="wlab-kpi-val">${hygiene.inputTris.toLocaleString()} → ${metrics.compressedTris.toLocaleString()} (-${metrics.reductionPct}%)</span>
+        </div>
+        <div class="wlab-kpi">
+          <span class="wlab-kpi-label">Binary .STL (50 B/tri)</span>
+          <span class="wlab-kpi-val">${formatByteLabel(84 + hygiene.inputTris * 50)} → ${formatByteLabel(metrics.compressedStlBytes)}</span>
+        </div>
+        <div class="wlab-kpi">
+          <span class="wlab-kpi-label">DEFLATE .3MF (~12.5 B/tri)</span>
+          <span class="wlab-kpi-val" style="color:#2dd4bf">${formatByteLabel(metrics.estimated3mfBytes)} (${ratio3mf}× smaller!)</span>
+        </div>
+        <div class="wlab-kpi">
+          <span class="wlab-kpi-label">Max Surface Deviation</span>
+          <span class="wlab-kpi-val">Δ ${metrics.maxDeviationMm} mm (${metrics.nozzleVisibility.badge})</span>
+        </div>
+        <div class="wlab-kpi">
+          <span class="wlab-kpi-label">Mesh Hygiene Repair</span>
+          <span class="wlab-kpi-val">${hygiene.floatingSpecksRemoved > 0 ? `🧹 -${hygiene.floatingSpecksRemoved} speck (${hygiene.floatingSpeckTrisRemoved} tris)` : "✓ Clean Topology"}</span>
+        </div>
+      </div>
+    `;
+
+    // Compute live 4-tolerance benchmark sweep on the current cleaned mesh
+    const sweepRows = runToleranceBenchmarkSweep(cleaned, {
+      targetRatio: 0.01,
+      lockBedFloor: lockBedChk.checked,
+      lockSharpCreases: lockCreaseChk.checked,
+    });
+
+    sweepWrap.innerHTML = `
+      <div style="font-size:0.82rem;font-weight:700;margin-bottom:0.4rem">
+        📐 Live Detail-Tolerance Guard Benchmark on <code>${escapeHtmlSafe(activeFileName)}</code> (with Triangles to Keep set to 1%):
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.55rem">
+        ${sweepRows
+          .map(
+            (r) => `
+          <div class="wlab-kpi" style="${r.isDefault ? "border-color:#2dd4bf;background:rgba(45,212,191,0.08)" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${r.tolerancePct}% Tolerance</strong>
+              ${r.isDefault ? '<span class="wlab-sev-pill" style="background:#0d9488;color:#fff">0.4mm Default</span>' : ""}
+            </div>
+            <div style="font-size:1.1rem;font-weight:800;margin:0.25rem 0">${r.compressedTris.toLocaleString()} <span style="font-size:0.78rem;font-weight:400">tris kept</span></div>
+            <div style="font-size:0.76rem;opacity:0.85">STL: <code>${formatByteLabel(r.compressedStlBytes)}</code> · 3MF: <strong style="color:#2dd4bf"><code>${formatByteLabel(r.estimated3mfBytes)}</code></strong></div>
+            <div style="font-size:0.74rem;opacity:0.78;margin-top:0.15rem">Max Δ: <code>${r.maxDeviationMm} mm</code> (${escapeHtmlSafe(r.nozzleVisibility.badge)})</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    if (animate) {
+      if (animTimer) clearInterval(animTimer);
+      animProgress = 0.0;
+      redrawCanvasOnly();
+      const stepDelta = 0.05 * animSpeed;
+      animTimer = setInterval(() => {
+        animProgress = Math.min(1.0, animProgress + stepDelta);
+        redrawCanvasOnly();
+        if (animProgress >= 1.0) {
+          clearInterval(animTimer);
+          animTimer = null;
+        }
+      }, 40);
+    } else {
+      animProgress = 1.0;
+      redrawCanvasOnly();
+    }
+  }
+
+  ratioSlider.addEventListener("input", () => runCompressionAndRender({ animate: false }));
+  tolSlider.addEventListener("input", () => runCompressionAndRender({ animate: false }));
+  lockBedChk.addEventListener("change", () => runCompressionAndRender({ animate: false }));
+  lockCreaseChk.addEventListener("change", () => runCompressionAndRender({ animate: false }));
+  cleanSpecksChk.addEventListener("change", () => runCompressionAndRender({ animate: false }));
+  speedSelect.addEventListener("change", () => {
+    animSpeed = Number(speedSelect.value) || 1.0;
+  });
+
+  for (const btn of cardEl.querySelectorAll(".qem-tol-preset")) {
+    btn.addEventListener("click", () => {
+      tolSlider.value = btn.getAttribute("data-tol") || "0.10";
+      runCompressionAndRender({ animate: true });
+    });
+  }
+
+  cardEl.querySelector(".qem-replay-btn")?.addEventListener("click", () => {
+    runCompressionAndRender({ animate: true });
+  });
+
+  cardEl.querySelector(".qem-sample-sphere")?.addEventListener("click", () => {
+    sourceTris = buildSampleOrganicSphereTriangles({
+      radiusMm: 30,
+      latSegments: 32,
+      lonSegments: 56,
+      includeFloatingSpeck: true,
+    });
+    activeFileName = "high_poly_organic_sphere.stl";
+    runCompressionAndRender({ animate: true });
+  });
+
+  cardEl.querySelector(".qem-sample-brick")?.addEventListener("click", async () => {
+    const bytes = await buildSampleBloated3mfBytes();
+    const parsed = await parseUploadedMeshBuffer(bytes, "heavy_solid_desk_pedestal.3mf");
+    sourceTris = parsed.triangles;
+    activeFileName = "heavy_solid_desk_pedestal.3mf";
+    runCompressionAndRender({ animate: true });
+  });
+
+  async function handleMeshFile(file) {
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    const parsed = await parseUploadedMeshBuffer(buf, file.name);
+    sourceTris = parsed.triangles;
+    activeFileName = file.name;
+    runCompressionAndRender({ animate: true });
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files?.[0]) handleMeshFile(fileInput.files[0]);
+  });
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("is-dragover");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("is-dragover");
+    if (e.dataTransfer?.files?.[0]) handleMeshFile(e.dataTransfer.files[0]);
+  });
+
+  cardEl.querySelector(".qem-dl-stl")?.addEventListener("click", () => {
+    const stlBytes = trianglesToBinaryStl(lastCompressedTris, activeFileName);
+    const blob = new Blob([stlBytes], { type: "model/stl" });
+    const url = URL.createObjectURL(blob);
+    const a = doc.createElement("a");
+    a.href = url;
+    a.download = `${activeFileName.replace(/\.[^.]+$/, "")}_compressed.stl`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  cardEl.querySelector(".qem-dl-3mf")?.addEventListener("click", async () => {
+    const threemfBytes = await trianglesToSingleColor3mf(lastCompressedTris, {
+      objectName: activeFileName.replace(/\.[^.]+$/, ""),
+    });
+    const blob = new Blob([threemfBytes], { type: "model/3mf" });
+    const url = URL.createObjectURL(blob);
+    const a = doc.createElement("a");
+    a.href = url;
+    a.download = `${activeFileName.replace(/\.[^.]+$/, "")}_compact.3mf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  runCompressionAndRender({ animate: false });
+}
+
 export function mountWastageAnalyzerLabs(containerEl) {
   if (!containerEl || typeof containerEl.querySelectorAll !== "function") return 0;
   const cards = containerEl.querySelectorAll('[data-component="wastage-lab"]');
   let mounted = 0;
   for (const card of cards) {
     if (card.getAttribute("data-lab-mounted") === "true") continue;
-    mountSingleWastageLab(card);
+    const labId = (card.getAttribute("data-lab-id") || "").toLowerCase();
+    if (labId === "qem-mesh-compressor") {
+      mountQemCompressorLab(card);
+    } else {
+      mountSingleWastageLab(card);
+    }
     mounted++;
   }
   return mounted;

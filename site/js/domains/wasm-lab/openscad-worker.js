@@ -11,10 +11,14 @@ import { unzipArchive } from "./zip-lite.js";
 import {
   analyzeMeshWastageAndDfm,
   buildSampleBloated3mfBytes,
+  buildSampleOrganicSphereTriangles,
+  compressMeshTriangles,
   diagnoseWastageAndSuggestFixes,
   parseStlBytesToTriangles,
   parseUploadedMeshBuffer,
+  repairAndCleanMesh,
   synthesizeEditableScad,
+  trianglesToBinaryStl,
   trianglesToSingleColor3mf,
 } from "./threemf-reverse-engineer.js";
 
@@ -28,7 +32,8 @@ const CDN_BASES = [
 let cachedOpenScadFactory = null;
 let cachedWasmBytes = null;
 let cachedLibMap = null; // Map<relPath, Uint8Array>
-let activeUploadedStlBytes = null; // Uint8Array written to /work/uploaded_mesh.stl
+let originalSourceStlBytes = null; // Non-destructive immutable copy of initial uploaded mesh
+let activeUploadedStlBytes = null; // Uint8Array written to /work/uploaded_mesh.stl (may be QEM-compressed)
 
 function postStatus(jobId, stage, detail = "") {
   self.postMessage({
@@ -257,14 +262,43 @@ async function handleCompileScad(msg) {
 }
 
 async function handleAnalyzeUpload(msg) {
-  const { jobId, fileBuffer, fileName, scadMode = "mesh_surgery", useSampleBloated = false } = msg;
+  const {
+    jobId,
+    fileBuffer,
+    fileName,
+    scadMode = "mesh_surgery",
+    useSampleBloated = false,
+    useSampleOrganicSphere = false,
+  } = msg;
   const t0 = performance.now();
-  postStatus(jobId, "parsing_3mf", `Unpacking & reverse-engineering '${fileName || "sample_bloated.3mf"}'…`);
+  postStatus(
+    jobId,
+    "parsing_3mf",
+    `Unpacking & reverse-engineering '${
+      useSampleOrganicSphere
+        ? "high_poly_organic_dome.stl"
+        : fileName || "sample_bloated.3mf"
+    }'…`
+  );
 
-  const rawBuf = useSampleBloated ? await buildSampleBloated3mfBytes() : fileBuffer;
-  const effectiveName = useSampleBloated ? "heavy_solid_desk_pedestal.3mf" : fileName;
+  let rawBuf = fileBuffer;
+  let effectiveName = fileName;
+  if (useSampleOrganicSphere) {
+    const sphereTris = buildSampleOrganicSphereTriangles({
+      radiusMm: 32,
+      latSegments: 36,
+      lonSegments: 64,
+      includeFloatingSpeck: true,
+    });
+    rawBuf = trianglesToBinaryStl(sphereTris, "High_Poly_Organic_Sculpt").buffer;
+    effectiveName = "high_poly_organic_dome.stl";
+  } else if (useSampleBloated) {
+    rawBuf = await buildSampleBloated3mfBytes();
+    effectiveName = "heavy_solid_desk_pedestal.3mf";
+  }
 
   const parsed = await parseUploadedMeshBuffer(rawBuf, effectiveName);
+  originalSourceStlBytes = parsed.stlBytes.slice();
   activeUploadedStlBytes = parsed.stlBytes;
 
   const analysis = analyzeMeshWastageAndDfm(parsed.triangles, parsed);
@@ -282,10 +316,92 @@ async function handleAnalyzeUpload(msg) {
       jobId,
       fileName: effectiveName,
       format: parsed.format,
+      sourceByteLength: parsed.sourceByteLength || parsed.stlBytes.byteLength,
+      unitDetection: parsed.unitDetection,
       objectNames: parsed.objectNames,
       uniqueColorHexes: parsed.uniqueColorHexes || [],
       stlBuffer: transferableStl,
       analysis,
+      scadCode,
+      suggestions,
+      elapsedMs,
+    },
+    [transferableStl]
+  );
+}
+
+async function handleCompressAndRepairMesh(msg) {
+  const {
+    jobId,
+    sourceStlBuffer = null,
+    fileName = "model.stl",
+    scadMode = "mesh_surgery",
+    currentScadCode = "",
+    compressionOptions = {},
+    hygieneOptions = {},
+  } = msg;
+  const t0 = performance.now();
+  postStatus(jobId, "compressing_mesh", "Running QEM Mesh Simplifier & Hygiene Repair in Web Worker…");
+
+  const baseBytes = sourceStlBuffer
+    ? new Uint8Array(sourceStlBuffer)
+    : originalSourceStlBytes || activeUploadedStlBytes;
+  if (!baseBytes || baseBytes.byteLength <= 84) {
+    throw new Error("No uploaded source mesh available in Worker to compress.");
+  }
+
+  const rawTris = parseStlBytesToTriangles(baseBytes);
+
+  // Step 1: Mesh Hygiene & Unit Scale Repair (always starting from original source mesh!)
+  const { triangles: cleanedTris, report: hygieneReport } = repairAndCleanMesh(rawTris, {
+    unitScale: hygieneOptions.unitScale ?? 1.0,
+    removeFloatingSpecks: hygieneOptions.removeFloatingSpecks ?? true,
+    minShellVolumeRatio: hygieneOptions.minShellVolumeRatio ?? 0.01,
+    fixInvertedNormals: hygieneOptions.fixInvertedNormals ?? true,
+    snapToBedZ0: hygieneOptions.snapToBedZ0 ?? false,
+  });
+
+  // Step 2: DFM-Aware Quadric Error Metric (QEM) Surface Simplification
+  const { triangles: compressedTris, metrics: compressionMetrics } = compressMeshTriangles(
+    cleanedTris,
+    {
+      ...compressionOptions,
+      sourceByteLength: baseBytes.byteLength,
+    }
+  );
+  // Keep original input triangle count from before speck/degenerate cleanup in metrics
+  compressionMetrics.rawInputTris = hygieneReport.inputTris;
+
+  const outStlBytes = trianglesToBinaryStl(compressedTris, fileName);
+  activeUploadedStlBytes = outStlBytes;
+
+  // Measure real DEFLATE-compressed .3MF byte length when triangle count <= 60,000
+  if (compressionMetrics.compressedTris <= 60000) {
+    const sample3mf = await trianglesToSingleColor3mf(compressedTris, {
+      objectName: fileName.replace(/\.(stl|3mf|obj|ply)$/i, ""),
+    });
+    compressionMetrics.actual3mfBytes = sample3mf.byteLength;
+    compressionMetrics.estimated3mfBytes = sample3mf.byteLength;
+  }
+
+  const analysis = analyzeMeshWastageAndDfm(compressedTris);
+  const unitScaleChanged = Math.abs((hygieneOptions.unitScale ?? 1.0) - 1.0) > 1e-4;
+  const scadCode =
+    unitScaleChanged || !currentScadCode
+      ? synthesizeEditableScad(analysis, { mode: scadMode, fileName })
+      : currentScadCode;
+  const suggestions = diagnoseWastageAndSuggestFixes(analysis, scadCode);
+  const elapsedMs = Math.round(performance.now() - t0);
+
+  const transferableStl = outStlBytes.slice().buffer;
+  self.postMessage(
+    {
+      type: "COMPRESS_MESH_RESULT",
+      jobId,
+      stlBuffer: transferableStl,
+      analysis,
+      compressionMetrics,
+      hygieneReport,
       scadCode,
       suggestions,
       elapsedMs,
@@ -320,6 +436,8 @@ self.addEventListener("message", async (event) => {
   try {
     if (type === "ANALYZE_UPLOAD") {
       await handleAnalyzeUpload(msg);
+    } else if (type === "COMPRESS_MESH") {
+      await handleCompressAndRepairMesh(msg);
     } else if (type === "COMPILE_SCAD") {
       await handleCompileScad(msg);
     } else if (type === "EXPORT_CLEAN_3MF") {

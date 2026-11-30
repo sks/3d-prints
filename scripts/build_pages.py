@@ -2052,6 +2052,36 @@ BLOG_GUIDE_SPECS: list[dict] = [
             },
         ],
     },
+    {
+        "id": "guide-19",
+        "slug": "19-3d-mesh-compression-qem-nozzle-tolerance-and-3mf-vs-stl",
+        "order": 19,
+        "track": "structural",
+        "trackLabel": "Structural Mechanics & Multi-Mode Lightweighting",
+        "readingTimeMin": 8,
+        "title": "3D Model Compression Demystified: Quadric Error Metrics (QEM), 0.40 mm Nozzle Tolerance & Why .3MF Is 4x Smaller Than .STL",
+        "subtitle": "Compress any .STL, .3MF, .OBJ, or .PLY mesh in your browser using DFM-aware Quadric Error Metrics (QEM), compare surface deviation against a 0.40 mm FDM nozzle, lock Z=0 build-plate floors and sharp screw bores, strip <1% floating scan specks, and export 4x smaller DEFLATE .3MF files.",
+        "summary": "Interactive browser 3D mesh compressor and engineering guide teaching Garland-Heckbert Quadric Error Metrics (QEM), chord sagitta error vs. 0.40 mm nozzle resolution (0.05 mm lossless print threshold), Z=0 bed and >=35-deg mechanical crease locking, <1% floating scan speck removal, meter/inch to mm auto-scaling, and why indexed DEFLATE .3MF is 3.5-5x smaller than unindexed Binary .STL.",
+        "exampleModels": [
+            {"id": "golden_snitch", "title": "Golden Snitch Keepsake Orb"},
+            {"id": "perunthachan_bridge_spitting_doll", "title": "Perunthachan's Water-Spitting Bridge Doll"},
+            {"id": "bf01_gielis_starfish_click_spinner", "title": "BF01: Gielis Starfish Click Spinner"},
+            {"id": "ecb02_mini_warp_core_telemetry_lamp", "title": "ECB02: Mini Warp Core Telemetry Lamp"},
+        ],
+        "glossaryTerms": [
+            "stl_format", "threemf_format", "nozzle_diameter", "build_plate_z0", "arachne"
+        ],
+        "faqs": [
+            {
+                "q": "Why can converting an OBJ or 3MF to a compressed Binary STL still produce a larger file than a 3MF with the exact same triangle count?",
+                "a": "Binary STL stores 50 raw uncompressed bytes per triangle (repeating three 32-bit floats for every vertex of every triangle with zero vertex sharing). In contrast, 3MF deduplicates shared vertices (V is roughly T/2) and packs the XML mesh inside a DEFLATE ZIP archive (~12.5 bytes per triangle), making 3MF 3.5x to 5x smaller than Binary STL at the exact same triangle count.",
+            },
+            {
+                "q": "How much mesh simplification tolerance is invisible on a standard 0.40 mm FDM 3D printer nozzle?",
+                "a": "A surface deviation of 0.05 mm or less (around 0.10% of a 50-80 mm model's bounding-box diagonal) sits below XY stepper micro-stepping and molten bead surface tension on a 0.40 mm nozzle, producing a physical print indistinguishable from the original mesh while cutting 55-80% of triangles.",
+            },
+        ],
+    },
 ]
 
 GLOSSARY_TERM_SPECS: list[dict] = [

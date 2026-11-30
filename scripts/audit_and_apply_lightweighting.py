@@ -214,13 +214,14 @@ MODEL_CORE_MODES: dict[str, str] = {
     "ce06_eid_hilal_crescent_fanous_moon_phase_lamp": "isogrid",
     "ce07_lunar_new_year_bagua_fortune_spinner_envelope_dock": "radial_web",
     "ce08_easter_vernal_faberge_twist_egg_planter_vault": "diamond_truss",
-    # Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (bf01..bf06)
+    # Biomimetic Gielis Superformula & Nature-Algorithmic Fidgets (bf01..bf07)
     "bf01_gielis_starfish_planetary_spinner_bit_dock": "radial_web",
     "bf02_phyllotaxis_sunflower_acupressure_gyro_caddy": "radial_web",
     "bf03_nautilus_golden_spiral_torsion_vault": "honeycomb",
     "bf04_turing_coral_labyrinth_worry_slider_pad": "ortho_rib",
     "bf05_radiolarian_diatom_superformula_macro_dial": "isogrid",
     "bf06_cymatic_lotus_harmonic_throttle_coaster": "radial_web",
+    "bf07_wood_venus_flytrap_iris_cam_box": "radial_web",
     # Standalone Hero Generators
     "ambigram": "isogrid",
     "golden_snitch": "radial_web",
@@ -1091,7 +1092,13 @@ def apply_lightweighting_to_model(
     raw_text = scad_path.read_text(encoding="utf-8")
 
     # Standalone multi-part / multi-mode hero models have tailored per-module core integration
-    if stem in {"ambigram", "golden_snitch", "kinetic_sign", "perunthachan_bridge_spitting_doll"}:
+    if stem in {
+        "ambigram",
+        "golden_snitch",
+        "kinetic_sign",
+        "perunthachan_bridge_spitting_doll",
+        "bf07_wood_venus_flytrap_iris_cam_box",
+    }:
         return True, f"{stem}: uses tailored multi-variant structural core ({mode})", {"mode": mode}
 
     clean_text = strip_existing_lightweighting(raw_text)
