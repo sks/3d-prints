@@ -131,7 +131,7 @@ module er30_red_alert_on_air_led_door_beacon() {
         // 3 Rear 12.4 mm WLED Strip Channels stopping at z = 3.8 directly beneath the Opal Diffuser!
         for (sy = [-14.0 * h_sc, 0.0, 14.0 * h_sc])
             translate([0, sy, 0])
-                er_led_strip_channel(len = alert_w - 44, strip_w = 11.5 * min(1.0, h_sc), depth = 3.8);
+                er_led_strip_channel(len = min(alert_w - 44.0, alert_w * 0.82 - 14.0), strip_w = 11.5 * min(1.0, h_sc), depth = 3.8);
         // End Wire Exit Channel (clear of keyholes at y = +4.0 mm!)
         translate([0, -18.0 * h_sc, 0])
             er_led_strip_channel(len = alert_w + 6, strip_w = 7.0 * min(1.0, h_sc), depth = 3.2);

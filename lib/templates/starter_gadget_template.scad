@@ -44,8 +44,8 @@ module __MODULE_NAME__() {
                                 difference() {
                                     dom_rounded_rect_2d(body_width, body_depth, corner_r);
                                     dom_rounded_rect_2d(
-                                        body_width - 2.0 * wall_t,
-                                        body_depth - 2.0 * wall_t,
+                                        dom_content_span(body_width, wall_t),
+                                        dom_content_span(body_depth, wall_t),
                                         max(2.0, corner_r - wall_t)
                                     );
                                 }
@@ -56,8 +56,8 @@ module __MODULE_NAME__() {
                                 difference() {
                                     dom_rounded_rect_2d(body_width - 0.6, body_depth - 0.6, corner_r - 0.3);
                                     dom_rounded_rect_2d(
-                                        body_width - 2.0 * wall_t + 0.4,
-                                        body_depth - 2.0 * wall_t + 0.4,
+                                        dom_content_span(body_width, wall_t) + 0.4,
+                                        dom_content_span(body_depth, wall_t) + 0.4,
                                         max(2.0, corner_r - wall_t)
                                     );
                                 }

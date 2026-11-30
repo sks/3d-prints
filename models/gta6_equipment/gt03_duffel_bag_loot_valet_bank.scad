@@ -68,14 +68,14 @@ module gt03_duffel_bag_loot_valet_bank() {
                     // Sculpted Front & Rear Canvas Carry-Handle Loops & End D-Ring Tabs
                     linear_extrude(height = 11.0, convexity = 6)
                         for (sy = [-1, 1])
-                            translate([0, sy * (bag_depth * 0.5 + 2.2)])
+                            translate([0, sy * (bag_depth * 0.5 - 0.5)])
                                 difference() {
                                     st_rounded_rect_2d(46.0, 8.0, 3.5);
                                     st_rounded_rect_2d(32.0, 3.6, 1.5);
                                 }
                     linear_extrude(height = 8.5, convexity = 6)
                         for (sx = [-1, 1])
-                            translate([sx * (bag_length * 0.5 + 2.5), 0])
+                            translate([sx * (bag_length * 0.5 - 0.5), 0])
                                 st_rounded_rect_2d(9.0, 24.0, 3.5);
                 }
 
@@ -180,7 +180,7 @@ module gt03_duffel_bag_loot_valet_bank() {
 
         // First-Layer Z=0 Breakaway Print Sprue
         st_color(ST_HULL_GREY)
-            st_breakaway_sprue([20.0, bag_depth * 0.5 - 1.5], [0, shutter_y - 4.8], 2.2, 1.0);
+            st_breakaway_sprue([20.0, bag_depth * 0.5 - 4.5], [0, shutter_y - 4.8], 2.2, 1.0);
     }
         } // [STRUCTURAL_WRAP_BODY_END]
         // [STRUCTURAL_CORE_START]

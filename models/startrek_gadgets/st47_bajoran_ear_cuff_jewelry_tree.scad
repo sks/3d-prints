@@ -46,7 +46,7 @@ module st47_bajoran_ear_cuff_jewelry_tree() {
                     linear_extrude(height = 2.2, convexity = 8)
                         difference() {
                             circle(r = r_out - 1.0, $fn = 72);
-                            circle(r = r_out - 6.0, $fn = 72);
+                            circle(r = r_out - 6.05, $fn = 72);
                         }
 
                 // Tapered Central Ring Cone + 3 Bajoran Filigree Earring/Chain Arms

@@ -116,9 +116,9 @@ module er23_chief_engineer_6key_cherry_mx_macro_console() {
             // (Preserves solid vertical grid walls between all 6 Cherry MX switch sockets all the way
             // from Z=0 to the top 1.5mm latch plate while connecting every switch well to the MCU & USB-C port!)
             for (row = [-0.5, 0.5])
-                translate([4.0, -4.0 + row * key_pitch, 3.8])
+                translate([0.0, -4.0 + row * key_pitch, 3.8])
                     rotate([90, 0, 90])
-                        linear_extrude(height = key_pitch * 2 + 34.0, center = true, convexity = 4)
+                        linear_extrude(height = max(key_pitch * 2 + 34.0, eff_pad_w * 0.72), center = true, convexity = 4)
                             polygon([
                                 [-4.5, 0.0],
                                 [-4.5, 3.5],

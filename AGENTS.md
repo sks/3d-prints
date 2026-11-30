@@ -102,3 +102,25 @@ make site-section-fast SCAD_FILES=models/<section_dir>
 - Add the new section directory and model table rows to [`README.md`](./README.md).
 - Run `make lint && make test`. [`scripts/test_validators.py`](./scripts/test_validators.py) automatically verifies that every `data-cat` filter chip in [`site/index.html`](./site/index.html) returns `>= 1` model in `build/site/data/catalog.json`.
 
+---
+
+## CSS Box-Model Spacing, Padding, Margin & Mechanism Scaling Tokens (`lib/domains/design_tokens.scad`)
+
+Never hardcode magic coordinates or coupled mechanism literals that detach or collide when Customizer sliders scale up or down. Use the CSS box-model tokens and derivation functions in [`lib/domains/design_tokens.scad`](./lib/domains/design_tokens.scad):
+
+- **Box-Model Tokens**:
+  - `DOM_BORDER_WALL` (`2.00 mm`), `DOM_BORDER_SLIM` (`1.85 mm`), `DOM_PAD_INSET` (`2.00 mm`), `DOM_PAD_RIM` (`1.50 mm`), `DOM_PAD_SPRUE_OVERLAP` (`1.50 mm`)
+  - `DOM_MARGIN_PART_GAP` (`8.00 mm`), `DOM_MARGIN_FEATURE_GAP` (`2.20 mm`), `DOM_MARGIN_SWEPT_CLEAR` (`1.20 mm`)
+  - `DOM_PAD_AXLE_CLEAR` (`0.25 mm`), `DOM_PAD_FLANGE_CLEAR` (`0.35 mm`), `DOM_PAD_SNAP_CATCH` (`0.70 mm`), `DOM_PAD_PAWL_FLEX_GAP` (`0.45 mm`), `DOM_PAD_PAWL_DRUM_INSET` (`0.10 mm`)
+  - `DOM_PAD_SLIDER_BOT` (`0.30 mm`), `DOM_PAD_SLIDER_TOP` (`0.30 mm`), `DOM_DOVETAIL_OVERHANG` (`0.90 mm`), `DOM_PAD_TSLOT_CLEAR` (`0.40 mm`), `DOM_PAD_TSLOT_BARB` (`0.80 mm`)
+- **Box-Model Layout & Coupled Mechanism Functions**:
+  - `dom_content_span(outer_span, border, pad)` — inner cavity span after subtracting walls and padding.
+  - `dom_edge_inset(outer_span, feature_span, pad, border)` — coordinate of a feature inset from an outer half-span.
+  - `dom_adjacent_center(parent_span, child_radius, margin)` — `Z = 0` sibling part (`Part B/C`) center outside `Part A`.
+  - `dom_sprue_anchor(half_span, overlap)` & `dom_sprue_target(child_center, child_radius, dir_sign, overlap)` — breakaway sprue endpoints that track resized parts automatically.
+  - `dom_distribute_1d(count, avail_span, max_pitch)` — evenly spaced 1D array of feature centers that compresses automatically when `avail_span` shrinks.
+  - `dom_ir_outer_r(r_inner)`, `dom_pawl_arm_len(r_inner, tooth_h, tip_r)`, `dom_pawl_hub_r(arm_len, arm_w)`, `dom_pawl_drum_r(r_hub)` (or `mech_click_pawl_rotor_3d(...)`).
+  - `dom_dovetail_rail_y_off(shutter_bot_d, rail_w)`, `dom_dovetail_rail_top_shift()`, `dom_dovetail_rail_top_w(rail_w)`, `dom_dovetail_shutter_top_d(shutter_bot_d)`, `dom_dovetail_detent_rail_y(shutter_bot_d)`, `dom_dovetail_detent_bump_y(shutter_bot_d)`, `dom_dovetail_relief_y(shutter_bot_d)`.
+  - Always pass `scale_xy = [min([param1 / def1, ...]), max([param1 / def1, ...])]` to `fdm_structural_core_cutter(...)` when pre-computed `zones` are present so Customizer resizing never punches core cells through shrunken walls.
+
+

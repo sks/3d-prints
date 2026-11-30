@@ -154,14 +154,14 @@ module er09_dilithium_chamber_rotary_dimmer_dome() {
                                 }
                     }
 
-                    // Color 4: Warp Cyan Top Telemetry Aperture Indexes
+                    // Color 4: Warp Cyan Top Telemetry Aperture Indexes (alternating between 30-deg viewport wells!)
                     st_color(ST_WARP_CYAN)
                         up(8.2)
                             linear_extrude(height = 1.4, convexity = 8)
-                                for (a = [0 : 30 : 330])
+                                for (a = [0 : 60 : 300])
                                     rotate([0, 0, a])
                                         translate([ring_d * 0.40, 0])
-                                            st_rounded_rect_2d(8.0, 3.2, 1.2);
+                                            st_rounded_rect_2d(min(8.0, ring_d * 0.5 - 22.0), 3.2, 1.2);
                 }
 
                 // 6 Matching Radial 45-Deg Diamond Shutter Windows through Upper Bearing Collar

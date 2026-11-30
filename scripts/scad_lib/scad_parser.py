@@ -408,6 +408,25 @@ def eval_scad_numeric_expr(expr: str, scope: Mapping[str, float] | None = None) 
     env = dict(scope or {})
     env.setdefault("PI", math.pi)
     env.setdefault("eps", 0.02)
+    env.setdefault("DOM_BORDER_WALL", 2.00)
+    env.setdefault("DOM_BORDER_SLIM", 1.85)
+    env.setdefault("DOM_PAD_INSET", 2.00)
+    env.setdefault("DOM_PAD_RIM", 1.50)
+    env.setdefault("DOM_PAD_SPRUE_OVERLAP", 1.50)
+    env.setdefault("DOM_MARGIN_PART_GAP", 8.00)
+    env.setdefault("DOM_MARGIN_FEATURE_GAP", 2.20)
+    env.setdefault("DOM_MARGIN_SWEPT_CLEAR", 1.20)
+    env.setdefault("DOM_PAD_AXLE_CLEAR", 0.25)
+    env.setdefault("DOM_PAD_FLANGE_CLEAR", 0.35)
+    env.setdefault("DOM_PAD_SNAP_CATCH", 0.70)
+    env.setdefault("DOM_PAD_PAWL_FLEX_GAP", 0.45)
+    env.setdefault("DOM_PAD_PAWL_DRUM_INSET", 0.10)
+    env.setdefault("DOM_PAD_RATCHET_WALL", 3.40)
+    env.setdefault("DOM_PAD_SLIDER_BOT", 0.30)
+    env.setdefault("DOM_PAD_SLIDER_TOP", 0.30)
+    env.setdefault("DOM_DOVETAIL_OVERHANG", 0.90)
+    env.setdefault("DOM_PAD_TSLOT_CLEAR", 0.40)
+    env.setdefault("DOM_PAD_TSLOT_BARB", 0.80)
 
     safe_funcs = {
         "min": min,
@@ -420,6 +439,24 @@ def eval_scad_numeric_expr(expr: str, scope: Mapping[str, float] | None = None) 
         "sin": lambda d: math.sin(math.radians(d)),
         "cos": lambda d: math.cos(math.radians(d)),
         "tan": lambda d: math.tan(math.radians(d)),
+        "dom_content_span": lambda outer_span, border=2.0, pad=0.0: outer_span - 2.0 * (border + pad),
+        "dom_edge_inset": lambda outer_span, feature_span=0.0, pad=2.0, border=0.0: outer_span * 0.5 - border - pad - feature_span * 0.5,
+        "dom_adjacent_center": lambda parent_span, child_radius, margin=8.0: parent_span * 0.5 + margin + child_radius,
+        "dom_sprue_anchor": lambda half_span, overlap=1.5: half_span - overlap,
+        "dom_sprue_target": lambda child_center, child_radius, dir_sign=1.0, overlap=1.5: child_center - dir_sign * (child_radius - overlap),
+        "dom_ir_outer_r": lambda r_inner, wall_pad=3.4: r_inner + wall_pad,
+        "dom_pawl_arm_len": lambda r_inner, tooth_h=0.95, tip_r=0.95: r_inner - tooth_h * 0.58 - tip_r,
+        "dom_pawl_hub_r": lambda arm_len, arm_w=1.45, flex_gap=0.45: arm_len - 1.30 - max(1.15, min(1.45, arm_w * 0.82)) * 0.5 - flex_gap,
+        "dom_pawl_drum_r": lambda r_hub, inset=0.10: r_hub - inset,
+        "dom_dovetail_rail_y_off": lambda shutter_bot_d, rail_w=3.4, pad_bot=0.30: shutter_bot_d * 0.5 + pad_bot + rail_w * 0.5,
+        "dom_dovetail_rail_top_shift": lambda overhang=0.90: overhang * 0.5,
+        "dom_dovetail_rail_top_w": lambda rail_w=3.4, overhang=0.90: rail_w + overhang,
+        "dom_dovetail_shutter_top_d": lambda shutter_bot_d, overhang=0.90, pad_bot=0.30, pad_top=0.30: (shutter_bot_d + 2.0 * pad_bot) - 2.0 * overhang - 2.0 * pad_top,
+        "dom_dovetail_detent_rail_y": lambda shutter_bot_d, pad_bot=0.30: shutter_bot_d * 0.5 + pad_bot - 0.15,
+        "dom_dovetail_detent_bump_y": lambda shutter_bot_d: shutter_bot_d * 0.5 - 0.25,
+        "dom_dovetail_relief_y": lambda shutter_bot_d: max(1.8, shutter_bot_d * 0.5 - 2.3),
+        "dom_socket_r": lambda r_pitch, tooth_h=0.85: r_pitch + tooth_h * 0.55 + 0.65,
+        "dom_socket_min_total_h": lambda r_pitch, tooth_h=0.85, h_ratchet=2.8, axle_r=4.6, axle_clear=0.25: h_ratchet + ((r_pitch + tooth_h * 0.55 + 0.65) - (axle_r + axle_clear)) + 1.50,
     }
 
     def _eval_node(node: ast.AST) -> float:

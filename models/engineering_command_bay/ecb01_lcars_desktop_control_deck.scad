@@ -101,13 +101,13 @@ module ecb01_lcars_desktop_control_deck() {
                                     }
                                     // Upper status LED pill bar surround (6x 5.15 mm LED bores at 14.0 mm pitch)
                                     translate([-12.0, slant_len * 0.5 - 20.0])
-                                        dom_pill_2d(104.0, 14.0);
+                                        dom_pill_2d(min(104.0, deck_w - 72.0), 14.0);
                                     // Left LCARS vertical sidebar column & swept elbow bridge
-                                    translate([-deck_w * 0.5 + 22.0, -6.0])
-                                        dom_rounded_rect_2d(22.0, slant_len - 34.0, 3.5);
+                                    translate([-deck_w * 0.5 + 22.0, -8.0])
+                                        dom_rounded_rect_2d(22.0, slant_len - 38.0, 3.5);
                                     // Individual key sub-header bars below each of the 4 switch columns
                                     for (col = [-1.5, -0.5, 0.5, 1.5])
-                                        translate([col * switch_pitch - 4.0, -33.0])
+                                        translate([col * switch_pitch - 4.0, -switch_pitch - 11.0])
                                             dom_pill_2d(16.0, 4.2);
                                 }
 
@@ -119,13 +119,13 @@ module ecb01_lcars_desktop_control_deck() {
                             linear_extrude(height = 1.2, convexity = 8)
                                 union() {
                                     for (ry = [-28.0, -10.0, 8.0, 26.0])
-                                        translate([deck_w * 0.5 - 24.0, ry])
-                                            dom_pill_2d(24.0, 11.0);
-                                    translate([-deck_w * 0.5 + 22.0, slant_len * 0.5 - 20.0])
-                                        st_delta_2d(w = 13.0, h = 16.0);
+                                        translate([deck_w * 0.5 - 24.0, ry * (slant_len / 127.02)])
+                                            dom_pill_2d(24.0, 11.0 * min(1.0, slant_len / 127.02));
+                                    translate([-deck_w * 0.5 + 22.0, slant_len * 0.5 - 19.0])
+                                        st_delta_2d(w = 13.0, h = 15.0);
                                     // Horizontal divider rib between upper and lower 4-key switch rows
                                     translate([-4.0, -8.0])
-                                        dom_pill_2d(84.0, 2.6);
+                                        dom_pill_2d(min(84.0, 4.0 * switch_pitch - 4.0), 2.6);
                                 }
 
             // Color 4: Sciences Blue Subspace Telemetry Bars & Side Tactical Fin Strips
@@ -135,8 +135,8 @@ module ecb01_lcars_desktop_control_deck() {
                         translate([0, slant_len * 0.5, -0.6])
                             linear_extrude(height = 1.2, convexity = 8)
                                 union() {
-                                    translate([0, -slant_len * 0.5 + 15.0])
-                                        dom_pill_2d(88.0, 7.5);
+                                    translate([0, -slant_len * 0.5 + 11.5])
+                                        dom_pill_2d(88.0, 6.5);
                                     translate([deck_w * 0.5 - 24.0, slant_len * 0.5 - 20.0])
                                         dom_pill_2d(24.0, 12.0);
                                 }
@@ -284,14 +284,14 @@ module ecb01_lcars_desktop_control_deck() {
             // Solid ESP32 Standoff Bosses inside Rear Vaulted Bay (48.0 x 25.4 mm M2.5 grid)
             for (sx = [-24.0, 24.0])
                 for (sy = [-12.7, 12.7])
-                    translate([sx, 24.0 + sy, base_floor_h - eps])
+                    translate([sx, rear_tunnel_y - 2.5 + sy, base_floor_h - eps])
                         cylinder(h = 6.0 + eps, d1 = 7.2, d2 = 6.0, $fn = 24);
         }
 
         // 4. ESP32 Standoff Pilot Bores (4x 2.2 mm pilot bores for M2.5 screws on 48.0 x 25.4 mm grid)
         for (sx = [-24.0, 24.0])
             for (sy = [-12.7, 12.7])
-                translate([sx, 24.0 + sy, base_floor_h])
+                translate([sx, rear_tunnel_y - 2.5 + sy, base_floor_h])
                     fdm_poly_cylinder(h = 6.5, d = 2.2, n = 16);
 
         // 5. 4x Corner Fastener Boss Bores (4.6 mm x 5.0 mm bores for M3 heat-set inserts on underside/top deck)

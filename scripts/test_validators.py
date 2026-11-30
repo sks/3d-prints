@@ -680,6 +680,46 @@ class MeshValidatorTests(unittest.TestCase):
             self.assertTrue(any("Dovetail slider bottom width" in x for x in fit_issues), msg=f"Expected slider bottom issue in {fit_issues}")
             self.assertTrue(any("Dovetail slider top width" in x for x in fit_issues), msg=f"Expected slider top issue in {fit_issues}")
 
+            # Verify CSS box-model functions in scad_parser evaluate accurately and pass audit_physical_mating_fit
+            css_fit_model = tmp_root / "css_box_model_fit.scad"
+            css_fit_model.write_text(
+                "// ============================================================================\n"
+                "// CSS Box-Model Parametric Fit Test Model\n"
+                "// ============================================================================\n"
+                "// Test fixture for CSS box-model padding/margin derivation functions.\n"
+                "// ============================================================================\n"
+                "include <engineering_decor_lib.scad>\n"
+                "chassis_w = 120.0; // [96:2:160]\n"
+                "chassis_d = 72.0; // [56:2:98]\n"
+                "/* [Hidden] */\n"
+                "base_h = 4.0;\n"
+                "rail_w = 3.4;\n"
+                "rail_h = 2.8;\n"
+                "shutter_bot_d = 8.8;\n"
+                "shutter_top_d = dom_dovetail_shutter_top_d(shutter_bot_d);\n"
+                "rail_y = dom_edge_inset(chassis_d, 16.0, 4.0);\n"
+                "rail_y_off = dom_dovetail_rail_y_off(shutter_bot_d, rail_w);\n"
+                "shutter_pos_y = dom_adjacent_center(chassis_d, shutter_bot_d * 0.5, 12.6);\n"
+                "module css_box_model_fit() {\n"
+                "    for (sy = [-1, 1]) translate([0, rail_y + sy * rail_y_off, base_h - 0.2]) hull() {\n"
+                "        linear_extrude(height = 0.4) dom_pill_2d(48.0, rail_w);\n"
+                "        translate([0, -sy * dom_dovetail_rail_top_shift(), rail_h]) linear_extrude(height = 0.3) dom_pill_2d(48.0, dom_dovetail_rail_top_w(rail_w));\n"
+                "    }\n"
+                "    difference() {\n"
+                "        hull() {\n"
+                "            linear_extrude(height = 0.4) dom_rounded_rect_2d(20.0, shutter_bot_d, 2.5);\n"
+                "            up(2.2) linear_extrude(height = 0.4) dom_rounded_rect_2d(20.0, shutter_top_d, 2.5);\n"
+                "        }\n"
+                "        for (sy = [-1, 1]) translate([0, sy * dom_dovetail_relief_y(shutter_bot_d), -0.5]) linear_extrude(height = 4.0) dom_pill_2d(12.0, 1.25);\n"
+                "    }\n"
+                "    mech_breakaway_sprue([0, dom_sprue_anchor(chassis_d * 0.5)], [0, dom_sprue_target(shutter_pos_y, shutter_bot_d * 0.5)], 2.2, 1.0);\n"
+                "}\n"
+                "css_box_model_fit();\n",
+                encoding="utf-8",
+            )
+            css_issues, _ = audit_and_fix_model_source(css_fit_model, apply_fix=False)
+            self.assertEqual(css_issues, [], msg=f"Unexpected issues on CSS box-model fixture: {css_issues}")
+
     def test_per_part_sprue_snip_and_keyhole_lip_mesh_verification(self) -> None:
         import shutil
 

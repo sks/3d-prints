@@ -151,7 +151,7 @@ wheel_r = 14.0; // [12.0:0.5:24.0]
 core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 /* [Hidden] */
-rotor_x = base_d * 0.5 + wheel_r + 8.0;
+rotor_x = dom_adjacent_center(base_d, wheel_r, DOM_MARGIN_PART_GAP);
 
 module {mod_name}() {{
     difference() {{ // [STRUCTURAL_WRAP_START]
@@ -170,7 +170,7 @@ module {mod_name}() {{
             mech_rotary_click_dial_pair(
                 dial_pos = [0.0, 0.0],
                 rotor_pos = [rotor_x, 0.0],
-                sprue_p1 = [base_d * 0.5 - 1.2, 0.0],
+                sprue_p1 = [dom_sprue_anchor(base_d * 0.5), 0.0],
                 base_z = base_h,
                 wheel_r = wheel_r,
                 body_color = {prim_col},
@@ -220,7 +220,7 @@ gielis_m = 6; // [3:1:16]
 core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 /* [Hidden] */
-rotor_x = base_d * 0.5 + wheel_r + 8.0;
+rotor_x = dom_adjacent_center(base_d, wheel_r, DOM_MARGIN_PART_GAP);
 
 module {mod_name}() {{
     with_theme("{theme}") {{
@@ -244,7 +244,7 @@ module {mod_name}() {{
                 mech_superformula_dial_pair(
                     dial_pos = [0.0, 0.0],
                     rotor_pos = [rotor_x, 0.0],
-                    sprue_p1 = [base_d * 0.42 - 1.2, 0.0],
+                    sprue_p1 = [dom_sprue_anchor(base_d * 0.42), 0.0],
                     base_z = base_h,
                     wheel_r = wheel_r,
                     preset = "lotus",
@@ -294,7 +294,7 @@ frame_h = 4.6; // [4.4:0.2:8.0]
 core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_truss", "radial_web", "solid"]
 
 /* [Hidden] */
-shutter_y = frame_d * 0.5 + 20.0;
+shutter_y = dom_adjacent_center(frame_d, 12.0, DOM_MARGIN_PART_GAP);
 
 module {mod_name}() {{
     difference() {{ // [STRUCTURAL_WRAP_START]
@@ -310,11 +310,11 @@ module {mod_name}() {{
             mech_captive_slider_pair(
                 track_pos = [0.0, 0.0],
                 shutter_pos = [0.0, shutter_y],
-                sprue_p1 = [0.0, frame_d * 0.5 - 1.2],
+                sprue_p1 = [0.0, dom_sprue_anchor(frame_d * 0.5)],
                 base_z = frame_h,
-                rail_len = frame_w - 16.0,
+                rail_len = dom_content_span(frame_w, 8.0),
                 rail_y = 14.5,
-                shutter_w = (frame_w - 22.0) * 0.52,
+                shutter_w = dom_content_span(frame_w, 11.0) * 0.52,
                 body_color = {prim_col},
                 accent_color = {acc_col}
             );
@@ -360,7 +360,7 @@ core_pattern = "{core_mode}"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_
 /* [Hidden] */
 base_h   = 4.6;
 plate_z  = 15.2;
-cap_x    = pad_w * 0.5 + 15.0;
+cap_x    = dom_adjacent_center(pad_w, 8.7, 6.3);
 
 module {mod_name}() {{
     vit_assert_range(key_pitch, "cherry_mx_1u", "key_pitch");
@@ -384,8 +384,8 @@ module {mod_name}() {{
                         up(base_h - 0.2)
                             linear_extrude(height = 1.0, convexity = 6)
                                 difference() {{
-                                    dom_rounded_rect_2d(pad_w - 4.0, pad_d - 4.0, 5.5);
-                                    dom_rounded_rect_2d(pad_w - 10.0, pad_d - 10.0, 4.0);
+                                    dom_rounded_rect_2d(dom_content_span(pad_w, DOM_BORDER_WALL), dom_content_span(pad_d, DOM_BORDER_WALL), 5.5);
+                                    dom_rounded_rect_2d(dom_content_span(pad_w, DOM_BORDER_WALL, 3.0), dom_content_span(pad_d, DOM_BORDER_WALL, 3.0), 4.0);
                                 }}
                 }}
                 io_cherry_mx_cluster_mask(
@@ -404,7 +404,7 @@ module {mod_name}() {{
                 cap_x = cap_x,
                 start_y = 10.5,
                 pitch_y = 21.0,
-                sprue_from_x = pad_w * 0.5 - 1.2,
+                sprue_from_x = dom_sprue_anchor(pad_w * 0.5),
                 cap_colors = [{acc_col}],
                 sprue_color = {prim_col}
             );

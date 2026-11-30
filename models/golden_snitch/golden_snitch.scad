@@ -41,15 +41,16 @@ core_pattern = "radial_web"; // ["honeycomb", "isogrid", "ortho_rib", "diamond_t
 /* [Hidden] */
 sphere_fn = $preview ? 56 : 112;
 
-// Door & Hinge internal datum parameters
+// Door & Hinge internal datum parameters (scaled with r_outer / 58.0)
+r_sc = r_outer / 58.0;
 door_az = 16;              // Right-side doorway azimuth (deg)
-r_door_cap = 21.5;         // Outer circular door radius
-r_door_bore = 19.0;        // Inner doorway opening radius
-door_x_back = 50.5;        // Flat inner face X in door-local frame
-door_x_step = 52.1;        // Rebate stop plane X in door-local frame
-hinge_x = 53.6;            // Hinge axis X (hinge_x - r_knuckle == door_x_back -> flat on Z=0!)
-hinge_y = 23.8;            // Hinge axis Y on rear edge of circular door
-r_knuckle = 3.1;           // Hinge barrel outer radius (3.1mm -> 53.6 - 3.1 = 50.5)
+r_door_cap = 21.5 * r_sc;  // Outer circular door radius
+r_door_bore = 19.0 * r_sc; // Inner doorway opening radius
+door_x_back = 50.5 * r_sc; // Flat inner face X in door-local frame
+door_x_step = 52.1 * r_sc; // Rebate stop plane X in door-local frame
+hinge_x = 53.6 * r_sc;     // Hinge axis X (hinge_x - r_knuckle == door_x_back -> flat on Z=0!)
+hinge_y = 23.8 * r_sc;     // Hinge axis Y on rear edge of circular door
+r_knuckle = 3.1 * r_sc;    // Hinge barrel outer radius (3.1mm -> 53.6 - 3.1 = 50.5)
 knuckle_h = 10.4;          // Center door knuckle height
 
 // Wing Joint internal datum parameters
@@ -309,12 +310,12 @@ module secret_chamber_cutout() {
             }
         }
 
-        // Preserve annular doorway seating collar around the circular rebated door (x >= 48.0)
+        // Preserve annular doorway seating collar around the circular rebated door (x >= 47.2 * r_sc)
         up(sphere_z)
             rotate([0, 0, door_az])
                 rotate([0, 90, 0])
-                    up(47.2)
-                        cylinder(h = 14.0, r = r_door_cap + 3.5, $fn = 48);
+                    up(47.2 * r_sc)
+                        cylinder(h = 14.0 * r_sc, r = r_door_cap + 3.5, $fn = 48);
 
         // Preserve solid backing pads behind left & right angled wing sockets so sockets remain blind
         for (side = [-1, 1])
@@ -340,8 +341,8 @@ module secret_chamber_cutout() {
 module doorway_and_hinge_cutouts() {
     // 1. Through-bore into secret chamber with subtle 45-deg teardrop peak at top for clean bridging
     rotate([0, 90, 0])
-        up(28.0)
-            linear_extrude(height = door_x_step - 28.0 + eps, convexity = 4)
+        up(28.0 * r_sc)
+            linear_extrude(height = door_x_step - 28.0 * r_sc + eps, convexity = 4)
                 union() {
                     circle(r = r_door_bore, $fn = 64);
                     // Gentle pointed arch crest (-X in rotated 2D = +Z in body frame)
@@ -358,12 +359,12 @@ module doorway_and_hinge_cutouts() {
         up(door_x_step - door_gap)
             cylinder(h = bevel_h + eps, r1 = r_door_bore, r2 = r_door_cap, $fn = 72);
         up(door_x_step - door_gap + bevel_h)
-            cylinder(h = 12.0, r = r_door_cap, $fn = 72);
+            cylinder(h = 15.0 * r_sc, r = r_door_cap, $fn = 72);
     }
 
     // 3. Clearance slot on rear rim for the door's center hinge knuckle & bridge arm
-    translate([door_x_back - door_gap, hinge_y - 6.0, -(knuckle_h / 2 + hinge_axial_gap)])
-        cube([12.0, 10.5, knuckle_h + 2 * hinge_axial_gap]);
+    translate([door_x_back - door_gap, hinge_y - 6.0 * r_sc, -(knuckle_h / 2 + hinge_axial_gap)])
+        cube([12.0 * r_sc, 10.5 * r_sc, knuckle_h + 2 * hinge_axial_gap]);
 
     // 4. Coaxial vertical 1.75mm filament pin hole through both upper & lower body hinge lugs
     translate([hinge_x, hinge_y, 0])
@@ -380,7 +381,7 @@ module body_hinge_lugs() {
     hull() {
         translate([hinge_x, hinge_y, lug_z_inner])
             cylinder(h = lug_h, r = r_knuckle, $fn = 28);
-        translate([hinge_x - 5.2, hinge_y - 2.2, lug_z_inner])
+        translate([hinge_x - 8.5 * r_sc, hinge_y - 2.2, lug_z_inner])
             cube([3.0, 4.4, lug_h]);
     }
 
@@ -388,9 +389,9 @@ module body_hinge_lugs() {
     hull() {
         translate([hinge_x, hinge_y, -lug_z_inner - lug_h])
             cylinder(h = lug_h, r = r_knuckle, $fn = 28);
-        translate([hinge_x - 5.2, hinge_y - 2.2, -lug_z_inner - lug_h])
+        translate([hinge_x - 8.5 * r_sc, hinge_y - 2.2, -lug_z_inner - lug_h])
             cube([3.0, 4.4, lug_h]);
-        translate([hinge_x - 4.8, hinge_y - 1.5, -lug_z_inner - lug_h - 4.8])
+        translate([hinge_x - 8.0 * r_sc, hinge_y - 1.5, -lug_z_inner - lug_h - 4.8])
             cube([2.0, 3.0, 0.8]);
     }
 }

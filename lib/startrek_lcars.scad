@@ -152,6 +152,108 @@ module st_dovetail_shutter_plate(
     );
 }
 
+module st_click_pawl_rotor_3d(
+    r_inner = 13.0,
+    tooth_h = 0.95,
+    pawl_count = 3,
+    pawl_h = 3.2,
+    arm_w = 1.45,
+    tip_r = 0.95,
+    tip_drop = 1.1,
+    axle_r = 4.4,
+    total_h = 8.8,
+    knurl_count = 12,
+    pawl_color = undef,
+    drum_color = undef
+) {
+    mech_click_pawl_rotor_3d(
+        r_inner = r_inner,
+        tooth_h = tooth_h,
+        pawl_count = pawl_count,
+        pawl_h = pawl_h,
+        arm_w = arm_w,
+        tip_r = tip_r,
+        tip_drop = tip_drop,
+        axle_r = axle_r,
+        total_h = total_h,
+        knurl_count = knurl_count,
+        pawl_color = pawl_color,
+        drum_color = drum_color
+    );
+}
+
+module st_internal_ratchet_click_pair(
+    dial_pos = [0.0, 0.0],
+    rotor_pos = [56.0, 0.0],
+    sprue_p1 = [38.0, 0.0],
+    base_z = 6.2,
+    r_inner = 11.5,
+    teeth = 12,
+    tooth_h = 0.95,
+    axle_r = 4.4,
+    rotor_h = 7.4,
+    ring_color = undef,
+    pawl_color = undef,
+    drum_color = undef,
+    sprue_color = undef
+) {
+    mech_internal_ratchet_click_pair(
+        dial_pos = dial_pos,
+        rotor_pos = rotor_pos,
+        sprue_p1 = sprue_p1,
+        base_z = base_z,
+        r_inner = r_inner,
+        teeth = teeth,
+        tooth_h = tooth_h,
+        axle_r = axle_r,
+        rotor_h = rotor_h,
+        ring_color = ring_color,
+        pawl_color = pawl_color,
+        drum_color = drum_color,
+        sprue_color = sprue_color
+    );
+}
+
+module st_turret_pedestal_ratchet_mount(
+    base_z = 6.2,
+    turret_top_z = 19.0,
+    r_pitch = 7.8,
+    teeth = 16,
+    tooth_h = 0.85,
+    axle_r = 4.6,
+    axle_h = 8.2,
+    rotor_r = undef,
+    well_inner_r = undef,
+    pedestal_color = undef,
+    ratchet_color = undef
+) {
+    mech_turret_pedestal_ratchet_mount(
+        base_z = base_z,
+        turret_top_z = turret_top_z,
+        r_pitch = r_pitch,
+        teeth = teeth,
+        tooth_h = tooth_h,
+        axle_r = axle_r,
+        axle_h = axle_h,
+        rotor_r = rotor_r,
+        well_inner_r = well_inner_r,
+        pedestal_color = pedestal_color,
+        ratchet_color = ratchet_color
+    );
+}
+
+module st_tslot_throttle_slot_cutter(slot_len = 76.0, track_x = 0.0, track_y = -10.0, base_h = 6.2, throat_w = 8.4) {
+    mech_tslot_throttle_slot_cutter(slot_len = slot_len, track_x = track_x, track_y = track_y, base_h = base_h, throat_w = throat_w);
+}
+
+module st_tslot_throttle_detents(stops = 7, pitch = 9.0, track_x = 0.0, track_y = -10.0, base_h = 6.2, throat_w = 8.4, tooth_color = undef) {
+    mech_tslot_throttle_detents(stops = stops, pitch = pitch, track_x = track_x, track_y = track_y, base_h = base_h, throat_w = throat_w, tooth_color = tooth_color);
+}
+
+module st_tslot_tuning_fork_knob_3d(base_h = 6.2, throat_w = 8.4, shoe_len = 16.0, handle_w = 16.0, handle_d = 20.0, handle_h = 3.2, shoe_color = undef, handle_color = undef) {
+    mech_tslot_tuning_fork_knob_3d(base_h = base_h, throat_w = throat_w, shoe_len = shoe_len, handle_w = handle_w, handle_d = handle_d, handle_h = handle_h, shoe_color = shoe_color, handle_color = handle_color);
+}
+
 module st_pass_through_cable_jaw_2d(dock_depth = 52.0, cord_d = 4.4, throat_ratio = 0.78) {
     mnt_pass_through_cable_jaw_2d(
         dock_depth = dock_depth,

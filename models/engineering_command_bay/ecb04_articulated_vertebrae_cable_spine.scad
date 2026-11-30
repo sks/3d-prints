@@ -127,8 +127,8 @@ module ecb04_vertebrae_link() {
         }
 
         // Front 10.4 mm WS2812B / COB Neon Strip Channel behind the central front spine web (z = 11.5..36.5 mm)
-        translate([0, -link_d * 0.5 + 1.8, 24.0])
-            cube([10.4, 1.8, 25.0], center = true);
+        translate([0, -link_d * 0.5 + 0.9 + (wall_t + 1.0) * 0.5, 24.0])
+            cube([10.4, wall_t + 1.0, 25.0], center = true);
 
         // Bottom 8.3 mm C-Socket (240-deg wrap with 5.8 mm snap-entry throat at -Z and 45-deg self-supporting roof at +Z)
         // Note: rotate([0, 90, 0]) maps 2D (-X) -> 3D (+Z) and 2D (+X) -> 3D (-Z)

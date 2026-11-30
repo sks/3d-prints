@@ -117,7 +117,7 @@ module er14_borg_transwarp_conduit_desk_pillar() {
                     linear_extrude(height = ER_DIFFUSER_H, convexity = 6)
                         difference() {
                             circle(d = base_d - 10.0, $fn = 6);
-                            circle(d = core_d + 4.4, $fn = 6);
+                            circle(d = core_d + 4.0, $fn = 6);
                         }
             }
         }

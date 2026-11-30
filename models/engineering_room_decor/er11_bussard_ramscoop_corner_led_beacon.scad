@@ -102,9 +102,9 @@ module er11_bussard_ramscoop_corner_led_beacon() {
                             union() {
                                 zrot_copies(rots = [15, 30, 45, 60, 75])
                                         translate([beacon_r * 0.50, 0])
-                                            st_rounded_rect_2d(beacon_r * 0.72, 4.4, 1.5);
+                                            st_rounded_rect_2d(beacon_r * 0.68, 4.4, 1.5);
                                 translate([focal_xy, focal_xy])
-                                    circle(r = 14.5 * b_sc, $fn = 36);
+                                    circle(r = 12.0 * b_sc, $fn = 36);
                             }
                             translate([4, 4])
                                 square([beacon_r, beacon_r]);
@@ -124,10 +124,10 @@ module er11_bussard_ramscoop_corner_led_beacon() {
         // Diagonal Rear 12.4 mm WLED Strip Channel on Z = 0 + Cross Feeder Trench
         translate([beacon_r * 0.45, beacon_r * 0.45, 0])
             rotate([0, 0, -45])
-                er_led_strip_channel(len = beacon_r * 1.15, strip_w = 14.0, depth = 3.0);
+                er_led_strip_channel(len = beacon_r * 0.85, strip_w = 14.0, depth = 3.6);
         translate([beacon_r * 0.36, beacon_r * 0.36, 0])
             rotate([0, 0, 45])
-                er_led_strip_channel(len = beacon_r * 0.85, strip_w = 12.4, depth = 3.0);
+                er_led_strip_channel(len = beacon_r * 0.75, strip_w = 12.4, depth = 3.6);
 
         // Dual 3M Command-Strip Recesses along X and Y Corner Flanges (clear of open sector windows)
         translate([beacon_r * 0.52, 11.0, 0])

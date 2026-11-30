@@ -281,3 +281,30 @@ function dom_socket_min_total_h(
     axle_clear = DOM_PAD_AXLE_CLEAR
 ) = h_ratchet + (dom_socket_r(r_pitch, tooth_h) - (axle_r + axle_clear)) + 1.50;
 
+// 9. Compile-Time CSS Box-Model Containment Assertion
+// Verifies that a feature of `[feat_w, feat_d]` centered at `[fx, fy]` fits strictly
+// inside the inner content box of `[outer_w, outer_d]` after subtracting `border + pad`.
+module dom_assert_in_bounds(
+    feature_xy = [0.0, 0.0],
+    feature_size = [10.0, 10.0],
+    container_size = [80.0, 60.0],
+    border = DOM_BORDER_WALL,
+    pad = 0.0,
+    name = "deck_feature"
+) {
+    fw = is_list(feature_size) ? feature_size[0] : feature_size;
+    fd = is_list(feature_size) ? feature_size[1] : feature_size;
+    max_x = dom_content_span(container_size[0], border, pad) * 0.5;
+    max_y = dom_content_span(container_size[1], border, pad) * 0.5;
+    assert(
+        abs(feature_xy[0]) + fw * 0.5 <= max_x + 0.01 &&
+        abs(feature_xy[1]) + fd * 0.5 <= max_y + 0.01,
+        str(
+            "CSS box-model overflow: '", name, "' at [", feature_xy[0], ", ", feature_xy[1],
+            "] with size [", fw, ", ", fd, "] overflows container inner content box [±",
+            max_x, ", ±", max_y, "] (container=", container_size, ", border=", border, ", pad=", pad, ")"
+        )
+    );
+}
+
+

@@ -112,7 +112,29 @@ Always follow the **8 Mechanical Engineering Laws** below, compose **all new des
 
 - **Failure Mode**: Carving underside honeycomb pockets without hardware keep-out zones erodes the `z = 0..1.4 mm` retaining lip of `er_keyhole_thru`, breaks the press-fit walls of `st_mag_pocket_bottom`, or perforates `er_command_strip_recess` and `er_led_strip_channel`; conversely, leaving `6–14 mm` bases capped at shallow `3.4 mm` pockets wastes filament as a solid bottom brick, while unvented internal WLED/NFC cavities create `shells > 1` trapped air voids.
 - **Required Pattern**:
-  - Slim exterior bases (`4.4–4.8 mm` without `8×3 mm` magnets; `5.8 mm` above `8×3 mm` magnets for `>= 0.72 mm` septum) and use `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `core_pattern` (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`) and multi-tier safe `zones = [..., [zx, zy, zw, zd, zh]]` (`_fdm_cell_zone_h` / `_fdm_max_zone_h`) so thick plinths get deep `4.8–10.5 mm` ribs, thin rotors get `1.7 mm` pockets, and all keyholes, magnets, Command strips, `0.8 mm` `ER_DIFFUSER_WHITE` WLED channels, and DIY IoT sensor bays (`st_ntag215_sticker_recess`, `st_wled_channel_vaulted`, `st_iot_sensor_pocket_vaulted`) remain 100% solid and externally vented (`shells == 1`).
+  - Slim exterior bases (`4.4–4.8 mm` without `8×3 mm` magnets; `5.8 mm` above `8×3 mm` magnets for `>= 0.72 mm` septum) and use `fdm_structural_core_cutter(...)` (`lib/fdm_std.scad`) with `core_pattern` (`"honeycomb"`, `"isogrid"`, `"ortho_rib"`, `"diamond_truss"`, `"radial_web"`, `"solid"`), `scale_xy = [min([param1 / def1, ...]), max([param1 / def1, ...])]`, and multi-tier safe `zones = [..., [zx, zy, zw, zd, zh]]` (`_fdm_cell_zone_h` / `_fdm_max_zone_h`) so thick plinths get deep `4.8–10.5 mm` ribs, thin rotors get `1.7 mm` pockets, and all keyholes, magnets, Command strips, `0.8 mm` `ER_DIFFUSER_WHITE` WLED channels, and DIY IoT sensor bays (`st_ntag215_sticker_recess`, `st_wled_channel_vaulted`, `st_iot_sensor_pocket_vaulted`) remain 100% solid and externally vented (`shells == 1`).
+
+---
+
+## 10. CSS Box-Model Spacing & Self-Coupled Physical Mating Primitives (`lib/domains/design_tokens.scad` & `lib/domains/mechanisms.scad`)
+
+- **Failure Mode (Uncoupled Magic Numbers & Impossible Physical Fit)**:
+  1. Writing 8–10 separate hardcoded numbers for an internal ratchet + click-pawl rotor (`r_outer`, `r_inner`, `arm_len`, `r_hub`, `r_drum`, `r_bore`, `r_chamfer`, `r_snap`) or dovetail rail + shutter (`rail_y_off`, `rail_w`, `overhang`, `shutter_bot_d`, `shutter_top_d`) causes parts to jam or fail to fit when any radius changes.
+  2. Placing a wide rotor (`r_rotor = 28–30 mm`) over a recessed hex-bit/pen turret well (`r_well = 20–22 mm`) with the axle and ratchet sitting on the floor (`z = base_h = 6.2 mm`) makes it physically impossible for the rotor to reach the axle.
+  3. Making the lower retaining shoe of a T-slot throttle (`rf07`, `rf14`, `st24`) a solid un-slotted bulb wider than the `8.4 mm` upper slot throat (or putting detent teeth inside `difference()` where the slot cutter erases them) makes the knob impossible to insert.
+  4. Hardcoding feature positions (`cannon_dx = 38.0`, `rail_y = 24.0`, `sprue_p2 = [rotor_x - 29.5, 0]`) causes features to punch through outer walls or sprues to detach when Customizer sliders scale to `MIN` or `MAX`.
+- **Required Pattern**:
+  - **Use CSS Box-Model Reflow Functions (`lib/domains/design_tokens.scad`)**:
+    - `dom_content_span(outer_span, border, pad)` for inner cavity widths/depths.
+    - `dom_edge_inset(outer_span, feature_span, pad, border)` for perimeter-inset features (turrets, keyholes, rails, cable jaws).
+    - `dom_adjacent_center(parent_span, child_radius, margin)` for `Z = 0` sibling parts (`Part B/C`).
+    - `dom_sprue_anchor(half_span, overlap)` and `dom_sprue_target(child_center, child_radius, dir_sign, overlap)` for breakaway sprues.
+    - `dom_distribute_1d(count, avail_span, max_pitch)` for evenly spaced button, detent, or silo rows.
+  - **Use Self-Coupled Mechanism Modules & Derivation Functions (`lib/domains/mechanisms.scad`)**:
+    - **Internal Ratchet + Click Pawl**: Use `mech_internal_ratchet_click_pair(...)` (or `mech_click_pawl_rotor_3d(...)` + `dom_ir_outer_r`, `dom_pawl_arm_len`, `dom_pawl_hub_r`, `dom_pawl_drum_r`) and `mech_assert_pawl_ratchet_fit(...)`.
+    - **Wide Rotor over Recessed Turret Well**: Use `mech_turret_pedestal_ratchet_mount(base_z, turret_top_z, ...)` + `mech_assert_turret_well_fit(...)` so a central pedestal elevates `hub_z >= turret_top_z`.
+    - **Captive 45° Dovetail Slider**: Use `mech_captive_slider_pair(...)` (or `dom_dovetail_rail_y_off`, `dom_dovetail_shutter_top_d`, `dom_dovetail_rail_top_shift`, `dom_dovetail_rail_top_w`, `dom_dovetail_detent_rail_y`, `dom_dovetail_detent_bump_y`, `dom_dovetail_relief_y`) and `mech_assert_dovetail_fit(...)`.
+    - **Captive T-Slot Linear Throttle**: Use `mech_tslot_throttle_slot_cutter(...)` inside `difference()`, `mech_tslot_throttle_detents(...)` outside `difference()`, and `mech_tslot_tuning_fork_knob_3d(...)` on `Z = 0`.
 
 ---
 

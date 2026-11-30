@@ -351,6 +351,26 @@ def audit_and_fix_shared_libraries(repo_root: Path, apply_fix: bool = False) -> 
             issues.append(
                 "lib/fdm_std.scad: missing shape-adaptive wall/rib thickness helpers (fdm_shape_wall_t / fdm_shape_rib_t / fdm_shape_rim_w)"
             )
+        if "scale_xy" not in fdm_text:
+            issues.append(
+                "lib/fdm_std.scad: fdm_structural_core_cutter is missing scale_xy Customizer scaling support"
+            )
+
+    tokens_path = repo_root / "lib" / "domains" / "design_tokens.scad"
+    if tokens_path.exists():
+        tok_text = tokens_path.read_text(encoding="utf-8")
+        for req_sym in (
+            "DOM_BORDER_WALL",
+            "DOM_PAD_INSET",
+            "DOM_MARGIN_PART_GAP",
+            "dom_content_span",
+            "dom_edge_inset",
+            "dom_adjacent_center",
+            "dom_pawl_arm_len",
+            "dom_dovetail_rail_y_off",
+        ):
+            if req_sym not in tok_text:
+                issues.append(f"lib/domains/design_tokens.scad: missing CSS box-model token/function '{req_sym}'")
 
     return issues, fixes
 
@@ -652,19 +672,24 @@ def audit_physical_mating_fit(code: str, text: str, scope: dict[str, float]) -> 
         re.DOTALL,
     )
     shutter_re = re.compile(
-        r"hull\s*\(\s*\)\s*\{\s*linear_extrude\s*\([^)]+\)\s*(?:st_rounded_rect_2d|dom_rounded_rect_2d)\s*\(\s*[^,]+\s*,\s*([^,)]+)\s*,[^)]+\)\s*;\s*"
+        r"hull\s*\(\s*\)\s*\{\s*(?:(?:up|translate)\s*\([^)]+\)\s*)?linear_extrude\s*\([^)]+\)\s*(?:st_rounded_rect_2d|dom_rounded_rect_2d)\s*\(\s*[^,]+\s*,\s*([^,)]+)\s*,[^)]+\)\s*;\s*"
         r"(?:up|translate)\s*\([^)]+\)\s*linear_extrude\s*\([^)]+\)\s*(?:st_rounded_rect_2d|dom_rounded_rect_2d)\s*\(\s*[^,]+\s*,\s*([^,)]+)\s*,[^)]+\)\s*;",
         re.DOTALL,
     )
     m_rail = rail_re.search(code)
-    m_shut = shutter_re.search(code[m_rail.end() :]) if m_rail else None
-    if m_rail and m_shut:
+    if m_rail:
         ry_off = eval_scad_numeric_expr(m_rail.group(1), scope)
         rw_bot = eval_scad_numeric_expr(m_rail.group(2), scope)
         shift = eval_scad_numeric_expr(m_rail.group(3), scope)
         rw_top = eval_scad_numeric_expr(m_rail.group(4), scope)
-        sh_bot = eval_scad_numeric_expr(m_shut.group(1), scope)
-        sh_top = eval_scad_numeric_expr(m_shut.group(2), scope)
+        sh_bot = None
+        sh_top = None
+        for cand_shut in shutter_re.finditer(code[m_rail.end() :]):
+            cb = eval_scad_numeric_expr(cand_shut.group(1), scope)
+            ct = eval_scad_numeric_expr(cand_shut.group(2), scope)
+            if cb is not None and ct is not None and float(cb) >= float(ct):
+                sh_bot, sh_top = cb, ct
+                break
         if all(v is not None for v in (ry_off, rw_bot, shift, rw_top, sh_bot, sh_top)):
             ch_bot = 2.0 * (float(ry_off) - float(rw_bot) * 0.5)  # type: ignore[arg-type]
             ch_top = 2.0 * (float(ry_off) - float(shift) - float(rw_top) * 0.5)  # type: ignore[arg-type]

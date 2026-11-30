@@ -63,7 +63,7 @@ module st38_ferengi_latinum_coin_sorter() {
             // 2. Gold-Pressed Latinum Coin Tubes & Walled Inclined Gravity Sorting Chute
             st_color(ST_LCARS_GOLD) {
                 up(base_h - 0.2)
-                    linear_extrude(height = tube_h, convexity = 8)
+                    linear_extrude(height = tube_h + 0.2, convexity = 8)
                         st_rounded_rect_2d(eff_vault_l - 4.0, eff_vault_d - 4.0, 7.0);
 
                 // Sloped Gravity Coin-Sorting Chute spanning across all 4 coin silos (high at -X, low at +X)

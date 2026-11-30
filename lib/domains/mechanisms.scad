@@ -524,31 +524,45 @@ module mech_click_pawl_rotor_3d(
     total_h = 8.8,
     knurl_count = 12,
     knurl_l = 1.6,
-    knurl_w = 2.0
+    knurl_w = 2.0,
+    pawl_color = undef,
+    drum_color = undef
 ) {
+    pw_c    = is_undef(pawl_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : pawl_color;
+    dr_c    = is_undef(drum_color) ? dom_token("highlight", CLR_SILVER) : drum_color;
     arm_len = dom_pawl_arm_len(r_inner, tooth_h, tip_r);
     r_hub   = dom_pawl_hub_r(arm_len, arm_w, DOM_PAD_PAWL_FLEX_GAP);
     r_drum  = dom_pawl_drum_r(r_hub, DOM_PAD_PAWL_DRUM_INSET);
     r_bore  = axle_r + DOM_PAD_AXLE_CLEAR;
     r_cham  = axle_r + 1.4 + DOM_PAD_FLANGE_CLEAR;
     r_snap  = r_bore + DOM_PAD_SNAP_CATCH;
+    mech_assert_pawl_ratchet_fit(
+        r_inner = r_inner,
+        tooth_h = tooth_h,
+        arm_len = arm_len,
+        r_hub = r_hub,
+        arm_w = arm_w,
+        tip_r = tip_r
+    );
     difference() {
         union() {
-            linear_extrude(height = pawl_h, convexity = 8)
-                union() {
-                    circle(r = r_hub, $fn = 48);
-                    zrot_copies(n = pawl_count)
-                        mech_click_pawl_2d(arm_len = arm_len, arm_w = arm_w, tip_r = tip_r, tip_drop = tip_drop);
-                }
-            translate([0, 0, pawl_h - 0.2])
-                linear_extrude(height = total_h - (pawl_h - 0.2), convexity = 8)
+            fdm_color(pw_c)
+                linear_extrude(height = pawl_h, convexity = 8)
                     union() {
-                        circle(r = r_drum, $fn = 48);
-                        if (knurl_count > 0)
-                            zrot_copies(n = knurl_count)
-                                translate([r_drum - 0.2, 0])
-                                    dom_rounded_rect_2d(knurl_l, knurl_w, 0.5);
+                        circle(r = r_hub, $fn = 48);
+                        zrot_copies(n = pawl_count)
+                            mech_click_pawl_2d(arm_len = arm_len, arm_w = arm_w, tip_r = tip_r, tip_drop = tip_drop);
                     }
+            fdm_color(dr_c)
+                translate([0, 0, pawl_h - 0.2])
+                    linear_extrude(height = total_h - (pawl_h - 0.2), convexity = 8)
+                        union() {
+                            circle(r = r_drum, $fn = 48);
+                            if (knurl_count > 0)
+                                zrot_copies(n = knurl_count)
+                                    translate([r_drum - 0.2, 0])
+                                        dom_rounded_rect_2d(knurl_l, knurl_w, 0.5);
+                        }
         }
         translate([0, 0, -0.5])
             cylinder(h = total_h + 2.0, r = r_bore, $fn = 36);
@@ -556,6 +570,260 @@ module mech_click_pawl_rotor_3d(
             cylinder(h = 1.7, r1 = r_cham, r2 = r_bore, $fn = 36);
         translate([0, 0, total_h - 1.3])
             cylinder(h = 1.8, r1 = r_bore, r2 = r_snap, $fn = 36);
+    }
+}
+
+//! @component mech_internal_ratchet_mount
+//! @domain Mechanisms
+//! @summary Stationary Part-A mount for an internal-ratchet click-pawl dial (internal ratchet ring + conical-fillet split-fork axle post).
+//! @snippet_z0 mech_internal_ratchet_mount(base_z = 6.2, r_inner = 11.5, teeth = 12, axle_r = 4.4);
+//! @snippet_bosl2 mech_internal_ratchet_click_pair(dial_pos=[0,0], rotor_pos=[56,0], sprue_p1=[38,0], r_inner=11.5);
+module mech_internal_ratchet_mount(
+    base_z = 6.2,
+    r_inner = 11.5,
+    wall_pad = DOM_PAD_RATCHET_WALL,
+    teeth = 12,
+    tooth_h = 0.95,
+    ratchet_h = 3.8,
+    axle_r = 4.4,
+    axle_h = 6.8,
+    flange_h = 1.2,
+    ring_color = undef,
+    axle_color = undef
+) {
+    rg_c    = is_undef(ring_color) ? dom_token("accent_secondary", CLR_ACCENT_CYAN) : ring_color;
+    ax_c    = is_undef(axle_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : axle_color;
+    r_outer = dom_ir_outer_r(r_inner, wall_pad);
+    fdm_color(rg_c)
+        up(base_z - 0.2)
+            linear_extrude(height = ratchet_h, convexity = 8)
+                mech_internal_ratchet_2d(r_outer = r_outer, r_inner = r_inner, teeth = teeth, tooth_h = tooth_h);
+    fdm_color(ax_c)
+        mech_rotary_axle_post(
+            base_z = base_z,
+            post_r = axle_r,
+            post_h = axle_h,
+            flange_r = axle_r + 1.4,
+            flange_h = flange_h
+        );
+}
+
+//! @component mech_internal_ratchet_click_pair
+//! @domain Mechanisms
+//! @summary One-call self-coupled internal-ratchet + tangential J-loop click-pawl rotor pair: auto-derives `r_outer`, `arm_len`, `r_hub`, `r_drum`, counterbores, and sprue endpoints from `r_inner` and `axle_r` so mating parts never jam or drift out of sync.
+//! @snippet_z0 mech_internal_ratchet_click_pair(dial_pos=[0,0], rotor_pos=[56,0], sprue_p1=[38,0], base_z=6.2, r_inner=11.5);
+//! @snippet_bosl2 with_theme("retro") mech_internal_ratchet_click_pair(dial_pos=[0,0], rotor_pos=[56,0], sprue_p1=[38,0], r_inner=11.5);
+module mech_internal_ratchet_click_pair(
+    dial_pos = [0.0, 0.0],
+    rotor_pos = [56.0, 0.0],
+    sprue_p1 = [38.0, 0.0],
+    base_z = 6.2,
+    r_inner = 11.5,
+    wall_pad = DOM_PAD_RATCHET_WALL,
+    teeth = 12,
+    tooth_h = 0.95,
+    ratchet_h = 3.8,
+    axle_r = 4.4,
+    rotor_h = 7.4,
+    arm_w = 1.45,
+    tip_r = 0.95,
+    knurl_count = 12,
+    sprue_w = 2.2,
+    sprue_h = 1.0,
+    ring_color = undef,
+    pawl_color = undef,
+    drum_color = undef,
+    sprue_color = undef
+) {
+    sp_c     = is_undef(sprue_color) ? dom_token("surface_alt", CLR_SLATE_GREY) : sprue_color;
+    arm_len  = dom_pawl_arm_len(r_inner, tooth_h, tip_r);
+    r_hub    = dom_pawl_hub_r(arm_len, arm_w, DOM_PAD_PAWL_FLEX_GAP);
+    dir_v    = rotor_pos - sprue_p1;
+    dir_norm = max(0.001, norm(dir_v));
+    sprue_p2 = rotor_pos - (dir_v / dir_norm) * (r_hub - 0.6);
+
+    translate([dial_pos[0], dial_pos[1], 0])
+        mech_internal_ratchet_mount(
+            base_z = base_z,
+            r_inner = r_inner,
+            wall_pad = wall_pad,
+            teeth = teeth,
+            tooth_h = tooth_h,
+            ratchet_h = ratchet_h,
+            axle_r = axle_r,
+            axle_h = rotor_h - 0.6,
+            ring_color = ring_color,
+            axle_color = pawl_color
+        );
+
+    translate([rotor_pos[0], rotor_pos[1], 0])
+        mech_click_pawl_rotor_3d(
+            r_inner = r_inner,
+            tooth_h = tooth_h,
+            arm_w = arm_w,
+            tip_r = tip_r,
+            axle_r = axle_r,
+            total_h = rotor_h,
+            knurl_count = knurl_count,
+            pawl_color = pawl_color,
+            drum_color = drum_color
+        );
+
+    fdm_color(sp_c)
+        mech_breakaway_sprue(p1 = sprue_p1, p2 = sprue_p2, w = sprue_w, h = sprue_h);
+}
+
+//! @component mech_turret_pedestal_ratchet_mount
+//! @domain Mechanisms
+//! @summary Central tapered pedestal column + external ratchet gear + split-fork snap axle (`flange_h=0`) that elevates a wide gyro/shuriken rotor flush with or above a recessed hex-bit/pen turret ring (`turret_top_z`).
+//! @snippet_z0 mech_turret_pedestal_ratchet_mount(base_z = 6.2, turret_top_z = 19.0, rotor_r = 28.0, well_inner_r = 21.0);
+//! @snippet_bosl2 mech_turret_pedestal_ratchet_mount(base_z = 6.2, turret_top_z = 19.0, r_pitch = 7.8, teeth = 16, axle_r = 4.6);
+module mech_turret_pedestal_ratchet_mount(
+    base_z = 6.2,
+    turret_top_z = 19.0,
+    r_pitch = 7.8,
+    teeth = 16,
+    tooth_h = 0.85,
+    ratchet_h = 3.0,
+    axle_r = 4.6,
+    axle_h = 8.2,
+    rotor_r = undef,
+    well_inner_r = undef,
+    pedestal_color = undef,
+    ratchet_color = undef
+) {
+    pd_c  = is_undef(pedestal_color) ? dom_token("surface", CLR_HULL_DARK) : pedestal_color;
+    rt_c  = is_undef(ratchet_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : ratchet_color;
+    hub_z = max(base_z, turret_top_z);
+    if (!is_undef(rotor_r) && !is_undef(well_inner_r)) {
+        mech_assert_turret_well_fit(
+            rotor_r = rotor_r,
+            well_inner_r = well_inner_r,
+            hub_z = hub_z,
+            well_top_z = turret_top_z
+        );
+    }
+    if (hub_z > base_z + 0.2) {
+        fdm_color(pd_c)
+            cylinder(h = hub_z, r1 = r_pitch + 7.8, r2 = r_pitch + 5.2, $fn = 48);
+    }
+    fdm_color(rt_c) {
+        up(hub_z - 0.2)
+            linear_extrude(height = ratchet_h, convexity = 8)
+                mech_ratchet_wheel_2d(r_pitch = r_pitch, teeth = teeth, tooth_h = tooth_h);
+        mech_rotary_axle_post(
+            base_z = hub_z,
+            post_r = axle_r,
+            post_h = axle_h,
+            flange_r = axle_r + 1.4,
+            flange_h = 0.0
+        );
+    }
+}
+
+//! @component mech_tslot_throttle_slot_cutter
+//! @domain Mechanisms
+//! @summary Negative cutter for a captive linear T-slot throttle track (8.4 mm upper throat + 11.2 mm 45-deg vaulted underside undercut). Subtract inside Part A's `difference()` block, then call `mech_tslot_throttle_detents()` OUTSIDE `difference()`.
+//! @snippet_z0 difference() { cube([100,48,6],center=true); mech_tslot_throttle_slot_cutter(slot_len=76, track_y=-10, base_h=6.2); } mech_tslot_throttle_detents(stops=7, pitch=9, track_y=-10, base_h=6.2);
+//! @snippet_bosl2 mech_tslot_throttle_slot_cutter(slot_len = 76.0, track_x = 0.0, track_y = -10.0, base_h = 6.2);
+module mech_tslot_throttle_slot_cutter(
+    slot_len = 76.0,
+    track_x = 0.0,
+    track_y = -10.0,
+    base_h = 6.2,
+    throat_w = 8.4,
+    undercut_w = 11.2
+) {
+    translate([track_x, track_y, -0.5])
+        linear_extrude(height = base_h + 2.0)
+            dom_pill_2d(slot_len, throat_w);
+    hull() {
+        translate([track_x, track_y, -0.2])
+            linear_extrude(height = 1.6)
+                dom_pill_2d(slot_len, undercut_w);
+        translate([track_x, track_y, 2.8])
+            linear_extrude(height = 0.1)
+                dom_pill_2d(slot_len, throat_w);
+    }
+}
+
+//! @component mech_tslot_throttle_detents
+//! @domain Mechanisms
+//! @summary Opposing clicky detent teeth along a T-slot throttle throat. Always call OUTSIDE Part A's `difference()` block so `mech_tslot_throttle_slot_cutter()` never erases the teeth!
+//! @snippet_z0 mech_tslot_throttle_detents(stops = 7, pitch = 9.0, track_x = 0.0, track_y = -10.0, base_h = 6.2);
+//! @snippet_bosl2 mech_tslot_throttle_detents(stops = 9, pitch = 9.5, track_y = -9.0, base_h = 5.8);
+module mech_tslot_throttle_detents(
+    stops = 7,
+    pitch = 9.0,
+    track_x = 0.0,
+    track_y = -10.0,
+    base_h = 6.2,
+    throat_w = 8.4,
+    tooth_r = 0.85,
+    tooth_color = undef
+) {
+    tc = is_undef(tooth_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : tooth_color;
+    x0 = -((stops - 1) * pitch) * 0.5;
+    fdm_color(tc)
+        for (i = [0 : stops - 1])
+            for (sy = [-1, 1])
+                translate([track_x + x0 + i * pitch, track_y + sy * (throat_w * 0.5 + 0.15), 2.8])
+                    cylinder(h = base_h - 2.8, r = min(tooth_r, pitch * 0.15), $fn = 16);
+}
+
+//! @component mech_tslot_tuning_fork_knob_3d
+//! @domain Mechanisms
+//! @summary Snap-captive open-ended tuning-fork T-slot slider knob on Z=0 with a 45-deg diamond lead-in barb and full-length 3.6 mm split flexure slot so the legs pinch into the 8.4 mm throat from the top.
+//! @snippet_z0 translate([0, 44, 0]) mech_tslot_tuning_fork_knob_3d(base_h = 6.2);
+//! @snippet_bosl2 translate([0, knob_y, 0]) mech_tslot_tuning_fork_knob_3d(base_h = 6.2, handle_w = 16.0, handle_d = 20.0);
+module mech_tslot_tuning_fork_knob_3d(
+    base_h = 6.2,
+    throat_w = 8.4,
+    shoe_len = 16.0,
+    handle_w = 16.0,
+    handle_d = 20.0,
+    handle_h = 3.2,
+    shoe_color = undef,
+    handle_color = undef
+) {
+    sh_c        = is_undef(shoe_color) ? dom_token("accent_primary", CLR_ACCENT_GOLD) : shoe_color;
+    hd_c        = is_undef(handle_color) ? dom_token("danger", CLR_SIGNAL_RED) : handle_color;
+    shoe_neck_w = throat_w - 2.0 * DOM_PAD_TSLOT_CLEAR;
+    shoe_barb_w = shoe_neck_w + 2.0 * DOM_PAD_TSLOT_BARB;
+    fdm_color(sh_c)
+        difference() {
+            union() {
+                linear_extrude(height = base_h + 2.0, convexity = 8)
+                    dom_pill_2d(shoe_len, shoe_neck_w);
+                for (sy = [-1, 1])
+                    translate([0, sy * (shoe_neck_w * 0.5 + 0.25), 2.8])
+                        cylinder(h = base_h - 1.0, r = 0.80, $fn = 16);
+                hull() {
+                    linear_extrude(height = 0.3)
+                        dom_pill_2d(shoe_len - 4.0, shoe_neck_w);
+                    up(1.1)
+                        linear_extrude(height = 0.3)
+                            dom_pill_2d(shoe_len - 4.0, shoe_barb_w);
+                    up(2.2)
+                        linear_extrude(height = 0.1)
+                            dom_pill_2d(shoe_len - 4.0, shoe_neck_w);
+                }
+            }
+            rotate([90, 0, 90])
+                linear_extrude(height = shoe_len + 4.0, center = true, convexity = 4)
+                    polygon([
+                        [-1.8, -0.5],
+                        [ 1.8, -0.5],
+                        [ 1.8,  base_h - 0.8],
+                        [ 0.0,  base_h + 1.0],
+                        [-1.8,  base_h - 0.8]
+                    ]);
+        }
+    if (hd_c != "none" && handle_h > 0) {
+        fdm_color(hd_c)
+            up(base_h + 1.8)
+                linear_extrude(height = handle_h, convexity = 6)
+                    dom_rounded_rect_2d(handle_w, handle_d, 4.0);
     }
 }
 
@@ -676,6 +944,72 @@ module mech_assert_slider_clearance(
             feature_xy[0], ", ", feature_xy[1], "] overlaps slider travel corridor around [",
             track_xy[0], ", ", track_xy[1], "] (dx=", dx, " < ", req_dx,
             " and dy=", dy, " < ", req_dy, ")"
+        )
+    );
+}
+
+// Compile-time physical mating-fit assertion for a 45-deg captive dovetail rail pair and shutter
+module mech_assert_dovetail_fit(
+    rail_y_off = 6.4,
+    rail_w = 3.4,
+    overhang = DOM_DOVETAIL_OVERHANG,
+    shutter_bot_d = 8.8,
+    shutter_top_d = 7.0,
+    name = "dovetail_slider"
+) {
+    ch_bot = 2.0 * (rail_y_off - rail_w * 0.5);
+    ch_top = 2.0 * (rail_y_off - overhang * 0.5 - (rail_w + overhang) * 0.5);
+    assert(
+        shutter_bot_d <= ch_bot - 0.20,
+        str("Impossible dovetail fit on '", name, "': shutter_bot_d (", shutter_bot_d, " mm) exceeds rail bottom channel (", ch_bot, " mm)")
+    );
+    assert(
+        shutter_top_d <= ch_top - 0.20,
+        str("Impossible dovetail fit on '", name, "': shutter_top_d (", shutter_top_d, " mm) exceeds rail top opening (", ch_top, " mm)")
+    );
+    assert(
+        shutter_bot_d >= ch_top + 0.30,
+        str("Non-captive dovetail on '", name, "': shutter_bot_d (", shutter_bot_d, " mm) is not wider than rail top opening (", ch_top, " mm) + 0.30 mm")
+    );
+}
+
+// Compile-time physical mating-fit assertion for an internal ratchet + tangential J-loop click-pawl rotor
+module mech_assert_pawl_ratchet_fit(
+    r_inner = 11.5,
+    tooth_h = 0.95,
+    arm_len = 10.0,
+    r_hub = 7.6,
+    arm_w = 1.45,
+    tip_r = 0.95,
+    name = "click_pawl_rotor"
+) {
+    bw     = max(1.15, min(1.45, arm_w * 0.82));
+    x_beam = max(2.4, arm_len - 1.30);
+    r_peak = r_inner - tooth_h * 0.45 - tooth_h * 0.38;
+    assert(
+        r_hub <= x_beam - bw * 0.5 - 0.20,
+        str("Buried click pawl on '", name, "': r_hub (", r_hub, " mm) leaves no radial flexure air gap behind x_beam (", x_beam, " mm); use dom_pawl_hub_r(arm_len)")
+    );
+    assert(
+        arm_len + tip_r >= r_peak + 0.15 && arm_len + tip_r <= r_inner + 0.35,
+        str("Mismatched click pawl tip radius on '", name, "': arm_len + tip_r (", arm_len + tip_r, " mm) outside engagement band [", r_peak + 0.15, ", ", r_inner + 0.35, "] mm; use dom_pawl_arm_len(r_inner)")
+    );
+}
+
+// Compile-time physical mating-fit assertion for a wide rotor over a recessed turret well
+module mech_assert_turret_well_fit(
+    rotor_r = 28.0,
+    well_inner_r = 21.0,
+    hub_z = 19.0,
+    well_top_z = 19.0,
+    name = "turret_gyro_rotor"
+) {
+    assert(
+        (rotor_r <= well_inner_r - 0.5) || (hub_z >= well_top_z - 0.3),
+        str(
+            "Impossible turret well assembly on '", name, "': rotor_r (", rotor_r,
+            " mm) cannot drop into well_inner_r (", well_inner_r, " mm) when hub_z (",
+            hub_z, " mm) is below well_top_z (", well_top_z, " mm); elevate hub_z with mech_turret_pedestal_ratchet_mount()"
         )
     );
 }
