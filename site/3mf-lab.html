@@ -16,7 +16,32 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b0f17" />
     <link rel="canonical" href="https://productionnotes.dev/3d-prints/3mf-lab.html" />
-    <link rel="stylesheet" href="./styles.css?v=20261129d" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css"
+      crossorigin="anonymous"
+    />
+    <link
+      id="ghMarkdownCss"
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="./styles.css?v=20261129e" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+            var gh = document.getElementById("ghMarkdownCss");
+            if (gh && t === "light") {
+              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="importmap">
       {
         "imports": {

@@ -261,6 +261,11 @@ const DOM_ELEMENT_IDS = [
 
 const THEME_STORAGE_KEY = "3d_prints_theme_v1";
 
+export const GH_MARKDOWN_CSS_URLS = {
+  dark: "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css",
+  light: "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css",
+};
+
 export function resolveInitialTheme() {
   try {
     if (typeof localStorage !== "undefined") {
@@ -285,16 +290,26 @@ export function applyTheme(theme = "dark", doc = typeof document !== "undefined"
   if (doc) {
     doc.documentElement?.setAttribute?.("data-theme", normalized);
     doc.body?.setAttribute?.("data-theme", normalized);
-    const btn = doc.getElementById?.("themeToggleBtn");
-    if (btn) {
-      btn.textContent = normalized === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
-      btn.setAttribute?.("aria-pressed", String(normalized === "light"));
-      btn.setAttribute?.(
-        "title",
-        normalized === "light"
-          ? "Switch to Dark Theme (shortcut: t)"
-          : "Switch to Light Theme (shortcut: t)"
-      );
+    const ghCssLink = doc.getElementById?.("ghMarkdownCss");
+    if (ghCssLink) {
+      const targetHref = GH_MARKDOWN_CSS_URLS[normalized];
+      if (ghCssLink.getAttribute?.("href") !== targetHref) {
+        ghCssLink.setAttribute?.("href", targetHref);
+      }
+      ghCssLink.href = targetHref;
+    }
+    for (const btnId of ["themeToggleBtn", "staticThemeToggleBtn"]) {
+      const btn = doc.getElementById?.(btnId);
+      if (btn) {
+        btn.textContent = normalized === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
+        btn.setAttribute?.("aria-pressed", String(normalized === "light"));
+        btn.setAttribute?.(
+          "title",
+          normalized === "light"
+            ? "Switch to Dark Theme (shortcut: t)"
+            : "Switch to Light Theme (shortcut: t)"
+        );
+      }
     }
   }
   return normalized;

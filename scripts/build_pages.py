@@ -3134,8 +3134,24 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta name="twitter:title" content="{_esc(title)} — 3D Printing Technical Guide" />
     <meta name="twitter:description" content="{_esc(meta_desc)}" />
     <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
+    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261129d" />
+    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <script>
+      (function () {{
+        try {{
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {{
+            document.documentElement.setAttribute("data-theme", t);
+            var gh = document.getElementById("ghMarkdownCss");
+            if (gh && t === "light") {{
+              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+            }}
+          }}
+        }} catch (e) {{}}
+      }})();
+    </script>
     <script type="importmap">
       {{
         "imports": {{
@@ -3469,8 +3485,24 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
     <meta property="og:title" content="3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD" />
     <meta property="og:description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples and an engineering glossary." />
     <meta property="og:url" content="{_esc(base_url)}guides/" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
+    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261129d" />
+    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <script>
+      (function () {{
+        try {{
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {{
+            document.documentElement.setAttribute("data-theme", t);
+            var gh = document.getElementById("ghMarkdownCss");
+            if (gh && t === "light") {{
+              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+            }}
+          }}
+        }} catch (e) {{}}
+      }})();
+    </script>
     <script type="importmap">
       {{
         "imports": {{
@@ -4923,7 +4955,23 @@ def _write_single_model_seo_page(
     <meta name="twitter:title" content="{_esc(page_title)}" />
     <meta name="twitter:description" content="{_esc(desc)}" />
     <meta name="twitter:image" content="{_esc(hero_abs)}" />
-    <link rel="stylesheet" href="../styles.css?v=20261129d" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
+    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../styles.css?v=20261129e" />
+    <script>
+      (function () {{
+        try {{
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {{
+            document.documentElement.setAttribute("data-theme", t);
+            var gh = document.getElementById("ghMarkdownCss");
+            if (gh && t === "light") {{
+              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+            }}
+          }}
+        }} catch (e) {{}}
+      }})();
+    </script>
     <script type="importmap">
       {{
         "imports": {{
