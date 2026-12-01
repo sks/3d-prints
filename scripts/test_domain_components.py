@@ -589,6 +589,21 @@ const rNoTongue = faceMod.evaluateUprightBust3DRadius(0.03, 48.5, {{ ...fState, 
 const rWithTongue = faceMod.evaluateUprightBust3DRadius(0.03, 48.5, {{ ...fState, tongue_protrusion: 0.85, mouth_openness: 0.5 }}, fAnat, fPose);
 assert.ok(rWithTongue > rNoTongue + 1.5);
 
+// Verify 3D upright bust triangle generation and 3MF export when 3D head pose angles (head_yaw, head_roll, head_pitch) are non-zero (e.g. from webcam tracking)
+const posedBustTris = faceMod.generateFaceReliefTriangles({{
+  ...fState,
+  part: "assembly",
+  head_yaw: 18.5,
+  head_roll: -12.0,
+  head_pitch: 9.5,
+}});
+assert.ok(posedBustTris.length >= 12000);
+const threemfMod = await import("{js_root}/domains/wasm-lab/threemf-reverse-engineer.js");
+const posed3mfBytes = await threemfMod.trianglesToSingleColor3mf(posedBustTris, {{
+  objectName: "webcam_posed_bust",
+}});
+assert.ok(posed3mfBytes.byteLength > 1000);
+
 // 5. Webcam MediaPipe FaceLandmarker 478-Point Anatomy, 52-Blendshape FACS & Hark Active-Speaker ("Who Is Talking") Tracker
 const faceCamMod = await import("{js_root}/domains/face/face-webcam-tracker.js");
 const lmDiamond = faceCamMod.buildSynthetic478Landmarks({{

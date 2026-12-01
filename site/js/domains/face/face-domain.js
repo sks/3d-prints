@@ -778,12 +778,12 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
   const a = anat || computeFaceAnatomySpec(state);
   const p = pose || computeArticulatedPose(state, a);
   const sc = a.face_width / 80.0;
-  const z = zMm / sc; // normalized 0..104 mm bust height
+  let z = zMm / sc; // normalized 0..104 mm bust height
 
   // Unit direction: front of face looks toward -Y (sinX = +X lateral, frontY = +1 at front -Y, -1 at back +Y)
-  const sinX = Math.sin(theta);
-  const frontY = Math.cos(theta);
-  const absX = Math.abs(sinX);
+  let sinX = Math.sin(theta);
+  let frontY = Math.cos(theta);
+  let absX = Math.abs(sinX);
 
   const tt = a.temple_taper;
   const jt = a.jaw_taper;
@@ -861,8 +861,8 @@ export function evaluateUprightBust3DRadius(theta, zMm, state = {}, anat = null,
   if (Math.abs(hYawRad) > 1e-3 || Math.abs(hRollRad) > 1e-3 || Math.abs(hPitchRad) > 1e-3) {
     const blendH = clamp((z - 43.5) / 8.0, 0, 1);
     const thetaHead = theta - hYawRad * 0.75 * blendH;
-    sinX = Math.cos(thetaHead);
-    frontY = -Math.sin(thetaHead);
+    sinX = Math.sin(thetaHead);
+    frontY = Math.cos(thetaHead);
     absX = Math.abs(sinX);
     z = clamp(
       z - Math.sin(hRollRad) * sinX * 13.5 * blendH + Math.sin(hPitchRad) * frontY * 11.5 * blendH,
