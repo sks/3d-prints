@@ -580,7 +580,7 @@ def _write_openscad_libs_zip(repo_root: Path, out_zip_path: Path) -> None:
     out_zip_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out_zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for p in sorted(lib_dir.rglob("*.scad")):
-            if any(skip in p.parts for skip in ("tests", "examples", "scripts", ".git")):
+            if any(skip in p.parts for skip in ("tests", "examples", "scripts", "templates", ".git")):
                 continue
             rel = p.relative_to(lib_dir).as_posix()
             zf.write(p, arcname=rel)
@@ -3167,310 +3167,40 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         )
 
         raw_guide_md_json = json.dumps(raw_md_content).replace("</", "<\\/")
-
-        guide_page_html = f"""<!doctype html>
-<html lang="en" data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}">
-  <head>
-{GOOGLE_ANALYTICS_HEAD_SNIPPET}
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{_esc(title)} — 3D Printing Technical Guide | 3D Prints Studio</title>
-    <meta name="description" content="{_esc(meta_desc)}" />
-    <meta name="keywords" content="{_esc(keywords_str)}" />
-    <meta name="ai-agent-summary" content="{_esc(agent_sum)}" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" content="#0b0f17" />
-    <link rel="canonical" href="{_esc(page_url)}" />{prev_head_link}{next_head_link}
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
-    <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed" href="../feed.xml" />
-    <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed" href="../rss.xml" />
-    <link rel="alternate" type="text/markdown" title="{_esc(title)} (Raw Markdown)" href="{_esc(md_url)}" />
-    <link rel="alternate" type="application/json" title="AI Agent Guides Manifest" href="../data/agent-guides.json" />
-    <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Index" href="../llms.txt" />
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="3D Prints Studio" />
-    <meta property="og:title" content="{_esc(title)} — 3D Printing Technical Guide" />
-    <meta property="og:description" content="{_esc(meta_desc)}" />
-    <meta property="og:url" content="{_esc(page_url)}" />
-    <meta property="og:image" content="{_esc(hero_img_abs)}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{_esc(title)} — 3D Printing Technical Guide" />
-    <meta name="twitter:description" content="{_esc(meta_desc)}" />
-    <meta name="twitter:image" content="{_esc(hero_img_abs)}" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
-    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261130a" />
-    <script>
-      (function () {{
-        try {{
-          var t = localStorage.getItem("3d_prints_theme_v1");
-          if (t === "light" || t === "dark") {{
-            document.documentElement.setAttribute("data-theme", t);
-            var gh = document.getElementById("ghMarkdownCss");
-            if (gh && t === "light") {{
-              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
-            }}
-          }}
-        }} catch (e) {{}}
-      }})();
-    </script>
-    <script type="importmap">
-      {{
-        "imports": {{
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
-          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
-          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs",
-          "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
-        }}
-      }}
-    </script>
-    <script type="application/ld+json">
-{json.dumps(guide_json_ld, indent=2)}
-    </script>
-  </head>
-  <body data-theme="dark" data-page-kind="guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}" data-guide-reading-minutes="{g.get('readingTimeMin', 8)}">
-    <header class="topbar" data-component="topbar">
-      <div class="brand-row">
-        <a class="brand" href="../" style="text-decoration:none;color:inherit">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
-              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title">3D Prints Studio</div>
-            <p class="brand-subtitle">3D Printing Starter-to-Advanced Engineering Guides &amp; Technical Glossary</p>
-          </div>
-        </a>
-      </div>
-      <div class="topbar-actions">
-        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
-          ☀️ Light Theme
-        </button>
-        <a class="btn btn-secondary" href="../3mf-lab.html">🔬 3MF Wastage Lab</a>
-        <a class="btn btn-secondary" href="./index.html">📚 Guides &amp; Glossary Index</a>
-        <a class="btn btn-primary" href="{app_url}">▶ Open Interactive Studio &amp; Glossary</a>
-        <a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
-      </div>
-    </header>
-    <main class="main-panel" style="max-width:1080px;margin:0 auto">
-      <nav aria-label="Breadcrumb" class="muted-small">
-        <a href="../" style="color:var(--accent);text-decoration:none">3D Prints Studio</a> &rsaquo;
-        <a href="./index.html" style="color:var(--accent);text-decoration:none">3D Printing Guides &amp; Glossary</a> &rsaquo;
-        <span>Guide {g["order"]}: {_esc(title)}</span>
-      </nav>
-      <section class="card">
-        <div class="designer-badge-row">
-          <span class="designer-kicker">{_esc(g.get("trackLabel", "Guide"))}</span>
-          <span class="mono-tag">Guide {g["order"]} of {len(guides)} · {g.get("readingTimeMin", 7)} min read</span>
-        </div>
-        <h1 style="margin:0.4rem 0;font-size:1.5rem">{_esc(title)}</h1>
-        <p class="model-desc">{_esc(subtitle)}</p>
-        {guide_share_html}
-        <nav id="staticGuideToc" class="guide-meta-strip" style="margin-top:0.55rem" aria-label="Table of Contents"></nav>
-        <div class="download-group" style="margin-top:0.65rem">{models_links_html}</div>
-        <div id="staticGuideUtilityFns" class="guide-meta-strip" style="margin-top:0.55rem"></div>
-        <div class="model-meta-strip" style="margin-top:0.55rem">
-          <span class="muted-small">Glossary Terms:</span> {glossary_links_html}
-        </div>
-      </section>
-      <article id="staticGuideArticle" class="card markdown-body guide-article-body" data-component="blog-guide-article" data-guide-slug="{_esc(slug)}" data-guide-order="{g['order']}" data-guide-track="{_esc(g.get('track', ''))}" data-guide-reading-minutes="{g.get('readingTimeMin', 8)}" data-guide-doc-path="{_esc(g.get('source_path', ''))}" itemscope itemtype="https://schema.org/TechArticle">
-        {_render_markdown_to_html(g.get("markdown", ""))}
-      </article>
-      {faq_section_html}
-      {topic_cluster_html}
-      <script id="rawStaticGuideMd" type="application/json">{raw_guide_md_json}</script>
-      <nav class="controls-strip" aria-label="Adjacent guides" style="justify-content:space-between">
-        {" ".join(nav_btns)}
-      </nav>
-    </main>
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <div class="site-footer-meta">
-          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> · <a href="./index.html">3D Printing Guides &amp; Glossary</a> · <a href="../data/guides.json">guides.json</a>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Floating Hover / Keyboard Focus Helper Popover for Utility Functions -->
-    <div id="fnHelperPopover" class="fn-helper-popover hidden" role="tooltip" aria-hidden="true"></div>
-
-    <!-- Full Reference Modal for OpenSCAD & DFM Utility Functions -->
-    <dialog id="utilityFnDialog" class="lightbox utility-fn-dialog" aria-labelledby="utilityFnModalTitle">
-      <div class="lightbox-inner utility-fn-modal-inner">
-        <div class="lightbox-bar">
-          <strong id="utilityFnModalTitle">𝑓(x) Utility Function Reference</strong>
-          <button id="utilityFnModalCloseBtn" class="btn btn-secondary" type="button">Close ✕</button>
-        </div>
-        <div id="utilityFnModalBody" class="utility-fn-modal-body"></div>
-      </div>
-    </dialog>
-
-    <script type="module">
-      import {{ applyTheme, escapeHtml, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
-      import {{ renderMathEquations, renderMermaidDiagrams }} from "../js/core/markdown.js";
-      import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
-      import {{ mountOrganicMathLabs }} from "../js/domains/guides/organic-math-interactive.js";
-      import {{ mountWastageAnalyzerLabs }} from "../js/domains/guides/wastage-analyzer-interactive.js";
-      import {{
-        UTILITY_FUNCTION_ANNOTATIONS,
-        annotateUtilityFunctionsInHtml,
-        buildUtilityAnnotationDataAttrs,
-        extractGuideTableOfContents,
-        findUtilityFunctionsInMarkdown,
-        mountCollapsibleGuideSections,
-        openGuideSectionById,
-        resolveUtilityAnnotationFromDataset,
-      }} from "../js/domains/guides/guides-domain.js";
-
-      const articleEl = document.getElementById("staticGuideArticle");
-      applyTheme(resolveInitialTheme(), document);
-      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {{
-        const nextTheme = toggleTheme(document);
-        renderMermaidDiagrams(articleEl || document, nextTheme);
-      }});
-      document.addEventListener("keydown", (e) => {{
-        const tag = e.target?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
-        if (e.key === "t") {{
-          e.preventDefault();
-          const nextTheme = toggleTheme(document);
-          renderMermaidDiagrams(articleEl || document, nextTheme);
-        }}
-      }});
-
-      const rawMd = JSON.parse(document.getElementById("rawStaticGuideMd")?.textContent || '""');
-      const tocEl = document.getElementById("staticGuideToc");
-      const fnsBarEl = document.getElementById("staticGuideUtilityFns");
-      const popEl = document.getElementById("fnHelperPopover");
-      const dialogEl = document.getElementById("utilityFnDialog");
-      const modalTitleEl = document.getElementById("utilityFnModalTitle");
-      const modalBodyEl = document.getElementById("utilityFnModalBody");
-
-      if (tocEl && rawMd) {{
-        const toc = extractGuideTableOfContents(rawMd).filter((x) => x.level === 2);
-        if (toc.length) {{
-          tocEl.innerHTML = '<span class="muted-small">Table of Contents:</span>' +
-            toc.map((item) => `<a class="preset-chip guide-toc-link" href="#${{escapeHtml(item.id)}}" data-toc-id="${{escapeHtml(item.id)}}">${{escapeHtml(item.title)}}</a>`).join("");
-          tocEl.querySelectorAll("[data-toc-id]").forEach((link) => {{
-            link.addEventListener("click", (e) => {{
-              e.preventDefault();
-              const targetId = link.getAttribute("data-toc-id");
-              openGuideSectionById(articleEl, targetId, {{
-                onAfterToggle: (detailsEl) => {{
-                  renderMermaidDiagrams(detailsEl);
-                  renderMathEquations(detailsEl);
-                  window.dispatchEvent(new Event("resize"));
-                }},
-              }});
-            }});
-          }});
-        }}
-      }}
-      if (fnsBarEl && rawMd) {{
-        const usedFns = findUtilityFunctionsInMarkdown(rawMd, UTILITY_FUNCTION_ANNOTATIONS);
-        if (usedFns.length) {{
-          fnsBarEl.innerHTML = '<span class="muted-small">𝑓(x) Utility Functions in This Guide (hover/Tab for helper, click/Enter for modal):</span>' +
-            usedFns.map((fn) => `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" ${{buildUtilityAnnotationDataAttrs(fn)}}><code>${{escapeHtml(fn.name)}}</code><span class="fn-annotation-badge">𝑓(x)</span></span>`).join("");
-        }}
-      }}
-      if (articleEl) {{
-        articleEl.innerHTML = annotateUtilityFunctionsInHtml(articleEl.innerHTML, UTILITY_FUNCTION_ANNOTATIONS);
-        mountCollapsibleGuideSections(articleEl, {{
-          onAfterToggle: (detailsEl) => {{
-            renderMermaidDiagrams(detailsEl);
-            renderMathEquations(detailsEl);
-            window.dispatchEvent(new Event("resize"));
-          }},
-        }});
-        renderMermaidDiagrams(articleEl);
-        renderMathEquations(articleEl);
-        renderContraptionSimulators(articleEl);
-        mountOrganicMathLabs(articleEl);
-        mountWastageAnalyzerLabs(articleEl);
-      }}
-
-      let hideTimer = null;
-      const hidePop = () => {{
-        if (hideTimer) clearTimeout(hideTimer);
-        popEl?.classList.add("hidden");
-        popEl?.setAttribute("data-popover-state", "closed");
-      }};
-      const openModal = (fnIdOrEl) => {{
-        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
-        if (!fn || !dialogEl) return;
-        hidePop();
-        dialogEl.setAttribute("data-active-fn-id", fn.id);
-        dialogEl.setAttribute("data-active-fn-library", fn.library || "");
-        if (modalTitleEl) modalTitleEl.textContent = `𝑓(x) ${{fn.name}} — ${{fn.kind}}`;
-        if (modalBodyEl) {{
-          const paramsRows = (fn.parameters || []).map((p) => `<tr><td><code>${{escapeHtml(p.name)}}</code></td><td><code>${{escapeHtml(p.default_val)}}</code></td><td>${{escapeHtml(p.purpose)}}</td></tr>`).join("");
-          modalBodyEl.innerHTML = `
-            <div class="fn-modal-meta-grid">
-              <div class="metric-box"><div class="m-label">Library Source File</div><div class="m-val"><code>${{escapeHtml(fn.library)}}</code></div></div>
-              <div class="metric-box"><div class="m-label">Prefix &amp; Naming Convention</div><div class="m-val">${{escapeHtml(fn.prefix_meaning)}}</div></div>
-            </div>
-            <div class="fn-modal-section"><h4>Signature</h4><pre class="md-code-block"><code>${{escapeHtml(fn.signature)}}</code></pre></div>
-            <div class="fn-modal-section">
-              <h4>Explanation</h4>
-              ${{fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${{escapeHtml(fn.eli5)}}</div>` : ""}}
-              <p class="fn-modal-lead"><strong>Technical Summary:</strong> ${{escapeHtml(fn.short_summary)}}</p>
-              <p class="fn-modal-detail">${{escapeHtml(fn.detailed_explanation)}}</p>
-            </div>
-            ${{paramsRows ? `<div class="fn-modal-section"><h4>Parameters</h4><div class="md-table-wrap"><table class="md-table"><thead><tr><th>Parameter</th><th>Default</th><th>Purpose</th></tr></thead><tbody>${{paramsRows}}</tbody></table></div></div>` : ""}}
-            ${{fn.code_example ? `<div class="fn-modal-section"><h4>Usage Example</h4><pre class="md-code-block"><code>${{escapeHtml(fn.code_example)}}</code></pre></div>` : ""}}
-          `;
-        }}
-        if (!dialogEl.open) dialogEl.showModal?.();
-      }};
-      const showPop = (fnIdOrEl, anchor) => {{
-        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
-        if (!fn || !popEl) return;
-        if (hideTimer) clearTimeout(hideTimer);
-        popEl.setAttribute("data-popover-state", "open");
-        popEl.setAttribute("data-active-fn-id", fn.id);
-        popEl.setAttribute("data-active-fn-library", fn.library || "");
-        popEl.innerHTML = `
-          <div class="fn-popover-header"><div><span class="designer-kicker">𝑓(x) ${{escapeHtml(fn.kind)}}</span><div class="fn-popover-title"><code>${{escapeHtml(fn.name)}}</code></div></div><span class="mono-tag">${{escapeHtml(fn.library)}}</span></div>
-          <div class="fn-popover-prefix"><strong>Prefix:</strong> ${{escapeHtml(fn.prefix_meaning)}}</div>
-          <pre class="fn-popover-sig"><code>${{escapeHtml(fn.signature)}}</code></pre>
-          <p class="fn-popover-summary">${{escapeHtml(fn.short_summary)}}</p>
-          ${{fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${{escapeHtml(fn.eli5)}}</div>` : ""}}
-          <div class="fn-popover-footer"><button type="button" class="btn btn-primary fn-popover-modal-btn" data-open-fn="${{escapeHtml(fn.id)}}">📖 Open Full Parameter &amp; Code Reference Modal (Enter)</button></div>
-        `;
-        popEl.classList.remove("hidden");
-        const rect = anchor.getBoundingClientRect();
-        popEl.style.left = `${{Math.max(12, Math.min(rect.left, window.innerWidth - 452))}}px`;
-        popEl.style.top = `${{rect.bottom + 8}}px`;
-        popEl.querySelector("[data-open-fn]")?.addEventListener("click", () => openModal(fn.id));
-      }};
-
-      document.querySelectorAll(".fn-annotation-chip[data-fn-id]").forEach((chip) => {{
-        chip.addEventListener("mouseenter", () => showPop(chip, chip));
-        chip.addEventListener("mouseleave", () => {{ hideTimer = setTimeout(hidePop, 180); }});
-        chip.addEventListener("focus", () => showPop(chip, chip));
-        chip.addEventListener("blur", () => {{ hideTimer = setTimeout(hidePop, 180); }});
-        chip.addEventListener("click", (e) => {{ e.preventDefault(); e.stopPropagation(); openModal(chip); }});
-        chip.addEventListener("keydown", (e) => {{
-          if (e.key === "Enter" || e.key === " ") {{ e.preventDefault(); e.stopPropagation(); openModal(chip); }}
-          else if (e.key === "Escape") hidePop();
-        }});
-      }});
-      popEl?.addEventListener("mouseenter", () => {{ if (hideTimer) clearTimeout(hideTimer); }});
-      popEl?.addEventListener("mouseleave", () => {{ hideTimer = setTimeout(hidePop, 160); }});
-      document.getElementById("utilityFnModalCloseBtn")?.addEventListener("click", () => dialogEl?.close?.());
-      dialogEl?.addEventListener("click", (e) => {{ if (e.target === dialogEl) dialogEl.close?.(); }});
-      import("../js/domains/analytics/analytics-subscriber.js").then(({{ initStandalonePageAnalytics }}) => {{
-        initStandalonePageAnalytics({{ guideSlug: {json.dumps(slug)} }});
-      }});
-    </script>
-  </body>
-</html>
-"""
+        guide_tpl = (Path(__file__).resolve().parent / "templates" / "guide-article.html").read_text(encoding="utf-8")
+        guide_page_html = (
+            guide_tpl.replace("__GOOGLE_ANALYTICS_HEAD_SNIPPET__", GOOGLE_ANALYTICS_HEAD_SNIPPET)
+            .replace("__SLUG_ESC__", _esc(slug))
+            .replace("__GUIDE_ORDER__", str(g["order"]))
+            .replace("__GUIDE_TRACK_ESC__", _esc(g.get("track", "")))
+            .replace("__TITLE_ESC__", _esc(title))
+            .replace("__META_DESC_ESC__", _esc(meta_desc))
+            .replace("__KEYWORDS_STR_ESC__", _esc(keywords_str))
+            .replace("__AGENT_SUM_ESC__", _esc(agent_sum))
+            .replace("__PAGE_URL_ESC__", _esc(page_url))
+            .replace("__PREV_HEAD_LINK__", prev_head_link)
+            .replace("__NEXT_HEAD_LINK__", next_head_link)
+            .replace("__MD_URL_ESC__", _esc(md_url))
+            .replace("__HERO_IMG_ABS_ESC__", _esc(hero_img_abs))
+            .replace("__GUIDE_JSON_LD__", json.dumps(guide_json_ld, indent=2))
+            .replace("__READING_TIME_MIN__", str(g.get("readingTimeMin", 8)))
+            .replace("__READING_TIME_MIN_SHORT__", str(g.get("readingTimeMin", 7)))
+            .replace("__APP_URL__", app_url)
+            .replace("__REPO_URL_ESC__", _esc(repo_url))
+            .replace("__TRACK_LABEL_ESC__", _esc(g.get("trackLabel", "Guide")))
+            .replace("__TOTAL_GUIDES__", str(len(guides)))
+            .replace("__SUBTITLE_ESC__", _esc(subtitle))
+            .replace("__GUIDE_SHARE_HTML__", guide_share_html)
+            .replace("__MODELS_LINKS_HTML__", models_links_html)
+            .replace("__GLOSSARY_LINKS_HTML__", glossary_links_html)
+            .replace("__SOURCE_PATH_ESC__", _esc(g.get("source_path", "")))
+            .replace("__ARTICLE_BODY_HTML__", _render_markdown_to_html(g.get("markdown", "")))
+            .replace("__FAQ_SECTION_HTML__", faq_section_html)
+            .replace("__TOPIC_CLUSTER_HTML__", topic_cluster_html)
+            .replace("__RAW_GUIDE_MD_JSON__", raw_guide_md_json)
+            .replace("__NAV_BTNS_HTML__", " ".join(nav_btns))
+            .replace("__SLUG_JSON__", json.dumps(slug))
+        )
         (guides_dir / f"{slug}.html").write_text(guide_page_html, encoding="utf-8")
 
     # 2. Write guides/index.html containing all 8 guide cards and the complete DefinedTermSet glossary directory
@@ -3539,240 +3269,17 @@ def _write_static_guides_pages(out_dir: Path, guides_payload: dict, base_url: st
         ],
     }
 
-    guides_index_html = f"""<!doctype html>
-<html lang="en" data-theme="dark" data-page-kind="guides-hub">
-  <head>
-{GOOGLE_ANALYTICS_HEAD_SNIPPET}
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD | 3D Prints Studio</title>
-    <meta name="description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples, interactive utility function annotations, and a technical engineering glossary." />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <link rel="canonical" href="{_esc(base_url)}guides/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="3D Prints Studio" />
-    <meta property="og:title" content="3D Printing Guides &amp; Technical Glossary — Honeycomb, Isogrid, Overhangs &amp; OpenSCAD" />
-    <meta property="og:description" content="Self-paced technical 3D printing starter-to-advanced guides with real-world OpenSCAD model examples and an engineering glossary." />
-    <meta property="og:url" content="{_esc(base_url)}guides/" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
-    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261130a" />
-    <script>
-      (function () {{
-        try {{
-          var t = localStorage.getItem("3d_prints_theme_v1");
-          if (t === "light" || t === "dark") {{
-            document.documentElement.setAttribute("data-theme", t);
-            var gh = document.getElementById("ghMarkdownCss");
-            if (gh && t === "light") {{
-              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
-            }}
-          }}
-        }} catch (e) {{}}
-      }})();
-    </script>
-    <script type="importmap">
-      {{
-        "imports": {{
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
-          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
-          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs",
-          "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
-        }}
-      }}
-    </script>
-    <script type="application/ld+json">
-{json.dumps(index_json_ld, indent=2)}
-    </script>
-  </head>
-  <body data-theme="dark" data-page-kind="guides-hub">
-    <header class="topbar" data-component="topbar">
-      <div class="brand-row">
-        <a class="brand" href="../" style="text-decoration:none;color:inherit">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
-              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title">3D Prints Studio</div>
-            <p class="brand-subtitle">Self-Paced 3D Printing Engineering Guides &amp; Interactive Technical Glossary</p>
-          </div>
-        </a>
-      </div>
-      <div class="topbar-actions">
-        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
-          ☀️ Light Theme
-        </button>
-        <a class="btn btn-primary" href="../">← Back to Interactive 3D Models Catalog</a>
-        <a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub Repo ↗</a>
-      </div>
-    </header>
-    <main class="main-panel" style="max-width:1440px;margin:0 auto">
-      <!-- Interactive 3-Column Guides Reader & Searchable Technical Glossary -->
-      <section class="guides-studio-layout">
-        <aside class="card guides-sidebar-card" aria-label="3D Printing Learning Tracks">
-          <div class="guides-sidebar-header">
-            <div>
-              <span class="designer-kicker">📚 Self-Paced Curriculum</span>
-              <h3>3D Printing Guides</h3>
-            </div>
-            <span id="guidesProgressSummary" class="badge">0/{len(guides)} read (0%)</span>
-          </div>
-          <p class="muted-small">
-            Start with the essentials of Fused Deposition Modeling (FDM) 3D printing and progress at your own pace through structural honeycomb/isogrid lightweighting, overhangs, tolerances, compliant mechanisms, multi-color .3MF, parametric OpenSCAD, and SVG-to-3D relief.
-          </p>
-          <div id="guidesTrackList" class="guides-track-list"></div>
-        </aside>
-
-        <div class="card guide-reader-card">
-          <div class="guide-reader-header">
-            <div class="guide-reader-title-wrap">
-              <div id="guideActiveKicker" class="guide-active-kicker"></div>
-              <h1 id="guideActiveTitle" style="margin:0;font-size:1.32rem">Guide Title</h1>
-              <p id="guideActiveSubtitle" class="guide-active-subtitle"></p>
-            </div>
-            <div class="guide-reader-actions">
-              <a id="guideStandaloneLink" class="btn btn-secondary" href="./01-3d-printing-101-from-mesh-to-plastic.html" title="Open dedicated standalone article page">
-                ↗ Standalone Article Page
-              </a>
-              <button id="guideCopyLinkBtn" type="button" class="btn btn-secondary" title="Copy direct standalone blog URL to clipboard">
-                🔗 Copy Blog Link
-              </button>
-              <button id="guideMarkReadBtn" type="button" class="btn btn-primary">
-                ✓ Mark Guide as Read
-              </button>
-            </div>
-          </div>
-
-          <nav id="guideTocBar" class="guide-meta-strip" aria-label="Guide Table of Contents"></nav>
-          <div id="guideExampleModelsBar" class="guide-meta-strip"></div>
-          <div id="guideUtilityFnsBar" class="guide-meta-strip"></div>
-          <div id="guideGlossaryPillsBar" class="guide-meta-strip"></div>
-
-          <article id="guideArticleBody" class="markdown-body guide-article-body" itemscope itemtype="https://schema.org/TechArticle"></article>
-
-          <div class="guide-reader-footer">
-            <button id="guidePrevBtn" type="button" class="btn btn-secondary">← Previous Guide</button>
-            <button id="guideNextBtn" type="button" class="btn btn-primary">Next Guide →</button>
-          </div>
-        </div>
-
-        <aside class="card glossary-panel-card" aria-label="Technical 3D Printing Glossary">
-          <div class="glossary-panel-header">
-            <div>
-              <span class="designer-kicker">🔎 Instant Lookup</span>
-              <h3>Technical Glossary</h3>
-            </div>
-            <span id="glossaryCountBadge" class="badge">52</span>
-          </div>
-          <input
-            id="glossarySearchInput"
-            type="search"
-            class="search-input"
-            placeholder="Search terms (e.g. honeycomb, st_click_pawl_2d, 3MF, clearance)..."
-            aria-label="Search 3D printing glossary terms"
-          />
-          <div id="glossaryCategoryBar" class="category-filter-bar glossary-cat-bar" role="tablist"></div>
-          <div id="glossaryDetailCard" class="glossary-detail-card"></div>
-          <div id="glossaryListContainer" class="glossary-list-container"></div>
-        </aside>
-      </section>
-
-      <!-- Crawlable Directory of All Standalone Guide Pages & Glossary Terms -->
-      <section class="card" style="margin-top:1.25rem">
-        <h2>📚 All {len(guides)} Standalone 3D Printing Engineering Guide Pages</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.85rem;margin-top:0.75rem">
-          {guide_cards_html}
-        </div>
-      </section>
-      <section class="card" style="margin-top:1rem">
-        <h2>🔎 Complete 3D Printing &amp; OpenSCAD Technical Glossary Directory ({len(glossary)} Core Terms)</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.75rem;margin-top:0.75rem">
-          {glossary_rows_html}
-        </div>
-      </section>
-    </main>
-
-    <div id="fnHelperPopover" class="fn-helper-popover hidden" role="tooltip" aria-hidden="true"></div>
-
-    <dialog id="utilityFnDialog" class="lightbox utility-fn-dialog" aria-labelledby="utilityFnModalTitle">
-      <div class="lightbox-inner utility-fn-modal-inner">
-        <div class="lightbox-bar">
-          <strong id="utilityFnModalTitle">𝑓(x) Utility Function Reference</strong>
-          <button id="utilityFnModalCloseBtn" class="btn btn-secondary" type="button">Close ✕</button>
-        </div>
-        <div id="utilityFnModalBody" class="utility-fn-modal-body"></div>
-      </div>
-    </dialog>
-
-    <script type="module">
-      import {{ applyTheme, queryDomRegistry, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
-      import {{ renderMermaidDiagrams }} from "../js/core/markdown.js";
-      import {{ createGuidesController }} from "../js/domains/guides/guides-ui.js";
-
-      applyTheme(resolveInitialTheme(), document);
-      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {{
-        const nextTheme = toggleTheme(document);
-        renderMermaidDiagrams(document, nextTheme);
-      }});
-      document.addEventListener("keydown", (e) => {{
-        const tag = e.target?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
-        if (e.key === "t") {{
-          e.preventDefault();
-          const nextTheme = toggleTheme(document);
-          renderMermaidDiagrams(document, nextTheme);
-        }}
-      }});
-
-      const dom = queryDomRegistry(document);
-      const params = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search);
-      const guidesCtrl = createGuidesController({{
-        dom,
-        store: null,
-        onSelectModelById: (modelId) => {{
-          window.location.href = `../#model=${{encodeURIComponent(modelId)}}&variant=default&tab=viewer`;
-        }},
-        onSyncHash: ({{ guideSlug, termId }}) => {{
-          const next = new URLSearchParams();
-          if (guideSlug) next.set("guide", guideSlug);
-          if (termId) next.set("term", termId);
-          history.replaceState(null, "", `#${{next.toString()}}`);
-          const standaloneEl = document.getElementById("guideStandaloneLink");
-          if (standaloneEl && guideSlug) standaloneEl.href = `./${{guideSlug}}.html`;
-        }},
-      }});
-      guidesCtrl.bindEvents();
-      guidesCtrl.init({{
-        initialGuideSlug: params.get("guide"),
-        initialTermId: params.get("term"),
-      }});
-      const curSlug = guidesCtrl.getActiveGuideSlug();
-      const standaloneEl = document.getElementById("guideStandaloneLink");
-      if (standaloneEl && curSlug) standaloneEl.href = `./${{curSlug}}.html`;
-
-      document.querySelectorAll("[data-select-guide]").forEach((btn) => {{
-        btn.addEventListener("click", (e) => {{
-          e.preventDefault();
-          const slug = btn.getAttribute("data-select-guide");
-          if (slug) {{
-            guidesCtrl.selectGuide(slug);
-            window.scrollTo({{ top: 0, behavior: "smooth" }});
-          }}
-        }});
-      }});
-      import("../js/domains/analytics/analytics-subscriber.js").then(({{ initStandalonePageAnalytics }}) => {{
-        initStandalonePageAnalytics({{ guideSlug: guidesCtrl.getActiveGuideSlug() || "guides_index" }});
-      }});
-    </script>
-  </body>
-</html>
-"""
+    index_tpl = (Path(__file__).resolve().parent / "templates" / "guides-index.html").read_text(encoding="utf-8")
+    guides_index_html = (
+        index_tpl.replace("__GOOGLE_ANALYTICS_HEAD_SNIPPET__", GOOGLE_ANALYTICS_HEAD_SNIPPET)
+        .replace("__BASE_URL_ESC__", _esc(base_url))
+        .replace("__INDEX_JSON_LD__", json.dumps(index_json_ld, indent=2))
+        .replace("__REPO_URL_ESC__", _esc(repo_url))
+        .replace("__TOTAL_GUIDES__", str(len(guides)))
+        .replace("__GUIDE_CARDS_HTML__", guide_cards_html)
+        .replace("__TOTAL_GLOSSARY__", str(len(glossary)))
+        .replace("__GLOSSARY_ROWS_HTML__", glossary_rows_html)
+    )
     (guides_dir / "index.html").write_text(guides_index_html, encoding="utf-8")
 
 
@@ -5012,269 +4519,69 @@ def _write_single_model_seo_page(
         f'<a class="share-pill" href="https://news.ycombinator.com/submitlink?u={enc_url}&amp;t={enc_title}" target="_blank" rel="noopener noreferrer" title="Submit to Hacker News with 1 click">HN</a>'
         "</div>"
     )
-    page_html = f"""<!doctype html>
-<html lang="en">
-  <head>
-{GOOGLE_ANALYTICS_HEAD_SNIPPET}
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{_esc(page_title)}</title>
-    <meta name="description" content="{_esc(desc)}" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" content="#0b0f17" />
-    <link rel="canonical" href="{_esc(page_url)}" />
-    <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
-    <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed (feed.xml)" href="../feed.xml" />
-    <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed (rss.xml)" href="../rss.xml" />
-    <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Catalog Index" href="../llms.txt" />
-    <link rel="alternate" type="text/plain" title="LLM.txt — AI &amp; Generative Search Catalog Index" href="../LLM.txt" />
-    <link rel="alternate" type="text/plain" title="llms-full.txt — Full Technical 3D Model Knowledge Base" href="../llms-full.txt" />
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="3D Prints Studio" />
-    <meta property="og:title" content="{_esc(page_title)}" />
-    <meta property="og:description" content="{_esc(desc)}" />
-    <meta property="og:url" content="{_esc(page_url)}" />
-    <meta property="og:image" content="{_esc(hero_abs)}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{_esc(page_title)}" />
-    <meta name="twitter:description" content="{_esc(desc)}" />
-    <meta name="twitter:image" content="{_esc(hero_abs)}" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
-    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../styles.css?v=20261130a" />
-    <script>
-      (function () {{
-        try {{
-          var t = localStorage.getItem("3d_prints_theme_v1");
-          if (t === "light" || t === "dark") {{
-            document.documentElement.setAttribute("data-theme", t);
-            var gh = document.getElementById("ghMarkdownCss");
-            if (gh && t === "light") {{
-              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
-            }}
-          }}
-        }} catch (e) {{}}
-      }})();
-    </script>
-    <script type="importmap">
-      {{
-        "imports": {{
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
-          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs"
-        }}
-      }}
-    </script>
-    <script type="application/ld+json">
-{json.dumps(model_json_ld, indent=2)}
-    </script>
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="brand-row">
-        <a class="brand" href="../" style="text-decoration:none;color:inherit">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
-              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title">3D Prints Studio</div>
-            <p class="brand-subtitle">Parametric OpenSCAD · .STL · Multi-Color .3MF</p>
-          </div>
-        </a>
-      </div>
-      <div class="topbar-actions">
-        <a class="btn btn-secondary" href="../">← Interactive Catalog</a>
-        <a class="btn btn-secondary" href="../3mf-lab.html">🔬 3MF Wastage Lab</a>
-        <a class="btn btn-secondary" href="../guides/">📚 3D Printing Guides</a>
-        <button id="staticThemeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme">☀️ Light Theme</button>
-        <a class="btn btn-primary" href="{viewer_url}">▶ Open in 3D Viewer</a>
-        {f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub ↗</a>' if repo_url else ''}
-      </div>
-    </header>
-
-    <main class="main-panel" style="max-width:1320px;margin:0 auto">
-      <nav aria-label="Breadcrumb" class="muted-small">
-        <a href="../" style="color:var(--accent);text-decoration:none">3D Prints Studio</a> &rsaquo;
-        <a href="{viewer_url}" style="color:var(--text-muted);text-decoration:none">{_esc(collection_label)}</a> &rsaquo;
-        <span>{_esc(title)}</span>
-      </nav>
-
-      <section class="{ 'static-product-hero-grid' if hero_rel else 'model-hero-bar' }">
-        {f"""<div class="static-hero-visual">
-          <a href="{viewer_url}" title="Open {_esc(title)} in Interactive Three.js 3D CAD Viewer">
-            <img src="{_esc(hero_rel)}" alt="{_esc(title)} — Isometric OpenSCAD 3D Render" />
-          </a>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
-            <span class="pill-ok">✓ Print-Ready · Z=0 Bed</span>
-            <span class="pill-neutral">📐 {sx:.1f} × {sy:.1f} × {sz:.1f} mm</span>
-            <a class="btn btn-primary" href="{viewer_url}" style="padding:0.35rem 0.65rem;font-size:0.75rem">▶ Inspect in 3D</a>
-          </div>
-        </div>""" if hero_rel else ""}
-        <div class="static-hero-details">
-          <div class="model-meta">
-            <div class="hero-kicker-row">
-              <span class="hero-collection-crumb">{_esc(collection_label)}</span>
-              <span aria-hidden="true">·</span>
-              <span class="mono-tag">{_esc(model["source_path"])}</span>
-            </div>
-            <div class="model-title-row">
-              <h1 style="margin:0;font-size:1.52rem">{_esc(title)}</h1>
-            </div>
-            <p class="hero-hook-lead">✨ {_esc(story["tagline"])}</p>
-            <p class="model-desc">{_esc(desc)}</p>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:0.65rem">
-            <div class="download-group">
-              {" ".join(dl_buttons)}
-            </div>
-            {share_pills_html}
-          </div>
-        </div>
-      </section>
-
-      {real_life_showcase_html}
-
-      {f'''<section class="card" data-component="experimental-contraption-showcase">
-        <div class="fn-eli5-box" style="margin-bottom:0.85rem;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.10)">
-          <strong>🧪 Experimental Physical Prototype (Pre-Sensor Cam-Escapement &amp; Deep-Tank Iteration):</strong>
-          Inspired by Kottarathil Sankunni&apos;s <em>Aithihyamala</em> Uliyannoor bridge legend, modern Kerala <em>Achari</em> wooden lever-doll recreations (K.C. Velayudhan tradition), and <em>Thachu Shastra</em> lathe-turned <em>pawa</em> (<em>charupadi</em>) balusters. All 6 parts (<code>[A]</code>–<code>[F]</code>) pass 15/15 3D interference checks and our 5-law coupled multi-physics verification (<code>117–147 kPa</code> chamber pressure, Weber number <code>We = 1,485–1,876 &gt;&gt; 3.06</code>, <code>-76.5%</code> triple-labyrinth blow-by, and <code>~1.96–2.22 m/s</code> double-pendulum whip-slap speed). Because FDM layer seams vary across printers, wet water-spitting performance remains experimental. See <a href="../guides/14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll.html"><strong>Guide #14 (Full Physics Verification Math &amp; 6-Part Setup Guide)</strong></a>.
-        </div>
-        <div class="contraption-sim-card" data-component="contraption-sim" data-sim-config="{{&quot;model&quot;:&quot;perunthachan_bridge_spitting_doll&quot;,&quot;initialTab&quot;:&quot;setup&quot;,&quot;title&quot;:&quot;Interactive 3D [A→E→B→F→C→D] Setup &amp; Cam-Escapement Contraption Simulator&quot;,&quot;defaultMode&quot;:&quot;wet&quot;,&quot;xray&quot;:true,&quot;autoplay&quot;:true}}"></div>
-        <div style="margin-top:0.9rem;overflow-x:auto">
-          <h3 style="margin:0 0 0.45rem;font-size:0.98rem">Labeled 6-Part Manifest &amp; 60-Second Assembly Map (<code>[A → E → B → F → C → D]</code>)</h3>
-          <table class="markdown-body" style="width:100%;border-collapse:collapse;font-size:0.86rem">
-            <thead>
-              <tr>
-                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Order &amp; Badge</th>
-                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Part Name</th>
-                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">OpenSCAD Module / <code>part</code></th>
-                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Where It Goes After Snipping the 5 Z=0 Sprues</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="padding:0.45rem"><strong>1 · [A]</strong></td><td style="padding:0.45rem">Deep 64×22 mm Periyar River Tank &amp; <em>Pawa</em>-Baluster 3-Arch Bridge</td><td style="padding:0.45rem"><code>pbsd_bridge_and_basin()</code> (<code>part_a_bridge_basin</code>)</td><td style="padding:0.45rem">Stationary base — sits flat on your desk; holds ~65–70 mL water submerging priming ports by 4.5 mm.</td></tr>
-              <tr><td style="padding:0.45rem"><strong>2 · [E]</strong></td><td style="padding:0.45rem">Self-Cocking 11° Bridge Cam, 90° Cliff &amp; Crossbow Rocker</td><td style="padding:0.45rem"><code>pbsd_auto_rocker_linkage()</code> (<code>part_e_cam_rocker</code>)</td><td style="padding:0.45rem"><strong>Snap FIRST</strong> into central <strong>C-Clip Pivot Saddles (E)</strong> and tuck twin outer leaf-spring wingtips under side catches (optional #16 rubber band on front hooks).</td></tr>
-              <tr><td style="padding:0.45rem"><strong>3 · [B]</strong></td><td style="padding:0.45rem">Perunthachan Triple-Labyrinth Water-Spitting Doll</td><td style="padding:0.45rem"><code>pbsd_spitting_doll()</code> (<code>part_b_spitting_doll</code>)</td><td style="padding:0.45rem">Slide waist clevis groove onto <strong>[E]&apos;s left roller pins</strong> and lower Ø12.14 mm piston into <strong>Ø12.4 mm Blind Barrel (B)</strong> facing the bridge.</td></tr>
-              <tr><td style="padding:0.45rem"><strong>4 · [F]</strong></td><td style="padding:0.45rem">Free-Pivoting Centrifugal Whip-Slap Forearm (0.32 g)</td><td style="padding:0.45rem"><code>pbsd_sons_whip_arm()</code> (<code>part_f_whip_arm</code>)</td><td style="padding:0.45rem">Snap shoulder boss straight down onto <strong>Son [C]&apos;s vertical right-shoulder pin</strong> so the 5-finger palm swings freely (-18° → +32° whip).</td></tr>
-              <tr><td style="padding:0.45rem"><strong>5 · [C]</strong></td><td style="padding:0.45rem">Prodigy Son&apos;s Counter-Doll Rotor</td><td style="padding:0.45rem"><code>pbsd_sons_slapping_doll()</code> (<code>part_c_sons_slapping_doll</code>)</td><td style="padding:0.45rem">Align bottom radial crank pin (137°) into <strong>[E]&apos;s right 45° helical cam slot</strong> and snap down onto <strong>Smooth Journal Post (C)</strong>.</td></tr>
-              <tr><td style="padding:0.45rem"><strong>6 · [D]</strong></td><td style="padding:0.45rem">Bridge Traveler Figurine (Front Cam-Pad &amp; Rear Leg Arch)</td><td style="padding:0.45rem"><code>pbsd_traveler_slider()</code> (<code>part_d_traveler_slider</code>)</td><td style="padding:0.45rem">Insert at left entrance marked <strong>[D ➔]</strong> into <strong>45° Dovetail Bridge Rails (D)</strong> and slide left-to-right across X = 0 mid-span!</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>''' if m_id == "perunthachan_bridge_spitting_doll" else ""}
-
-      {assembly_showcase_html}
-
-      <section class="card">
-        <h2>Multi-Angle OpenSCAD Renders</h2>
-        <div class="png-gallery-grid" style="margin-top:0.75rem">
-          {"".join(preview_cards)}
-        </div>
-      </section>
-
-      <div class="specs-grid">
-        <section class="card">
-          <h2>Bambu Lab FDM Printability &amp; Mesh Topology</h2>
-          <div class="metrics-cards">{metrics_html}</div>
-        </section>
-        <section class="card">
-          <h2>OpenSCAD Customizer Parameters</h2>
-          <div class="customizer-panel">{params_html}</div>
-        </section>
-      </div>
-
-      <section class="card code-card">
-        <div class="code-card-header">
-          <div>
-            <h2>Bambu Studio .3MF Print Pack &amp; Markdown Assembly Guide</h2>
-            <span class="muted-small">Included as README.md inside the All-.3MF ZIP bundle (every .3MF has strictly 1 filament color)</span>
-          </div>
-          <div class="code-actions">
-            {f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download>📦 Download All .3MF + README.md (.ZIP)</a>' if primary_var.get("threemf_zip_url") else ''}
-            <button type="button" class="btn btn-secondary" onclick="window.print()" title="Print this assembly &amp; filament slot guide">🖨 Print Guide</button>
-          </div>
-        </div>
-        <article id="staticPrintGuide" class="markdown-body print-guide-body">{_render_markdown_to_html(primary_var.get("threemf_guide_md", ""))}</article>
-        <script id="rawPrintGuideMd" type="application/json">{json.dumps(primary_var.get("threemf_guide_md", "")).replace("</", "<\\/")}</script>
-      </section>
-
-      <section class="card code-card">
-        <div class="code-card-header">
-          <div>
-            <h2>{_esc(model["source_file"])}</h2>
-            <span class="muted-small">Parametric OpenSCAD source code (BOSL2 &amp; fdm_std.scad)</span>
-          </div>
-          <a class="btn btn-primary" href="{viewer_url}">▶ Customize &amp; View in 3D</a>
-        </div>
-        <pre class="scad-pre"><code>{_esc(model.get("scad_code", ""))}</code></pre>
-      </section>
-
-      {related_collection_html}
-
-      <section class="card" data-component="model-related-guides">
-        <h2>📚 Related 3D Printing &amp; OpenSCAD Engineering Guides</h2>
-        <p class="muted-small" style="margin:0.25rem 0 0.65rem">
-          Learn the engineering principles used in <strong>{_esc(title)}</strong>—from first-layer bed adhesion and 51°-vaulted structural lightweighting (<code>fdm_structural_core_cutter</code>) to compliant mechanisms (<code>st_click_pawl_2d</code>) and single-color <code>.3MF</code> slicing:
-        </p>
-        <ul class="seo-directory-grid">
-          <li><a href="../guides/index.html"><strong>📚 All 8 3D Printing Guides &amp; 52-Term Technical Glossary</strong></a></li>
-          <li><a href="../guides/01-3d-printing-101-from-mesh-to-plastic.html"><strong>Guide 1: 3D Printing 101 — From Mesh to Molten Plastic</strong></a></li>
-          <li><a href="../guides/02-structural-lightweighting-honeycomb-isogrid-modes.html"><strong>Guide 2: Honeycomb, Isogrid &amp; 5-Mode Structural Lightweighting</strong></a></li>
-          <li><a href="../guides/03-overhangs-bridging-and-support-free-vaults.html"><strong>Guide 3: The 45° Overhang Law &amp; Support-Free Vaults</strong></a></li>
-          <li><a href="../guides/04-dimensional-accuracy-clearances-and-hardware-fit.html"><strong>Guide 4: Clearances, Polyholes &amp; Sourced Hardware Fit</strong></a></li>
-          <li><a href="../guides/05-compliant-mechanisms-rotary-dials-and-sliders.html"><strong>Guide 5: Compliant Ratchets (st_click_pawl_2d) &amp; Dovetail Sliders</strong></a></li>
-          <li><a href="../guides/06-multicolor-3mf-bambu-studio-and-ams-guides.html"><strong>Guide 6: Multi-Color .3MF Purity &amp; Bambu Studio AMS Workflow</strong></a></li>
-          <li><a href="../guides/07-parametric-openscad-ambigrams-and-kinetic-gears.html"><strong>Guide 7: Parametric OpenSCAD, 3D Ambigrams &amp; Planetary Gears</strong></a></li>
-          <li><a href="../guides/08-svg-to-3d-relief-kawaii-and-multicolor-plaques.html"><strong>Guide 8: 2D SVG to 5-Tier 3D Relief Plaques</strong></a></li>
-        </ul>
-      </section>
-
-      <nav class="controls-strip" aria-label="Adjacent models" style="justify-content:space-between">
-        {" ".join(prev_next_links)}
-      </nav>
-    </main>
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <div class="site-footer-meta">
-          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> · <a href="../guides/">3D Printing Guides &amp; Glossary</a> ·
-          <a href="../sitemap.xml">sitemap.xml</a> · <a href="../feed.xml">feed.xml</a> · <a href="../rss.xml">rss.xml</a> · <a href="../llms.txt">llms.txt</a> · <a href="../LLM.txt">LLM.txt</a> · <a href="../llms-full.txt">llms-full.txt</a> · <a href="../data/catalog.json">catalog.json</a> · <a href="../data/guides.json">guides.json</a>
-        </div>
-      </div>
-    </footer>
-    <script type="module">
-      import {{ applyTheme, resolveInitialTheme, toggleTheme }} from "../js/core/dom.js";
-      import {{ renderMarkdownToHtml }} from "../js/core/markdown.js";
-      import {{ initStandalonePageAnalytics }} from "../js/domains/analytics/analytics-subscriber.js";
-      import {{ renderContraptionSimulators }} from "../js/domains/guides/contraption-animator.js";
-      const themeBtn = document.getElementById("staticThemeToggleBtn");
-      const syncThemeBtn = (theme) => {{
-        applyTheme(theme);
-        if (themeBtn) themeBtn.textContent = theme === "light" ? "🌙 Dark Theme" : "☀️ Light Theme";
-      }};
-      syncThemeBtn(resolveInitialTheme());
-      themeBtn?.addEventListener("click", () => syncThemeBtn(toggleTheme()));
-      const rawEl = document.getElementById("rawPrintGuideMd");
-      const targetEl = document.getElementById("staticPrintGuide");
-      if (rawEl && targetEl) {{
-        const md = JSON.parse(rawEl.textContent || '""');
-        if (md) targetEl.innerHTML = renderMarkdownToHtml(md);
-      }}
-      if (document.querySelector('[data-component="contraption-sim"]')) {{
-        renderContraptionSimulators(document);
-      }}
-      initStandalonePageAnalytics({{
-        modelId: {json.dumps(m_id)},
-        modelTitle: {json.dumps(title)},
-        collectionId: {json.dumps(model.get("collection_id", "featured"))},
-      }});
-    </script>
-  </body>
-</html>
-"""
+    templates_dir = Path(__file__).resolve().parent / "templates"
+    model_tpl = (templates_dir / "model-page.html").read_text(encoding="utf-8")
+    hero_visual_html = (
+        f'<div class="static-hero-visual">'
+        f'<a href="{viewer_url}" title="Open {_esc(title)} in Interactive Three.js 3D CAD Viewer">'
+        f'<img src="{_esc(hero_rel)}" alt="{_esc(title)} — Isometric OpenSCAD 3D Render" /></a>'
+        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">'
+        f'<span class="pill-ok">✓ Print-Ready · Z=0 Bed</span>'
+        f'<span class="pill-neutral">📐 {sx:.1f} × {sy:.1f} × {sz:.1f} mm</span>'
+        f'<a class="btn btn-primary" href="{viewer_url}" style="padding:0.35rem 0.65rem;font-size:0.75rem">▶ Inspect in 3D</a>'
+        f"</div></div>"
+        if hero_rel
+        else ""
+    )
+    contraption_html = (
+        (templates_dir / "perunthachan-contraption-showcase.html").read_text(encoding="utf-8")
+        if m_id == "perunthachan_bridge_spitting_doll"
+        else ""
+    )
+    repo_link_html = (
+        f'<a class="btn btn-ghost" href="{_esc(repo_url)}" target="_blank" rel="noopener">GitHub ↗</a>'
+        if repo_url
+        else ""
+    )
+    zip_dl_btn_html = (
+        f'<a class="btn btn-primary" href="../{_esc(primary_var["threemf_zip_url"])}" download>📦 Download All .3MF + README.md (.ZIP)</a>'
+        if primary_var.get("threemf_zip_url")
+        else ""
+    )
+    page_html = (
+        model_tpl.replace("__GOOGLE_ANALYTICS_HEAD_SNIPPET__", GOOGLE_ANALYTICS_HEAD_SNIPPET)
+        .replace("__PAGE_TITLE_ESC__", _esc(page_title))
+        .replace("__DESC_ESC__", _esc(desc))
+        .replace("__PAGE_URL_ESC__", _esc(page_url))
+        .replace("__HERO_ABS_ESC__", _esc(hero_abs))
+        .replace("__MODEL_JSON_LD__", json.dumps(model_json_ld, indent=2))
+        .replace("__VIEWER_URL__", viewer_url)
+        .replace("__REPO_LINK_HTML__", repo_link_html)
+        .replace("__COLLECTION_LABEL_ESC__", _esc(collection_label))
+        .replace("__TITLE_ESC__", _esc(title))
+        .replace("__HERO_SECTION_CLASS__", "static-product-hero-grid" if hero_rel else "model-hero-bar")
+        .replace("__HERO_VISUAL_HTML__", hero_visual_html)
+        .replace("__SOURCE_PATH_ESC__", _esc(model["source_path"]))
+        .replace("__STORY_TAGLINE_ESC__", _esc(story["tagline"]))
+        .replace("__DL_BUTTONS_HTML__", " ".join(dl_buttons))
+        .replace("__SHARE_PILLS_HTML__", share_pills_html)
+        .replace("__REAL_LIFE_SHOWCASE_HTML__", real_life_showcase_html)
+        .replace("__EXPERIMENTAL_CONTRAPTION_HTML__", contraption_html)
+        .replace("__ASSEMBLY_SHOWCASE_HTML__", assembly_showcase_html)
+        .replace("__PREVIEW_CARDS_HTML__", "".join(preview_cards))
+        .replace("__METRICS_HTML__", metrics_html)
+        .replace("__PARAMS_HTML__", params_html)
+        .replace("__ZIP_DL_BTN_HTML__", zip_dl_btn_html)
+        .replace("__PRINT_GUIDE_BODY_HTML__", _render_markdown_to_html(primary_var.get("threemf_guide_md", "")))
+        .replace("__RAW_PRINT_GUIDE_MD_JSON__", json.dumps(primary_var.get("threemf_guide_md", "")).replace("</", "<\\/"))
+        .replace("__SOURCE_FILE_ESC__", _esc(model["source_file"]))
+        .replace("__SCAD_CODE_ESC__", _esc(model.get("scad_code", "")))
+        .replace("__RELATED_COLLECTION_HTML__", related_collection_html)
+        .replace("__PREV_NEXT_LINKS_HTML__", " ".join(prev_next_links))
+        .replace("__MODEL_ID_JSON__", json.dumps(m_id))
+        .replace("__MODEL_TITLE_JSON__", json.dumps(title))
+        .replace("__COLLECTION_ID_JSON__", json.dumps(model.get("collection_id", "featured")))
+    )
     (models_dir / f"{m_id}.html").write_text(page_html, encoding="utf-8")
 
 

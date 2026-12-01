@@ -478,70 +478,26 @@ def build_pull_request_body(
     branch_name = f"feat/printables-{model_id}-{slug[:32]}"
     raw_base = f"https://raw.githubusercontent.com/sks/3d-prints/{branch_name}/output/png/{slug}"
 
-    return f"""## Summary
-
-<!-- Briefly describe the new OpenSCAD model(s), library additions, or tooling changes in this PR. -->
-
-Automated Printables `.3MF` / `.STL` true-mesh OpenSCAD import of **[{model_title}]({model_url})** (`Printables ID: #{model_id}` by `{author}`):
-
-- **Generated Parametric OpenSCAD Model**: `{rel_scad_path}`
-- **Reference Mesh File(s) Embedded**: `{inspection.get('file', 'model.3mf')}` (`{ref_sx:.2f} × {ref_sy:.2f} × {ref_sz:.2f} mm`, `{inspection.get('object_count', 1)}` 3MF/STL objects)
-- **Extracted Cavity & Hardware Specifications**:
-{cav_text}
-- **Rendered Artifacts Included**:
-  - `.stl` mesh (`output/stl/{slug}/{slug}.stl`)
-  - Strict 1-color-per-file `.3mf` layers (`output/3mf/{slug}/`)
-  - Multi-angle orthographic & isometric `.png` renders (`output/png/{slug}/`)
-
-## Related Issue
-
-<!-- Link any related issue, e.g. Closes #123 -->
-
-Imported via `.github/workflows/import-printables-model.yml` (`model_id={model_id}`).
-
-## OpenSCAD & Bambu Lab DFM Checklist
-
-Please confirm each item before requesting review (see [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`docs/scad-standards.md`](../docs/scad-standards.md)):
-
-### 1. Code & Library Standards (`make lint`)
-- [x] Starts with a `// ===...` header banner (title on line 1, summary on following lines).
-- [x] Reuses [`lib/fdm_std.scad`](../lib/fdm_std.scad), [`lib/BOSL2/`](../lib/BOSL2), [`lib/startrek_lcars.scad`](../lib/startrek_lcars.scad), or [`lib/engineering_decor_lib.scad`](../lib/engineering_decor_lib.scad) instead of duplicating primitives/polyholes.
-- [x] Every numeric Customizer parameter has a `// [min:step:max]` slider range comment and unit in its description.
-- [x] Internal constants and derived variables are placed under `/* [Hidden] */`.
-- [x] No leftover debug modifiers (`#`, `!`, `%`) or unconditional global `$fn > 32`.
-- [x] Multi-color groups use `st_color(TOKEN)` with tokens registered in `KNOWN_SCAD_COLORS`.
-
-### 2. Geometry & 3D Printability Verification (`make validate` & `make test`)
-- [x] `make lint` passes (`0` static lint issues).
-- [x] `make test` passes all unit tests.
-- [x] `python3 scripts/validate_scad.py <model.scad> --discover-modes` passes for every printable part/mode:
-  - [x] Zero OpenSCAD compiler `WARNING:` or `ERROR:` lines.
-  - [x] 2-manifold watertight mesh (`open_edges == 0`, `non_manifold_edges == 0`).
-  - [x] Single connected shell (`shells == 1`) per printable target.
-  - [x] Oriented flat on the build plate (`min_z == 0.00 mm`, `bed_area >= 15 mm²`) within `256 × 256 × 256 mm`.
-  - [x] Internal cavities, magnet pockets, and keyholes use self-supporting `45°` roofs/teardrops.
-
-## Validation Output / Preview Renders
-
-<!-- Paste the output of `python3 scripts/validate_scad.py <your_model.scad> --discover-modes` and attach multi-angle PNG previews if applicable. -->
-
-| Isometric Front-Right (`iso_front_right.png`) | Top Face (`top.png`) |
-| :---: | :---: |
-| ![Isometric Front Right]({raw_base}/iso_front_right.png) | ![Top View]({raw_base}/top.png) |
-| **Isometric Front-Left (`iso_front_left.png`)** | **Underside Vaulted Core (`bottom.png`)** |
-| ![Isometric Front Left]({raw_base}/iso_front_left.png) | ![Bottom View]({raw_base}/bottom.png) |
-
-```text
-$ python3 scripts/validate_scad.py --lint-only {rel_scad_path}
-{lint_summary}
-
-$ python3 scripts/validate_scad.py {rel_scad_path} --discover-modes
-{validation_line}
-
-$ python3 -m unittest scripts/test_validators.py
-{test_summary}
-```
-"""
+    tpl_path = Path(__file__).resolve().parent / "templates" / "printables_pr_body.md"
+    tpl = tpl_path.read_text(encoding="utf-8")
+    return (
+        tpl.replace("__MODEL_TITLE__", model_title)
+        .replace("__MODEL_URL__", model_url)
+        .replace("__MODEL_ID__", str(model_id))
+        .replace("__AUTHOR__", author)
+        .replace("__REL_SCAD_PATH__", rel_scad_path)
+        .replace("__INSPECTION_FILE__", str(inspection.get("file", "model.3mf")))
+        .replace("__REF_SX__", f"{ref_sx:.2f}")
+        .replace("__REF_SY__", f"{ref_sy:.2f}")
+        .replace("__REF_SZ__", f"{ref_sz:.2f}")
+        .replace("__OBJECT_COUNT__", str(inspection.get("object_count", 1)))
+        .replace("__CAV_TEXT__", cav_text)
+        .replace("__SLUG__", slug)
+        .replace("__RAW_BASE__", raw_base)
+        .replace("__LINT_SUMMARY__", lint_summary)
+        .replace("__VALIDATION_LINE__", validation_line)
+        .replace("__TEST_SUMMARY__", test_summary)
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

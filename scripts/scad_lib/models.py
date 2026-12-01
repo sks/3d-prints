@@ -19,7 +19,7 @@ PRINTER_BEDS: dict[str, tuple[float, float, float]] = {
     "ender3": (220.0, 220.0, 250.0),
 }
 
-EXCLUDED_DISCOVERY_DIRS = {"build", "output", "node_modules", "__pycache__", "lib", "site"}
+EXCLUDED_DISCOVERY_DIRS = {"build", "output", "node_modules", "__pycache__", "lib", "site", "scripts"}
 
 Vertex = tuple[float, float, float]
 Triangle = tuple[Vertex, Vertex, Vertex]

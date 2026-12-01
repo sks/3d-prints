@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-page-kind="guide-article" data-guide-slug="__SLUG_ESC__" data-guide-order="__GUIDE_ORDER__" data-guide-track="__GUIDE_TRACK_ESC__">
+  <head>
+__GOOGLE_ANALYTICS_HEAD_SNIPPET__
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__TITLE_ESC__ — 3D Printing Technical Guide | 3D Prints Studio</title>
+    <meta name="description" content="__META_DESC_ESC__" />
+    <meta name="keywords" content="__KEYWORDS_STR_ESC__" />
+    <meta name="ai-agent-summary" content="__AGENT_SUM_ESC__" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="canonical" href="__PAGE_URL_ESC__" />__PREV_HEAD_LINK____NEXT_HEAD_LINK__
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
+    <link rel="alternate" type="application/atom+xml" title="3D Prints Studio — Atom 1.0 Feed" href="../feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="3D Prints Studio — RSS 2.0 Feed" href="../rss.xml" />
+    <link rel="alternate" type="text/markdown" title="__TITLE_ESC__ (Raw Markdown)" href="__MD_URL_ESC__" />
+    <link rel="alternate" type="application/json" title="AI Agent Guides Manifest" href="../data/agent-guides.json" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt — AI &amp; Generative Search Index" href="../llms.txt" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="3D Prints Studio" />
+    <meta property="og:title" content="__TITLE_ESC__ — 3D Printing Technical Guide" />
+    <meta property="og:description" content="__META_DESC_ESC__" />
+    <meta property="og:url" content="__PAGE_URL_ESC__" />
+    <meta property="og:image" content="__HERO_IMG_ABS_ESC__" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="__TITLE_ESC__ — 3D Printing Technical Guide" />
+    <meta name="twitter:description" content="__META_DESC_ESC__" />
+    <meta name="twitter:image" content="__HERO_IMG_ABS_ESC__" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css" crossorigin="anonymous" />
+    <link id="ghMarkdownCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-dark.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="../styles.css?v=20261130a" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+            var gh = document.getElementById("ghMarkdownCss");
+            if (gh && t === "light") {
+              gh.href = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "marked": "https://cdn.jsdelivr.net/npm/marked@15.0.7/lib/marked.esm.js",
+          "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.es.mjs",
+          "mermaid": "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs",
+          "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+__GUIDE_JSON_LD__
+    </script>
+  </head>
+  <body data-theme="dark" data-page-kind="guide-article" data-guide-slug="__SLUG_ESC__" data-guide-order="__GUIDE_ORDER__" data-guide-track="__GUIDE_TRACK_ESC__" data-guide-reading-minutes="__READING_TIME_MIN__">
+    <header class="topbar" data-component="topbar">
+      <div class="brand-row">
+        <a class="brand" href="../" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">3D Prints Studio</div>
+            <p class="brand-subtitle">3D Printing Starter-to-Advanced Engineering Guides &amp; Technical Glossary</p>
+          </div>
+        </a>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme (shortcut: t)" aria-pressed="false">
+          ☀️ Light Theme
+        </button>
+        <a class="btn btn-secondary" href="../3mf-lab.html">🔬 3MF Wastage Lab</a>
+        <a class="btn btn-secondary" href="./index.html">📚 Guides &amp; Glossary Index</a>
+        <a class="btn btn-primary" href="__APP_URL__">▶ Open Interactive Studio &amp; Glossary</a>
+        <a class="btn btn-ghost" href="__REPO_URL_ESC__" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </header>
+    <main class="main-panel" style="max-width:1080px;margin:0 auto">
+      <nav aria-label="Breadcrumb" class="muted-small">
+        <a href="../" style="color:var(--accent);text-decoration:none">3D Prints Studio</a> &rsaquo;
+        <a href="./index.html" style="color:var(--accent);text-decoration:none">3D Printing Guides &amp; Glossary</a> &rsaquo;
+        <span>Guide __GUIDE_ORDER__: __TITLE_ESC__</span>
+      </nav>
+      <section class="card">
+        <div class="designer-badge-row">
+          <span class="designer-kicker">__TRACK_LABEL_ESC__</span>
+          <span class="mono-tag">Guide __GUIDE_ORDER__ of __TOTAL_GUIDES__ · __READING_TIME_MIN_SHORT__ min read</span>
+        </div>
+        <h1 style="margin:0.4rem 0;font-size:1.5rem">__TITLE_ESC__</h1>
+        <p class="model-desc">__SUBTITLE_ESC__</p>
+        __GUIDE_SHARE_HTML__
+        <nav id="staticGuideToc" class="guide-meta-strip" style="margin-top:0.55rem" aria-label="Table of Contents"></nav>
+        <div class="download-group" style="margin-top:0.65rem">__MODELS_LINKS_HTML__</div>
+        <div id="staticGuideUtilityFns" class="guide-meta-strip" style="margin-top:0.55rem"></div>
+        <div class="model-meta-strip" style="margin-top:0.55rem">
+          <span class="muted-small">Glossary Terms:</span> __GLOSSARY_LINKS_HTML__
+        </div>
+      </section>
+      <article id="staticGuideArticle" class="card markdown-body guide-article-body" data-component="blog-guide-article" data-guide-slug="__SLUG_ESC__" data-guide-order="__GUIDE_ORDER__" data-guide-track="__GUIDE_TRACK_ESC__" data-guide-reading-minutes="__READING_TIME_MIN__" data-guide-doc-path="__SOURCE_PATH_ESC__" itemscope itemtype="https://schema.org/TechArticle">
+        __ARTICLE_BODY_HTML__
+      </article>
+      __FAQ_SECTION_HTML__
+      __TOPIC_CLUSTER_HTML__
+      <script id="rawStaticGuideMd" type="application/json">__RAW_GUIDE_MD_JSON__</script>
+      <nav class="controls-strip" aria-label="Adjacent guides" style="justify-content:space-between">
+        __NAV_BTNS_HTML__
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="site-footer-meta">
+          <strong>3D Prints Studio</strong> · <a href="../">Interactive 3D Catalog</a> · <a href="./index.html">3D Printing Guides &amp; Glossary</a> · <a href="../data/guides.json">guides.json</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating Hover / Keyboard Focus Helper Popover for Utility Functions -->
+    <div id="fnHelperPopover" class="fn-helper-popover hidden" role="tooltip" aria-hidden="true"></div>
+
+    <!-- Full Reference Modal for OpenSCAD & DFM Utility Functions -->
+    <dialog id="utilityFnDialog" class="lightbox utility-fn-dialog" aria-labelledby="utilityFnModalTitle">
+      <div class="lightbox-inner utility-fn-modal-inner">
+        <div class="lightbox-bar">
+          <strong id="utilityFnModalTitle">𝑓(x) Utility Function Reference</strong>
+          <button id="utilityFnModalCloseBtn" class="btn btn-secondary" type="button">Close ✕</button>
+        </div>
+        <div id="utilityFnModalBody" class="utility-fn-modal-body"></div>
+      </div>
+    </dialog>
+
+    <script type="module">
+      import { applyTheme, escapeHtml, resolveInitialTheme, toggleTheme } from "../js/core/dom.js";
+      import { renderMathEquations, renderMermaidDiagrams } from "../js/core/markdown.js";
+      import { renderContraptionSimulators } from "../js/domains/guides/contraption-animator.js";
+      import { mountOrganicMathLabs } from "../js/domains/guides/organic-math-interactive.js";
+      import { mountWastageAnalyzerLabs } from "../js/domains/guides/wastage-analyzer-interactive.js";
+      import {
+        UTILITY_FUNCTION_ANNOTATIONS,
+        annotateUtilityFunctionsInHtml,
+        buildUtilityAnnotationDataAttrs,
+        extractGuideTableOfContents,
+        findUtilityFunctionsInMarkdown,
+        mountCollapsibleGuideSections,
+        openGuideSectionById,
+        resolveUtilityAnnotationFromDataset,
+      } from "../js/domains/guides/guides-domain.js";
+
+      const articleEl = document.getElementById("staticGuideArticle");
+      applyTheme(resolveInitialTheme(), document);
+      document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+        const nextTheme = toggleTheme(document);
+        renderMermaidDiagrams(articleEl || document, nextTheme);
+      });
+      document.addEventListener("keydown", (e) => {
+        const tag = e.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "t") {
+          e.preventDefault();
+          const nextTheme = toggleTheme(document);
+          renderMermaidDiagrams(articleEl || document, nextTheme);
+        }
+      });
+
+      const rawMd = JSON.parse(document.getElementById("rawStaticGuideMd")?.textContent || '""');
+      const tocEl = document.getElementById("staticGuideToc");
+      const fnsBarEl = document.getElementById("staticGuideUtilityFns");
+      const popEl = document.getElementById("fnHelperPopover");
+      const dialogEl = document.getElementById("utilityFnDialog");
+      const modalTitleEl = document.getElementById("utilityFnModalTitle");
+      const modalBodyEl = document.getElementById("utilityFnModalBody");
+
+      if (tocEl && rawMd) {
+        const toc = extractGuideTableOfContents(rawMd).filter((x) => x.level === 2);
+        if (toc.length) {
+          tocEl.innerHTML = '<span class="muted-small">Table of Contents:</span>' +
+            toc.map((item) => `<a class="preset-chip guide-toc-link" href="#${escapeHtml(item.id)}" data-toc-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</a>`).join("");
+          tocEl.querySelectorAll("[data-toc-id]").forEach((link) => {
+            link.addEventListener("click", (e) => {
+              e.preventDefault();
+              const targetId = link.getAttribute("data-toc-id");
+              openGuideSectionById(articleEl, targetId, {
+                onAfterToggle: (detailsEl) => {
+                  renderMermaidDiagrams(detailsEl);
+                  renderMathEquations(detailsEl);
+                  window.dispatchEvent(new Event("resize"));
+                },
+              });
+            });
+          });
+        }
+      }
+      if (fnsBarEl && rawMd) {
+        const usedFns = findUtilityFunctionsInMarkdown(rawMd, UTILITY_FUNCTION_ANNOTATIONS);
+        if (usedFns.length) {
+          fnsBarEl.innerHTML = '<span class="muted-small">𝑓(x) Utility Functions in This Guide (hover/Tab for helper, click/Enter for modal):</span>' +
+            usedFns.map((fn) => `<span class="fn-annotation-chip" tabindex="0" role="button" aria-haspopup="dialog" ${buildUtilityAnnotationDataAttrs(fn)}><code>${escapeHtml(fn.name)}</code><span class="fn-annotation-badge">𝑓(x)</span></span>`).join("");
+        }
+      }
+      if (articleEl) {
+        articleEl.innerHTML = annotateUtilityFunctionsInHtml(articleEl.innerHTML, UTILITY_FUNCTION_ANNOTATIONS);
+        mountCollapsibleGuideSections(articleEl, {
+          onAfterToggle: (detailsEl) => {
+            renderMermaidDiagrams(detailsEl);
+            renderMathEquations(detailsEl);
+            window.dispatchEvent(new Event("resize"));
+          },
+        });
+        renderMermaidDiagrams(articleEl);
+        renderMathEquations(articleEl);
+        renderContraptionSimulators(articleEl);
+        mountOrganicMathLabs(articleEl);
+        mountWastageAnalyzerLabs(articleEl);
+      }
+
+      let hideTimer = null;
+      const hidePop = () => {
+        if (hideTimer) clearTimeout(hideTimer);
+        popEl?.classList.add("hidden");
+        popEl?.setAttribute("data-popover-state", "closed");
+      };
+      const openModal = (fnIdOrEl) => {
+        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
+        if (!fn || !dialogEl) return;
+        hidePop();
+        dialogEl.setAttribute("data-active-fn-id", fn.id);
+        dialogEl.setAttribute("data-active-fn-library", fn.library || "");
+        if (modalTitleEl) modalTitleEl.textContent = `𝑓(x) ${fn.name} — ${fn.kind}`;
+        if (modalBodyEl) {
+          const paramsRows = (fn.parameters || []).map((p) => `<tr><td><code>${escapeHtml(p.name)}</code></td><td><code>${escapeHtml(p.default_val)}</code></td><td>${escapeHtml(p.purpose)}</td></tr>`).join("");
+          modalBodyEl.innerHTML = `
+            <div class="fn-modal-meta-grid">
+              <div class="metric-box"><div class="m-label">Library Source File</div><div class="m-val"><code>${escapeHtml(fn.library)}</code></div></div>
+              <div class="metric-box"><div class="m-label">Prefix &amp; Naming Convention</div><div class="m-val">${escapeHtml(fn.prefix_meaning)}</div></div>
+            </div>
+            <div class="fn-modal-section"><h4>Signature</h4><pre class="md-code-block"><code>${escapeHtml(fn.signature)}</code></pre></div>
+            <div class="fn-modal-section">
+              <h4>Explanation</h4>
+              ${fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${escapeHtml(fn.eli5)}</div>` : ""}
+              <p class="fn-modal-lead"><strong>Technical Summary:</strong> ${escapeHtml(fn.short_summary)}</p>
+              <p class="fn-modal-detail">${escapeHtml(fn.detailed_explanation)}</p>
+            </div>
+            ${paramsRows ? `<div class="fn-modal-section"><h4>Parameters</h4><div class="md-table-wrap"><table class="md-table"><thead><tr><th>Parameter</th><th>Default</th><th>Purpose</th></tr></thead><tbody>${paramsRows}</tbody></table></div></div>` : ""}
+            ${fn.code_example ? `<div class="fn-modal-section"><h4>Usage Example</h4><pre class="md-code-block"><code>${escapeHtml(fn.code_example)}</code></pre></div>` : ""}
+          `;
+        }
+        if (!dialogEl.open) dialogEl.showModal?.();
+      };
+      const showPop = (fnIdOrEl, anchor) => {
+        const fn = resolveUtilityAnnotationFromDataset(fnIdOrEl, UTILITY_FUNCTION_ANNOTATIONS);
+        if (!fn || !popEl) return;
+        if (hideTimer) clearTimeout(hideTimer);
+        popEl.setAttribute("data-popover-state", "open");
+        popEl.setAttribute("data-active-fn-id", fn.id);
+        popEl.setAttribute("data-active-fn-library", fn.library || "");
+        popEl.innerHTML = `
+          <div class="fn-popover-header"><div><span class="designer-kicker">𝑓(x) ${escapeHtml(fn.kind)}</span><div class="fn-popover-title"><code>${escapeHtml(fn.name)}</code></div></div><span class="mono-tag">${escapeHtml(fn.library)}</span></div>
+          <div class="fn-popover-prefix"><strong>Prefix:</strong> ${escapeHtml(fn.prefix_meaning)}</div>
+          <pre class="fn-popover-sig"><code>${escapeHtml(fn.signature)}</code></pre>
+          <p class="fn-popover-summary">${escapeHtml(fn.short_summary)}</p>
+          ${fn.eli5 ? `<div class="fn-eli5-box"><strong>💡 ELI5 (Explain Like I'm 5):</strong> ${escapeHtml(fn.eli5)}</div>` : ""}
+          <div class="fn-popover-footer"><button type="button" class="btn btn-primary fn-popover-modal-btn" data-open-fn="${escapeHtml(fn.id)}">📖 Open Full Parameter &amp; Code Reference Modal (Enter)</button></div>
+        `;
+        popEl.classList.remove("hidden");
+        const rect = anchor.getBoundingClientRect();
+        popEl.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - 452))}px`;
+        popEl.style.top = `${rect.bottom + 8}px`;
+        popEl.querySelector("[data-open-fn]")?.addEventListener("click", () => openModal(fn.id));
+      };
+
+      document.querySelectorAll(".fn-annotation-chip[data-fn-id]").forEach((chip) => {
+        chip.addEventListener("mouseenter", () => showPop(chip, chip));
+        chip.addEventListener("mouseleave", () => { hideTimer = setTimeout(hidePop, 180); });
+        chip.addEventListener("focus", () => showPop(chip, chip));
+        chip.addEventListener("blur", () => { hideTimer = setTimeout(hidePop, 180); });
+        chip.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openModal(chip); });
+        chip.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openModal(chip); }
+          else if (e.key === "Escape") hidePop();
+        });
+      });
+      popEl?.addEventListener("mouseenter", () => { if (hideTimer) clearTimeout(hideTimer); });
+      popEl?.addEventListener("mouseleave", () => { hideTimer = setTimeout(hidePop, 160); });
+      document.getElementById("utilityFnModalCloseBtn")?.addEventListener("click", () => dialogEl?.close?.());
+      dialogEl?.addEventListener("click", (e) => { if (e.target === dialogEl) dialogEl.close?.(); });
+      import("../js/domains/analytics/analytics-subscriber.js").then(({ initStandalonePageAnalytics }) => {
+        initStandalonePageAnalytics({ guideSlug: __SLUG_JSON__ });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<section class="card" data-component="experimental-contraption-showcase">
+        <div class="fn-eli5-box" style="margin-bottom:0.85rem;border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.10)">
+          <strong>🧪 Experimental Physical Prototype (Pre-Sensor Cam-Escapement &amp; Deep-Tank Iteration):</strong>
+          Inspired by Kottarathil Sankunni&apos;s <em>Aithihyamala</em> Uliyannoor bridge legend, modern Kerala <em>Achari</em> wooden lever-doll recreations (K.C. Velayudhan tradition), and <em>Thachu Shastra</em> lathe-turned <em>pawa</em> (<em>charupadi</em>) balusters. All 6 parts (<code>[A]</code>–<code>[F]</code>) pass 15/15 3D interference checks and our 5-law coupled multi-physics verification (<code>117–147 kPa</code> chamber pressure, Weber number <code>We = 1,485–1,876 &gt;&gt; 3.06</code>, <code>-76.5%</code> triple-labyrinth blow-by, and <code>~1.96–2.22 m/s</code> double-pendulum whip-slap speed). Because FDM layer seams vary across printers, wet water-spitting performance remains experimental. See <a href="../guides/14-printing-and-setting-up-perunthachans-water-spitting-bridge-doll.html"><strong>Guide #14 (Full Physics Verification Math &amp; 6-Part Setup Guide)</strong></a>.
+        </div>
+        <div class="contraption-sim-card" data-component="contraption-sim" data-sim-config="{&quot;model&quot;:&quot;perunthachan_bridge_spitting_doll&quot;,&quot;initialTab&quot;:&quot;setup&quot;,&quot;title&quot;:&quot;Interactive 3D [A→E→B→F→C→D] Setup &amp; Cam-Escapement Contraption Simulator&quot;,&quot;defaultMode&quot;:&quot;wet&quot;,&quot;xray&quot;:true,&quot;autoplay&quot;:true}"></div>
+        <div style="margin-top:0.9rem;overflow-x:auto">
+          <h3 style="margin:0 0 0.45rem;font-size:0.98rem">Labeled 6-Part Manifest &amp; 60-Second Assembly Map (<code>[A → E → B → F → C → D]</code>)</h3>
+          <table class="markdown-body" style="width:100%;border-collapse:collapse;font-size:0.86rem">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Order &amp; Badge</th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Part Name</th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">OpenSCAD Module / <code>part</code></th>
+                <th style="text-align:left;padding:0.45rem;border-bottom:1px solid var(--border)">Where It Goes After Snipping the 5 Z=0 Sprues</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:0.45rem"><strong>1 · [A]</strong></td><td style="padding:0.45rem">Deep 64×22 mm Periyar River Tank &amp; <em>Pawa</em>-Baluster 3-Arch Bridge</td><td style="padding:0.45rem"><code>pbsd_bridge_and_basin()</code> (<code>part_a_bridge_basin</code>)</td><td style="padding:0.45rem">Stationary base — sits flat on your desk; holds ~65–70 mL water submerging priming ports by 4.5 mm.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>2 · [E]</strong></td><td style="padding:0.45rem">Self-Cocking 11° Bridge Cam, 90° Cliff &amp; Crossbow Rocker</td><td style="padding:0.45rem"><code>pbsd_auto_rocker_linkage()</code> (<code>part_e_cam_rocker</code>)</td><td style="padding:0.45rem"><strong>Snap FIRST</strong> into central <strong>C-Clip Pivot Saddles (E)</strong> and tuck twin outer leaf-spring wingtips under side catches (optional #16 rubber band on front hooks).</td></tr>
+              <tr><td style="padding:0.45rem"><strong>3 · [B]</strong></td><td style="padding:0.45rem">Perunthachan Triple-Labyrinth Water-Spitting Doll</td><td style="padding:0.45rem"><code>pbsd_spitting_doll()</code> (<code>part_b_spitting_doll</code>)</td><td style="padding:0.45rem">Slide waist clevis groove onto <strong>[E]&apos;s left roller pins</strong> and lower Ø12.14 mm piston into <strong>Ø12.4 mm Blind Barrel (B)</strong> facing the bridge.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>4 · [F]</strong></td><td style="padding:0.45rem">Free-Pivoting Centrifugal Whip-Slap Forearm (0.32 g)</td><td style="padding:0.45rem"><code>pbsd_sons_whip_arm()</code> (<code>part_f_whip_arm</code>)</td><td style="padding:0.45rem">Snap shoulder boss straight down onto <strong>Son [C]&apos;s vertical right-shoulder pin</strong> so the 5-finger palm swings freely (-18° → +32° whip).</td></tr>
+              <tr><td style="padding:0.45rem"><strong>5 · [C]</strong></td><td style="padding:0.45rem">Prodigy Son&apos;s Counter-Doll Rotor</td><td style="padding:0.45rem"><code>pbsd_sons_slapping_doll()</code> (<code>part_c_sons_slapping_doll</code>)</td><td style="padding:0.45rem">Align bottom radial crank pin (137°) into <strong>[E]&apos;s right 45° helical cam slot</strong> and snap down onto <strong>Smooth Journal Post (C)</strong>.</td></tr>
+              <tr><td style="padding:0.45rem"><strong>6 · [D]</strong></td><td style="padding:0.45rem">Bridge Traveler Figurine (Front Cam-Pad &amp; Rear Leg Arch)</td><td style="padding:0.45rem"><code>pbsd_traveler_slider()</code> (<code>part_d_traveler_slider</code>)</td><td style="padding:0.45rem">Insert at left entrance marked <strong>[D ➔]</strong> into <strong>45° Dovetail Bridge Rails (D)</strong> and slide left-to-right across X = 0 mid-span!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>

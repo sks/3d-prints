@@ -1,0 +1,404 @@
+# --- GQL_QUICK_SEARCH ---
+query QuickSearch($query: String!, $apps: Boolean = false) {
+  apps(query: $query, limit: 3) @include(if: $apps) {
+    items {
+      id
+      name
+      slug
+      nsfw
+      image {
+        filePath
+        rotation
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+  appsCount(query: $query) @include(if: $apps)
+  allModels: quickSearchPrints(query: $query, printType: print, paid: all) {
+    totalCount
+    clickToken
+    items {
+      ...ModelQuickSearch
+      __typename
+    }
+    __typename
+  }
+  models: quickSearchPrints(query: $query, printType: print) {
+    totalCount
+    clickToken
+    items {
+      ...ModelQuickSearch
+      __typename
+    }
+    __typename
+  }
+  store: quickSearchPrints(query: $query, printType: print, paid: paid) {
+    totalCount
+    clickToken
+    items {
+      ...ModelQuickSearch
+      __typename
+    }
+    __typename
+  }
+  eduProjects: quickSearchPrints(query: $query, printType: edu_project) {
+    totalCount
+    clickToken
+    items {
+      ...ModelQuickSearch
+      eduProject {
+        id
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+  collections: quickSearchCollections(query: $query) {
+    totalCount
+    items {
+      id
+      name
+      user {
+        id
+        handle
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+  users: quickSearchUsers(query: $query) {
+    totalCount
+    items {
+      id
+      publicUsername
+      handle
+      verified
+      __typename
+    }
+    __typename
+  }
+}
+fragment ModelQuickSearch on QuickSearchPrintType {
+  id
+  name
+  slug
+  image {
+    filePath
+    rotation
+    __typename
+  }
+  nsfw
+  __typename
+}
+
+# --- GQL_SEARCH_MODELS ---
+query SearchModels($query: String!, $limit: Int, $cursor: Int) {
+  result: searchPrints2(query: $query, limit: $limit, offset: $cursor) {
+    totalCount
+    items {
+      id
+      name
+      slug
+      ratingAvg
+      likesCount
+      downloadCount
+      datePublished
+      mmu
+      filesType
+      category {
+        id
+        path {
+          id
+          name
+          nameEn
+        }
+      }
+      user {
+        id
+        handle
+        publicUsername
+        verified
+      }
+    }
+  }
+}
+
+# --- GQL_MODEL_LIST ---
+query ModelList(
+  $limit: Int!,
+  $cursor: String,
+  $categoryId: ID,
+  $materialIds: [Int],
+  $userId: ID,
+  $printerIds: [Int],
+  $licenses: [ID],
+  $ordering: String,
+  $hasModel: Boolean,
+  $filesType: [FilterPrintFilesTypeEnum],
+  $modelingApps: [ID],
+  $includeUserGcodes: Boolean,
+  $nozzleDiameters: [Float],
+  $publishedDateLimitDays: Int,
+  $featured: Boolean,
+  $featuredNow: Boolean,
+  $hasMake: Boolean,
+  $competitionAwarded: Boolean
+) {
+  models: morePrints(
+    limit: $limit
+    cursor: $cursor
+    categoryId: $categoryId
+    materialIds: $materialIds
+    printerIds: $printerIds
+    licenses: $licenses
+    userId: $userId
+    ordering: $ordering
+    hasModel: $hasModel
+    filesType: $filesType
+    modelingApps: $modelingApps
+    nozzleDiameters: $nozzleDiameters
+    includeUserGcodes: $includeUserGcodes
+    publishedDateLimitDays: $publishedDateLimitDays
+    featured: $featured
+    featuredNow: $featuredNow
+    hasMake: $hasMake
+    competitionAwarded: $competitionAwarded
+  ) {
+    cursor
+    items {
+      id
+      name
+      slug
+      ratingAvg
+      likesCount
+      downloadCount
+      datePublished
+      mmu
+      category {
+        id
+        path {
+          id
+          name
+          nameEn
+        }
+      }
+      user {
+        id
+        handle
+        publicUsername
+        verified
+      }
+    }
+  }
+}
+
+# --- GQL_MODEL_DETAIL ---
+query ModelDetail($id: ID!) {
+  model: print(id: $id) {
+    id
+    slug
+    name
+    summary
+    description
+    ratingAvg
+    ratingCount
+    likesCount
+    makesCount
+    downloadCount
+    displayCount
+    filesCount
+    commentCount
+    remixCount
+    datePublished
+    modified
+    printDuration
+    numPieces
+    weight
+    nozzleDiameters
+    usedMaterial
+    layerHeights
+    mmu
+    filesType
+    excludeCommercialUsage
+    aiGenerated
+    nsfw
+    category {
+      id
+      path {
+        id
+        name
+        nameEn
+        description
+      }
+    }
+    materials {
+      id
+      name
+    }
+    printer {
+      id
+      name
+    }
+    license {
+      id
+      disallowRemixing
+    }
+    tags {
+      id
+      name
+    }
+    user {
+      id
+      handle
+      publicUsername
+      verified
+    }
+    stls {
+      id
+      name
+      folder
+      fileSize
+      filePreviewPath
+      created
+    }
+    gcodes {
+      id
+      name
+      folder
+      fileSize
+      printDuration
+      layerHeight
+      nozzleDiameter
+      weight
+    }
+    slas {
+      id
+      name
+      folder
+      fileSize
+    }
+    otherFiles {
+      id
+      name
+      folder
+      fileSize
+    }
+    downloadPacks {
+      id
+      fileType
+      fileSize
+    }
+  }
+}
+
+# --- GQL_RELATED_MODELS ---
+query RelatedModels($id: ID!, $limit: Int) {
+  relatedModels: relatedPrints(id: $id, limit: $limit) {
+    id
+    name
+    slug
+    ratingAvg
+    likesCount
+    downloadCount
+    mmu
+    user {
+      id
+      handle
+      publicUsername
+    }
+  }
+}
+
+# --- GQL_GET_DOWNLOAD_LINK ---
+mutation GetDownloadLink($id: ID!, $modelId: ID!, $fileType: DownloadFileTypeEnum!, $source: DownloadSourceEnum!) {
+  getDownloadLink(id: $id, printId: $modelId, fileType: $fileType, source: $source) {
+    ok
+    errors {
+      field
+      messages
+    }
+    output {
+      link
+      count
+      ttl
+    }
+  }
+}
+
+# --- GQL_CATEGORIES ---
+query Categories {
+  categories {
+    id
+    name
+    headline
+    description
+    level
+    treeId
+    children {
+      id
+      name
+    }
+    path {
+      id
+      name
+    }
+  }
+}
+
+# --- GQL_PRINTERS ---
+query Printers {
+  printers {
+    id
+    name
+    category
+    isPrusa
+    url
+  }
+}
+
+# --- GQL_MATERIALS ---
+query Materials {
+  materials {
+    id
+    name
+    url
+  }
+}
+
+# --- GQL_LICENSES ---
+query Licenses {
+  licenses {
+    id
+    name
+    abbreviation
+    disallowRemixing
+    freeModels
+  }
+}
+
+# --- GQL_MODELING_APPS ---
+query ModelingApps {
+  modelingApps {
+    id
+    name
+  }
+}
+
+# --- GQL_OPEN_CONTESTS ---
+query OpenContests {
+  contests: competitions(competitionStatus: open, limit: 25) {
+    id
+    slug
+    name
+    description
+    isOpen
+    openFrom
+    openTo
+    modelsCount: printsCount
+    winnerPrize
+  }
+}
