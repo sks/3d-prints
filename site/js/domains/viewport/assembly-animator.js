@@ -24,6 +24,16 @@ export const ASSEMBLY_STAGE_PRESETS = {
 export function canAnimateModelAssembly(model, variant = null) {
   if (!model || typeof model !== "object") return false;
   if (model.id === "kinetic_sign" && variant?.id === "assembly") return false;
+  if (model.id === "bf07_wood_venus_flytrap_iris_cam_box" && variant?.id === "assembly") return false;
+  // Single replacement-part variants (e.g. part_a_bridge_basin, inner_cam_core) are 1-piece exports
+  if (
+    variant?.id &&
+    variant.id !== "default" &&
+    variant.id !== "print_plate" &&
+    variant.id !== "assembly"
+  ) {
+    return false;
+  }
   const code = String(model.scad_code || "");
   if (
     code.includes("st_breakaway_sprue(") ||
@@ -140,20 +150,36 @@ export function extractScadAssemblyTargets(scadCode = "") {
     "g"
   );
   for (const m of code.matchAll(sprueRe)) {
-    const x1 = num(m[1], 0);
-    const y1 = num(m[2], 0);
-    const x2 = num(m[3], 0);
-    const y2 = num(m[4], 0);
+    const raw1 = String(m[1] ?? "");
+    const raw2 = String(m[2] ?? "");
+    const raw3 = String(m[3] ?? "");
+    const raw4 = String(m[4] ?? "");
     const w = m[5] ? num(m[5], 2.4) : 2.4;
     const h = m[6] ? num(m[6], 1.0) : 1.0;
-    sprues.push({ p1: [x1, y1], p2: [x2, y2], w: Math.max(1.8, w), h: Math.max(1.0, h) });
+    const hasSy = /\bsy\b/.test(`${raw1},${raw2},${raw3},${raw4}`);
+    const hasSx = /\bsx\b/.test(`${raw1},${raw2},${raw3},${raw4}`);
+    const syList = hasSy ? [-1, 1] : [1];
+    const sxList = hasSx ? [-1, 1] : [1];
+    for (const syVal of syList) {
+      for (const sxVal of sxList) {
+        const sub = (s) =>
+          s
+            .replace(/\bsy\b/g, `(${syVal})`)
+            .replace(/\bsx\b/g, `(${sxVal})`);
+        const x1 = num(sub(raw1), 0);
+        const y1 = num(sub(raw2), 0);
+        const x2 = num(sub(raw3), 0);
+        const y2 = num(sub(raw4), 0);
+        sprues.push({ p1: [x1, y1], p2: [x2, y2], w: Math.max(1.8, w), h: Math.max(1.0, h) });
+      }
+    }
   }
 
   const targets = [];
   const printOrigins = [];
 
-  // Collect explicit Z=0 print-plate part origins: translate([ox, oy, 0]) { ... }
-  const transZ0Re = /translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*(?:0|0\.0)\s*\]\s*\)\s*\{/g;
+  // Collect explicit Z=0 print-plate part origins: translate([ox, oy, 0])
+  const transZ0Re = /translate\s*\(\s*\[\s*([^,\]]+)\s*,\s*([^,\]]+)\s*,\s*(?:0|0\.0)\s*\]\s*\)/g;
   for (const m of code.matchAll(transZ0Re)) {
     const ox = num(m[1], NaN);
     const oy = num(m[2], NaN);
@@ -566,6 +592,17 @@ export function splitMeshIntoAssemblyParts(scadPositions, scadCode = "") {
   const statorShell = majorShells[0];
   const movingShells = majorShells.slice(1);
 
+  // Guard: on a true Z=0 print plate, moving shells rest on Z=0 (minZ <= 1.2 mm).
+  // If an already-assembled STL (with 0 sprues and elevated parts at Z > 1.5 mm) was passed, do not mangle it.
+  if (sprueTriCount === 0 && movingShells.some((s) => s.minZ > 1.5)) {
+    return {
+      canAnimate: false,
+      statorPositions: scadPositions,
+      spruePositions: new Float32Array(0),
+      movingParts: [],
+    };
+  }
+
   function extractTriArray(triIndices) {
     const out = new Float32Array(triIndices.length * 9);
     let ptr = 0;
@@ -585,6 +622,119 @@ export function splitMeshIntoAssemblyParts(scadPositions, scadCode = "") {
 
   const statorPositions = extractTriArray([...statorShell.tris, ...minorTris]);
   const spruePositions = extractTriArray(sprueIndices);
+
+  // Special-case exact 6-part coupled cam-escapement & double-pendulum kinematics for Perunthachan Bridge Automaton:
+  if (scadCode.includes("pbsd_auto_rocker_linkage") && movingShells.length >= 4) {
+    const pumpX = scope["pump_pos[0]"] ?? -15.4;
+    const pumpY = scope["pump_pos[1]"] ?? -7.5;
+    const sonX = scope["son_pos[0]"] ?? 15.4;
+    const sonY = scope["son_pos[1]"] ?? -7.5;
+    const rockerPivotY = scope.rocker_pivot_y ?? 3.8;
+    const rockerPivotZ = scope.rocker_pivot_z ?? 20.0;
+    const bridgeY = scope.bridge_y ?? 14.5;
+    const bridgeDeckZ = scope.bridge_deck_z ?? 22.4;
+    const sonDeckZ = scope.son_deck_z ?? 22.4;
+
+    const pbsdSpecs = [
+      {
+        id: "part_e_cam_rocker",
+        label: "Part [E] Cam Rocker",
+        kind: "pbsd_rocker",
+        printOrigin: [scope["rocker_print_pos[0]"] ?? -10.0, scope["rocker_print_pos[1]"] ?? -51.0],
+        toScad: [0.0, rockerPivotY, rockerPivotZ - 2.0],
+        rockerPivot: [0.0, rockerPivotY, rockerPivotZ],
+        baseRotZ: 0,
+        liftHeightMm: 22.0,
+        asmWindow: [0.40, 0.51],
+        colorHex: 0xd97706,
+      },
+      {
+        id: "part_b_spitting_doll",
+        label: "Part [B] Perunthachan Spitter",
+        kind: "pbsd_spitter",
+        printOrigin: [scope["spitter_print_pos[0]"] ?? -36.0, scope["spitter_print_pos[1]"] ?? 48.5],
+        toScad: [pumpX, pumpY, 6.80],
+        baseRotZ: 0,
+        liftHeightMm: 36.0,
+        asmWindow: [0.49, 0.61],
+        colorHex: 0xf59e0b,
+      },
+      {
+        id: "part_c_sons_slapping_doll",
+        label: "Part [C] Son Counter-Doll",
+        kind: "pbsd_son",
+        printOrigin: [scope["son_print_pos[0]"] ?? 0.0, scope["son_print_pos[1]"] ?? 47.5],
+        toScad: [sonX, sonY, sonDeckZ + 0.45],
+        baseRotZ: 58.0,
+        liftHeightMm: 24.0,
+        asmWindow: [0.58, 0.67],
+        colorHex: 0x0d9488,
+      },
+      {
+        id: "part_f_whip_arm",
+        label: "Part [F] Free Whip Arm",
+        kind: "pbsd_whip_arm",
+        printOrigin: [scope["whip_arm_print_pos[0]"] ?? 34.0, scope["whip_arm_print_pos[1]"] ?? -47.0],
+        toScad: [sonX + 8.8, sonY + 2.2, sonDeckZ + 0.45 + 15.85],
+        sonBase: [sonX, sonY, sonDeckZ + 0.45],
+        shoulderOffset: [8.8, 2.2, 15.85],
+        baseRotZ: 90.0, // Printed with rotate([0, 0, -90]); +90 restores native +Y forearm axis
+        liftHeightMm: 16.0,
+        asmWindow: [0.64, 0.71],
+        colorHex: 0x2dd4bf,
+      },
+      {
+        id: "part_d_traveler_slider",
+        label: "Part [D] Bridge Traveler",
+        kind: "pbsd_traveler",
+        printOrigin: [scope["traveler_print_pos[0]"] ?? 36.0, scope["traveler_print_pos[1]"] ?? 50.0],
+        toScad: [-28.0, bridgeY, bridgeDeckZ + 0.05],
+        baseRotZ: -90.0, // Printed with rotate([0, 0, 90]); -90 restores +X bridge walking direction
+        liftHeightMm: 20.0,
+        asmWindow: [0.68, 0.75],
+        colorHex: 0xef4444,
+      },
+    ];
+
+    const usedShells = new Set();
+    const pbsdParts = [];
+    for (const spec of pbsdSpecs) {
+      let bestShellIdx = -1;
+      let bestDist = Infinity;
+      for (let si = 0; si < movingShells.length; si++) {
+        if (usedShells.has(si)) continue;
+        const sh = movingShells[si];
+        const d = Math.hypot(sh.cx - spec.printOrigin[0], sh.cy - spec.printOrigin[1]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestShellIdx = si;
+        }
+      }
+      if (bestShellIdx < 0) continue;
+      usedShells.add(bestShellIdx);
+      const shell = movingShells[bestShellIdx];
+      const [pivotX, pivotY] = spec.printOrigin;
+      const localPositions = extractTriArray(shell.tris);
+      for (let i = 0; i < localPositions.length; i += 3) {
+        localPositions[i] -= pivotX;
+        localPositions[i + 1] -= pivotY;
+      }
+      pbsdParts.push({
+        ...spec,
+        fromScad: [pivotX, pivotY, 0],
+        localPositions,
+      });
+    }
+
+    return {
+      canAnimate: pbsdParts.length > 0,
+      isPerunthachan: true,
+      partCount: 1 + pbsdParts.length,
+      statorPositions,
+      spruePositions,
+      movingParts: pbsdParts,
+    };
+  }
 
   // Match each moving shell to its best target on Part A
   const usedTargets = new Set();
@@ -689,6 +839,208 @@ function smoothstep(edge0, edge1, x) {
  */
 export function evaluateAssemblyTimeline(movingParts = [], progressPct = 0, clockSec = 0) {
   const p = Math.max(0, Math.min(100, Number(progressPct) || 0)) / 100;
+
+  // Dedicated 6-Part Sequenced Assembly ([A -> E -> B -> F -> C -> D]) & Coupled Multi-Physics Timeline
+  // for Perunthachan Bridge Water-Spitting & Son's Centrifugal Whip-Slapping Automaton:
+  if (movingParts.some((pt) => typeof pt.kind === "string" && pt.kind.startsWith("pbsd_"))) {
+    const sprueVisible = p < 0.08;
+    let stageLabel = "1. Print Plate (Z=0 · Snip 5 Sprues)";
+    if (p >= 0.75) {
+      stageLabel = "4. Live Action: Mid-Span Cam Snap → Spit & Whip-Slap!";
+    } else if (p >= 0.67) {
+      stageLabel = "3d. Slide Traveler [D ➔] into 45° Bridge Rails";
+    } else if (p >= 0.58) {
+      stageLabel = "3c. Snap Son [C] & Whip Arm [F] → Post [C]";
+    } else if (p >= 0.49) {
+      stageLabel = "3b. Bayonet-Lock Spitter [B] → Blind Barrel [B]";
+    } else if (p >= 0.40) {
+      stageLabel = "3a. Drop Cam Rocker [E] → Pivot Saddle [E]";
+    } else if (p >= 0.15) {
+      stageLabel = "2. Exploded View ([A..F] Lifted & Aligned)";
+    }
+
+    // Coupled contraption cycle progress `cyc` in [0, 1):
+    // - While scrubbing p in [0.75..0.995), dragging the slider manually scrubs the bridge crossing & mid-span snap!
+    // - At p >= 0.995 with clockSec > 0, live playback continuously cycles the bridge crossing, spit & whip-slap!
+    const isLivePlay = p >= 0.995 && clockSec > 0;
+    const cyc = isLivePlay
+      ? (0.10 + clockSec * 0.24) % 1.0
+      : p > 0.75
+        ? Math.max(0, Math.min(0.999, (p - 0.75) / 0.25))
+        : 0.0;
+    const motionBlend = smoothstep(0.75, 0.80, p);
+
+    const crossIn = smoothstep(0.0, 0.84, cyc);
+    const crossReturn = smoothstep(0.90, 1.0, cyc);
+    const travelerX = -28.0 + crossIn * (1 - crossReturn) * 52.0 * motionBlend;
+
+    const cockApproach = smoothstep(0.04, 0.45, cyc);
+    const cliffSnap = smoothstep(0.45, 0.51, cyc);
+    const cockT = Math.max(0, Math.min(1, cockApproach * (1 - cliffSnap))) * motionBlend;
+
+    const rockerDeg = cockT * 24.5;
+    const dollZ = 6.80 + cockT * 4.65;
+    const sonRotDeg = 58.0 - cockT * 40.0;
+    const whipFling = smoothstep(0.46, 0.54, cyc) * (1 - smoothstep(0.84, 0.94, cyc)) * motionBlend;
+    const whipRotDeg = -18.0 * cockT + whipFling * 32.0;
+
+    const jetAttack = smoothstep(0.45, 0.50, cyc);
+    const jetDecay = 1 - smoothstep(0.65, 0.76, cyc);
+    const jetIntensity = p >= 0.75 ? Math.max(0, Math.min(1, jetAttack * jetDecay * motionBlend)) : 0;
+
+    const poses = movingParts.map((part) => {
+      const [fx, fy, fz] = part.fromScad;
+      const [tx, ty, tz] = part.toScad;
+      const hoverZ = tz + (part.liftHeightMm || 22.0);
+      const [w0, w1] = part.asmWindow || [0.45, 0.70];
+
+      // Seated pose at start of Phase 4 (before live cyc offsets)
+      const sRadSeated = (58.0 * Math.PI) / 180;
+      const seatedX =
+        part.kind === "pbsd_whip_arm"
+          ? (part.sonBase?.[0] ?? 15.4) + 8.8 * Math.cos(sRadSeated) - 2.2 * Math.sin(sRadSeated)
+          : tx;
+      const seatedY =
+        part.kind === "pbsd_whip_arm"
+          ? (part.sonBase?.[1] ?? -7.5) + 8.8 * Math.sin(sRadSeated) + 2.2 * Math.cos(sRadSeated)
+          : ty;
+      const seatedZ = tz;
+      const seatedRotZ =
+        part.kind === "pbsd_whip_arm"
+          ? 90.0 + 58.0
+          : part.kind === "pbsd_son"
+            ? 58.0
+            : part.kind === "pbsd_traveler"
+              ? -90.0
+              : 0.0;
+
+      if (p <= 0.15) {
+        const u = smoothstep(0.05, 0.15, p);
+        return {
+          id: part.id,
+          scadPos: [fx, fy, fz + u * 6.0],
+          rotZDeg: 0,
+          tiltXDeg: 0,
+        };
+      }
+
+      if (p <= 0.40) {
+        const u = smoothstep(0.15, 0.40, p);
+        const preRotZ = part.kind === "pbsd_spitter" ? 90.0 * u : seatedRotZ * u;
+        const preX = part.kind === "pbsd_traveler" ? fx + (-31.0 - fx) * u : fx + (seatedX - fx) * u;
+        return {
+          id: part.id,
+          scadPos: [
+            preX,
+            fy + (seatedY - fy) * u,
+            fz + 6.0 + (hoverZ - (fz + 6.0)) * u,
+          ],
+          rotZDeg: preRotZ,
+          tiltXDeg: 0,
+        };
+      }
+
+      if (p < 0.75) {
+        if (part.kind === "pbsd_spitter") {
+          // Bayonet Drop-and-Twist: drop at +90 deg sideways during [w0..w0+0.7*(w1-w0)], then twist +90 -> 0 deg!
+          const wDropEnd = w0 + (w1 - w0) * 0.68;
+          const uDrop = smoothstep(w0, wDropEnd, p);
+          const uTwist = smoothstep(wDropEnd, w1, p);
+          return {
+            id: part.id,
+            scadPos: [seatedX, seatedY, hoverZ + (seatedZ - hoverZ) * uDrop],
+            rotZDeg: 90.0 * (1 - uTwist),
+            tiltXDeg: 0,
+          };
+        }
+        if (part.kind === "pbsd_traveler") {
+          const wDropEnd = w0 + (w1 - w0) * 0.65;
+          const uDrop = smoothstep(w0, wDropEnd, p);
+          const uSlide = smoothstep(wDropEnd, w1, p);
+          return {
+            id: part.id,
+            scadPos: [
+              -31.0 + (-28.0 - -31.0) * uSlide,
+              seatedY,
+              hoverZ + (seatedZ - hoverZ) * uDrop,
+            ],
+            rotZDeg: -90.0,
+            tiltXDeg: 0,
+          };
+        }
+        const uSeat = smoothstep(w0, w1, p);
+        return {
+          id: part.id,
+          scadPos: [seatedX, seatedY, hoverZ + (seatedZ - hoverZ) * uSeat],
+          rotZDeg: seatedRotZ,
+          tiltXDeg: 0,
+        };
+      }
+
+      // Phase 4 (p >= 0.75): Coupled Multi-Physics Action
+      if (part.kind === "pbsd_rocker") {
+        const aRad = (-rockerDeg * Math.PI) / 180;
+        const [px, py, pz] = part.rockerPivot || [0.0, 3.8, 20.0];
+        return {
+          id: part.id,
+          scadPos: [px, py + 2.0 * Math.sin(aRad), pz - 2.0 * Math.cos(aRad)],
+          rotZDeg: 0,
+          tiltXDeg: -rockerDeg,
+        };
+      }
+      if (part.kind === "pbsd_spitter") {
+        return {
+          id: part.id,
+          scadPos: [tx, ty, dollZ],
+          rotZDeg: 0,
+          tiltXDeg: 0,
+        };
+      }
+      if (part.kind === "pbsd_son") {
+        return {
+          id: part.id,
+          scadPos: [tx, ty, tz],
+          rotZDeg: sonRotDeg,
+          tiltXDeg: 0,
+        };
+      }
+      if (part.kind === "pbsd_whip_arm") {
+        const sRad = (sonRotDeg * Math.PI) / 180;
+        const [sbx, sby, sbz] = part.sonBase || [15.4, -7.5, 22.85];
+        const [sox, soy, soz] = part.shoulderOffset || [8.8, 2.2, 15.85];
+        return {
+          id: part.id,
+          scadPos: [
+            sbx + sox * Math.cos(sRad) - soy * Math.sin(sRad),
+            sby + sox * Math.sin(sRad) + soy * Math.cos(sRad),
+            sbz + soz,
+          ],
+          rotZDeg: 90.0 + sonRotDeg + whipRotDeg,
+          tiltXDeg: 0,
+        };
+      }
+      // pbsd_traveler
+      return {
+        id: part.id,
+        scadPos: [travelerX, ty, tz],
+        rotZDeg: -90.0,
+        tiltXDeg: 0,
+      };
+    });
+
+    return {
+      progressPct: Math.round(p * 100),
+      stageLabel,
+      sprueVisible,
+      poses,
+      waterJet: {
+        active: jetIntensity > 0.05,
+        intensity: jetIntensity,
+        fromScad: [-14.0, -1.1, dollZ + 33.4],
+        toScad: [travelerX, 13.7, 27.6],
+      },
+    };
+  }
 
   let stageLabel = ASSEMBLY_STAGE_PRESETS.print_plate.label;
   if (p >= 0.75) {

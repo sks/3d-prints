@@ -351,6 +351,33 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
         0
       );
     }
+
+    // Animate 3D parabolic water-jet stream droplets if present (Perunthachan Bridge Automaton)
+    if (Array.isArray(assemblyRigState.waterDroplets)) {
+      const wj = evalState.waterJet;
+      const activeJet = Boolean(wj?.active && wj.intensity > 0.05);
+      const [sx, sy, sz] = wj?.fromScad || [-14.0, -1.1, 40.2];
+      const [ex, ey, ez] = wj?.toScad || [0.0, 13.7, 27.6];
+      const nDrops = assemblyRigState.waterDroplets.length;
+      for (let di = 0; di < nDrops; di++) {
+        const dMesh = assemblyRigState.waterDroplets[di];
+        if (!dMesh) continue;
+        if (!activeJet) {
+          dMesh.visible = false;
+          continue;
+        }
+        dMesh.visible = true;
+        const u = ((di / nDrops) + clockSec * 2.5) % 1;
+        const arcLift = 4 * u * (1 - u) * 9.5 * wj.intensity;
+        const wx = sx + (ex - sx) * u;
+        const wy = sy + (ey - sy) * u;
+        const wz = sz + (ez - sz) * u + arcLift;
+        dMesh.position.set(wx - scadCenterX, wz + liftY, -(wy - scadCenterY));
+        const sc = 0.65 + 0.55 * Math.sin(u * Math.PI) * wj.intensity;
+        dMesh.scale.setScalar(sc);
+      }
+    }
+
     syncAssemblyBarUi();
   }
 
@@ -379,16 +406,16 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       assemblyRigState.lastTickMs = nowMs;
       assemblyRigState.clockSec = (assemblyRigState.clockSec || 0) + dtSec;
 
-      // Advance progress from 0 -> 100 over ~4.5 seconds, then hold at 100% for 4.5s of live motion before looping
+      // Advance progress from 0 -> 100 over ~6.2 seconds, then hold at 100% for 6.0s of live motion before looping
       if (assemblyRigState.progressPct < 100) {
-        const nextPct = Math.min(100, assemblyRigState.progressPct + dtSec * 22);
+        const nextPct = Math.min(100, assemblyRigState.progressPct + dtSec * 16);
         if (nextPct >= 100) {
           assemblyRigState.holdAt100StartSec = assemblyRigState.clockSec;
         }
         applyAssemblyPose(nextPct, assemblyRigState.clockSec);
       } else {
         const heldSec = assemblyRigState.clockSec - (assemblyRigState.holdAt100StartSec || assemblyRigState.clockSec);
-        if (heldSec > 4.5) {
+        if (heldSec > 6.0) {
           assemblyRigState.progressPct = 0;
           applyAssemblyPose(0, assemblyRigState.clockSec);
         } else {
@@ -419,7 +446,12 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
     }
   }
 
-  function applyGeometryToScene(geometry, labelMeta = null, scadCode = null) {
+  function applyGeometryToScene(
+    geometry,
+    labelMeta = null,
+    scadCode = null,
+    { initialAssemblyProgress = 0, autoPlayLiveMotion = false } = {}
+  ) {
     clearSceneModelObjects();
 
     const rawPosAttr = geometry.attributes?.position;
@@ -486,11 +518,24 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
 
       const movingMeshes = rig.movingParts.map((part, idx) => {
         const partGeo = buildBufferGeoFromScadPositions(part.localPositions, [0, 0, 0]);
-        const accentHex = MOVING_PART_ACCENT_COLORS[idx % MOVING_PART_ACCENT_COLORS.length];
+        const accentHex =
+          part.colorHex ?? MOVING_PART_ACCENT_COLORS[idx % MOVING_PART_ACCENT_COLORS.length];
         const partMesh = new THREE.Mesh(partGeo, buildAccentMaterial(accentHex));
         group.add(partMesh);
         return partMesh;
       });
+
+      let waterDroplets = null;
+      if (rig.isPerunthachan) {
+        const dropGeo = new THREE.SphereGeometry(1.15, 10, 10);
+        const dropMat = buildAccentMaterial(0x38bdf8, { roughness: 0.15, metalness: 0.1 });
+        waterDroplets = Array.from({ length: 12 }, () => {
+          const dm = new THREE.Mesh(dropGeo, dropMat);
+          dm.visible = false;
+          group.add(dm);
+          return dm;
+        });
+      }
 
       currentAssemblyGroup = group;
       meshGroup.add(group);
@@ -502,15 +547,23 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
         statorMesh,
         sprueMesh,
         movingMeshes,
+        waterDroplets,
         scadCenterX,
         scadCenterY,
         liftY,
-        progressPct: 0,
+        progressPct: initialAssemblyProgress,
         clockSec: 0,
         playing: false,
-        stageLabel: "1. Print Plate (Z=0)",
+        stageLabel:
+          initialAssemblyProgress >= 100
+            ? "3. Final Assembly + Live Motion"
+            : "1. Print Plate (Z=0)",
       };
-      applyAssemblyPose(0, 0);
+      if (autoPlayLiveMotion && initialAssemblyProgress >= 100) {
+        setAssemblyStageProgress(100, { keepLiveMotion: true });
+      } else {
+        applyAssemblyPose(initialAssemblyProgress, 0);
+      }
     } else {
       currentMesh = new THREE.Mesh(geometry, buildMeshMaterial());
       meshGroup.add(currentMesh);
@@ -582,18 +635,26 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
       dom.viewerLoading.classList.remove("hidden");
     }
 
+    const activeModelNow = store.getState().activeModel;
+    const isAssemblyVariant = Boolean(variant.id === "assembly" || variant.is_assembly);
+    const printPlateVariant =
+      isAssemblyVariant && canAnimateModelAssembly(activeModelNow, variant)
+        ? activeModelNow?.variants?.find((v) => v.id === "print_plate" && v.stl_url)
+        : null;
+    const stlUrlToLoad = printPlateVariant ? printPlateVariant.stl_url : variant.stl_url;
+
     const loadContext = {
       token: ++meshLoadSeq,
-      model: store.getState().activeModel,
+      model: activeModelNow,
       variant,
-      stlUrl: variant.stl_url,
+      stlUrl: stlUrlToLoad,
       startMs: performance.now(),
       settled: false,
     };
     activeMeshLoad = loadContext;
 
     stlLoader.load(
-      variant.stl_url,
+      stlUrlToLoad,
       (geometry) => {
         if (loadContext.settled) return;
         loadContext.settled = true;
@@ -602,14 +663,17 @@ export function createCadViewport({ dom, store, onHudSpecs, onBeforeClearScene }
         const { activeModel } = store.getState();
         const scadCode =
           canAnimateModelAssembly(activeModel, variant) ? activeModel?.scad_code || null : null;
-        applyGeometryToScene(geometry, null, scadCode);
+        applyGeometryToScene(geometry, null, scadCode, {
+          initialAssemblyProgress: printPlateVariant ? 100 : 0,
+          autoPlayLiveMotion: Boolean(printPlateVariant),
+        });
         if (typeof onHudSpecs === "function") {
           onHudSpecs(variant.metrics, variant.validation, variant.is_assembly);
         }
         store?.emit?.("telemetry:mesh_load", {
           model: loadContext.model || activeModel,
           variant,
-          stlUrl: variant.stl_url,
+          stlUrl: stlUrlToLoad,
           durationMs,
           status: "ok",
         });

@@ -1469,12 +1469,14 @@ const {{
   canAnimateModelAssembly,
   extractScadAssemblyTargets,
   evaluateAssemblyTimeline,
+  splitMeshIntoAssemblyParts,
 }} = await import("{js_root}/domains/viewport/assembly-animator.js");
 const sampleSprueModel = {{
   id: "ce01_diwali_lotus_diya",
   scad_code: "mandala_d = 98.0; r_out = mandala_d * 0.5; base_h = 5.8; rotor_r = 40.5; rotor_cx = 97.5; st_rotary_axle_post(base_h, 4.4, 6.8, 5.8, 0.0); st_breakaway_sprue([47.5, 0], [58.5, 0], 2.4, 1.0);",
 }};
 assert.equal(canAnimateModelAssembly(sampleSprueModel), true);
+assert.equal(canAnimateModelAssembly(sampleSprueModel, {{ id: "part_b_spitting_doll" }}), false);
 const extractedAsm = extractScadAssemblyTargets(sampleSprueModel.scad_code);
 assert.equal(extractedAsm.sprues.length, 1);
 assert.equal(extractedAsm.targets.length, 1);
@@ -1488,6 +1490,42 @@ assert.equal(timeline100.sprueVisible, false);
 assert.equal(timeline100.poses[0].scadPos[0], 0);
 assert.equal(timeline100.poses[0].scadPos[2], 5.8);
 assert.ok(timeline100.poses[0].rotZDeg > 0);
+
+// Verify Perunthachan 6-part print_plate STL assembly rig & coupled cam-cliff / bayonet / whip-slap timeline
+const pbsdPlateStlPath = "{(repo_root / "build/site/assets/stl/perunthachan_bridge_spitting_doll/perunthachan_bridge_spitting_doll_print_plate.stl").as_posix()}";
+if (fs.existsSync(pbsdPlateStlPath)) {{
+  const pbsdScadCode = fs.readFileSync("{(repo_root / "models/kinetic_sign/perunthachan_bridge_spitting_doll.scad").as_posix()}", "utf8");
+  const stlBuf = fs.readFileSync(pbsdPlateStlPath);
+  const triCount = stlBuf.readUInt32LE(80);
+  const stlPos = new Float32Array(triCount * 9);
+  let off = 84;
+  for (let t = 0; t < triCount; t++) {{
+    off += 12;
+    for (let k = 0; k < 9; k++) {{
+      stlPos[t * 9 + k] = stlBuf.readFloatLE(off);
+      off += 4;
+    }}
+    off += 2;
+  }}
+  const pbsdRig = splitMeshIntoAssemblyParts(stlPos, pbsdScadCode);
+  assert.equal(pbsdRig.canAnimate, true);
+  assert.equal(pbsdRig.isPerunthachan, true);
+  assert.equal(pbsdRig.partCount, 6);
+  assert.equal(pbsdRig.movingParts.length, 5);
+  // None of the 5 moving parts fall back to [0, 0, 5.8]
+  assert.ok(pbsdRig.movingParts.every((mp) => !(mp.toScad[0] === 0 && mp.toScad[1] === 0)));
+
+  const evCocked = evaluateAssemblyTimeline(pbsdRig.movingParts, 86, 0);
+  const poseRockerCocked = evCocked.poses.find((p) => p.id === "part_e_cam_rocker");
+  const poseSpitterCocked = evCocked.poses.find((p) => p.id === "part_b_spitting_doll");
+  assert.ok(poseRockerCocked.tiltXDeg < -20, `Expected Rocker [E] cocked <-20 deg, got ${{poseRockerCocked.tiltXDeg}}`);
+  assert.ok(poseSpitterCocked.scadPos[2] > 11.0, `Expected Spitter [B] lifted >11 mm, got ${{poseSpitterCocked.scadPos[2]}}`);
+
+  const evSnap = evaluateAssemblyTimeline(pbsdRig.movingParts, 90, 0);
+  const poseWhipSnap = evSnap.poses.find((p) => p.id === "part_f_whip_arm");
+  assert.equal(evSnap.waterJet?.active, true);
+  assert.ok(poseWhipSnap.rotZDeg >= 175, `Expected Whip Arm [F] flung forward >=175 deg, got ${{poseWhipSnap.rotZDeg}}`);
+}}
 
 // 5. Ambigram & Kinetic Domains
 const ambOpts = normalizeAmbigramOptions({{ text1: "dream", text2: "magic", ambigramMode: "dual_view_3d" }});
