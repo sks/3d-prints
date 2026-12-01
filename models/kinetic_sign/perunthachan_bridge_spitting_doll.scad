@@ -148,27 +148,27 @@ module pbsd_label_glyph_2d(ch = "A", s = 1.0) {
             hull() { translate([ 1.45, -2.0]) circle(d = 0.85, $fn = 16); translate([ 0.0,  2.0]) circle(d = 0.85, $fn = 16); }
             translate([0.0, -0.45]) dom_pill_2d(2.2, 0.82);
         } else if (ch == "B") {
-            translate([-1.15, 0.0]) dom_pill_2d(0.85, 4.7);
+            translate([-1.10, 0.0]) dom_pill_2d(0.95, 4.7);
             for (sy = [-0.95, 0.95])
                 translate([-0.25, sy])
                     difference() {
-                        dom_rounded_rect_2d(2.5, 2.55, 1.15);
-                        dom_rounded_rect_2d(0.9, 0.95, 0.40);
-                        translate([-0.95, 0.0]) square([1.1, 2.8], center = true);
+                        dom_rounded_rect_2d(2.6, 2.55, 1.15);
+                        dom_rounded_rect_2d(0.85, 0.85, 0.35);
+                        translate([-1.30, 0.0]) square([1.0, 2.8], center = true);
                     }
         } else if (ch == "C") {
             difference() {
                 dom_rounded_rect_2d(3.5, 4.6, 1.65);
-                dom_rounded_rect_2d(1.8, 2.9, 0.85);
+                dom_rounded_rect_2d(1.7, 2.8, 0.80);
                 translate([1.35, 0.0]) square([1.6, 2.2], center = true);
             }
         } else if (ch == "D") {
-            translate([-1.15, 0.0]) dom_pill_2d(0.85, 4.7);
+            translate([-1.10, 0.0]) dom_pill_2d(0.95, 4.7);
             translate([-0.15, 0.0])
                 difference() {
-                    dom_rounded_rect_2d(2.8, 4.65, 1.6);
-                    dom_rounded_rect_2d(1.15, 2.95, 0.8);
-                    translate([-1.05, 0.0]) square([1.3, 4.9], center = true);
+                    dom_rounded_rect_2d(2.9, 4.65, 1.6);
+                    dom_rounded_rect_2d(1.10, 2.85, 0.75);
+                    translate([-1.40, 0.0]) square([1.0, 4.9], center = true);
                 }
         } else if (ch == "E") {
             translate([-1.15, 0.0]) dom_pill_2d(0.85, 4.7);
@@ -248,15 +248,12 @@ module pbsd_bridge_and_basin() {
                     linear_extrude(height = 5.4, convexity = 6)
                         for (sx = [-1, 1])
                             translate([sx * stair_x1, bridge_y])
-                                difference() {
-                                    dom_rounded_rect_2d(8.0, 15.2, 1.8);
-                                    dom_rounded_rect_2d(4.8, 11.6, 1.0);
-                                }
+                                dom_rounded_rect_2d(8.0, 15.2, 1.8);
 
-                // Open-Arch Uliyannoor Wooden Bridge Span (16.5 mm wide deck, +0.35 mm clear of trunnion bar!)
-                translate([0.0, bridge_y, floor_z - 0.2])
+                // Open-Arch Uliyannoor Wooden Bridge Span (18.2 mm deck supports rear pawa balusters 100%!)
+                translate([0.0, bridge_y + 0.85, floor_z - 0.2])
                     linear_extrude(height = bridge_deck_z - floor_z + 0.2, convexity = 8)
-                        dom_rounded_rect_2d(bridge_deck_w, 16.5, 3.0);
+                        dom_rounded_rect_2d(bridge_deck_w, 18.2, 3.0);
 
                 // PORT [B] — High-Pressure Ø12.4 mm Two-Stroke Hydraulic Pump Barrel (z = 3.6..22.8 mm, 8.4 mm blind barrel)
                 translate([pump_pos[0], pump_pos[1], floor_z - 0.2])
@@ -266,12 +263,12 @@ module pbsd_bridge_and_basin() {
                 translate([son_pos[0], son_pos[1], floor_z - 0.2])
                     cylinder(h = son_deck_z - floor_z + 0.2, r = 6.2, $fn = 44);
 
-                // PORT [E] — Twin Dry C-Clip Snap-In Trunnion Saddle Piers at X = +/-11.2 mm (pure round shaft zone!)
+                // PORT [E] — Twin Dry C-Clip Snap-In Trunnion Saddle Piers at X = +/-11.2 mm (merged cleanly into bridge front wall!)
                 up(floor_z - 0.2)
                     linear_extrude(height = rocker_pivot_z + 2.8 - floor_z + 0.2, convexity = 6)
                         for (sx = [-1, 1])
-                            translate([sx * 11.2, rocker_pivot_y])
-                                dom_rounded_rect_2d(2.6, 6.0, 1.1);
+                            translate([sx * 11.2, rocker_pivot_y + 0.45])
+                                dom_rounded_rect_2d(2.8, 6.9, 0.7);
 
                 // Front Underwater Household Rubber-Band Booster Cleat (X = 0, y = -23.8 mm, 45-deg corbel hook!)
                 translate([0.0, -23.8, floor_z - 0.2])
@@ -288,34 +285,30 @@ module pbsd_bridge_and_basin() {
 
                 // Small Riverbed Port-Marker Plinths for [B], [C], [E], and [D ->] Assembly Labels
                 if (assembly_labels == "yes") {
-                    translate([pump_pos[0] - pump_outer_r - 3.4, pump_pos[1], floor_z - 0.2])
+                    translate([pump_pos[0], pump_pos[1] - pump_outer_r - 3.6, floor_z - 0.2])
                         linear_extrude(height = 1.0, convexity = 4)
                             dom_rounded_rect_2d(5.6, 5.8, 1.4);
-                    translate([son_pos[0] + 9.4, son_pos[1], floor_z - 0.2])
+                    translate([son_pos[0], son_pos[1] - 9.4, floor_z - 0.2])
                         linear_extrude(height = 1.0, convexity = 4)
                             dom_rounded_rect_2d(5.6, 5.8, 1.4);
                     translate([0.0, -15.5, floor_z - 0.2])
                         linear_extrude(height = 1.0, convexity = 4)
                             dom_rounded_rect_2d(5.6, 5.8, 1.4);
-                    // Side parapet tab at left bridge entrance with [D ->] entry arrow!
-                    translate([-36.5, bridge_y - 6.2, bridge_deck_z - 1.2])
-                        linear_extrude(height = 1.2, convexity = 4)
-                            dom_rounded_rect_2d(10.8, 5.2, 1.4);
                 }
 
                 // Left Corner Nilavilakku Pen/Brush Silo Turret (z = 0..29.5 mm)
                 translate([pen_pos[0], pen_pos[1], 0.0])
                     cylinder(h = 29.5, d = pen_bore_d + 2.0 * cyl_wall_t, $fn = 44);
 
-                // Right Corner Nilavilakku 1/4" Hex-Bit Pillar (z = 0..23.5 mm)
+                // Right Corner Nilavilakku 1/4" Hex-Bit Pillar (z = 0..23.5 mm, d = 13.6 mm completely covers 8x3 mm magnet pocket!)
                 translate([bit_pos[0], bit_pos[1], 0.0])
-                    cylinder(h = 23.5, d = 11.6, $fn = 36);
+                    cylinder(h = 23.5, d = 13.6, $fn = 36);
             }
 
             // 2. Brass-Gold Pump Rim & Deep-Captive Dovetail Rails (inside difference() so top funnels chamfer them!)
             dom_theme_color("accent_primary") {
                 translate([pump_pos[0], pump_pos[1], pump_rim_z - 1.4])
-                    cylinder(h = 1.6, d1 = pump_bore_d + 2.0 * cyl_wall_t + 1.4, d2 = pump_bore_d + 2.0 * cyl_wall_t + 0.8, $fn = 64);
+                    cylinder(h = 1.6, d1 = pump_bore_d + 2.0 * cyl_wall_t + 0.8, d2 = pump_bore_d + 2.0 * cyl_wall_t + 0.8, $fn = 64);
 
                 for (sy = [-1, 1])
                     translate([0.0, bridge_y + sy * 6.30, bridge_deck_z - 0.2])
@@ -343,12 +336,12 @@ module pbsd_bridge_and_basin() {
                             [ 8.8, floor_z - eps]
                         ]);
 
-        // 2. Central Open-Sky Under-Bridge Cam Slot (X = -28.3..+4.7, width_y = 6.2 mm, down to z = 12.4 mm)
+        // 2. Central Open-Sky Under-Bridge Cam Slot (X = -25.6..+3.2, width_y = 6.2 mm, down to floor_z = 3.8 mm
+        //    so zero mid-air Z=12.4 floor shelf grazes the 45-deg bridge arch roofs!)
         //    + Raised 45-Deg Front Swan-Neck Archway with 4.30 mm Open-Top Drop-In Slot (X = -2.15..+2.15)
-        //      so Rocker [E] drops straight in from above (-Z) without topological threading!
-        translate([-11.8, bridge_y, 12.4])
-            linear_extrude(height = 15.4, convexity = 4)
-                dom_rounded_rect_2d(33.0, 6.20, 1.4);
+        translate([-11.2, bridge_y, floor_z])
+            linear_extrude(height = 24.0, convexity = 4)
+                dom_rounded_rect_2d(28.8, 6.20, 1.4);
         translate([0.0, bridge_y - 4.8, 0.0])
             rotate([90, 0, 0])
                 linear_extrude(height = 9.2, center = true, convexity = 4)
@@ -375,8 +368,8 @@ module pbsd_bridge_and_basin() {
                     polygon([
                         [-rocker_pivot_z,          -1.78],
                         [-(rocker_pivot_z + 1.6),  -1.78],
-                        [-(rocker_pivot_z + 3.1),  -2.70],
-                        [-(rocker_pivot_z + 3.1),   2.70],
+                        [-(rocker_pivot_z + 3.1),  -2.45],
+                        [-(rocker_pivot_z + 3.1),   2.35],
                         [-(rocker_pivot_z + 1.6),   1.78],
                         [-rocker_pivot_z,           1.78]
                     ]);
@@ -414,10 +407,10 @@ module pbsd_bridge_and_basin() {
                         rotate([90, 0, 0])
                             cylinder(h = 8.0, r = 1.35, center = true, $fn = 4);
 
-        // 7. Flared Lead-In Funnels at Both Bridge Rail Ends
+        // 7. Flared Top Lead-In Funnels at Both Bridge Rail Ends (r1 < r2 -> self-supporting 45-deg outward flare!)
         for (ex = [-rail_span_x * 0.5 + 0.6, rail_span_x * 0.5 - 0.6])
-            translate([ex, bridge_y, bridge_deck_z - 0.05])
-                cylinder(h = rail_h + 1.0, r1 = 5.5, r2 = 4.6, $fn = 24);
+            translate([ex, bridge_y, bridge_deck_z + 0.05])
+                cylinder(h = rail_h + 1.0, r1 = 4.4, r2 = 5.4, $fn = 24);
 
         // 8. Left Corner Pen / Brush Silo Bore (starts at mag_floor_z = 5.8 mm -> >= 0.72 mm magnet septum!)
         translate([pen_pos[0], pen_pos[1], mag_floor_z])
@@ -449,10 +442,10 @@ module pbsd_bridge_and_basin() {
             rim_w = 2.4,
             corner_r = 9.0,
             keepouts = [
-                [pen_pos[0], pen_pos[1], 6.4],
-                [bit_pos[0], bit_pos[1], 6.4],
-                [son_pos[0], son_pos[1], 6.8],
-                [pump_pos[0], pump_pos[1], pump_bore_d * 0.5 + 2.2]
+                [pen_pos[0], pen_pos[1], 11.5],
+                [bit_pos[0], bit_pos[1], 11.5],
+                [son_pos[0], son_pos[1], 8.8],
+                [pump_pos[0], pump_pos[1], pump_bore_d * 0.5 + 3.8]
             ],
             keepout_boxes = [
                 [0.0, rocker_pivot_y, 16.0, 9.0],
@@ -505,31 +498,58 @@ module pbsd_bridge_and_basin() {
             );
 
         // 6 Traditional Kerala Thachu Shastra Turned "Pawa / Charupadi" Bridge Balusters
-        // + Nail-Free Interlocking Timber Mortise-Peg Joinery Along Bridge Beams!
+        // + 45-Deg Self-Supporting Pointed Timber Arch Spandrels & Corbelled Mortise-Peg Joinery!
         for (px = [-33.5, -20.5, -7.5, 7.5, 20.5, 33.5])
             translate([px, bridge_y + 7.55, bridge_deck_z - 0.15])
                 pbsd_kerala_pawa_baluster(0.95);
-        translate([0.0, bridge_y + 7.55, bridge_deck_z + 3.45])
-            linear_extrude(height = 0.85, convexity = 4)
-                dom_rounded_rect_2d(70.5, 2.1, 0.8);
+        difference() {
+            translate([0.0, bridge_y + 7.55, bridge_deck_z - 0.15])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 1.75, center = true, convexity = 6)
+                        polygon([
+                            [-33.8, 0.0],
+                            [-35.2, 3.60],
+                            [-35.2, 4.45],
+                            [ 35.2, 4.45],
+                            [ 35.2, 3.60],
+                            [ 33.8, 0.0]
+                        ]);
+            for (bx = [-27.0, -14.0, 0.0, 14.0, 27.0])
+                translate([bx, bridge_y + 7.55, bridge_deck_z - 0.20])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 3.0, center = true, convexity = 4)
+                            polygon([
+                                [-3.75, 0.0],
+                                [-3.75, 0.25],
+                                [ 0.0,  4.00],
+                                [ 3.75, 0.25],
+                                [ 3.75, 0.0]
+                            ]);
+        }
         for (tx = [-31.0, -11.5, 11.5, 31.0])
-            translate([tx, bridge_y + 8.05, bridge_deck_z - 2.2])
-                rotate([-90, 0, 0])
-                    cylinder(h = 0.85, r1 = 1.1, r2 = 0.75, $fn = 16);
+            translate([tx, bridge_y + 8.85, bridge_deck_z - 2.2])
+                rotate([0, 90, 0])
+                    linear_extrude(height = 1.4, center = true, convexity = 4)
+                        polygon([
+                            [ 0.9, 0.0],
+                            [ 0.0, 0.9],
+                            [-0.9, 0.9],
+                            [-0.9, 0.0]
+                        ]);
 
-        // Molded Assembly Guide Badges [A], [B], [C], [E], and [D ->]
+        // Molded Assembly Guide Badges [A], [B], [C], [E], and [D ->] (on solid left Kadavu stair pier!)
         translate([-dom_edge_inset(bridge_span, 0.0, 11.0), -dom_edge_inset(basin_depth, 0.0, 8.5), 0.0])
             pbsd_assembly_badge("A", floor_z, s = 0.90, h_rel = 0.6);
-        translate([pump_pos[0] - pump_outer_r - 3.4, pump_pos[1], 0.0])
+        translate([pump_pos[0], pump_pos[1] - pump_outer_r - 3.6, 0.0])
             pbsd_assembly_badge("B", floor_z + 0.8, s = 0.84, h_rel = 0.6);
-        translate([son_pos[0] + 9.4, son_pos[1], 0.0])
+        translate([son_pos[0], son_pos[1] - 9.4, 0.0])
             pbsd_assembly_badge("C", floor_z + 0.8, s = 0.84, h_rel = 0.6);
         translate([0.0, -15.5, 0.0])
             pbsd_assembly_badge("E", floor_z + 0.8, s = 0.84, h_rel = 0.6);
-        translate([-38.8, bridge_y - 6.2, 0.0])
-            pbsd_assembly_badge("D", bridge_deck_z, s = 0.74, h_rel = 0.55);
-        translate([-34.0, bridge_y - 6.2, 0.0])
-            pbsd_assembly_badge("->", bridge_deck_z, s = 0.74, h_rel = 0.55);
+        translate([-stair_x1, bridge_y + 2.4, 0.0])
+            pbsd_assembly_badge("D", floor_z + 5.2, s = 0.72, h_rel = 0.55);
+        translate([-stair_x1, bridge_y - 2.6, 0.0])
+            pbsd_assembly_badge("->", floor_z + 5.2, s = 0.72, h_rel = 0.55);
     }
 }
 
@@ -619,11 +639,11 @@ module pbsd_spitting_doll() {
 
                 for (sx = [-1, 1]) {
                     hull() {
-                        translate([sx * 6.0,  0.8, 16.2 + dz_u]) sphere(r = 1.40, $fn = 20);
-                        translate([sx * 9.0, -0.3, 18.4 + dz_u]) sphere(r = 1.65, $fn = 20);
+                        translate([sx * 5.8,  0.6, 15.0 + dz_u]) sphere(r = 1.45, $fn = 20);
+                        translate([sx * 8.8, -0.3, 18.4 + dz_u]) sphere(r = 1.65, $fn = 20);
                     }
                     hull() {
-                        translate([sx * 9.0, -0.3, 18.4 + dz_u]) sphere(r = 1.65, $fn = 20);
+                        translate([sx * 8.8, -0.3, 18.4 + dz_u]) sphere(r = 1.65, $fn = 20);
                         translate([sx * 7.5,  0.0, 21.4 + dz_u]) sphere(r = 1.95, $fn = 22);
                     }
                 }
@@ -640,21 +660,22 @@ module pbsd_spitting_doll() {
                 fn_cheek = fdm_nozzle_fn(2.15);
                 for (sx = [-1, 1])
                     hull() {
-                        translate([sx * 3.0, 3.2, 23.8 + dz_u]) sphere(r = 1.1, $fn = fn_cheek);
-                        translate([sx * 3.9, 4.3, 25.8 + dz_u]) sphere(r = 2.15, $fn = fn_cheek);
-                        translate([sx * 3.2, 3.6, 27.3 + dz_u]) sphere(r = 1.2, $fn = fn_cheek);
+                        translate([sx * 2.2, 2.4, 22.5 + dz_u]) cylinder(h = 0.4, r = 1.10, $fn = fn_cheek);
+                        translate([sx * 3.8, 4.2, 25.8 + dz_u]) sphere(r = 2.10, $fn = fn_cheek);
+                        translate([sx * 3.2, 3.6, 27.3 + dz_u]) sphere(r = 1.20, $fn = fn_cheek);
                     }
 
                 // Sharp-Edged Protruding Mouth Spout (Clanet & Lasheras Low-Bond-Number Breakaway Rim:
-                // R_e = 1.25 mm prevents cheek wetting so water detaches into a clean airborne jet at V >= 0.48 m/s!)
+                // R_e = 1.22 mm prevents cheek wetting so water detaches into a clean airborne jet at V >= 0.48 m/s,
+                // supported from below by a 42-deg chin corbel so zero hanging vertices exist!)
                 fn_lip = fdm_nozzle_fn(1.85);
                 hull() {
-                    translate([0.0, 4.4, 24.0 + dz_u]) sphere(r = 1.0, $fn = fn_lip);
-                    translate([0.0, 5.8, 25.5 + dz_u]) rotate([90, 0, 0]) cylinder(h = 1.2, r = 1.75, $fn = fn_lip);
+                    translate([0.0, 3.5, 22.5 + dz_u]) cylinder(h = 0.4, r = 1.15, $fn = fn_lip);
+                    translate([0.0, 5.7, 25.5 + dz_u]) rotate([90, 0, 0]) cylinder(h = 1.2, r = 1.65, $fn = fn_lip);
+                    translate([0.0, 5.2, 25.4 + dz_u])
+                        rotate([-68, 0, -14])
+                            cylinder(h = 1.9, r1 = 1.55, r2 = 1.22, $fn = 24);
                 }
-                translate([0.0, 5.2, 25.4 + dz_u])
-                    rotate([-68, 0, -14])
-                        cylinder(h = 1.9, r1 = 1.55, r2 = 1.22, $fn = 24);
 
                 fn_nose = fdm_nozzle_fn(0.95);
                 hull() {
@@ -720,7 +741,7 @@ module pbsd_spitting_doll() {
                 cylinder(h = 10.5, r = r_poly(nozzle_d, 24), $fn = 24);
     }
 
-    dom_theme_color("surface") {
+    dom_theme_color("highlight") {
         for (sx = [-1, 1])
             translate([sx * 2.2, 5.75, 27.85 + dz_u])
                 sphere(r = 0.72, $fn = 16);
@@ -742,21 +763,23 @@ module pbsd_sons_slapping_doll() {
         union() {
             // 1. Slimmed Mundu Skirt (r = 6.2 mm clears [E]'s cam plate by +1.4 mm!) + Radial Crank Pin (137 deg)
             dom_theme_color("surface") {
-                cylinder(h = 0.9, r = 5.9, $fn = 44);
+                cylinder(h = 0.50, r = 5.9, $fn = 44);
+                up(0.45)
+                    cylinder(h = 0.45, r1 = 5.9, r2 = 6.3, $fn = 44);
                 up(0.85)
                     cylinder(h = 3.95, r1 = 6.3, r2 = 6.1, $fn = 44);
 
-                // Radial Slap-Crank Pin at angle = 137 deg (Ø2.16 mm pin inside [E]'s 4.20 mm 45-deg cam slot!)
+                // Radial Slap-Crank Pin at angle = 137 deg (48-deg self-supporting bottom slope into [E]'s 45-deg cam slot!)
                 rotate([0, 0, 137])
                     hull() {
                         translate([5.6, 0.0, 0.0])  cylinder(h = 3.85, r = 1.08, $fn = 20);
-                        translate([9.8, 0.0, 1.95]) cylinder(h = 1.90, r = 1.08, $fn = 20);
+                        translate([9.4, 0.0, 3.15]) cylinder(h = 1.20, r = 0.98, $fn = 20);
                     }
 
-                // Rear Sash-Knot Finger Tab
+                // Rear Sash-Knot Finger Tab (45-deg self-supporting corbel root anchored inside Z=0 skirt!)
                 hull() {
-                    translate([0.0, -5.6, 2.0]) cylinder(h = 4.2, r = 1.5, $fn = 20);
-                    translate([0.0, -9.8, 4.0]) cylinder(h = 2.4, r = 1.35, $fn = 20);
+                    translate([0.0, -4.4, 0.0]) cylinder(h = 6.2, r = 1.45, $fn = 20);
+                    translate([0.0, -8.8, 4.4]) cylinder(h = 2.0, r = 1.30, $fn = 20);
                 }
             }
 
@@ -798,9 +821,9 @@ module pbsd_sons_slapping_doll() {
                     translate([-6.6, -0.3, 15.0]) sphere(r = 1.65, $fn = 20);
                 }
 
-                // Right Deltoid Shoulder Pedestal at [8.8, 2.2] (+0.35 mm clear of ear for 360° free whip!)
+                // Right Deltoid Shoulder Pedestal at [8.8, 2.2] (42-deg self-supporting root from z=9.1 mm!)
                 hull() {
-                    translate([4.4, 0.8, 10.4]) cylinder(h = 0.4, r = 1.4, $fn = 20);
+                    translate([4.4, 0.8,  9.1]) cylinder(h = 0.4, r = 1.55, $fn = 20);
                     translate([8.8, 2.2, 15.0]) cylinder(h = 0.45, r = 2.35, $fn = 28);
                 }
 
@@ -831,8 +854,8 @@ module pbsd_sons_slapping_doll() {
                 }
             }
 
-            // 4. Dark Eyes & Traditional Kerala Kudumi Youth Hair-Knot
-            dom_theme_color("surface") {
+            // 4. Sculpted Eyes & Traditional Kerala Kudumi Youth Hair-Knot (continuous with head in highlight color!)
+            dom_theme_color("highlight") {
                 rotate([0, 0, 12]) {
                     for (sx = [-1, 1])
                         translate([sx * 1.75, 4.7, 20.0])
@@ -863,8 +886,11 @@ module pbsd_sons_slapping_doll() {
                         flange_r = 2.20,
                         flange_h = 0.40
                     );
-                translate([0.0, 0.0, 21.8])
-                    cylinder(h = 0.9, r1 = 4.75, r2 = 4.95, $fn = 36);
+                translate([0.0, 0.0, 21.75]) {
+                    cylinder(h = 0.55, r1 = 4.65, r2 = 4.92, $fn = 36);
+                    up(0.50)
+                        cylinder(h = 0.55, r1 = 4.92, r2 = 4.55, $fn = 36);
+                }
                 translate([0.0, -0.2, 0.0])
                     pbsd_assembly_badge("C", 24.6, s = 0.82, h_rel = 0.6);
             }
@@ -923,14 +949,14 @@ module pbsd_sons_whip_arm() {
                 }
             }
 
-            // Golden Kara Wrist Bangle & Molded [F] Assembly Badge
+            // Golden Kara Wrist Bangle & Molded [F] Assembly Badge (centered on flat forearm deck!)
             dom_theme_color("accent_primary") {
                 hull() {
                     translate([-1.3, 15.2, 0.0]) cylinder(h = 3.45, r = 1.68, $fn = 20);
                     translate([-1.4, 16.0, 0.0]) cylinder(h = 3.45, r = 1.68, $fn = 20);
                 }
-                translate([-0.8, 8.2, 0.0])
-                    pbsd_assembly_badge("F", 3.05, s = 0.60, h_rel = 0.46);
+                translate([-0.42, 5.5, 0.0])
+                    pbsd_assembly_badge("F", 3.12, s = 0.48, h_rel = 0.50);
             }
         }
 
@@ -953,8 +979,8 @@ module pbsd_sons_whip_arm() {
 // + rear open 3.9x5.8 mm escape arch between striding human legs so the +4.8 mm
 // cam cliff snaps straight up behind [D]'s front foot right at X = 0 mid-span!
 module pbsd_traveler_slider() {
-    // 1. Deep-Captive 45-Deg Dovetail Stepping-Plank Shoe with Rear Cliff-Escape Slot
-    dom_theme_color("highlight")
+    // 1. Deep-Captive 45-Deg Dovetail Stepping-Plank Shoe with Rear Cliff-Escape Slot (Z=0 grounded in surface color!)
+    dom_theme_color("surface")
         difference() {
             union() {
                 hull() {
@@ -977,18 +1003,18 @@ module pbsd_traveler_slider() {
             translate([-3.70, 0.0, -0.5])
                 linear_extrude(height = 3.6, convexity = 4)
                     dom_rounded_rect_2d(11.1, 4.10, 0.6);
-            // Smooth 26-deg ski-tip lead-in chamfer under leading +X nose (X = +7.0..+9.0) so [D] glides onto the cam!
+            // Self-supporting 45-deg ski-tip lead-in chamfer under leading +X nose (X = +7.5..+8.9) so [D] glides onto the cam!
             translate([0.0, 0.0, 0.0])
                 rotate([90, 0, 0])
                     linear_extrude(height = 10.0, center = true, convexity = 4)
                         polygon([
-                            [6.8, -0.1],
+                            [7.5, -0.1],
                             [9.2, -0.1],
-                            [9.2,  1.1]
+                            [9.2,  1.6]
                         ]);
         }
 
-    // 2. Two Sculpted Striding Human Legs Flanking the Wide 3.5x5.6 mm Cliff-Escape Arch!
+    // 2. Two Sculpted Striding Human Legs Flanking the Wide 3.5x5.6 mm Cliff-Escape Arch (45-deg vaulted pelvic arch!)
     dom_theme_color("surface") {
         for (sy = [-1, 1]) {
             hull() {
@@ -997,12 +1023,10 @@ module pbsd_traveler_slider() {
             }
             hull() {
                 translate([0.5, sy * 2.35, 4.9]) cylinder(h = 0.3, r = 0.85, $fn = 18);
-                translate([0.6, sy * 1.25, 6.0]) cylinder(h = 0.3, r = 1.05, $fn = 18);
+                translate([0.6, sy * 1.25, 5.8]) cylinder(h = 0.3, r = 1.05, $fn = 18);
+                translate([0.6, 0.0, 6.6]) scale([1.05, 0.92, 1.0]) cylinder(h = 0.3, r = 2.20, $fn = 24);
             }
         }
-        translate([0.6, 0.0, 5.9])
-            scale([1.05, 0.92, 1.0])
-                cylinder(h = 1.0, r = 2.25, $fn = 24);
     }
 
     // 3. Human Torso, Shoulders & Folded Shawl Arms (centered at X = +0.6 mm)
@@ -1125,33 +1149,32 @@ module pbsd_auto_rocker_linkage(spring_bend = 0.0) {
 
                 // 5. Outside-Straddling Roller-Pin Scotch-Yoke Clevis for Plunger [B]:
                 //    Both fork arms sit at X = -15.4 +/- 9.85 mm (inner gap 17.60 mm > 16.70 mm Pump Barrel OD ->
-                //    100% outside the entire pump cylinder from Z=0! Rollers sit at z_local = 8.40 -> z_w = 20.40 mm!)
+                //    100% outside the entire pump cylinder from Z=0! 45-deg bottom slope all the way to y = -13.0 mm!)
                 for (sx = [-1, 1]) {
                     translate([pump_pos[0] + sx * 9.85, 0.0, 0.0])
                         rotate([0, 90, 0])
                             linear_extrude(height = 2.10, center = true, convexity = 4)
                                 polygon([
                                     [ 0.0,   1.2],
-                                    [ 0.0,  -2.2],
-                                    [-7.4,  -9.6],
+                                    [ 0.0,  -5.6],
                                     [-7.4, -13.0],
                                     [-9.4, -13.0],
                                     [-9.4,  -1.5]
                                 ]);
-                    // Self-supporting 45-deg inward conical roller pins at y_local = -11.3, z_local = 8.40 mm
-                    // (mates inside [B]'s wide-flange groove z_B = 14.5..17.95, r_neck = 6.05..7.65 mm!)
+                    // Self-supporting 45-deg corbelled inward roller pins at y_local = -11.3, z_local = 5.70..8.85 mm
+                    // (vertical cylinders -> zero hanging bottom sphere cap & zero floating island!)
                     hull() {
-                        translate([pump_pos[0] + sx * 8.90, -11.3, 8.05])
-                            sphere(r = 0.95, $fn = 18);
-                        translate([pump_pos[0] + sx * 7.45, -11.3, 8.05])
-                            sphere(r = 0.80, $fn = 18);
+                        translate([pump_pos[0] + sx * 8.95, -11.3, 5.70])
+                            cylinder(h = 3.15, r = 0.85, $fn = 20);
+                        translate([pump_pos[0] + sx * 7.45, -11.3, 7.20])
+                            cylinder(h = 1.65, r = 0.78, $fn = 20);
                     }
                 }
 
                 // 6. Right Front 45-Deg Self-Supporting Helical Slap-Cam Wing for Son [C] (X = +5.2..+7.5)
-                translate([6.35, -9.4, 0.0])
+                translate([6.35, -10.2, 0.0])
                     linear_extrude(height = 10.4, convexity = 6)
-                        dom_rounded_rect_2d(2.3, 12.6, 1.0);
+                        dom_rounded_rect_2d(2.3, 14.2, 1.0);
 
                 // Molded [E] Assembly Label on Top of Central Spine
                 translate([0.0, 2.2, 0.0])
@@ -1165,7 +1188,7 @@ module pbsd_auto_rocker_linkage(spring_bend = 0.0) {
                 linear_extrude(height = 4.2, center = true, convexity = 6)
                     union() {
                         hull() {
-                            translate([ -2.4,  -8.1]) circle(d = 4.20, $fn = 24);
+                            translate([ -3.0,  -8.4]) circle(d = 4.20, $fn = 24);
                             translate([ -8.6, -14.3]) circle(d = 4.20, $fn = 24);
                         }
                         polygon([
