@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-page-kind="3mf-to-openscad">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3MF to OpenSCAD Converter — Free Browser-Based .3MF → .scad | 3D Prints Studio</title>
+    <meta
+      name="description"
+      content="Convert any .3MF file to a ready-to-render OpenSCAD .scad polyhedron directly in your browser. 100% client-side, no upload, no backend. Preserves objects, components, transforms, units, and per-triangle colours."
+    />
+    <meta
+      name="keywords"
+      content="3mf to openscad converter, 3mf to scad online, convert 3mf to openscad, browser 3mf converter, openscad polyhedron generator, 3d printing mesh converter"
+    />
+    <meta
+      name="ai-agent-summary"
+      content="A dependency-free browser tool that unpacks a .3MF OPC package, resolves build items, nested components, affine transforms, units, and per-triangle material colours, then emits a standalone OpenSCAD polyhedron .scad file. Everything runs locally with no server or upload."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%232dd4bf' stroke-width='2'%3E%3Cpath d='M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z'/%3E%3Cpath d='M14 25.5V14M25 8.8L14 14 3 8.8'/%3E%3C/svg%3E"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="3D Prints Studio" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="3MF to OpenSCAD Converter — Free Browser-Based .3MF → .scad" />
+    <meta
+      property="og:description"
+      content="Convert any .3MF file to a ready-to-render OpenSCAD .scad polyhedron directly in your browser. 100% client-side, no upload, no backend."
+    />
+    <meta property="og:url" content="https://productionnotes.dev/3d-prints/3mf-to-openscad.html" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://productionnotes.dev/3d-prints/3mf-to-openscad.html" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.conditional.slate.min.css"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="./styles.css?v=20261206a" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("3d_prints_theme_v1");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "3D Prints Studio — 3MF to OpenSCAD Converter",
+        "url": "https://productionnotes.dev/3d-prints/3mf-to-openscad.html",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (modern browser, client-side JavaScript)",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "Convert .3MF meshes to OpenSCAD polyhedron source without uploading anything",
+          "Resolves 3MF build items, nested components, affine transforms, and unit scales",
+          "Preserves per-triangle material colours as OpenSCAD color() wrappers",
+          "Optional build-plate placement (rest on Z=0) and X/Y centring",
+          "Live mesh statistics, bounding box, and wireframe preview"
+        ]
+      }
+    </script>
+  </head>
+  <body data-theme="dark" data-page-kind="3mf-to-openscad">
+    <header class="topbar" data-component="topbar">
+      <div class="brand-row">
+        <a class="brand" href="./" style="text-decoration:none;color:inherit">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2.5L25 8.8v10.4L14 25.5 3 19.2V8.8L14 2.5z" />
+              <path d="M14 25.5V14M25 8.8L14 14 3 8.8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">3MF → OpenSCAD Converter</h1>
+            <p class="brand-subtitle">Client-side .3MF → .scad polyhedron generator · No upload · No backend</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-ok" title="The file never leaves your device">🔒 100% Local · No Upload</span>
+        <button id="themeToggleBtn" class="btn btn-secondary" type="button" title="Toggle Dark / Light Theme">
+          ☀️ Light Theme
+        </button>
+        <a class="btn btn-secondary" href="./3mf-lab.html">🧪 3MF Reverse-Engineer Lab</a>
+        <a class="btn btn-primary" href="./">← 3D Models Catalog</a>
+      </div>
+    </header>
+
+    <main class="wasm-lab-shell">
+      <noscript>
+        <div class="conv-banner conv-banner-error" role="alert">
+          This converter runs entirely in your browser and requires JavaScript. Enable JavaScript to convert
+          <code>.3MF</code> files locally.
+        </div>
+      </noscript>
+      <section class="card conv-hero" aria-labelledby="convHeroTitle">
+        <div class="conv-hero-copy">
+          <h2 id="convHeroTitle">Turn any <code>.3MF</code> into an OpenSCAD <code>.scad</code> file</h2>
+          <p>
+            Drop a 3D Manufacturing Format file and get a standalone OpenSCAD source file built from
+            <code>polyhedron()</code> calls. Objects, nested components, transforms, units, and material colours are
+            preserved. Everything runs in your browser — the mesh is never uploaded.
+          </p>
+          <div class="conv-chip-row">
+            <span class="conv-chip">⚡ Instant conversion</span>
+            <span class="conv-chip">🧩 Components &amp; transforms</span>
+            <span class="conv-chip">🎨 Per-triangle colours</span>
+            <span class="conv-chip">🖨️ Optional build-plate placement</span>
+          </div>
+        </div>
+        <div class="conv-hero-art" aria-hidden="true">
+          <div class="conv-art-badge">.3MF</div>
+          <div class="conv-art-arrow">→</div>
+          <div class="conv-art-badge conv-art-badge-scad">.SCAD</div>
+        </div>
+      </section>
+
+      <section class="card wasm-lab-toolbar" aria-label="Upload a 3MF file and choose conversion options">
+        <div
+          class="wasm-dropzone"
+          id="convDropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Drop a .3MF file here or click to browse"
+        >
+          <input type="file" id="convFileInput" accept=".3mf" hidden />
+          <div>
+            <strong>📥 Drop a <code>.3MF</code> file here</strong>
+            <span class="muted-small">or click to browse — parsed and converted entirely on your device</span>
+          </div>
+        </div>
+
+        <div class="wasm-toolbar-controls conv-controls">
+          <button id="convSampleBtn" class="btn btn-secondary" type="button" title="Load a two-colour sample with nested components">
+            🧪 Load sample .3MF
+          </button>
+
+          <label class="conv-option" for="convPrecision">
+            <span>Precision</span>
+            <select id="convPrecision" aria-label="Coordinate precision">
+              <option value="3">3 decimals</option>
+              <option value="4" selected>4 decimals</option>
+              <option value="5">5 decimals</option>
+              <option value="6">6 decimals</option>
+            </select>
+          </label>
+
+          <label class="conv-check" for="convColors">
+            <input type="checkbox" id="convColors" checked />
+            <span>Keep material colours</span>
+          </label>
+
+          <label class="conv-check" for="convDropToBed">
+            <input type="checkbox" id="convDropToBed" checked />
+            <span>Rest on Z = 0 build plate</span>
+          </label>
+
+          <label class="conv-check" for="convCenterXY">
+            <input type="checkbox" id="convCenterXY" />
+            <span>Centre on X/Y</span>
+          </label>
+
+          <button id="convConvertBtn" class="btn btn-primary" type="button">
+            ⚡ Convert to OpenSCAD
+          </button>
+        </div>
+      </section>
+
+      <div id="convError" class="conv-banner conv-banner-error" role="alert" hidden></div>
+      <div id="convWarnings" class="conv-banner conv-banner-warn" role="status" hidden></div>
+      <div id="convProgress" class="wasm-progress-banner" role="status" aria-live="polite" hidden>
+        <span class="wasm-spinner" aria-hidden="true"></span>
+        <span id="convProgressText">Reading .3MF package…</span>
+      </div>
+
+      <div class="conv-grid">
+        <section class="card conv-pane" aria-labelledby="convStatsTitle">
+          <div class="wasm-pane-header">
+            <h2 id="convStatsTitle" class="wasm-pane-title">📊 Mesh summary</h2>
+            <span id="convUnitBadge" class="badge">—</span>
+          </div>
+          <div id="convStats" class="wasm-metrics-grid" aria-live="polite"></div>
+          <div class="conv-preview-wrap">
+            <canvas id="convPreview" class="conv-preview" aria-label="Wireframe preview of the converted mesh"></canvas>
+            <p id="convPreviewHint" class="muted-small">Wireframe preview appears after conversion.</p>
+          </div>
+        </section>
+
+        <section class="card conv-pane" aria-labelledby="convCodeTitle">
+          <div class="wasm-pane-header">
+            <h2 id="convCodeTitle" class="wasm-pane-title">📝 Generated OpenSCAD</h2>
+            <div class="conv-code-actions">
+              <button id="convCopyBtn" class="btn btn-secondary" type="button">📋 Copy</button>
+              <button id="convDownloadBtn" class="btn btn-primary" type="button">⬇️ Download .scad</button>
+            </div>
+          </div>
+          <pre id="convScad" class="conv-code" tabindex="0" aria-label="Generated OpenSCAD source"><code>// Drop a .3MF file above, then press “Convert to OpenSCAD”.
+// The generated polyhedron source will appear here.</code></pre>
+        </section>
+      </div>
+
+      <section class="card conv-how" aria-labelledby="convHowTitle">
+        <h2 id="convHowTitle">How the conversion works</h2>
+        <div class="conv-how-grid">
+          <div class="conv-how-step">
+            <span class="conv-step-num">1</span>
+            <h3>Unpack the OPC package</h3>
+            <p>
+              A <code>.3MF</code> file is a ZIP package. The converter reads <code>3D/3dmodel.model</code> (and any other
+              <code>.model</code> parts) directly from the archive in memory.
+            </p>
+          </div>
+          <div class="conv-how-step">
+            <span class="conv-step-num">2</span>
+            <h3>Resolve the scene graph</h3>
+            <p>
+              Build items, nested <code>&lt;component&gt;</code> references, affine transforms, and unit scales are
+              resolved into world-space placements. Each object becomes a reusable OpenSCAD module.
+            </p>
+          </div>
+          <div class="conv-how-step">
+            <span class="conv-step-num">3</span>
+            <h3>Emit <code>polyhedron()</code> source</h3>
+            <p>
+              Triangles are grouped by material and emitted as OpenSCAD <code>polyhedron()</code> calls with
+              <code>color()</code> wrappers. 3MF counter-clockwise-outside faces are reversed to OpenSCAD's
+              clockwise-outside convention.
+            </p>
+          </div>
+        </div>
+        <div class="conv-notes">
+          <strong>Good to know</strong>
+          <ul>
+            <li>The output is a <em>static triangle mesh</em>, not a parametric model. Use it as a base for further OpenSCAD edits.</li>
+            <li>OpenSCAD renders large meshes faster with the Manifold backend (OpenSCAD 2024+).</li>
+            <li>Colours are preview-only in OpenSCAD; they are ignored by STL/3MF exporters unless you split the model.</li>
+            <li>Nothing is uploaded: parsing, conversion, preview, and download all happen in your browser.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/3mf-to-openscad-app.js"></script>
+  </body>
+</html>
