@@ -1,19 +1,31 @@
 /**
- * Zero-dependency `.3MF` → OpenSCAD `polyhedron()` source converter
+ * Zero-dependency `.3MF` → human-readable OpenSCAD source converter
  * (`threemf-to-scad.js`).
  *
  * Reads the OPC/ZIP package, resolves 3MF `<build>` items, nested
  * `<components>`, affine transforms, units, and per-triangle material
- * indices, then emits a standalone `.scad` file made of `polyhedron()`
- * calls. Runs in the browser, Web Workers, and Node 22+ unit tests.
+ * indices. Each object becomes a named module; its mesh shells are turned
+ * back into `cube()` / `cylinder()` / `linear_extrude()` primitives where the
+ * geometry allows (see `mesh-to-scad-primitives.js`), with a tidy
+ * `polyhedron()` fallback. Transforms are emitted as translate/rotate/scale
+ * and colours as named constants. Runs in the browser, Web Workers, and
+ * Node 22+ unit tests.
  *
- * Winding note: 3MF orders triangle vertices counter-clockwise when viewed
- * from outside, while OpenSCAD's `polyhedron()` expects clockwise when
- * viewed from outside. Every emitted face is therefore reversed.
+ * Pass `style: "mesh"` for the literal triangle-polyhedron output.
  */
 
 import { unzipArchive, zipArchive } from "./zip-lite.js";
 import { multiplyAffine3x4, parseSingle3mfModelXml } from "./threemf-reverse-engineer.js";
+import {
+  call,
+  leaf,
+  meshToScadNodes,
+  packItems,
+  renderNode,
+  transformNode,
+  translateNode,
+  weldMesh,
+} from "./mesh-to-scad-primitives.js";
 
 const IDENTITY_AFFINE = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 const MAX_COMPONENT_DEPTH = 32;
@@ -118,29 +130,6 @@ function resolveMaterial(doc, obj, triangleIndex) {
   const entry = bases[pindex] || bases[0];
   if (!entry) return null;
   return { name: entry.name, hex: entry.hex };
-}
-
-function groupTrianglesByMaterial(doc, obj, includeColors) {
-  const triangleCount = Math.floor(obj.triIndices.length / 3);
-  const groups = new Map();
-  for (let t = 0; t < triangleCount; t += 1) {
-    let key = "default";
-    let material = null;
-    if (includeColors) {
-      material = resolveMaterial(doc, obj, t);
-      if (material) key = `${material.hex}|${material.name}`;
-    }
-    if (!groups.has(key)) groups.set(key, { material, faces: [] });
-    const base = t * 3;
-    // 3MF orders vertices counter-clockwise when viewed from outside, while
-    // OpenSCAD's polyhedron expects clockwise-outside, so each face is reversed.
-    groups.get(key).faces.push([
-      obj.triIndices[base + 2],
-      obj.triIndices[base + 1],
-      obj.triIndices[base],
-    ]);
-  }
-  return Array.from(groups.values());
 }
 
 function objectHasGeometry(obj) {
@@ -283,59 +272,137 @@ function buildPreviewMesh(instances, includeColors, maxTriangles) {
   };
 }
 
+// OpenSCAD built-ins a generated module must never shadow.
+const OPENSCAD_RESERVED = new Set([
+  "cube", "sphere", "cylinder", "polyhedron", "square", "circle", "polygon", "text", "import",
+  "surface", "projection", "translate", "rotate", "scale", "resize", "mirror", "multmatrix",
+  "color", "offset", "hull", "minkowski", "union", "difference", "intersection", "render",
+  "linear_extrude", "rotate_extrude", "children", "echo", "assert", "let", "each", "for",
+  "if", "else", "module", "function", "include", "use", "true", "false", "undef", "part",
+]);
+
+function toSnakeCase(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[^\x20-\x7E]/g, "")
+    .replace(/\(?#[0-9a-fA-F]{3,8}\)?/g, "")
+    .replace(/\.(stl|obj|step|stp|3mf|amf|scad)\b/gi, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
 function buildModuleNames(docs) {
   const moduleNames = new Map();
   const used = new Set();
   for (const [docPath, doc] of docs.entries()) {
     for (const obj of doc.objects.values()) {
-      let base = `object_${sanitizeIdentifier(obj.id)}`;
-      if (used.has(base)) base = `${base}_${moduleNames.size + 1}`;
-      used.add(base);
-      moduleNames.set(`${docPath}::${obj.id}`, base);
+      let base = toSnakeCase(obj.name) || `object_${sanitizeIdentifier(obj.id)}`;
+      if (/^[0-9]/.test(base)) base = `part_${base}`;
+      if (OPENSCAD_RESERVED.has(base)) base = `${base}_part`;
+      let name = base;
+      for (let n = 2; used.has(name); n += 1) name = `${base}_${n}`;
+      used.add(name);
+      moduleNames.set(`${docPath}::${obj.id}`, name);
     }
   }
   return moduleNames;
 }
 
-function emitObjectModule(docPath, doc, obj, moduleNames, options, warnings) {
+function normaliseHex(hex) {
+  const rgba = hexToOpenScadColor(hex);
+  if (!rgba) return null;
+  const byte = (v) =>
+    Math.round(v * 255)
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+  return `#${byte(rgba[0])}${byte(rgba[1])}${byte(rgba[2])}${rgba[3] < 1 ? byte(rgba[3]) : ""}`;
+}
+
+/** Map 3MF materials to named `UPPER_SNAKE` colour constants. */
+function createColorRegistry() {
+  const byKey = new Map();
+  const usedNames = new Set();
+  const definitions = [];
+  return {
+    definitions,
+    nameFor(material) {
+      if (!material) return null;
+      const hex = normaliseHex(material.hex);
+      if (!hex) return null;
+      const key = `${hex}|${material.name}`;
+      if (byKey.has(key)) return byKey.get(key);
+      let base = toSnakeCase(material.name).toUpperCase();
+      if (!base || /^[0-9]/.test(base)) base = `COLOR_${definitions.length + 1}`;
+      let name = base;
+      for (let n = 2; usedNames.has(name); n += 1) name = `${base}_${n}`;
+      usedNames.add(name);
+      byKey.set(key, name);
+      definitions.push({ name, hex, label: sanitizeCommentText(material.name) });
+      return name;
+    },
+  };
+}
+
+function summariseKinds(kinds) {
+  const counts = new Map();
+  for (const kind of kinds) counts.set(kind, (counts.get(kind) || 0) + 1);
+  return Array.from(counts.entries())
+    .map(([kind, count]) => `${count} ${kind}`)
+    .join(", ");
+}
+
+function formatSize(size) {
+  return size.map((v) => formatScadNumber(v, 2)).join(" x ");
+}
+
+function emitObjectModule({ docPath, doc, obj, moduleNames, opts, ctxBase, colors, warnings, shapeCounts }) {
   const moduleName = moduleNames.get(`${docPath}::${obj.id}`);
-  const lines = [];
-  const triangleCount = Math.floor(obj.triIndices.length / 3);
-  const vertexCount = Math.floor(obj.vertices.length / 3);
-  const label = sanitizeCommentText(obj.name || obj.id);
-  lines.push(`// Object ${obj.id}: ${label} (${triangleCount} triangles, ${vertexCount} vertices)`);
-  lines.push(`module ${moduleName}() {`);
-
-  if (triangleCount > 0) {
-    const pointsName = `pts_${moduleName}`;
-    const pointLines = [];
-    for (let i = 0; i < obj.vertices.length; i += 3) {
-      pointLines.push(
-        `  [${formatScadNumber(obj.vertices[i] * doc.unitScale, options.precision)}, ${formatScadNumber(
-          obj.vertices[i + 1] * doc.unitScale,
-          options.precision
-        )}, ${formatScadNumber(obj.vertices[i + 2] * doc.unitScale, options.precision)}]`
-      );
-    }
-    lines.push(`  // ${vertexCount} vertices in millimetres (3MF unit scale ${doc.unitScale}).`);
-    lines.push(`  ${pointsName} = [`);
-    lines.push(pointLines.join(",\n"));
-    lines.push(`  ];`);
-
-    const groups = groupTrianglesByMaterial(doc, obj, options.includeColors);
-    for (const group of groups) {
-      const color = group.material ? hexToOpenScadColor(group.material.hex) : null;
-      const prefix = color ? `color(${formatColorVector(color, options.precision)}) ` : "";
-      lines.push(`  ${prefix}polyhedron(`);
-      lines.push(`    points = ${pointsName},`);
-      lines.push(`    faces = [`);
-      for (const face of group.faces) {
-        lines.push(`      [${face[0]}, ${face[1]}, ${face[2]}],`);
+  const bodyNodes = [];
+  let kinds = [];
+  let size = null;
+  if (obj.triIndices.length > 0) {
+    const mesh = weldMesh(obj.vertices, obj.triIndices, doc.unitScale);
+    if (mesh.points.length > 0) {
+      const lo = [Infinity, Infinity, Infinity];
+      const hi = [-Infinity, -Infinity, -Infinity];
+      for (const p of mesh.points) {
+        for (let k = 0; k < 3; k += 1) {
+          lo[k] = Math.min(lo[k], p[k]);
+          hi[k] = Math.max(hi[k], p[k]);
+        }
       }
-      lines.push(`    ],`);
-      lines.push(`    convexity = 10`);
-      lines.push(`  );`);
+      size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     }
+    let mixedWarned = false;
+    const ctx = {
+      ...ctxBase,
+      warn: (message) => warnings.push(message),
+      colorForTriangles: opts.includeColors
+        ? (sources) => {
+            const tally = new Map();
+            for (const t of sources) {
+              const name = colors.nameFor(resolveMaterial(doc, obj, t));
+              if (name) tally.set(name, (tally.get(name) || 0) + 1);
+            }
+            if (tally.size > 1 && !mixedWarned) {
+              mixedWarned = true;
+              warnings.push(
+                `'${sanitizeCommentText(obj.name || obj.id)}' mixes ${tally.size} colours on one shell; the dominant colour was used.`
+              );
+            }
+            let best = null;
+            for (const [name, count] of tally.entries()) if (!best || count > best[1]) best = [name, count];
+            return best ? best[0] : null;
+          }
+        : null,
+    };
+    const result = meshToScadNodes(mesh, ctx, moduleName);
+    if (result.node) bodyNodes.push(result.node);
+    kinds = result.kinds;
+    for (const kind of kinds) shapeCounts[kind] = (shapeCounts[kind] || 0) + 1;
   }
 
   for (const comp of obj.components) {
@@ -344,59 +411,91 @@ function emitObjectModule(docPath, doc, obj, moduleNames, options, warnings) {
       warnings.push(`Skipped component with missing object id '${comp.objectId}'.`);
       continue;
     }
-    lines.push(`  multmatrix(${formatMatrix(comp.transform, options.precision)}) ${childName}();`);
+    bodyNodes.push(
+      transformNode(comp.transform, leaf(`${childName}();`), ctxBase.fmt, ctxBase.fmtVec, (m) =>
+        formatMatrix(m, opts.precision)
+      )
+    );
   }
 
+  const label = sanitizeCommentText(obj.name || `object ${obj.id}`);
+  const details = [];
+  if (size) details.push(`${formatSize(size)} mm`);
+  if (kinds.length > 0) details.push(summariseKinds(kinds));
+  if (obj.components.length > 0) details.push(`${obj.components.length} component${obj.components.length === 1 ? "" : "s"}`);
+  const lines = [`// ${label}${details.length ? ` — ${details.join(", ")}` : ""}`];
+  lines.push(`module ${moduleName}() {`);
+  for (const node of bodyNodes) lines.push(...renderNode(node, "  "));
   lines.push(`}`);
   return lines;
 }
 
 function buildHeader({ fileName, stats, options, warnings }) {
   const lines = [];
-  const border = "// ============================================================================ ";
-  lines.push(border.trimEnd());
-  lines.push(`// ${sanitizeCommentText(fileName).replace(/\.3mf$/i, "")}.scad — generated from 3MF by 3D Prints Studio`);
-  lines.push(border.trimEnd());
-  lines.push(`// Source: ${sanitizeCommentText(fileName)} (${stats.sourceBytes} bytes)`);
-  lines.push(
-    `// Mesh: ${stats.objects} objects, ${stats.triangles} triangles, ${stats.vertices} vertices, ${stats.materials} materials`
-  );
+  const border = "// ============================================================================";
+  const base = sanitizeCommentText(fileName).replace(/\.3mf$/i, "");
+  lines.push(border);
+  lines.push(`// ${base} — converted from ${sanitizeCommentText(fileName)} by 3D Prints Studio`);
+  lines.push(border);
   if (stats.boundingBox) {
-    const { min, max, size } = stats.boundingBox;
-    lines.push(
-      `// Bounding box: X ${formatScadNumber(min[0], 3)}..${formatScadNumber(max[0], 3)} mm, Y ${formatScadNumber(
-        min[1],
-        3
-      )}..${formatScadNumber(max[1], 3)} mm, Z ${formatScadNumber(min[2], 3)}..${formatScadNumber(
-        max[2],
-        3
-      )} mm (${formatScadNumber(size[0], 2)} x ${formatScadNumber(size[1], 2)} x ${formatScadNumber(
-        size[2],
-        2
-      )} mm)`
-    );
+    lines.push(`// Size:      ${formatSize(stats.boundingBox.size)} mm (X x Y x Z)`);
   }
-  lines.push(`// Unit scale: ${stats.unitScale} (3MF '${stats.unit}' -> OpenSCAD millimetres)`);
+  lines.push(
+    `// Source:    ${stats.objects} object${stats.objects === 1 ? "" : "s"}, ${stats.triangles} triangles, ${stats.materials} material${stats.materials === 1 ? "" : "s"} (${stats.sourceBytes} bytes)`
+  );
+  const shapeSummary = Object.entries(stats.shapes)
+    .map(([kind, count]) => `${count} ${kind}`)
+    .join(", ");
+  if (shapeSummary) lines.push(`// Shapes:    ${shapeSummary}`);
+  lines.push(`// Units:     millimetres (3MF '${stats.unit}', scale ${stats.unitScale})`);
+  lines.push(
+    `// Placement: ${options.dropToBed ? "rests on Z = 0" : "original 3MF position"}${options.centerXY ? ", centred on X/Y" : ""}`
+  );
   lines.push(`//`);
-  lines.push(`// This is a static triangle-mesh polyhedron, not a parametric model.`);
-  lines.push(`// 3MF CCW-outside faces are reversed to OpenSCAD's clockwise-outside convention.`);
-  if (options.dropToBed || options.centerXY) {
-    lines.push(
-      `// Placement: ${options.dropToBed ? "rests on Z = 0" : "original Z"}${
-        options.centerXY ? ", centred on X/Y" : ""
-      }.`
-    );
+  if (options.style === "mesh") {
+    lines.push(`// Raw mode: every shell is emitted as its original triangle polyhedron().`);
+  } else {
+    lines.push(`// Shapes were recovered from the triangle mesh: flat-sided prisms became`);
+    lines.push(`// cube() / cylinder() / linear_extrude() of a 2D profile, cavities became`);
+    lines.push(`// difference(), and any free-form shells are polyhedron() data at the end.`);
   }
   if (warnings.length > 0) {
     lines.push(`//`);
     lines.push(`// Conversion notes:`);
-    for (const warning of warnings.slice(0, 20)) {
-      lines.push(`// - ${sanitizeCommentText(warning)}`);
-    }
+    for (const warning of warnings.slice(0, 20)) lines.push(`// - ${sanitizeCommentText(warning)}`);
   }
-  lines.push(border.trimEnd());
+  lines.push(border);
   lines.push(``);
   return lines;
+}
+
+function createDataRegistry() {
+  const used = new Set();
+  const blocks = [];
+  return {
+    blocks,
+    add(name, items, kind, comment) {
+      let unique = name;
+      for (let n = 2; used.has(unique); n += 1) unique = `${name}_${n}`;
+      used.add(unique);
+      const lines = [];
+      if (comment) lines.push(`// ${comment}`);
+      lines.push(`function ${unique}() = [`);
+      if (kind === "points") {
+        const perLine = 3;
+        for (let i = 0; i < items.length; i += perLine) {
+          const chunk = items.slice(i, i + perLine);
+          const last = i + perLine >= items.length;
+          lines.push(`  /* ${String(i).padStart(String(items.length).length)} */ ${chunk.join(", ")}${last ? "" : ","}`);
+        }
+      } else {
+        lines.push(...packItems(items, "  "));
+      }
+      lines.push(`];`);
+      blocks.push(lines);
+      return unique;
+    },
+  };
 }
 
 /**
@@ -411,6 +510,7 @@ export async function convert3mfToScad(input, options = {}) {
     includeColors: true,
     dropToBed: true,
     centerXY: false,
+    style: "readable",
     maxPreviewTriangles: 25000,
     ...options,
   };
@@ -502,45 +602,51 @@ export async function convert3mfToScad(input, options = {}) {
   const preview = buildPreviewMesh(instances, opts.includeColors, opts.maxPreviewTriangles);
 
   const moduleNames = buildModuleNames(docs);
-  const bodyLines = [];
+  const fmt = (v) => formatScadNumber(v, opts.precision);
+  const fmtVec = (values) => `[${values.map(fmt).join(", ")}]`;
+  const diag = boundingBox ? Math.hypot(...boundingBox.size) : 1;
+  const data = createDataRegistry();
+  const colors = createColorRegistry();
+  const readable = opts.style !== "mesh";
+  const ctxBase = {
+    fmt,
+    fmtVec,
+    tol: Math.max(1e-4, diag * 2e-6),
+    recognize: readable,
+    mergeCoplanar: readable,
+    addData: (name, items, perLine, comment) => data.add(name, items, perLine === 3 ? "points" : "list", comment),
+  };
+  const shapeCounts = {};
+  const moduleBlocks = [];
   for (const [docPath, doc] of docs.entries()) {
     for (const obj of doc.objects.values()) {
       if (!uniqueObjects.has(`${docPath}::${obj.id}`)) continue;
       if (!objectHasGeometry(obj)) continue;
-      bodyLines.push(...emitObjectModule(docPath, doc, obj, moduleNames, opts, warnings));
-      bodyLines.push(``);
+      moduleBlocks.push(
+        emitObjectModule({ docPath, doc, obj, moduleNames, opts, ctxBase, colors, warnings, shapeCounts })
+      );
     }
   }
 
-  const topCalls = [];
+  const rootCalls = [];
   const rootInstances = instances.filter((inst) => inst.depth === 0);
-  if (rootInstances.length > 0) {
-    for (const inst of rootInstances) {
-      const moduleName = moduleNames.get(`${inst.docPath}::${inst.objectId}`);
-      if (!moduleName) continue;
-      const isIdentity = inst.matrix.every((v, i) => v === IDENTITY_AFFINE[i]);
-      topCalls.push(
-        isIdentity
-          ? `${moduleName}();`
-          : `multmatrix(${formatMatrix(inst.matrix, opts.precision)}) ${moduleName}();`
-      );
-    }
-  } else {
-    for (const [docPath, doc] of docs.entries()) {
-      for (const obj of doc.objects.values()) {
-        if (!objectHasGeometry(obj)) continue;
-        const moduleName = moduleNames.get(`${docPath}::${obj.id}`);
-        if (moduleName) topCalls.push(`${moduleName}();`);
-      }
-    }
+  for (const inst of rootInstances) {
+    const moduleName = moduleNames.get(`${inst.docPath}::${inst.objectId}`);
+    if (!moduleName) continue;
+    rootCalls.push({
+      moduleName,
+      node: transformNode(inst.matrix, leaf(`${moduleName}();`), fmt, fmtVec, (m) => formatMatrix(m, opts.precision)),
+    });
   }
+  const partNames = Array.from(new Set(rootCalls.map((r) => r.moduleName)));
+  const partSelectable = partNames.length > 1;
 
   let placement = null;
   if (boundingBox) {
     const dx = opts.centerXY ? -(boundingBox.min[0] + boundingBox.max[0]) / 2 : 0;
     const dy = opts.centerXY ? -(boundingBox.min[1] + boundingBox.max[1]) / 2 : 0;
     const dz = opts.dropToBed ? -boundingBox.min[2] : 0;
-    if (dx !== 0 || dy !== 0 || dz !== 0) placement = [dx, dy, dz];
+    if (Math.abs(dx) > 1e-12 || Math.abs(dy) > 1e-12 || Math.abs(dz) > 1e-12) placement = [dx, dy, dz];
   }
 
   const stats = {
@@ -557,32 +663,61 @@ export async function convert3mfToScad(input, options = {}) {
     unitScale: docs.get(mainPath)?.unitScale ?? 1,
     boundingBox,
     degenerateTriangles,
+    shapes: shapeCounts,
   };
 
-  const header = buildHeader({ fileName: opts.fileName, stats, options: opts, warnings });
-  const footer = [];
-  footer.push(`// ----------------------------------------------------------------------------`);
-  footer.push(`// End of generated mesh. Open this file in OpenSCAD 2024+ (Manifold recommended).`);
-  footer.push(`// ----------------------------------------------------------------------------`);
-
-  const scadParts = [...header, ...bodyLines];
-  if (placement) {
-    scadParts.push(`translate([`);
-    scadParts.push(
-      `  ${formatScadNumber(placement[0], opts.precision)}, ${formatScadNumber(
-        placement[1],
-        opts.precision
-      )}, ${formatScadNumber(placement[2], opts.precision)}`
-    );
-    scadParts.push(`]) {`);
-    scadParts.push(...topCalls.map((call) => `  ${call}`));
-    scadParts.push(`}`);
-  } else {
-    scadParts.push(...topCalls);
+  const scadParts = [...buildHeader({ fileName: opts.fileName, stats, options: opts, warnings })];
+  if (partSelectable) {
+    scadParts.push(`/* [Part] */`);
+    scadParts.push(`// Which part to render.`);
+    scadParts.push(`part = "all"; // [all, ${partNames.join(", ")}]`);
+    scadParts.push(``);
   }
+  if (colors.definitions.length > 0) {
+    scadParts.push(`/* [Hidden] */`);
+    const width = Math.max(...colors.definitions.map((c) => c.name.length));
+    for (const c of colors.definitions) {
+      scadParts.push(`${c.name.padEnd(width)} = "${c.hex}";${c.label && c.label !== c.name ? ` // ${c.label}` : ""}`);
+    }
+    scadParts.push(``);
+  }
+
+  scadParts.push(`// --- Assembly ---------------------------------------------------------------`);
+  const assemblyNodes = rootCalls.map(({ moduleName, node }) =>
+    partSelectable ? call(`if (part == "all" || part == "${moduleName}")`, [node]) : node
+  );
+  if (assemblyNodes.length === 0) {
+    for (const [docPath, doc] of docs.entries()) {
+      for (const obj of doc.objects.values()) {
+        const moduleName = moduleNames.get(`${docPath}::${obj.id}`);
+        if (objectHasGeometry(obj) && moduleName) assemblyNodes.push(leaf(`${moduleName}();`));
+      }
+    }
+  }
+  let assembly = assemblyNodes;
+  if (placement && assemblyNodes.length === 1) {
+    assembly = [translateNode(placement, assemblyNodes[0], fmtVec)];
+  } else if (placement) {
+    assembly = [call(`translate(${fmtVec(placement)})`, assemblyNodes, "Move the whole build onto the plate.")];
+  }
+  for (const node of assembly) scadParts.push(...renderNode(node));
   scadParts.push(``);
-  scadParts.push(...footer);
-  scadParts.push(``);
+
+  scadParts.push(`// --- Parts ------------------------------------------------------------------`);
+  for (const block of moduleBlocks) {
+    scadParts.push(...block);
+    scadParts.push(``);
+  }
+
+  if (data.blocks.length > 0) {
+    scadParts.push(`// --- Geometry data ----------------------------------------------------------`);
+    scadParts.push(`// Outlines and meshes that have no simpler OpenSCAD primitive.`);
+    scadParts.push(``);
+    for (const block of data.blocks) {
+      scadParts.push(...block);
+      scadParts.push(``);
+    }
+  }
 
   const scad = scadParts.join("\n");
   stats.scadBytes = new TextEncoder().encode(scad).byteLength;
