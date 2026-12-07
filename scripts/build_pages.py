@@ -3647,6 +3647,12 @@ def _write_seo_artifacts(out_dir: Path, catalog: dict, base_url: str) -> None:
     <priority>0.9</priority>
   </url>""",
         f"""  <url>
+    <loc>{_esc(base_url)}3mf-to-openscad.html</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        f"""  <url>
     <loc>{_esc(base_url)}guides/index.html</loc>
     <lastmod>{today_iso}</lastmod>
     <changefreq>weekly</changefreq>

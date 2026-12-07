@@ -4855,3 +4855,297 @@ body[data-theme="light"] .md-math-inline {
 
 
 
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   3MF → OpenSCAD converter page (`3mf-to-openscad.html`)
+   --------------------------------------------------------------------------- */
+
+.conv-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.15rem 1.35rem;
+}
+
+.conv-hero-copy {
+  flex: 1 1 520px;
+}
+
+.conv-hero-copy h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.conv-hero-copy p {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.conv-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.conv-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.conv-hero-art {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 0 0 auto;
+}
+
+.conv-art-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+.conv-art-badge-scad {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.conv-art-arrow {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.conv-controls {
+  align-items: flex-end;
+}
+
+.conv-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.conv-option select {
+  margin: 0;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.8rem;
+  width: auto;
+  min-width: 8.5rem;
+}
+
+.conv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.conv-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.conv-banner {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.conv-banner-error {
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+html[data-theme="light"] .conv-banner-error,
+body[data-theme="light"] .conv-banner-error {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.conv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.conv-pane {
+  min-width: 0;
+}
+
+.conv-code-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.conv-code-actions .btn {
+  padding: 0.32rem 0.62rem;
+  font-size: 0.74rem;
+}
+
+.conv-code {
+  margin: 0;
+  max-height: 560px;
+  overflow: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #090d14;
+  color: #d7e2ee;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 2;
+}
+
+html[data-theme="light"] .conv-code,
+body[data-theme="light"] .conv-code {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.conv-preview-wrap {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+.conv-preview {
+  display: block;
+  width: 100%;
+  height: 260px;
+}
+
+.conv-preview-wrap .muted-small {
+  margin: 0;
+  padding: 0.35rem 0.6rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.conv-how {
+  padding: 1.1rem 1.25rem;
+}
+
+.conv-how h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.05rem;
+}
+
+.conv-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.conv-how-step {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.conv-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.conv-how-step h3 {
+  margin: 0.45rem 0 0.3rem;
+  font-size: 0.88rem;
+}
+
+.conv-how-step p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.conv-notes {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.conv-notes ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.conv-notes li {
+  margin: 0.18rem 0;
+}
+
+@media (max-width: 900px) {
+  .conv-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .conv-hero-art {
+    display: none;
+  }
+
+  .conv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .conv-how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.conv-banner-warn {
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+html[data-theme="light"] .conv-banner-warn,
+body[data-theme="light"] .conv-banner-warn {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.1);
+}

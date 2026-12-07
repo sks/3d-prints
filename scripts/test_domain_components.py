@@ -272,6 +272,18 @@ class DomainLibraryAndScaffolderTests(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, msg=res.stderr)
 
+    @unittest.skipUnless(shutil.which("node") is not None, "Node.js required for 3MF to OpenSCAD converter test")
+    def test_threemf_to_scad_converter(self) -> None:
+        import subprocess
+
+        node_test_file = FIXTURES_DIR.parent / "wasm-lab" / "threemf_to_scad.test.mjs"
+        res = subprocess.run(
+            [shutil.which("node") or "node", "--test", str(node_test_file)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(res.returncode, 0, msg=f"{res.stdout}\n{res.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

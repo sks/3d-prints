@@ -52,7 +52,7 @@ function parseAffine3x4(str) {
   return nums;
 }
 
-function multiplyAffine3x4(parentM, childM) {
+export function multiplyAffine3x4(parentM, childM) {
   // 3MF row-vector affine convention: [x', y', z'] = [x, y, z] * R + t
   // m = [m00, m01, m02, m10, m11, m12, m20, m21, m22, tx, ty, tz]
   const [a00, a01, a02, a10, a11, a12, a20, a21, a22, atx, aty, atz] = childM;
@@ -97,7 +97,7 @@ function unitScaleFrom3mfUnit(unitStr) {
   }
 }
 
-function parseSingle3mfModelXml(xmlText) {
+export function parseSingle3mfModelXml(xmlText) {
   const modelHeaderMatch = xmlText.match(/<model\b([^>]*)>/i);
   const modelAttrs = modelHeaderMatch ? parseAttrMap(modelHeaderMatch[1]) : {};
   const unitScale = unitScaleFrom3mfUnit(modelAttrs.unit);
@@ -117,6 +117,46 @@ function parseSingle3mfModelXml(xmlText) {
     if (a.color) {
       colors.push({ name: `Color ${colors.length + 1}`, hex: a.color });
     }
+  }
+
+  // Material resources keyed by their 3MF resource id. Both the core
+  // `<basematerials>` container and the materials-extension `<colorgroup>`
+  // container are supported, with or without a namespace prefix.
+  const materials = new Map();
+  const materialBlockRe =
+    /<(?:[A-Za-z0-9_]+:)?basematerials\b([^>]*)>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?basematerials>/gi;
+  let mm;
+  while ((mm = materialBlockRe.exec(xmlText)) !== null) {
+    const blockAttrs = parseAttrMap(mm[1]);
+    if (blockAttrs.id === undefined) continue;
+    const bases = [];
+    const baseEntryRe = /<(?:[A-Za-z0-9_]+:)?base\b([^>]*)\/?>/gi;
+    let be;
+    while ((be = baseEntryRe.exec(mm[2])) !== null) {
+      const a = parseAttrMap(be[1]);
+      bases.push({
+        name: a.name || `Material ${bases.length + 1}`,
+        hex: a.displaycolor || "#cccccc",
+      });
+    }
+    materials.set(String(blockAttrs.id), bases);
+  }
+  const colorGroupBlockRe =
+    /<(?:[A-Za-z0-9_]+:)?colorgroup\b([^>]*)>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?colorgroup>/gi;
+  while ((mm = colorGroupBlockRe.exec(xmlText)) !== null) {
+    const blockAttrs = parseAttrMap(mm[1]);
+    if (blockAttrs.id === undefined) continue;
+    const groupColors = [];
+    const colorEntryRe = /<(?:[A-Za-z0-9_]+:)?color\b([^>]*)\/?>/gi;
+    let ce;
+    while ((ce = colorEntryRe.exec(mm[2])) !== null) {
+      const a = parseAttrMap(ce[1]);
+      groupColors.push({
+        name: a.name || `Color ${groupColors.length + 1}`,
+        hex: a.color || "#cccccc",
+      });
+    }
+    materials.set(String(blockAttrs.id), groupColors);
   }
 
   const objects = new Map();
@@ -140,6 +180,8 @@ function parseSingle3mfModelXml(xmlText) {
     }
 
     const tris = [];
+    const triPids = [];
+    const triPindices = [];
     let hasPerTriMaterial = false;
     const triBlockMatch = oBody.match(/<triangles\b[^>]*>([\s\S]*?)<\/triangles>/i);
     if (triBlockMatch) {
@@ -149,6 +191,8 @@ function parseSingle3mfModelXml(xmlText) {
         const ta = parseAttrMap(tm[1]);
         if (ta.p1 !== undefined || ta.pid !== undefined) hasPerTriMaterial = true;
         tris.push(Number(ta.v1) || 0, Number(ta.v2) || 0, Number(ta.v3) || 0);
+        triPids.push(ta.pid !== undefined ? String(ta.pid) : null);
+        triPindices.push(ta.p1 !== undefined ? Number(ta.p1) : -1);
       }
     }
 
@@ -171,8 +215,12 @@ function parseSingle3mfModelXml(xmlText) {
       id: objId,
       name: oAttrs.name || `Object_${objId}`,
       type: oAttrs.type || "model",
+      pid: oAttrs.pid !== undefined ? String(oAttrs.pid) : null,
+      pindex: oAttrs.pindex !== undefined ? Number(oAttrs.pindex) : 0,
       vertices: new Float64Array(verts),
       triIndices: new Uint32Array(tris),
+      triPids,
+      triPindices,
       components,
       hasPerTriMaterial,
     });
@@ -193,7 +241,7 @@ function parseSingle3mfModelXml(xmlText) {
     }
   }
 
-  return { unitScale, colors, objects, buildItems };
+  return { unit: modelAttrs.unit || "millimeter", unitScale, colors, materials, objects, buildItems };
 }
 
 /**
