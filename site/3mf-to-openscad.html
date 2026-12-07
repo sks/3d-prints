@@ -6,7 +6,7 @@
     <title>3MF to OpenSCAD Converter — Free Browser-Based .3MF → .scad | 3D Prints Studio</title>
     <meta
       name="description"
-      content="Convert any .3MF file to a ready-to-render OpenSCAD .scad polyhedron directly in your browser. 100% client-side, no upload, no backend. Preserves objects, components, transforms, units, and per-triangle colours."
+      content="Convert any .3MF file to a readable OpenSCAD .scad (cube, cylinder, linear_extrude, polyhedron) directly in your browser. 100% client-side, no upload, no backend. Preserves objects, components, transforms, units, and per-triangle colours."
     />
     <meta
       name="keywords"
@@ -14,7 +14,7 @@
     />
     <meta
       name="ai-agent-summary"
-      content="A dependency-free browser tool that unpacks a .3MF OPC package, resolves build items, nested components, affine transforms, units, and per-triangle material colours, then emits a standalone OpenSCAD polyhedron .scad file. Everything runs locally with no server or upload."
+      content="A dependency-free browser tool that unpacks a .3MF OPC package, resolves build items, nested components, affine transforms, units, and per-triangle material colours, then rebuilds readable OpenSCAD primitives (cube, cylinder, linear_extrude, hull) with a polyhedron fallback. Everything runs locally with no server or upload."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b0f17" />
@@ -29,7 +29,7 @@
     <meta property="og:title" content="3MF to OpenSCAD Converter — Free Browser-Based .3MF → .scad" />
     <meta
       property="og:description"
-      content="Convert any .3MF file to a ready-to-render OpenSCAD .scad polyhedron directly in your browser. 100% client-side, no upload, no backend."
+      content="Convert any .3MF file to a readable OpenSCAD .scad (cube, cylinder, linear_extrude, polyhedron) directly in your browser. 100% client-side, no upload, no backend."
     />
     <meta property="og:url" content="https://productionnotes.dev/3d-prints/3mf-to-openscad.html" />
     <meta name="twitter:card" content="summary" />
@@ -60,7 +60,7 @@
         "operatingSystem": "Any (modern browser, client-side JavaScript)",
         "isAccessibleForFree": true,
         "featureList": [
-          "Convert .3MF meshes to OpenSCAD polyhedron source without uploading anything",
+          "Convert .3MF meshes to readable OpenSCAD source without uploading anything",
           "Resolves 3MF build items, nested components, affine transforms, and unit scales",
           "Preserves per-triangle material colours as OpenSCAD color() wrappers",
           "Optional build-plate placement (rest on Z=0) and X/Y centring",
@@ -81,7 +81,7 @@
           </div>
           <div>
             <h1 class="brand-title">3MF → OpenSCAD Converter</h1>
-            <p class="brand-subtitle">Client-side .3MF → .scad polyhedron generator · No upload · No backend</p>
+            <p class="brand-subtitle">Client-side .3MF → readable .scad converter · No upload · No backend</p>
           </div>
         </a>
       </div>
@@ -107,9 +107,10 @@
         <div class="conv-hero-copy">
           <h2 id="convHeroTitle">Turn any <code>.3MF</code> into an OpenSCAD <code>.scad</code> file</h2>
           <p>
-            Drop a 3D Manufacturing Format file and get a standalone OpenSCAD source file built from
-            <code>polyhedron()</code> calls. Objects, nested components, transforms, units, and material colours are
-            preserved. Everything runs in your browser — the mesh is never uploaded.
+            Drop a 3D Manufacturing Format file and get OpenSCAD source you can actually read: flat-sided parts
+            come back as <code>cube()</code>, <code>cylinder()</code>, and <code>linear_extrude()</code> of 2D
+            outlines with <code>circle()</code> holes and <code>hull()</code> slots. Objects, components, transforms,
+            and colours keep their names. Everything runs in your browser — the mesh is never uploaded.
           </p>
           <div class="conv-chip-row">
             <span class="conv-chip">⚡ Instant conversion</span>
@@ -144,6 +145,14 @@
           <button id="convSampleBtn" class="btn btn-secondary" type="button" title="Load a two-colour sample with nested components">
             🧪 Load sample .3MF
           </button>
+
+          <label class="conv-option" for="convStyle">
+            <span>Output style</span>
+            <select id="convStyle" aria-label="Output style">
+              <option value="readable" selected>Readable primitives</option>
+              <option value="mesh">Raw triangle mesh</option>
+            </select>
+          </label>
 
           <label class="conv-option" for="convPrecision">
             <span>Precision</span>
@@ -205,7 +214,7 @@
             </div>
           </div>
           <pre id="convScad" class="conv-code" tabindex="0" aria-label="Generated OpenSCAD source"><code>// Drop a .3MF file above, then press “Convert to OpenSCAD”.
-// The generated polyhedron source will appear here.</code></pre>
+// The generated OpenSCAD source will appear here.</code></pre>
         </section>
       </div>
 
@@ -230,18 +239,19 @@
           </div>
           <div class="conv-how-step">
             <span class="conv-step-num">3</span>
-            <h3>Emit <code>polyhedron()</code> source</h3>
+            <h3>Recover readable shapes</h3>
             <p>
-              Triangles are grouped by material and emitted as OpenSCAD <code>polyhedron()</code> calls with
-              <code>color()</code> wrappers. 3MF counter-clockwise-outside faces are reversed to OpenSCAD's
-              clockwise-outside convention.
+              Each mesh shell is matched against <code>cube()</code>, <code>cylinder()</code>, cones, single and
+              stacked <code>linear_extrude()</code> profiles, <code>circle()</code> holes, and <code>hull()</code>
+              slots. A match is only accepted when its volume equals the mesh's; anything else becomes a
+              <code>polyhedron()</code> with coplanar triangles merged into polygon faces.
             </p>
           </div>
         </div>
         <div class="conv-notes">
           <strong>Good to know</strong>
           <ul>
-            <li>The output is a <em>static triangle mesh</em>, not a parametric model. Use it as a base for further OpenSCAD edits.</li>
+            <li>Free-form surfaces (fillets, chamfers, organic shapes) stay as <code>polyhedron()</code> data at the end of the file. Pick <em>Raw triangle mesh</em> to get the literal triangles for everything.</li>
             <li>OpenSCAD renders large meshes faster with the Manifold backend (OpenSCAD 2024+).</li>
             <li>Colours are preview-only in OpenSCAD; they are ignored by STL/3MF exporters unless you split the model.</li>
             <li>Nothing is uploaded: parsing, conversion, preview, and download all happen in your browser.</li>

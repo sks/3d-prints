@@ -29,6 +29,7 @@ const el = {
   fileInput: document.getElementById("convFileInput"),
   sampleBtn: document.getElementById("convSampleBtn"),
   precision: document.getElementById("convPrecision"),
+  style: document.getElementById("convStyle"),
   colors: document.getElementById("convColors"),
   dropToBed: document.getElementById("convDropToBed"),
   centerXY: document.getElementById("convCenterXY"),
@@ -110,6 +111,12 @@ function renderStats(stats) {
     [
       "Size (X×Y×Z)",
       size ? `${formatMm(size[0])}×${formatMm(size[1])}×${formatMm(size[2])} mm` : "—",
+    ],
+    [
+      "Shapes",
+      Object.entries(stats.shapes || {})
+        .map(([kind, count]) => `${count} ${kind}`)
+        .join(" · ") || "—",
     ],
     ["Source .3MF", formatBytes(stats.sourceBytes)],
     ["Generated .scad", formatBytes(stats.scadBytes)],
@@ -294,6 +301,7 @@ async function runConversion() {
     const result = await convert3mfToScad(pendingBytes, {
       fileName: pendingFileName,
       precision: Number(el.precision.value),
+      style: el.style?.value || "readable",
       includeColors: el.colors.checked,
       dropToBed: el.dropToBed.checked,
       centerXY: el.centerXY.checked,
